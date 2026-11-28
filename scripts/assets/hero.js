@@ -177,7 +177,7 @@ ${data.tabs.length > 1 ? `<div class="pk-tabs" role="tablist">${data.tabs.map((t
 ${choosing.length || fixed.length ? `<div class="pk-filters">${choosing.map(chipRow).join("")}${fixed.length ? `<div class="pk-fg"><span class="pk-lab">setting</span><span class="pk-fixed">${fixed.map(([dim, v, , short]) => esc(dim === "boundary" || dim === "shape" || dim === "problem" || dim === "variant" ? v[0] : `${dim} = ${short.get(v[0])}`)).join(", ")}</span></div>` : ""}</div>` : ""}
 <div class="pk-chart" id="pk-chart"></div>
 <div class="pk-lgd" id="pk-lgd"></div>
-<p class="pk-cap">${pool.length} instance${pool.length === 1 ? "" : "s"}, ${nE(pool.reduce((a, i) => a + i.r.length, 0))}. ${pool.length && pool.every(i => i.x != null) ? "Horizontal: bond length R in bohr. " : data.xLabel ? "" : "Horizontal: number of sites N, log scale. "}Vertical: ${esc(data.unit)}. Point at a dot to preview it; click it to open its table entry. <a href="/instances/${isOn() ? "?open" : ""}#${m.slug}">All ${esc(m.name)} rows in the table</a>.</p>`;
+<p class="pk-cap">${pool.length} instance${pool.length === 1 ? "" : "s"}, ${nE(pool.reduce((a, i) => a + i.r.length, 0))}. ${pool.length && pool.every(i => i.x != null) ? (data.xName ? `Horizontal: ${esc(data.xName)}${data.xLog ? ", log scale" : ""}. ` : "Horizontal: bond length R in bohr. ") : data.xLabel ? "" : `Horizontal: ${esc(data.nName ? `number of ${data.nName}` : "number of sites N")}, log scale. `}Vertical: ${esc(data.unit)}. Point at a dot to preview it; click it to open its table entry. <a href="/instances/${isOn() ? "?open" : ""}#${m.slug}">All ${esc(m.name)} rows in the table</a>.</p>`;
     view.querySelectorAll(".pk-tab").forEach(b => b.addEventListener("click", () => {
       state.tab = +b.dataset.k; state.sel = {};
       history.replaceState(null, "", `#h-${m.slug}@${tabSlug(data.tabs[state.tab].label)}`);
@@ -216,7 +216,9 @@ ${choosing.length || fixed.length ? `<div class="pk-filters">${choosing.map(chip
     if (!pts.length) { chart.innerHTML = `<p class="pk-cap">No results for this setting.</p>`; return; }
     if (strip) [...pts].sort((a, b) => b.e - a.e).forEach((p, k) => { p.N = k + 1; });
     let x0 = Math.min(...pts.map(p => p.N)), x1 = Math.max(...pts.map(p => p.N));
-    if (byR || strip) { const px = (x1 - x0 || 0.5) * 0.08 + (strip ? 0.5 : 0); x0 -= px; x1 += px; }
+    // A horizontal quantity on a log axis (the quantum dots' ω) is drawn as the sizes are.
+    const logX = byR && !!state.data.xLog;
+    if ((byR && !logX) || strip) { const px = (x1 - x0 || 0.5) * 0.08 + (strip ? 0.5 : 0); x0 -= px; x1 += px; }
     else if (x0 === x1) { x0 /= 1.6; x1 *= 1.6; } else { x0 /= 1.2; x1 *= 1.2; }
     // A column of atom or molecule results whose energies fall in two groups far apart (a Hartree-Fock
     // limit over the correlated results) breaks its vertical axis between them: each group gets its own
@@ -239,13 +241,13 @@ ${choosing.length || fixed.length ? `<div class="pk-filters">${choosing.map(chip
       const hh = hi.length <= lo.length ? sh : P - sh, span = v => Math.max(...v) - Math.min(...v);
       lanes.push(lane(hi, mg.t, mg.t + hh, span(lo)), lane(lo, mg.t + hh + gap, H - mg.b, span(hi)));
     }
-    const X = byR || strip ? v => mg.l + (v - x0) / (x1 - x0) * (W - mg.l - mg.r) : v => mg.l + (Math.log(v) - Math.log(x0)) / (Math.log(x1) - Math.log(x0)) * (W - mg.l - mg.r);
+    const X = (byR && !logX) || strip ? v => mg.l + (v - x0) / (x1 - x0) * (W - mg.l - mg.r) : v => mg.l + (Math.log(v) - Math.log(x0)) / (Math.log(x1) - Math.log(x0)) * (W - mg.l - mg.r);
     const laneOf = v => lanes.length > 1 && v < lanes[0].min ? lanes[1] : lanes[0];
     const Y = v => { const L = laneOf(v); return L.b - (v - L.y0) / (L.y1 - L.y0) * (L.b - L.t); };
     const xt = [];
     for (let k = Math.floor(Math.log10(x0)); k <= Math.ceil(Math.log10(x1)); k++) for (const s of [1, 2, 5]) { const v = s * 10 ** k; if (v >= x0 && v <= x1) xt.push(v); }
     const sizes = [...new Set(pts.map(p => p.N))].sort((a, b) => a - b);
-    const xticks = byR ? niceTicks(x0, x1, nt) : xt.length >= 2 ? (narrow ? xt.filter(v => /^[15]/.test(String(v))) : xt) : sizes;
+    const xticks = byR && !logX ? niceTicks(x0, x1, nt) : logX ? sizes : xt.length >= 2 ? (narrow ? xt.filter(v => /^[15]/.test(String(v))) : xt) : sizes;
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Energy against the number of sites">`;
     for (const L of lanes) {
       const short = L.b - L.t < 90, ticks = niceTicks(L.y0, L.y1, short ? 1 : nt);
@@ -257,7 +259,7 @@ ${choosing.length || fixed.length ? `<div class="pk-filters">${choosing.map(chip
       for (const x of [mg.l, W - mg.r]) s += `<path class="pk-brk" d="M${x - 6} ${(y + 1).toFixed(1)}l12 -6M${x - 6} ${(y + 6).toFixed(1)}l12 -6"/>`;
     }
     if (byR || !state.data.xLabel) for (const v of xticks) s += `<text class="pk-tk" x="${X(v).toFixed(1)}" y="${H - mg.b + 18}" text-anchor="middle">${v}</text>`;
-    s += `<text class="pk-axl" x="${(W + mg.l) / 2}" y="${H - 8}" text-anchor="middle">${byR ? "bond length R (bohr)" : state.data.xLabel || "sites N"}</text>`;
+    s += `<text class="pk-axl" x="${(W + mg.l) / 2}" y="${H - 8}" text-anchor="middle">${byR ? esc(state.data.xName || "bond length R (bohr)") : esc(state.data.xLabel || state.data.nName || "sites N")}</text>`;
     // flagged outlines last, over what they coincide with; exact dots over the bounds
     pts.sort((a, b) => b.solved - a.solved || a.flagged - b.flagged || a.filled - b.filled || (a.kind === 3) - (b.kind === 3));
     pts.forEach((p, k) => {

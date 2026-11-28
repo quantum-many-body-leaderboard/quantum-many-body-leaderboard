@@ -182,6 +182,8 @@ export function perSiteDivisor(inst) {
   if (inst.model === "Holstein" || inst.model === "HubbardHolstein") return inst.n_sites;
   // Bose-Hubbard (RULES.md 5, 2026-11-11): totals in units of t, per site E/N.
   if (inst.model === "BoseHubbard") return inst.n_sites;
+  // Two-dimensional quantum dots (RULES.md 16.2): stored and shown as the total energy in effective Hartree.
+  if (inst.model === "QDot2D") return 1;
   return null; // Impurity: no meaningful per-site energy
 }
 
@@ -189,6 +191,7 @@ export function perSiteLabel(inst) {
   if (inst.model === "TFIsing") return "E/N (Pauli)";
   if (HEG_MODELS.has(inst.model) || H_MODELS.has(inst.model)) return "E/N (Ha)";
   if (SPIN_MODELS.has(inst.model)) return "E/N (S.S)";
+  if (inst.model === "QDot2D") return "E (Ha*)";
   return perSiteDivisor(inst) == null ? "E (total)" : "E/site";
 }
 
@@ -206,6 +209,8 @@ export function expectedDof(inst) {
     return inst.params?.N ?? (inst.params?.N_up != null && inst.params?.N_dn != null ? inst.params.N_up + inst.params.N_dn : null);
   // Bose-Hubbard: the boson count N_b (RULES.md 5).
   if (inst.model === "BoseHubbard") return inst.params?.N_b ?? null;
+  // Quantum dots: the electron count (RULES.md 16.2).
+  if (inst.model === "QDot2D") return inst.params.N_up + inst.params.N_dn;
   if (inst.params?.Nf != null) return 2 * inst.params.Nf;
   return null;
 }

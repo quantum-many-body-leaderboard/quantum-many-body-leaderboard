@@ -408,6 +408,27 @@ if (fs.existsSync(path.join("data", "BoseHubbard"))) for (const f of fs.readdirS
 }
 console.log(`Bose-Hubbard instances checked: ${checkedB}`);
 
+// Two-dimensional quantum dots (RULES.md 16): the id against the params, and the closed-form
+// two-electron energies. With N_up = N_dn = 1 the centre of mass separates (energy ω) and the
+// relative motion, -∇² + ω²r²/4 + 1/r, has polynomial solutions where its series terminates:
+// ω = 1 gives E = 3 and ω = 1/6 gives E = 2/3 (M. Taut, J. Phys. A 27, 1045 (1994)). An exact row
+// there must carry that energy.
+const QDOT_CLOSED = [[1, 3], [1 / 6, 2 / 3]];
+let checkedQ = 0;
+if (fs.existsSync(path.join("data", "QDot2D"))) for (const f of fs.readdirSync(path.join("data", "QDot2D"))) {
+  const inst = JSON.parse(fs.readFileSync(path.join("data", "QDot2D", f), "utf8")), p = inst.params, id = inst.instance_id;
+  checkedQ++;
+  const k = id.match(/^QDot2D\/harmonic_(\d+)_O_(\d+)_(\d+)_w([\d.e-]+)$/);
+  if (!k) { issues.push(`QDID ${id}: id does not parse (RULES.md 16.1)`); continue; }
+  const [, n, up, dn, w] = k;
+  if (inst.lattice !== "harmonic" || inst.n_sites !== +n || inst.boundary !== "O" || +up + +dn !== +n) issues.push(`QDID ${id}: lattice, n_sites, boundary ${inst.lattice} ${inst.n_sites} ${inst.boundary}`);
+  if (p.N_up !== +up || p.N_dn !== +dn || Math.abs(p.omega - +w) > 5e-7 * Math.max(1, p.omega)) issues.push(`QDID ${id}: params ${JSON.stringify(p)}`);
+  const closed = p.N_up === 1 && p.N_dn === 1 ? QDOT_CLOSED.find(([om]) => Math.abs(p.omega - om) < 1e-12)?.[1] : null;
+  for (const r of inst.rows) if (closed != null && r.bound_type === "exact" && Math.abs(r.energy - closed) > Math.max(r.sigma ?? 0, 5e-6 * closed))
+    issues.push(`QDOT2 ${id}: exact row ${r.energy} is not the closed-form ${closed} ("${r.method}")`);
+}
+console.log(`2D quantum-dot instances checked: ${checkedQ}`);
+
 console.log(`rows=${rows}  dof_checked=${checkedD}  einf_checked=${checkedE}  vscore_checked=${checkedV}  tfising_exact_checked=${checkedT}`);
 console.log(`compute_blocks=${checkedC}  coverage_entries=${checkedCov}  spectrum_entries=${checkedS}`);
 console.log(`automatic below-exact flags (RULES.md 6.2; listed, not issues): ${belowExact.length}${belowExact.length ? "\n  " + belowExact.join("\n  ") : ""}`);

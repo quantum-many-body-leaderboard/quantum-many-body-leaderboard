@@ -13,7 +13,11 @@ import { sourceOf, sources, paperOf, identify, quotingText } from "./enrich_sour
 // Authors OpenAlex lists family name first, checked against the paper's own byline: Rong Cheng
 // (arXiv:2509.13746, "Rong Cheng and Tao Li") is "Cheng Rong" there.
 const NAME_ORDER = new Map([["Cheng Rong", "Rong Cheng"]]);
+// Two-word surnames, as the paper's own byline and its citing papers give them: Andres Perez Fadon
+// (arXiv:2410.01652) is "A. Perez Fadon" in the bibliography of arXiv:2603.02346 (ref. [29]).
+const SURNAMES = new Map([["Andres Perez Fadon", "Perez Fadon"]]);
 const surname = name => {
+  if (SURNAMES.has((name || "").trim())) return SURNAMES.get(name.trim());
   const n = NAME_ORDER.get((name || "").trim()) ?? (name || "").trim();
   const comma = n.match(/^([^,]+),/);
   return comma ? comma[1].trim() : n.split(/\s+/).pop();

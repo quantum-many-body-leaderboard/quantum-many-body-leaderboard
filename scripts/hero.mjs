@@ -57,6 +57,8 @@ const FORMULA = {
   BoseHubbard: [I("H"), O("="), O("−"), I("t"), SUM(nn), hc(ss(I("b"), I("i"), O("†")), sb(I("b"), I("j"))), O("+"), FR(I("U"), N(2)), SUM(I("i")), sb(I("n"), I("i")),
     R(O("("), sb(I("n"), I("i")), O("−"), N(1), O(")"))],
   Hchain: molecular, Hsheet: molecular, Atom: molecular, Molecule: molecular, HEG2D: jellium, HEG3D: jellium,
+  // Track 5 (RULES.md 16.2): the harmonic trap ½ω²r² in place of the nuclei.
+  QDot2D: [I("H"), O("="), kin, O("+"), FR(sp(I("ω"), N(2)), N(2)), SUM(I("i")), ss(I("r"), I("i"), N(2)), O("+"), ee],
 };
 export const formula = (model, block = false) => FORMULA[model] ? `<math${block ? ' display="block"' : ""}>${FORMULA[model].join("")}</math>` : "";
 
@@ -78,6 +80,7 @@ const ABOUT = {
   Hchain: "Chains of hydrogen atoms, an ab initio benchmark (atomic units).",
   Hsheet: "A square sheet of hydrogen atoms, ab initio (atomic units).",
   Atom: "Single atoms and ions: all electrons or a pseudopotential core, basis-free or in a basis set (atomic units).",
+  QDot2D: "Electrons in a two-dimensional harmonic trap of frequency ω, without a magnetic field (effective atomic units).",
   Molecule: "Molecules with fixed nuclei: total energies, basis-free or in a basis set (atomic units).",
 };
 export const about = model => ABOUT[model] ?? "";
@@ -96,6 +99,8 @@ function near(pts, max) { let s = ""; pts.forEach((a, i) => pts.slice(i + 1).for
 const hexRing = (cx, cy, r) => [...Array(6).keys()].map(k => { const a = (30 + 60 * k) * Math.PI / 180; return [+(cx + r * Math.cos(a)).toFixed(2), +(cy + r * Math.sin(a)).toFixed(2)]; });
 const cube = extra => `<path class="g-l" d="M10 20 H40 V50 H10 Z M10 20 L20 10 H50 V40 L40 50 M40 20 L50 10"/>` + [[10, 20], [40, 20], [10, 50], [40, 50], [20, 10], [50, 10], [50, 40]].map(([x, y]) => D(x, y, 2.2)).join("") + extra;
 const G = {
+  // A quantum dot: electrons in the rings of a harmonic trap.
+  QDot2D: () => [22, 14, 6].map(r => `<circle class="g-l" cx="30" cy="30" r="${r}" fill="none"/>`).join("") + D(30, 16) + D(42, 34) + D(19, 37) + D(30, 30),
   Hubbard: () => sqLines() + sqDots().replace(D(30, 30), "") + A(26, 30, 0, 5) + A(34, 30, 180, 5) + A(12, 12) + A(48, 48, 180),
   Heisenberg: () => sqLines() + neel(),
   J1J2: () => sqLines() + diag("g-dash") + sqDots(),

@@ -1,0 +1,739 @@
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots
+          Andres Perez Fadon,a) Gino Cassella, Halvard Sutterud, and W. M. C. Foulkes
+          Department  of  Physics,  Imperial  College  London,  South  Kensington  Campus,  London  SW7  2AZ,
+          United Kingdom
+          (Dated:  3 October 2024)
+          This paper investigates interaction-induced symmetry breaking in circular quantum dots.  We explain that
+          the  anisotropic  “static  Wigner  molecule”  ground  states  frequently  observed  in  simulations  are  created  by
+          interference  effects  that  occur  even  in  the  non-interacting  limit.   They  have  nothing  in  common  with  the
+          interaction-driven crystallization of the uniform electron gas described by Wigner.  This leads us to define
+          the  term  Wigner  molecule  more  carefully,  via  a  finite  analog  of  the  spontaneous  symmetry  breaking  that
+          arises in the homogeneous electron gas when the interactions are strong.  According to this definition, the
+          charge  density  patterns  characteristic  of  true  interaction-induced  Wigner  molecules  can  only  be  seen  if  a
+          small symmetry-breaking perturbation is applied to a strongly interacting quantum dot.  A simple argument
+          based on separation of variables into center-of-mas and internal coordinates shows that the strength of the
+          perturbation required to produce a finite effect on the density tends to zero in the limit as the strength of the
+          interaction tends to infinity. We confirm computationally that interaction-induced Wigner molecules satisfying
+          these two criteria exist.  The neural-network variational Monte Carlo method used in our simulations proves
+          more accurate than the coupled cluster and diffusion Monte Carlo methods employed in previous benchmark
+          calculations of quantum dots.
+
+          PACS numbers:  02.70.Ss, 02.70.Uu
+
+
+I.    INTRODUCTION                                                           strate  that  interaction-induced  Wigner  molecules  satis-
+                                                                             fying  the  new  definition  exist.   In  the  process,  we  use
+  Two-dimensional  (2D)  quantum  dots  have  been  a                        the recently developed neural-network variational Monte
+topic  of  research  and  technological  interest  for  many                 Carlo  (NNVMC)  method  to  solve  the  many-electron
+years.  They provide a simple system in which to explore                     Schr¨odinger equation for a range of quantum dots con-
+semiconductor  heterostructures,1,2  electron-electron  in-                  taining up to 20 electrons, providing new benchmark re-
+teractions  and  quantum  Hall  phases.1,3,4  Quantum  dot                   sults  of  higher  accuracy  than  the  CCSD(T)  and  DMC
+lasers  have  found  widespread  use  in  optical  commu-                    results currently available.
+nications,  sensing  and  metrology.5  The  properties  of                      In 1934, Wigner predicted that a uniform electron gas
+quantum  dots  are  easily  tunable  with  electromagnetic                   undergoes an interaction-driven phase transition as the
+fields,6   suggesting  that  dots   may  be  useful  as  ele-                electron  density  is  lowered  at  zero  temperature.    Al-
+mentary  qubits  for  quantum  computation.7–11  Compu-                      though the neutralizing positive background charge den-
+tationally,   quantum  dots  have  been  studied  using  a                   sity  is  forced  to  remain  uniform,  the  electrons  localize
+wide range of methods,  including unrestricted Hartree-                      into a state with long-range crystalline order.41,42  Two-
+Fock,12–14  exact diagonalization,15–19  density functional                  dimensional  Wigner  crystals  were  recently  imaged  op-
+theory   (DFT),20–24   variational   and   diffusion   quan-                 tically  for  the  first  time.43  A  short  explanation  of  the
+tum Monte Carlo (VMC and DMC),25–28  configuration                           Wigner transition appears at the beginning of Sec. II.
+interaction,29–31  path-integral  Monte  Carlo,32  and  cou-                    Computational studies of small circular quantum dots
+pled cluster with single, double, and perturbative triple                    often  yield  ground  states  with  broken  rotational  sym-
+excitations (CCSD(T)).28,33–35 In particular, a great deal                   metry  and  sometimes  reveal  blob-like  maxima  in  the
+of  attention  has  been  paid  to  the  formation  of  Wigner               electron  density.     The  number  of  blobs  only  rarely
+molecules.6,12,15,18,36–40                                                   matches  the  number  of  electrons,  but  it  is  neverthe-
+  This paper aims to dispel some of the confusion in the                     less tempting to identify them as localized electrons and
+literature on Wigner molecules,  provide a sharper defi-                     interpret  the  state  as  a  molecular  analog  of  a  Wigner
+nition of the concept of a Wigner molecule, and demon-                       crystal.6,12,15,18,36–40  Section  II  explains  that  the  rota-
+                                                                             tional symmetry breaking is in fact caused by a simple
+                                                                             interference effect36,39,44 and can be observed equally well
+                                                                             in  non-interacting  systems.   It  has  nothing  to  do  with
+a)Electronic mail:  andres.perez-fadon19@imperial.ac.uk;                     electron-electron interactions, correlations or the Wigner
+The following article has been submitted to the Journal of Chem-             transition. As far as we are able to ascertain, nobody has
+ical  Physics.    After  it  is  published,  it  will  be  found  at  https: ever seen a true interaction-induced, symmetry-breaking
+//pubs.aip.org/aip/jcp                                                       Wigner molecule in a circular quantum dot.  Section II
+Copyright  (2024)  A.  Perez  Fadon,   G.  Cassella,   H.  Sutterud,
+W.M.C. Foulkes.  This article is distributed under a Creative Com-           concludes  by  discussing  what  a  true  Wigner  molecule
+mons Attribution-NonCommercial-NoDerivs 4.0 International (CC                would look like and how to identify one.
+BY-NC-ND) License.                                                              Although simulations of quantum dots often produce
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                          2
+
+non-circular  electron  densities,  these  are  not  universal.             sition vector rc  of the center of mass.  The normalized
+Some  dots  have  circularly  symmetric  electron  densities                center-of-mass eigenfunctions are plane waves,  eik·rc/d,
+but  show  interesting  patterns  in  the  electron-electron                and the center-of-mass ground state is at zero energy with
+pair-correlation  function.    Ground  states  of  this  type               k = 0.  It follows that the ground state is invariant un-
+are sometimes called rotating Wigner molecules and are                      der simultaneous translations of all of the electrons.  The
+viewed as analogous to the floating Wigner crystals dis-                    lowest-energy eigenstate with center-of-mass momentum
+cussed in papers on the electron gas.45,46 The nomencla-                    ℏk has energy ℏ2k2/2mN = ℏ2k2/2mnA, where n is the
+ture is more appropriate in this case, but the appearance                   electron number density.
+of rotating Wigner molecules is often ascribed to sponta-                      At low enough density,  the Coulomb potential domi-
+neous symmetry breaking at a phase transition.  Quan-                       nates and long-range order develops in the wave function
+tum dots cannot undergo phase transitions because they                      of  the  difference  coordinates.   The  new  state  is  called
+are finite, and the structure in the pair-correlation func-                 a floating Wigner crystal45,46  and is visible in the pair-
+tion is present even when the ground state possesses the                    correlation function.  Defining ρ(r1, r2) ≡       AN(N−1)~ρ(r1 −
+full rotational symmetry of the Hamiltonian.   Rotating                     r2), where ρ is the pair-density function and ~ρ is normal-
+Wigner molecules are introduced in Sec. II and consid-                      ized to unity, the Fourier component
+ered in more detail in Sec. III.                                                                          ∫
+  Section III begins by introducing the continuum model                                           FG =       d2r~ρ(r)eir·G,                      (2)
+Hamiltonian we use to describe quantum dots and then
+considers  the  weakly  interacting  limit,  demonstrating
+computationally that the ground-state spin and orbital                      where  G  is  a  reciprocal  lattice  vector  of  the  emergent
+angular momenta agree with Ghosal’s39 modified version                      floating lattice, remains finite even in the limit as d →
+of Hund’s rules.  These rules predict the L ̸= 0 interfer-                  ∞  at  constant n  = N/A.   Hence,  FG  acts  as  an  order
+ence patterns often described as static Wigner molecules.                   parameter for the phase transition.
+  Another  source  of  confusion  concerns  the  nature  of                    Although the ground-state one-electron density is still
+the sudden changes in ground state sometimes observed                       uniform, the differences between the ground state energy
+as  the  strength  of  the  harmonic  confining  potential  is              and the energies of the low-energy excited states created
+changed  at  fixed  electron  number.     As  discussed  in                 by adding center-of-mass momentum tend to zero as d →
+Sec. III, all sudden changes in the quantum dot ground                      ∞ at constant electron density n.  Hence, in the thermo-
+state  are  level  crossings  and  should  not  be  described               dynamic limit, an arbitrarily small perturbation is suffi-
+as  phase  transitions.   Furthermore,  they  have  nothing                 cient to mix states with different center-of-mass k and lo-
+to  do  with  the  formation  of  static  or  rotating  Wigner              calize the center of mass.  This interaction-induced spon-
+molecules.    The  symmetry  breaking  observed  in  the                    taneous  symmetry  breaking  produces  a  static  Wigner
+ground-state density of a static Wigner molecule is not                     crystal, visible in both the one-electron density and the
+caused by a level crossing.                                                 pair-correlation function.
+  Section  IV  provides  a  brief  review  of  the  NNVMC
+method and describes the calculations carried out.  Sec-
+tion V presents our benchmark results for quantum dots                      B.    Static Wigner Molecules as Interference Effects
+with up to 20 electrons and demonstrates the existence of
+true static Wigner molecules caused by electron-electron                       We  now  move  on  to  investigate  the  formation  of
+interactions.  Section VI concludes.                                        Wigner molecules in quantum dots.  Start with a single
+                                                                            electron in a 2D parabolic potential and consider an en-
+                                                                            ergy eigenstate with l ̸= 0, where ℏl, l ∈ Z, is the orbital
+II.    WIGNER CRYSTALS AND WIGNER MOLECULES                                 angular momentum.  Note that l may be negative in 2D,
+                                                                            and that there is no 2D analog of the magnetic quantum
+A.    The Wigner Transition                                                 number m.  Due to time-reversal symmetry, eigenstates
+                                                                            with  angular  momentum  quantum  numbers ±l  are  de-
+  We begin by reviewing the physics of the Wigner tran-                     generate.  Hence,  any linear superposition of the states
+sition in an electron gas.  Consider a finite, 2D, homoge-                  |+l⟩ and |−l⟩ is also an energy eigenstate.  The electron
+neous electron gas in a box of side d and area A = d2                       number density depends on the particular superposition
+under  periodic  boundary  conditions.   The  Schr¨odinger                  chosen:  if |ψ⟩ = α|+l⟩ + β |−l⟩, the angular density
+equation separates into center-of-mass and difference co-
+ordinates.   The  center-of-mass  part  of  the  Hamiltonian                         n(θ) =  12π [1 + 2|αβ∗| cos(2lθ + arg(αβ∗))]      (3)
+is
+                                                                            has 2l angular maxima and 2l angular minima.
+                            −  ℏ22mN ∇2rc,                              (1)    The ground state of a one-electron circular quantum
+                                                                            dot has l = 0 and is thus rotationally uniform, but N-
+where  N  is  the  number  of  electrons,  m  is  the  electron             electron  quantum  dots  are  analogous  to  atoms,  where
+mass, and the Laplacian is taken with respect to the po-                    shell-filling  effects  often  yield  ground  states  with  finite
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                          3
+
+                                                                             regime.  If the confining potential is strong, the electrons
+                                                                             are close together, the kinetic energy dominates, and the
+                                                                             dot is weakly interacting.  One might hope to encourage
+                                                                             the  formation  of  true  Wigner  molecules  by  decreasing
+                                                                             the confining potential and thus increasing the effective
+                                                                             strength of the Coulomb interaction of the quantum dot.
+
+
+                                                                                Unfortunately, a simple symmetry argument (see Ap-
+                                                                             pendix A) shows that the single-particle density of any
+                                                                             simultaneous eigenstate of the Hamiltonian  ˆH and the to-
+FIG. 1.  Electron densities for two degenerate ground states                 tal orbital angular momentum  ˆL must remain circularly
+of a four-electron circular quantum dot in the non-interacting               symmetric regardless of the strength of the interaction.
+limit.   Both  states  have  total  spin  S  =  2.   The  system  has        Weakening the confining potential is not sufficient to cre-
+time-reversal symmetry, so many-electron states with in-plane                ate static Wigner molecules.  Instead, as the interaction
+total orbital angular momentum ±L are degenerate. Left: cir-                 strengthens, angular structure develops smoothly in the
+cularly symmetric electron density,  corresponding to an an-                 pair-correlation function.39 Ground states with molecule-
+gular  momentum  eigenstate  with  L  =  +2.   Right:  electron              like  structure  in  the  pair-correlation  function  but  not
+density with angular modulation, corresponding to an equal                   the  one-electron  density  are  sometimes  called  rotating
+superposition of states with angular momentum L = +2 and                     Wigner molecules.
+L  = −2.   Distances  are  measured  in  units  of  l0,  defined  in
+Eq. (5).
+
+                                                                                In the limit as the strength of the interaction tends to
+values  of  the  total  angular  momentum.   The  expecta-                   infinity, Appendix B shows that the separation in energy
+tion  value  L  of  the  total  angular  momentum  operator                  between states with different values of the center-of-mass
+ˆL = ∑N                                                                      angular  momentum  lc  tends  to  zero.   (Note  that  lc  is
+         i=1 ˆli, where ˆli is the angular momentum of elec-                 not the same as the total angular momentum L.)  There-
+tron i, is then non-zero.  As shown in Appendix A, the                       fore, any small SO(2)-breaking perturbation mixes states
+one-electron density of any simultaneous eigenstate of the                   with different center-of-mass angular momenta.  The ro-
+Hamiltonian  ˆH  and the total angular momentum oper-                        tating  Wigner  molecule  becomes  locked  into  its  lowest
+ator  ˆL  must  be  circularly  symmetric.   However,  as  in                energy orientation and the angular structure, previously
+the one-electron case, a general linear combination of the                   seen only in the pair-correlation function, becomes visi-
+degenerate eigenstates |±L⟩ has a non-uniform angular                        ble in the one-electron density.  The stronger the inter-
+density with 2L angular maxima and 2L angular mim-                           action, the smaller the energy difference between states
+ina.  In particular, restricting to real wavefunctions will                  with  different  center-of-mass  orbital  angular  momenta,
+always produce a non-uniform angular density if the an-                      the weaker the perturbation required to localize the ro-
+gular momentum is non-zero.  All simulations of circular                     tating Wigner molecule.
+quantum dots that have produced non-uniform angular
+densities have had ground states of this type.
+  Figure 1 shows two possible ground-state electron den-                        The symmetry-broken state created by the small per-
+sities  for  a  non-interacting  four-electron  quantum  dot                 turbation is a true static Wigner molecule.  Its electron
+with  total  spin  S  =  2:   the  ground  state  without  ro-               density is localized into N blobs (N being the number of
+tational symmetry in the single-particle density,  shown                     electrons), independent of the total angular momentum
+on  the  right,  is  constructed  by  superposing  degenerate                L.  Figure 3 in Sec. V shows the characteristic electron
+ground states with equal and opposite total angular mo-                      density of a true static Wigner molecule in two examples
+mentum  L  = ±2.   Quantum  dot  ground  states  of  this                    of  quantum  dots  with  L  =  0  ground  states.   Rotating
+type are often called (static) Wigner molecules.29,40,47–50                  and true static Wigner molecules are induced by strong
+However, as pointed out in Refs. 36, 39, and 44, the non-                    Coulomb interactions and are not trivial interference ef-
+uniformity  is  caused  by  the ±L  interference  effect  and                fects.
+has nothing to do with interactions or correlations.
+
+
+C.    True Wigner Molecules                                                     Unfortunately,  applying  a  small  symmetry-breaking
+                                                                             perturbation also picks out a specific linear combination
+                                                                             of the degenerate eigenstates |+L⟩ and |−L⟩,  polluting
+  If  the  confining  potential  binding  the  electrons  to  a              the density signature of the Wigner crystal with that of
+quantum dot is weak, the electrons are far apart on aver-                    the interference effect. This complicates the electron den-
+age and the interaction energy, although small, is larger                    sities observed in strongly interacting quantum dots with
+than the kinetic energy.  This is the strongly interacting                   L ̸= 0.
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                          4
+
+III.    STATIC AND ROTATING WIGNER MOLECULES IN
+A MODEL QUANTUM DOT
+
+A.    Hamiltonian
+
+  We model quantum dots by the Hamiltonian
+
+        N∑ (                           )     N∑   N∑
+ ˆH =        − ℏ2                        +                   e2
+       i=1      2m∇2i + 12mω2r2i             i=1 j>i  4πϵ0|ri − rj|,
+                                                                    (4)
+
+where m is the electron mass, N  is the number of elec-
+trons, ω is the harmonic potential strength, e is the elec-
+tron charge, ϵ0 is permittivity of free space, and ri is the
+position  of  electron  i.   This  Hamiltonian  can  be  made
+dimensionless by defining                                                    FIG. 2. Electron densities for unpolarized quantum dots.  The
+                   √   ℏ                                                     subfigure labels indicate the number of electrons in the quan-
+            l0 =                                                             tum dot.  Densities labeled ‘i’ were calculated from a Slater
+                      mω ,               λ =      e24πϵ0l0ℏω ,           (5) determinant of non-interacting one-electron orbitals occupied
+where l0 has dimensions of length and λ is dimensionless.                    according to the modified Hund’s rules.  Densities labeled ‘ii’
+                                                                             were  computed  using  the  NNVMC  method  at  λ  =  1.   All
+Expressing distances in units of l0  and dividing by ℏω,                     subfigures show the region −4l0 ≤ x, y ≤ 4l0 and all densities
+we obtain                                                                    are obtained from real superpositions within every degenerate
+                 N∑ (                  )      N∑   N∑                        subspace.
+  ˆH =   ˆH            −1                 +                λ
+        ℏω  =   i=1      2∇2i + 12r2i        i=1  j>i  |ri − rj|,  (6)
+
+where λ is interpreted as an effective Coulomb interac-                      state is the one that maximizes the total spin, and then,
+tion strength, and we have introduced r′ = r/l0 and then                     if there is a tie, orbitals are occupied in descending order
+relabeled r′ → r.  All variables in Eq. (6) are dimension-                   of |l|, thus maximizing ∑i occ |li|.  This differs from the
+less.   This  is  the  form  of  the  Hamiltonian  used  for  our            2D analog of the rule for atoms, which would maximize
+NNVMC calculations.                                                          |L| = |∑i occ li|.
+                                                                                Consider as an example the 10-electron, spin unpolar-
+B.    Hund’s Rules                                                           ized quantum dot.  We use the following notation: (n, l)σ
+                                                                             indicates the principal quantum number n, the 2D orbital
+  The  one-electron  energy  eigenfunctions  of  a  2D  har-                 angular momentum l, and the spin projection σ of a one-
+monic oscillator with m = ω = 1 are known as Darwin-                         electron orbital; whilst {L, S} indicates the total angular
+Fock states and take the form51                                              momentum and total spin of an N-electron energy eigen-
+                           √                                                 state.  In the limit λ → 0, the ground state is a Slater de-
+                                   n!                                        terminant of the following single-particle orbitals: (0, 0)↑,
+        ψnl(r, θ) = eilθ√π     (n + |l|)!e−r2/2r|l|L|l|n (r2),     (7)       (0, 0)↓, (0, 1)↑, (0,−1)↑, (0, 1)↓, (0,−1)↓, (0, 2)↑, (0,−2)↑,
+                                                                             (1, 0)↑, (0, 2)↓, which has {L, S} = {2, 1}.  Therefore, if
+where n ∈ N is the principal quantum number, l ∈ Z is                        one works with real superpositions, four maxima should
+                                                                             be seen in the single particle density, as seen in Fig. 2.
+the 2D orbital angular momentum, and L|l|n  is a gener-                         Figure  2  compares  one-electron  densities  for  unpo-
+alized  Laguerre  polynomial.   The  corresponding  energy                   larized  quantum  dots  obtained:   (i)  by  occupying  non-
+eigenvalues are                                                              interacting one-electron orbitals according to the modi-
+                        Enl = 2n + |l| + 1.                         (8)      fied Hund’s rules; and (ii) by using NNVMC simulations
+                                                                             to compute the interacting ground state at λ = 1.  Real
+Unlike in 3D, the value of |l| may exceed n.                                 wave functions are used in both cases; if complex eigen-
+  In  the  limit  as  λ →  0,  the  N-electron  ground  state                functions  of  ˆL  had  been  used,  all  densities  would  have
+of the Hamiltonian from Eq. (6) is a Slater determinant                      been  circularly  symmetric.   The  interactions  push  the
+of the N  single-particle orbitals of the lowest energy.  If                 electrons in the NNVMC simulations further apart, but
+the  highest  occupied  one-electron  orbital  is  degenerate                the  qualitative  agreement  between  the  non-interacting
+and λ  is  finite  but  small,  our  simulations  confirm  that              densities computed using the modified Hund’s rules and
+N-electron quantum dots satisfy the modified version of                      the interacting densities computed using NNVMC is ex-
+Hund’s  rules  proposed  by  Ghosal  et  al.:39  the  ground                 cellent.
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                          5
+
+C.    Level Crossings                                                        an appropriate definition for the following reasons:
+  A simple example of a level crossing is seen the N = 3                         1.If any properties of the ground state change discon-
+quantum dot.  The non-interacting S = 3/2 ground state                              tinuously at some interaction strength λc, it must
+is obtained by occupying the (0, 0)↑, (0, 1)↑ and (0,−1)↑                           be  due  to  a  level  crossing.   Phase  transitions  can
+orbitals, for a total non-interacting energy of 5ℏω.  The                           only happen in the thermodynamic limit.54
+non-interacting S = 1/2 ground state is obtained by oc-                          2.In  some  quantum  dots,  the  ground  state  has  the
+cupying the (0, 0)↑, (0, 0)↓ and (0, 1)↑ orbitals, for a total                      same total spin and angular momentum eigenvalues
+non-interacting energy of 4ℏω.  Hence, for small enough                             for all studied values of λ,18 and hence could never
+values of λ, the overall ground state has quantum num-                              become a rotating Wigner molecule under this def-
+bers {L, S} = {1, 1/2}.                                                             inition.   However,  the  properties  of  such  dots  at
+  Hund’s  first  rule  indicates  that,  in  the  presence  of                      high λ are indistinguishable from those of rotating
+Coulomb interactions, the total spin will be maximized.                             Wigner molecules.
+A rewording of this statement is that the Coulomb en-                            3.All quantum dots with    N > 1 show angular struc-
+ergy, when treated as a perturbation, is lower the larger                           ture in the pair-correlation function.  The structure
+the total spin eigenvalue. Therefore, as we increase λ, the                         strengthens as λ increases and may change discon-
+perturbation overtakes the difference in energy between                             tinuously  at  level  crossings,  but  does  not  appear
+the {1, 1/2} state and the {0, 3/2} state.  The two states                          suddenly.
+cross and the L and S quantum numbers of the ground
+state change discontinuously at some specific interaction                        4.Level  crossings  can  happen  at  relatively  small    λ,
+strength λc. An exact-diagonalisation study showing this                            where the Coulomb interaction is not yet dominant.
+crossing as a function of λ can be found in Ref. 17.                             5.The state that becomes the ground state for    λ > λc
+  As  far  as  we  have  been  able  to  ascertain,  all  of  the                   still exists when λ < λc, although it is not in general
+quantum dot “phase transitions” discussed in the litera-                            the ground state in that regime.
+ture40,52,53 are level crossings of this type.  Furthermore,
+although changes in L resulting from level crossings may                        A better way to think about rotating and static Wigner
+produce ground states with densities that depend on an-                      molecules uses the idea of spontaneous symmetry break-
+gle, suggesting a Wigner transition, the non-uniformity                      ing  adapted  for  finite  systems.   Let  us  first  recap  the
+is  caused  by  the ±L  interference  effect  and  disappears                essential features of the Wigner transition of a uniform
+when  complex  eigenfunctions  of  ˆH  and  ˆL  are  used.   It              electron  gas,  as  discussed  in  Sec.  II.  The  ground  state
+never indicates the appearance of a true Wigner crystal.                     is invariant under simultaneous translation of all of the
+  The  perturbative  argument  above  explains  why  level                   electron positions (i.e.,  the center of mass has k  = 0),
+crossings may happen as λ increases, but the argument                        but the energy required to boost the center-of-mass mo-
+is only reliable when the perturbing potential is small in                   mentum from 0 to k scales as N−1 ∝ A−1.  In the ther-
+comparison with the eigenvalue separation, in which case                     modynamic (N → ∞) limit,  the ground state becomes
+it cannot make up the energy difference between levels.                      degenerate with states of any k and an arbitrarily small
+We are pushing the argument beyond its range of valid-                       local perturbation is sufficient to collapse the state into a
+ity and transitions may or may not happen in practice.                       Wigner crystal, breaking the translational symmetry of
+Indeed,  in  the  limit  as  λ → ∞,  we  expect  levels  with                the Hamiltonian.
+different values of S  to become degenerate.  This is be-                       A  closely  analogous  way  to  identify  a  true  Wigner
+cause the Hamiltonian is spin independent,  so the spin                      molecule is to check whether the following four criteria
+only matters in the form of fermionic exchange.  As the                      are obeyed:
+strength  of  the  Coulomb  interaction  diverges,  the  elec-                   1.Except at level crossings, which are not directly rel-
+trons  are  driven  arbitrarily  far  apart,  their  wave  func-                    evant to Wigner molecule formation, the properties
+tions no longer overlap, and their relative spins no longer                         of  quantum  dots  are  continuous  functions  of  the
+affect the energy.12                                                                strength of the Coulomb interaction.  The features
+                                                                                    identified with Wigner molecules appear smoothly
+D.    Wigner Molecules Revisited                                                    as λ increases (ω decreases).
+                                                                                 2.If  no  symmetry-breaking  perturbation  is  present
+  The literature on rotating Wigner molecules contains                              and the ground state is chosen to be a simultaneous
+inconsistencies,   similar  to  the  case  of  static  Wigner                       eigenstate of total energy and total orbital angular
+molecules.  They are often said to exist only after a tran-                         momentum, the single-particle density is rotation-
+sition,  in the regime where λ > λc,17,18,32,36,40  and the                         ally  invariant.   The  pair-correlation  function  still
+state  with  λ  >  λc  is  often  called  a  symmetry-broken                        has interesting stuctures, which strengthen gradu-
+phase.32,37,40  The  implication  is  that  the  structure  in                      ally as λ increases.39 If the modulation of the pair-
+the  pair-correlation  function  is  caused  by  a  symmetry-                       correlation function is strong, we call such systems
+breaking phase transition.  We do not consider this to be                           rotating Wigner molecules.
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                          6
+
+   3.When  the  interaction  strength    λ  is  large,  energy                energy using gradient descent or other optimizers.  If the
+       eigenstates with many different center-of-mass an-                     ansatz is sufficiently flexible, the minimal energy expec-
+       gular  momenta  lie  very  close  in  energy  to  the                  tation value is a good upper bound on the true ground-
+       ground  state.   (This  is  shown  mathematically  in                  state  energy  and  the  corresponding  trial  wave  function
+       Appendix B.) A small symmetry-breaking pertur-                         approximates the true ground state.
+       bation can mix these states, allowing the construc-                       Traditional implementations of VMC require the user
+       tion  of  highly  angularly  localized  states  we  call               to choose a finite basis set of one-electron functions.  Lin-
+       static Wigner molecules.  The angular structure al-                    ear  superpositions  of  the  basis  functions  define  single-
+       ready present in the pair-correlation function then                    particle orbitals, which are used to construct Slater de-
+       becomes  visible  in  the  one-electron  density.   The                terminants.  The ansatz is a linear combination of Slater
+       observed structure depends on the number of elec-                      determinants multiplied by a Jastrow factor, and the op-
+       trons occupying the quantum dot, not its total an-                     timization determines the best available orbitals, deter-
+       gular momentum.                                                        minant coefficients, and Jastrow parameters.
+   4.In  the  limit  as    λ  →  ∞,  the  symmetry-breaking                      In  practice,  the  choice  of  finite  basis  set  often  limits
+       perturbation  required  to  create  a  static  Wigner                  the  quality  of  the  trial  wave  function.   An  alternative
+       molecule becomes arbitrarily small.                                    approach that has had great success in recent years re-
+                                                                              places  the  orbitals  in  the  Slater  determinants  by  deep
+Explicit computational examples of condition 3 are pre-                       neural networks, which can be evaluated without choos-
+sented in the next section.                                                   ing  a  specific  basis  set.    The  FermiNet55  network  ar-
+  If one replaces ‘Wigner molecule(s)’ by ‘Wigner crys-                       chitecture  used  here  has  had  remarkable  success  pre-
+tal(s)’, ‘quantum dots’ by ‘electron gas simulation cells’,                   dicting the ground and excited states of molecules and
+‘orbital angular momentum’ by ‘linear momentum’, ‘ro-                         solids,56–60  phase  transitions,61  positronic  chemistry,62
+tationally’  by  ‘translationally’,  ‘rotating’  by  ‘floating’,              and   superfluids.63   Calculations   can   also   be   acceler-
+‘center-of-mass angular momenta’ by ‘center-of-mass mo-                       ated  using  pseudopotentials64  and  forward  Laplacian
+menta’, ‘angularly’ by ‘translationally’, and ‘angular’ by                    evaluation.65  Alternative  network  architectures  include
+‘translational’,  these  criteria  also  describe  the  Wigner                PauliNet,66,67 DeepQMC,68 NetKet69 (mostly for lattice
+crystallization of a finite simulation cell of uniform elec-                  models) and modifications,70 the Psiformer self-attention
+tron  gas  subject  to  periodic  boundary  conditions.   In                  approach,71 and more.72–74
+that  case,  however,  instead  of  letting  the  strength  of                   A distinguishing feature of most NNVMC methods is
+the Coulomb interaction tend to infinity, we can let the                      that the orbitals no longer depend on the coordinates of
+number  of  electrons  in  the  system  tend  to  infinity,  in-              just  one  electron.   In  addition  to  the  dependence  on  a
+creasing the size of the periodic box as required to keep                     particular  electronic  position rj  and  spin σj,  they  also
+the  electron  density  fixed.   If  the  electron  density  lies             depend on the positions and spins of all of the other elec-
+below  some  critical  value,  the  ground  state  of  the  infi-             trons:
+nite system remains crystalline no matter how weak the                                            ndet∑
+symmetry-breaking perturbation; if the electron density                                     Ψ =        ak detij [ψk↑i  (j)] detij [ψk↓i  (j)],            (9)
+lies  above  the  critical  value,  the  degree  of  crystallinity                                  k
+(the  order  parameter)  tends  to  zero  as  the  strength  of               where i and j  label the rows and columns of the Slater
+the perturbation tends to zero.  Unlike Wigner molecule                       matrices and k indexes the Slater determinants evaluated
+formation, Wigner crystallization in an infinite system is                    from those matrices.  Here
+a true phase transition.
+                                                                                              ψkσi   (j) ≡ ψkσi   (rσj ,{rσ/j},{rσ}),             (10)
+
+IV.    THE NEURAL-NETWORK VARIATIONAL MONTE                                   where σ ∈ {↑,↓} is a spin label, {rσ/j} denotes the set of
+CARLO METHOD                                                                  positions of all spin-σ electrons excluding electron j, and
+                                                                              {rσ} is the set of positions of all electrons of the opposite
+  The difficulty of computing the properties of interact-                     spin.  As the use of set notation suggests, the value of the
+ing many-particle quantum systems lies in the exponen-                        orbital in Eq. (10) is invariant under interchanges of the
+tial growth of the size of the Hilbert space with particle                    elements in {rσ/j} or {rσ}. Any wave function in the form
+number.  Solutions for systems of a few particles moving                      of  Eq. (9)  obeys Fermi-Dirac  exchange  statistics,  while
+in a few specific potentials are known exactly, but com-                      the general nature of the many-electron orbitals improves
+putational methods are required to tackle more complex                        the expressivity of the ansatz and reduces the number of
+problems.                                                                     determinants required in the linear combination.56
+  One such method, variational Monte Carlo (VMC), re-                            The  orbitals ψkσi    are  represented  as  a  function,  ϕkσi  ,
+lies on the use of a parameterized trial ground-state wave                    generated by a neural network,  modulated by an enve-
+function.  The expectation value of the Hamiltonian de-                       lope, fkσi   :
+pends on the wave function parameters, the optimal val-                                            ψkσi   (j) = fkσi   (j)ϕkσi  (j),                   (11)
+ues of which may be found by minimizing the expected
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                          7
+
+where                                                                               N    ω       FermiNet      CCSD(T)        DMC
+                   fkσi   (j) = exp[−(Ξkσi  rσj )2],                 (12)           2   0.5   1.659 768(5)  1.659 772  1.659 75(2)
+                                                                                        1.0   3.000 00(2)   3.000 000  3.000 00(3)
+                                                                                        0.28  7.597 44(5)      7.600 6       7.600 1(1)
+and the Ξikσ  are learnable parameters.  The neural net-                            6   0.5   11.781 3(1)     11.783 7     11.788 8(2)
+work takes the electron positions and spins as inputs and                               1.0   20.154 8(1)     20.157 0     20.159 7(2)
+returns the corresponding values (and derivatives) of all                               0.28  25.626 34(8)    25.632 4     25.635 6(1)
+of the ϕkσi  (j). Gaussian envelopes were used as the single-                       12  0.5   39.146 7(1)     39.151 6      39.159(1)
+electron eigenstates of a harmonic circular quantum dot                                 1.0   65.684 6(2)     65.688 6      65.700(1)
+include a Gaussian factor.  This allows the envelope to                                 0.28  61.910 3(2)     61.915 6      61.922(2)
+capture the behavior of the wave function far from the                              20  0.5   93.852 6(3)     93.855 8      93.867(3)
+center of the harmonic well, where the parabolic potential                              1.0   155.849 2(4)   155.857 1     155.868(6)
+dominates over the Coulomb interaction.  The structure                      TABLE I. NNVMC energies of unpolarized (Sz  = 0) quan-
+of the deep neural network that generates the ϕkσi  (j) is                  tum  dots  obtained  with  the  FermiNet  ansatz.   Also  shown
+described in Refs. 56 and 57.                                               are DMC results and CCSD(T) results computed in a basis
+  When we wish to explore condition 3 in the definition                     set including 20 major oscillator shells.  (There are no triples
+of  a  Wigner  molecule,  we  add  the  following  rotational               when N  =  2,  so  CCSD(T)  reduces  to  CCSD  in  that  case.)
+symmetry breaking perturbation to the Hamiltonian  ˆH                       All energies are expressed in Hartrees.  Bold values represent
+from Eq. (4),                                                               the best result for a given electron number and harmonic po-
+                                        [−|ri − r0|2     ]                  tential strength ω.  The CCSD(T) and DMC values are taken
+            ˆP = −µ∑       √  1                            ,        (13)    from Ref. 28.
+
+                        i    2πσ exp           2σ2
+where r0 is chosen to lie at the first maximum away from                    Ref. 28 were not extrapolated to the complete-basis-set
+the  origin  of  the  radial  density  n(r).   Dividing  by ℏω              (CBS) limit, they lie below the CCSD(T) energies from
+and measuring distances in units of l0, the perturbation                    Ref. 34, which were extrapolated.  We therefore compare
+added to  ˆH in Eq. 6 becomes                                               with Ref. 28. As shown in Table I, the ground-state ener-
+                                          [−|ri − r0|2    ]                 gies obtained with NNVMC are consistently better than
+           ˆP = −ηλ∑       √   1                            ,      (14)     the DMC and CCSD(T) energies.
+                        i     2πσ0 exp          2σ20                           We now consider adding the symmetry-breaking per-
+                                                                            turbation defined in Eq. (14). All calculations were made
+where η  = µ4πϵ0/e2  and σ  = σ0l0.  Both η  and σ0  are                    with  σ0  =  0.1.   The  results  reported  in  Table  II  show
+dimensionless.  Note that  ˆP  grows linearly with λ.  Ap-                  that, as λ increases, smaller values of η become sufficient
+pendix B shows that the separation of energy levels with                    to  produce  a  ground  state  with  substantial  symmetry
+different  center-of-mass  angular  momentum  is  of  order                 breaking.   We  measure  the  symmetry  breaking  by  first
+ℏω.   In  the  dimensionless  form  used  here,  where  ener-               calculating the angular single-particle density n(θ), mea-
+gies are expressed in units of ℏω,  this becomes a sepa-                    suring its root mean square deviation (RMSD) over one
+ration  of  order  unity  for  all  λ ≥  0.   Hence,  no  matter            period, and comparing against a critical value, chosen to
+how small the strengthen µ of the SO(2)-breaking per-                       be 0.01.  Electron densities for two example systems are
+turbation, it will be sufficient to mix states of different                 shown in Fig. 3 as functions of the perturbation strength
+center-of-mass angular momentum and freeze the rotat-                       η.  In the limit as η → 0, both have ground states with
+ing Wigner molecule when the interaction strength λ is                      angular momentum L = 0.  The number of blobs appear-
+large enough.  This is in agreement with condition 3.                       ing  when  the  symmetry  is  broken  matches  the  number
+                                                                            of particles, showing that the localization is not a trivial
+                                                                            interference effect.
+V.    COMPUTATIONAL RESULTS
+
+  We are unaware of any previous work on circular quan-                     VI.    CONCLUSION
+tum  dots  using  NNVMC,  so  we  compare  our  results
+against benchmarks computed using two other highly ac-                         Most  papers  on  Wigner  molecules  argue  that  they
+curate methods:  DMC and CCSD(T).28 The DMC and                             resemble  Wigner  crystals  in  the  homogeneous  electron
+NNVMC methods are variational, so the computed en-                          gas  and  are  caused  by  strong  interactions  and  correla-
+ergy  is  an  upper  bound  on  the  exact  ground-state  en-               tions.  As we demonstrated mathematically and compu-
+ergy and calculations that yield lower energies are bet-                    tationally, however, the states identified as static Wigner
+ter.   CCSD(T)  is not  variational  and may  yield results                 molecules in the literature to date are caused by simple
+below the exact ground-state energy.  Nevertheless, if the                  interference effects that have nothing to do with interac-
+NNVMC result happens to be lower than the CCSD(T)                           tions.  They can even be seen in non-interacting systems.
+result,  the  NNVMC  result  is  closer  to  the  exact  en-                We also discussed how sudden changes in the symmetry
+ergy.  Surprisingly, although the CCSD(T) energies from                     of the ground state of a quantum dot can be explained in
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                          8
+
+                       N      Sz      λ      ηmin                                    potential is low enough, eigenstates with many dif-
+                                      1      >1                                      ferent  center-of-mass  orbital  angular  momenta  lie
+                                      5      0.5                                     close in energy to the ground state.  Thus, apply-
+                       3      3/2    10      0.1                                     ing a small symmetry-breaking perturbation is suf-
+                                     15      0.1                                     ficient to mix states with a wide range of center-
+                                     20     0.05                                     of-mass angular momenta and collapse the system
+                                      1      >1                                      into a strongly symmetry-broken state.  The non-
+                                      5      0.5                                     uniform angular density that results constitutes a
+                       6        0    10      0.1                                     static Wigner molecule, caused by strong electron-
+                                     15     0.05                                     electron correlations.
+                                     20     0.05
+
+TABLE  II.  Minimum  value  of  η  necessary  to  collapse  dif-                 4.In  the  limit  as  the  interaction  strength  tends  to
+ferent  quantum  dots  into  a  symmetry-broken  ground  state.                      infinity  (ω  →  0),  the  strength  of  the  symmetry-
+We refer to a state as “symmetry-broken” if the root mean                            breaking  perturbation  required  to  create  a  static
+square deviation (RMSD) of the angular single-particle den-                          Wigner molecule with strong angular modulations
+sity  n(θ)  surpasses  a  critical  value,  chosen  to  be  0.01.   For              tends to zero.
+each quantum dot,  all values of η ∈ {0.01, 0.05, 0.1, 0.5, 1.0}
+were  checked.   For  the  weakest  interaction  strength  consid-           Concepts 2 and 4 were demonstrated mathematically in
+ered, λ = 1, setting η = 1 was insufficient to cause significant             Appendices  A  and  B  and  all  four  concepts  were  veri-
+circular symmetry breaking.                                                  fied computationally.  To the best of our knowledge, true
+                                                                             static Wigner molecules as defined above have not previ-
+                                                                             ously been observed.
+                                                                                Finally,  our  NNVMC  simulations  have  provided  new
+                                                                             benchmark results for the energies, electron densities and
+                                                                             pair-correlation  functions  of  quantum  dots  with  up  to
+                                                                             20  electrons.   More  systems  can  be  found  in  the  sup-
+                                                                             plementary information.  The new benchmarks are more
+                                                                             accurate  than  the  CCSD(T)  and  DMC  results  already
+                                                                             available in the literature.28
+
+
+                                                                             VII.    SUPPLEMENTARY MATERIAL
+
+FIG. 3.  Effect of the SO(2)-breaking perturbation defined in                   The authors have provided three kinds of supplemen-
+Eq. (14).  Top row:  N = 3, Sz = 3/2, L = 0, λ = 15.  Bottom                 tary material. The first is a document which explains the
+row:  N  =  6,  Sz  =  0,  L  =  0,  λ  =  15.   Columns  represent
+different  values  of  η,  from  left  to  right:   0,  0.01,  0.05,  0.1.   additional data available.  It also contains a table (Table
+Lengths are measured in units of l0.                                         S1) with ground state energies of several fully-polarized
+                                                                             quantum dots.  This table is also available as a CSV file
+                                                                             in the supplementary material and FigShare.  Lastly, we
+terms of level crossings and a modified version of Hund’s                    provide the electron density plots of the systems available
+rules.  Level crossings are not analogous to spontaneous                     in the supplementary material.
+symmetry breaking at a continuous phase transition and
+do not lead to the formation of Wigner molecules.
+  We then gave a better definition of Wigner molecules                       VIII.    AUTHOR CONTRIBUTIONS
+in terms of four concepts:
+   1.There  is  no  sharp  transition  between  the  normal                     Conceptualization,  APF,  GC,  HS  and  WMCF;  Data
+       and Wigner molecule regimes.                                          curation,  APF;  Formal  analysis,  APF,  GC,  HS  and
+                                                                             WMCF; Investigation, APF, GC and WMCF; Method-
+   2.If  the  ground  state  is  chosen  to  be  a  simultane-               ology, APF, GC and WMCF; Software, GC and HS; Val-
+       ous  eigenstate  of  energy  and  orbital  angular  mo-               idation, APF; Visualization, APF; Supervision, WMCF;
+       mentum,  the  electron  density  must  always  be  ro-                Funding  Acquisition  WMCF;  Writing  -  original  draft,
+       tationally  invariant.   Angular  modulations,  often                 APF; Writing - review and editing, APF, WMCF.
+       called  “rotating  Wigner  molecules”,  may  be  seen
+       in the pair-correlation function and grow smoothly                    IX.    FUNDING
+       in strength with the interaction.
+
+   3.If the interaction is strong enough, or, equivalently,                     APF’s  PhD  work  is  supported  by  the  UK  Engineer-
+       if  the  frequency  ω  associated  with  the  parabolic               ing and Physical Sciences Research Council under grant
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                          9
+
+EP/W524323/1.  Calculations were carried out with re-                        tionally uniform one-electron density
+sources provided by the Baskerville Accelerated Compute                                       ∫
+Facility through a UK Research and Innovation Access to                          n(r) = N        d2r2 . . . d2rN|ψ(r, r2, . . . , rN)|2.     (A2)
+HPC grant.  The authors acknowledge the Gauss Centre
+for Supercomputing e.V. (www.gauss-centre.eu) for pro-
+viding computing time through the John von Neumann                             Consider a rotation of the electron density,
+Institute  for  Computing  (NIC)  on  the  GCS  Supercom-
+puter JUWELS at J¨ulich Supercomputing Centre (JSC),                          n(R(θ)r) =
+and the EUROfusion consortium for providing comput-                                  ∫
+ing time on the Leonardo Supercomputer at CINECA in                            = N       d2r2 . . . d2rN|ψ(R(θ)r, r2, . . . , rN)|2
+Bologna.  The EUROfusion Consortium is funded by the                                 ∫
+European Union via the Euratom Research and Training                           = N       d2r2 . . . d2rN|ψ(R(θ)r, R(θ)r2, . . . , R(θ)rN)|2
+Programme (Grant Agreement No 101052200 — EURO-                                      ∫
+fusion).  Views and opinions expressed are however those                       = N       d2r2 . . . d2rN|eiLθψ(r, r2, . . . , rN)|2 = n(r),
+of the authors only and do not necessarily reflect those of
+the European Union or the European Commission.  Nei-                                                                                          (A3)
+ther the European Union nor the European Commission
+can be held responsible for them.                                            where R(θ) is a 2D rotation matrix,  and we have used
+                                                                             det(R(θ)) = 1.  Therefore, there always exists a basis for
+                                                                             the possibly degenerate space of ground states that has a
+X.    CONFLICTS OF INTEREST                                                  circularly symmetric electron density.  This implies that
+                                                                             the charge-density waves observed are artifacts of picking
+  The authors declare no conflict of interest.  The fund-                    a particular (in most cases real-valued) superposition of
+ing sponsors had no role in the design of the study;  in                     the degenerate ground states.  They are not interaction-
+the collection, analyses, or interpretation of data; in the                  driven effects.  As was shown in Fig. 1, they can even be
+writing of the manuscript, and in the decision to publish                    seen in the non-interacting limit.
+the results.
+
+
+                                                                             Appendix B: Separation of Variables
+XI.    DATA AVAILABILITY STATEMENT
+                                                                               This  appendix  demonstrates  that,  at  low  enough  ω,
+  The original contributions presented in the study are                      there  exist  a  large  number  of  states  near  the  ground
+included in the article and supplementary material, fur-                     state in energy, with different center-of-mass angular mo-
+ther inquiries can be directed to the corresponding au-                      menta.  Start with
+thors.                                                                                     (                           )
+                                                                               H = ∑         − ℏ2                        + ∑         e2
+                                                                                        i      2m∇2ri + 12mω2r2i             i<j 4πϵ0rij .   (B1)
+Appendix A: Electron density under SO(2) symmetry
+                                                                             Consider the following coordinate transformation
+  Electronic  angular  modulations  in  2D  quantum  dots                                                                    
+were  first  seen  using  DFT  within  the  local  spin  den-                           rc∆1∆2...       1   1     1   . . .     r1r2r3...
+sity approximation (LSDA), which showed a spin-density                                   =  1 1  −1   0   . . . ,          (B2)
+wave.20,21 Unrestricted Hartree-Fock showed both a spin-                                          N     0   1   −1  . . .
+density  wave  and  a  charge-density  wave.     However,                                                ...    ...      ...    ...
+this was soon explained in terms of the approximations
+made.39 Due to the SO(2) symmetry of the Hamiltonian
+under  a  collective  rotation  of  all  of  the  electron  coor-            where rc is the center of mass and ∆i =   1N (ri−ri+1) are
+dinates,  the set of ground states must transform under                      difference coordinates.  For convenience, we define A to
+an irreducible representation of SO(2).  As SO(2) is an                      be the matrix in Eq. (B2), including the 1/N  prefactor.
+Abelian  group,  its  representations  are  one  dimensional                 Noting that
+and can be written as eiLθ.  Hence                                                                                                 
+                                                                                                           N    0     0     0   . . .
+ψ(R(θ)r1, R(θ)r2, . . . , R(θ)rN) = eiLθψ(r1, r2, . . . , rN),                                           0    2   −1   0   . . . ,         (B3)
+                                                                 (A1)                    AAT  =   1         0  −1   2   −1  . . .
+                                                                                                    N 2     0    0   −1   2   . . .
+where L, the total angular momentum, takes integer val-                                                     ...     ...      ...      ...    ...
+ues.  We show below that all such states produce a rota-
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                        10
+
+we can write                                                                which is solved by the Fock-Darwin states.51 The corre-
+               N∑                                 N−1∑                      sponding center-of-mass energy eigenvalues are
+          ℏ2       ∇2ri =   ℏ2                          ∇2∆i                                       Ec
+         2m   i=1          2mN ∇2rc +  ℏ2mN 2      i=1                                             ℏω  = 2nc + |lc| + 1,                   (B11)
+
+                                  N−2∑
+                        −  ℏ2           ∇∆i ·∇∆i+1.         (B4)            where lc ∈ Z  is  the  center-of-mass  angular  momentum
+                           mN 2    i=1                                      and  nc ∈ Z≥0  is  the  center-of-mass  principal  quantum
+                                                                            number.   We  are  only  concerned  with  how  the  energy
+Consider now the harmonic potential term                                    depends on lc,  so set nc  = 0 and ignore the zero-point
+                                                                            energy to obtain
+          1        N∑
+          2mω2         r2i  = 12mω2xT x,                                                                Ec ∼ ℏω|lc|.                         (B12)
+                  i=1
+                          = 1                                               This implies that, as ω → 0, the difference in energy be-
+                              2mω2yT (A−1)T (A−1)y,                         tween eigenstates with different values of lc tends to zero.
+                          = 1                                               Although the part of the Schrodinger equation that de-
+                              2mω2yT By,                       (B5)         pends on ∆i also contributes to the total angular momen-
+                                                                            tum L,  in the small ω  limit,  there exist almost gapless
+where x = (r1  r2  . . .)T , y  = (rc  ∆1  . . .)T  and B  =                excitations  to  different  lc  and  hence  different  L.   This
+(AAT )−1.  As AAT  is block-diagonal in the rc sector, the                  proves that, for small enough ω, the second requirement
+form of B is                                                                for a Wigner molecule is satisfied.
+                                (N   0)                                        As a final comment, we have not yet considered spin.
+                          B =               ,                         (B6)  The Hamiltonian is spin independent, so spin only comes
+                                   0   C                                    into  play  in  the  form  of  exchange  statistics.   As  rc  =∑
+                                                                             1
+                                                                            N     i ri,  exchanging the positions of any two electrons
+where C is an N − 1 by N − 1 matrix.  Hence,                                has no effect on the center-of-mass wave function.  It is
+                                                                            the ∆i  part  of  the  wave  function  that  must  be  totally
+   1        N∑                                                              antisymmetric.   Hence,  in  the  small  ω  limit,  there  are
+   2mω2         r2i  = 12mNω2r2c + f(∆1, . . . ,∆N−1),    (B7)              low-energy excitations corresponding to different lc, and
+           i=1                                                              hence different L, even when spin is considered.
+
+for some complicated function f.  Therefore, the Hamil-
+tonian in terms of the new coordinates is given by
+
+                                                    N−1∑
+  H = −  ℏ22mN ∇2rc + ℏ22mNω2r2c −  ℏ2mN 2               ∇2∆i
+                                                    i=1
+                   N−2∑
+         +  ℏ2mN 2       ∇∆i ·∇∆i+1 + ~f(∆1, . . . ,∆N−1),
+                    i=1
+                                                                 (B8)
+
+where  we  have  noted  that  the  Coulomb  term  is  inde-
+pendent  of  rc  and  included  it  in  ~f.   The  Hamiltonian
+therefore separates into terms that depend only on the
+center of mass and terms that depend only on the rela-
+tive coordinates. The Schrodinger equation for the terms
+involving the center of mass is
+   (                                 )
+     −  ℏ22mN ∇2rc + 12mNω2r2c         ψ(rc) = Ecψ(rc).     (B9)
+
+  Now perform a change of variables, introducing the di-√
+mensionless variable q =           mNω
+                                     ℏ   rc, to obtain the equa-
+tion
+              (
+                −12∇2q + 12q2)ψ(q) = Ecℏω ψ(q),         (B10)
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                        11
+
+
+ 1L.  Jacak,  P.  Hawrylak,  and  A.  Wojs,  Quantum  dots  (Springer                     Phys. Rev. B 76, 085341 (2007).
+  Science & Business Media, 2013).                                                     40C. Yannouleas and U. Landman, Phys. Rev. B 69, 113306 (2004).
+ 2R. Ashoori, Nature 379, 413 (1996).                                                  41E. Wigner, Phys. Rev. 46, 1002 (1934).
+ 3L. Kouwenhoven and C. Marcus, Physics World 11, 35 (1998).                           42E. Wigner, Trans. Faraday Soc. 34, 678 (1938).
+ 4U.  Sivan,  Y.  Imry,  and  C.  Hartzstein,  Phys.  Rev.  B  39,  1242               43T. Smole´nski, P. E. Dolgirev, C. Kuhlenkamp, A. Popert, Y. Shi-
+  (1989).                                                                                 mazaki, P. Back, X. Lu, M. Kroner, K. Watanabe, T. Taniguchi,
+ 5F. Grillot, J. C. Norman, J. Duan, Z. Zhang, B. Dong, H. Huang,                         et al., Nature 595, 53 (2021).
+  W. W. Chow, and J. E. Bowers, Nanophotonics 9, 1271 (2020).                          44F.  Pederiva,  C.  Umrigar,  and  E.  Lipparini,  Physical  Review  B
+ 6K.  Jauregui,  W.  H¨ausler,  and  B.  Kramer,  Europhys.  Lett.  24,                   62, 8120 (2000).
+  581 (1993).                                                                          45R. F. Bishop and K. H. L¨uhrmann, Phys. Rev. B 26, 5523 (1982).
+ 7G.  Bester,  J.  Shumway,  and  A.  Zunger,  Phys.  Rev.  Lett.  93,                 46M. Lewin, E. H. Lieb, and R. Seiringer, Phys. Rev. B 100, 035127
+  047401 (2004).                                                                          (2019).
+ 8C. Kloeffel and D. Loss, Annu. Rev. Condens. Matter Phys. 4,                         47C.  Yannouleas  and  U.  Landman,  Phys.  Rev.  Lett.  82,  5325
+  51 (2013).                                                                              (1999).
+ 9D. Loss and D. P. DiVincenzo, Phys. Rev. A 57, 120 (1998).                           48S.  M.  Reimann  and  M.  Manninen,  Rev.  Mod.  Phys.  74,  1283
+10M. A. Eriksson, M. Friesen, S. N. Coppersmith, R. Joynt, L. J.                          (2002).
+  Klein, K. Slinker, C. Tahan, P. Mooney, J. Chu, and S. Koester,                      49J.  Mitroy,  S.  Bubin,  W.  Horiuchi,  Y.  Suzuki,  L.  Adamowicz,
+  Quantum Inf. Process. 3, 133 (2004).                                                    W. Cencek, K. Szalewicz, J. Komasa, D. Blume, and K. Varga,
+11D. Culcer, A. Saraiva, B. Koiller, X. Hu, and S. Das Sarma, Phys.                       Rev. Mod. Phys. 85, 693 (2013).
+  Rev. Lett. 108, 126804 (2012).                                                       50J.  A.  Sheikh,  J.  Dobaczewski,  P.  Ring,  L.  M.  Robledo,  and
+12B. Reusch and H. Grabert, Phys. Rev. B 68, 045309 (2003).                               C. Yannouleas, J. Phys. G: Nucl. Part. Phys. 48, 123001 (2021).
+13D. Pfannkuche, V. Gudmundsson, and P. A. Maksym, Phys. Rev.                          51L.  P.  Kouwenhoven,  D.  Austing,  and  S.  Tarucha,  Rep.  Prog.
+  B 47, 2244 (1993).                                                                      Phys. 64, 701 (2001).
+14U.  De  Giovannini,  F.  Cavaliere,  R.  Cenni,  M.  Sassetti,  and                  52C.  Yannouleas  and  U.  Landman,  Rep.  Prog.  Phys.  70,  2067
+  B. Kramer, New J. Phys. 9, 93 (2007).                                                   (2007).
+15S. Reimann, M. Koskinen, and M. Manninen, Phys. Rev. B 62,                           53H.-M.  M¨uller  and  S.  Koonin,  Physical  Review  B  54,  14532
+  8108 (2000).                                                                            (1996).
+16U.  Merkt,  J.  Huser,  and  M.  Wagner,  Phys.  Rev.  B  43,  7320                  54A.  Beekman,  L.  Rademaker,  and  J.  Van  Wezel,  SciPost  Phys.
+  (1991).                                                                                 Lecture Notes , 011 (2019).
+17S. A. Mikhailov, Phys. Rev. B 65, 115312 (2002).                                     55J.  S.  Spencer  and  D.  Pfau,  FermiNet  Code  Repository  (2020),
+18S. A. Mikhailov, Phys. Rev. B 66, 153313 (2002).                                        http://github.com/deepmind/ferminet.
+19B. Szafran,  F. Peeters,  S. Bednarek, and J. Adamowski, Phys.                       56D. Pfau, J. S. Spencer, A. G. Matthews, and W. M. C. Foulkes,
+  Rev. B 69, 125344 (2004).                                                               Phys. Rev. Res. 2, 033429 (2020).
+20M. Koskinen, M. Manninen, and S. Reimann, Phys. Rev. Lett.                           57J. S. Spencer, D. Pfau, A. Botev, and W. M. C. Foulkes,  (2020),
+  79, 1389 (1997).                                                                        arXiv:2011.07125 [physics.comp-ph].
+21M. Borgh, M. Toreblad, M. Koskinen, M. Manninen, S. ˚Aberg,                          58D. Pfau, S. Axelrod, H. Sutterud, I. von Glehn, and J. S. Spencer,
+  and S. Reimann, Int. J. Quantum Chem. 105, 817 (2005).                                  (2024), arXiv:2308.16848 [physics.comp-ph].
+22H. Jiang, H. U. Baranger, and W. Yang, Phys. Rev. B 68, 165337                       59Z. Lu and W. Fu, arXiv preprint arXiv:2311.17595  (2023).
+  (2003).                                                                              60X.  Li,  Z.  Li,  and  J.  Chen,  Nature  Communications  13,  7895
+23K. Hirose and N. S. Wingreen, Phys. Rev. B 59, 4604 (1999).                             (2022).
+24J.  Feng,  H.  Dong,  L.  Yu,  and  L.  Dong,  J.  Mater.  Chem.  C  5,              61G. Cassella, H. Sutterud, S. Azadi, N. Drummond, D. Pfau, J. S.
+  5984 (2017).                                                                            Spencer, and W. M. C. Foulkes, Phys. Rev. Lett. 130, 036401
+25A. Harju, S. Siljam¨aki, and R. M. Nieminen, Phys. Rev. B 65,                           (2023).
+  075309 (2002).                                                                       62G. Cassella, W. M. C. Foulkes, D. Pfau, and J. S. Spencer, Nat.
+26B. Kandemir, Phys. Rev. B 72, 165350 (2005).                                            Commun. 15, 5214 (2024).
+27J.  Kim,  D.  Melnikov,  et  al.,  in  Physical  Models  for  Quantum                63W. T. Lou, H. Sutterud, G. Cassella, W. M. C. Foulkes, J. Knolle,
+  Dots (Jenny Stanford Publishing, 2021) pp. 523–536.                                     D.  Pfau,  and  J.  S.  Spencer,  Phys.  Rev.  X  14,  021030  (19pp)
+28M. P. Lohne, G. Hagen, M. Hjorth-Jensen, S. Kvaal, and F. Ped-                          (2024).
+  eriva, Phys. Rev. B 84, 115302 (2011).                                               64X. Li, C. Fan, W. Ren, and J. Chen, Physical Review Research
+29M. Rontani, C. Cavazzoni, D. Bellucci, and G. Goldoni, J. Chem.                         4, 013021 (2022).
+  Phys. 124 (2006).                                                                    65R. Li, H. Ye, D. Jiang, X. Wen, C. Wang, Z. Li, X. Li, D. He,
+30S. Blundell and K. Joshi, Phys. Rev. B 81, 115323 (2010).                               J.  Chen,  W.  Ren,  et  al.,  Nature  Machine  Intelligence  6,  209
+31J. I. Climente, A. Bertoni, M. Rontani, G. Goldoni, and E. Moli-                        (2024).
+  nari, Phys. Rev. B 74, 125303 (2006).                                                66J. Hermann, Z. Sch¨atzle, and F. No´e, Nature Chemistry 12, 891
+32R. Egger, W. H¨ausler, C. Mak, and H. Grabert, Phys. Rev. Lett.                         (2020).
+  82, 3320 (1999).                                                                     67M.  T.  Entwistle,  Z.  Sch¨atzle,  P.  A.  Erdman,  J.  Hermann,  and
+33I.  Heidari,  S.  Pal,  B.  Pujari,  and  D.  Kanhere,  J.  Chem.  Phys.                F. No´e, Nature Communications 14, 274 (2023).
+  127 (2007).                                                                          68Z. Sch¨atzle, P. B. Szab´o, M. Mezera, J. Hermann, and F. No´e,
+34F.  Salihbegovi´c,  A.  Gallo,  and  A.  Gr¨uneis,  Phys.  Rev.  B  105,                The Journal of Chemical Physics 159 (2023).
+  115111 (2022).                                                                       69F. Vicentini, D. Hofmann, A. Szab´o, D. Wu, C. Roth, C. Giuliani,
+35E. Waltersson, C. J. Wessl´en, and E. Lindroth, Phys. Rev. B 87,                        G. Pescia, J. Nys, V. Vargas-Calder´on, N. Astrakhantsev, et al.,
+  035112 (2013).                                                                          SciPost Physics Codebases , 007 (2022).
+36B. Reusch, W. H¨ausler, and H. Grabert, Phys. Rev. B 63, 113313                      70K. Choo, A. Mezzacapo, and G. Carleo, Nature communications
+  (2001).                                                                                 11, 2368 (2020).
+37T. Thakur and B. Szafran, Phys. Rev. B 106, 205304 (2022).                           71I.  von  Glehn,   J.  S.  Spencer,  and  D.  Pfau,  arXiv  preprint
+38H. Li, Z. Xiang, A. P. Reddy, T. Devakul, R. Sailus, R. Baner-                          arXiv:2211.13672  (2022).
+  jee,  T.  Taniguchi,  K.  Watanabe,  S.  Tongay,  A.  Zettl,  L.  Fu,                72M.  Scherbela,  R.  Reisenhofer,  L.  Gerard,  P.  Marquetand,  and
+  M. F. Crommie, and F. Wang,  (2023), arXiv:2312.07607 [cond-                            P. Grohs, Nature Computational Science 2, 331 (2022).
+  mat.mes-hall].                                                                       73M. Scherbela, L. Gerard, and P. Grohs, Nature Communications
+39A. Ghosal, A. G¨u¸cl¨u, C. Umrigar, D. Ullmo, and H. U. Baranger,                       15, 120 (2024).
+Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                        12
+
+
+74M. Wilson, N. Gao, F. Wudarski, E. Rieffel, and N. M. Tubman,
+  arXiv preprint arXiv:2103.12570  (2021).
+       Interaction-Induced Symmetry Breaking in Circular Quantum Dots                                                                        13
+
+       SUPPLEMENTARY MATERIAL                                                                                          4         0.25       9.10084(2)
+                                                                                                                       4         0.5       11.32063(3)
+          In the main text, we support our theory for the forma-                                                       4         0.75      17.32070(5)
+       tion of Wigner molecules in quantum dots with neural-                                                           4         1.0        31.5525(1)
+       network  variational  Monte  Carlo  calculations.   As  dis-                                                    5         0.0       11.57910(2)
+       cussed,  the  results  obtained  improve  upon  the  existing                                                   5         0.25      12.79801(2)
+                                                                                                                       5         0.5       16.39926(3)
+       calculations found in the literature.  As such, we provide                                                      5         0.75      26.04026(5)
+       an extensive set of calculations for several quantum dots.                                                      5         1.0         48.769(8)
+       We use the following Hamiltonian,                                                                               6         0.0       14.86210(2)
+
+                    N∑(                      )       N∑   N∑                                                           TABLE III: (continued)
+            ˆH =          −1                    +                   λ
+                             2∇2i + 12r2i                      |ri − rj|,     (B13)                                   N      log10(λ)         E
+                   i=1                              i=1  j>i
+                                                                                                                       6         0.25      16.67181(2)
+       where                                                                                                           6         0.5       21.98945(4)
+                          √                                                                                            6         0.75      36.08534(6)
+                               ℏ                                                                                       6         1.0        69.0283(2)
+                   l0 =      mω ,            λ =      e24πϵ0l0ℏω ,            (B14)                                    7         0.0       19.16645(2)
+                                                                                                                       7         0.25      21.61424(2)
+       energies are measured in units of ℏω, lengths in units of                                                       7         0.5       28.79437(5)
+       l0, ω is the harmonic potential strength, m is the electron                                                     7         0.75      47.78443(8)
+       mass,  e  is  the  electron  charge, ℏ  is  the  reduced  Plank                                                 8         0.0       23.52427(3)
+       constant,  and  ϵ0  is  the  permittivity  of  free  space.   We                                                8         0.25      26.71886(3)
+       simulate fully spin-polarized quantum dots with a large                                                         8         0.5       36.06438(5)
+                                                                                                                       8         0.75      60.68880(8)
+       range of electron numbers N.  The values of λ are chosen                                                        8         1.0         118.13(3)
+       such that they are logarithmically spaced from 1 to 10.                                                        11         0.0       37.87611(3)
+       Some  simulations  failed  to  converge,  these  cases  have                                                   11        0.25      43.88140(3)
+       been omitted.  The results can be found in Table III, and                                                      11         0.5       61.30126(5)
+       in  CSV  format  as  further  supplementary  information.                                                      11        0.75      106.6226(1)
+       Note that in the main text, the energies obtained were                                                         11         1.0        212.583(8)
+       converted  to  Hartrees  for  direct  comparison  with  the                                                    12         0.0       43.39484(3)
+       literature, but we have not done so here.  We have also                                                        12        0.25      50.47874(4)
+       calculated  the  single-particle  densities,  which  can  be                                                   12         0.5       70.99713(5)
+       found online as further supplementary information.                                                             12        0.75      124.2827(1)
+                                                                                                                      13         0.0       48.97396(3)
+                                                                                                                      13        0.25      57.25686(4)
+TABLE III: Ground state energies E of quantum dots. N is the number                                                   13         0.5       81.19072(6)
+of particles and λ is the Coulomb interaction strength.                                                               13        0.75      143.1121(1)
+                                                                                                                      18         0.0       80.39300(4)
+                               N      log10(λ)         E                                                              18        0.25      95.74364(4)
+                                2         0.0       3.062474(9)                                                       18         0.5      139.74746(8)
+                                2         0.25      3.195002(9)                                                       19         0.0       87.19996(4)
+                                2         0.5       3.596626(8)                                                       19        0.25     104.21119(4)
+                                2         0.75      4.725604(9)                                                       19         0.5      152.89083(6)
+                                2         1.0        7.52905(2)                                                       20         0.0       94.05612(3)
+                                3         0.0        5.18665(1)                                                       20        0.25     112.82784(8)
+                                3         0.25       5.58173(1)                                                       20         0.5      166.43775(6)
+                                3         0.5        6.75805(1)                                                       27         0.0      148.86893(5)
+                                3         0.75       9.95997(2)                                                       27        0.25     181.62817(6)
+                                3         1.0       17.58717(2)                                                       27         0.5       274.4751(1)
+
+                                4         0.0        8.35402(2)

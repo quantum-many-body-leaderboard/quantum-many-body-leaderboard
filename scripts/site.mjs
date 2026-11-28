@@ -531,6 +531,10 @@ function hamiltonian(inst) {
       // RULES.md 2.1 (2026-11-11): t = 1, on-site (U/2) n(n - 1), fixed boson number.
       return { formula: `H = &minus;t ${sum(nn)} (b<sup>&dagger;</sup><sub>i</sub>b<sub>j</sub> + h.c.) + (U/2) ${sum("i")} n<sub>i</sub>(n<sub>i</sub> &minus; 1)`,
         note: `Bose-Hubbard model: ${p.N_b} bosons on ${inst.n_sites} sites (n = ${+(p.N_b / inst.n_sites).toPrecision(6)}), t = 1, U = ${p.U}. Sources that call the hopping J are in units of J = t; a source written with U n(n &minus; 1) and no &frac12; has U = 2 &times; its coupling. A cutoff on the occupation per site is a subspace: exact diagonalization in it is variational.${inst.cluster ? ` Cluster: ${esc(inst.cluster)}.` : ""}` };
+    case "QDot2D":
+      // Track 5 (RULES.md 16.2): a strictly 2D harmonic trap with the bare Coulomb interaction, no field.
+      return { formula: `H = ${sum("i")} (&minus;&frac12; &nabla;<sub>i</sub><sup>2</sup> + &frac12; &omega;<sup>2</sup> r<sub>i</sub><sup>2</sup>) + ${sum("i&lt;j")} 1/|r<sub>i</sub> &minus; r<sub>j</sub>|`,
+        note: `Two-dimensional quantum dot: N<sub>&uarr;</sub> = ${p.N_up}, N<sub>&darr;</sub> = ${p.N_dn} electrons in an isotropic harmonic trap of frequency &omega; = ${p.omega}, no magnetic field, in effective atomic units (&hbar; = m* = e<sup>2</sup>/&epsilon; = 1). The energy is the lowest at these electron numbers over all angular momenta. Sources that print energies in units of &hbar;&omega;, or set the interaction strength &lambda; = 1/&radic;&omega;, are converted by the loader.` };
     default:
       return { formula: null,
         note: `An impurity model from VarBench (<code>${esc(inst.lattice)}</code>). VarBench defines its Hamiltonian, so it is not restated here. It has no meaningful per-site energy.` };
@@ -933,17 +937,19 @@ const splitNote = i => {
 let pickerCache = null;
 const picker = () => pickerCache ??= MODELS.filter(([m]) => PICKS.has(m)).map(([model, name]) => {
   const picks = PICKS.get(model);
-  const drawn = picks.reduce((a, p) => a + drawnRows(p.inst).length, 0);
+  // An instance can sit in two tabs (the quantum dots' two views): counted once.
+  const once = [...new Set(picks.map(p => p.inst))];
+  const drawn = once.reduce((a, i) => a + drawnRows(i).length, 0);
   const tabs = [...Map.groupBy(picks, p => p.tab)].map(([label, ps]) => ({ label, count: ps.reduce((a, p) => a + drawnRows(p.inst).length, 0),
     openInst: ps.filter(p => isOpen(p.inst)).length,
     open: ps.filter(p => isOpen(p.inst)).reduce((a, p) => a + drawnRows(p.inst).length, 0) }))
     .sort((a, b) => b.count - a.count);
   const dims = [...new Set(picks.flatMap(p => p.dims.map(d => d[0])))];
   const cards = {};
-  const inst = picks.map(({ inst: i, tab, dims: d }) => {
+  const inst = picks.map(({ inst: i, tab, dims: d, x }) => {
     const div = perSiteDivisor(i) ?? 1, b = classBest(i);
     return {
-      t: tabs.findIndex(x => x.label === tab), N: i.n_sites, ...(diatomicR(i) != null ? { x: diatomicR(i) } : {}), o: +isOpen(i), d: Object.fromEntries(d.map(([k, l, o]) => [k, [l, o]])), ...(splitNote(i) ? { n: splitNote(i) } : {}),
+      t: tabs.findIndex(x => x.label === tab), N: i.n_sites, ...(x != null ? { x } : diatomicR(i) != null ? { x: diatomicR(i) } : {}), o: +isOpen(i), d: Object.fromEntries(d.map(([k, l, o]) => [k, [l, o]])), ...(splitNote(i) ? { n: splitNote(i) } : {}),
       r: drawnRows(i).map(r => {
         const id = rowId(i, r), flagged = !!r.defect || b.below.includes(r);
         cards[id] = rowCard(r, i);
@@ -953,10 +959,11 @@ const picker = () => pickerCache ??= MODELS.filter(([m]) => PICKS.has(m)).map(([
   });
   const slug = pickerSlug(model);
   return {
-    file: { model, name, unit: perSiteLabel(picks[0].inst), ...(MOL_MODELS.has(model) ? { xLabel: "results at the setting chosen above, highest energy first" } : {}), tabs: tabs.map(x => ({ ...x, glyph: latticeGlyph(model, x.label) })), dims, inst, cards },
+    file: { model, name, unit: perSiteLabel(picks[0].inst), ...(MOL_MODELS.has(model) ? { xLabel: "results at the setting chosen above, highest energy first" } : {}),
+      ...(model === "QDot2D" ? { xName: "trap frequency ω (Ha*)", xLog: true, nName: "electrons N" } : {}), tabs: tabs.map(x => ({ ...x, glyph: latticeGlyph(model, x.label) })), dims, inst, cards },
     info: { model, slug, name, about: about(model), formula: formula(model), formulaBlock: formula(model, true), glyph: modelGlyph(model), glyphBig: modelGlyph(model, "pk-glyph pk-big"),
-      energies: picks.reduce((a, p) => a + p.inst.rows.length, 0), drawn,
-      open: picks.filter(p => isOpen(p.inst)).length, tabs: tabs.map(x => ({ ...x, glyph: latticeGlyph(model, x.label) })) },
+      energies: once.reduce((a, i) => a + i.rows.length, 0), drawn,
+      open: once.filter(isOpen).length, tabs: tabs.map(x => ({ ...x, glyph: latticeGlyph(model, x.label) })) },
   };
 });
 const HERO_SCRIPT = fs.readFileSync("scripts/assets/hero.js", "utf8");
@@ -1097,6 +1104,7 @@ const MODEL_WORDS = {
   HEG2D: "jellium electron-gas heg continuum 2d",
   Hchain: "hydrogen h-chain molecule quantum-chemistry 1d",
   Hsheet: "hydrogen h-sheet molecule quantum-chemistry 2d",
+  QDot2D: "quantum-dot qdot artificial-atom harmonic-trap electrons continuum 2d",
 };
 const SHAPE_WORDS = { chain: "1d one-dimensional", square: "2d", rectangular: "2d rectangle", triangular: "2d triangle",
   kagome: "2d", shuriken: "2d", pyrochlore: "3d", honeycomb: "2d hexagonal", ladder: "ladder quasi-1d" };
@@ -1180,6 +1188,7 @@ function searchIndex(inst, name) {
     add(`w=${p.w} ω=${p.w} omega=${p.w} g=${p.g} ${p.spinless ? "spinless" : "spinful"} electrons=${ne} ${ne === 1 ? "polaron" : ne === 2 ? "bipolaron" : ""}`);
     if (ne === n && !p.spinless) add("half-filling half-filled");
   }
+  if (inst.model === "QDot2D") add(`electrons=${n} ω=${p.omega} omega=${p.omega} w=${p.omega} ${p.N_up === p.N_dn ? "unpolarized closed-shell" : p.N_dn === 0 ? "polarized" : ""}`);
   if (inst.model === "BoseHubbard") {
     add(`bosons=${p.N_b} n=${+(p.N_b / n).toPrecision(6)} u/j=${p.U}`);
     if (p.N_b === n) add("unit-filling unit-density");
@@ -1306,8 +1315,8 @@ function instancesPage() {
     const lattices = [...new Set(group.map(latticeOf))].sort();
     const bands = SIZE_BANDS.filter(([key]) => group.some(i => sizeBand(i) === key));
     const badges = `<div class="quick">
-      <span class="muted">lattice</span>${lattices.map(l => `<button type="button" data-lattice="${esc(l)}">${esc(l)}</button>`).join("")}
-      ${bands.length > 1 ? `<span class="muted">size</span>${bands.map(([key, , label]) => `<button type="button" data-size="${key}">${label}</button>`).join("")}` : ""}
+      <span class="muted">${model === "QDot2D" ? "trap" : "lattice"}</span>${lattices.map(l => `<button type="button" data-lattice="${esc(l)}">${esc(l)}</button>`).join("")}
+      ${bands.length > 1 ? `<span class="muted">size</span>${bands.map(([key, , label]) => `<button type="button" data-size="${key}">${model === "QDot2D" ? label.replace("sites", "electrons") : label}</button>`).join("")}` : ""}
     </div>`;
     return `<section data-model="${model}">
       <h2 id="${model.toLowerCase()}">${esc(name)}<a class="anchor" href="#${model.toLowerCase()}" aria-label="Link to this section">#</a></h2>
@@ -1568,8 +1577,8 @@ function instancePage(inst) {
     `${el.padEnd(3)}${r.map(x => x.toFixed(6).padStart(13)).join("")}`).join("\n")}</pre></details>`;
   // Holstein and Hubbard-Holstein (2026-11-16): symbols keep their case (an uppercased ω is Ω), the
   // spin flag reads as spinless or spin-1/2, and the electron count is not confused with the site count.
-  const hol = /Holstein$/.test(inst.model) || inst.model === "BoseHubbard"; // Bose-Hubbard: t and U keep their case too
-  const HOL_DT = { t: "t", w: "ω", g: "g", U: "U", N_up: "N↑", N_dn: "N↓", N_b: "N<sub>b</sub>" };
+  const hol = /Holstein$/.test(inst.model) || inst.model === "BoseHubbard" || inst.model === "QDot2D"; // their symbols keep their case
+  const HOL_DT = { t: "t", w: "ω", g: "g", U: "U", N_up: "N↑", N_dn: "N↓", N_b: "N<sub>b</sub>", omega: "ω" };
   const params = Object.entries(inst.params ?? {})
     .map(([k, v]) => hol && k === "spinless"
       ? `<div><dt>spin</dt><dd>${v ? "spinless" : "spin-1/2"}</dd></div>`
@@ -1597,9 +1606,9 @@ ${bestBox}
   ${variant ? `<p>${variant}</p>` : ""}
   ${relabel ? `<p>${relabel}</p>` : ""}
   <dl class="facts">
-    <div><dt>${/^HEG/.test(inst.model) ? "cell" : H_MODELS.has(inst.model) ? "geometry" : "lattice"}</dt><dd>${esc(inst.lattice)}</dd></div>
-    <div><dt>${/^HEG/.test(inst.model) ? "electrons" : H_MODELS.has(inst.model) || MOL_MODELS.has(inst.model) ? "atoms" : "sites"}</dt><dd class="num">${inst.n_sites}</dd></div>
-    <div><dt>boundary</dt><dd>${inst.boundary ? esc(boundaryLabel(inst) ?? "periodic") : "&mdash;"}</dd></div>
+    <div><dt>${/^HEG/.test(inst.model) ? "cell" : H_MODELS.has(inst.model) ? "geometry" : inst.model === "QDot2D" ? "trap" : "lattice"}</dt><dd>${esc(inst.lattice)}</dd></div>
+    <div><dt>${/^HEG/.test(inst.model) || inst.model === "QDot2D" ? "electrons" : H_MODELS.has(inst.model) || MOL_MODELS.has(inst.model) ? "atoms" : "sites"}</dt><dd class="num">${inst.n_sites}</dd></div>
+    ${inst.model === "QDot2D" ? "" : `<div><dt>boundary</dt><dd>${inst.boundary ? esc(boundaryLabel(inst) ?? "periodic") : "&mdash;"}</dd></div>`}
     ${params}
     <div><dt>energies</dt><dd class="num">${inst.rows.length}</dd></div>
   </dl>
@@ -1609,6 +1618,8 @@ ${bestBox}
     : H_MODELS.has(inst.model)
     ? `Stored as a total energy in Hartree, nuclear repulsion included (<a href="${RULES}#13-track-3-atoms-molecules-and-solids">rules &sect;13</a>); quoted here as
     <code>${perSiteLabel(inst)}</code>, the energy per atom`
+    : inst.model === "QDot2D"
+    ? `Stored and quoted as the total energy in effective Hartree (<a href="${RULES}#16-track-5-two-dimensional-quantum-dots">rules &sect;16</a>), <code>${perSiteLabel(inst)}</code>`
     : `Stored as a total energy; quoted here as
     <code>${perSiteLabel(inst)}</code>, which is what the papers report`}
     (<a href="${DATA}#units-and-conventions">how the conversion works</a>).</p>
@@ -1656,10 +1667,10 @@ const MODEL_PHRASE = {
   ShastrySutherland: "the Shastry-Sutherland model", Hubbard: "the Hubbard model", tV: "the spinless t-V model", tJ: "the t-J model",
   Holstein: "the Holstein model", HubbardHolstein: "the Hubbard-Holstein model", BoseHubbard: "the Bose-Hubbard model",
   TFIsing: "the transverse-field Ising model", Impurity: "the impurity model", HEG3D: "the 3D homogeneous electron gas",
-  HEG2D: "the 2D homogeneous electron gas", Hchain: "the hydrogen chain", Hsheet: "the hydrogen sheet",
+  HEG2D: "the 2D homogeneous electron gas", Hchain: "the hydrogen chain", Hsheet: "the hydrogen sheet", QDot2D: "the two-dimensional quantum dot",
 };
 function ledeText(inst, shown) {
-  const lattice = !/^HEG|^H(chain|sheet)$|^Impurity$/.test(inst.model);
+  const lattice = !/^HEG|^H(chain|sheet)$|^Impurity$|^QDot2D$/.test(inst.model);
   const where = esc(instanceLabel(inst)) + (lattice && !BOUNDARY[inst.boundary] ? ", periodic boundaries" : "");
   const n = inst.rows.length;
   const said = ([tag, r]) => {

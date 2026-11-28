@@ -86,6 +86,7 @@ export const MODELS = [
   ["Hsheet", "Hydrogen sheet"],
   ["Atom", "Atom"],
   ["Molecule", "Molecule"],
+  ["QDot2D", "Quantum dot, 2D"],
 ];
 
 // Track 3 atoms and molecules (RULES.md 13.1): <element|formula-geometry>_q<charge>_s<N_up - N_dn>_<basis>[_<variant>...].
@@ -166,6 +167,9 @@ export function geometry(inst) {
 export function instanceLabel(inst) {
   if (inst.model === "Impurity") return `${inst.lattice}, size ${inst.n_sites}`;
   const p = inst.params ?? {};
+  // Track 5 (RULES.md 16.1): the electron numbers and the trap frequency.
+  if (inst.model === "QDot2D")
+    return [`${inst.n_sites} electron${inst.n_sites === 1 ? "" : "s"}`, p.N_dn === 0 || p.N_up === 0 ? "polarized" : p.N_up === p.N_dn ? "unpolarized" : `N↑ = ${p.N_up}, N↓ = ${p.N_dn}`, `ω = ${p.omega}`].join(", ");
   if (/^HEG/.test(inst.model))
     return [geometry(inst), `rs = ${p.rs}`, p.N_dn === 0 || p.N_up === 0 ? "polarized" : p.N_up === p.N_dn ? "unpolarized" : `N↑ = ${p.N_up}, N↓ = ${p.N_dn}`,
       ...(p.twist && p.twist !== "Gamma" ? [`twist ${p.twist}`] : [])].join(", ");

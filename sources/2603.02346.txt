@@ -1,0 +1,938 @@
+                      Large Electron Model:  A Universal Ground State Predictor
+
+                                        Timothy  Zaklama,1,∗   Max  Geier,1  and  Liang  Fu1,†
+            1Department of Physics,  Massachusetts Institute of Technology,  Cambridge,  Massachusetts 02139,  USA
+
+                  We  introduceLarge  Electron  Model,  a  single  neural  network  model  that  produces  variational
+                wavefunctions of interacting electrons over the entire Hamiltonian parameter manifold.  Our model
+                employs the Fermi Sets architecture [1], a universal representation of many-body fermionic wavefunc-
+                tions, which is further conditioned on Hamiltonian parameters and particle number.  For interacting
+                electrons in a two-dimensional harmonic potential, a single model accurately predicts the ground
+                state wavefunction while generalizing across unseen coupling strengths and particle-number sectors,
+                producing both accurate real-space charge densities and ground state energies, even up to 50 par-
+                ticles.  Our results establish a foundation model method for material discovery that is grounded in
+                the variational principle, while accurately treating strong electron correlation beyond the capacity
+                of density functional theory.
+
+
+                       INTRODUCTION                                         mean-field method [8–12].  More recently, aprovablyuni-
+                                                                            versal Fermi network has been found,  which is capable
+  A  central  goal  of  materials  science  is  to  predict  new            of approximating any continuous Fermi wavefunctions to
+properties  of  matter  before  they  are  measured.   If  this             arbitrary accuracy using only a small number of Slater
+goal were achieved at scale, it would change how we dis-                    determinants [1].
+cover materials, design molecules, and engineer quantum                        By optimizing the network parameters through Monte
+devices.   While  trial  and  error  dominates  the  domain,                Carlo  energy  minimization,  fermionic  NNs  are  able  to
+accurate prediction of candidate materials with targeted                    solve the many-electron Schr¨odinger equation variation-
+functionality  could  transform  materials  research.   The                 ally,  and find an accurate ground state energy and full
+rise of artificial intelligence (AI) raises the question:  can              quantum many-body wavefunction, from whichallstatic
+AI predict new, experimentally verifiable material prop-                    and thermodynamic properties can be determined.  De-
+erties?    So  far,  studies  in  materials  through  AI  have              spite achieving high accuracy on many atomic, molecular
+largely relied on existing datasets of experimentally mea-                  and solid-state systems, the prevalent workflow of neural-
+sured  material  properties.   But  the  properties  we  ulti-              network variational Monte Carlo (NN–VMC) still opti-
+mately  care  about—equation  of  state,  transport,  mag-                  mizes a new network for each Hamiltonian and each pa-
+netism,  superconductivity,  chemical  reactivity—are  all                  rameter choice from scratch, without the ability to reuse
+determined by the dynamics of interacting electrons as                      computation across different systems or sizes.
+governed by the physical laws of quantum mechanics.                            The  missing  piece  is  a  foundation  model  approach
+  Reliable prediction beyond what has already been mea-                     that solves for the many-electron quantum wavefunction
+sured therefore must come from solving many interacting                     across  a  manifold  of  physical  settings  with  one  shared
+electrons at scale.  While first-principles electronic struc-               set of parameters [13–23].  Broadly speaking, foundation
+ture is the most promising route to reliable prediction,                    models are trained on diverse and vast data sets to learn
+accurate methods remain expensive and system specific,                      to predict beyond the available data.  Applied to the ma-
+which is where progress has been slow for decades.  Den-                    terials context, foundation models replace single-instance
+sity functional theory (DFT) has been the workhorse of                      solvers with parameter-sharing networks that learn trans-
+electronic  structure  calculations  because  it  is  versatile             ferable structure and enable rapid prediction after train-
+and  scalable,  enabling  routine  calculations  on  systems                ing.  In our many-electron setting, supervised training is
+with a large number of electrons.   However,  despite its                   not viable, as the important problems do not come with
+widespread success, DFT is not variational, does not pro-                   ground-truth wavefunctions or energies at large system
+duce many-body ground state wavefunctions, and com-                         size.  For solving the many-electron problem at scale, a
+pletely fails in strongly correlated materials such as frac-                viable  foundation  model  must  learn  unsupervised  from
+tional Chern insulators or strong-coupling superconduc-                     the governing physical principle itself.
+tors.                                                                          In  this  work,   we  introduceLarge   Electron   Model
+                                                                            (LEM), a foundation model for quantum wavefunctions
+  Recently, a new approach to solve the many-electron                       of  many-electron  systems  in  the  continuum.    LEM  is
+problem using fermionic neural networks (NNs) [2–5] has                     a  single  parameter-sharing  network  that  conditions  on
+shown great promise.  In particular, self-attention neural                  Hamiltonian  parameters,  such  as  interaction  strength,
+networks [6,7] are shown to accurately represent a wide                     and particle number,  and directly predicts the ground-
+variety of interacting electron states, including strongly                  state wavefunction for Hamiltonians it never saw.  The
+correlated,  highly  entangled,  and  topologically  ordered                model is fully unsupervised, thus it requires no reference
+quantum matter that cannot be treated by DFT or any                         solutions, no labeled training data, and no precomputed
+                                                                                                                                                            2
+
+datasets;  it  is  optimized  end-to-end  by  variational  en-
+ergy minimization.  The model is thus a universal ground
+state predictor that is variational by construction, rival-
+ing the universality of DFT yet surpassing its reach in
+regimes of strong correlations, and guaranteeing a more
+interpretable and holistic solution.
+   Our foundation model is built from auniversalFermi
+wavefunction ansatz,  which factorizes the wavefunction
+into  an  antisymmetric  single-particle  component  and  a
+symmetric correlation component [1,24].  The antisym-
+metric  head  allows  for  the  most  general  fermionic  sign
+structures through a compact Slater determinant basis,
+while  the  symmetric  head  learns  electron  correlations
+through  an  attention-based  network  designed  to  model
+systems  with  global  dependencies.    This  architecture,
+which  is  both  physically  motivated  and  provably  uni-
+versal, yields a lightweight, efficient implementation that
+is well suited to capturing many-electron ground states
+from weak to strong interaction regimes.
+   We  demonstrate  the  power  of  our  foundation  model
+on the quantum dot problem, with interacting electrons
+in a two-dimensional harmonic trap at variable interac-                          FIG.  1.Foundation  model  architecture.A  Multilayer
+tion  strengthsλ,  and  particle  numbersN.   After  opti-                       Perceptron  (MLP)  with  determinant  head  (left)  constructs
+mization  via  unsupervised  energy  minimization  across                        a set ofKsignature encoders formulated as Slater determi-
+interaction  regimes  and  Hilbert-space  sectors  in  a  sin-                   nants  with  orbitals  represented  by  the  MLP.  Electron  cor-
+gle  run,  we  showcase  the  model’s  ability  to  accurately                   relations are captured by a permutation-symmetric function
+predict the entire family of ground state wavefunctions,                         represented  by  a  transformer  with  symmetric  head  (right).
+whose energy expectation values beat benchmarks set by                           Conditioning  both  parts  with  the  parametersΛ                                  i  yields  the
+standard  methods.   Further,  we  show  the  model’s  re-                       continuous parameterization of the many-body wavefunction
+                                                                                 ΨΛ({r      i}).
+markable generalization to predict the entire ground state
+wavefunction across interaction strength, and, critically,
+particle-number sectors through real space charge density                           Our goal is to learn asingleneural wavefunction Ψ             θ
+plots.  We also highlight the model’s scalability, general-                      that  represents  the  entire  manifold{Ψ                 Λ  : Λ∈ P}of
+izing across the full interaction manifold for as large as                       variational ground states by conditioning onΛ:
+N= 50 particles.  Our results establish a promising path
+beyond DFT for material discovery based on a universal                                          Ψθ :  (R,s,Λ)↦→Ψ                   θ(R,s;Λ)∈C,            (2)
+and variational wavefunction model that can operate at
+large system sizes, while achieving unprecedented accu-                          with shared parametersθacross allΛ.  This “parameter-
+racy  in  strongly  correlated  regimes  where  DFT  breaks                      sharing”  approach  is  the  defining  feature  of  the  foun-
+down.                                                                            dation  model,  since  by  optimizing  on  an  ensemble  of
+                                                                                 Hamiltonians, the model learns a structured mapΛ↦→
+                                                                                 Ψθ(R,s;Λ) that can interpolate and generalize beyond
+             THEORETICAL FRAMEWORK                                               the discrete optimization set.  In our problem, the model
+                                                                                 must learn to interpolate in an infinite-dimensional space
+   We  consider  afamilyof  continuum,  many-electron                            ofN-particle wavefunctions in continuous space, a daunt-
+Hamiltonians  indexed  by  parametersΛ∈ P(e.g.,  in-                             ing task!
+teraction  strength  and  particle  number).   For  eachΛ,                          We optimize Ψθ via the variational principle.  For each
+the  ground  state  is  a  fermionic  wavefunction  in  first                    Λ, define the normalized energy functional
+quantization,  ΨΛ(R,s),  defined  on  configurationsR=
+(r  1, . . . ,r N)∈(R      d)N  with spin labelss= (s         1, . . . , sN).              Eθ(Λ) =     ⟨Ψ  θ(R,s;Λ)|             ˆH(Λ)|Ψ           θ(R,s;Λ)⟩
+Fermionic statistics impose antisymmetry under relabel-                                                     ⟨Ψ  θ(R,s;Λ)|Ψ                θ(R,s;Λ)⟩                 .     (3)
+ing indistinguishable electrons:
+                                                                                 In variational Monte Carlo (VMC), this can be written as
+    ΨΛ(π·R, π·s) = (−1)                   π ΨΛ(R,s),     ∀π∈S                   N.    (1)an expectation over the Born density∝ |Ψ    θ(R,s;Λ)|               2 us-
+                                                                                 ing the local energyE            L(R,s;Λ) =             ˆH(Λ)Ψ         θ/Ψ  θ. Given a
+Here,S          N  denotes the permutation group.                                finite optimization ensemble{Λ        g}Gg=1  ⊂ P, we minimize
+                                                                                                                                                                 3
+
+                                                                                       We begin by describing the construction of the sym-
+                                                                                    metric  component,  Ωθ,k.   We  define  geometric  features
+                                                                                    relative to fixed reference centers{R         A}NcA=1   (e.g., the cen-
+                                                                                    ter of the harmonic trap or the position of a nucleus), to
+                                                                                    build particle features,
+                                                                                                      aiA =r   i −R   A,    riA =∥a     iA∥,              (7)
+                                                                                    These  coordinate  features  are  concatenated  with  the
+                                                                                    electron spin to describe spinful wavefunctions [25,26].
+FIG.  2. Workflow.The  network  represents  the  many-                              These  features  are  then  embedded  into  a  latent  space
+body  wavefunction  with  continuous  parameter  dependence                         where  they  are  processed  by  a  transformer  [7, 27].   At
+ΨΛ({r      i}).      The   loss   is   computed   as   the   total   energy         this  stage  parameter  conditioning  is  introduced  to  the
+∑                                                                                   parameter spaceΛ[23].  This operationh                                θ on the parti-
+   i⟨Ψ Λi|H Λi|Ψ Λi⟩accumulated  over  a  fixed  set  of  system
+parameters{Λ                                     i},  where  the  individual  energy  expectationcle features and parameter space yields the tokens
+values are computed using Monte-Carlo sampling.  From the                                                   (                            )
+gradients of the total energy, an optimizer routine determines                                     ti =h   θ  {r  iA,a iA}NcA=1  , si;Λ     ∈R   f.           (8)
+updates of network weightsθ.
+                                                                                    The  output  of  the  transformer  is  then  pooled  over  the
+the multi-task objective                                                            particle index to produce a permutationinvariantout-
+                                                                                    put,
+                   G∑                                                                                                           N∑
+   L(θ) =       1G    Eθ(Λ  g)                                              (4)                            ξθ(R,s;Λ) =              σ(t    i),                    (9)
+                 g=1                                                                                                           i=1
+                   G∑                                                               whereσ is  a  nonlinearity,   ensuringξ                             θ   is  invariant
+          =  1G        E(R,s)∼|Ψ             θ(R,s;Λ         g)|  2[E L(R,s;Λ          g)].   (5)under  electron  permutation.    For  added  expressivity,
+                 g=1                                                                permutation-equivariant  weights  can  be  added  as  coef-
+                                                                                    ficients to each term in the sum.  The symmetric coeffi-
+                                                                                    cients are then produced by a small Multilayer Percep-
+                             APPROACH                                               tron (MLP)ρ             θ :R f →C:
+
+   We  now  introduce  a  universally  representative  foun-                                          Ωθ,k(R,s;Λ) =ρ                θ(ξθ(R,s;Λ)        ).            (10)
+dation model for interacting fermions in the continuum.                                For  the  antisymmetric  factor,  we  chooseη      θ,k  to  be
+The central novelty is a single conditional neural wave-                            Slater  determinants  constructed  from  learned  single-
+function that maps Hamiltonian parameters to ground-                                particle orbitals [7]:
+state  wavefunctions  for  real-space  continuum  systems,
+optimized once and reused across a manifold of physical                                                 ηθ,k(R,s;Λ) = detM                    (k)θ   (R,s;Λ),
+settings.  To our knowledge, this is the first foundation-                                       [M(k)
+model formulation that targets real physical systems in                                               θ   (R,s;Λ)        ]ij =ϕ   (k)θ,j (r  i, si;Λ),
+the  continuum  via  an  explicitly  fermionic,  universally                        Antisymmetry is carried entirely by the Slater determi-
+representative ansatz.                                                              nant.
+   LetNelectrons  inddimensions  have  configuration                                   Combining Eqs. (6)–(10) yields the implemented con-
+R= (r      1, . . . ,r N) with spinss= (s             1, . . . , sN).  Fermi Sets   ditional ansatz
+[1]  expresses  any  continuous  fermionic  wavefunction  as                                                 K∑
+a sum of symmetric functions multiplying antisymmetric                                 Ψθ(R,s;Λ) =               ρθ(ξθ(R,s;Λ)        )  detM      (k)θ   (R,s;Λ),
+cores,                                                                                                     k=1
+                             K∑                                                                                                                              (11)
+        Ψθ(R,s;Λ) =              Ωθ,k(R,s;Λ)η               θ,k(R,s,Λ),    (6)      which is shown schematically in Fig.1.
+
+                            k=1
+where  each  Ωθ,k  ∈Cis  invariant  under  any  permuta-                                                   PHYSICAL SYSTEM
+tion  of  the  electron  labels,  while  eachη  θ,k  is  antisym-
+metric.  This factorization guarantees fermionic antisym-                              To demonstrate the foundation model framework and
+metry, while allowing the symmetric prefactors to adapt                             its  performance  in  the  real  world,  we  study  the  quan-
+configuration-by-configuration.   Here,  we  generalize  the                        tum dot problem.  Explicitly,Nspin-polarized interact-
+Fermi Sets to include parameter dependence for the pur-                             ing electrons ind= 2 are confined by an isotropic har-
+pose of building a foundation model.                                                monic potential and interact through Coulomb repulsion.
+                                                                                                                                                            4
+
+
+TABLE I. Benchmarked energies using Fermi Sets ansatz for both single-run and foundation model against DMC and FermiNet
+references.  The “single task” energies are produced after optimizing for a single system and sampling the converged trial wave-
+function, whereas the foundation model (LEM) is optimized on many systems at once and then predicts the trial wavefunction,
+from which the energy is extracted after Monte Carlo sampling.  The parentheses around the final digit denote the standard
+error on the previous digit.
+                               λ   NFermi Sets (Single Task)  Fermi Sets (LEM)   DMC [28]   FermiNet [29]
+                              8.0   6          60.374(3)              60.3898(8)        60.3924(2)      60.402(1)
+                             10.0  6        68.93981(6)             68.942(1)         68.9458(4)      68.967(1)
+                              8.0   7        80.50917(8)             80.512(1)         80.5146(2)      80.528(3)
+                              8.0   8        103.0421(1)            103.043(3)       103.0464(3)   103.0467(4)
+
+
+Working in atomic units, we consider the standard many-                          beyond it. The ground state wavefunction is predicted in-
+electron Hamiltonian                                                             stantaneously by the model, from which static and ther-
+                                    N∑                                           modynamic  observables,  such  as  the  real  space  charge
+                   ˆH(Λ) =−          1  ∇2i +V   Λ(R),              (12)         density and ground state energy, can be readily computed
+                                2  i=1                                           by Monte Carlo sampling.  Here, we emphasize that no
+with parametrized potential energy                                               further optimization, transfer learning, or fine-tuning is
+                                                                                 performed;  once  our  foundation  model  is  optimized,  it
+                           N∑                                                    can  predict  many-electron  ground  states  accurately,  as
+       VΛ(R) =      1          ∥r  i∥2 +λ  ∑          1                          we will show below.
+                     2 ω  i=1               i<j  ∥r  i −r   j∥,        (13)         The main result of this work is demonstrating that a
+and  parameter  vectorΛ=  (N, ω, λ).   Hereωsets  the                            single unified model can accurately predict wavefunctions
+curvature of the parabolic confinement potential, andλ                           for Hamiltonians it never saw.  Optimizing only on a few
+controls the interaction strength.   In all calculations in                      interaction strengthsλ∈ {0.0,1.0,2.0,5.0,8.0,10.0}, and
+this work, we setω= 1, which is equivalent to rescaling                          particle numbersN∈ {6,8,10}, our model is able to ac-
+lengths byx  i =ω    1/4   ri and energies by                                    curately predict the ground state wavefunction through-
+                                         (               )                       out  the  continuous  range  0≤λ≤10.0,  for  every  in-
+               ˆH(N, ω, λ) =      √ω  ˆH    N,1,      λ     .          (14)      teger  5≤N≤11.   To  demonstrate  the  accuracy,  we
+                                                   ω1/4                          compare with high-quality variational wavefunctions that
+                                                                                 are available for small particle numbers.  We benchmark
+Thus,  results  atω̸=  1  are  obtained  from  theω=  1                          our energies against gold-standard Diffusion Monte Carlo
+solutions through the single dimensionless coupling ~λ=                          (DMC)  [28]  and  FermiNet-based  NN-VMC  [29]  for  the
+λ/ω1/4    and the overall energy scale √ω.                                       quantum dot in TableI.
+   Given  Ψθ(R,s;Λ),  the  VMC  local  energy  entering                             From  a  single-run  optimization  on  multiple  systems,
+Eq. (5) is                                                                       our foundational LEM beats DMC energies for all cases,
+                                                                                 while Fermi Sets individually optimized for each system
+               EL(R,s;Λ) =             ˆH(Λ) Ψ         θ(R,s;Λ)Ψθ(R,s;Λ)                .          (15)reaches even lower energy.  Importantly, the neural net-
+                                                                                 work  produces  an  explicit  many-electron  ground  state
+We optimize on an ensemble of parameter points{Λ      g}Gg=1                     wavefunction, whereas DMC only represents the resulting
+spanning a target manifold, thereby optimizing a single                          ground-state  distribution  stochastically  through  walk-
+universal Fermi network that predicts ground-state wave-                         ers rather than as an explicit closed-form wavefunction.
+functions across the family{           ˆH(Λ)}         Λ∈P   .  The workflow      Thus,  not  only  does  our  approach  produce  a  more  ac-
+of the entire formalism can be visualized in Fig.2.                              curate ground state wavefunction, but it also allows any
+                                                                                 equal-time  observable  to  be  extracted  directly.   Impor-
+                                                                                 tantly, our foundation model results are obtained with-
+                              RESULTS                                            out  any  problem-specific  optimization  or  supervision.
+                                                                                 Rather, the model is optimized purely by unsupervised
+   We  evaluate  the  model  on  interacting  electrons  in  a                   energy minimization and learns to predict ground states
+two-dimensional harmonic trap across several interaction                         accurately and consistently across interaction strengths
+strengths,λ, and particle numbers,N.  Once the model                             and particle numbers.
+is optimized by minimizing the energy for a selected set                            To  demonstrate  the  quality  of  the  predicted  many-
+ofλ,Nparameters, it learns to predict the ground state                           body wavefunctions, we plot the predicted one-body den-
+wavefunction for any parameter set over the entire man-                          sityn(r) =N        ∫ dr  2 ···dr   N ∑s |Ψ(R,s)|               2  in Fig.3.  For
+ifold spanned by the optimization set and even slightly                          N=  10,  the  density  remains  rotationally  symmetric
+                                                                                                                                                             5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  3.Real  space  particle  density  from  inference  for  various  parameter  values.(a-c)  are  forN=  7,9,10,
+respectively,  with  columns  corresponding  toλ=  3.0  (predicted),  5.0  (optimized  forN=  10,  predicted  forN=  7,9),  7.0
+(predicted).  Although the network is never optimized for any system with twofold angular structure, it is able to zero-shot
+predict the correct angular structure for theN= 9 case.
+
+
+for  allλ,  as  expected  for  a  circular  dot  whose  ground                    been  fixed  [28, 29].   Since  the  calculation  is  fully  spin
+state is nondegenerate and has total angular momentum                             polarized, this rule selects theL=±3 manifold rather
+L=  0  (“closed-shell”).   Increasing  interaction  strength                      than theL=±1 manifold. Consistent with this expecta-
+λmainly reshapes the radial profile as repulsion pushes                           tion, the predicted densities atλ= 3.0,5.0,7.0 exhibit a
+charge density outward and sharpens correlation-driven                            sixfold angular structure, as expected for a linear combi-
+radial structure,  producing the concentric ring features                         nation of theL= +3 andL=−3 ground states that are
+seen fromλ= 3→7 [28,30,31].                                                       exactly  degenerate  due  to  time-reversal  symmetry.   At
+                                                                                  stronger interaction, the same sixfold structure connects
+   The open shell cases,N= 7 andN= 9, behave dif-                                 smoothly  to  the  Wigner  molecule  regime,  where  seven
+ferently from the closed shell counterpart.  ForN= 7,                             repelling electrons form the classical 1 + 6 arrangement
+the noninteracting ground state has a fourfold degener-                           in a circular trap [32–36].
+acy withL=±1,±3, arising from the 7th electron oc-
+cupying  the  fourth  harmonic  oscillator  shell.   At  weak                        TheN= 9 case provides the particle hole counterpart
+finite  coupling,  this  degeneracy  is  lifted  according  to                    within the same shell.  Now, the modified Hund second
+the  “modified  Hund  second  rule”  for  circular  quantum                       rule first fills thel= +3 andl=−3 orbitals, leaving the
+dots,  which favors occupation of the largest|l| orbitals                         remaining electron in either thel= +1 orl=−1 orbital.
+within  a  partially  filled  shell  after  the  spin  sector  has                The predictedN= 9 densities thus correctly display the
+                                                                                                                                                         6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4.Optimize and predict results across(λ, N)par-                            FIG. 5.Optimize and predict results forN= 50over
+                                                                                theλparameter manifold.The model achieves pinpoint
+ticle  grid.The  model  achieves  pinpoint  accuracy  on  out-                  accuracy  on  out-of-sample  results  and  can  generate  ground
+of-sample results and can generate the wavefunction and any                     state energies that are even lower than single-parameter opti-
+equal-time observable for any parameter across Hilbert-space                    mization and evaluation runs (highlighted in the inset).  The
+sectors at inference time. Energies are competitive with state-                 statistical errors on the energies are far smaller than the ra-
+of-the-art benchmarks [28], for which a detailed table is pro-                  dius of the dots, and therefore omitted in the figure.
+vided in the supplementary material [37].  The statistical er-
+rors on the energies are far smaller than the radius of the dots,
+and therefore omitted in the figure.                                            knowledge,  this  is  the  first  neural  quantum  state  that
+                                                                                generalizes across distinct Hilbert-space sectors while still
+twofold structure, demonstrating the network’s ability to                       producing  leading  energy  accuracy.    Previous  founda-
+predict  the  correct  angular  momentum  sectorL=±1                            tion model studies on molecules and lattice spin models
+despite never being optimized for a system with that an-                        achieved  accurate  predictions  for  different  Hamiltonian
+gular momentum structure. We detail further the precise                         parameters [15,16,18,22], but direct predictions for un-
+angular momentum decomposition of each wavefunction                             seen  system  sizes  were  inaccurate  and  required  further
+illustrated in Fig.3in the supplemental material [37].                          fine-tuning [14,17,19–21]. We emphasize that our model
+                                                                                goes beyond an interpolation effect. All energies are com-
+   Sincen(r) is a direct functional of|Ψ|                         2, these densityputed from predicted ground states ofNparticles, whose
+plots are a stringent wavefunction-level check. Reproduc-                       Hilbert space changes withN, yet the same foundation
+ing the correct symmetry patterns and correlation-driven                        model produces accurate variational results.
+features across bothλandNsectors provides evidence                                 Our approach also enables the model to efficiently pre-
+that the foundation model is learning the full landscape                        dict the wavefunction over the entire family of coupling
+of ground-state wavefunctions in parameter space. Minor                         strengths for largeN.  Again optimizing only on a few
+deviations do exist,  which is expected when optimizing                         interaction  strengthsλ∈ {0.0,1.0,2.0,3.0,5.0,6.0,8.0},
+over  energy  alone,  yet  the  qualitative  and  quantitative                  we find accurate predictions for unseenλ, atN= 50, as
+structure  is  faithful  across  unseen  particle  number  and                  illustrated in Fig.5, establishing a foundation model for
+interaction strength, demonstrating the network’s ability                       many  electrons  in  the  continuum.   In  this  regime,  pre-
+to predict wavefunction structure it had never learned di-                      diction is fast and low-cost as a single optimized model
+rectly, and highlighting the predictive power of theLEM.                        can  predict  across  all  interaction  strengths  without  re-
+With only a few instances during learning, it captures the                      optimizing  from  scratch  for  each  parameter  point.   In
+correct symmetry physics and correlation-induced reor-                          the majority of comparisons (for 6.0< λ <8.0), the pre-
+ganization of the interacting ground states.                                    dicted out-of-sample runs outperform fresh single-system
+   To demonstrate the model’s accuracy over the entire                          runs,  indicating that parameter-conditioned,  multi-task
+parameter region, we plot the energy calculated from the                        optimization  improves  the  solution  quality  rather  than
+predicted  ground  state  wavefunction  across  the  (λ, N)                     diluting it.  Optimizing on multiple related systems can
+grid.    Fig.4shows  that,  after  optimizing  on  a  small                     act as an inductive bias that stabilizes optimization, flat-
+set of parameters,  the model produces pinpoint out-of-                         tens the loss landscape, and improves generalization.
+sample energies for unseen interaction strengths.  More                            While  we  demonstrate  its  performance  on  quantum
+strikingly, the same learned parameters generalize across                       dots, ourLEMis not tied to this particular system.  In-
+particle number as the model predicts accurate ground-                          deed,  the  architecture  itself,  based  on  Fermi  Sets  with
+state  energies  for  completely  unseenNvalues.   To  our                      parameter  conditioning,  is  completely  general  and  di-
+                                                                                                                                                        7
+
+rectly applicable to any electron systems, only requiring                      reported within this paper.  This work made use of com-
+a specification of  ˆH(Λ) and a choice of conditioning pa-                     puting resources provided by the National Science Foun-
+rametersΛ.   The  same  model  can  be  optimized  in  the                     dation under Cooperative Agreement PHY-2019786 (The
+same way on other many-electron settings, such as solids                       NSF  AI  Institute  for  Artificial  Intelligence  and  Funda-
+where electrons interact with the nuclei.  Thus, these re-                     mental Interactions).
+sults establish a direct route to transferable ground state
+wavefunctions for real materials by building one trained
+model that can make accurate predictions across different
+materials and configurations.                                                     ∗  tzaklama@mit.edu
+
+                                                                                  †  liangfu@mit.edu
+                          CONCLUSION                                            [1]L. Fu,Fermi sets:  Universal and interpretable neural ar-
+                                                                                     chitectures for fermions(2026),arXiv:2601.02508 [cond-
+                                                                                     mat.str-el].
+   We  introduced  a  foundation  model  for  real  physi-                      [2]D.  Luo  and  B.  K.  Clark,  Backflow  transformations  via
+cal  systems  in  the  continuum  by  constructing  a  single                        neural networks for quantum many-body wave functions,
+parameter-sharing neural network that maps system and                                Phys. Rev. Lett.122, 226401 (2019).
+Hamiltonian parameters directly to accurate many-body                           [3]K.  Choo,   A.  Mezzacapo,  and  G.  Carleo,  Fermionic
+ground states. By combining a universal fermionic repre-                             neural-network  states  for  ab-initio  electronic  structure,
+                                                                                     Nat. Commun.11, 1 (2020).
+sentation with parameter conditioning, the model learns                         [4]J.  Hermann,   Z.  Sch¨atzle,  and  F.  No´e,  Deep-neural-
+a complete characterization of ground states across sys-                             network solution of the electronic Schr¨odinger equation,
+tems and Hamiltonian parameters.  On interacting elec-                               Nat. Chem.12, 891 (2020).
+trons  in  a  two-dimensional  harmonic  trap,  the  model                      [5]D.  Pfau,  J.  S.  Spencer,  A.  G.  D.  G.  Matthews,  and
+predicts the accurate many-body wavefunction and pro-                                W. M. C. Foulkes, Ab initio solution of the many-electron
+duces  the  state-of-the-art  variational  energies  and  ex-                        Schr\”odinger equation with deep neural networks,Phys.
+pected charge density.                                                               Rev. Res.2, 033429 (2020).
+   The central advance is generalization at the wavefunc-                       [6]I. von Glehn, J. S. Spencer, and D. Pfau, A self-attention
+                                                                                     ansatz for ab-initio quantum chemistry, inThe Eleventh
+tion  level.    A  single  foundation  model  predicts  accu-                        International  Conference  on  Learning  Representations
+rate many-body ground states for interaction strengths                               (2023).
+it never saw, and, more importantly, for completely un-                         [7]M.  Geier,  K.  Nazaryan,  T.  Zaklama,  and  L.  Fu,  Self-
+seen  particle  numbers.   This  crosses  Hilbert-space  sec-                        attention neural network for solving correlated electron
+tors where the input dimension and configuration space                               problems in solids,Phys. Rev. B112, 045119 (2025).
+change, yet the model continues to output accurate Fermi                        [8]Y.  Teng,  D.  D.  Dai,  and  L.  Fu,  Solving  the  fractional
+wavefunctions.   We  further  showcase  the  scaling  of  our                        quantum hall problem with self-attention neural network,
+                                                                                     Phys. Rev. B111, 205117 (2025).
+model by generalizing over the entire interaction range,                        [9]C.-T. Li, T. Ong, M. Geier, H. Lin, and L. Fu,Attention
+predicting ground state energies for up toN= 50 elec-                                is all you need to solve chiral superconductivity(2025),
+trons,  and  even  predicting  out-of-sample  energies  that                         arXiv:2509.03683 [cond-mat.supr-con].
+outperform fresh single-system runs, demonstrating that                        [10]K.  Nazaryan,  F.  Gaggioli,  and  L.  Fu,  Artificial  intel-
+parameter-conditioned multi-task optimization improves                               ligence  for  quantum  matter:    Finding  a  needle  in  a
+model capacity rather than diminishing it.                                           haystack, arXiv preprint arXiv:2507.13322  (2025).
+                                                                               [11]A. P. Fadon, D. Pfau, J. S. Spencer, W. T. Lou, T. Ne-
+   Because the method is fully unsupervised and requires                             upert,  and  W.  M.  C.  Foulkes,Extracting  anyon  statis-
+only the Hamiltonian, it gives a direct route to founda-                             tics from neural network fractional quantum hall states
+tion  models  for  interacting  electrons  in  the  continuum,                       (2025),arXiv:2512.15872 [cond-mat.str-el].
+from quantum dots and trapped ions to atoms, molecules,                        [12]A. Abouelkomsan, M. Geier, and L. Fu,Topological order
+and materials.  The result is a powerful and precise for-                            in  deep  state(2025),arXiv:2512.01863  [cond-mat.mes-
+malism that can replace single-system workflows with one                             hall].
+unified, reusable model, allowing for first-principles and                     [13]R.  Bommasaniet  al., On  the  opportunities  and  risks
+                                                                                     of  foundation  models(2021),  cRFM  Report,  Stanford,
+large-scale studies of real materials.                                               arXiv:2108.07258 [cs.LG].
+                                                                               [14]M. Scherbela, R. Reisenhofer, L. Gerard, P. Marquetand,
+                                                                                     and P. Grohs, Solving the electronic schr¨odinger equation
+                  ACKNOWLEDGEMENTS                                                   for multiple nuclear geometries with weight-sharing deep
+                                                                                     neural  networks,  Nature  Computational  Science2,  331
+   We are grateful to Cyrus Umriger and Harold Baranger                              (2022).
+for constructive comments and illuminating insights. The                       [15]N.  Gao  and  S.  G¨unnemann,  Ab-initio  potential  energy
+                                                                                     surfaces  by  pairing  GNNs  with  neural  wave  functions,
+authors acknowledge the MIT SuperCloud and Lincoln                                   inInternational Conference on Learning Representations
+Laboratory  Supercomputing  Center  for  providing  HPC                              (2022).
+resources  that  have  contributed  to  the  research  results
+                                                                                                                                                                8
+
+[16]N.  Gao  and  S.  G¨unnemann,  Sampling-free  inference                              arXiv:2211.13672 [physics.chem-ph].
+     for  ab-initio  potential  energy  surface  networks,  inThe                  [28]A. Ghosal, A. D. G¨u¸cl¨u, C. J. Umrigar, D. Ullmo, and
+     Eleventh  International  Conference  on  Learning  Repre-                           H. U. Baranger, Incipient wigner localization in circular
+     sentations(2023).                                                                   quantum dots,Phys. Rev. B76, 085341 (2007).
+[17]N.  Gao  and  S.  G¨unnemann,  Generalizing  neural  wave                      [29]A. Perez Fadon, G. Cassella, H. Sutterud, and W. M. C.
+     functions, inProceedings of the 40th International Con-                             Foulkes, Interaction-induced symmetry breaking in circu-
+     ference   on   Machine   Learning,   ICML’23   (JMLR.org,                           lar quantum dots,The Journal of Chemical Physics162,
+     2023).                                                                              154305    (2025),   https://pubs.aip.org/aip/jcp/article-
+[18]Z. Zhu,  M. Mattheakis,  W. Pan, and E. Kaxiras, Hub-                                pdf/doi/10.1063/5.0256827/20490273/15430515.0256827.pdf.
+     bardnet: Efficient predictions of the bose-hubbard model                      [30]B.   Reusch,   W.   H¨ausler,   and   H.   Grabert,   Wigner
+     spectrum with deep neural networks,Phys. Rev. Res.5,                                molecules  in  quantum  dots,Phys.  Rev.  B63,  113313
+     043084 (2023).                                                                      (2001).
+[19]M. Scherbela, L. Gerard, and P. Grohs, Towards a trans-                        [31]F. Pederiva, C. J. Umrigar, and E. Lipparini, Diffusion
+     ferable fermionic neural wavefunction for molecules,Na-                             monte carlo study of circular quantum dots,Phys. Rev.
+     ture Communications15, 120 (2024).                                                  B62, 8120 (2000).
+[20]L. Gerard, M. Scherbela, H. Sutterud, M. Foulkes, and                          [32]C. Yannouleas and U. Landman, Spontaneous symmetry
+     P.  Grohs,Transferable  neural  wavefunctions  for  solids                          breaking  in  single  and  molecular  quantum  dots,Phys.
+     (2024),arXiv:2405.07599 [physics.comp-ph].                                          Rev. Lett.82, 5325 (1999).
+[21]A. Foster, Z. Schatzle, P. B. Szabo, L. Cheng, J. Kohler,                      [33]M.    Rontani,     C.    Cavazzoni,     D.    Bellucci,    and
+     G. Cassalla, N. Gao, J. Li, F. Noe, and J. Hermann, An                              G.     Goldoni,     Full     configuration     interaction     ap-
+     ab initio foundation model of wavefunctions that accu-                              proach    to    the    few-electron    problem    in    artificial
+     rately describes chemical bond breaking, arXiv preprint                             atoms,The    Journal    of    Chemical    Physics124,
+     arXiv:2506.19960  (2025).                                                           124102    (2006),   https://pubs.aip.org/aip/jcp/article-
+[22]R.  Rende,  L.  L.  Viteritti,  F.  Becca,  A.  Scardicchio,                         pdf/doi/10.1063/1.2179418/15382134/1241021online.pdf.
+     A.  Laio,  and  G.  Carleo,  Foundation  neural-networks                      [34]S. M. Reimann and M. Manninen, Electronic structure
+     quantum  states  as  a  unified  ansatz  for  multiple  hamil-                      of quantum dots,Rev. Mod. Phys.74, 1283 (2002).
+     tonians,Nat. Commun.16, 7213 (2025).                                          [35]J. Mitroy, S. Bubin, W. Horiuchi, Y. Suzuki, L. Adamow-
+[23]T.   Zaklama,    D.   Guerci,   and   L.   Fu,Attention-                             icz, W. Cencek, K. Szalewicz, J. Komasa, D. Blume, and
+     based  foundation  model  for  quantum  states(2025),                               K. Varga, Theory and application of explicitly correlated
+     arXiv:2512.11962 [cond-mat.str-el].                                                 gaussians,Rev. Mod. Phys.85, 693 (2013).
+[24]L.   Fu,A   minimal   and   universal   representation   of                    [36]J. A. Sheikh,  J. Dobaczewski,  P. Ring,  L. M. Robledo,
+     fermionic  wavefunctions  (fermions  =  bosons  +  one)                             and C. Yannouleas, Symmetry restoration in mean-field
+     (2025),arXiv:2510.11431 [cond-mat.str-el].                                          approaches,Journal of Physics G: Nuclear and Particle
+[25]D.  Pfau,  J.  S.  Spencer,  A.  G.  D.  G.  Matthews,  and                          Physics48, 123001 (2021).
+     W. M. C. Foulkes, Ab initio solution of the many-electron                     [37]See supplementary Material at url .... for a details on....
+     schr¨odinger  equation  with  deep  neural  networks,Phys.                    [38]Y. Sajeev, M.       ˇSindelka, and N. Moiseyev, Hund’s multi-
+     Rev. Research2, 033429 (2020).                                                      plicity rule:  From atoms to quantum dots,The Journal
+[26]A. Avdoshkin, M. Geier, and L. Fu,An integrated neu-                                 of Chemical Physics128, 061101 (2008).
+     ral wavefunction solver for spinful fermi systems(2025),                      [39]T. Sako, J. Paldus, A. Ichimura, and G. H. F. Diercksen,
+     arXiv:2510.18621 [quant-ph].                                                        Origin of the first hund rule and the structure of fermi
+[27]I. von Glehn, J. S. Spencer, and D. Pfau, A self-attention                           holes in two-dimensional he-like atoms and two-electron
+     ansatz  for  ab-initio  quantum  chemistry, arXiv   (2022),                         quantum dots,Journal of Physics B: Atomic, Molecular
+                                                                                         and Optical Physics45, 235001 (2012).
+                                                                                                                                                                   1
+
+   Supplementary Material forLarge Electron Model:  A Universal Ground StatePredictor
+
+
+                                              Timothy Zaklama1, Max Geier1, and Liang Fu1
+             1Department of Physics, Massachusetts Institute of Technology, Cambridge, MA-02139, USA
+
+
+
+                                                                      CONTENTS
+
+I. Table of benchmarked energies                                                                                                                            2
+II. Slater–Jastrow and Hartree–Fock comparison                                                                                                    2
+III. Weak coupling density and angular momentum for open shell case                                                                  4
+IV. Optimization stability across system size                                                                                                         6
+V. Extended data                                                                                                                                                   7
+                                                                                                                                                          2
+
+                                                       Table of benchmarked energies
+
+
+
+TABLE II. Ground-state energies for different benchmarked approaches atN= 10.  For the Neural Network Slater–Jastrow
+(NN–SJ) backflow, NN–SJ, and Hartree–Fock (HF) cases, energies are produced from calculations trained from scratch on a
+single system, using the same network size as the foundation model where applicable.  The training column denotes whether
+the Fermi Sets network saw that parameter value during training.
+                                     λ training  Fermi Sets (LEM)  NN–SJ backflow   NN–SJ       HF
+                                    1.0     yes        52.0397        52.0559         52.0796   52.2161
+                                    3.0      no        87.5655        87.6543         87.7070   88.7643
+                                    5.0     yes        116.9503      117.6311        117.8350  120.4366
+                                    7.0      no       142.9216        143.3966        143.8019  149.3424
+
+   We benchmark our energies against Neural Network (NN) Slater–Jastrow backflow and Hartree–Fock in TableII.
+With only a single training run, our predicted energies for both seen and unseen systems not only outperform these
+standard variational Monte Carlo techniques, but also produce a far more accurate ground-state wavefunction, as we
+describe below and in detail in the sections below.  In all cases, the same network size is used, allowing the comparison
+to be most standard.  Lower energies can be achieved by increasing the size of the network, as detailed further across
+the methods in the section below.  It is important to note that the predicted energies from ourLarge Electron Model
+are produced at once from a single run. In principle, the model can be further trained to optimize a single ground-state
+energy after training on many different parameter values, which would produce even lower energies.
+
+
+                                 Neural Network Slater–Jastrow and Hartree–Fock comparison
+
+   FigureS1compares  one-body  densities  atλ=  1.0,3.0,7.0  obtained  from  two  standard  baselines:   a  single-
+determinant  NN  Slater–Jastrow  trial  state  (top  row)  and  Hartree–Fock  (bottom  row).   For  open-shell  density  di-
+agnostics,  this comparison also motivates our use of an interacting point such asλ= 3.0 rather than the exactly
+noninteracting  limit:   atλ=  0,  the  density  can  depend  on  the  chosen  representative  within  a  degenerate  shell,
+whereas at finite coupling the interaction selects the physically relevant correlated state.  For a circular quantum dot,
+the Hamiltonian is rotationally invariant, and thus it commutes with the total angular-momentum operator
+
+                                                         N∑               N∑    ∂
+                                                 ˆLz =       ˆℓz,i =−i
+                                                        i=1              i=1  ∂θi ,       [  ˆH, ˆLz] = 0.                                                 (S1)
+
+Exact eigenstates may therefore be chosen with definite total angular momentumL, and the corresponding one-body
+density
+                                                                    ⟨    ⏐⏐⏐⏐⏐N∑          ⏐⏐⏐⏐⏐ Ψ⟩
+                                                          n(r) =      Ψ        δ(r−r         i)                                                       (S2)
+                                                                          i=1
+is rotationally symmetric for a singleLsector.  Angular modulation inn(r) arises when the approximate state mixes
+angular-momentum sectors (or forms a real linear combination of near-degenerate±Lsectors) according to
+                                                              (
+                                                n(θ) =        12π1 + 2|ab   ∗|cos (2lθ+ arg(ab     ∗))),                                                 (S3)
+
+for amplitudesa, bof nearly degenerate±Lsectors, which is precisely the failure mode highlighted by the Hartree–Fock
+densities at stronger coupling.
+   Hartree–Fock approximates the many-body state by a single Slater determinant,
+
+                                                                                                   N∑
+                                         ΨHF(R,s) = det     [χj(r  i, si)],       nHF(r) =             |χ j(r)|      2,                                        (S4)
+                                                                                                  j=1
+
+and treats interactions at the mean-field exchange level.  At weak coupling (λ= 1.0), the density remains close to
+circular  because  the  single-determinant  picture  is  still  reasonable.   Asλincreases,  correlations  dominate  and  the
+                                                                                                                                                   3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S1.Real-space particle density for NN Slater–Jastrow (a) and Hartree–Fock (b) calculations atN= 10, λ=
+1.0,3.0,7.0.
+
+
+mean-field solution lowers its energy by spontaneously localizing the orbitals, producing an azimuthally modulated,
+symmetry-broken charge density.  Atλ= 7.0 the Hartree–Fock density becomes strongly non-uniform and irregular,
+reflecting that the self-consistent orbitals are not eigenstates of angular momentum but rather superpositions of many
+mcomponents; the determinant therefore mixes many total-Lsectors, and the one-body density no longer represents
+a controlled approximation to the rotationally invariant ground-state density.  In this regime Hartree–Fock should be
+viewed as a broken-symmetry mean-field picture of localization rather than a faithful correlated eigenstate.
+  The single-determinant NN Slater–Jastrow baseline partially repairs this by introducing explicit correlations on top
+of a determinant,
+                                           (        )
+                       ΨSJ(R,s) = exp        J(R)      det[ϕj(~ri, si)],       J(R) =     ∑u(r    ij) + ∑ν(r    i) +···,                     (S5)
+                                                                                          i<j              i
+
+where  the  benchmark  used  here  contains  a  single  determinant.   Multi-determinant  Slater–Jastrow  expansions,  in
+which  the  determinant  factor  is  replaced  by  a  configuration  expansion ∑α cαDα,  have  also  become  standard  in
+modern quantum Monte Carlo and can substantially improve nodal flexibility.  However, they introduce an additional
+multiconfigurational expansion and therefore go beyond the scope of this compact baseline comparison.
+  The Jastrow factor is taken to be real,J(R)∈R, so exp(J(R)) is strictly positive for all configurations.  This is
+the standard Slater–Jastrow convention:  the Jastrow factor reshapes the amplitude and captures correlation effects,
+but by itself it does not change the antisymmetric sign structure or nodal surface inherited from the determinant.
+  In addition, our NN Jastrow is more expressive than a traditional low-parameter Jastrow ansatz.  Standard Jastrow
+factors are often built from explicit one-body and two-body terms, such as ∑i ν(r    i) and ∑i<j u(r    ij).  By contrast,
+the neural Jastrow used here is represented by multiple nonlinear layers acting on the full electronic configuration, so
+its effective expansion contains higher-order many-electron correlations beyond a simple pairwise form.  Thus, even
+within a single-determinant Slater–Jastrow structure, this baseline is stronger than a conventional two-body Jastrow
+ansatz.
+  For the no-backflow version, ~ri =r   i; the same notation also allows the optional integration of a backflow component
+to further improve the nodal structure and recover additional correlation energy.  The backflow coordinates ~ri  are
+                                                                                                                                                       4
+
+smooth, permutation-equivariant displacements of the bare electron positions that depend on the full configuration,
+
+                                                     ~ri =r   i + ∑    η(r    ij) (r  i −r   j) +···,                                                        (S6)
+                                                                  j̸=i
+
+(withηa learned or parameterized scalar function).  The Jastrow factor captures the short-range correlation hole and
+a substantial fraction of dynamic correlation, while backflow improves the nodal structure by allowing the determinant
+to depend on correlation-distorted coordinates.  This is reflected in Fig.S1:  compared to Hartree–Fock, the single-
+determinant NN Slater–Jastrow (no backflow) densities remain closer to the expected circular profile at weak and
+intermediate coupling, and when angular features appear at strong coupling they do so in a more regular, physically
+interpretable pattern.  However, even with backflow the ansatz remains limited by its restricted determinant backbone
+and cannot represent the full multiconfigurational mixing that becomes essential in the strongly correlated regime
+(also making it unstable and difficult to optimize at higher couplings).  As a result, Slater–Jastrow can still exhibit
+residual angular-momentum mixing and does not match the wavefunction-level fidelity achieved by the foundation
+model.
+  In  contrast,  our  Fermi  Sets  foundation  model  retains  a  compact  antisymmetric  core  while  learning  correlations
+through  a  symmetric,  configuration-  and  parameter-dependent  mixing  of  antisymmetric  components.   This  allows
+the model to represent correlation-driven reorganization without relying on uncontrolled symmetry breaking, and it
+produces densities that track the ground-state structure acrossλand across particle-number sectors.  The comparison
+in Fig.S1therefore serves as a wavefunction-level diagnostic:  Hartree–Fock breaks down first and most severely, the
+single-determinant  NN  Slater–Jastrow  baseline  captures  a  large  portion  of  correlations  but  remains  limited  by  its
+restricted antisymmetric backbone, while optional backflow can improve but not remove this structural constraint,
+and the Fermi Sets foundation model provides the most faithful densities consistent with its superior energy accuracy.
+Comparison of energies is shown in TableII.
+
+
+                           Weak coupling density and angular momentum for the open-shell case
+
+  TheN= 7 spin-polarized quantum dot provides a sensitive test of inference in an open shell.  In the noninteracting
+limit, the first six electrons form a closed shell with total angular momentumL= 0, while the seventh electron enters
+the next harmonic oscillator shell.  This shell contains the degenerate single-particle orbitals
+
+                                                    (n, l) = (0,±3),       (n, l) = (1,±1).                                                       (S7)
+
+The  exact  noninteracting  ground  state  therefore  contains  both|L| =  3  and|L| =  1  sectors.   At  finite  interaction
+strength, this degeneracy is lifted by the modified Hund second rule for circular quantum dots [28,29].  Since the
+calculation is fully spin-polarized, the spin sector is fixed and the relevant choice is between the|L|= 3 and|L|= 1
+orbital sectors.  The weakly interacting ground state is expected to select the|L|= 3 sector.  The spin component of
+this shell filling logic is connected to Hund’s first rule, whose microscopic origin in atoms and quantum dots has been
+analyzed in terms of exchange, electronic repulsion, and Fermi hole structure [38,39].
+  The physical origin of this selection should not be interpreted as a simple preference for the most spatially extended
+orbital.   Within  this  shell,  the  radially  excited  (n, l)  =  (1,±1)  orbital  has  an  outer  radial  lobe  and  carries  more
+large radius weight than the nodeless (n, l) = (0,±3) orbital.  The modified Hund second rule instead reflects the
+interaction-induced self-consistent potential.  Coulomb repulsion flattens the parabolic confinement and makes the
+effective radial potential more hard-wall-like.  In such a potential, the first radial mode with|l|= 3 is lowered relative
+to the second radial mode with|l|= 1, so the interacting weak-coupling state favors the (0,±3) pair and hence the
+L=±3 manifold [28].
+  FigureS2shows how this open-shell diagnostic depends on the training distribution.  The model used in the main
+text was trained onN∈ {6,8,10}andλ∈ {0.0,1.0,2.0,5.0,8.0,10.0}.  When evaluated at the unseen particle number
+N= 7 andλ= 1.0, it produced a twofold density pattern, indicating that the inferred state had selected the wrong
+open-shell sector.  We then trained a model with the same architecture and the same number of training points, but
+rebalanced the interaction grid toward weak coupling by replacingλ= 10.0 withλ= 0.5.  This modified training set
+produces the correct sixfold density atN= 7,λ= 1.0, in agreement with an independently optimized single-system
+Fermi Sets calculation.
+  This comparison demonstrates that the previous twofold result was not a physical transition and was not a struc-
+tural limitation of the ansatz.  It was an inference error caused by an insufficiently resolved weak-coupling training
+distribution near a delicate open-shell degeneracy.  Once the training set includes an additional weak-coupling point,
+                                                                                                                                                           5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S2.One-body density plots for theN= 7,λ= 1.0system.Left:  Density predicted by the same model as in the
+main text (training setλ∈ {0.0,1.0,2.0,5.0,8.0,10.0}andN∈ {6,8,10}).  The density exhibits a two-lobed angular structure,
+indicating that the inferred state is not the expected weak-coupling|L|= 3 representative.  Middle:  Density predicted by a
+model with the same network size and training points as in the main text, but withλ= 10 replaced byλ= 0.5 to focus more
+on weak coupling (training setλ∈ {0.0,0.5,1.0,2.0,5.0,8.0}andN∈ {6,8,10}).  Right:  Density of wavefunction optimized
+for the singleN= 7,λ= 1.0 system (Single Fermi Sets optimization,  no foundation model).  The corresponding energy is
+28.7929(1).  Both the model with an additional weak-coupling training point and the single-system optimization predict the
+correct sixfold pattern evincing the|L|= 3 representative.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  S3.Wavefunction  angular  momentum  sector  weights  for  all  wavefunctions  in  Fig.3in  the  main  text
+(panels (a)–(c) correspond toN= 7,9,10, respectively, and the left, middle, and right columns correspond to
+λ=  3.0,5.0,7.0,  respectively).We  project  the  inferred  wavefunction  into  angular-momentum  subspaces.   The  projection
+weight is dominated by theL= 3 sector forN= 7 (a),L= 1 sector forN= 9 (b), andL= 0 sector forN= 10 (c), as
+expected from the modified Hund rules.  This provides a direct wavefunction-level diagnostic of the inferred state, beyond visual
+inspection of the density.
+
+
+the parameter-dependent wavefunction map learns the correct local structure of the solution manifold and extrapolates
+to the unseenN= 7 system with the correctL=±3 character.
+   The same conclusion is supported by the angular momentum sector projections shown in Fig.S3.  These projections
+provide a direct wavefunction diagnostic beyond visual inspection of the density.  For the main text density plots,
+the inferred wavefunctions place dominant weight in the expected angular momentum sectors.  TheN= 7 states are
+dominated by the pairedL= +3 andL=−3 sectors, theN= 9 states by the pairedL= +1 andL=−1 sectors,
+and the closed-shellN= 10 states by theL= 0 sector.
+   More broadly, this section illustrates how the foundation model should be used.  The method learns a continuous
+map from Hamiltonian parameters and particle number to a variational many-electron wavefunction, but its accuracy
+depends on whether the training distribution resolves the physical regimes one wants to predict.  Open-shell weak-
+                                                                                                                                                           6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  S4.Total loss and variance for the small-particle-number run in the main text for (a)N=  6,8,10, λ=
+0.0,1.0,2.0,5.0,8.0,10.0and (b)N= 50, λ= 0.0,1.0,2.0,3.0,5.0,6.0,8.0,10.0.
+
+
+coupling states are demanding because small energetic splittings determine the correct angular momentum sector.
+The local energy variance provides a quantitative uncertainty measure for such cases, since an exact eigenstate has
+zero variance,
+                                                                ⟨
+                                                        σ2E =     (E  loc(R)− ⟨E         loc⟩)  2⟩= 0.                                                         (S8)
+
+Large  or  anomalous  variance  can  therefore  identify  regions  where  additional  variational  data  are  needed.   In  this
+example, adding a single weak-coupling training point corrects the angular momentum sector at the unseenN= 7,
+λ= 1.0 system.  This shows that the foundation model can predict new many-electron solutions accurately when the
+training set is chosen to resolve the relevant physical structure.
+   Finally, the angular momentum analysis highlights the flexibility of the approach.  Because the output is an explicit
+many-electron wavefunction, the same variational state can be used to compute any equal-time observable, not only
+energies and densities.  The sector weights are obtained from
+
+
+                                              pL = ⟨Ψ  θ| ˆPL|Ψ θ⟩⟨Ψ  θ|Ψ θ⟩   ,        ˆPL =  ∑|Φ L,α⟩⟨Φ   L,α|,                                              (S9)
+                                                                                     α∈H  L
+
+whereH           L is the subspace with total angular momentumL.  The same procedure can be applied to pair correlations,
+structure factors, conditional densities, and other equal-time probes of correlated electronic structure.
+
+
+                                                 Optimization stability across system size
+
+   FigureS4compares optimization behavior for a co-trained small-Nmodel (18 parameter groups spanningN∈
+{6,8,10}andλ∈ {0.0,1.0,2.0,5.0,8.0,10.0}) and a large-Nmodel (N= 50,λ∈ {0.0,1.0,2.0,3.0,5.0,6.0,8.0,10.0}).
+The plotted loss is the mean variational energy, averaged over all parameter groups (explicitly shown in Eq.5), and the
+insets show the corresponding energy variance.  Despite training on more systems, the small-Nrun is markedly stable:
+the loss drops rapidly and plateaus early, and the variance collapses quickly.  The large-Nrun is noisier and converges
+more slowly, with occasional spikes in both the energy and variance.  This behavior is expected in the large-electron
+regime:  model memory and compute scale roughly asN     2  through pairwise features and determinant construction,
+and  with  a  single  96 GB  GPU,  we  must  constrain  batch  size  and  model  width.   Even  with  these  constraints,  the
+optimization remains well-behaved at long times and the final energies achieve high accuracy, with typical standard
+errors below 10−3    on average.
+   FigureS5resolves  the  same  training  into  per-parameter  curves.   For  the  small-Nco-training  (top  panel),  each
+(N, λ)  group  converges  smoothly with  only  mild  transient noise.   For  the large-Nco-training  (bottom panel),  the
+relative ordering of noise acrossλdiffers from single-task training:  lowerλruns exhibit visibly larger fluctuations
+than higherλruns.  This does not reflect increased physical difficulty at weak coupling; it is an optimization effect
+                                                                                                                                                     7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  FIG. S5. Group loss for each parameter group in the main-text runs, corresponding to the runs in Fig.S4.
+
+
+induced by simultaneous training across tasks with widely separated energy scales.  When the objective is averaged
+across parameter groups,
+
+                                              G∑
+                               L(θ) =       1G   Eθ(p  g),       E  θ(p  g) =E   (R,s)∼|Ψ             θ(·;p    g)|  2[E L(R,s;p          g)],                             (S10)
+                                             g=1
+
+groups with larger absolute energies (typically largerλand/or largerN) contribute gradients with larger magnitude,
+setting an effective step scale for the shared parameters.  For smaller-λgroups, this can act like an overly aggressive
+step size, producing higher apparent noise even when those tasks are individually easy.
+  This effect can be reduced by balancing the multi-task optimization.  One option is to reweight the loss by aλ-
+dependent factor or by a running estimate of task scale, e.g., normalizing each group by an energy or variance scale so
+that gradients are comparable acrossp           g.  Another option is to add a weak regularizer that suppresses excess variance
+in low-λgroups during co-training, or to increase model capacity when resources allow, which reduces competition
+between tasks and lowers gradient interference. In practice, the observed noise does not prevent accurate convergence:
+the large-Nmodel still reaches stable final energies and produces highly faithful predicted wavefunctions across the
+full coupling range, demonstrating that parameter-conditioned co-training remains effective even in the most memory-
+constrained regime.
+
+
+                                                                 Extended data
+
+  Fig. S6 provides a direct visualization of the model’s full many-body wavefunction, Ψθ(r  1, . . . ,r N), which we include
+to emphasize that the model learns the full many-body wavefunction rather than a reduced derivative quantity.  For
+each system we construct aconditional  wavefunction  sliceby fixingN−1 electron coordinates at a representative
+                                                                                                                                                      8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S6.Conditional probability (left), phase (middle), and pair correlation plot (right) for (a)N= 10and (b)
+N= 7forλ= 8.0.
+
+
+high-probability configuration (white markers) and scanning the remaining coordinateracross the 2D plane.  The
+left  column  shows  the  conditional  probability  density|ψ    cond(r)|      2  ∝ |Ψ θ(r,r     ⋆2, . . . ,r ⋆N)|  2,  while  the  middle  column
+shows  the  corresponding  phaseϕ(r)  =  argψ                        cond(r).   The  sharp  boundaries  between  phase  domains  coincide  with
+suppressed amplitude and identify nodal contours of the many-body state, information that is inaccessible from one-
+body densities alone and is not fixed by matching energies.  In particular, the presence and topology of these nodal
+domains demonstrates that the model captures the sign/phase structure (and thus fermionic antisymmetry) of the
+ground state.
+  The right column reports the pair correlation functiong(r) (conditional density relative to a reference electron,
+placed at the center of the plot), connecting the wavefunction-level visualization to a standard reduced observable.
+For the full-shell caseN=  10 atλ=  8 (top row),g(r) exhibits a pronounced exchange-correlation hole at short
+distance and an approximately isotropic correlation ring, consistent with the rotationally symmetric density profile
+expected for a filled shell.  For the open-shell caseN= 7 atλ= 8 (bottom row),g(r) shows the same correlation
+hole  but  with  stronger  angular  modulation  and  enhanced  localization,  reflecting  the  increased  role  of  correlations
+in an incompletely filled shell.  Importantly, these anisotropic features appear in conditional objects (ψ  cond  andg)
+while remaining consistent with the rotationally symmetric one-body densities shown in the main text:  averaging
+over particle labels and configurations restores rotational symmetry even when individual conditional slices reveal
+structured nodal and correlation patterns.

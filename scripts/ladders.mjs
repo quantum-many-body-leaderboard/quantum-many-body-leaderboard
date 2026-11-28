@@ -89,7 +89,16 @@ const latticeLabel = (inst, oneBoundary) => [latticeOf(inst) + (t12Of(inst) ? ",
 // names a Hamiltonian as the figures and the table do.
 export function pickerFacets(instances) {
   const shapes = rectangleShapes(instances);
-  return instances.filter(i => drawnRows(i).length).map(i => {
+  return instances.filter(i => drawnRows(i).length).flatMap(i => {
+    // Two-dimensional quantum dots (RULES.md 16.5): two views of the same instances, the energy
+    // against ω at fixed electron numbers (ω the horizontal axis, site.mjs) and against N at fixed ω.
+    if (i.model === "QDot2D") {
+      const p = i.params, spin = p.N_up === p.N_dn ? "unpolarized" : p.N_dn === 0 || p.N_up === 0 ? "polarized" : `N↑ − N↓ = ${p.N_up - p.N_dn}`;
+      return [
+        { inst: i, tab: "against ω", x: p.omega, dims: [["electrons", `${i.n_sites}, ${spin}`, i.n_sites + (p.N_up === p.N_dn ? 0 : 0.5)]] },
+        { inst: i, tab: "against N", dims: [["ω", String(p.omega), p.omega], ["spin", spin, Math.abs(p.N_up - p.N_dn)]] },
+      ];
+    }
     // Atoms and molecules (RULES.md 13.5): one column of dots per species, geometry, sector, basis and
     // core; a diatomic's bond lengths are the horizontal axis instead (site.mjs, the picker's x).
     if (i.model === "Atom" || i.model === "Molecule") {
