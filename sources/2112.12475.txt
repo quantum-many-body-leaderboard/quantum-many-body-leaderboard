@@ -1,0 +1,851 @@
+                         Quantum Skyrmion Lattices in Heisenberg Ferromagnets
+
+           Andreas Haller,∗  Solofo Groenendijk, Alireza Habibi, Andreas Michels, and Thomas L. Schmidt†
+          Department of Physics and Materials Science, University of Luxembourg, L-1511 Luxembourg, Luxembourg
+                                                           (Dated:  December 7, 2022)
+                   Skyrmions are topological magnetic textures that can arise in non-centrosymmetric ferromagnetic
+                materials.  In most systems experimentally investigated to date, skyrmions emerge as classical ob-
+                jects.  However, the discovery of skyrmions with nanometer length scales has sparked interest in their
+                quantum properties.  Here, we simulate the ground states of two-dimensional spin-1/2 Heisenberg
+                lattices with Dzyaloshinskii-Moriya interactions and discover a broad region in the zero-temperature
+                phase diagram which hosts quantum skyrmion lattices.  We argue that the quantum skyrmion lattice
+                phase can be detected experimentally in the magnetization proﬁle via local magnetic polarization
+                measurements as well as in the spin structure factor measurable via neutron scattering experiments.
+                Finally, we explore the resulting quantum skyrmion state, analyze its real-space polarization proﬁle
+                and show that it is a non-classical state featuring entanglement between quasiparticle and environ-
+                ment mainly localized near the boundary spins of the skyrmion.
+
+
+                    I.   INTRODUCTION                                         ing  have  been  made  in  frustrated  quantum  lattice  sys-
+                                                                              tems [22] and ferromagnetic lattices with DMI [23,24].
+  Magnetic skyrmions are vortex-like quasiparticles char-                     Several geometries have been studied to understand the
+acterized  by  a  nontrivial  topological  invariant  in  real                quantum  analogs  of  classical  skyrmions,  and  quantita-
+space  [1–4].   These  states  are  typically  found  in  non-                tive  results  have  been  obtained  by  numerical  diagonal-
+centrosymmetric ferromagnets in a certain range of ex-                        ization of the Hamiltonian [22–24].  Since the dimension
+ternal  magnetic  ﬁeld  and  temperature,  and  are  stabi-                   of  the  quantum  Hamiltonian  scales  exponentially  with
+lized by an antisymmetric spin exchange energy, termed                        the  number  of  lattice  sites,  such  exact  diagonalization
+Dzyaloshinskii-Moriya interaction (DMI) [1].  After their                     (ED)  strategies  are  limited  to  small  system  sizes  con-
+ﬁrst detection in a magnetic system by a neutron diﬀrac-                      taining  at  most ≈  30  spin-1/2  sites  (without  exploit-
+tion  experiment  in  2009  [5],  and  a  full  microscopic  to-              ing symmetries).  Although DMI interactions are among
+mography  by  electron  microscopy  in  2010  [6],  intense                   the most popular to investigate the formation of classical
+follow-up  studies  revealed  intriguing  dynamical  proper-                  skyrmion phases, their quantum analogs are analytically
+ties, rendering skyrmions potentially useful for memory                       hard  to  handle  and  quantitative  results  beyond  system
+and  computing  devices  [7–11].   Usually,  the  skyrmions                   sizes amenable for ED are still lacking.  As an alternative
+encountered in these systems arise from thermal ﬂuctua-                       route to quantum skyrmions that avoids DMI, frustrated
+tions and extend over length scales that are much larger                      spin lattice systems were studied in Ref. [22].  Using ED
+than the interatomic distance and thus behave like clas-                      for  small  systems  and  analytical  spin  wave  theory,  the
+sical objects.  Other possibilities to create skyrmions are                   authors identiﬁed skyrmions with magnon bound states
+through suitable DC current devices, such as those pro-                       and developed a phenomenological theory based on a trial
+posed in Refs. [12,13].  However,  smaller skyrmions do                       wave function.
+exist  [14]  and  have  already  created  interest  in  possible                 Here, we use the density matrix renormalization group
+quantum  properties  of  skyrmions.   Several  works  have                    (DMRG)  algorithm  to  explore  ferromagnetic  phases  of
+predicted  the  quantum  behavior  of  skyrmions  by  using                   quantum spin-1/2 Heisenberg models with DMI and uni-
+classical magnetic textures as a starting point and study-                    axial  anisotropy.    As  our  main  result,  we  discover  a
+ing quantum corrections in the semiclassical regime [15–                      zero-temperature quantum phase with a nontrivial mag-
+19].                                                                          netic  spin  texture  that  signals  an  emergent  quantum
+  Beyond this semiclassical limit, some works have indi-                      skyrmion lattice.  This phase was previously overlooked
+cated that quantum analogs of classical skyrmions might                       because  it  appears  only  beyond  a  critical  system  size
+exist  in  spin  systems.    The  authors  of  Ref.  [20]  used               which for realistic parameters is larger than the system
+a  multiscale  approach  to  demonstrate  that  mesoscopic                    sizes  amenable  to  ED.  We  identify  three  ferromagnetic
+magnetization vortices are stabilized by quantum ﬂuctua-                      phases that can be directly observed and distinguished in
+tions [18,21], which suggests the possibility of inherently                   the  space-resolved  magnetization  proﬁle.   Furthermore,
+quantum-mechanical counterparts of these states at zero                       we argue that the polarization gives access to the zero-
+temperature.  So  far,  attempts to  classify  skyrmion ex-                   temperature phase diagram of the model under investi-
+citations with sizes comparable to the interatomic spac-                      gation.  Contrary to similar quasiparticles found in frus-
+                                                                              trated lattices [22] or quantum skyrmions embedded in
+                                                                              a classical magnet [24], we show that the skyrmion lat-
+                                                                              tice phase reported in this letter emerges from entangled
+∗ andreas.haller@uni.lu                                                       spin-1/2  pairs,  which  bear  witness  to  a  genuine  quan-
+† thomas.schmidt@uni.lu
+                                                                              tum mechanical origin without classical analog, a feature
+                                                                                                                                                    2
+
+                                                                             ﬁeld-polarized spins are eigenstates of  ˆSzr with eigenvalue
+                                                                             +1/2 and therefore align with the plane normal.  For con-
+                                                                             venience,  we will express interatomic distances in units
+                                                                             of the lattice constants ai =|ai| and energies in units of
+                                                                             D, with ℏ = 1.
+                                                                                The  Hamiltonian  (1)  may  be  seen  as  the  quantum
+                                                                             counterpart  of  typical  classical  spin  models  which  give
+                                                                             rise to magnetic skyrmions [1–4].  In this work,  we dis-
+                                                                             cuss  the  emergence  of  quantum  skyrmions  and  quan-
+                                                                             tum skyrmion lattices in two-dimensional triangular and
+FIG. 1.  DMI vector pattern D±ai for nearest-neighbor inter-                 square  lattices  at  zero  temperature  and  with  diﬀerent
+actions on triangular and square lattices.                                   boundary shapes (see Fig.2).
+
+
+that  may  pave  the  way  towards  a  microscopic  descrip-                    III.   INDIVIDUAL QUANTUM SKYRMIONS
+tion of skyrmion qubits used for realizing quantum logic
+elements based on nanoscale devices [25]                                        For small system diameters (L ≲ 5a), the exact eigen-
+                                                                             values  and  eigenvectors  of  the  full  Hamiltonian  can  be
+                           II.   MODEL                                       computed  numerically,  for  instance  by  the  Lanczos  or
+                                                                             Arnoldi algorithms,  and we ﬁrst cross-checked our own
+  We  study  the  zero-temperature  phase  diagram  of  a                    exact  diagonalization  (ED)  codes  by  reproducing  the
+quantum spin-1/2 Heisenberg model with DMI and ex-                           results  of  Ref.  [23].   To  ensure  the  correctness  of  our
+ternal magnetic ﬁeld.  The Hamiltonian reads:                                ﬁndings,  we  further  compared  expectation  values  com-
+                                                                             puted  from  the  matrix  product  states  (MPS)  obtained
+       ˆH = 1   ∑     [                          ( ˆSr×  ˆSr′)]              by DMRG with ED results for all system sizes amenable
+             2         J ˆSr·  ˆSr′ +Dr′−r·                                  for  ED  and  found  quantitative  agreement  up  to  a  self-
+               ⟨r,r′⟩                                                        imposed accuracy δ.  This shows that ﬁnite-size ground
+         +∑      B·  ˆSr,                                                   (1)states of the spin-1/2 Hamiltonian can be approximated
+              r                                                              faithfully with MPS (for more details, see SectionVIIand
+                                                                             [26]).  In fact,  the reliability of DMRG for 2D spin-1  /2
+where  ˆSr  =  ℏˆσr/2,  with  Pauli  matrices  ˆσα,r  for α ∈                quantum  Heisenberg  models  has  already  been  demon-
+{x,y,z}, denotes a spin-1/2 operator at positionr. J < 0                     strated  in  numerous  works,  with  a  strong  bias  towards
+is the ferromagnetic exchange coupling strength, Dr′−r                       frustrated  antiferromagnets  and  spin  liquids,  which  are
+is  the  DMI  vector,  and B  = B ˆez  denotes  the  applied                 prime examples of the most demanding systems to simu-
+magnetic ﬁeld along the z axis.  The notation⟨r,r′⟩ im-                      late numerically due to the presence of topological order
+plies a sum over all pairs of nearest-neighbor lattice sites.                and long-range entanglement [27–57].  In this work,  we
+In SectionVI, we will also consider the impact of a uni-                     focus on the computationally less demanding scenario of
+axial magnetic anisotropy with strength K,                                   magnetically ordered phases hosting skyrmions and ﬁeld-
+                                 ∑                                           polarized (FP) states in the regime J < 0.
+                      ˆHK = 1          K ˆSzr ˆSzr′.                      (2)   Beyond a critical system diameter of L≈ 8a, we ﬁnd
+                              2                                              values  of D  and B  for  which  the  ground  state  of  the
+                                 ⟨r,r′⟩                                      Hamiltonian   ˆH  hosts  skyrmion-like  spin  textures  con-
+We solve the above Hamiltonian numerically by means of                       ﬁned in the interior (bulk) of the lattice, which we display
+matrix product state (MPS) simulations on diﬀerent two-                      in Fig.2.  We checked that these skyrmion wave functions
+dimensional Bravais lattices consisting of lattice sitesr =                  correspond  to  approximate  eigenstates  of  the  Hamilto-
+∑                                                                            nian by computing the energy variance ε and performed
+   iniai spanned by basis vectorsa1,2 withaz,i = 0.  For                     a linear extrapolation towards results without numerical
+details on the implementation and on the 2D-1D mapping                       errors (see SectionVIIfor a discussion).
+required  for  using  MPS,  we  refer  to  the  Appendix  and                   We  compute  the  components  of  the  spin  magnetiza-
+Ref. [26].  The DMI vectors read                                             tion,  which  are  local  expectation  values mr  = ⟨ ˆSr⟩.
+                    Dr′−r =Dˆez× (r′−r),                    (3)              Since mz,r  is  parallel  to  the  external  ﬁeld,  we  call  this
+                                                                             magnetization component the polarization.  ForB≈J =
+with the positive DMI vector amplitude D > 0.  For tri-                      −D/2, the local spin proﬁles yield magnetization textures
+angular and square lattices, we depicted the orientation                     similar to those obtained for classical skyrmion conﬁgu-
+of the DMI vectors in Fig.1.                                                 rations of the N´eel (hedgehog) type:  the central spin is
+  Note that we apply the external magnetic ﬁeldB par-                        polarized opposite to the applied magnetic ﬁeld, and the
+allel  to  the  lattice  plane  normal  ˆez.    Without  loss  of            spins wind radially from the center towards the periphery.
+generality,  we  assume  negative  values B <  0  such  that                 In Fig.2, we depict the polarization along the ﬁeld (   mz,r)
+                                                                                                                                                        3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               FIG. 3.  Components of the local polarization mr of the cen-
+                                                                               tered skyrmion ground state depicted in Fig.2(e).  From the
+                                                                               radial winding at ﬁxed y = 0 (upper panel) the radius of the
+                                                                               quasiparticle  can  be  estimated  to r0 ≈  3a.   The  azimuthal
+                                                                               projection (lower panel) at ﬁxed|r| = a reveals a sinusoidal
+                                                                               winding of the components mx,y, with a phase diﬀerence of
+                                                                               π.
+
+
+
+FIG. 2. Local polarizationmz,r (in color) of the ground states                 tuned parameters presented in Fig.2but in a wide range
+of the three diﬀerent phases as obtained by DMRG simula-                       of  intermediate  values  of  the  magnetic  ﬁeld.   Further-
+tions of Eq. (1).  Arrows depict the direction and size of the                 more,  the  emergence  of  individual  skyrmions  for  small
+magnetization componentsmx/y,r perpendicular to the exter-                     lattices  is  largely  independent  of  the  lattice  geometry.
+nal ﬁeld. We study diﬀerent triangular (a)-(l) and square (m)-                 While  the  eﬀect  of  boundaries  cannot  be  neglected  for
+(r) systems with regular boundaries (odd rows) and circular                    the small systems  considered here,  we veriﬁed that the
+boundaries (even rows).  The parameters used are J =−D/2                       size of an individual skyrmion is neither aﬀected by the
+and K  = 0,  with a varying external ﬁeld B  =−0.1D  (ﬁrst                     boundary conditions (see Fig.2) nor the system diameter
+column),B =−0.5D (second column) andB =−1.0D (third                            (see Fig.8).
+column).  We ﬁnd quantum skyrmions for system sizes larger
+than  a  critical  diameter L≈  8a,  irrespective  of  the  lattice
+symmetries and boundary conditions.
+
+
+using a color scale and the in-plane polarization (mx/y,r)
+by  arrows.   More  detailed  radial  and  angular  distribu-
+tions of panel Fig.2(e) are depicted in Fig.3.  In Fig.4,     ∑
+we show that the average polarization             mz =   1N      rmz,r,
+as  a  function  of  the  external  ﬁeld,  yields  three  discon-
+nected regions uniquely associated with the three phases
+of Eq. (1).
+   We   estimate   the   size   of   an   individual   quantum
+skyrmion  as  the  number  of  lattice  sites  over  which  the                FIG. 4.  Average polarization        mz  as a function of the exter-
+polarization changes its orientation once and the compo-                       nal ﬁeld strength B.  The ferromagnetic exchange interaction
+nents orthogonal to the external ﬁeld vanish.  The radius                      (without anisotropy, K  = 0) is ﬁxed to J  =−0.5D (system
+can then be read out from Figs.2and3and results in                             diameter 9) and J =−2D (system diameter 21) as indicated
+r0 ≈  3a  for J  =−0.5D  and K  =  0.   These  quantum                         in the ﬁgure.  The color scale indicates the maximum entan-
+skyrmion (SK) ground states occur not only for the ﬁne-                        glement entropy S (see text).
+                                                                                                                                                    4
+
+  As we show in Fig.2, for small magnetic ﬁelds, the sys-                                       IV.   ENTANGLEMENT
+tem’s ground state is a helical spin spiral (HS) state. This
+is characterized by a degenerate ground state, in which
+each possible ground state features an oscillation of the                     state          n.n.                 n.n.n.              3rd n.n.
+magnetization along a symmetry axis of the lattice.  The
+large ground state degeneracy makes the spin spiral phase
+notoriously diﬃcult to simulate for tensor network states.
+In contrast, for large magnetic ﬁelds, the system reaches                      HS
+a ferromagnetic state, where all spins are polarized par-
+allel to the external magnetic ﬁeld.  The bulk of the ﬁeld-
+polarized ferromagnet is devoid of entanglement and can
+thus  be  most  eﬃciently  approximated  by  an  MPS.  For
+parameters that result in SK ground states, DMRG re-
+liably  converges  within  a  few  dozen  sweeps  and  yields                  SK
+excellent  MPS  approximations  with  maximum  trunca-
+tion  error  ∆ρ≈  10−6,  even  for  small  bond  dimensions
+M = 32 [26].
+
+  We  want  to  stress  that  the  ﬁne-tuned  regime J   =
+−0.5D  is  not  necessary  to  enter  the  skyrmion  lattice                   FP
+phase.   By  increasing  the  ferromagnetic  exchange  cou-
+pling to a value J  =−2D, we obtain qualitatively sim-
+ilar results, which we present in Fig.4.  Note, however,
+that  the  corresponding  system  diameter  for J  =−2D
+is dramatically increased compared to J  =−0.5D.  We                         TABLE I. List of concurrences corresponding to Fig.5, i.e.,
+attribute this to the fact that the skyrmion radius is con-                  helical  state  (HS),  skyrmion  (SK)  and  ﬁeld-polarized  (FP)
+trolled by the ratio J/D.                                                    state  at  diﬀerent  spin  distances  (nearest  neighbor,  next-
+                                                                             nearest neighbor and 3rd nearest neighbor).  Values are de-
+                                                                             picted  in  a  linear  gray  scale,  with  black  corresponding  to
+                                                                             the maximum in the nearest-neighbor concurrence of the HS
+                                                                             state.  We ﬁnd that HS and SK states feature entangled spin
+                                                                             pairs beyond next-nearest neighbors, whereas FP states show
+                                                                             only minute entanglement at the system boundaries with van-
+                                                                             ishing entanglement in the bulk.
+
+                                                                                To  probe  whether  the  spins  constituting  a  skyrmion
+                                                                             are entangled, a genuine quantum feature of many-body
+                                                                             systems, we compute the entanglement entropy of a suit-
+                                                                             able  bipartition  of  the  system.    The  latter  is  deﬁned
+                                                                             as S  =−tr(ρA lnρA),  which  can  be  understood  as  the
+                                                                             von  Neumann  entropy  of  the  reduced  density  matrix
+                                                                             ρA  = trB(ρAB),  obtained by splitting the set of lattice
+                                                                             sites N  into two disjoint sets A and B, and performing
+                                                                             the  partial  trace  over  subsystem B.   For  our  purposes,
+                                                                             it  is  suﬃcient  to  ﬁx A  and B  as  two  patches  that  are
+                                                                             symmetric about the central site (see SectionVII).
+                                                                                MPS are constructed to target states of small entropy
+                                                                             by  truncating  the  reduced  density  matrix  to  a  dimen-
+                                                                             sion  dim(ρA) ≤ M,  which  yields  an  upper  bound  for
+                                                                             the entanglement entropy of an MPS state,  ˜S = lnM, a
+FIG. 5.  Concurrence sketch of representative ground states                  quantity on the order of 1− 10 for typical simulations.
+in the three phases without anisotropy K = 0 and J =−2D.                     The  bulk  of  FP  states  can  be  approximated  by  prod-
+The  system  diameter  is L  =  21.   We  plot  the  local  polar-           uct states of spin-1/2 particles aligned to the axis of the
+ization as colored arrows and the concurrence by green lines                 magnetic ﬁeld, and for those states, one ﬁnds S = 0 up
+connecting pairs of sites.  In panel (a), we present a SK state              to small ﬁnite-size corrections.  In contrast, for systems
+at B =−D/4, in (b) a HS ground state for B =−D/16 and                        hosting a single quantum skyrmion, we obtain values for
+in (c) a FP state at B =−3D/4.                                               the  entanglement  entropy  in  the  range  0.2 < S <  0.7,
+                                                                             which demonstrates the presence of signiﬁcant entangle-
+                                                                             ment  in  the  spin-1/2  quantum  skyrmion  and  indicates
+                                                                                                                                                  5
+
+that they cannot be expressed as a classical product state.                    V.   STRUCTURE FACTOR AND NEUTRON
+Finally, in the HS phase, we ﬁnd the strongest entangle-                                SCATTERING CROSS SECTION
+ment  (0.7 < S).   While  we  focus  mainly  on  skyrmions
+with ferromagnetic exchange interaction (J < 0), we ﬁnd                        We compute the Fourier components of the spin-spin
+strong signatures of skyrmions and skyrmion lattices for                    correlation function as follows,
+antiferromagnetic  exchange  (J >  0)  as  well.   However,                                                                        ⟩
+this phase diﬀers from the ferromagnetic skyrmions and                                   Sαβ(q) =∑                                   ,            (5)
+skyrmion lattices, most apparently in the entanglement,                                               rr′ eiq·(r′−r)⟨ ˆSα,r ˆSβ,r′
+which is signiﬁcantly larger.  We postpone a detailed in-
+vestigation of quantum skyrmions and skyrmion lattices                      where α,β ∈ {x,y,z}, q  =  (qx,qy,qz)  a  wave  vector
+for antiferromagnetic exchange couplings to future work.                    which is later associated with the scattering vector, and
+  The  von  Neumann  entropy  targets  quantum  correla-                    the expectation values of the product of spin operators
+tions  between  a bipartition  of  the system but  does  not                are evaluated with the ground state obtained by the MPS
+provide  local  information  about  the  entanglement  be-                  simulations  of  small  hexagon  ﬂakes  (panels  (d)-(f)  of
+tween  individual  spin-1/2  pairs.   To  access  the  spatial              Fig.2).   From   Sαβ,  the  elastic  magnetic  neutron  scat-
+distribution of entanglement, it is therefore more conve-                   tering cross sectiondσ/dΩ at momentum transfer vector
+nient to calculate the concurrence Cr1r2, deﬁned for two                    q is given by [59]:
+
+lattice sites at positions r1  and r2.  For a generic state                                dσ              (δαβ− ˆqαˆqβ)Sαβ(q),              (6)
+it  can  be  expressed  through  the  root  of  the  spectrum                              dΩ(q)∝∑
+of the non-Hermitian matrix Rr1r2  = ρr1r2 ˜ρr1r2, where                                               αβ
+ρr1r2 = trr/∈{r1,r2}(ρ) is the reduced density matrix of the                where  ˆq  = q/q  = (ˆqx, ˆqy, ˆqz).  Concerning experiments,
+two sitesr1 andr2, and ˜ρr1r2 = (σy⊗σy)ρ∗r1r2(σy⊗σy)                        we  emphasize  that dσ/dΩ  corresponds  to  a  scattering
+is a rotation of this reduced density matrix.  The concur-                  geometry  where  the  externally  applied  magnetic  ﬁeld
+rence is constructed from the square rootsλi (ordered in                    B = B ˆez  is parallel to the wave vector of the incoming
+decreasing order) of the eigenvalues of R,                                  neutron beam, and where the detector plane is spanned
+                                                                            by the two components qx  and qy  of the scattering vec-
+                                                                            tor.  In the limit of the small-angle approximation,  one
+            Cr1r2 = max{0,λ1−λ2−λ3−λ4}.           (4)                       can assume qz≈ 0.
+                                                                               In Fig.7we display    dσ/dΩ for the helical, skyrmion,
+                                                                            and ﬁeld-polarized states (see Fig.6for all components
+It is related to the entanglement of formation: for separa-                 Sαβ  of  the  structure  factor).   The  geometry  and  local
+ble states C vanishes, and it increases monotonically to-                   polarization of those states is displayed in Fig.2(d)-(f).
+wards the limitC = 1 for two maximally entangled spin-                      Generally speaking, long-range magnetic ordering is sig-
+1/2’s [58].  Using the concurrence, we obtain the space-                    naled by the presence of Bragg peaks in dσ/dΩ at mo-
+resolved entanglement distribution between spin pairs in                    mentum transfersq corresponding to the wave vectors of
+the diﬀerent phases and present its qualitative distribu-                   the ordering.  We expect additional diﬀuse magnetic scat-
+tion  by  green  links  in  Fig.5.   For  a  more  quantitative             tering components in dσ/dΩ rooted in spatial variations
+analysis, we diﬀerentiate between concurrences of diﬀer-                    of the spin orientation.
+ent ranges up to 3rd nearest neighbor in TableI.                               As  expected,  the  cross  section  of  the  FP  state  in
+                                                                            Fig.7(c)  is  isotropic  and  exhibits  a  single  broad  peak
+  For helical spin spiral (HS) states, we ﬁnd the largest                   centered atq = 0 mainly caused by the componentSzz
+concurrences up to CHS = 0.16.  Therefore, we use CHS                       parallel to the external ﬁeld.  The contributions inSαβ
+as a measure of reference to quantify the entanglement of                   (α∈{x,y},β∈{x,y,z}) are attributed to ﬁnite-size ef-
+the remaining ordered states. For the ﬁeld-polarized (FP)                   fects, caused by a helical winding of⟨Sr⟩ near the bound-
+states (large magnetic ﬁeld), we ﬁnd almost vanishing en-                   aries due to the strong DMI interaction (see Fig.2).  The
+tanglement in the bulk, indicating that the bulk spins are                  azimuthal  average  of  the  cross  section  in  Fig.7(c),  de-
+separable.  Small nonzero values of C≈ 0.35CHS  occur                       ﬁned as (2π)−1∫ 2π0 dϕ(dσ/dΩ) can be well described by
+at the boundary due to the ﬁnite system size and strong                     the  form  factor  of  a  uniformly  polarized  thin  circular
+DMI. Finally, for the quantum skyrmion (SK) states (in-                     disc with a radiusR corresponding to the cluster radius,
+termediate magnetic ﬁeld), we ﬁnd that the spins inside                     i.e., dσ/dΩ(q)∝  [2J1(qR)/(qR)]2,  where J1(z)  denotes
+the  skyrmion  quasiparticle  are  only  weakly  entangled,                 the ﬁrst-order Bessel function.  To highlight this point,
+but we ﬁnd concurrences C≈ 0.8CHS  at the outer rim                         we  display  the  ﬁrst  two  minima  of  [J1(qR)/(qR)]2  (for
+spins of the skyrmion, signaling signiﬁcant entanglement                    R  =  4a)  by  dotted  white  lines  in  Fig.7(c)  and  ﬁnd  a
+of  the  quantum  skyrmion  with  the  ﬁeld-polarized  envi-                very  good  agreement  to  the  numerical  data  of  the  dis-
+ronment.  Interestingly, both the helical state and quan-                   crete  system.   The  HS  state  in  Fig.7(a)  is  character-
+tum skyrmion show long-range concurrences between dis-                      ized by a superposition of spin spirals with wave vectors
+tant spin pairs beyond next-to-nearest neighbors.                           q⁄= 0, resulting in six pronounced Bragg peaks inSzz(q).
+                                                                                                                                                  6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.  Components of the structure factorSαβ(q) (arb.  units).  Left: Helical state at B =−0.1D.  Center: skyrmion state at
+B =−0.5D.  Right: ﬁeld-polarized state at B =−1.0D.  The geometry and local polarization is displayed in Fig.2(d)-(f).
+
+
+                                                                            spin-spin correlation function⟨ˆσα,rˆσβ,r′⟩−⟨ˆσα,r⟩⟨ˆσβ,r′⟩
+                                                                            will diﬀerentiate classical from quantum skyrmion states.
+                                                                            Classical  and  quantum  states  also  diﬀer  locally  in  the
+                                                                            spin norm, which is not necessarily conserved in general
+                                                                            |⟨ ˆSr⟩|≤ 1/2.  We ﬁnd that the domain wall spin norm at
+                                                                            the outer rim of the skyrmion (where the concurrence is
+                                                                            large) is about 4 % lower compared to the ﬁeld-polarized
+                                                                            environment.
+
+
+
+                                                                             VI.   QUANTUM SKYRMION LATTICE PHASE
+FIG. 7.  Elastic magnetic diﬀerential scattering cross section
+dσ/dΩ (in arbitrary units).  (a) Helical state at B =−0.1D,                    After  having  discussed  the  properties  of  individual
+(b) skyrmion state atB =−0.5D, and (c) ﬁeld-polarized state                 quantum skyrmions in the preceding paragraphs, we now
+at B =−1.0D for a triangular disk system of radius R = 4a.                  turn to the phase diagram of the system.  Our numerical
+The geometry and local polarization is displayed in Fig.2(d)-               technique makes it possible to reach system sizes much
+(f).                                                                        larger than that of individual skyrmions, which in prin-
+                                                                            ciple allows us to extrapolate towards a phase diagram
+                                                                            in the thermodynamic limit.  While the HS and the FP
+We observe in the SK phase a superposition of the two                       phase remain unchanged when increasing the system size,
+extreme  limits:  in  particular,  we  ﬁnd  a  Bragg  peak  at              at intermediate magnetic ﬁelds, the ground state for large
+q = 0, together with an oﬀ-diagonal Bragg “ring” caused                     lattices features a regular lattice of quantum skyrmions
+by the radial polarization winding of the skyrmion (see                     (SKX). Similar to their classical analogs, the individual
+Fig.7(b)).  The radius of the skyrmion can be estimated                     skyrmions  form  a  dense  packing,  and  for  larger  system
+as r0 =q−10 ≈ 3a with q0≈ 1/(3a) the momentum mod-                          sizes, we thus ﬁnd quantum skyrmion chains and lattices,
+ulus of theq⁄= 0 Bragg ring, consistent with the estimate                   for which we plot examples in Fig.8.
+given in Fig.3.  Hence, the predicted quantum skyrmion                         We elucidate the appearance and robustness of quan-
+proﬁle yields a distinct signature in the measurable neu-                   tum skyrmion lattices as a function of the external mag-
+tron scattering cross section and allows a determination                    netic  ﬁeld,  the  strength  of  DMI,  and  perturbations  of
+of its size.  We want to stress that a classical spin proﬁle                the  form  Eq.  (2)  due  to  uniaxial  anisotropy.   For  this
+compatible to the (normalized) quantum mechanical ex-                       calculation,  we  have  concentrated  on  a  triangular  lat-
+pectation values can lead to a cross section in qualitative                 tice  with  disk  boundary  conditions  of  diameter L  =  9
+agreement with the ones reported here.  However, quan-                      sites, for which we obtain a single centered skyrmion for
+titative deviations are expected because, for classical sys-                B  = J  =−0.5D  in  the  unperturbed  case K  =  0  (see
+tems,  the spin-spin correlation functions factorize since                  Fig.2(e)).   We  relax  the  ﬁne-tuned  parameter  lines  of
+the zero temperature conﬁguration is non-degenerate for                     Fig.2by variations of    B,J, and consider nonzero uniax-
+B⁄= 0. Therefore, a direct measurement of the connected                     ial anisotropies for J < 0 by varying K.
+                                                                                                                                                       7
+
+                                                                               ishing  average  polarization        mz,  whereas  ﬁeld-polarized
+                                                                               states are maximally polarized (up to ﬁnite-size eﬀects).
+                                                                               As  shown  in  Fig.2,  quantum  skyrmions  are  located  in
+                                                                               a  background  of  ﬁeld-polarized  spins,  and  as  a  conse-
+                                                                               quence, the state in the skyrmion lattice phase will have
+FIG.  8.   Local  polarization  of  regular  rhomboid  triangular              a ﬁnite polarization smaller than a corresponding ﬁeld-
+lattice  ground  states  at J  = B  =−0.5D  and K  =  0.   For                 polarized  state.   We  numerically  conﬁrm  this  intuitive
+parameters in the star-hatched region of Fig.9(a) and larger                   picture and ﬁnd disjoint intervals of average polarization
+systems,  the  quasiparticles  are  densely  packed  and  form  a              mz  uniquely linked to each phase (see Fig.4(a)), which
+skyrmion lattice.                                                              can  be  summarized  in  the  zero-temperature  phase  dia-
+                                                                               gram presented in Fig.9.  Note that Fig.9is obtained by
+                                                                               simulations of a ﬁxed ﬂake system size and is therefore
+                                                                               only qualitatively correct in the thermodynamic limit.  In
+                                                                               order to determine the exact position of quantum critical
+                                                                               points or the nature of the quantum phase transition, a
+                                                                               ﬁnite  size  extrapolation  is  necessary,  a  study  which  we
+                                                                               leave for future work.
+                                                                                  Our  results  about  the  dependence  of  the  skyrmion
+                                                                               phase on the uniaxial anisotropy are in qualitative agree-
+                                                                               ment  with  corresponding  classical  systems,  where  it  is
+                                                                               known that a weak uniaxial anisotropy tends to stabilize
+                                                                               skyrmion  conﬁgurations  at  smaller  magnetic  ﬁelds  [14,
+                                                                               60].    Furthermore,  we  observe  that  the  skyrmion  ra-
+                                                                               dius increases with−J/D  (compare Fig.9(e) and (h)),
+                                                                               such that quite large spin-1/2 systems might be needed
+                                                                               to  resolve  even  individual  quantum  skyrmions.   Based
+                                                                               on  our  results  for J  = −0.5D  we  conjecture  that  the
+                                                                               skyrmion  lattice  phase  should  also  exist  for  such  cases
+                                                                               where the individual quasiparticles have a larger radius,
+                                                                               but  due  to  limitations  dictated  by  the  numerical  com-
+                                                                               plexity (which we discuss in SectionVII), other numer-
+                                                                               ical techniques must be consulted to make quantitative
+                                                                               predictions  about  the  phase  diagram  for−J/D≫  0.5.
+                                                                               Similar values of the exchange coupling are expected in
+                                                                               present  thin  ﬁlm  experiments  [61],  thereby  making  our
+                                                                               results of practical relevance.
+                                                                                  Besides the ferromagnetic SKX3a  phase, which is the
+FIG. 9.  Average magnetization (panels (a) and (b)) and max-                   focus  of  this  work,  we  ﬁnd  signatures  of  a  quantum
+imum entanglement entropy (panels (c) and (d)) of the quan-                    skyrmion lattice phase in the absence of exchange cou-
+tum  spin-1/2  model  deﬁned  by  the  Hamiltonian  in  Eq.  (1)               pling  and  even  for  antiferromagnetic  couplings J ≤  0.
+and  Eq.  (2)  as  a  function  of  the  external  ﬁeld  strength  B.          However,  because  of  the  signiﬁcantly  enhanced  entan-
+The skyrmion lattice phase depicted in Fig.8is found within                    glement  (see  Fig.9(c)),  the  MPS  ansatz  for  this  phase
+the pockets labelled SKX3a.  The blue region hosts spin spiral                 requires  an  exponential  scaling  of  the  bond  dimension
+states (HS) and the red region features ﬁeld-polarized (FP)                    with the system size, and therefore simulations of large
+states.   In  (a)  and  (c),  we  vary J  with K  =  0,  whereas  (b)          clusters are out of reach for DMRG.
+and (d) show the deformation of the phase boundaries by an
+uniaxial anisotropy K with J =−0.5D.
+                                                                                                      VII.   SUMMARY
+
+  Based on our simulations, we predict the existence of                           We   have   demonstrated   that   the   ground   state   of
+three distinct quantum phases of our model:  (i) a region                      the  two-dimensional  ferromagnetic  spin-1/2  Heisenberg
+hosting helical spin spiral states (HS) for weak ﬁeld am-                      model in the presence of DMI hosts quantum skyrmions
+plitudes,  (ii)  a  valley  for  ﬁeld  strengths  of  the  order  of           at  intermediate  magnetic  ﬁelds B ≈ J  =−D/2.   The
+B≈−0.5D, which features a lattice formed by quantum                            resulting magnetic  textures are  characterized  by a  cen-
+skyrmions  of  radius r≈  3a  (SKX3a),  and  (iii)  a  ﬁeld-                   tral spin pointing opposite to the direction of the applied
+polarized  phase  (FP)  where  spins  align  parallel  to  the                 magnetic ﬁeld and winds radially outwards towards the
+external ﬁeld.                                                                 ﬁeld-polarized  environment,  similar  to  a  classical  N´eel
+  Helical  spin  spiral  states  are  characterized  by  a  van-               skyrmion.  For periodic boundary conditions and in the
+                                                                                                                                                 8
+
+thermodynamic limit, we expect the ground state of the                      required for 4× 4 skyrmion lattices (29× 29 spin-1/2 in
+skyrmion  lattice  phase  to  be  degenerate,  scaling  with                total).  For such large systems, we expect our results to
+the area of the individual skyrmion quasiparticles, such                    be only qualitatively correct.
+that  the  bulk  of  a  system  with  open  boundary  condi-                  Regarding alternative numerical schemes, we have ver-
+tions  corresponds  to  a  spontaneously  symmetry  broken                  iﬁed  that  our  MPS  results  agree  quantitatively  with
+state.  The existence of quantum skyrmions yields exper-                    all  available  results  from  exact  diagonalization.     We
+imental signatures in the position-dependent magnetiza-                     have  also  compared  our  results  to  variational  methods
+tion, the average polarization, and the structure factor,                   based on neural-network quantum states.  However,  we
+and we showed that these observables allow a distinction                    found signiﬁcant deviations between the exact result and
+between  a  spin  spiral  phase  at  small  magnetic  ﬁelds,  a             neural-network  states  even  for  small  system  sizes,  and
+skyrmion  phase  at  intermediate  magnetic  ﬁelds,  and  a                 the error was already on the order of 10% for the energy
+ﬁeld-polarized phase at large magnetic ﬁelds.                               eigenvalues.    This  suggests  that  neural-network  states
+  While  the  spin  texture  is  reminiscent  of  classical                 may not provide an eﬃcient variational ansatz for meso-
+skyrmions, we should point out that in the present case,                    scopic spin systems with DMI. We expect that quantum
+the  skyrmion  phase  arises  as  a  quantum  ground  state                 Monte-Carlo simulations might be useful to go to larger
+at zero temperature with open boundary conditions.  In                      system  sizes.   However,  the  inclusion  of  DMI  together
+contrast, classical skyrmions typically occur at ﬁnite tem-                 with an external magnetic ﬁeld brings about a sign prob-
+peratures and result from a minimization of the free en-                    lem  that  hinders  convergence.   Other  promising  tensor
+ergy.  Moreover, our examination of the resulting quan-                     network states for 2D spin systems with DMI are varia-
+tum state using the entanglement entropy and the con-                       tional tree tensor network states [62] and projected en-
+currence has revealed that the quantum skyrmion state                       tangled pair states (PEPS) [63].  We expect ﬁnite PEPS
+features  signiﬁcant  entanglement  shared  between  spin                   to outperform MPS for larger spin-1/2 systems hosting
+pairs  of  the  skyrmion  boundary.   We  argued  that  the                 skyrmion  lattices,  especially  since  recently  a  more  ef-
+quantum and classical states can be distinguished by the                    ﬁcient  gradient-based  optimization  has  been  developed
+norm  of  the  polarization|⟨ ˆSr⟩| ≤  1/2  (conserved  for                 based on automatic diﬀerentiation techniques [57,64,65].
+classical  states)  and  by  connected  correlation  functions
+(vanishing  for  classical  states).   We  therefore  conclude                               ACKNOWLEDGEMENTS
+that a semiclassical treatment of the quantum skyrmion
+based on a classical magnetic texture would not necessar-
+ily capture the internal degrees of freedom of a quantum                      We  gratefully  acknowledge  discussions  with  Michael
+skyrmion.                                                                   Philipp   Adams.       The   authors   acknowledge   ﬁnan-
+  Towards larger system sizes, we found that the quan-                      cial   support   from   the   National   Research   Fund   of
+tum skyrmion phase is characterized by a regular lattice                    Luxembourg    (FNR)    under    the    following    grants:
+of skyrmions.  As the size of individual skyrmions is de-                   ATTRACT      A14/MS/7556175/MoMeSys,        CORE
+termined  by  the  system  parameters B, J, D,  and K,                      C20/MS/14764976/TopRel,   and   CORE   SANS4NCC.
+a regular lattice requires commensurability between the                     This  research  was  supported  in  part  by  the  National
+lattice size and the skyrmion size.  While our numerical                    Science Foundation under Grant No. NSF PHY-1748958.
+simulations cannot reach the limit of inﬁnite system size,
+our results allow us to extrapolate that the ground state                      APPENDIX A: MATRIX PRODUCT STATES
+in the thermodynamic limit features a dense packing of
+quantum  skyrmion  textures.    Each  of  these  quantum                      Tensor networks provide an important numerical tool-
+skyrmions  has  entanglement  localized  near  its  domain                  box in computational physics and have been applied suc-
+wall, but the entanglement between diﬀerent skyrmions                       cessfully to countless interacting and strongly correlated
+is small, which suggests that they can be approximated                      systems [66–69].  One of the most established algorithms,
+as individual quasiparticles.                                               called DMRG [70–72], is understood as a sequential vari-
+  We  expect  that  our  results  may  guide  the  develop-                 ational optimization of adjacent MPS tensors until con-
+ment of an eﬀective analytical ﬁeld theory of the quantum                   vergence is reached.  Our DMRG simulations are mainly
+skyrmion phase.  Based on our experience, we conclude                       based on the Julia packageITensors[73], and we made
+that  variational  tensor  networks  provide  a  suitable  nu-              available a condensed version, reproducing Fig.2(e), on
+merical  technique  to  study  these  systems.   This  is  not              GitHub [26]. Additionally, we cross-checked ITensor with
+surprising for gapped quantum phases with short-range                       TeNPysimulations [74], and upload the condensed ver-
+interactions  and  bounded  entanglement.   Nevertheless,                   sion for the TeNPy framework alongside the julia imple-
+using MPS for a two-dimensional system is not without                       mentation [26].
+pitfalls, as the necessary mapping on a one-dimensional                       A generic state consisting of N  spin-1/2 sites reads
+system causes non-local interactions.  We have made sure                                                ( N∏         )
+that our results have fully converged for lattice sizes cor-
+responding  to  individual  skyrmions.   However,  we  have                     |ψ⟩ =   ∑                      A(in)n   |i1,i2,...,iN⟩,     (7)
+seen that the numerical errors grow for the system sizes                                i1,i2,...,iN=↑,↓  n=1
+                                                                                                                                                        9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 10.  Energy extrapolations for the three systems plotted in Fig.2(d)-(f).  Energy and error of the helical spin spiral states
+are displayed in panels (a) and (d), of skyrmion states in panels (b) and (e) and of ﬁeld-polarized states in panels (c) and (f).
+The black line corresponds to a least squares ﬁt, whose energy oﬀset E0 and error is displayed in TableII.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 11.  The three distinct ground states of Eq. (1) (spin spiral, skyrmion, ﬁeld-polarized) obtained by two diﬀerent 2D →1D
+mapping strategies:  zigzag (top row) vs.  spiral (bottom row).  The polarization is depicted by colors and arrows, and the von
+Neumann entropy is encoded by links in gray scale.  Whereas the von Neumann entropy is rather small and homogeneously
+distributed for the zigzag order, it appears not only larger but also inhomogeneous for the spiral ordered 1D chain.
+
+
+where{|ik⟩} forms a canonical basis of the Hilbert space                       dimension of the matricesM = maxn dim(A(in)n   ) is called
+at  site k  out  of N  sites  in  total.   For  a  ﬁnite  system               the bond dimension.  IfM is ﬁxed to an arbitrary integer,
+with Dirichlet boundary conditions, the objectsA(in)n    are                   the MPS representation of quantum states can be used
+matrices, except for the two boundary vectors A(i1)1     and                   as a variational ansatz to approximate the minimum en-
+A(iN)                                                                          ergy eigenstate. The quality of this approximation is con-
+  N   , such that the result of the product is a scalar.  The                  trolled by M.  This is particularly transparent in the so-
+                                                                                                                                               10
+
+                                                                               B/D    −0.1            −0.5              −1.0
+                                                                               E∆ρ0   −34.85093(9)    −41.024253(4)     −53.428962927(1)
+                                                                               Eε0    −34.85707(4)    −41.024009(1)     −53.4289732208(1)
+
+                                                                            TABLE II. Least squares energy ﬁt for the data of Fig.10.
+
+
+                                                                           which  we  use  in  Fig.10to  extrapolate  towards  results
+                                                                           without numerical errors.  To ensure that we display con-
+                                                                           verged  results  only,  we  carefully  monitor  local  spin  ex-
+                                                                           pectation  values  and  stop  the  simulation  if  changes  in
+FIG. 12.  Two distinct mappings of the underlying 2D spin                  the  observables  become  smaller  than δ  =  10−10.   Since
+lattices in terms of a 1D MPS representation.  Dark blue lines             we use DMRG in two spatial dimensions, convergence to
+represent contractions over the auxiliary (bond) dimension of              a spin spiral state may require many sweeps, on the or-
+the tensors, while diagonal lines indicate the physical dimen-             der of 100−1000.  The quality of the approximate ground
+sion in.                                                                   state with energy E(M) =⟨ψ(M)| ˆH|ψ(M)⟩ can be esti-
+                                                                           mated by the energy variance
+called Schmidt decomposition|ψ⟩ =∑M                                                            ⟨        ⏐⏐⏐⏐( ˆH−E(M))2⏐⏐⏐⏐ψ(M)⟩
+                                                i=1si|ψA,i⟩|ψB,i⟩                   ε(M) =       ψ(M)                                   .      (8)
+in whichA andB denotes an arbitrary bipartition of the
+system  and|ψα,i⟩∈Hα  forms  a  complete  basis  in  the
+Hilbert space of the partα∈{A,B}. The Schmidt values                       By  construction, ε  =  0  for  exact  eigenstates  of  the
+si are the roots of the eigenvalues of the reduced density                 Hamiltonian.   Since  MPS  approximates  the  wave  func-
+matrix,  and  therefore  related  to  the  von  Neumann  en-               tion with a ﬁnite bond dimension M,  we have ε(M) >
+tanglement entropy S =−∑Mi=1|si|2 ln(|si|2).  Consider                     0   and   limM→∞ε(M)   =   0   in   general.      Similarly,
+a truncation   ˜M <M, then states with a small weight in                   limM→∞E(M)  = E0  converges  to  the  true  eigenstate
+the reduced density matrix are neglected, and the over-                    energy.  To estimate the numerical error of our approx-
+lap between the original state with bond dimensionM is                     imate  wave  functions,  we  perform  linear  extrapolations
+reduced.                                                                   of the energy scaled against the truncation error [28] and
+  Similar to quantum states having an MPS representa-                      the energy variance [43].  The outcomes of this extrap-
+tion, quantum operators have a matrix product operator                     olation are presented in Fig.10and TableII. We want
+(MPO) representation.  Let MH  be the bond dimension                       to stress that the MPS approximations corresponding to
+of the Hamiltonian MPO, then the standard DMRG algo-                       skyrmion and ﬁeld-polarized states easily reach conver-
+rithm bears a leading numerical complexity ofO(M3MH)                       gence within a few dozen sweeps and follow the expected
+(assuming that M2H <M 2).                                                  linear trend in the approximation errors ∆ρ and ε [26].
+  For generic many-body states rewritten as MPS, M  is                        Changes  in  the  local  spin  expectation  values  beyond
+an extensive quantity in the number of sites and diverges                  M  = 128 are invisible to the naked eye when displayed
+in the thermodynamic limit.  If the target state of a one-                 on the scales used in the main text such that a detailed
+dimensional  system  obeys  an  area  law  of  the  quantum                error extrapolation is not needed.  A word of caution is
+entanglement,  the  von  Neumann  entropy  is  guaranteed                  due in the case of helical spin spiral states:  as we already
+to be a ﬁnite constant [75].  Consequentially,   M  remains                explained in the main text,  these states are diﬃcult to
+ﬁnite in the thermodynamic limit, and MPS becomes ex-                      simulate using MPS due to the large degeneracy of the
+act, which explains the success of DMRG applied to one-                    ground state manifold. This leads to some issues in reach-
+dimensional quantum systems.  Despite its limitations in                   ing convergence (up to 1000 sweeps are needed) which for
+two  dimensions,  DMRG  is  frequently  applied  to  ladder                too small bond dimensions may even cause DMRG to get
+systems  and  can  even  yield  reliable  results  for  strongly           stuck  in  local  energy  minima  corresponding  to  excited
+correlated lattices, especially in the case of quantum spin-               eigenstates.   In  the  helical  phase  and  for  large  lattices,
+1/2 Heisenberg models.  We expect MPS to reliably cap-                     MPS is thus not always reliably converging to approxi-
+ture the physics of the quantum skyrmion lattice phase                     mations of the global ground state but converges under
+because the external ﬁeld polarizes the environment, and                   some circumstances to low-lying excited states with less
+the resulting states carry no entanglement in the para-                    entanglement – with outcomes roughly comparable with
+magnetic regions,  but  localized  entanglement  around  the               those presented in Ref. [32].
+domain wall of the skyrmion.
+  We typically start with random MPS initial states of
+bond dimensions up toM≤ 1024, followed by sequential                           APPENDIX B: MAPPING FROM 2D TO 1D
+variational  optimizations  (“sweeping”)  of  two  adjacent
+tensors  (two-site  DMRG).  The  two-site  DMRG  allows                       Before  we  can  apply  DMRG  to  the  system  at  hand,
+us  to  estimate  the  truncation  error  ∆ρ  = ∑∞i=M+1s2i ,               the  2D  lattice  must  be  mapped  to  a  1D  chain.    The
+                                                                                                                                                 11
+
+map from a 2D lattice to a 1D chain can be performed                        in which E is the classical energy functional
+by a sequential numbering of the lattice nodes with ma-                               ∑
+jor ordering along an arbitrary axis (zigzag order).  We                    E = 1           [JSr·Sr′ +Dr′−r· (Sr×Sr′)] +∑B·Sr
+choose the major axis to bea2.  This can be achieved by                            2 ⟨r,r′⟩                                              r
+f(r(n1,n2))  = n2 +∑n<n1l(n),  where l(n)  is  an  aux-                                                                                        (10)
+iliary  function  that  encodes  the  lattice  open  boundary
+conditions andr(n1,n2) =∑iniai.                                             sharing the same notational conventions with the quan-
+∑As    a    result,    the    lattice    Hamiltonian     ˆH      =          tum Hamiltonian, except the use of classical spins.  We
+
+   ⟨r,r′⟩  ˆHr,r′ +∑r  ˆHr  is  mapped  to  a  chain  Hamilto-              implemented  a  standard  variational  optimization  with
+nian  ˆH =∑⟨r,r′⟩  ˆHf(r),f(r′) +∑r  ˆHf(r).  To simplify the               theOptimjulia  package  [77],  which  is  included  in  our
+remaining  discussion,  we  now  assume  square  or  rhom-                  repository [26].  All  variational  techniques  are  prone  to
+boid boundary conditions (see Fig.12), and 1     <ni <Li,                   being trapped in local minima, which sensibly depends on
+such  that l(n)  = L2.   On-site  contributions  remain  lo-                the initial state.  To be sure that for small 61-spin ﬂakes
+cal,  nearest-neighbor  interactions  along  the  major  axis               we  obtain  samples  of  a  global  minimum  energy  conﬁg-
+remain  short  ranged,  but  the  interactions  along  the a1               uration, we performed the variational optimization with
+axis now have an extended range|f(r)−f(r±a1)| =L2.                          1000 diﬀerent initial states where the azimuth and polar
+This results in a growth of the dimension of the Hamil-                     angles are sampled with a uniform distribution.  The low
+tonian  matrix  product  operator MH ∝ L2.   To  obtain                     energy results of the classical setup are obtained analo-
+reasonable computation times for large skyrmion lattice                     gously to the quantum case: we analyze the lowest energy
+systems, one must therefore restrict the bond dimension                     conﬁgurations as a response to a changing external Zee-
+M  to signiﬁcantly smaller values.  For the largest quan-                   man ﬁeld, for which we ﬁx the norm of the classical spins
+tum skyrmion lattice system we present in Fig.8, we plot                    to 1/2.  We present a condensed version of the classical
+the converged results of M  = 128.  Note that the choice                    low energy results in Fig.13.
+of our mapping preserves the locality of the interaction
+in one direction.  In an attempt to remove this bias, we
+checked  the  resulting  MPS  quality  for  a  diﬀerent  map-
+ping,  starting  at  the  central  spin-1/2  site  and  ordered
+radially outward (spiral ordering).  Using the spiral or-
+dering, we can conﬁrm using the von Neumann entropy
+that the outer rim of the skyrmion is strongly entangled
+with its environment, a conclusion we had also reached
+based on the concurrence.
+  Compared to the other proposition, the spiral mapping
+results in higher variational energy, likely the result of the
+inhomogeneous entanglement distribution (see Fig.11).
+Since  entanglement  can  be  created  by  non-local  trans-
+formations, it is known that certain mappings from 2D
+to  1D  are  beneﬁcial  compared  to  others,  which  can  be
+utilized to obtain a substantial improvement of the over-
+all simulation quality [76].  For the results presented in
+the main text, we consistently use the zigzag order.  The
+phase diagram presented in Fig.9is entirely unaﬀected
+by this choice.
+
+
+
+
+    APPENDIX C: CLASSICAL VS. QUANTUM
+
+  A basic understanding of the classical low-energy con-
+ﬁgurations can be achieved by performing a variational
+minimization of the energy functional.  In particular, we
+want to solve for the minimum energy spin conﬁguration                      FIG. 13.  (a) Classical energy and (b) magnetization obtained
+which satisﬁes                                                              by variational optimization (see text).  Diﬀerent colors corre-
+                                                                            spond to diﬀerent conﬁgurations, which are presented close to
+          Emin =        min{Si∀i=1,...,N}E(S1,S2,...,SN)         (9)        their energy lines in panel (a).  In (c), we compare the average
+                                                                            magnetization as a function of B/D.
+                                                                                                                                                           12
+
+   We  ﬁnd  that  the  spectral  energy  and  magnetization                       phase transitions in this model, which are conjectured to
+lines of the diﬀerent conﬁgurations as a function ofB/|D|                         be present in the quantum case as well.
+are  continuous  over  a  wide  range  of  parameters  in  the                       If  we  compare  the  ranges  of  the  skyrmion  phase  be-
+phase  diagram.   In  particular,  the  spectral  lines  show                     tween quantum and classical, we note that the quantum
+crossings, which we identify with a phase transition:  the                        skyrmions are ground states in the regions of the classical
+ﬁrst excited states become ground states and vice versa,                          ﬁeld polarized states, which is in agreement with the re-
+causing  the  sudden  jumps  in  the  magnetization.   This                       sults presented in [18], namely that quantum ﬂuctuations
+simple analysis suggests ﬁrst-oder Zeeman ﬁeld induced                            stabilize skyrmion textures.
+
+
+
+
+
+ [1]A.  Bogdanov  and  D.  Yablonskii,  Thermodynamically                               Spontaneous Atomic-Scale Magnetic Skyrmion Lattice in
+     stable  “vortices”  in  magnetically  ordered  crystals.  The                      Two Dimensions,Nature Physics                7, 713 (2011).
+     mixed  state  of  magnets,  Zh.  Eksp.  Teor.  Fiz  95,  182                 [15]H.  Ochoa  and  Y.  Tserkovnyak,  Quantum  Skyrmionics,
+     (1989).                                                                            Int. J. Mod. Phys. B 33, 1930005 (2019).
+ [2]A. Bogdanov and A. Hubert, Thermodynamically stable                           [16]C.  Psaroudaki,  S.  Hoﬀman,  J.  Klinovaja,  and  D.  Loss,
+     magnetic  vortex  states  in  magnetic  crystals,Journal  of                       Quantum  Dynamics  of  Skyrmions  in  Chiral  Magnets,
+     Magnetism and Magnetic Materials 138, 255 (1994).                                  Phys. Rev. X 7, 041045 (2017).
+ [3]U. K. R¨oßler, A. N. Bogdanov, and C. Pﬂeiderer, Sponta-                      [17]R.  Takashima,  H.  Ishizuka,  and  L.  Balents,  Quantum
+     neous Skyrmion Ground States in Magnetic Metals,Na-                                Skyrmions  in  Two-Dimensional  Chiral  Magnets,Phys.
+     ture 442, 797 (2006).                                                              Rev. B 94, 134415 (2016).
+ [4]A. Neubauer, C. Pﬂeiderer, B. Binz, A. Rosch, R. Ritz,                        [18]A.  Rold´an-Molina,  M.  J.  Santander,  A.  S.  Nunez,  and
+     P.  G.  Niklowitz,  and  P.  B¨oni,  Topological  Hall  Eﬀect                      J.   Fern´andez-Rossier,   Quantum   ﬂuctuations   stabilize
+     in the A Phase of MnSi,Phys. Rev. Lett.        102, 186602                         skyrmion textures,Phys. Rev. B            92, 245436 (2015).
+     (2009).                                                                      [19]C.  Sch¨utte  and  M.  Garst,  Magnon-skyrmion  scattering
+ [5]S.   M¨uhlbauer,   B.   Binz,   F.   Jonietz,   C.   Pﬂeiderer,                     in chiral magnets,Physical Review B            90, 094423 (2014).
+     A.   Rosch,   A.   Neubauer,   R.   Georgii,   and   P.   B¨oni,             [20]O.  Janson,  I.  Rousochatzakis,  A.  A.  Tsirlin,  M.  Be-
+     Skyrmion Lattice in a Chiral Magnet,Science           323, 915                     lesi,  A.  A.  Leonov,  U.  K.  R¨oßler,  J.  van  den  Brink,
+     (2009).                                                                            and  H.  Rosner,  The  quantum  nature  of  skyrmions  and
+ [6]X. Z. Yu, Y. Onose, N. Kanazawa, J. H. Park, J. H. Han,                             half-skyrmions  in  Cu2OSeO3,  Nature  Communications
+     Y. Matsui,  N. Nagaosa, and Y. Tokura, Real-space ob-                              5,10.1038/ncomms6376(2014).
+     servation of a two-dimensional skyrmion crystal,Nature                       [21]S.   Seki,   X.   Z.   Yu,   S.   Ishiwata,   and   Y.   Tokura,
+     465, 901 (2010).                                                                   Observation      of      Skyrmions      in      a      Multifer-
+ [7]F.  Jonietz,  S.  M¨uhlbauer,  C.  Pﬂeiderer,  A.  Neubauer,                        roic       Material,Science                336,       198       (2012),
+     W.  M¨unzer,  A.  Bauer,  T.  Adams,  R.  Georgii,  P.  B¨oni,                     https://science.sciencemag.org/content/336/6078/198.full.pdf.
+     R. A. Duine, K. Everschor-Sitte, M. Garst, and A. Rosch,                     [22]V. Lohani, C. Hickey, J. Masell, and A. Rosch, Quantum
+     Spin Transfer Torques in MnSi at Ultralow Current Den-                             Skyrmions in Frustrated Ferromagnets,Phys. Rev. X                 9,
+     sities,Science        330, 1648 (2010).                                            041063 (2019).
+ [8]A. Fert, V. Cros, and J. Sampaio, Skyrmions on the track,                     [23]O. M. Sotnikov,  V. V. Mazurenko,  J. Colbois,  F. Mila,
+     Nature Nanotechnology 8, 152 (2013).                                               M. I. Katsnelson, and E. A. Stepanov, Probing the topol-
+ [9]R.  Wiesendanger,  Nanoscale  Magnetic  Skyrmions  in                               ogy of the quantum analog of a classical skyrmion,Phys.
+     Metallic Films and Multilayers:  A New Twist for Spin-                             Rev. B 103, L060404 (2021).
+     tronics,Nature Reviews Materials          1, 1 (2016).                       [24]P. Siegl, E. Y. Vedmedenko, M. Stier, M. Thorwart, and
+[10]K. Everschor-Sitte, J. Masell, R. M. Reeve, and M. Kl¨aui,                          T. Posske, Controlled Creation of Quantum Skyrmions,
+     Perspective:  Magnetic skyrmions — Overview of recent                              arXiv:2110.00348  [cond-mat,  physics:quant-ph]   (2021),
+     progress  in  an  active  research  ﬁeld,Journal  of  Applied                      arXiv:2110.00348 [cond-mat, physics:quant-ph].
+     Physics 124, 240901 (2018).                                                  [25]C. Psaroudaki and C. Panagopoulos, Skyrmion qubits: A
+[11]A.-O. Mandru, O. Yıldırım, R. Tomasello, P. Heistracher,                            new class of quantum logic elements based on nanoscale
+     M.  Penedo,  A.  Giordano,  D.  Suess,  G.  Finocchio,  and                        magnetization,Phys. Rev. Lett.                   127, 067201 (2021).
+     H. J. Hug, Coexistence of distinct skyrmion phases ob-                       [26]A.   Haller,   S.   Groenendijk,   A.   Habibi,   A.   Michels,
+     served in hybrid ferromagnetic/ferrimagnetic multilayers,                          and  T.  L.  Schmidt,  Code  Supplementary:    Quantum
+     Nature Communications 11,10.1038/s41467-020-20025-                                 Skyrmion Lattices in Heisenberg Ferromagnets, Zenodo
+     2(2020).                                                                           10.5281/zenodo.5817753(2021).
+[12]M. Stier, W. H¨ausler, T. Posske, G. Gurski, and M. Thor-                     [27]L.  Capriotti,  D.  J.  Scalapino,  and  S.  R.  White,  Spin-
+     wart, Skyrmion–anti-skyrmion pair creation by in-plane                             liquid  versus  dimerized  ground  states  in  a  frustrated
+     currents,Phys. Rev. Lett.    118, 267203 (2017).                                   heisenberg antiferromagnet, Physical Review Letters 93,
+[13]K. Everschor-Sitte,  M. Sitte,  T. Valet,  A. Abanov, and                           10.1103/physrevlett.93.177004(2004).
+     J. Sinova, Skyrmion production on demand by homoge-                          [28]S. R. White and A. L. Chernyshev, Ne´el order in square
+     neous DC currents,New Journal of Physics    19, 092001                             and  triangular  lattice  heisenberg  models,Phys.  Rev.
+     (2017).                                                                            Lett. 99, 127004 (2007).
+[14]S. Heinze, K. von Bergmann, M. Menzel, J. Brede, A. Ku-                       [29]A.  B.  Kallin,  I.  Gonz´alez,  M.  B.  Hastings,  and  R.  G.
+     betzka, R. Wiesendanger, G. Bihlmayer, and S. Bl¨ugel,                             Melko, Valence bond and von neumann entanglement en-
+                                                                                                                                                            13
+
+     tropy in heisenberg ladders, Physical Review Letters 103,                          10.1103/physrevb.95.014420(2017).
+     10.1103/physrevlett.103.117203(2009).                                        [46]S.  N.  Saadatmand  and  I.  P.  McCulloch,  Detection  and
+[30]S. Yan, D. A. Huse, and S. R. White, Spin-liquid ground                             characterization  of  symmetry-broken  long-range  orders
+     state  of  the  s=1/2  kagome  heisenberg  antiferromagnet,                        in the spin-1/2 triangular heisenberg model, Physical Re-
+     Science 332, 1173 (2011).                                                          view B 96,10.1103/physrevb.96.075117(2017).
+[31]S. Depenbrock, I. P. McCulloch, and U. Schollw¨ock, Na-                       [47]M.  Gohlke,  R.  Verresen,  R.  Moessner,  and  F.  Poll-
+     ture of the spin-liquid ground state of thes = 1/2 heisen-                         mann, Dynamics of the kitaev-heisenberg model, Physi-
+     berg model on the kagome lattice,Phys. Rev. Lett.         109,                     cal Review Letters 119,10.1103/physrevlett.119.157203
+     067201 (2012).                                                                     (2017).
+[32]H.-C. Jiang, Z. Wang, and L. Balents, Identifying topo-                       [48]L.  Wang  and  A.  W.  Sandvik,  Critical  level  crossings
+     logical order by entanglement entropy,Nature Physics  8,                           and gapless spin liquid in the square-lattice spin-1/2 j1-
+     902 (2012).                                                                        j2  heisenberg  antiferromagnet,  Physical  Review  Letters
+[33]S. Nishimoto, N. Shibata, and C. Hotta, Controlling frus-                           121,10.1103/physrevlett.121.107202(2018).
+     trated liquids and solids with an applied ﬁeld in a kagome                   [49]J.-Y. Chen, L. Vanderstraeten, S. Capponi, and D. Poil-
+     heisenberg antiferromagnet, Nature Communications 4,                               blanc, Non-abelian chiral spin liquid in a quantum anti-
+     10.1038/ncomms3287(2013).                                                          ferromagnet revealed by an ipeps study, Physical Review
+[34]Z. Zhu, D. A. Huse, and S. R. White, Weak plaquette va-                             B 98,10.1103/physrevb.98.184409(2018).
+     lence bond order in thes = 1/2 honeycombj1-j2 heisen-                        [50]R.  Verresen,  F.  Pollmann,  and  R.  Moessner,  Quantum
+     berg model, Physical Review Letters 110,10.1103/phys-                              dynamics of the square-lattice heisenberg model, Physical
+     revlett.110.127205(2013).                                                          Review B 98,10.1103/physrevb.98.155102(2018).
+[35]S.-S.  Gong,  W.  Zhu,  D.  N.  Sheng,  O.  I.  Motrunich,                    [51]R.  Haghshenas,  W.-W.  Lan,  S.-S.  Gong,  and  D.  N.
+     and M. P. A. Fisher, Plaquette ordered phase and quan-                             Sheng, Quantum phase diagram of spin-1 J1−J2 heisen-
+     tum phase diagram in the spin-1/2 j1-j2  square heisen-                            berg model on the square lattice:  An inﬁnite projected
+     berg model, Physical Review Letters 113,10.1103/phys-                              entangled-pair state and density matrix renormalization
+     revlett.113.027201(2014).                                                          group study,Phys. Rev. B  97, 184436 (2018).
+[36]Y.-C. He, D. N. Sheng, and Y. Chen, Chiral spin liquid in                     [52]S.-S.  Gong,  W.  Zheng,  M.  Lee,  Y.-M.  Lu,  and  D.  N.
+     a frustrated anisotropic kagome heisenberg model, Phys-                            Sheng, Chiral spin liquid with spinon fermi surfaces in the
+     ical Review Letters 112,10.1103/physrevlett.112.137202                             spin-1/2 triangular heisenberg model, Physical Review B
+     (2014).                                                                            100,10.1103/physrevb.100.241111(2019).
+[37]F.  B.  Ramos  and  J.  C.  Xavier,  N-leg  spin-s  heisenberg                [53]S.  Hu,  W.  Zhu,  S.  Eggert,  and  Y.-C.  He,  Dirac  spin
+     ladders:  A density-matrix renormalization group study,                            liquid  on  the  spin-1/2  triangular  heisenberg  antiferro-
+     Physical   Review   B  89,  10.1103/physrevb.89.094424                             magnet,  Physical  Review  Letters  123, 10.1103/phys-
+     (2014).                                                                            revlett.123.207203(2019).
+[38]F.    Kolley,     S.    Depenbrock,     I.    P.    McCulloch,                [54]X.-Y.  Dong  and  D.  N.  Sheng,  Spin-1  kitaev-heisenberg
+     U.  Schollw¨ock,  and  V.  Alba,  Phase  diagram  of  the                          model on a honeycomb lattice, Physical Review B 102,
+     j1-j2  heisenberg  model  on  the  kagome  lattice,  Physical                      10.1103/physrevb.102.121102(2020).
+     Review B 91,10.1103/physrevb.91.104418(2015).                                [55]R. Sch¨afer, I. Hagym´asi, R. Moessner, and D. J. Luitz,
+[39]K.  Shinjo,  S.  Sota,  and  T.  Tohyama,  Density-matrix                           Pyrochlore  s=1/2  heisenberg  antiferromagnet  at  ﬁnite
+     renormalization  group  study  of  the  extended  kitaev-                          temperature,  Physical  Review  B  102, 10.1103/phys-
+     heisenberg model, Physical Review B 91,10.1103/phys-                               revb.102.054408(2020).
+     revb.91.054401(2015).                                                        [56]I. Hagym´asi, R. Sch¨afer, R. Moessner, and D. J. Luitz,
+[40]W.-J.  Hu,   S.-S.  Gong,   W.  Zhu,  and  D.  N.  Sheng,                           Possible inversion symmetry breaking in the s=1/2 py-
+     Competing spin-liquid states in the spin-1/2 heisenberg                            rochlore  heisenberg  magnet,  Physical  Review  Letters
+     model on the triangular lattice, Physical Review B 92,                             126,10.1103/physrevlett.126.117204(2021).
+     10.1103/physrevb.92.140403(2015).                                            [57]W.-Y.  Liu,  S.-S.  Gong,  Y.-B.  Li,  D.  Poilblanc,  W.-Q.
+[41]Y.  Iqbal,  W.-J.  Hu,  R.  Thomale,  D.  Poilblanc,  and                           Chen,  and  Z.-C.  Gu,  Gapless  quantum  spin  liquid  and
+     F.   Becca,   Spin   liquid   nature   in   the   heisenberg j1-                   global phase diagram of the spin-1/2j1-j2 square antifer-
+     j2  triangular  antiferromagnet,  Physical  Review  B  93,                         romagnetic  heisenberg  model  (2021),arXiv:2009.01821
+     10.1103/physrevb.93.144411(2016).                                                  [cond-mat.str-el].
+[42]K.   Morita   and   N.   Shibata,   Multiple   magnetization                  [58]W. K. Wootters, Entanglement of Formation of an Ar-
+     plateaus  and  magnetic  structures  in  the  s=1/2  heisen-                       bitrary State of Two Qubits,Phys. Rev. Lett.          80, 2245
+     berg model on the checkerboard lattice, Physical Review                            (1998).
+     B 94,10.1103/physrevb.94.140404(2016).                                       [59]S. W. Lovesey,       Theory of Neutron Scattering from Con-
+[43]S. N. Saadatmand and I. P. McCulloch, Symmetry frac-                                densed  Matter, Vol. I and II (Clarendon Press, Oxford,
+     tionalization in the topological phase of the spin-1/2 j1-                         1984).
+     j2  triangular  heisenberg  model,  Physical  Review  B 94,                  [60]N.  Romming,  C.  Hanneken,  M.  Menzel,  J.  E.  Bickel,
+     10.1103/physrevb.94.121111(2016).                                                  B.   Wolter,   K.   von   Bergmann,   A.   Kubetzka,   and
+[44]Y.-C. He, M. P. Zaletel, M. Oshikawa, and F. Pollmann,                              R. Wiesendanger, Writing and Deleting Single Magnetic
+     Signatures of dirac cones in a dmrg study of the kagome                            Skyrmions,Science               341, 636 (2013).
+     heisenberg  model,  Physical  Review  X 7, 10.1103/phys-                     [61]E. Y. Vedmedenko, P. Riego, J. A. Arregi, and A. Berger,
+     revx.7.031020(2017).                                                               Interlayer Dzyaloshinskii-Moriya Interactions,Phys. Rev.
+[45]S.    Capponi,    Numerical    study    of    magnetization                         Lett. 122, 257202 (2019).
+     plateaus   in   the   spin-1/2   heisenberg   antiferromagnet                [62]Y.-Y. Shi,  L.-M. Duan, and G. Vidal, Classical simula-
+     on  the  checkerboard  lattice,  Physical  Review  B  95,                          tion of quantum many-body systems with a tree tensor
+                                                                                                                                                              14
+
+     network,Phys. Rev. A      74, 022320 (2006).                                        U.  Schollw¨ock,  and  C.  Hubig,  Time-evolution  methods
+[63]F.  Verstraete,  V.  Murg,  and  J.  Cirac,  Matrix  product                         for matrix-product states,Annals of Physics         411, 167998
+     states,  projected  entangled  pair  states,  and  variational                      (2019).
+     renormalization  group  methods  for  quantum  spin  sys-                     [70]S.  R.  White,  Density  matrix  formulation  for  quantum
+     tems,Advances in Physics        57, 143 (2008).                                     renormalization groups,Phys. Rev. Lett.          69, 2863 (1992).
+[64]H.-J.  Liao,  J.-G.  Liu,  L.  Wang,  and  T.  Xiang,  Diﬀer-                  [71]C. Hubig, I. P. McCulloch, U. Schollw¨ock, and F. A. Wolf,
+     entiable programming tensor networks,Phys. Rev. X       9,                          Strictly single-site dmrg algorithm with subspace expan-
+     031041 (2019).                                                                      sion, Physical Review B 91,10.1103/physrevb.91.155115
+[65]J.  Hasik,  D.  Poilblanc,  and  F.  Becca,  Investigation  of                       (2015).
+     the n´eel phase of the frustrated heisenberg antiferromag-                    [72]Y.  N´u˜nez  Fern´andez  and  G.  Torroba,  Zero-site  density
+     net by diﬀerentiable symmetric tensor networks, SciPost                             matrix renormalization group and the optimal low-rank
+     Physics 10,10.21468/scipostphys.10.1.012(2021).                                     correction,Phys. Rev. B              101, 085135 (2020).
+[66]I.  Cirac,   D.  Perez-Garcia,   N.  Schuch,  and  F.  Ver-                    [73]M. Fishman, S. R. White, and E. M. Stoudenmire, The
+     straete,  Matrix  product  states  and  projected  entangled                        ITensor software library for tensor network calculations
+     pair states:  Concepts, symmetries, and theorems, arXiv                             (2020),arXiv:2007.14822.
+     preprint arXiv:2011.12127  (2020).                                            [74]J. Hauschild and F. Pollmann, Eﬃcient numerical sim-
+[67]M.  C.  Ba˜nuls,   R.  Blatt,   J.  Catani,   A.  Celi,   J.  I.                     ulations with Tensor Networks:  Tensor Network Python
+     Cirac,  M.  Dalmonte,  L.  Fallani,  K.  Jansen,  M.  Lewen-                        (TeNPy),SciPost Phys. Lect. Notes , 5 (2018).
+     stein,   S.   Montangero,   C.   A.   Muschik,   B.   Reznik,                 [75]M. B. Hastings, An area law for one-dimensional quan-
+     E.   Rico,   L.   Tagliacozzo,   K.   V.   Acoleyen,   F.   Ver-                    tum  systems,Journal  of  Statistical  Mechanics:  Theory
+     straete,  U.-J.  Wiese,  M.  Wingate,  J.  Zakrzewski,  and                         and Experiment 2007, P08024 (2007).
+     P. Zoller, Simulating lattice gauge theories within quan-                     [76]G. Cataldi, A. Abedi, G. Magniﬁco, S. Notarnicola, N. D.
+     tum technologies, The European Physical Journal D 74,                               Pozza, V. Giovannetti, and S. Montangero, Hilbert curve
+     10.1140/epjd/e2020-100571-8(2020).                                                  vs  Hilbert  space:   exploiting  fractal  2D  covering  to  in-
+[68]A. Baiardi and M. Reiher, The density matrix renormal-                               crease tensor network eﬃciency,Quantum  5, 556 (2021).
+     ization group in chemistry and molecular physics: Recent                      [77]P.  K.  Mogensen  and  A.  N.  Riseth,  Optim:   A  mathe-
+     developments and new challenges,The Journal of Chem-                                matical optimization package for julia,Journal of Open
+     ical Physics 152, 040903 (2020).                                                    Source Software 3, 615 (2018).
+[69]S.  Paeckel,  T.  K¨ohler,  A.  Swoboda,  S.  R.  Manmana,

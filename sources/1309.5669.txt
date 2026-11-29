@@ -1,0 +1,526 @@
+Obtaining  topological  degenerate  ground  states by  the density  matrix  renormalization
+                                                                       group
+
+                                            Yin-Chen  He,1  D.  N.  Sheng,2  and  Yan  Chen1
+                                1Department  of  Physics,  State  Key  Laboratory  of  Surface  Physics  and
+                           Laboratory  of  Advanced  Materials,  Fudan  University,  Shanghai  200433,  China
+            2Department  of  Physics  and  Astronomy,  California  State  University,  Northridge,  California  91330,  USA
+                                                          (Dated:  September 24, 2018)
+                   We  develop  the  density  matrix  renormalization  group  approach  to  systematically  identify  the
+                topological order of the quantum spin liquid (QSL) through adiabatically  obtaining diﬀerent topo-
+                logical  degenerate  sectors  of  the  QSL  on  an  inﬁnite  cylinder.    As  an  application,  we  study  the
+                anisotropic  kagome  Heisenberg  model  known  for  hosting  a  Z2  QSL, however  no  numerical  simula-
+                tions have been able to access all four sectors before.  We obtain the complete set of four topological
+                degenerate  ground  states  distinguished  by  the  presence  or  absence  of  the  spinon  and  vison  quasi-
+                particle line,  which  fully  characterizes  the topological  nature of the quantum phase.  We have also
+                studied the kagome Heisenberg model, which has recently attracted a lot of attention.  We ﬁnd two
+                topological  sectors accurately and also estimate various properties of the other topological  sectors,
+                where the larger correlation length is found indicating the possible proximity to another phase.
+
+                PACS numbers:  75.10.Kt, 75.10.Jm, 75.40.Mg, 05.30.Pr
+
+
+                     I.     INTRODUCTION                                       possible gapless QSL, which appears to  be  more consis-
+                                                                               tent with experimental observations.13–17             Recently, it has
+   The  quantum  spin  liquid  (QSL),  a  state  which  does                   been suggested53       that both a small correlation length of
+not break any lattice or spin-rotational symmetry at zero                      one  topological  sector27,29       and  the  positively  quantized
+temperature,  has  attracted  much  attention  in  the  past                   topological entanglement entropy used in identifying the
+                 1                                                             Z2  QSL28,54     may  not  be  suﬃcient  to  fully  establish  the
+twenty  years.      Diﬀerent  from  a  trivial  disordered  state,
+the  QSL  possesses  topological  order2,3          with  the  decon-          nature of the quantum state limited by the range of sys-
+ﬁned  and  fractionalized  quasiparticles  obeying  the  any-                  tem  sizes  being  studied.   Therefore,  it  is  crucial  to  ﬁnd
+onic braiding statistics.  The physics of the QSL may also                     other  topological  sectors,  which  may  lead  to  a  full  un-
+have an implication for understanding the high temper-                         derstanding  of  the  topological  nature  of  QSL  through
+ature superconductivity.4         Since Anderson ﬁrst proposed                 extracting the modular matrix.2,55–58
+the  resonating  valence  bond  (RVB)  state  for  the  trian-                    DMRG has been proven powerful in solving the ground
+gular Heisenberg magnet,5          the debate on whether a QSL                 state  of  quasi-one  dimensional  frustrated  magnets,25–31
+is a realistic quantum state in two dimensional (2D) sys-                      however  it  can  not  directly  obtain  excited  state  accu-
+tems has never ceased.  In recent years, there is growing                      rately  for  larger  systems,  especially  on  a  torus  geome-
+experimental6–18       and  theoretical19–32      evidence  support-           try where the topological degeneracies exist.  In a recent
+ing the existence of the QSL in realistic materials or con-                    work,56    Cincio  and  Vidal  showed  that  the  topological
+trived model systems.                                                          degeneracy  can  be  studied  in  an  inﬁnite  cylinder,  and
+   Theoretically,   frustrated  magnetic  interactions  may                    they can obtain topological degenerate ground states by
+lead to a QSL. Those systems impose serious diﬃculties                         using  random  initial  conditions  in  the  inﬁnite  DMRG
+for theoretical studies, where analytical methods are un-                      simulation.59     In  this  paper,  we  propose  a  systematical
+der development and the quantum Monte Carlo method                             and  controlled  approach  based  on  the  DMRG  calcula-
+is  usually  not  applicable  due  to  the  sign  problem.   To                tions  to  ﬁnd  diﬀerent  topological  degenerate  sectors  of
+tackle these problems, the slave particle formalism33–40,48                    the quantum system on an inﬁnite  cylinder.  In Sec.                   II,
+has  been  developed  and  diﬀerent  model  Hamiltonians                       we brieﬂy review the origin of topological degeneracy and
+have  been  constructed,20,21,42–48          which  give  many  in-            derive topological degeneracies of a Z2 as well as double-
+sights  for  the  properties  of  the  QSL.  However,  these                   semion QSL phases.  We  show that diﬀerent topological
+studies still can not provide concrete predictions regard-                     degenerate  ground  states  diﬀer  from  each  other  by  cer-
+ing  the  existence  of  the  QSL  in  more  realistic  quan-                  tain type  of quasiparticle (spinon or vison for the  QSL)
+tum  systems.    The  development  of  the  density  matrix                    lines  threaded  in  the  system,  and  these  states  can  be
+renormalization  group  (DMRG)49               and  the  tensor  net-          tuned  into  each other  by  inserting  ﬂux.  In  Sec.           III,  we
+work  approach32,50–53       has  opened  a  new  route to  study              outline  the  general  numerical  scheme  of  the  algorithm,
+the QSL in general magnetic systems; in particular, the                        which are based on the origin of topological degeneracy.
+accurate  DMRG  studies  have  provided  extensive  evi-                       We  show  that,  to  obtain  topological degenerate  ground
+dence  for  a  possible  gapped  Z2  QSL  for  the  kagome                     states in QSL, two operations can be implemented in the
+lattice  Heisenberg  model.27–29         However,  the  variational            DMRG  simulation:  (1)  creating  edge  spinon.   (2)  adia-
+Monte  Carlo38,39      study  of  the  same  system  suggests  a               batically inserting 2π ﬂux.  In Sec.          IV, we discuss the re-
+                                                                                                                                                             2
+
+lation between winding number and spinon line.  We also                                      (a)      T  yα                 (b)     T  yα
+propose  a  simple  method  to  determine  the  presence  of
+spinon line by observing the entanglement spectrum.  In                                                                                          T  yβ
+Sec.  V, we apply the method to the anisotropic easy axis                                              F xα
+kagome  Heisenberg  model  (EAKM),  which  is  shown  to
+host a  Z2  QSL theoretically21           and  numerically.22–24        We        FIG.  1:    (color  online)  (a)  Topological  sectors  created  by
+successfully  ﬁnd  four  topological  degenerate  states  and                     threading  ﬂux.   (b)  Topological  sectors  created  by  dragging
+calculate  various  quantities  to  show  that  they  are  four                   out an anyon line.
+distinct states.  Further, in Sec.         VI, we apply our method
+to  nearest  neighbor  kagome  Heisenberg  model  (KHM).                          quasiparticle is c = 1/2.  Thus,
+For  the  KHM,  we  have  only  identiﬁed  two  topological
+sectors, however, our results may provide a good approx-                                         T ys F xs (θ)|ψ0⟩ = exp(iθc)F xs (θ)|ψ0⟩.              (2)
+imation on the properties of other topological sectors.  We                       If  one  inserts  2π  ﬂux,  the  system  will  be  brought  back
+ﬁnd  that  the  states  in  the  new  topological sectors  have                   into  the  original system,  however,  due  to  the  fractional
+a much larger correlation length, which demands future                            charge,  the  Aharonov–Bohm  phase  from  the  ﬂux  will
+study.                                                                            be  −1.    Therefore,  F xs (2π)|ψ0⟩  is  just  the  state  |ψs⟩,
+                                                                                  T ys F xs (2π)|ψ0⟩ = −F xs (2π)|ψ0⟩.  In general, we have
+  II.     TOPOLOGICAL  DEGENERACY:  Z2  AND                                                  |ψs⟩ = F xs (2π)|ψ0⟩,     |ψv⟩ = F xv (2π)|ψ0⟩,
+   DOUBLE-SEMION  QUANTUM  SPIN  LIQUID                                                     |ψsv⟩ = F xs (2π)F xv (2π)|ψ0⟩.                                 (3)
+
+   The  topological  degeneracy  originates  from  the  exis-                     The topological degenerate ground states obtained by in-
+tence  of  the  fractionalized  quasiparticles  and  their  any-                  serting ﬂux  only rely on the  fact of fractionalized parti-
+onic braiding statistics.  Following Ref.           60, we will give an           cles,  there  is  no  diﬀerence  between  Z2  spin  liquid  and
+exact derivation of the topological degeneracy in Z2  and                         double-semion spin liquid.
+double-semion  QSL.45          Either  Z2  or  double-semion  QSL                    On the other hand, we can deduce the topological de-
+supports  two  kinds  of  fractionalized  excitations,  spinon                    generacy  from  the  braiding  statistics  of  quasiparticles.
+and  vison.   To  deduce  the  topological  degeneracies,  we                     The  anyonic braiding  statistics  of Z2  spin  liquid  can  be
+should ﬁrst deﬁne the Wilson loop operator T x(y)s       (T  x(y)v      )         summarized  as  the  following.   Firstly,  either  spinon  or
+(Fig.   1),  which  creates  a  pair  of  spinons  (visons),  then                vison  has  trivial  braiding  statistics  to  itself.   Secondly,
+winds  them  along x  (y)  direction,  and  ﬁnally  annihi-                       spinon  (vison)  obeys  semionic  statistics  relative  to  vi-
+lates  them.   If  the  system  has  a  gap  and  we  drag  the                   son  (spinon),  which  means  if  a  spinon  (vison)  encircles
+quasiparticles  slowly  enough,  the  system  will  get  back                     around a vison (spinon), there will be a phase factor −1.
+into the ground state after the annihilation of quasipar-                         The  braiding  statistics  between  spinon  and  vison  in  Z2
+ticles.    Therefore,  no  matter  whether  there  is  ground                     QSL can be written as:
+state degeneracy, we can always ﬁnd a ground state |ψ0⟩                                          T xs  T yv  = −T yv T xs ,     T xv T ys   = −T ys T xv ,
+which  is  the  eigenstate  of  the  T ys    and  T yv ,  satisfying                             T xs  T ys   = T ys T  xs ,     T  xv T  yv  = T  yv T xv .                (4)
+T ys |ψ0⟩  = αs|ψ0⟩  and  T yv |ψ0⟩  = αv|ψ0⟩.   Here αs(v)  are
+non-universal numbers, for simplicity we just take them                           Then,   T ys (T xs  |ψ0⟩)    =    T xs  T  ys |ψ0⟩    =    (T  xs  |ψ0⟩)   and
+to be 1.  In the following, we will use two ways to derive                        T yv (T  xs  |ψ0⟩)  =  −T xs  T yv |ψ0⟩  =  −(T xs  |ψ0⟩).    Therefore,
+that the system also has three other topological degener-                         |ψv⟩ = T xs  |ψ0⟩ is  the  ground state in the  sector-(1, −1).
+ate ground states |ψs⟩, |ψs⟩, |ψsv⟩, whose corresponding                          This  sector can  be  simply  understood as  a  state with  a
+eigenvalues are (−1, 1), (1, −1) and (−1, −1):                                    spinon line in the x direction, as in Fig.              1(b).  Similarly,
+                                                                                  we can have two other ground states.  In general, in a Z2
+  ψ0 = |T ys   = 1, T yv  = 1⟩,  ψs = |T ys   = −1, T yv  = 1⟩                    QSL we have:
+  ψv = |T ys   = 1, T yv  = −1⟩,ψsv = |T ys   = −1, T yv  = −1⟩.                    |ψv⟩ = T xs  |ψ0⟩,  |ψs⟩ = T xv |ψ0⟩,  |ψsv⟩ = T  xs  T  xv |ψ0⟩,   (5)
+                                                                        (1)
+                                                                                  and,
+These  topological  degenerate  ground  states,  deﬁned  by                                        T xs   = F xv (2π),     T  xv   = F xs (2π).                 (6)
+eigenstates of the Wilson loop operator alongy direction,
+are the minimal entangled states introduced in Ref.                    55.           On the contrary, the double-semion QSL has quite dif-
+   One  way  to  derive  the  topological  degeneracy  is  us-                    ferent braiding statistics.  Spinon (vison) obeys semionic
+ing  the  existence  of the  deconﬁned  fractionalized quasi-                     braiding statistics to itself, but trivial braiding statistics
+particles.  Similar  to  the  fractional quantum Hall eﬀect,                      to vison (spinon).  The braiding statistics between spinon
+one can insert ﬂux θ  in the torus along x direction.  We                         and vison in double-semion QSL can be written as:
+call  the  corresponding  operators  F xs(v)(θ).    Then,  the                                 T xs  T yv  = T yv T xs ,     T xv T ys   = T ys T xv
+spinon (vison) circles around y  direction will acquire an                                     T xs  T ys   = −T ys T  xs ,     T  xv T  yv  = −T yv T  xv .            (7)
+Aharonov–Bohm phase exp(iθc), where the charge of the
+                                                                                                                                                       3
+
+Therefore, in double-semion QSL we have:                                       system  to  develop  an  anyon  line.   This  can  be  done  by
+ |ψs⟩ = T  xs  |ψ0⟩,  |ψv⟩ = T  xv |ψ0⟩,  |ψsv⟩ = T xs  T xv |ψ0⟩,   (8)       creating edge quasiparticles on the cylinder at the begin-
+                                                                               ning  of  the  inﬁnite  DMRG  simulation  as  illustrated  in
+and,                                                                           Fig.   2(b).  In  the  simulation, one  cuts  the  cylinder into
+                                                                               two halves, inserts one column of sites and optimizes the
+                T xs   = F xs (2π),     T xv   = F xv (2π).                 (9)energy  within  the  newly  added  sites.  This  procedure is
+                                                                               repeated  until  the  convergence  is  reached.    It  appears
+                                                                               that  there  are  two  options  for  the  newly  inserted  sites,
+  III.     DIFFERENT  TOPOLOGICAL  SECTORS                                     either with or without an anyon line attaching to them.
+                 FROM  INFINITE  DMRG                                          If there is an anyon line, there will be an energy cost ∆E,
+                                                                               which comes from the energy splitting of diﬀerent topo-
+  The topological degeneracy is accurately deﬁned on a                         logical sectors due to ﬁnite  size eﬀect.  On the  contrary,
+torus, however one can also have topological degenerate                        if there is no anyon line, two quasiparticle domain walls
+sectors on an inﬁnite cylinder.56,61,62          This can be under-            will appear at the interface of newly added sites and the
+stood  by  cutting  the  torus  into  a  cylinder  as  shown  in               older system, which brings in an energy punishment 2Eq
+Fig.  2(a).  The  subtle  diﬀerence  for  the cylinder  is  that               (the  energy  of  two  quasiparticles).   Therefore,  if  2Eq  is
+a pair of anyons will be standing at the two ends of the                       much  bigger  than  ∆E,  the  simulation  will  collapse  into
+cylinder instead of annihilating each other as in the torus                    the topological sector with an anyon line in it as desired.
+case.  This diﬀerence will not bring any distinct behaviors                       To apply the ﬂux insertion operation F xα, we begin with
+to  the  local wave function,  as  long  as  one  measures the                 DMRG simulation and obtain one topological sector ﬁrst.
+system  far  away from  the  ends.  However, the  existence                    Now we can adiabatically turn on the ﬂux characterized
+of edge quasiparticles will bring large energy punishment                      by  a  boundary  twist  parameter θ  from  0  to  2π  gradu-
+to  the  system,  as  a  result,  diﬀerent  topological  sectors               ally,  and  the  starting  topological sector  will  evolve  into
+only have the  same energies in the  bulk  of the cylinder.                    another  topological  sector.   The  key  point  here  is  how
+This will not result in any important eﬀect in the inﬁnite                     to ensure the adiabaticity during the  ﬂux insertion.  We
+DMRG simulation,59          since one only optimizes the energy                discretize the ﬂuxθ ∈ (0, 2π) and slowly increaseθ to ob-
+in the center of the inﬁnite cylinder.  A nice feature is that                 tain new wave function by using the state from previous
+simulations on an inﬁnite  cylinder will collapse into one                     θ as the initial wave function.  Under this procedure, the
+topological sector,56,57      which is the key to the controlled               system should evolve adiabatically into the new topologi-
+method we develop.                                                             cal sector to avoid having two quasiparticle domain walls
+                                                                               at the interface between the inserted sites and the older
+                                                                               system.
+(a)         T  y                       (b)                                        In a QSL, there exists at least one type of quasiparti-
+             α                                                                 cles, the spinon, which can be considered as an unpaired
+                                                             ∆E                spin in the RVB representation.  Thus, to get a topologi-
+                                                                               cal sector with a spinon line threaded in, we can simply
+                                                                               put unpaired impurity spins (pin or remove one site) on
+                                                             2Es               the left and right boundaries similar to the pinning in the
+                                                                               earlier work.27     Meanwhile, the  spinon ﬂux insertion can
+(c)        T  yv    =  1T  ys    =  1           T  yv    = −1T  ys    =  1     be  realized by the twist boundary condition.63,64               In the
+   ψ0                                     ψv            T  xs                  hard-core  boson  representation  of  the  spin  system,  the
+                                                                               spinon is the fractionalized hard-core boson with charge
+                                                                               number  1/2.   Then  ﬂux  Fs  is  just  the  “magnetic”  ﬂux
+           T  yv    =  1T  ys    = −1           T  yv    = −1T  ys    = −1     seen  by  hard-core  bosons,  which  can  be  realized  by  the
+                                                         T  x                  twist boundary condition along the y direction:
+   ψs                                    ψsv               s
+                  F xs                                   F xs                         S+1S−N +S−1 S+N  →eiθS+1S−N +e−iθS−1 S+N.         (10)
+
+                                                                               A similar twist technique has been used in the 2D exten-
+FIG. 2:  (color online) (a) Cutting a torus into a cylinder.  (b)              sion of the LSM theorem,65          however there is a diﬀerence
+Illustration  of  an  inﬁnite  DMRG  algorithm.   (c) ψ0, ψv, ψs               which was also mentioned in Ref.             60.  The ﬂux insertion
+and ψsv  of a Z2  QSL from two operations T  xs   and F xs .                   in  2D  LSM  theorem  relies  on  the  momentum  counting,
+                                                                               while our method applies to a topologically fractionalized
+  To obtain topological sectors systematically, we should                      phase relying on the adiabatic evolution of the topologi-
+ﬁnd out how to realize those T  xα  and F xα  operations.  To                  cal sector.
+drag out an anyon line, one can apply a string operator                           In a QSL, we can apply these two operations T xs   and
+on the system, however the string operator is usually dif-                     F xs  to get diﬀerent topological sectors.  Since only spinon
+ﬁcult to  identify.  Here we  use an equivalent way, which                     is sensitive to the spinon ﬂux F xs , the topological sector
+does not drag out the  anyon line  directly, but helps  the                    obtained by spinon ﬂux insertion should always have the
+                                                                                                                                                        4
+
+Wilson loop operator T  ys   = −1, as shown in Eq.  (3).  On                   other hand, for some QSLs like the double-semion state,
+the contrary, which topological sector we obtain through                       where spinons have the nontrivial braiding statistics rel-
+developing spinon  line  will  depend  on the  details  of the                 ative to themselves, these two winding numbers can not
+quasiparticle braiding statistics in the QSL. In a Z2 QSL,                     be  used  simultaneously  to  label  the  topological  sectors
+the  spinons  (visons)  obey  the  mutual  semionic  braid-                    since the corresponding operators do not commute with
+ing statistics relative to the visons (spinons), but trivial                   each other.
+statistics to themselves.  Then dragging out a spinon line                        There is a  simple way to judge whether  a state has  a
+equals to inserting a vison ﬂux (Eq.          6), since only vison is          spinon  line  in  it  by  observing  the  symmetry  properties
+sensitive to the spinon line.  Therefore, the ground states                    of  the  entanglement  spectrum  (ES)  corresponding  to  a
+in  four  sectors  of  a  Z2  QSL  can  be  obtained  by  those                vertical-loop cut.  For the sector with no spinon line, the
+two  operations  T xs   and  F xs   as  shown  in  Fig.        2(c).   In      ES is symmetric about totalSz = 0; while for the sector
+contrast,  for  the  double-semion  QSL,45           the  spinons  (vi-        with a spinon line, the ES is symmetric aboutSz = 1/2.
+sons) obey semionic braiding statistics to themselves but                      The  reason for  this  diﬀerent  symmetry  behavior simply
+trivial statistics relative to visons (spinons).  Then, only                   comes from the even or odd number of singlets cut by the
+spinon is sensitive to spinon line, so that dragging out a                     loop.  In the RVB states, only the singlet pair being cut
+spinon  line  is  equivalent  to  inserting  a  spinon  ﬂux  (Eq.              contributes a ±1/2 to the totalSz with equal probability.
+9).  Therefore, these  two  operations  will  lead to  exactly                 As  a  result,  ES  of  the  state  with  the  diﬀerent  winding
+the same state and we need other operations to get new                         number will have diﬀerent symmetry (Fig.                  4).
+topological sectors.
+
+                                                                                         V.     EASY  AXIS  KAGOME  MODEL
+ IV.     THE  WINDING  NUMBER,  SPINON  LINE
+        AND  ENTANGLEMENT  SPECTRUM                                               We apply our method to the easy axis kagome system,
+                                                                               which has a Hamiltonian in the following form:
+   In literatures, the winding number is often used to la-
+bel  the  topological  sectors  in  the  RVB  type  QSL.  The                       H = ∑J zijSziSzj  + ∑J xyij
+winding  number Wx(y)  is  deﬁned  by  the  parity  of  the                                                          2   (S+i S−j  +S−i S+j  ),      (12)
+number  of  the  singlets  cut  by  a  loop  along  the x  (y)                 where the spin z  components have the  ﬁrst, second and
+direction.    In  fact,  a  topological  sector  with  a  spinon               third  nearest  neighbor  coupling  terms  with  the  same
+line  threaded  in x  direction  just  has  winding  number                    magnitude  (Fig.        3(a)),  while  the  spin x  and y  compo-
+Wy  =  −1.64      To  understand  this,  we  consider  a  cylin-               nents have only the ﬁrst nearest neighbor couplings.  This
+der with even number of sites one column, and we do a                          model  is  shown  to  host  a  Z2  QSL  both  theoretically21
+cut alongy (vertical) direction.  For 2N  spins on the half                    and  numerically22–24        for J z1  = J z2  = J z3  = J z  =  1  and
+cylinder,  2Np  of  which  are  forming  singlet  pairs  within                FMJ xy                 24  The system we study has 4 unit cells
+the  half  cylinder, Nc  of  which  are  forming  singlet  with                (8 lattice sites) one column.1    ≥ −0.14.
+spins  from  the  other  half  cylinder.    If  there  is  no  un-
+paired spinon in the  cylinder, we have 2N  = 2Np +Nc,                                                        -0.25510      (b)         ψsv       ψ0ψs
+then Nc  is an even number,Wy = 1.  If there is a spinon                       (a)                                                                ψvψsv
+line  in  the  cylinder,  leaving  unpaired spinon  on the  left                            J3                                       ψs
+                                                                                                              -0.25514
+and right edge of the cylinder, then 2N  = 2Np +Nc + 1,                                         J2            E
+which means Wy = −1.                                                                       Lv          Ls
+   Although  we  have  an  exact  correspondence  between                                                     -0.25518        3.3(c)   ψsv            ψv
+                                                                                                                      ψv      3.2ψv    ψs   ψv
+spinon  line  and  winding  number,  the  form  of  the  Wil-                                                               S 3.1
+                                                                                                                              3.0ψ0         ψ0
+son loop operator corresponding to the winding number                                                                 ψ0      2.9                     ψ0
+actually  depends  on  the  details  of  quasiparticles  braid-                                               -0.25522 0               0.5               1               1.5              2
+ing  statistics.   For  example,  in  a  Z2  QSL,  the  winding                                                                      θ/2π
+number Wy  is  the  eigenvalue  of  Wilson  loop  operator                     FIG. 3:  (color online) (a) Easy axis kagome with second and
+T yv , while in the double-semion QSL, Wy  = T  ys .  In a Z2                  third nearest  interaction.  The loop  operators  Lv  and  Ls  are
+QSL, the  topological sectors labeled in winding  number                       deﬁned  as  Lv  =  ∏ 2Siz  and  Ls  =  ∏ 2Six.   Energy  (b)  and
+(Wx  = ±1,Wy  = ±1)  can be  represented by  the  super-                       entropy  (c)  evolution  of  four  topological  sectors  under  ﬂux
+position of the topological sectors we used in the paper:                      insertion.  The parameter we take here is J xy = −0.1.
+
+   |±, +⟩ = |T ys   = 1, T yv  = 1⟩ ± |T ys   = −1, T yv  = 1⟩    (11)            We  obtain  the  topological  sector ψ0  naturally  in  the
+                                                                               conventional DMRG simulation, and ﬁnd the ψv  by cre-
+   |±, −⟩ = |T ys   = 1, T yv  = −1⟩ ± |T  ys   = −1, T yv  = −1⟩.             ating the edge spinon as discussed before.  Then we apply
+                                                                               the adiabatic ﬂux insertion to get the other two sectors.
+However, for some QSLs those two winding numbers are                           The evolution of the energy and entropy with ﬂux inser-
+not  enough  to  label  all  the  topological  sectors.   On  the              tion is demonstrated in Fig.          3.  Apparently, by threading
+                                                                                                                                                                   5
+
+the 2π ﬂux, the two starting statesψ0 andψv both evolve                                J xy     state    Lv      Ls    E    S  ξTM  ⟨ψ0|  ⟨ψs|  ⟨ψv|
+into  the  new ground states  (ψs  and ψsv)  in  other  topo-                                   |ψ0⟩   0.90   0.21    -0.25522   2.94  0.63
+logical sectors, and the states evolve back to the original                           −0.1      |ψs⟩   0.91  -0.18   -0.25512   3.09  0.79  0.49
+states after inserting the 4π ﬂux.                                                              |ψv⟩   -0.90  0.13    -0.25519   3.24  0.74  0.39  0.19
+   Entanglement spectrum (ES) of four states are shown                                         |ψsv⟩  -0.90  -0.12   -0.25511   3.37   0.9   0.18  0.29  0.54
+in Fig.   4:  the state (ψ0, ψs) without spinon line has ES                                     |ψ0⟩   0.98   0.20  -0.251199  2.94  0.65
+symmetric aboutSz = 0; the state (ψv,ψsv) with spinon                                 −0.05     |ψs⟩   0.98  -0.20  -0.251197  2.97  0.66  0.43
+line has ES symmetric about Sz = 1/2.                                                           |ψv⟩   -0.98  0.12  -0.251194  3.30  0.82  0.14  0.06
+                                                                                               |ψsv⟩  -0.98  -0.11  -0.251192  3.32  0.84  0.06  0.12  0.52
+
+(a) 14                                        (c) 14                                 TABLE  I:   The  loop  operators,  energy,  entropy,  correlation
+
+  12                                            12                                   length ξTM  and  one  column  overlap χij  of  four  topological
+  10                                            10                                   sectors.  The unit of correlation length is unit cell.
+   8                                             8
+   6                                             6
+   4                                             4                                   spinon-spinon or vison-vison correlation:
+   2                                             2
+   0 -2           -1            0             1             2 0-1            0             1             2⟨ψ0|S(0)S(L)|ψ0⟩ = ⟨ψ0|ψv⟩ = (χ0v)L,ξs = −1/ lnχ0v,
+(b)                   Sz                      (d)               Sz
+  14                                            14                                    ⟨ψ0|V(0)V(L)|ψ0⟩ = ⟨ψ0|ψs⟩ = (χ0s)L,ξv = −1/ lnχ0s.
+  12                                            12                                                                                                             (13)
+  10                                            10
+   8                                             8                                   Here  S(0)  and   S(L)  (V(0)  and   V(L))  represent  the
+   6                                             6                                   spinons  (visons)  located  at  the  left  and  right  edge  of
+   4                                             4                                   the cylinder, respectively.  The ξs  andξv  are the spinon-
+   2                                             2                                   spinon  and  the  vison-vison  correlation  lengths,  respec-
+   0 -2           -1            0             1             2 0-1            0             1             2tively.     We  can  also  extract  the  vison-vison  correla-
+                      Sz                                        Sz
+                                                                                     tion length approximately from ⟨ψ0|~Lxv|ψ0⟩, where  ~Lxv  =
+FIG.  4:   Entanglement  spectrum  of  four  Z2  sectors.   (a) ψ0                   ∏ 2Szi   is  a  string  operator  deﬁned  in  the x  direction,
+
+(b) ψs  (c) ψv  (d) ψsv.   Since  we  are  using  a U(1)  symme-                     similar to the loop operator Lv  shown in Fig.                    3(a).  Ex-
+try  matrix  product  state  representation,  each  entanglement                     trapolating  ⟨ψ0|~Lxv|ψ0⟩  (Fig.            5(a)),  we  get  the  vison-
+spectrum has an Sz  charge.  HereJ xy = −0.1.                                        vison  correlation  length,  ~ξv   =  1.141  for J xy   =  −0.1,
+
+   To verify that these four states are distinct states from                         and  ~ξv  =  1.176  for J xy  =  −0.05.   On  the  other  hand,
+diﬀerent  Z2  topological  sectors,  we  deﬁne  and  measure                         the  vison-vison  correlation  length  from  the  overlap χ0s
+the  loop  operators  Lv  and  Ls  as  shown  in  Fig.                   3(a).       is ξv   =   1.402  for J xy   =   −0.1  and ξv   =   1.185  for
+At  the  RK  exactly  solvable  point,21             Lv  and  Ls  will  be           J xy  =  −0.05.   At J xy  =  −0.1,  two  correlation  lengths
+identical to the Wilson loop operators Tv  and Ts, respec-                           have  a  bigger  diﬀerence  because  the  string  operator  ~Lxv
+tively.  The obtained expectation values of the Lv and Ls                            starts  to  have  a  considerable  deviation  from  the  real
+for diﬀerent states  are shown in Table                I. Clearly, in our            vison-vison  correlation  operator  for  more  negative J xy.
+parameter region, Lv  ≈ ±1 is still a very good operator                             The spinon (vison) correlation can also be extracted from
+to approximate Tv.  On the other hand, the expectation                               the energy splitting ∆E  of diﬀerent topological degener-
+values of Ls for the diﬀerent states are much smaller than                           ate states by ∆Es(v) ∼ exp(−Ly/ξs(v)).62
+1, but they still are reasonably large values compared to
+the zero.  More importantly, the two loop operators take                              (a)  1                  J xy  = −0.1    (b) 7
+                                                                                                              ξv  =  1.141        6                         ψ0
+distinct  signs  in  four  sectors, which ﬁt  well  with the  Z2                                                                                             ψs
+                                                                                        1E-2                 J xy  = −0.05                                   ψv
+QSL theory illustrated in Fig.             2(c).                                                                                  5                         ψsv
+                                                                                                              ξv  =  1.176
+   The  correlation length ξTM  measured from the trans-                                1E-4                                  ξTM 4SF               Z2 Spin Liquid
+fer matrix (Append.           A) for each of these states is much                                                                 3
+smaller than the cylinder width indicating a small ﬁnite                                1E-6                                      2
+size eﬀect.  We also show the one column overlapχij  be-                                1E-8                                      1
+tween  states  in  diﬀerent  sectors  (Append.                A)  in  Table                                                       0
+                                                                                            0    2    4    6    8   10  12  14  16   18  20-0.2   -0.15    -0.1    -0.05      0 0.05 0.1
+I.  The  overlap  we  calculate  here  is  conceptually  diﬀer-                                            Lx                                    J xy
+ent  from  the  overlap  in  a  ﬁnite  system.   If  we  consider
+the  overlap between diﬀerent sectors on a cylinder  with                            FIG. 5:  (color  online)  (a)  The vison-vison  correlation  length
+length L, then we will obtain (χij)L, which vanishes ex-                             ~ξv  from  ⟨ψ0|~W xv |ψ0⟩.    (b) J xy  dependent  behavior  of  four
+ponentially  fast.  On  the  other  hand,  since  the  diﬀerent                      topological  sectors’  correlation  lengths.    For J xy   ≲  −0.14,
+topological sectors only diﬀer from each other due to the                            the system  is  in  the superﬂuid (SF)  phase,  for J xy  /greaterorsimilar −0.14,
+diﬀerent types of the quasiparticle lines threaded in them,                          the system is in the Z2  spin liquid phase, where one has four
+the overlap between these sectors on a cylinder is just the                          topological degenerate ground states.
+                                                                                                                                                         6
+
+   To  see  the  system’s  behavior  under  diﬀerent Jxy,  we                   We  also  measure  the  correlation length  from  the  trans-
+plot the correlation length in Fig.         5(b).  ForJ xy ≲ −0.14,             fer  matrix,  as  shown in  Fig.       6  (b).  The ψ0  has  a  small
+we  only  get  one  ground  state  and  it  has  a  very  large                 correlation  length,  which  is  consistent  with  the  results
+correlation  length  indicating  a  gapless  superﬂuid  state;                  obtained in Ref.      27,29.  However, we ﬁnd that the corre-
+J xy   /greaterorsimilar  −0.14,  the  four  topological  degenerate  ground    lation lengths of other topological sectors, ψv  at J2 = 0,
+states with degenerating bulk energies always exist.                            0.05 and ψ0(θ  = 240◦),  are much  larger.  In  these  three
+                                                                                states,  the  nearest  bond  spin-spin  correlations  are  very
+                                                                                homogeneous  (Append.             B),  so  we  think  they  are  also
+       VI.     KAGOME  HEISENBERG  MODEL                                        the QSL states with no symmetry breaking.  Recently, a
+                                                                                gapless QSL has been explicitly  constructed in Ref.                   53,
+   In this section, we will discuss the kagome Heisenberg                       and one ﬁnds that in a cylinder, some topological sector
+model with the following Hamiltonian:                                           has a small correlation length while other topological sec-
+                                            ∑                                   tors have a very large correlation length.  This scenario is
+               H = ∑       Si · Sj +J2            Si · Sj.             (14)     similar to what we have obtained here.  However, based
+                                                                                on our  numerical results,  we  can  not  draw a  conclusion
+                     ⟨i,j⟩                 ⟨⟨i,j⟩⟩                              about the nature of QSL on the KHM due to the strong
+Here the spins are coupled by the isotropic nearest neigh-                      ﬁnite size eﬀect associated with longer correlation length,
+borJ1 and the next nearest neighborJ2 interactions.  In                         which we leave for the future study.
+the  following, the  simulation is  mainly  done on systems
+with a width of 4 unit cells (8 lattice sites) and for conve-                                           VII.     SUMMARY
+nience we stick to the notation of a Z2 QSL used before,
+which we ﬁnd is more consistent with what we have ob-                              A controlled method for DMRG approach to ﬁnd dif-
+served for this system.                                                         ferent topological sectors of the QSL on an inﬁnite cylin-
+   Without  and  with  creating  edge  spinons  we  can  get                    der is proposed and applied to the EAKM and KHM. In
+the  two  states ψ0  and ψv,  and  the  energy  splitting  be-                  EAKM,  the  complete  set  of  four  Z2  topological  sectors
+tween these two states for J2  = 0 is 0.00070(4) per site,                      are obtained.  In KHM, we can get two topological sectors
+which  is  consistent  with  the  results  of  the  Ref.         27.   To       exactly, and estimate the properties of other topological
+get the other two topological sectors, we apply the twist                       sectors.  We ﬁnd larger correlation lengths for other topo-
+boundary phase (ﬂux insertion) adiabatically, but we ﬁnd                        logical sectors.  Our numerical scheme based on creating
+that the adiabaticity of the evolution for the ground state                     boundary  quasiparticles  or  threading  the  ﬂux  adiabati-
+breaks  down  around θ  =  240◦  as  shown in  Fig.              6(a)66.
+However one observation from our results is that the en-                        cally, may also be applied to other numerical algorithms
+ergy and the entropy continue to increase as the twist an-                      like  the  tensor  network.   Our  method  may  help  to  un-
+gle passes the time reversal invariant point θ =π, which                        derstand the topological nature of diﬀerent QSL systems
+may indicate the existence of a diﬀerent topological sec-                       and bring new excitement to the study of QSLs.
+tor ψs.   The  breakdown  of  the  adiabaticity  may  result
+from  the  instability  of  the ψs  as  a  higher  energy  state                              VIII.     ACKNOWLEDGMENTS
+with larger splitting ∆E.
+
+
+-0.4368 4.0 (b)         (a)             10        ψ0      (c)                      This work was supported by the State Key Programs of
+       3.6S                        ψs        ψ0, θ  =  240◦ψv                   China  (Grant  Nos.   2012CB921604 and  2009CB929204)
+-0.4372                                  8 ψ0, J2  =  0.05
+       3.2                                 ψv, J2  =  0.05                      and  the  National  Natural  Science  Foundation  of  China
+E                                        6
+-0.4376 0   0.2  0.4  0.6θ/2π 0.8 1   ξTM                                       (Grant  Nos.   11074043  and  11274069)  (YCH  and  YC),
+                                   ψv    4                                      and  the  US  National  Science  Foundation  under  grant
+
+-0.4380            real trajectory       2                                      DMR-0906816 (DNS).
+     ψ0          possible trajectory
+-0.4384 0            0.2         0.4          0.6          0.8           1 0 2000              4000              6000 8000
+                    θ/2π                                 m
+                                                                                            Appendix  A:  Numerical  Algorithm
+FIG.  6:  (color  online)  Energy  (a)  and  entropy  (b)  evolution
+ofψ0  at J2 = 0.  (c) Correlation lengthξTM  of diﬀerent topo-                     The  numerical  algorithm  we  use  is  the  inﬁnite  den-
+logical  sectors  versus  the  states  kept.   Here  the  unit  of  the         sity matrix renormalization group (iDMRG) invented by
+correlation length is the unit cell.                                            McCulloch.59      Similar to the ﬁnite DMRG, we use a one
+                                                                                dimensional  path  to  cover  all  the  sites  of  the  2D  cylin-
+   Although we can not fully accessψs, we think that the                        der.    In  the  iDMRG  calculation,  we  ﬁrst  get  left  and
+stateψ0(θ = 240◦) is close toψs atθ = 360◦, from which                          right  Hamiltonian  (L,R  in  Fig.            7(b))  from  small  size
+we  can have some estimate  of the  properties of ψs.  For                      simulation  (or  choosing  random  initial  state56).    Then
+J2 = 0, the energy splitting betweenψs andψ0 should be                          we insert one column in the center and optimize the en-
+larger than 0.00108 andψs has an entropy larger than 3.6.                       ergy only within the inserted column by sweeping.  After
+                                                                                                                                                                         7
+
+the  optimization,  we  cut  one  column  into  two  halves,                            is  uniformly  distributed  in  the  whole  system,  which  is
+absorb them into the left and right Hamiltonian respec-                                 shown in Fig.         9.
+tively  to  get  the  new  boundary  Hamiltonians  ~L, ~R,  re-                                 ψ0, J2  =  0                ψv, J2  =  0           ψ0, θ  =  240◦, J2  =  0
+spectively.  The inserting, optimizing and cutting proce-                                    eα  = −0.2191(8)            eα  = −0.2188(2)             eα  = −0.2186(4)
+dure is repeated until the convergence is achieved.  With                                       1.6E-3                      1.0E-3                      -1.1E      -3
+the  converged results  for  the  column,  one can represent                            -3.3E-3       1.6E-3-3.3E-3  -1.4E-3       7.0E-5-1.6E-3 2.1E-3     -3 -1.3E 2.1E-3
+the  translational  invariant  wave  function  of  the  inﬁnite                                       1.7E-3                      1.5E-4                     -4-8.2E
+cylinder or mimic the wave function on a torus.56                                               1.7E-3                      5.7E-4                       -7.4E    -4
+
+                                                                                                1.7E-3                      1.4E-3                      -5.9E      -3
+(a)                                 (b)                                                               1.6E-3                       8.4E-5                   -4 -1.4E
+                                                                                        -3.4E-3       1.7E-3-3.3E-3  -1.8E-3      1.3E-3 -1.4E-3 1.5E-3       -1.0E  2.4E-3
+                                                                                                                                                             -4   -3
+                                          L       A1    A2    A3    A4       R                  1.7E-3                      5.3E-4                       -7.8E
+
+                                                                                                1.8E-3                      1.8E-3                      -1.1E      -3
+                                                                                                      1.6E-3                       2.4E-4                   -4 -1.2E
+                                         L        A1    A2    A3    A4       R          -3.4E-3       1.6E-3-3.2E-3  -2.2E-3      7.9E-4 -1.1E-3 1.0E-3       -1.7E  2.8E-3
+                                                                                                                                                             -4   -3
+                                                                                                1.7E-3                      4.6E-4                       -7.9E
+
+                                                                                                1.7E-3                      1.7E-3                      -4.3E      -4
+FIG.  7:   (color  online)  (a)  Covering  a  cylinder  with  one  di-                                1.7E-3                       5.2E-4                   -4 -6.9E
+mensional path.  (b) Illustration of iDMRG algorithm with 4                             -3.4E-3       1.5E-3-3.3E-3  -1.9E-3      4.2E-4 -1.2E-3 1.5E-3      -4-2.2E 2.4E-3
+sites in the column.                                                                            1.7E-3                      3.7E-4                       -9.4E    -3
+
+                                                                                                        ψ0, J2  =  0.05                      ψv, J2  =  0.05
+   In the simulation of diﬀerent topological sectors, there                                           eα  = −0.2186(6)                     eα  = −0.2182(8)
+are two important quantities to calculate, the correlation                                               5.1E-4                               -7.0E
+lengthξTM and overlap between diﬀerent topological sec-                                                         5.1E-4                 -9.8E-4    -5 1.0E-3-1.24E-3
+                                                                                                 -1.04E-3             -1.06E-3                      2.0E-4
+tors.  To calculate the correlation length ξTM, we should                                                       5.4E-4                            -3
+calculate  the  ﬁrst  and  second  largest  eigenvalue λ1,2  of                                           5.4E-4                              1.16E
+the transfer matrixT  deﬁned in Fig.                  8(a).  For a normal-                               5.5E-4                               3.0E-4
+ized wave function, the largest eigenvalue λ1  = 1.  Then                                                       5.0E-4                -1.26E-3       9.1E-4-1.03E-3
+                                                                                                 -1.07E-3       5.4E-4-1.05E-3                    -31.1E-4
+the correlation length ξTM = −1/ lnλ2.  This correlation                                                  5.3E-4                              1.06E
+length  determines  the  largest  correlation  in  the  inﬁnite                                                                               3.8E-4
+cylinder56,59.   Therefore,  instead  of  calculating  various                                           5.8E-4
+                                                                                                 -1.09E-3       5.1E-4-1.02E-3        -1.39E-3       9.0E-4-9.2E-4
+correlation functions,  one  can  simply  calculate  this  sin-                                                 5.1E-4                            -4-2.8E
+gle quantity ξTM  to know the length scale of the largest                                                 5.3E-4                              1.12E     -5
+possible correlations.                                                                                   5.4E-4                               1.9E-4    -3
+   Similarly,  the  overlap of diﬀerent  states  is  the  largest                                               5.6E-4                -1.26E-3      1.27E  -1.08E-3
+eigenvalue  (χ)  of F  matrix  deﬁned  in  Fig.                   8(b).   This                   -1.07E-3       4.5E-4-1.05E-3                    -3-5.0E
+                                                                                                          5.4E-4                              1.16E     -4
+overlap  is  slightly  diﬀerent  from  the  overlap on  a  ﬁnite
+system.    However,  if  one  puts  the  wave  function  from                           FIG. 9:  (color online) The bond spin correlation ⟨Si ·Sj⟩−eα
+iDMRG  simulation  on  cylinder  or  torus  with  length L,                             of diﬀerent sectors,eα is the average of bond spin correlations.
+then the overlap between two diﬀerent states is ⟨ψ1|ψ2⟩ ≈                               All the results plotted are obtained by keeping 8000 states in
+χL.                                                                                     DMRG  simulations.    The  truncation  error  of ψ0  is  smaller
+(a)                                                                                     than  10−6,  while  other  states  has  a  truncation  error  smaller
+       A1   A2   A3   A4                                                                than 5 × 10−6.
+                                          T                V      T         λ  V
+       A1   A2   A3   A4
+                                                                                            For the state with nonzero twist, one should transform
+(b)                                                                                     the twisted Hamiltonian into a translational invariant one
+       B1   B2   B3   B4                                                    χ
+                                         F                V       F            V        by a gauge transformation,
+       A1   A2   A3   A4                                                                                                      N∏
+FIG.  8:  (color  online)  (a)  Calculating  the  correlation  length                                       U(θ) = ∏              exp(iyNθSzx,y).                (B1)
+ξTM.  (b) Calculating the overlap between diﬀerent states.                                                               x  y=1
+                                                                                        Under  the  gauge  transformation,  the  Hamiltonian  be-
+                                                                                        comes
+
+     Appendix  B:  The  bond  spin  correlation  of  the                                     JzSzx1,y1Szx2,y2 + J2 (S+x1,y1S−x2,y2 +S−x1,y1S+x2,y2) →
+                   Kagaome  Heisenberg  Model                                                                            [
+                                                                                             JzSzx1,y1Szx2,y2 + J2         ei(y1−y2)θ/NS+x1,y1S−x2,y2
+   To know whether the obtained states have lattice sym-                                                                                                  ]
+metry breaking, we need to check if the bond correlation                                                           +e−i(y1−y2)θ/NS−x1,y1S+x2,y2             .         (B2)
+                                                                                                                                                                8
+
+   The  bond  spin  correlations  in  all  the  states  are  very                  1%.
+homogeneous  with  ﬂuctuations  around  or  smaller  than
+
+
+
+
+
+
+
+ 1  L. Balents, Nature (London), 464, 199 (2010).                                  32  L.  Wang,  Z.-C.  Gu,  F.  Verstraete,  and  X.-G. Wen,  arxiv:
+ 2  X.-G.Wen, Int. J. Mod. Phys. B 4, 239 (1990).                                      1112.3331.
+ 3  X.-G. Wen, Quantum Field Theory of Many-Body Systems                           33  N. Read, S. Sachdev, Phys. Rev. Lett. 66, 1773 (1991).
+   (Oxford University Press, Oxford, 2004).                                        34  X.G. Wen, Phys. Rev. B 44, 2664 (1991).
+ 4  P. W. Anderson, Science, 235, 1196 (1987).                                     35  T.  Senthil  and  M.  P.  A.  Fisher,  Phys.  Rev.  B  62,  7850
+ 5  P. W. Anderson, Mater. Res. Bull. 8, 153 (1973).                                   (2000).
+ 6  F.  Kagawa,  K.  Miyagawa,  and  K.  Kanoda,  Nature  (Lon-                    36  S.-S Lee and P. A. Lee, Phys. Rev. Lett. 95, 036403 (2005)
+   don) 436, 534 (2005).                                                           37  F.  Wang  and  A.  Vishwanath,  Phys.  Rev.  B  74,  174423
+ 7  Y.  Kurosaki,  Y.  Shimizu,  K.  Miyagawa,  K.  Kanoda,  and                       (2006).
+   G. Saito, Phys. Rev. Lett. 95, 177001 (2005).                                   38  Y.  Ran,  M.  Hermele,  P.  A.  Lee,  and  X.  -G.  Wen,  Phys.
+ 8  S.-H.  Lee,  H.  Kikuchi,  Y.  Qiu,  B.  Lake,  Q.  Huang,  K.                     Rev. Lett. 98, 117205 (2007).
+   Habicht, and K. Kiefer, Nature Mater. 6, 853 (2007).                            39  Y.  Iqbal,  F.  Becca,  and  D.  Poilblanc,  Phys.  Rev.  B  84,
+ 9  P. Mendels, F. Bert, M.A. de Vries, A. Olariu, A. Harrison,                        020407 (2011).
+   F. Duc, et al., Phys. Rev. Lett. 98, 077204 (2007).                             40  B.  K. Clark,  D. A. Abanin, and S. L.  Sondhi, Phys. Rev.
+10  Y. Okamoto, M. Nohara, H. Aruga-Katori, and H. Takagi,                             Lett. 107, 087204 (2011).
+   Phys. Rev. Lett. 99, 137207 (2007).                                             41  Y. Huh, M. Punk, and S. Sachdev, Phys. Rev. B 84, 094419
+11  S.  Yamashita,  Y.  Nakazawa,  M.  Oguni,  Y.  Oshima,  H.                         (2011).
+   Nojiri, Y. Shimizu, et al., Nat. Phys. 4, 459 (2008).                           42  D.  S.  Rokhsar  and  S.  A.  Kivelson,  Phys.  Rev.  Lett.  61,
+12  A.  Olariu,  P.  Mendels,  F.  Bert,  F.  Duc,  J.C.  Trombe,  et                  2376 (1988).
+   al., Phys. Rev. Lett. 100, 087202 (2008).                                       43  G. Misguich, D. Serban, and V. Pasquier, Phys. Rev. Lett.
+13  D.   Wulferding,   P.   Lemmens,   P.   Scheib,   J.   R¨oder,   P.                89, 137202 (2002).
+   Mendels, S. Chu, et al., Phys. Rev. B 82, 144412 (2010).                        44  O.  I.  Motrunich  and  T.  Senthil,   Phys.  Rev.  Lett.  89,
+14  J.S. Helton et al., Phys. Rev. Lett. 98, 107204 (2007).                            277004 (2002).
+15  T. Imai, M. Fu, T.H. Han, and Y.S. Lee, Phys. Rev. B 84,                       45  M.  A.  Levin,  and  X.-G.  Wen,  Phys.  Rev.  B  71,  045110
+   020411 (2011).                                                                      (2005).
+16  M.  Jeong,  F.  Bert,  P.  Mendels,  F.  Duc,  J.C.  Trombe,  et               46  A. Kitaev, Ann. Phys. 303, 2 (2003).
+   al., Phys. Rev. Lett. 107, 237201 (2011).                                       47  M.  Hermele,  M.  P.  A. Fisher,  and  L.  Balents,  Phys.  Rev.
+17  L.  Clark,  J.  C.  Orain,  F.  Bert,  M.  A.  De  Vries,  F.  H.                  B 69, 064404 (2004).
+   Aidoudi, et al., Phys. Rev. Lett. 110, 207208 (2013).                           48  A.  R¨uegg  and  G.A.  Fiete,  Phys.  Rev.  Lett.  108,  046401
+18  T.-H.  Han,  J.  S.  Helton,  S.  Chu,  D.  G.  Nocera,  J.  A.                    (2012)
+   Rodriguez-Rivera,   C.  Broholm,   and  Y.  S.  Lee,   Nature                   49  S. R. White, Phys. Rev. Lett. 69, 2863 (1992); Phys. Rev.
+   (London) 492, 406 (2012).                                                           B 48, 10345 (1993).
+19  G.  Misguich,  C.  Lhuillier,  B.  Bernu,  and  C.  Waldtmann,                 50  F. Verstraete and J. I. Cirac, arXiv:cond-mat/0407066;  J.
+   Phys. Rev. B 60, 1064 (1999).                                                       I.  Cirac  and  F.  Verstraete,  J.  Phys.  A:  Math.  Theor.  42,
+20  R. Moessner  and S. L.  Sondhi, Phys. Rev. Lett. 86,  1881                         504004 (2009).
+   (2001).                                                                         51  G. Vidal, Phys. Rev. Lett. 101, 110501 (2008).
+21  L. Balents, M. P. A. Fisher, and S. M. Girvin, Phys. Rev.                      52  G.  Evenbly  and  G.  Vidal,  Phys.  Rev.  Lett.  104,  187203
+   B 65, 224412 (2002).                                                                (2010).
+22  D. N. Sheng and  L. Balents,  Phys. Rev. Lett. 94,  146805                     53  L. Wang, D. Poilblanc, Z.-C. Gu, X.-G. Wen, and F. Ver-
+   (2005).                                                                             straete, Phys. Rev. Lett. 111, 037202 (2013).
+23  S. V. Isakov, Y. B. Kim, and A. Paramekanti, Phys. Rev.                        54  S.-S.  Gong,  D.  N.  Sheng,  O.  I.  Motrunich,  and  M.P.  A.
+   Lett. 97, 207204 (2006).                                                            Fisher, Phys. Rev. B 88, 165138 (2013).
+24  S. V. Isakov, M. B. Hastings, and R. G. Melko, Nat. Phys.                      55  Y.  Zhang,  T.  Grover,  A.  Turner,  M.  Oshikawa,  and  A.
+   7, 772 (2011).                                                                      Vishwanath, Phys. Rev. B 85, 235151 (2012).
+25  H.-C.  Jiang,  Z.  Y.  Weng,  and  D.  N.  Sheng,  Phys.  Rev.                 56  L.  Cincio  and  G.  Vidal,  Phys.  Rev.  Lett.  110,  067208
+   Lett. 101, 117203 (2008).                                                           (2013).
+26  Z.Y.  Meng,  T.  C.  Lang,  S.  Wessel,  F.  F.  Assaad,  and  A.              57  M. P. Zaletel, R. S. K. Mong, and F. Pollmann, Phys. Rev.
+   Muramatsu, Nature (London) 464, 847 (2010).                                         Lett. 110, 236801 (2013).
+27  S. Yan, D. Huse, S. White, Science 332, 1173 (2011).                           58  W. Zhu,  D. N. Sheng, and  F. D.  M. Haldane,  Phys. Rev.
+28  H.-C.  Jiang,  Z.  Wang,  and  L.  Balents,  Nat.  Phys.  8,  902                  B 88, 035122 (2013).
+   (2012).                                                                         59  I. P. McCulloch, arxiv:  0804.2509.
+29  S. Depenbrock, I. P. McCulloch, and U. Schollw¨ock, Phys.                      60  M. Oshikawa and T. Senthil, Phys. Rev. Lett. 96, 060601
+   Rev. Lett. 109, 067201 (2012).                                                      (2006).
+30  H.-C.  Jiang,  H.  Yao,  and  L.  Balents,  Phys.  Rev.  B  86,                61  D. Poilblanc, N. Schuch, D. P´erez-Garc´ıa,  and J. I. Cirac,
+   024424 (2012).                                                                      Phys. Rev. B 86, 014404 (2012).
+31  S. Nishimoto, N. Shibata, and C. Hotta, Nature Comm. 4,                        62  D. Poilblanc and  N. Schuch, Phys. Rev. B 87, 140407(R)
+   2287.                                                                               (2013),
+                                                                                                                                                                       9
+
+
+63  Q.  Niu,  D.  J.  Thouless  and  Y.-S.  Wu,  Phys.  Rev.  B  31,                   66  We  have  tried  many  tricks  (including  using  a  very  small
+   3372 (1985).                                                                            step 2◦) to ensure the adiabaticity, but all failed. The state
+64  G.  Misguich,   in  Introduction   to   Frustrated   Magnetism,                        ﬂows  into ψv  after  the failure  of  adiabaticity  is  a  random
+   edited  by  C.  Lacroix,  P.  Mendels  and  F.  Mila,  Springer                         phenomenon.  When  the J2  interaction  is  large J2  ∼  0.1,
+   (2010).                                                                                 the state will ﬂow back intoψ0.
+65  M. B. Hastings, Phys. Rev. B 69, 104431 (2004).

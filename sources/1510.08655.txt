@@ -1,0 +1,1123 @@
+                                Heisenberg antiferromagnet on the Husimi lattice
+
+             H. J. Liao,1  Z. Y. Xie,1, 2  J. Chen,1  X. J. Han,1  H. D. Xie,1  B. Normand,2  and T. Xiang1, 3,∗
+                    1Institute  of  Physics,  Chinese  Academy  of  Sciences,  P.O.  Box  603,  Beijing  100190,  China
+                            2Department  of  Physics,  Renmin  University  of  China,  Beijing  100872,  China
+                            3Collaborative  Innovation  Center  of  Quantum  Matter,  Beijing  100190,  China
+                                                             (Dated:  March 1, 2022)
+                   We perform a systematic study of the antiferromagnetic Heisenberg model on the Husimi lattice
+                using numerical tensor-network methods based on Projected Entangled Simplex States (PESS). The
+                nature of the ground state varies strongly with the spin quantum number, S.  For S  = 1/2,  it is
+                an  algebraic  (gapless)  quantum  spin  liquid.   For S  =  1,  it  is  a  gapped,  non-magnetic  state  with
+                spontaneous  breaking  of  triangle  symmetry  (a  trimerized  simplex-solid  state).   For S  =  2,  it  is
+                a  simplex-solid  state  with  a  spin  gap  and  no  symmetry-breaking;  both  integer-spin  simplex-solid
+                states are characterized by speciﬁc degeneracies in the entanglement spectrum.  For S = 3/2, and
+                indeed for all spin values S≥ 5/2, the ground states have 120-degree antiferromagnetic order.  In
+                a ﬁnite magnetic ﬁeld, we ﬁnd that, irrespective of the value of S, there is always a plateau in the
+                magnetization at m = 1/3.
+
+                PACS numbers:  75.10.Jm, 75.10.Kt, 75.50.Ee
+
+
+                     I.    INTRODUCTION                                       extended to all higher dimensions in the form of simplex-
+                                                                              solid states [15], where the two-site  S = 1/2 bond singlet
+  The investigation of low-dimensional quantum antifer-                       of the AKLT state is generalized to anN-site simplex sin-
+romagnets has long been one of the most active frontiers                      glet. As for the AKLT states, the simplex-solid state is an
+in condensed matter physics.  One of the most remark-                         exact ground state of a many-body Hamiltonian, usually
+able  advances  in  the  understanding  of  one-dimensional                   with a gap to all low-energy excitations.  The wave func-
+quantum spin systems is Haldane’s conjecture [1,2], that                      tion  of  a  simplex-solid  state  can  be  represented  by  the
+quantum Berry-phase eﬀects cause the low-energy behav-                        Projected  Entangled  Simplex  States  (PESS)  [16],  pro-
+ior of Heisenberg chains to depend strongly on the parity                     viding  the  foundation  for  the  numerical  tensor-network
+of 2S.  Half-odd-integer spin chains have gapless excita-                     technique we employ here.  However,  while the integer-
+tions and power-law decay of their spin correlation func-                     spin case appears to have a number of higher-dimensional
+tions, whereas integer-spin chains have a ﬁnite excitation                    analogs,  it has remained unclear whether any quantum
+gap (the “Haldane gap”) and exponentially decaying spin                       spin  system  in  dimension d >  1  can  be  simultaneously
+correlations.  In fact Lieb, Schultz, and Mattis were ﬁrst                    gapless, non-magnetic, and not break any other symme-
+to prove that the excitation gap for half-odd-integer spin                    tries (particularly translational).
+chains  is  bounded  only  by  the  system  size  (∆∝  1/L)                      In  this  context,  innumerable  studies  have  been  per-
+[3,4].                                                                        formed of highly frustrated models in two dimensions, in-
+  The  Haldane  conjecture  has  inspired  extensive  theo-                   cluding the triangular, Shastry-Sutherland,J1-J2 square,
+retical  studies,  especially  on  integer-spin  systems.   Af-               checkerboard, J1-J2-J3  honeycomb,  and  other  geome-
+ﬂeck,  Kennedy,  Lieb,  and Tasaki (AKLT) provided the                        tries,  as  well  as  of  the  pyrochlore  lattice  in  three  di-
+ﬁrst rigorous example of a model with a unique ground                         mensions.    However,  the  most  challenging  and  enig-
+state, a gap, and exponentially decaying spin correlation                     matic frustrated system of all has turned out to be the
+functions [5,6].  It was later found that AKLT states ex-                     nearest-neighborS = 1/2 Heisenberg model on the (two-
+hibit several exotic  features,  such as a nonlocal “string                   dimensional) kagome lattice, due to the strong intrinsic
+order” and edge states, which are properties of all states                    frustration of this geometry.  Despite extensive analytical
+within the same Haldane phase [7].  A theoretical frame-                      and numerical eﬀorts for almost three decades, the nature
+work for understanding these topological properties has                       of the ground state and the existence of a spin gap re-
+been  developed  recently  [8, 9]  and  used  to  classify  all               main as open questions, with primary candidates includ-
+one-dimensional gapped systems [10–13].                                       ing  several  types  of  valence-bond  crystal  [17],  diﬀerent
+  Extensions of the understanding brought by the Hal-                         gapped Z2 spin liquids [18], and a gapless, algebraic quan-
+dane conjecture have long been sought for quantum spin                        tum spin liquid [19].  Recently, and in part with a view
+systems  in  all  dimensions  higher  than  1.    The  Lieb-                  to solving this conundrum, more attention has also been
+Schultz-Mattis  theorem  was  extended  to  higher  dimen-                    paid to kagome Heisenberg antiferromagnets with higher
+sions by Hastings [14].  The AKLT construction can be                         spins [20,21].  Various proposals have been put forward
+                                                                              for the spin-1 case, including the hexagonal singlet solid
+                                                                              state [22], the resonating AKLT loop state [23,24], and
+                                                                              the trimerized simplex-solid state [25–27], among which
+∗ txiang@iphy.ac.cn
+                                                                              the last has the best variational energy [26,27].  For the
+                                                                                                                                                   2
+
+S = 2 case, a coupled-cluster calculation suggested that                                    II.    MODEL AND METHOD
+the  ground  state  has√3×√3  antiferromagnetic  order
+[28], whereas the inﬁnite Projected Entangled Pair States                                                A.    Model
+(iPEPS) algorithm indicates a (topologically trivial) spin
+liquid with a spin gap and no symmetry breaking [21].                           We  consider  the  nearest-neighbor  antiferromagnetic
+  The Husimi lattice [29],  shown in Fig.1(a),  is an in-                    Heisenberg  model  in  the  presence  of  an  external  mag-
+ﬁnitely nested set of corner-sharing triangles.  Although                    netic ﬁeld, h, applied in the z direction of spin space, on
+the local geometry is identical to that of the kagome lat-                   the Husimi lattice of Fig.1(a).  The Hamiltonian is given
+tice [Fig.1(b)], the Husimi lattice has weaker geometrical                   by
+frustration because of its bisimplex nature [30] and be-                                      H =J ∑        Si· Sj−h∑Szi,                 (1)
+cause the triangles never reconnect, giving it a tree struc-
+ture.  A major consequence of these features is that the                                               ⟨i,j⟩                i
+Heisenberg model deﬁned on the Husimi lattice is signif-                     where Si is the spin-S operator on site i, we investigate
+icantly easier to calculate than the kagome case.  To be                     spin  quantum  numbers  up  to S  =  4,⟨i,j⟩  denotes  the
+speciﬁc, the PESS Ansatz deﬁned on the Husimi lattice                        sum  over  nearest-neighbor  sites,  and J  is  the  nearest-
+is an inﬁnite tree tensor-network state, which, as we dis-                   neighbor antiferromagnetic exchange coupling,  which is
+cuss in detail in Sec. II, can be computed very eﬃciently                    set henceforth as the energy scale (J = 1).
+by the simple-update approach [31,32].  This allows us
+to  perform  systematic  investigations  within  the  PESS
+framework of the physical properties of the ground state                               B.    Properties of the Husimi Lattice
+for  Heisenberg  models  of  arbitrary  spin  quantum  num-
+ber,S, on the Husimi lattice.  Within the conﬁnes of the                        The Husimi tree, ﬁrst introduced in statistical mechan-
+Husimi  geometry,  we  may  thus  characterize  the  unique                  ics  by  Husimi  [29, 35, 36],  is  a  connected  graph  whose
+quantum ground states at small S and the quantum-to-                         lobes are all p-polygons (p≥ 2,  where the 2-polygon is
+classical crossover with increasingS.  Beyond the Husimi                     a bond, the 3-polygon a triangle, and so on) and whose
+lattice,  its  geometrical  similarity  to  the  kagome  lattice             bonds belong to at most one simple cycle. If all lobes con-
+(Fig.1) suggests the possibility of many similar physical                    sist of only one type ofp-polygon, the system is known as
+properties [33,34],  and thus such an investigation may                      a pure Husimi tree, of which the simplest is the Cayley
+shed new light on the nature of the kagome system.                           tree [37], whose lobes consist only of bonds.  The Husimi
+  With this motivation, here we study the properties of                      lattice is an inﬁnite pure Husimi tree.  A Husimi lattice
+the  antiferromagnetic  Heisenberg  model  on  the  Husimi                   can be characterized by two numbers, p and z, where p
+lattice for spin quantum numbers up to S = 4, working                        is the number of edges of the p-polygon and z is the co-
+directly in the theromdynamic limit by the PESS tech-                        ordination number of each vertex.  A Husimi lattice with
+nique  [16].   We  ﬁnd  a  wide  variety  of  quantum  ground                z  = 4 and p > 2 can be derived from the Bethe lattice
+states at zero ﬁeld, ranging from a gapless spin liquid for                  [39] with coordination number  p if each bond of the Bethe
+S = 1/2 through diﬀerent types of gapped, simplex-solid                      lattice is replaced by a single vertex and each vertex by
+state for S = 1 and S = 2, to (1200-)ordered N´eel-type                      a single p-polygon.
+antiferromagnets  for S  =  3/2  and S ≥  5/2.   Despite                        The  general  quasi-regular  tiling {pq}  is  composed  of
+these diﬀerences, every single model shows a 1/3 plateau                     two types of regular polygon with edge numbers p and
+in the magnetization, suggesting a further rich variety of                   q,  which  are  arranged  alternately  around  each  vertex.
+quantum states at ﬁnite applied ﬁelds.                                       The coordination number of all structures{pq} is equal to
+  This paper is organized as follows.  In Sec. II, we give                   four. The Husimi lattice withz = 4 andp> 2 can be also
+a  brief  introduction  to  the  model  and  to  the  Husimi                 regarded as a limiting case of the quasi-regular tiling{pq}
+lattice,  we  review  the  simplex-solid  states  and  present               in the hyperbolic plane, with q =∞ [38].  The  {  3∞} and
+their  generalization  to  situations  with  broken  transla-                {  4∞} Husimi lattices are also known respectively as the
+tional and spin symmetries,  and we discuss the simple-                      triangular and square Husimi lattices, and in this sense
+update  method  for  computations  using  the  PESS  wave                    the  system  on  which  we  focus  here  is  more  accurately
+function,  including  of  the  entanglement  spectrum.   In                  speciﬁed as the triangular Husimi lattice [Fig.1(a)].  The
+Sec. III, we present our results for the zero-ﬁeld energies,                 kagome lattice [Fig.1(b)] is the quasi-regular structure
+spontaneous  magnetizations,  and  entanglement  spectra                     { 36} and we stress again that the two share the same local
+of Heisenberg models on the Husimi lattice for spin quan-                    geometry (Fig.1).
+tum  numbers  up  to S  =  4.   In  Sec.  IV,  we  extend  our                  There is, however, an essential diﬀerence between the
+considerations to a ﬁnite magnetic ﬁeld, compute the in-                     Husimi  tree  and  the  Husimi  lattice.   In  the  same  way
+duced  magnetization  curves  for  all S  values,  and  com-                 that the Cayley tree diﬀers from the Bethe lattice [39],
+ment in detail on the state at 1/3 of the saturation mag-                    the Husimi lattice has no center and no boundary, and all
+netization.  Section V contains a discussion and a brief                     of its vertices (or polygons) are equivalent, thereby pre-
+summary of our results.                                                      serving translational invariance.  By contrast, the Husimi
+                                                                                                                                                    3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  1.    (Color  online)  (a)  Triangular  Husimi  lattice;  (b)
+kagome Lattice.
+                                                                             FIG. 2.  (Color online) PESS representation of a simplex-solid
+                                                                             state  on  the  inﬁnite  Husimi  lattice.   Solid  circles  represent
+tree does have a central vertex (or polygon) and a bound-                    virtual spins S =n, open circles virtual spins S =n− 1 (n)
+ary; further, the number of vertices (polygons) grows ex-                    for a S  = 2n− 1 (S  = 2n) simplex-solid state.  Red ellipses
+ponentially with distance from the center, and thus the                      represent the projection tensors,Amisis′i, which project the two
+ratio between the number of vertices (polygons) on the                       virtual spins into the physical spin subspace. Ssisjsk  denotes
+boundary and that in the bulk does not approach zero                         the simplex tensor, deﬁned on every triangular unit.
+in the thermodynamic limit.  The Husimi tree therefore
+has very strong ﬁnite-size eﬀects and the physical prop-                        PESS are precisely the tensor-network representation
+erties of any model deﬁned on the ﬁnite tree may be very                     of the simplex-solid states [16]. Taking the example of the
+diﬀerent  from  those  of  a  model  on  the  inﬁnite  lattice.              spin-2 simplex-solid state on the (triangular) Husimi lat-
+Normally a model deﬁned on the Husimi lattice is much                        tice, the physicalS = 2 spin at each site can be treated as
+more suitable to represent a real physical system than a                     a symmetric superposition of two virtualS = 1 spins. Be-
+model on the Husimi tree [39].                                               cause of the bisimplex property, meaning that two neigh-
+
+                                                                             boring simplices share a single site symmetrically, each of
+                  C.    Simplex-Solid States                                 the S = 1 spins can be assigned to one of the simplices.
+                                                                             Thus  each  simplex  contains  three  virtual S  =  1  spins.
+                                                                             From the properties of the SU(2) group, decomposition
+  Here  we  review  simplex-solid  states  and  PESS.  The                   of the product of three integer spins yields
+simplex-solid state of an SU(N) quantum antiferromag-                         n⊗n⊗n = [a0× 0]⊕···⊕[ak×k]⊕···⊕ [a3n× 3n],
+net  was  ﬁrst  introduced  by  Arovas  [15]  and  can  be  re-                       {
+garded as a generalization of the AKLT construction [5].                       ak =      2k + 1,    k≤n
+In any simplex-solid state, the bond singlets of the AKLT                                3n + 1−k,  k>n,  k = 0, 1,..., 3n,         (2)
+state are extended toN-site simplex singlets. As with the
+AKLT state, one may construct the parent Hamiltonian,                        where ak  represents  the  number  of  times  that  the kth
+for which the simplex solid is the exact ground state, as                    irreducible representation occurs. a0 is always equal to 1,
+a sum of particular local projection operators.  Simplex                     i.e. the three-site simplex contains a unique spin singlet
+solids typically have a gap to all excitations and short-                    state.   One  may  thus  deﬁne  a  virtual  singlet  on  each
+ranged correlation functions.                                                simplex,
+  PESS were introduced by Xie et al. [16],  by general-                                              √     ∑
+izing the concept of simplex-solid states to a numerical                                    |ψα⟩ =   16          Sαsisjsk|si,sj,sk⟩,             (3)
+Ansatz designed to solve theS = 1/2 kagome Heisenberg                                                     {s∈α}
+antiferromagnet.   PESS  are  also  an  extension  of  PEPS                  wheresi is aS = 1 virtual spin located at sitei belonging
+[40],  sharing  a  number  of  the  advantages  of  the  PEPS                to the simplex α, and Sαsisjsk  is an antisymmetric Levi-
+formulation,  including  the  ability  to  satisfy  the  bound-              Civita  tensor, ϵsisjsk.   Recovery  of  the  physical  spin-2
+ary  area  law  of  entanglement  entropy  and  to  represent                state  requires  the  application  of  a  mapping Pi  at  each
+any state if the bond dimension is suﬃciently large.  Be-                    sitei, which projects the two virtualS = 1 spins into the
+yond the PEPS framework, PESS introduce a new type                           spin-2 subspace,
+of entangled simplex tensor, which captures the N-body                                                    ∑
+entanglement of theN  virtual particles within anN-site                                       Pi = ∑           Amisi,s′i|mi⟩⟨si,s′i|,                (4)
+simplex (beyond the 2-body entanglement contained in                                                 si,s′imi
+PEPS),  and  it  is  believed  that  this  feature  has  an  es-
+sential  role  in  reproducing  the  properties  of  frustrated              where|mi⟩, with mi = 0,±1,±2, is a basis state of the
+systems [16].                                                                physicalS = 2 spin at sitei. Amisi,s′i is the Clebsch-Gordan
+                                                                                                                                                    4
+
+coeﬃcient symmetrizing two virtual S = 1 spins and has                       simplex-solid state can be obtained by arranging the two
+nonvanishing components A211 =A−233  = 1, A112 =A121 =                       inequivalent  types  of  simplex  singlet  in  an  alternating
+A−123   = A−132   =  1/√2, A013  = A031  =  1/√6,  and A022  =               pattern  on  the  Husimi  lattice,  with  the  inequivalence
+2/√6 [16].  Finally, the tensor-network representation of                    causing  a  two-fold  ground-state  degeneracy.   This  class
+this simplex-solid state is the PESS                                         of  simplex-solid  states  breaks  lattice  inversion  symme-
+                  ∏                                                          try and favors trimerization [25].  Because the total spin
+ |Ψ⟩ = ⨁Pi            |ψα⟩                                                  (5)of  the  three  sites  on  each  bond  pair⟨,  spanning  every
+           i       α                                                         pair  of  inequivalent  simplices,  cannot  exceed  2S,  these
+      = Tr(...SαsisjskAmisi,s′iAmj                                           simplex-solid states are exact zero-energy eigenstates of
+                                  sj,s′jAmksk,s′k...)|...mimjmk...⟩.         the parent Hamiltonian [15]
+  This description can be extended to any higher even-                                                 3S∑          ∑
+integer  spin.   A  physical S  =  2n  spin  is  regarded  as  a                             H =              Jm          Pm(ijk),               (8)
+symmetric superposition of two virtual S =n spins and
+the three spins in each simplex are combined to form an                                             m=2S+1        ⟨ijk⟩∈⟨
+SU(2) simplex singlet. By covering the lattice with equiv-                   where  the  second  sum⟨ijk⟩  is  over  all  three-site  trios
+alent  simplex  singlets,  one  obtains  a  class  of  simplex-              (ijk) deﬁning one bond on each type of simplex, Jm is a
+solid states breaking no lattice symmetries.  Their parent                   set of non-negative coupling constants, S is the physical
+Hamiltonians  are  readily  constructed  in  terms  of  local                (site) spin quantum number, andPm(ijk) is the spin pro-
+projection  operators.   Because  half  of  the  virtual  spins              jection operator deﬁned by Eq. (7),  but with the three
+at the three vertices of any given simplex are combined                      sites speciﬁed to be on the same trio⟨.
+into  a  singlet  (S  =  0),  the  total  spin  on  each  simplex               The simplest example of a non-uniform simplex-solid
+cannot exceed S = 3n.  The uniform simplex-solid states                      state  is  obtained  for S  =  1.   This  is  readily  expressed
+are therefore the exact ground state of the Hamiltonian                      as  a  PESS  wavefunction  with  bond  dimension D  =  4,
+
+                        6n∑            ∑                                     where the two virtual spins at every lattice site each have
+              H =              Jm              Pm(ijk)             (6)       four  basis  states, |1⟩≡|↑⟩,|2⟩≡|0⟩,|3⟩≡|↓⟩,  and
+                     m=3n+1        ⟨ijk⟩∈∆,∇                                 |4⟩≡|∅⟩, representing respectively the components of a
+                                                                             spin-1 triplet and a spin-0 net singlet.  The nonvanishing
+where the second sum⟨ijk⟩ is over all simplices (∆ and                       components of the two simplex tensors areS∆ijk =    1√6ϵijk
+∇), Jm  represents  a  set  of  non-negative  coupling  con-                 (i,j,k  =  1, 2, 3)  and S∇444  =  1,  and  of  the  projection
+stants, and 2n (=S) is the physical spin quantum num-                        tensor  are A+114  = A024  = A−134   = A+141  = A042  = A−143   =
+ber  at  each  site. Pm(ijk)  is  the  operator  projecting  a               1,A+1                               2, and A+1
+state  at  each  simplex  onto  a  state  with  total  spin m,                    12  =A013 =A−123  = 1/√                    21  =A031 =A−132  =
+which can be expressed as                                                    −1/√2; the parent Hamiltonian is given simply by
+
+
+                        3S∏  (Si + Sj + Sk)2−l(l + 1)                                                H =  ∑         P3(ijk).                        (9)
+         Pm(ijk) =              m(m + 1)−l(l + 1)  ,       (7)                                              ⟨ijk⟩∈⟨
+                       l⁄=m
+                                                                                We comment that there is no corresponding simplex-
+where Si, Sj, and Sk are the vector spin operators on the                    solid  state  on  the  triangular  Husimi  or  kagome  lattice
+three sites of every simplex.                                                for the case when the spin quantum number is half-odd-
+                                                                             integer.  In this situation, and indeed for any other with
+                                                                             an odd-site simplex, decomposing the product of an odd
+       D.    PESS States with Broken Symmetry                                number of half-odd-integer spins cannot yield a total spin
+                                                                             singlet.
+              1.    Broken Translational Symmetry
+
+  To  extend  the  discussion  of  the  previous  subsection                            2.    Spontaneously Broken Spin Symmetry
+to  systems  with  arbitrary  odd-integer  spin,  a  physical
+S = 2n− 1 spin must be regarded as a symmetric super-                           In  two  and  higher  dimensions,  and  in  particular  as
+position of a virtual S =n spin and a virtual S =n− 1                        the  spin  quantum  number  increases,  the  ground  state
+spin.  One possible distribution of these unequal spins is                   of any magnetic system usually favors some type of or-
+to  assign  the S  = n  spins  to  one  type  of  simplex,  for              dered  state.   For  strongly  frustrated  antiferromagnets,
+example  the  upward-oriented  triangles  (∆,  referred  to                  where  collinear  order  is  precluded,  this  order  tends  to
+henceforth  as  “up-triangle”),  and  the S  = n− 1  spins                   be  coplanar  in  the  absence  of  an  external  ﬁeld,  and  in
+to the other (∇, henceforth “down-triangle”).  Following                     triangle-based  geometries  its  most  common  form  is  the
+Eq. (2), the three  S = n spins on the up-triangles com-                     120-degree N´eel order shown in Fig.3(a).  To detect this
+bine to form an SU(2) spin singlet, and so do the three                      type  of  magnetic  order  in  our  PESS  calculations,  one
+S  = n− 1 spins on the down-triangles.  A non-uniform                        could in principle calculate the expectation values of the
+                                                                                                                                                       5
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               FIG. 4.  (Color online) Graphical representation of a PESS on
+                                                                               the inﬁnite Husimi lattice (dashed lines).  Open black circles
+                                                                               represent  the  three-index  simplex  tensor, Sαabc  (α  =∆,∇),
+                                                                               solid red circles the three-index projection tensors, Amjbb′ ,  at
+                                                                               each  physical  lattice  site.   Blue  lines  represent  the  virtual
+FIG.  3.   (Color  online)  (a)  Schematic  representation  of  the            indices of all tensors, vertical red lines the physical degrees of
+antiferromagnetic  state  with  120-degree  N´eel  order  on  the              freedom,{mj}, of each site.
+Husimi lattice, where the arrows denote the orientations of the
+spins.  (b) Graphical representation of the expectation value
+of the local spin operator, Sµ(µ = x,y,z), for a PESS wave                     tensor-network techniques are already in the thermody-
+function, whereλ andA are respectively the bond vector and                     namic  limit  and  will  return  a  wave  function  appropri-
+the  projection  tensor  in  the  canonical  PESS  wave  function.             ate for the ﬁeld applied.  We calculate the longitudinal
+Connecting  lines  denote  the  contraction  of  two  neighboring              magnetization associated with this wave function for all
+tensors.                                                                       values of h and S  in Sec. IV, and interpret the physical
+                                                                               content of the resulting states.
+spin operators at every site and then consider their mu-                          We comment here that the PESS code we use in this
+tual  orientations.   For  the  3-PESS  wave  function  used                   paper  is  real.   Thus  it  is  possible  to  represent  all  mag-
+in  this  work  [16],  we  assume  complete  translational  in-                netic  states  where  the  spins  are  coplanar,  which  natu-
+variance and thus we need only calculate the expectation                       rally includes all collinear spin states.  In the event that
+values of the spin operators⟨Sxi⟩,⟨Sy                                          the combination of frustration and applied magnetic ﬁeld
+                                                i⟩, and⟨Szi⟩ at the            were to produce non-coplanar spin states, or in ﬁeld-free
+three sites within each of the two types of triangle (up                       systems with extended frustration showing, for example,
+and down).  Because the PESS wavefunction deﬁned on                            the double-spiral ground state, it would be necessary to
+the Husimi lattice can be expressed in canonical form, as                      use complex code to obtain an accurate representation.
+shown  in  next  subsection,  the  expectation  value  of  the                 In the present case, with nearest-neighbor coupling only
+local  spin  operator  is  easy  to  calculate,  as  represented               and  triangular  geometries,  it  is  expected  [41]  that  the
+graphically in Fig.3(b).  If the ground state has antifer-                     moments will lie in the same plane for all applied ﬁelds.
+romagnetic order, the (“transverse”) magnetization,
+                       ∑    √
+            M =  1N            ⟨Sxi⟩2 +⟨Syi⟩2 +⟨Szi⟩2,         (10)              E.    Simple-Update Method and Canonical Form
+                         i
+will have a ﬁnite value.  The spontaneous magnetization                           We  now  employ  the  PESS  wave  function  not  as  an
+M  serves as the order parameter for the detection of an-                      exact description of simplex-solid states but as a varia-
+tiferromagnetically ordered states.                                            tional Ansatz to capture the ground-state properties of
+                                                                               an arbitrary spin system [16].  The PESS wave function
+                                                                               on  the  triangular  Husimi  lattice  is  represented  graphi-
+                    3.    Applied Magnetic Field                               cally in Fig.4.  Known as a 3-PESS because its simplex
+                                                                               contains three lattice sites, it is composed of simplex en-
+                                                                               tanglement tensors and projection tensors.  The former,
+  In  the  presence  of  a  ﬁnite  ﬁeld, h,  in  Eq.  (1),  spin               S∆abc andS∇abc, each have three virtual indices and form a
+rotation symmetry is broken explicitly.  In this case it is                    Bethe lattice of simplex triangles, while the latter, Amaa′,
+the longitudinal magnetization, deﬁned as                                      Ambb′, andAmcc′, each have one physical and two virtual in-
+                                     ∑                                         dices and are located at the decorating sites of this Bethe
+                         Mz =  1N        ⟨Szi⟩,                        (11)    lattice (the original sites of the Husimi lattice).  In con-
+                                       i                                       trast to Sec. IIC, where the tensor indices for the simplex
+                                                                               solid were virtual spin indices, nowa,a′,b, . . . are general
+which takes on a ﬁnite value.  In contrast to numerical                        virtual indices of the tensor network and their dimension
+approaches implemented on systems of ﬁnite size, where                         is the bond dimension,D.  Each physical index,mi, runs
+it is necessary to target sectors of speciﬁc total-spin quan-                  over thed = 2S + 1 physical basis states deﬁned on each
+tum number to reproduce the eﬀects of an external ﬁeld,                        lattice site, i.
+                                                                                                                                                   6
+
+  The  ground-state  wave  function  is  obtained  by  re-
+peated  application  of  imaginary-time  evolution  opera-
+tors, U(τ)  =  exp(−τH),  on  an  initial  PESS  wavefunc-
+tion,|Ψ0⟩, whereτ is taken to be small. The Hamiltonian
+is split into
+                         H =H∆ +H∇,                          (12)
+whereH∆ andH∇ contain respectively the Hamiltonian
+terms  on  all  up-  and  down-triangles.   Because H∆  and
+H∇  do  not  commute,  the  evolution  operator  is  decom-
+posed approximately into a product of two near-unitary
+operators using the Trotter-Suzuki formula,
+                e−τH =e−τH∆e−τH∇ +O(τ 2).              (13)                 FIG. 5.  (Color online) Graphical representation of the simple-
+Each iteration of the projection is then performed in two                   update procedure for PESS using HOSVD. Details are pro-
+                                                                            vided in the text.
+steps by successive application of e−τH∆  and e−τH∇  to
+the wave function.
+  Each  projection  step,  or  application  of e−τHα  to  the               jection  tensors  with  the  simplex  tensor Sα  to  obtain  a
+wave  function  (α  =∆,∇),  increases  the  dimensions  of                  cluster tensorTα, wherev =a,b,c represents the virtual
+the evolved bonds and thus requires a truncation of the                     bond index,m is the physical index of the projection ten-
+bond dimensions of the new tensors.  During this trun-                      sor, and α and β denote two neighboring simplices (up-
+cation,  it  is  necessary  to  consider  the  renormalization              or down-triangles).
+eﬀect of all the other bonds of the system, which can be                       (ii) Apply the near-unitary evolution operator e−τHα
+encoded as environment tensors, and in general there are                    to the cluster tensor Tα  to obtain a new cluster tensor
+two types of scheme to simulate their contributions.  In                     ¯Tα.
+the  full-update  approach,  a  complete  and  accurate  en-                   (iii)  Decompose  the  new  cluster  tensor   ¯Tα  into  the
+vironment  tensor  is  calculated  at  each  projection  step,              product of a renormalized simplex tensor and three renor-
+but  the  rather  high  computational  cost  of  this  process              malized projection tensors by using higher-order singular
+limits the bond dimension to very small values (approx-                     value decomposition (HOSVD) [16,46,47].  At the same
+imately D≤ 6).  A more eﬃcient approach, the simple-                        time, one obtains the new bond vectors ˜λα,v.
+update method [16,31,42,43], approximates the eﬀect                            (iv) Truncate the renormalized simplex tensor and the
+of  the  environment  tensor  using  speciﬁc  positive  bond                three renormalized projection tensors to obtain the up-
+vectors.  This method turns out to be almost exact for                      dated simplex tensor  ˜Sα and projection tensors.
+one-dimensional systems [44] and, of key importance for                        (v) Absorb the inverse bond vectorsλ−1
+the present study, for systems deﬁned on the Bethe lat-                     cated projection tensors to obtain the updated projectionβ,v into the trun-
+tice [32], as long as the imaginary time step  τ is taken to                tensors  ˜Amvv′.
+be suﬃciently small.                                                        One evolution cycle is completed, i.e. the full tensor net-
+  The reason for this result lies in the bipartite nature                   work  is  updated,  by  repeating  this  procedure  for  each
+of tensor-network states deﬁned on open chains and on                       simplex (α =∆,∇).  Repeated update cycles cause the
+the  Bethe  lattice.   This  allows  them  to  be  written  in              PESS wave function to converge to the ground state.
+canonical form (below) and divided into two subsystems                         The canonical PESS wave function on the Husimi lat-
+under Schmidt decomposition [45], such that the square                      tice can be obtained by the simple-update method if the
+of the bond vector deﬁned on each bond is precisely the                     evolution operator is replaced by the identity operator in
+eigenvalue  of  the  reduced  density  matrix  if  the  tensor-             step (ii).  In the canonical form, all tensors of the PESS
+network state is kept in its canonical form [32,44].  The                   should simultaneously satisfy the canonical conditions
+bond vector then contains all entanglement information                                        ∑
+between the system and environment subblocks, making                                              Sαabc(Sαabc′)∗ =δc,c′λ2α,c,
+the simple-update method equivalent to the full-update                                        a,b
+approach  for  bipartite  tensor-network  states.   Because                                   ∑
+PESS  deﬁned  on  the  Husimi  lattice  are  also  bipartite                                      λ2α,vAmvv′(Amvv′′)∗ =δv′,v′′,               (14)
+tree tensor-network states, one expects that the simple-                                      v,m
+update approach will provide an eﬃcient determination                                         ∑   λ2α,vAmv′v(Amv′′v)∗ =δv′,v′′,
+of the wave function in this case.                                                            v,m
+  The simple-update procedure for the PESS wave func-
+tion is speciﬁed by the following steps, represented graph-                 where λα,v denotes the bond vector for the bond linking
+ically in Fig.5.                                                            theSα andAmvv′ tensors; the “left” and “right” conditions
+  (i) Absorb the environment bond vectors λβ,v into the                     speciﬁed  in  the  lower  two  lines  must  both  be  satisﬁed
+projection tensors Amvv′  and then contract the three pro-                  separately.  Maintaining this canonical form is the key to
+                                                                                                                                                      7
+
+the success of the simple-update scheme and is possible
+due to the bipartite nature of the system.
+
+
+                F.    Entanglement spectrum
+
+  The entanglement spectrum (ES) of a quantum system
+is  deﬁned  as  the  logarithmic  eigenvalue  of  the  reduced
+density matrix of a many-body state [48], and provides
+additional  useful  information  beyond  the  entanglement
+entropy  [24, 48, 49].   As  noted  above,  for  a  canonical
+tensor-network  state,  the  square  of  the  bond  vector  is
+precisely  the  eigenvalue  of  the  reduced  density  matrix,
+and  thus  it  is  easy  to  calculate  the  ES  using  the  bond
+vectors,                                                                      FIG.  6.    (Color  online)  Schematic  representation  of  (a)  a
+      ζα(i) =−Log2λ2α,v(i),  i = 1, 2, 3,...,D,        (15)                   simplex-solid  state  and  (b)  the  corresponding  edge  state.
+                                                                              Solid red circles denote virtual spins S  = n and open black
+where  λα,v    satisﬁes    the    normalization    condition                  circles virtual spins S  = n− 1 (S  = n) for odd-integer-spin
+∑                                                                             simplex-solid  states  (even-integer-spin  simplex-solid  states).
+   iλ2α,v(i) = 1.                                                             The edge state can be obtained by cutting a single bond of
+  Taking   the S    =    2   simplex-solid   state   on   the                 the PESS and has a free edge spin on its boundary.
+Husimi  lattice  as  an  example,  its  tensor-network  rep-
+resentation  is  a  PESS  wave  function  with  bond  di-
+mension D    =    3,   as   shown   in   Subsec.II C.   All                   S  =  2n− 1,  deﬁned  on  the  Husimi  lattice.   As  shown
+the  bond  vectors  obtained  from  the  canonical  form                      in  Fig.6(a),  cutting  an  A-bond  of  the  PESS  creates  a
+[Eq.   (15)]   are   λα,v    =    (1, 1, 1)/√3,   which   is   the            free virtual spin S  = n at the boundary, represented in
+square  root  of  the  reduced  density  matrix  associated                   Fig.6(b). Thus the edge state has a (2   n+1)-fold degener-
+with  a  simplex-singlet  state  [Eq.  (3)].     Speciﬁcally,∑                acy, which is related directly to the (2n+1)-fold degener-
+ˆρs  = trE(ˆρ)  = ∑si,s′i( 16        sj,skϵsisjskϵs′isjsk)|s′i⟩⟨si|  =        acy of the lowest level of the corresponding ES (three-fold
+∑                                                                             degeneracy for the S = 1 simplex-solid state).  Similarly,
+   si,s′i( 13δsi,s′i)|s′i⟩⟨si|.   This  result  states  that,  if  there
+exists a total singlet on the triangular simplex, then the                    cutting a B-bond creates a free virtual spin S  = n− 1
+ES on the corresponding bond will be three-fold degen-                        at  the  boundary,  which  is  related  to  the  (2n− 1)-fold
+erate.  For the S  = 2 simplex-solid state, because there                     degeneracy  of  the  lowest  level  of  its  corresponding  ES
+is a total singlet on every simplex,  the ES is three-fold                    (non-degenerate for S = 1).
+degenerate on every bond of the system.  Further, the en-                        By contrast, for a S = 2n simplex-solid state, the free
+ergy of this simplex-solid state for the Heisenberg model                     virtual  spin  obtained  at  the  boundary  by  cutting  any
+on the Husimi lattice is given exactly asE0 =−9/2, and                        bond  is S  = n,  giving  a  (2n + 1)-fold  degenerate  edge
+there is no magnetic order.                                                   state  in  every  case  and  corresponding  to  the  (2n + 1)-
+  It is similarly straightforward to obtain the ES of the                     fold degeneracy of the lowest levels of the ES on both A-
+S  = 1 simplex-solid state on the Husimi lattice,  whose                      and B-bonds.  This analysis is fully consistent with the
+tensor-network  representation  is  a  PESS  wave  function                   above results forS = 2 simplex-solid state.  We have also
+with bond dimensionD = 4, as shown in Subsec.II C. For                        veriﬁed numerically that the ES of the exact S = 3 and
+convenience of discussion,  henceforth we use the termi-                      S = 4 simplex-solid states conﬁrm this reasoning; in the
+nology “A-bond” (“B-bond”) to denote the bond linking                         S  = 3 case we ﬁnd that the lowest levels of the ES for
+the S∆                                                                        the A- and B-bonds are respectively ﬁve- and three-fold
+       abc  (S∇abc) and Amvv′  tensors.  After this wave func-                degenerate, while forS = 4 both are ﬁve-fold degenerate.
+tion is put in canonical form, the bond vectors on the A-
+and B-bonds are (1, 1, 1, 0)/√3 and (1, 0, 0, 0), indicating
+that  their  entanglement  spectra  are  respectively  three-                       III.    GROUND STATES AT ZERO FIELD
+and  one-fold  degenerate  (i.e.  non-degenerate),  as  could
+be expected from the preceding analysis.  If the energy of
+this state is computed, one indeed ﬁnds strong trimeriza-                                                  A.  S = 1/2
+tion “order” characterized by ∆E = 2|E∆−E∇|/3 = 2,
+where E∆  (E∇) is the average energy of an up-triangle                           We  begin  our  presentation  of  PESS  results  for  the
+(down-triangle), but no magnetic order.                                       Heisenberg  model  on  the  Husimi  lattice  by  considering
+  As for the AKLT states, the degeneracy of the ES for                        spin quantum number S = 1/2.  This model was studied
+simplex-solid  states  may  be  understood  from  the  view-                  recently by Liuetal. [50], who concluded that its ground
+point  of  edge  states  [45].    We  ﬁrst  consider  the  edge               state was a featureless quantum spin liquid, with no lo-
+states  of  the  odd-integer-spin  simplex-solid  state,  with                cal magnetization [Eq. (10)] and no gap, but with expo-
+                                                                                                                                                     8
+
+                                                                             limit  of  inﬁnite  bond  dimension, D.   The  ground-state
+                                                                             energy per site, E0(D), is shown in Fig.7for values up
+                                                                             toD = 260; its extrapolation to inﬁniteD (inset, Fig.7),
+                                                                             obtained by a quadratic ﬁt, is E∞0   =−0.43438(1), and
+                                                                             thus  agrees  within  the  error  bars  with  the  result  of
+                                                                             Ref.  [50].   If  we  consider  the  magnetization  order  pa-
+                                                                             rameter, M  (10),  shown  in  Fig.8,  we  ﬁnd  that  this  is
+                                                                             ﬁnite at every value of D, but decreases as D increases.
+                                                                             We  also  conﬁrm  that  the  spin  orientations  conform  to
+                                                                             the expected 120-degree N´eel order (Fig.3) and that the
+                                                                             spin magnitudes, √⟨Sxi⟩2 +⟨Syi⟩2 +⟨Szi⟩2,  are identical
+                                                                             at every site within numerical error.
+                                                                                The key question is how this magnetization behaves in
+                                                                             the limit of inﬁnite D.  On logarithmic axes, our M(D)
+                                                                             data fromD = 90 to 260 fall on a perfectly straight line,
+FIG. 7.  (Color online) Energy per site, E0,  of the S  = 1/2                whose  gradient  we  obtain  as α  = −0.588(2).   The  in-
+Heisenberg model as a function of bond dimension, D.  The                    set of Fig.8shows this purely algebraic functional form,
+inset shows the energy as a function of 1/D, with a polyno-                  M∝D−α.  We do not show data for spin-spin or dimer-
+mial  ﬁt  shown  in  blue.   The  extrapolated  energy  is E∞0    =          dimer correlation functions because, as noted above, they
+−0.43438(1).                                                                 contain  no  new  information  about  the  gapped  or  gap-
+                                                                             less nature of the system.  The key issue is instead the
+                                                                             question  of  whether  the  gapless,  algebraic  system  may
+                                                                             in  fact  have  long-range  magnetic  order.   Extrapolation
+                                                                             of  our  results  to  the  limit D → ∞  yields  the  result
+                                                                             M(∞)  =  0.00000(4).    To  summarize,  we  have  taken
+                                                                             extreme  care  to  obtain  the  most  precise,  high-D  data
+                                                                             at zero temperature and to extrapolate it following the
+                                                                             most accurate possible protocols, which leads us to con-
+                                                                             clude  that  the  ordered  moment  vanishes,  and  does  so
+                                                                             algebraically.    Taking  this  result  in  combination  with
+                                                                             the  polynomial  convergence  of  the  ground-state  energy
+                                                                             (Fig.7),  we  therefore  draw  one  of  the  most  important
+                                                                             conclusions  of  the  present  study,  that  the  true  ground
+                                                                             state of the S = 1/2 Heisenberg model on the triangular
+                                                                             Husimi  lattice  is  a  gapless,  non-magnetic  state,  i.e.  an
+                                                                             algebraic spin liquid.
+                                                                                For completeness we show in Fig.9the ES of the    S =
+                                                                             1/2 Heisenberg model on the Husimi lattice.  Clearly all
+FIG. 8.  (Color online) Local magnetization, M, of the S  =                  levels of the ES are non-degenerate, with the lowest three
+1/2  Heisenberg  model  as  a  function  of  bond  dimension, D.             well separated from the others.  We return below to an
+The inset shows M  as a function of D−α, with α = 0.588(2).                  interpretation of these results in the light of our further
+The  intercept  of  the  linear  ﬁt  (solid  blue  line)  is M(∞)  =         ﬁndings.
+0.00000(4).
+
+                                                                                                           B.  S = 1
+nentially decaying spin-spin and dimer-dimer correlation
+functions  (these  results  are  mutually  consistent  due  to                  Turning to theS = 1 Heisenberg model on the Husimi
+the  special  properties  of  inﬁnite  Bethe-type  lattices,  of             lattice, in Fig.10we present our results for the ground-
+which the Husimi lattice is an example [32]).  However,                      state  energy  per  site, E0,  up  to D  =  100.   Once  again
+we  note  that  the  correlation  functions  and  magnetiza-                 E0  decreases monotonically with D,  converging rapidly
+tion were calculated by these authors at ﬁnite tempera-                      (inset,  Fig.10) to     E0  =−1.405861(1) in the inﬁnite-D
+ture (T/J  = 0.01),  and thus  their results  could be un-                   limit.   However,  signiﬁcantly  more  insight  into  the  na-
+derstood simply from the Mermin-Wagner Theorem [51],                         ture of the ground state may be obtained from the en-
+which states that there can be no spontaneously broken                       ergy diﬀerence between between up- and down-triangles,
+continuous spin symmetry at ﬁnite temperatures in one                        ∆E = 2|E∆−E∇|/3, which we show as a function of D
+and two dimensions.                                                          in Fig.11.  ∆    E may be considered as a type of trimeriza-
+  Here we investigate the properties of the model at zero                    tion “order parameter,” and undergoes a rapid onset at
+temperature  and  perform  careful  extrapolations  to  the                  D = 8.  The magnetic order parameter, M, also shown
+                                                                                                                                                        9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9.  (Color online) Entanglement spectra of the S = 1/2                    FIG.  11.    (Color  online)  Trimerization  parameter  ∆E   =
+Heisenberg  model  with D  =  40,  60,  and  80.   The  number                 2|E∆−E∇|/3 (open red triangles), whereE∆(∇) is the average
+of dots on each level denotes its degeneracy; every low-lying                  energy of an up-triangle (down-triangle), and local magneti-
+level in the spectrum is non-degenerate.                                       zation, M  (open  blue  circles),  both  shown  as  a  function  of
+                                                                               bond dimension, D.  Finite trimerization and vanishing mag-
+                                                                               netization occur simultaneously whenD≥ 8.  The correlation
+                                                                               length, ξ (solid black squares), also drops abruptly at D = 8,
+                                                                               as shown in the inset, further conﬁrming the occurrence of a
+                                                                               phase transition at the bond dimension Dc = 8.  The trimer-
+                                                                               ization converges to a constant value,  ∆E  = 0.29021(1),  at
+                                                                               large D.
+
+
+
+
+                                                                               on the B-bond is non-degenerate.  These are exactly the
+                                                                               properties of the non-uniform simplex solid state of the
+                                                                               S = 1 model discussed in Subsec.II F. Thus the ES veri-
+                                                                               ﬁes that the ground state of theS = 1 Heisenberg model
+                                                                               on the Husimi lattice is a trimerized simplex-solid state
+                                                                               with a spontaneous breaking of lattice inversion symme-
+                                                                               try.  The most direct demonstration that this state has
+                                                                               a ﬁnite gap is obtained from the longitudinal magnetiza-
+FIG.  10.   (Color  online)  Energy  per  site, E0,  of  the S  =  1           tion (Sec. IID3), which we discuss in detail in Sec. IV.
+Heisenberg model as a function of bond dimension, D.  The
+inset  shows  the  energy  as  a  function  of  1/D,  with  an  ex-               As  noted  in  Sec.  I,  the S  =  1  Heisenberg  model  on
+ponential  ﬁt  shown  in  blue.    The  extrapolated  energy  is               the  kagome  lattice  has  recently  attracted  strong  atten-
+E∞0   =−1.40586(1).                                                            tion.  Older proposals for the ground state, including the
+                                                                               hexagonal  singlet  solid  [22]  and  the  resonating  AKLT
+                                                                               loop  state  [23, 24],  appear  to  have  been  supplanted  by
+in Fig.11, undergoes an equally rapid fall to zero at the                      a  trimerized  simplex-solid  state  [25–27],  which  has  the
+same value, while the correlation length (inset, Fig.11)                       best variational energy, Ek0  =−1.4116(4) [26].  This is a
+also drops abruptly.  These features all demonstrate that                      symmetry-broken  state  with  trimerization  order,  which
+a phase transition from a magnetically ordered state to a                      as  above  can  be  deﬁned  by  the  diﬀerence  of  the  aver-
+nonmagnetic, trimerized state occurs at the bond dimen-                        age  energies  between  up-  and  down-triangle  simplices,
+sionDc = 8, which we note corresponds to the minimum                           quoted  in  Ref.  [26]  as  0.261,  or  approximately  19%  of
+D required to describe a state of ﬁnite trimerization.                         Ek0 .   Here  we  have  shown  that  the  same  model  on  the
+   The  energy  diﬀerence,  ∆E,  converges  to  a  constant                    Husimi lattice has exactly the same type of ground state,
+value  [0.29021(1)]  as D  becomes  large,  indicating  that                   a trimerized simplex solid, with a remarkably similar en-
+the  trimerized  state  persists  as  the  true  ground  state.                ergy, E0  =−1.40586,  and a trimerization parameter of
+To conﬁrm this result, we calculated the ES of theS = 1                        approximately 20.6%.  Thus one may conclude that the
+model, which is shown in Fig.12. Clearly the lowest-lying                      vast majority of energetic eﬀects on the two lattices are
+level on the A-bond is three-fold degenerate while that                        dominated by extremely local processes.
+                                                                                                                                                       10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  12.   (Color  online)  Entanglement  spectra  of  the S  =
+1  Heisenberg  model  with D  =  40,  60,  and  80  on  A-bonds
+(left) and B-bonds (right).  The number of dots on each level
+denotes its degeneracy.  Three-fold degeneracy of the lowest                   FIG. 14.  (Color online) Local magnetization, M, of the S =
+A-bond levels indicates simplex singlet entanglement within                    3/2  Heisenberg  model  as  a  function  of  bond  dimension, D.
+the  up-triangles,  whereas  the  non-degenerate  B-bond  levels               The inset shows M  as a function of 1/D, with a polynomial
+indicate its absence within the down-triangles.                                ﬁt shown in blue.  The extrapolated M  has a ﬁnite value at
+                                                                               inﬁnite D, M(∞) = 0.856(3).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 13.  (Color online) Energy per site, E0, of the S = 3/2
+Heisenberg model as a function of bond dimension, D.  The                      FIG.  15.   (Color  online)  Energy  per  site, E0,  of  the S  =  2
+inset shows the energy as a function of 1/D, with a polyno-                    Heisenberg model as a function of bond dimension, D.  The
+mial  ﬁt  shown  in  blue.   The  extrapolated  energy  is E∞0    =            inset  shows  the  energy  as  a  function  of  1/D,  with  as  ex-
+−2.83471(1).                                                                   ponential  ﬁt  shown  in  blue.    The  extrapolated  energy  is
+                                                                               E∞0   =−4.8185(4).
+                             C.  S = 3/2
+   For  the S  =  3/2  case,  we  ﬁnd  as  for S  =  1/2  that                 of the S = 3/2 Husimi lattice has more in common with
+the ground-state energy per site converges algebraically                       high-dimensional antiferromagnets than with the physics
+[to E∞0   =−2.83471(1)] with increasing bond dimension,                        of spin chains and the Haldane conjecture.  We defer a
+as shown in Fig.13; such convergence behavior indicates                        discussion of the ES for this case to Sec. IIIE.
+that the system is gapless.  However, the magnetic order
+parameter,  shown  in  Fig.14,  converges  not  to  zero  at                                                  D.  S = 2
+large D  but  to  a  ﬁnite  value, M(∞)  =  0.856(3).   This
+robust magnetization is approximately 57% of the classi-
+cal value for an S = 3/2 system.  N´eel order is of course                        Turning  to  the  Heisenberg  model  with S  =  2,  the
+consistent with gapless excitations and algebraic conver-                      ground-state  energy  per  site  (Fig.15)  again  converges
+gence ofE(D), but demonstrates clearly that the physics                        monotonically and rapidly to E∞0   =−4.8185(4);  as for
+                                                                                                                                                   11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 16.  (Color online) Local magnetization,M, of theS = 2
+Heisenberg model as a function of bond dimension, D.  Sud-
+den  vanishing  of M  for  bond  dimension D≥  8  indicates  a                FIG. 17.  (Color online) Entanglement spectra of the S  = 2
+transition to a non-magnetic state.                                           Heisenberg model with D = 30, 40, and 50 on A-bonds (left)
+                                                                              and B-bonds (right).  The number of dots on each level de-
+                                                                              notes  its  degeneracy.   Three-fold  degeneracy  of  the  lowest-
+S = 1, we ﬁt only the higher-D values of this somewhat                        lying levels for every bond in the system indicates singlet en-
+stepwise convergence to an exponential form.  Also as for                     tanglement within every simplex (triangle).
+S  =  1,  we  ﬁnd  again  that  the  magnetization, M,  van-
+ishes suddenly for D≥ 8, as shown in Fig.16, proving
+that the ground state in this case is non-magnetic.  For a                    longs to theS = 0 subspace of (1⊗1⊗1)] on every simplex
+direct calculation of the spin gap, the longitudinal mag-                     with near-unit probability.  Thus the ground state of the
+netization (Sec. IID3) is shown in Sec. IV.                                   S = 2 Heisenberg model on the Husimi lattice lies very
+  Further  insight  into  the  nature  of  this  spin  liquid  is             close to the exact simplex-solid state.
+obtained from the ES, shown in Fig.17.  Unlike the     S = 1
+case, here the lowest levels on both A- and B-bonds are
+three-fold  degenerate,  demonstrating  the  presence  of  a                           E.    Higher spin: S = 5/2, 3, 7/2, and 4
+simplex  singlet  on  every  simplex  in  the  system.   These
+results  are  fully  consistent  with  those  obtained  for  the                 From the results of the previous four subsections, the
+exactS = 2 simplex-solid state discussed in Subsec.II F,                      spin-S  Heisenberg model on the Husimi lattice provides
+and thus the ES indicates that the ground state forS = 2                      one example of a gapless spin liquid, one uniform simplex-
+is a uniform simplex-solid state.                                             solid  state,  one  non-uniform  simplex  solid,  and  one  or-
+  For further conﬁrmation of the properties of this sim-                      dered antiferromagnet.  These results imply very strong
+plex solid, we calculate the expectation value of the spin                    variability  and  an  equally  strong  “odd-even”  eﬀect  be-
+projection  operator, PαJ   [Eq.  (7)],  which  projects  the                 tween integer and half-odd-integer spins.  The complete
+state at each simplexα onto a state of total spinJ.  From                     lack  of  systematics  to  date  mandates  continuing  the
+the values given in TableI, it is clear that the quantity                     study to higher S values.
+⟨Ψ|Pα0  +Pα1  +Pα2  +Pα3|Ψ⟩ = 0.9947(1) is very close to                         However, by considering the next four S  values up to
+unity,  i.e.  it  is  very  improbable  that  the  total  spin  at            S  = 4, we ﬁnd that the ground states are all antiferro-
+each  simplex  could  exceed  3.   Following  the  analysis  of               magnetically ordered with the classical 120-degree N´eel
+Sec.II C, there is therefore a simplex singlet [which be-                     conﬁguration.  The spontaneous magnetization valuesM
+                                                                              are shown as a function of S  in Fig.18.  Beyond     S = 2,
+                                                                              M clearly tends monotonically towards its classical value,
+TABLE  I.  Expected  values  of  spin  projection  operators  at              S,  with no evidence even for alternation eﬀects related
+each simplex for the S = 2 Heisenberg model on the Husimi                     to the integer or half-odd-integer nature of the quantum
+lattice, calculated with bond dimension D = 40.                               spin.   Thus  “quantum  eﬀects,”  meaning  the  relevance
+                          ⟨Ψ|P∆          ⟨Ψ|P∇J|Ψ⟩                            of  quantum  mechanical  ﬂuctuations,  really  are  limited
+                                J|Ψ⟩
+                 J = 0    0.1189(1)      0.1189(1)                            to  small S  values  (S  =  1/2,  1,  and  2),  before  classical
+                 J = 1    0.5391(1)      0.5391(1)                            physics becomes dominant.  This is equally true for the
+                                                                              half-odd-integer series, where only S = 1/2 is “quantum
+                 J = 2    0.2803(1)      0.2803(1)                            enough” to remain disordered whileS = 3/2 is well anti-
+                 J = 3    0.0564(1)      0.0564(1)                            ferromagnetically ordered, as it is for the integer series,
+                 J = 4    0.00518(2)     0.00518(2)                           where only S  = 1 and 2 have simplex-solid states more
+                 J = 5   0.000216(2)    0.000216(2)                           favorable than classical order.
+                 J = 6   0.000004(1)    0.000004(1)                              Information about the concomitant entanglement can
+                                                                              be obtained from the ES, which is shown in Fig.19for all
+                                                                                                                                                   12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  18.     (Color  online)  (a)  Extrapolated  magnetization
+M(∞) as a function of spin quantum number S  for S≤ 4.
+(b) Ratio of extrapolated magnetization M  to classical spin
+magnitude S.  Red lines are guides to the eye.
+
+                                                                             FIG. 20.  (Color online) Longitudinal magnetization,Mz, nor-
+                                                                             malized by its saturation value, S, as a function of external
+                                                                             magnetic ﬁeld, h, for (a) S = 1/2, (b) S = 3/2, (c) S = 5/2,
+                                                                             (d)S = 3, (e)S = 7/2, and (f)S = 4; calculations performed
+                                                                             with bond dimensionD = 30.  In every case,Mz rises linearly
+                                                                             from zero with applied ﬁeld, and a magnetization plateau is
+                                                                             present at 1/3 of the saturation value.
+
+
+                                                                             interpret the results for the S = 1/2 case (Fig.9), when
+                                                                             we recall that this state has ﬁnite N´eel order for all ﬁnite
+                                                                             values of D.
+
+
+                                                                                    IV.    GROUND STATES WITH APPLIED
+                                                                                                    MAGNETIC FIELD
+
+                                                                                           A.    Longitudinal Magnetization
+FIG. 19.  (Color online) Entanglement spectra of the Heisen-
+berg model on the Husimi lattice for S  = 3/2,  5/2,  3,  7/2,                  For a deeper understanding of the nature of the Heisen-
+and  4,  calculated  with  bond  dimension D  =  90.   All  bonds            berg antiferromagnet on the Husimi lattice, we have also
+are equivalent and all low-lying levels in the spectra are non-              performed a systematic investigation of the longitudinal
+degenerate.                                                                  magnetization [Eq. (11)] induced by the application of a
+                                                                             ﬁnite magnetic ﬁeld in Eq. (1), as outlined in Sec. IID3.
+                                                                             Complete results forS = 1/2, 3/2, 5/2, 3, 7/2, and 4 are
+spins 3/2≤S≤ 4.  In contrast to the simplex-solid states                     shown in Fig.20and for     S = 1 and 2 in Fig.21.  All of
+found for S  = 1 and 2 (Figs.12and17), the structure                         these calculations were performed with D = 20 and 30,
+of the ES is very simple, with all low-lying levels being                    and we ﬁnd negligible changes in the results for all cases
+non-degenerate.  This indicates that the antiferromagnet-                    other  than S  =  1/2  and S  =  1  and  2  at  small  ﬁelds.
+ically ordered state has no many-body entanglement and                       The  situation  for S  =  1/2  is  already  understood  from
+is eﬀectively just a product state with short-range entan-                   the results of Fig.8; for    S = 1 and 2, some details diﬀer
+glement only.  This property is a common characteristic                      at the percent level at ﬁnite magnetizations outside the
+for all magnetically ordered phases and allows us also to                    simplex-solid state (i.e. in and just beyond the insets in
+                                                                                                                                                      13
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 21.  (Color online) Longitudinal magnetization,Mz, nor-
+malized  by  its  saturation  value, S,  as  a  function  of  exter-
+nal  magnetic  ﬁeld, h,  for  (a) S  =  1  and  (b) S  =  2;  calcu-           FIG. 22.  (Color online) (a) Comparison of normalized longi-
+lations  performed  with  bond  dimension D  =  30.   In  both                 tudinal magnetization curves,Mz(h), for all values of the spin
+cases, zero induced magnetization persists up to a ﬁnite value                 quantum number,S, computed with bond dimensionD = 30.
+of  the  applied  ﬁeld,  indicating  the  presence  of  a  spin  gap           (b) Width of the 1/3-magnetization plateau as a function of
+∆s = hc≃ 0.300(5)J  for the S = 1 trimerized simplex solid                     S.
+and ∆s =hc≃ 0.510(5)J for theS = 2 uniform simplex solid.
+Both cases also show a strong plateau at 1/3 of the saturation
+magnetization.                                                                    At ﬁnite values of the applied ﬁeld, the most striking
+                                                                               feature is the presence of a plateau at 1/3 of the satura-
+                                                                               tion magnetizaton.  This plateau is not only present for
+Fig.21).  From these observations we conclude that all of                      all values of the spin quantum number, S, both integer
+our ﬁnite-ﬁeld calculations are fully representative of the                    and half-odd-integer,  but is broad,  indicating a robust,
+high-D limit.                                                                  gapped state of the magnetic system around this external
+   At low ﬁelds, the induced magnetization, Mz, reﬂects                        ﬁeld.  Before investigating the nature of the 1/3-plateau
+directly the presence or absence of a spin gap.  In its pres-                  state,  we  comment  on  the  recovery  of  classical  behav-
+ence, no magnetization can be induced until the applied                        ior  with  increasing S.   The  strongest  manifestation  of
+ﬁeld exceeds a particular value, breaking the SU(2) sym-                       quantum eﬀects appears to be the curvature in the lon-
+metry.  For the gapless spin-liquid state at S = 1/2, and                      gitudinal  response  above  the  1/3  plateau  for S  =  1/2;
+for all the N´eel-ordered ground states shown in Fig.20,                       for all other S  values, the response is signiﬁcantly more
+Mz  rises  linearly  with h  as  expected.   By  contrast,  for                linear, as shown in Fig.22(a).  However, to recover the
+the simplex-solid ground states atS = 1 and 2 (Fig.21),                        completely linear magnetization of the classical limit, it
+zero magnetization is found to persist until the external                      would  be  necessary  for  the  width  of  the  1/3  plateau,
+ﬁeld  exceeds  a  critical  value, hc,  which  corresponds  to                 shown  in  Fig.22(b),  to  vanish.   Clearly  this  situation
+the spin gap [52].  For the  S = 1 trimerized simplex solid                    is  not  imminent  even  at S  =  7/2  or  4,  which  reﬂects
+we  obtain  ∆s  = hc≃  0.300(5)  and  for  the S  =  2  uni-                   again the robust nature of the 1/3 feature.
+form simplex solid ∆s =hc≃ 0.510(5).  We ﬁnd that the                             We comment here that that magnetization curves we
+transitions out of the simplex-solid states are continuous                     have  obtained  for  the  Husimi  lattice  are  quite  similar
+(insets, Fig.21).                                                              to those obtained for the kagome lattice in a number of
+                                                                                                                                                    14
+
+                                                                              serve the plateaus atMz/S =m = (1−   29S ) and (1−   19S )
+                                                                              found  in  Refs.  [21, 53, 54],  a  simple  explanation  would
+                                                                              be that there are only three sites (n = 3) in the unit cell
+                                                                              of the 3-PESS wave function used in our study.  Finding
+                                                                              these and higher plateaus would require that the tensor-
+                                                                              network states are based at least on PESS with a 9-site
+                                                                              unit cell, as employed in Ref. [21] within a 3-PESS for-
+                                                                              mulation and in Ref. [16] using a 9-PESS. However, the
+                                                                              fact that our current calculations should be able to ﬁnd
+                                                                              a 1/9 plateau for theS = 3/2 system [Eq. (16)] indicates
+                                                                              that this is not the only factor involved.  In Refs. [53] and
+                                                                              [54], the authors explain the presence of   l/9 plateaus on
+                                                                              the basis of stable localized eigenstates centered on the
+                                                                              hexagons  of  the  kagome  lattice.   Thus  their  absence  in
+                                                                              the magnetization response of the Husimi lattice should
+                                                                              be understood as a consequence of the absence of closed
+                                                                              loops of triangles.
+
+
+
+                                                                                                   B.    1/3-Plateau State
+
+                                                                                 We close our analysis of the longitudinal magnetization
+                                                                              by investigating the nature of the 1/3-plateau state for
+                                                                              diﬀerent values ofS.  Our PESS results contain complete
+                                                                              information  about  the  quantum  wave  function.   Many
+                                                                              possible spin conﬁgurations could give rise to a net lon-
+                                                                              gitudinal magnetizationm = 1/3, of which six are repre-
+                                                                              sented in Fig.23.  Some are eﬀectively magnetically or-
+                                                                              dered [Figs.23(a) and (b)], some are motivated by consid-
+FIG.  23.   (Color  online)  Six  spin  states  with m  =  1/3.   (a)         erations of valence-bond formation [Figs.23(c) and (d)],
+“Classical up-up-down” spin conﬁguration; (b) “classical fer-                 and some by simplex solids where the singlets may be re-
+romagnetic”  spin  conﬁguration  with  site  moments S/3;  (c)                placed by higher-spin states [Figs.23(e) and (f)].  These
+“type-I quantum” conﬁguration with singlet pairs (red bonds)                  states are not necessarily orthogonal and each is only a
+formed by two physical spins; (d) “type-II quantum” conﬁgu-                   paradigm for the dominant physics of a complex quantum
+ration with singlet pairs (red bonds) formed by two fraction-                 superposition.  The “type-I quantum” spin conﬁguration
+alized virtual spins; (e) non-uniform simplex-solid state with                [Fig.23(c)],  which  contains  a  singlet  pair  within  a  sin-
+a triplet on every up-triangle, relevant for S = 1; (f) uniform               gle simplex (triangle), has been proposed for the S = 1
+simplex solid state with a triplet on every simplex, relevant                 Heisenberg model on the kagome lattice by Caietal. [25].
+for S = 2.
+                                                                              Both “type-I” and “type-II quantum” conﬁgurations may
+recent studies by exact diagonalization [20,53], by den-                      also be relevant to integer-spin simplex-solid states, be-
+sity  matrix  renormalization  group  [54],  and  by  tensor-                 cause  their  ground  states  at  zero  ﬁeld  contain  simplex
+network  methods  based  on  inﬁnite  PEPS  [21].   These                     singlets.
+similarities cover all the primary features of the curves,                       However, analyzing the PESS wave function by calcu-
+including  spin  gap,  1/3  plateau,  and  linearity,  demon-                 lating the extent of magnetic order for various S  values
+strating again the extremely close parallels between the                      leads  to  two  possibly  unexpected  conclusions.   First,  it
+two geometries.                                                               is not necessary to consider the more exotic singlet- or
+  The primary diﬀerence between our results and those                         simplex-based  states  [Figs.23(c)–(f)]  as  candidates  for
+of  Refs.  [20, 21, 53, 54]  concerns  the  presence  on  the                 the 1/3 plateau. As shown in Figs.24(a), (c), (e), and (g),
+kagome lattice of additional plateaus in multiples of 1/9                     the dominant physics of the 1/3-plateau state is a ten-
+of the saturation magnetization.  On the Husimi lattice,                      dency to magnetic order.  This tendency does not occur
+we ﬁnd no l/9 plateaus (where l represents an integer).                       in the same way in every case and it is remarkably pro-
+Magnetization  plateaus  generally  satisfy  the  Oshikawa-                   nounced for low spins, particularly S = 1/2 [Fig.24(a)],
+Yamanaka-Aﬄeck “commensurate ﬁlling” condition [55],                          where the approach to 1/3 magnetization is marked by a
+                                                                              very strong and rapid rise in the ordered component; in
+                   n(S−m)     is an integer,                  (16)            fact the loss of the plateau state at higher ﬁelds is accom-
+                                                                              panied by a decrease in the overall degree of local spin
+wheren denotes the number of sites in the unit cell andm                      order before a recovery with some complex behavior on
+the longitudinal magnetization.  Although we do not ob-                       the very steep approach to full saturation [Fig.20(a)].
+                                                                                                                                                    15
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 24.  (Color online) Magnetic ordering on the Husimi lattice in an applied ﬁeld.  Shown are the induced ordered moments,
+Mi, along the ﬁeld (z) axis for each of the three spins on a triangle (a, c, e, g) and the relative angles, θij, between the three
+pairs of spins on a triangle (b, d, f, h).  The spin quantum numbers are S = 1/2 (a, b), S = 1 (c, d), S = 3/2 (e, f), and S = 2
+(g, h).  Calculations performed with D = 20.
+
+
+  ForS = 1 [Fig.24(c)], the transition from the gapped,                       ing  of  symmetry  at  any  ﬁnite  ﬁeld,  or  directly  beyond
+trimerized  simplex-solid  state  at  low  ﬁelds  to  a  ﬁeld-                the  ordering  transition  for S  =  1  and  2,  where  one  of
+ordered state is abrupt but continuous, although the or-                      the  three  spins  on  each  triangle  becomes  anti-aligned
+dered  moment  again  shows  non-monotonic  behavior  as                      [Figs.24(b),  (d),  (f),  and  (h)]  and  its  ordered  moment
+the  1/3  and  fully  aligned  states  are  approached.   For                 diﬀers from the other pair.  ForS = 1/2, the average mo-
+S = 3/2 [Fig.24(e)], the zero-ﬁeld order of all three spins                   ment of this third spin actually decreases in size, while
+actually drops with a small applied ﬁeld, even as the rel-                    the other two grow symmetrically [Fig.24(a)], as repre-
+ative spin angles change, before increasing again towards                     sented schematically in Fig.25. The 1/3-plateau state re-
+the  1/3 plateau.  Beyond  this,  the  system tends  to full                  alized for every value ofS is an asymmetric one, in which
+alignment  with  only  small  deviations  around h/S ≈  5                     the two spins aligned parallel with the ﬁeld have a strong
+(possibly marking an incipient plateau instability, which                     ordered component while the antiparallel spin is weakly
+we cannot trace in the current 3-PESS formalism).  For                        ordered; the ordered components have no universal value,
+S = 2 [Fig.24(g)], the ordered moments are almost ho-                         but their sum is 1/3 of the saturation value correspond-
+mogeneous beyond the continuous transition out of the                         ing to S.  On leaving the plateau state, as noted above
+simplex-solid phase, and the degree of inhomogeneity and                      the ordered component of the asymmetric spin shrinks in
+non-monotonic  behavior  is  quite  limited.   We  comment                    value again for S = 1 [Fig.24(c)], and very dramatically
+that for all spins S≥ 5/2 (not shown), the evolution is                       for S  = 1/2 [Fig.24(a)], where a reduction is also visi-
+an  increasingly  homogeneous  and  monotonic  version  of                    ble in the symmetric spin moments, indicating that the
+our  results  for  the  N´eel-ordered S  =  3/2  state,  shown                magnetic state at higher ﬁelds becomes “more quantum”
+in  [Fig.24(e)],  as  the  system  approaches  the  classical
+limit.  Less surprising than all of this complex behavior
+in the inequivalent ordered moments is that the ordering
+conﬁguration on the 1/3 plateau in all cases is, qualita-
+tively, the up-up-down alignment of Fig.23(a), as shown
+in Figs.24(b), (d), (f), and (h) by the evolution of the
+angles between each the spin pairs on each bond.  These
+tend to begin near 120-degree angles for all three bonds
+but evolve towards a situation with one parallel spin pair
+before the 1/3 plateau, which then remains exactly par-                       FIG. 25.  (Color online) Schematic representation of the or-
+allel all the way to saturation (Fig.24).                                     dered spin moments and alignments on each triangle across
+  Secondly,   the  up-up-down  state  departs  quite  sig-                    the  ﬁeld-induced  phase  diagram  for  the  ﬁnite-D S  =  1/2
+niﬁcantly  from  the  classical,  rigid-spin  form  shown  in                 Heisenberg model on the Husimi lattice.  The ﬁelds hc1  and
+Ref. [41].  There is an immediate and spontaneous break-                      hc2 mark the lower and upper boundaries of the 1/3 plateau.
+                                                                                                                                                16
+
+again  (i.e.  contains  more  ﬂuctuations).   This  behavior                quantum spin S  up to S  = 4.  We made use of tensor-
+does  not  occur  for  any  of  the  higher  spins  [S ≥  3/2,              network techniques based on Projected Entangled Sim-
+Figs.24(e) and (g)], but the asymmetry in ordered mo-                       plex  States  (PESS)  to  work  directly  in  the  thermody-
+ment between the lone spin and the pair persists in all                     namic  limit  for  highly  frustrated  systems.   The  bisim-
+cases and for all ﬁelds.  The bond angles formed by each                    plex Husimi geometry makes a simple-update approach
+of the spin pairs [Figs.24(b), (d), (f), and (h)] show a de-                to evaluating the quantum wave function almost exact,
+parture again from full up-up-down ﬁeld alignment in the                    enabling us to obtain systematic and highly accurate re-
+regime beyond the 1/3 plateau, but always with one spin                     sults to very large values (D = 260) of the bond dimen-
+pair completely parallel, as represented in Fig.25.  The                    sion,  and  thus  to  be  certain  of  the  trends  contained  in
+process of regaining full spin alignment on the approach                    our data.
+to saturation is not a smooth one for any value ofS, with                      We  have  demonstrated  that  the  ground  state  of  the
+rather abrupt changes occurring at high ﬁelds, although                     model varies widely with S,  presenting for S  = 1/2,  1,
+in contrast to the ordered moments [Figs.24(c), (e), and                    3/2, and 2 excellent examples of four quite diﬀerent quan-
+(g)], it is monotonic in the bond angles [Figs.24(d), (f),                  tum states.  For S  = 1/2 the ground state is a gapless
+and (h)].                                                                   (algebraic) spin liquid; forS = 1, it is a trimerized (non-
+  We   observe   that   the   ﬁeld-induced   magnetization                  uniform) simplex-solid state with a spin gap; forS = 3/2
+curves show a complex interplay of a number of quantum                      it  is  an  antiferromagnet  with  classical  (120-degree)  tri-
+ﬂuctuation phenomena.  Clearly the spin conﬁgurations                       angular N´eel order; for S = 2, it is a (uniform) simplex-
+in the 1/3-plateau state have signiﬁcant components of                      solid state and therefore is again gapped.  However, these
+the “up-up-down” structure for every value of S, even in                    dramatic quantum eﬀects are quenched very rapidily by
+the  most  quantum  cases  and  those  most  susceptible  to                increasing S,  and  all  higher-spin  cases  are  ordered  an-
+simplex-solid  formation.   However,  this  is  not  precisely              tiferromagnets, whose ordered moments increase mono-
+the classical conﬁguration of Ref. [41] but an asymmetric                   tonically with S.
+version of it, with one suppressed spin and two extended                       One property of  a system readily  calculated from its
+ones (Fig.25).  The degree of up-up-down order is there-                    tensor-network wave function is the entanglement spec-
+fore not a perfectly deﬁned quantity, although a relative                   trum.   For  the  ground  states  with  N´eel  order,  the  en-
+degree  could  certainly  be  obtained  by  comparing  only                 tanglement spectrum is simple, with all low-lying levels
+the order of the strong components, or of the weak ones.                    being non-degenerate, and this result applies also to the
+We comment that the unequal ordered moments in the                          gapless spin-liquid state obtained forS = 1/2, which has
+graphic of Fig.25are strongly exaggerated for     S = 3/2                   ﬁnite  order  at  all  ﬁnite  values  of D.   By  contrast,  the
+and S ≥  5/2,  and  would  be  modiﬁed  by  the  simplex-                   entanglement  spectra  of  the  simplex-solid  states  found
+solid (zero-magnetization) states appearing at low ﬁelds                    forS = 1 and 2 are clearly diﬀerent, being characterized
+forS = 1 andS = 2.  ForS = 1/2, this picture is strictly                    by speciﬁc degeneracies in their low-energy levels.  Our
+valid only for our results at ﬁnite values ofD, because the                 results suggest that the entanglement spectrum oﬀers a
+ordered moment at h = 0 vanishes in the limit D→∞,                          valuable means of distinguishing between diﬀerent types
+but is representative at all ﬁnite ﬁelds.  We expect this                   of complex quantum state.
+schematic to be accurate in all its details for the phase                      A  further  quantity  readily  computed  in  the  PESS
+diagram of the S = 1/2 Heisenberg model on the trian-                       framework is the magnetization response to an external
+gular lattice, which does possess 1200-degree N´eel order                   ﬁeld.  We ﬁnd predictable results at low ﬁelds, with a lin-
+at h = 0.                                                                   ear response for the ordered phases and the gapless spin
+  We conclude that the application of a magnetic ﬁeld is                    liquid but a clear spin gap for the simplex-solid states.
+particularly  eﬀective  in  quenching  quantum  ﬂuctuation                  Surprisingly, however, no matter how diﬀerent the low-
+phenomena,  driving  the  system  rapidly  to  states  dom-                 ﬁeld quantum states, we ﬁnd a magnetization plateau at
+inated  by  magnetic  order.   However,  quantum  ﬂuctua-                   1/3 of the saturation value for all values ofS.  This ubiq-
+tion eﬀects remain very apparent in the clear preference                    uitous  feature  even  has  the  same  origin  in  every  case,
+for collinear spin alignment, manifested in the existence                   namely a signiﬁcant component of the semiclassical, but
+of  a  robust  and  well  ordered  1/3  plateau  for  all S  val-           asymmetric, “up-up-down” conﬁguration on every trian-
+ues.  This eﬀect, which is remarkably strong for S = 1/2,                   gle.  We suggest that the universality of this phenomenon
+is  presumably  due  to  the  fully  antiferromagnetic  quan-               can be traced to the strong tendency of antiferromagnetic
+tum ﬂuctuations allowed between collinear spins.  Below                     ﬂuctuations to favor collinear spin alignments.
+collinear conﬁgurations in priority, coplanar ordered spin                     When considering our results for S = 1/2, 1, and 2, it
+states remain preferred over non-coplanar ones.                             is tempting to seek a parallel with the Haldane conjec-
+                                                                            ture,  that perhaps half-odd-integer-spin Husimi lattices
+                        V.    SUMMARY                                       may be gapless spin liquids whereas integer-spin ones are
+                                                                            simplex solids.  However, the rapid emergence of antifer-
+                                                                            romagnetically ordered states at (all) higher S values in
+  We have investigated the antiferromagnetic Heisenberg                     both series demonstrates that the predominant physics of
+model on the triangular Husimi lattice for values of the                    the Husimi lattice is two-dimensional.  That this result
+                                                                                                                                                    17
+
+applies even for a geometry as “quasi-one-dimensional”                        Clearly the local structure of corner-sharing triangles de-
+as the Bethe lattice of triangles allows us to conclude that                  termines  the  vast  majority  of  the  physics,  and  this  is
+the dominant eﬀects on the Husimi lattice are intrinsic to                    suﬃcient to cement the parallel in all but the most deli-
+the triangle, and to its local coordination by only three                     cate cases.  Setting aside the higher-spin examples, where
+other triangles, rather than to any features of the open,                     the systems are almost identical [21],  in this discussion
+tree-like structure.                                                          we focus only on S = 1 and S = 1/2.
+  Persisting  with  the  view  of  the  Husimi  lattice  as  a                   For  the S  =  1  Husimi  lattice,  our  result  that  the
+Bethe lattice of triangles oﬀers a possible interpretation                    ground  state  is  a  trimerized  simplex  solid  follows  mere
+of our result that the S  = 1/2 system is a gapless spin                      months  after  the  demonstration,  by  two  diﬀerent  tech-
+liquid.  TheS = 1/2 triangle has two degenerate doublets                      niques [26,27], that the same type of state has the low-
+and therefore the model may be analogous to a two-color                       est energy yet obtained for theS = 1 kagome lattice.  We
+S = 1/2 Bethe lattice.  The conventional S = 1/2 Bethe                        suggest that the entanglement spectrum could be used for
+lattice  has  been  considered  in  Ref.  [56],  where  it  was               a deﬁnitive identiﬁcation of this state.  Our results add
+found that both the Ising and XY versions of the model                        important new evidence that such spontaneous breaking
+have  long-ranged  magnetic  order,  but  with  orthogonal                    of translational symmetry, in the formation of alternat-
+alignments.  The Heisenberg point therefore appears as                        ing simplex types, may indeed be the generic physics of
+the  transition  between  diﬀerent  magnetic  states,  which                  the S = 1 system.
+is deﬁnitely consistent with our ﬁnding of a gapless spin                        For theS = 1/2 case, our result that the ground state
+liquid.  This very delicate balance is not reproduced for                     of  the  Husimi  lattice  is  a  gapless  spin  liquid  requires  a
+any other values of S.                                                        more careful interpretation. The existence of closed loops
+  Returning to the issue of how weak quantum mechani-                         of  triangles  in  the  kagome  geometry,  which  are  absent
+cal ﬂuctuation eﬀects appear to be on the Husimi lattice,                     in  the  Husimi  case,  means  that  geometrical  frustration
+as noted in Secs. IIIE and IV we have found that they are                     on the kagome lattice is stronger.  Quantum ﬂuctuation
+restricted to three very small values of S and to low ap-                     eﬀects should therefore suppress more strongly the mag-
+plied ﬁelds.  On one hand it is perhaps dispiriting in the                    netic order we ﬁnd at ﬁnite values of the bond dimension.
+search for exotic quantum states that their phase space                       However, whether this suppression retains a stronger al-
+is so small even for the Husimi lattice, which due to its                     gebraic  form,  characteristic  of  a  gapless  spin  liquid,  or
+very  low  coordination  and  low  inter-triangle  connectiv-                 turns  over  to  the  exponential  form  characteristic  of  a
+ity should be a very “quantum” geometry.  On the other                        gapped  spin  liquid,  remains  the  crucial  open  question
+hand, however, the low connectivity in this case results in                   unanswered by the present study.
+relatively low frustration, restricting it to intra-triangle
+eﬀects, and this observation reinforces the fact that the
+recipe for non-trivial quantum phenomena requires as es-
+sential ingredients both low spin and high frustration.                                          ACKNOWLEDGMENTS
+  Finally, we revisit the question of whether our results
+for the Husimi lattice shed any important new light on
+the vexed question of the quantum ground states of the                           We thank W. Li for helpful discussions and J. Richter
+kagome lattice.  All of the properties we have found for                      for   valuable   comments.      This   work   was   supported
+the spin-S  Husimi antiferromagnets, including energies,                      by  the  National  Natural  Science  Foundation  of  China
+order  parameters,  and  induced  magnetizations,  are  re-                   (Grant Nos. 10934008, 10874215, and 11174365) and by
+markably similar (both qualitatively and quantitatively)                      the  National  Basic  Research  Program  of  China  (Grant
+to  those  of  the  kagome  lattice  where  these  are  known.                Nos. 2012CB921704 and 2011CB309703).
+
+
+
+
+
+ [1]F. D. M. Haldane, Phys. Lett. A    93, 464 (1983).                         [9]Z.-C.  Gu  and  X.-G.  Wen,  Phys.  Rev.  B     80,  155131
+ [2]F. D. M. Haldane, Phys. Rev. Lett.    50, 1153 (1983).                         (2009).
+ [3]E. H. Lieb, T. D. Schultz, and D. C. Mattis, Ann. Phys.                   [10]X.  Chen,  Z.-C.  Gu,  and  X.-G.  Wen,  Phys.  Rev.  B      83,
+     (NY) 16, 407 (1961).                                                          035107 (2011).
+ [4]I.  Aﬄeck  and  E.  H.  Lieb,  Lett.  Math.  Phys.,     12,  57           [11]X.  Chen,  Z.-C.  Gu,  and  X.-G.  Wen,  Phys.  Rev.  B      84,
+     (1986).                                                                       235128 (2011)
+ [5]I. Aﬄeck, T. Kennedy, E. H. Lieb, and H. Tasaki, Phys.                    [12]N. Schuch, D. Perez-Garcia, and I. Cirac, Phys. Rev. B
+     Rev. Lett. 59, 799 (1987).                                                    84, 165139 (2011).
+ [6]I. Aﬄeck, T. Kennedy, E. H. Lieb, and H. Tasaki, Com-                     [13]X. Chen, Z.-C. Gu, Z.-X. Liu, and X.-G. Wen, Phys. Rev.
+     mun. Math. Phys. 115, 477 (1988).                                             B 87, 155114 (2013).
+ [7]M. den Nijs and K. Rommelse,  Phys. Rev. B     40,  4709                  [14]M. B. Hastings, Phys. Rev. B,      69, 104431 (2004).
+     (1989).                                                                  [15]D. P. Arovas, Phys. Rev. B      77, 104404 (2008).
+ [8]E. Berg, E. G. Dalla Torre, T. Giamarchi, and E. Altman,                  [16]Z.-Y. Xie, J. Chen, J.-F. Yu, X. Kong, B. Normand, and
+     Phys. Rev. B 77, 245119 (2008).                                               T. Xiang, Phys. Rev. X 4, 011025 (2014).
+                                                                                                                                                              18
+
+[17]C. Zeng and V. Elser, Phys. Rev. B      42, 8436 (1990); J. B.                 [35]R. J. Riddell, and G. E. Uhlenbeck, J. Chem. Phys.      21,
+     Marston and C. Zeng, J. Appl. Phys. 69, 5962 (1991); P.                             2056 (1953).
+     Nikolic and T. Senthil, Phys. Rev. B 68, 214415 (2003);                       [36]F. Harary and G. E. Uhlenbeck, Proc. Natl. Acad. Sci.
+     R. R. P. Singh and D. A. Huse, Phys. Rev. B 76, 180407                              U.S. 39, 315 (1953).
+     (2007);  R.  R.  P.  Singh  and  D.  A.  Huse,  Phys.  Rev.  B                [37]A. Cayley, Amer. J. Math. (2):  174 (1878).
+     77, 144415 (2008); G. Evenbly and G. Vidal, Phys. Rev.                        [38]J. De Miranda-Neto and F. Moraes, J. Phys. I France      3,
+     Lett.  104,  187203  (2010);  Y.  Iqbal,  F.  Becca,  and  D.                       29 (1993).
+     Poilblanc, Phys. Rev. B 83, 100404 (2011).                                    [39]M. Ostilli, Physica A      391, 3417 (2012).
+[18]S. Sachdev, Phys. Rev. B      45, 12377 (1992); H. C. Jiang,                   [40]F. Verstraete and J. I. Cirac, unpublished (arXiv:cond-
+     Z.  Y.  Weng,  and  D.  N.  Sheng,  Phys.  Rev.  Lett.  101,                        mat/0407066).
+     117203 (2008); S. Yan, D. A. Huse, and S. R. White, Sci-                      [41]M. Takigawa and F. Mila, in       Introduction to Frustrated
+     ence 332, 1173 (2011); S. Depenbrock, I. P. McCulloch,                              Magnetism,  eds.  C.  Lacroix,  P.  Mendels,  and  F.  Mila
+     and U. Schollwock, Phys. Rev. Lett. 109, 067201 (2012);                             (Springer, Heidelberg, 2011).
+     H. C. Jiang, Z. H. Wang, and L. Balents, Nat. Phys. 8,                        [42]Z. Y. Xie, H. C. Jiang, Q. N. Chen, Z. Y. Weng, and T.
+     902 (2012).                                                                         Xiang, Phys. Rev. Lett. 103, 160601 (2009).
+[19]Y. Ran, M. Hermele, P. A. Lee, and X. G. Wen, Phys.                            [43]H. H. Zhao, Z. Y. Xie, Q. N. Chen, Z. C. Wei, J. W. Cai,
+     Rev.  Lett.  98,  117205  (2007);  Y.  Iqbal,  F.  Becca,  S.                       and T. Xiang, Phys. Rev. B 81, 174411 (2010).
+     Sorella,  and  D.  Poilblanc,  Phys.  Rev.  B  87,  060405                    [44]G. Vidal, Phys. Rev. Lett.      91, 147902 (2003); G. Vidal,
+     (2013).                                                                             Phys. Rev. Lett. 93, 040502 (2004).
+[20]H. Nakano and T. Sakai, J. Phys. Soc. Jpn.      84, 063705                     [45]S. Depenbrock and F. Pollmann, Phys. Rev. B      88, 035138
+     (2015).                                                                             (2013).
+[21]T.  Picot,  M. Ziegler,  R.  Orus,  and  D. Poilblanc,  Phys.                  [46]Z. Y. Xie,  J. Chen,  M. P. Qin,  J. W. Zhu,  L. P. Yang,
+     Rev. B 93, 060407(R) (2016).                                                        and T. Xiang, Phys. Rev. B 86, 045139 (2012).
+[22]K. Hida, J. Phys. Soc. Jpn.      69, 4003 (2000).                              [47]L. de Lathauwer, B. de Moor, and J. Vandewalle, SIAM
+[23]H.    Yao,     L.    Fu,     and    X.-L.    Qi,     unpublished                     J. Matrix Anal. Appl. 21, 1253 (2000).
+     (arXiv:1012.4470).                                                            [48]H. Li and F. D. M. Haldane, Phys. Rev. Lett.      101, 010504
+[24]W. Li, S. Yang, M. Cheng, Z.-X. Liu, and H.-H. Tu, Phys.                             (2008).
+     Rev. B 89, 174411 (2014).                                                     [49]X.-Y. Deng, L.-J. Kong, and L. Qiang, Eur. Phys. J. B
+[25]Z.  Cai,  S.  Chen,  and  Y.  P.  Wang,  J.  Phys.:  Condens.                        87, 247 (2014).
+     Matter, 21, 456009 (2009).                                                    [50]T. Liu, S.-J. Ran, W. Li, X. Yan, Y. Zhao, and G. Su,
+[26]T. Liu, W. Li, A. Weichselbaum, J. von Delft, and G. Su,                             Phys. Rev. B 89, 054426 (2014).
+     Phys. Rev. B 91, 060403(R) (2015).                                            [51]N. D. Mermin and H. Wagner, Phys. Rev. Lett.      17, 1133
+[27]H.  J.  Changlani  and  A.  M.  Lauchli,  Phys.  Rev.  B      91,                    (1966).
+     100407(R) (2015).                                                             [52]A. Garcia-Saez, V. Murg, and T.-C. Wei, Phys. Rev. B
+[28]O. Gotze, D. J. J. Farnell, R. F. Bishop, P. H. Y. Li, and                           88, 245118 (2013).
+     J. Richter, Phys. Rev. B 84, 224428 (2011).                                   [53]S.  Capponi,  O.  Derzhko,  A.  Honecker,  A.  M.  L¨auchli,
+[29]K. Husimi, J. Chem. Phys.      18, 682 (1950).                                       and J. Richter, Phys. Rev. B 88, 144416 (2013).
+[30]C. L. Henley, Can. J. of Phys.      79, 1307 (2001).                           [54]S. Nishimoto, N. Shibata and C. Hotta, Nat. Commun.
+[31]H. C. Jiang, Z. Y. Weng, and T. Xiang, Phys. Rev. Lett.                              4, 2287 (2013).
+     101, 090603 (2008).                                                           [55]M. Oshikawa, M. Yamanaka, and I. Aﬄeck, Phys. Rev.
+[32]W.  Li,  J.  von  Delft,  and  T.  Xiang,  Phys.  Rev.  B       86,                  Lett. 78, 1984 (1997); M. Oshikawa, Phys. Rev. Lett. 90,
+     195137 (2012).                                                                      236401 (2003).
+[33]V. Elser and C. Zeng, Phys. Rev. B      48, 13647 (1993).                      [56]H. Otsuka, Phys. Rev. B      53, 14004 (1996).
+[34]Z.  Hao  and  O.  Tchernyshyov,  Phys.  Rev.  Lett.       103,
+     187203 (2009).

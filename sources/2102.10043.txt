@@ -1,0 +1,928 @@
+          Coupled cluster and perturbation theories
+             based on a cluster mean-ﬁeld reference
+         applied to strongly correlated spin systems
+
+     Athanasios Papastathopoulos-Katsaros,† Carlos A. Jiménez-Hoyos,‡ Thomas M.
+                                  Henderson,†,¶ and Gustavo E. Scuseria†,¶
+
+                   †Department of Chemistry, Rice University, Houston, Texas 77005, USA
+          ‡ Department of Chemistry, Wesleyan University, Middletown, Connecticut 06459, USA
+            ¶Department of Physics and Astronomy, Rice University, Houston, Texas 77005, USA
+
+
+
+                                                          Abstract
+           We introduce perturbation and coupled-cluster theories based on a cluster mean-ﬁeld reference for
+       describing the ground state of strongly-correlated spin systems. In cluster mean-ﬁeld, the ground state
+       wavefunction is written as a simple tensor product of optimized cluster states.  The cluster language
+       and  the  mean-ﬁeld  nature  of  the  ansatz  allows  for  a  straightforward  improvement  which  uses  per-
+       turbation theory and coupled-cluster to account for inter-cluster correlations.  We present benchmark
+       calculations on the 1D chain and 2D square J1−J2 Heisenberg model, using cluster mean-ﬁeld, pertur-
+       bation theory and coupled-cluster. We also present an extrapolation scheme that allows us to compute
+       thermodynamic limit energies accurately.   Our results indicate that,  with sufﬁciently large clusters,
+       the correlated methods (cPT2, cPT4 and cCCSD) can provide a relatively accurate description of the
+       Heisenberg model in the regimes considered, which suggests that the methods presented can be used
+       for other strongly-correlated systems. Some ways to improve upon the methods presented in this work
+       are discussed.
+1    Introduction                                                 purposes we call "clusters“ or "tiles“.
+                                                                     Unfortunately,   despite  tremendous  effort  and
+Many   physical   systems   can   be   envisioned   as            good progress, the accurate and efﬁcient descrip-
+weakly correlated collections of objects which in-                tion of such systems is an open problem in quan-
+dividually  have  large  strong  (or  static)  correla-           tum  chemistry,   because  single-reference  meth-
+tions.  One obvious example is a two-component                    ods are generally inadequate.1 Approaches based
+chemical system in which the constituents are well                on composite particles (e.g.   composite fermion-
+separated and weakly correlated with one another,                 boson  mapping2)  have  been  proposed  to  tackle
+but in which each constituent has signiﬁcant static               the multi-reference character inherent in these sys-
+correlation (by, for example, having multiple tran-               tems.   In  this  work,  which  is  a  continuation  of
+sition  metal  centers).   Another  important  exam-              the work in Ref.  3, we discuss cluster mean-ﬁeld
+ple consists of systems which have localized spins,               (cMF) and correlated extensions based on pertur-
+such as spin-lattices.  In these lattices, the interac-           bation theory (cPT) and coupled-cluster (cCC) for
+tions between spins usually decay with respect to                 spin systems. The same formalism can be general-
+the distance and display features of locality.   By               ized to fermions, as shown in Ref. 3 for cMF and
+exploiting the decay of the interaction, one can di-              cPT2, and Ref. 4 for cCC. Although the fermionic
+vide lattices which display this behavior (although               case will be more complicated, it still remains fea-
+not all of them do) into components which for our                 sible.   These  cluster-based  methods  allow  us  to
+
+
+                                                               1
+tackle the problem at its root, by creating an ansatz                perturbation  theory,  block  correlated  second  or-
+that takes into account the cluster-like character of                der perturbation theory with a generalized valence
+the systems.  More speciﬁcally, as a ﬁrst step, we                   bond  (GVB)  reference  has  been  previously  pro-
+divide the system under study into clusters, which                   posed  by  Li  and  coworkers.8  The  key  concepts
+we treat exactly with full conﬁguration interaction                  and the formulation are the same as in this work,
+(FCI). We account for the inter-cluster interactions                 although  the  GVB  reference  is  just  a  particular
+in a mean-ﬁeld manner (cMF). When there are no                       cluster mean-ﬁeld reference.  Our coupled-cluster
+inter-cluster correlations,  cMF is exact.   In prac-                approach  is  inspired  by  Li’s9,10  block-correlated
+tice, however, there will generally be correlations                  coupled-cluster  method.    More  speciﬁcally,  the
+between the clusters which must be accounted for.                    wavefunction  ansatz  and  the  deﬁnition  of  clus-
+Here, we aim to study methods which can do so.                       ter  operators  are  the  same  as  those  in  Ref.  9  (a
+These  methods  are  cluster-based  generalizations                  "cluster“  in  our  work  has  the  same  meaning  as
+of traditional quantum chemistry approaches, such                    a  "block“  in  that  work,  meaning  a  subset  of  or-
+as  perturbation  theory  (cPT)  and  coupled-cluster                bitals), except that for BCCC the ground state of
+(cCC). These approaches should be ideally suited                     each cluster was not optimized in the presence of
+to treating systems with strong correlations within                  other  clusters  as  we  do  here.    Block-correlated
+each cluster and weak correlations between them.                     coupled  cluster  has  been  used  with  high  suc-
+  To  mathematically  write  the  wavefunction,  we                  cess  in  quantum  chemistry  to  describe  strongly-
+use composite many-spin cluster states. Each clus-                   correlated  molecular  systems  using  a  complete
+ter  is  deﬁned  by  a  ﬁxed  number  of  neighboring                active-space11,12   reference  state.     In  addition,
+sites.  These clusters can have any shape and any                    Abraham  and  Mayhall13  went  beyond  cMF  by
+size,  although  for  2D  systems,  compact  shapes                  implementing  a  selective  conﬁguration  interac-
+most often provide better results. The cluster states                tion framework and had very accurate results for
+are a subset of all the available many-spin states                   fermionic systems. Moreover, our approach shares
+(most often all the states of the Sz = 0 sector). We                 some  conceptual  similarities  with  density  matrix
+presume that an accurate zero-th order description                   embedding theory (DMET),14,15 active-space de-
+of the ground state of the full system can be pre-                   composition (ASD),16  and localized active space
+pared as a product of cluster states which we vari-                  self-consistent  ﬁeld  method  (LASSCF),17  where
+ationally  determine  in  the  presence  of  the  other              the common denominator is the use of clusters (or
+clusters.   The optimization provides not only the                   fragments)  and  a  lower  level  treatment  between
+optimal cMF state, but also a renormalized Hamil-                    those  fragments.   More  speciﬁcally,  DMET  em-
+tonian expressed in term of cluster states.  Tradi-                  beds  a  local  fragment  in  an  environment  that  is
+tional many-body approaches can then be used, on                     treated at a low level, ASD computes a larger frag-
+this renormalized Hamiltonian, to account for the                    ment’s complete-active-space wavefunction while
+missing inter-cluster correlations.                                  only  constructing  a  smaller  fragment’s  active-
+  In  related  work,  Isaev,  Ortiz,  and  Dukelsky5                 space  wavefunctions,  and  in  LAS  the  embedded
+considered a similar ansatz to ours.  Our approach                   subsystem  comes  from  dividing  the  active  space
+differs  from  that  used  in  Ref.  5  in  not  requiring           into unentangled active subspaces each localized
+the  individual  clusters  to  share  the  same  ground              to  one  fragment.   Lastly,  a  cluster  product  state
+state,  which  provides  more  variational  freedom.                 is also connected with tensor network (TN) tech-
+That  is,  the  ground  state  of  each  cluster  is  op-            niques18  that  have  been  gaining  popularity  for
+timized independently allowing for (translational                    treating strongly-correlated systems. For more in-
+and  spin)  symmetry-broken  solutions.    In  addi-                 formation on this connection and the advantages
+tion,  we  here  consider  two  common  approaches                   of cMF in contrast to other more sophisticated ap-
+from  quantum  chemistry  (Rayleigh-Schrödinger                      proaches, we refer the reader to Ref. 3.
+perturbation theory (RS-PT)6 and coupled-cluster                        We  would  like  to  point  out  a  few  useful  as-
+(CC)7)  as  a  means  to  obtain  a  correlated  ap-                 pects of cMF. First of all, straightforward symme-
+proach  deﬁned  in  terms  of  clusters.     Regard-                 try breaking (S2  symmetry) can partially account
+ing the cluster-based generalization of traditional                  for inter-cluster correlations, much as in the mean-
+
+                                                                 2
+ﬁeld description of fermions. In the system we will                 rate  for  the  1D  and  the  2D  ladder  case,  so  even
+be considering, for example, inter-cluster correla-                 though  our  purpose  is  to  show  whether  cluster-
+tions can be approximately described by breaking                    ization  is  useful  for  any  general  Hamiltonian,
+the S2 spin symmetry.  Moreover, cMF is exact in                    a  big  part  of  our  focus  is  on  the  general  2D
+the limit that we have only one cluster, while for                  model.   This model has received numerous stud-
+systems with n clusters,  cCC with n-fold excita-                   ies in the past two decades,  using various meth-
+tions is exact so long as we consider every state                   ods  such  as  exact  diagonalization,25–30  coupled-
+in every cluster.  When each cluster contains one                   cluster,31–35 density-matrix renormalization group
+particle,  cMF  is  Hartree-Fock  (HF),  cPT  is  con-              (DMRG),36,37  matrix-product  or  tensor-network
+ventional perturbation theory and so on.  This al-                  based  algorithms,38–40  resonating  valence  bond
+lows us for a straightforward comparison to con-                    (RVB)41  and  quantum  Monte  Carlo  (QMC).42
+ventional single-reference methods.                                 Even though the computational cost of cMF and
+  Our objective with this work is two-fold.  First,                 exact  diagonalization  are  of  the  same  order  of
+we present the cMF formalism and provide details                    magnitute,  in  contrast  to  exact  diagonalization,
+of the RS-PT (cPTn) and the coupled-cluster for-                    cMF allows us to ﬁnd different solutions for differ-
+mulation we use (cCCSD). Our second objective                       ent regimes and we can also use less costly approx-
+is to apply these techniques to a simple strongly-                  imate methods in each cluster instead to reduce the
+correlated system:  the Heisenberg model in a 1D                    scaling of cMF. We compare our results with cal-
+chain  and  2D  square  lattice  and  verify  whether               culations from Refs.  34, which we use as a refer-
+clusterization is useful.                                           ence.  Those results are obtained using high-order
+  Spin lattices and more speciﬁcally,  Heisenberg                   single-reference coupled-cluster, and are regarded
+models,  are  of  signiﬁcant  chemical  importance.                 among  the  most  accurate  results  for  the  speciﬁc
+For example, iron-sulfur clusters relevant to nitro-                system  (more  information  is  available  in  the  pa-
+gen ﬁxation or photosynthesis,  such as ferredox-                   pers mentioned) and therefore we consider them
+ins, have been treated according to the Heisenberg                  useful for a quantitative comparison.  Our results
+model.19  Single molecule magnets have possible                     show  that  cPT2,  cPT4  and  cCCSD  signiﬁcantly
+applications in quantum computers as the small-                     improve  upon  cMF  and  can  provide  an  accurate
+est  practical  unit  for  magnetic  memory.    These               description of the ground state of the square J1-J2
+molecules are usually metal clusters, and the mag-                  Heisenberg lattice.
+netic coupling between the spins of the metal ions                     The  rest  of  the  article  is  organized  as  follows.
+can  also  be  described  by  a  Heisenberg  Hamil-                 In  section  2  we  present  the  formalism  behind
+tonian.20  Lastly, electrides, conjugated hydrocar-                 cMF, cPT and cCCSD. Section 3 provides some
+bons and a few superconductors have some of their                   practical computational details regarding the cal-
+features  modelled  after  Heisenberg  exchange  in-                culations  presented  in  this  work.    In  section  4
+teractions.21–23 The Heisenberg model serves as a                   we  present  the  results  of  cMF,  cPT2,  cPT4  and
+useful benchmark system since it has a variety of                   cCCSD  calculations  for  the  2D  square  J1− J2
+phases  and  has  been  well  studied,  but  has  many              Heisenberg model.   A brief discussion following
+fewer degrees of freedom than a fermionic system                    the  results  is  presented  in  section  5,  as  well  as
+with the same number of sites.                                      some ideas as to how to improve the approaches
+  We should emphasize that the focus of our work                    presented here.   Lastly,  section 6 is dedicated to
+is on developing a method for strongly-correlated                   some general conclusions.
+systems.    While  we  have  chosen  to  benchmark
+our  techniques  on  the  Heisenberg  model  for  the
+reasons  we  have  already  explained,  it  is  not  our            2    Formalism
+intention  here  to  signiﬁcantly  advance  our  un-
+derstanding  of  Heisenberg  systems.   It  is  impor-              2.1    Heisenberg model
+tant to underline that the 1D case of the Heisen-                   In this work, we focus our attention on the J1 - J2
+berg model is exactly solvable,24 and Li’s block-                   Heisenberg model in two-dimensions on a square
+correlated  coupled-cluster  method  is  very  accu-
+
+                                                                3
+                                                                      paramagnetic  to  the  collinear  antiferromagnetic
+                                                                      phase.
+
+
+
+
+
+
+Figure 1:  Nearest-neighbor (J1) and next-nearest
+neighbor (J2) interactions.
+
+
+grid. The Heisenberg model describes a collection
+of  spins  in  a  lattice  (of  ﬁnite  size N)  interacting
+through the Hamiltonian                                               Figure 2: Néel (left) and collinear (right) antiferro-
+         H = J1∑⃗Si· ⃗S j + J2 ∑          ⃗Si· ⃗S j              (1)  magnetic phases of the square J1− J2 Heisenberg
+                   ⟨i j⟩            ⟨⟨i j⟩⟩                           model. In between, there is a non-magnetic phase
+                                                                      whose precise form is debated.
+where ⃗Si  is  the  spin- 12  operator  on  site i,  J1  and
+J2 are the nearest-neighbor and the second-nearest
+neighbor  coupling  coefﬁcients  respectively  (see                   2.2    Cluster Mean-Field
+Fig.  1),  and  the  notation⟨i j⟩  implies  interaction
+among nearest-neighbors, while⟨⟨i j⟩⟩ implies in-                     Our  formalism  of  cluster  mean-ﬁeld  (cMF)  is
+teraction among next-nearest neighbors. In the fol-                   based on Ref. 3, but in this paper we conﬁne our-
+lowing, we conﬁne ourselves to the antiferromag-                      selves to the spin case, which consists of a subset
+netic (AFM) case J1,J2 > 0.                                           of conﬁgurations found in fermionic systems. For
+  As  mentioned  previously,  this  model  has  been                  more details we refer the reader to that work, but
+studied  extensively  in  the  past  two  decades,  us-               below we present the general framework.
+ing various methods.  It has been established that                       Let  the  lattice  states  be  grouped,  according  to
+in the regime 0 ≲ J2/J1 ≲ 0.4, the ground state is                    some criterion (such as proximity in real space),
+an AFM phase with Néel order, due to the domi-                        into clusters of size l1,l2,...ln, where n is the num-
+nance of the nearest-neighbor interactions J1.  In                    ber of such clusters.  Formally, the Hilbert space
+J2/J1 & 0.6,  the  ground  state  displays  an  AFM                   of  each  cluster  is  of  size  2li,  as  in  each  site  we
+phase  with  collinear  long-range  order  character                  can  either  have  a  spin-up  or  a  spin-down.    We
+due to the dominance of the next-nearest-neighbor                     choose to work with eigenstates of Sz in each clus-
+coupling  J2  (see  Fig.  2).    In  the  regime  0.4 ≲               ter, thereby reducing the effective dimension of the
+J2/J1 ≲ 0.6,  which we refer to as the "paramag-                      Hilbert  space.   Similarly  to  Ref.  36,  the  Hilbert
+netic phase“, the system is frustrated and the Néel                   space of the full system is simply given by the ten-
+and the collinear orders compete.   The nature of                     sor product of the Hilbert spaces of all clusters.
+this intermediate ground state is still a much de-                       A  second-quantized  formulation  in  terms  of
+bated  issue,5,26,36,40,43–48  as  are  the  type  of  the            cluster product states can also be established.  Let
+phase transitions and the transition points.  In this                 A†I,c(AI,c) create (annihilate) the I-th state in clus-
+work, we focus mostly on the convergence of the                       ter  c.     This  I-th  state  is  a  linear  combination
+energy to the exact result in each of the separate                    of many-spin basis states (possibly mixing states
+regimes,  and we only pay minor attention to the                      with  different  Sz)  constructed  as  products  of  the
+correct location of the critical points.  We need to                  states in the cluster. We formally write
+mention, though, that there is a second-order tran-                                       |I⟩c = A†
+sition  from  the  Néel  to  the  paramagnetic  phase,                                               I,c|−⟩c                           (2)
+whereas  there  is  a  ﬁrst-order  transition  from  the
+
+
+                                                                  4
+where|−⟩c is the vacuum state in cluster c, a use-                     of  the  form  of  the  Hamiltonian,  which  does  not
+ful abstract construct.                                                have more than 2-spin interactions.  This signiﬁ-
+  Each cluster product state is formally built as                      cantly simpliﬁes the procedure for both the cMF
+                                                                       optimization, as well as the cPT and cCC exten-
+      |I⟩1|J⟩2 ...|Z⟩n≡ A†I,1A†J,2...A†Z,n|−⟩          (3)             sions  mentioned  later.   For  details  regarding  the
+where|−⟩ is a vacuum state for the full system. In                     cMF optimization, we refer the reader to Ref.  3.
+this work as a starting point, we consider a cluster                   We note that the zero-th order cluster Hamiltonian
+product (mean-ﬁeld) state as a variational ansatz                      for a given number of spins is given by
+
+for  the  ground  state  reference  wavefunction,  on                    H0c  = ∑    Ji j(⃗Si j· ⃗Si j) +∑     Ji j(⃗Si j·⟨⃗Si j⟩)    (8)
+which we will later build correlation.  That is, the                             i j∈c                 i∈c∑j⁄∈c
+ansatz|Φ0⟩ for the reference state is given by                         where Ji j  refers to the i and  j neighbor coupling
+
+               |Φ0⟩ =|0⟩1|0⟩2 ...|0⟩n                     (4)          coefﬁcient. We choose to perform the optimization
+                                                                       self-consistently, in order to minimize the energy.
+where the 0 label indicates the ground state of each                     We  think  one  ﬁnal  comment  contrasting  cMF
+cluster in the presence of the other clusters.  The                    and standard diagonalization techniques is neces-
+lowest  energy  cMF  state  is  obtained  by  a  varia-                sary.   Let  us  focus  on  the  case  of  a  ﬁnite  lattice
+tional minimization scheme, as outlined in Ref. 3.                     with periodic boundary conditions. The scaling of
+  Deﬁning  excited  conﬁgurations  is  straightfor-                    cMF with respect to cluster size is similar to that
+ward. We can write them as                                             of  exact  diagonalization  performed  on  a  full  lat-
+                                                                       tice  of  the  same  size  as  the  cluster,  though  with
+      ⏐⏐ΦIi;J j⟩ =|0⟩1 ...|I⟩i ...|J⟩ j ...|0⟩n ,             (6)|ΦIi⟩ =|0⟩1 ...|I⟩i ...|0⟩n ,                       (5)a  larger  prefactor  since  the  equations  are  solved
+  ⏐⏐ΦIi;J j;Kk⟩ =|0⟩1 ...|I⟩i ...|J⟩ j ...|K⟩k ...|0⟩n   (7)           self-consistently  and  the  ansatz  explicitly  breaks
+                                                                       the translational (and, possibly, spin) symmetry of
+                                                                       the lattice.  Thus, we can reach cluster sizes com-
+for singly-, doubly-, and triply-excited clusters.                     parable to those achievable with exact diagonaliza-
+  Before  proceeding  further,  let  us  comment  on                   tion results (though of course cMF can have many
+the nature of the cluster product states considered                    clusters). In this work, the largest cMF calculation
+in this work.  We indicated above that the ground                      reported used a 6× 6 cluster, and the length of the
+state of each cluster is expressed as a linear combi-                  eigenvector in each tile is∼ 1010.
+nation of the many-spin basis states in it.  The ex-
+pansion over those states can be restricted and for                    2.4    Perturbation theory
+our purposes, we conﬁne ourselves to cases with                        Once again, the theory is very similar to Ref. 3, but
+a speciﬁc Sz.   This is done in order for the clus-                    signiﬁcantly simpliﬁed.  Generally, in RS-PT, the
+ter product state|Φ0⟩ to be an eigenfunction of Sz                     second-order correction to the ground state energy
+and  to  reduce  the  dimension  of  the  ground  state                is evaluated as
+vector in each cluster.  Lastly, we choose to break
+S2 in each cluster to develop long-range magnetic                                                       | ˆV0µ|2
+ordering.                                                                               E(2) = ∑       ε0− εµ                        (9)
+                                                                                                  µ⁄=0
+2.3    Matrix  elements  and  cMF  opti-                               where  ˆV  =  ˆH−  ˆH0  and V0µ  =⟨Φ0| ˆV|µ⟩.   Here,
+        mization                                                       µ  labels the eigenstates of   ˆH0 and εµ  are the cor-
+The evaluation of the matrix elements is again sim-                    responding eigenvalues. The excited states frame-
+ilar to Ref. 3, but an important difference that we                    work  was  explained  in  section  B.  As  mentioned
+need to point out is that the spin cluster Hamilto-                    earlier,  the  evaluation  of  the  matrix  elements  is
+nian  has  1-  and  2-cluster  elements  but  not  3-  or              easier  compared  to  the  fermionic  case,  because
+4-cluster elements.  This difference arises because                    there  are no  3- and  4-cluster  interactions,  so the
+
+
+                                                                   5
+cost of cPT2 is O(n2K2), where K is the number                        coupled-cluster; both of them share the same prop-
+of  excited  states  in  each  cluster.   We  would  like             erties, meaning that they are nilpotent and have the
+also to remind the reader that we use all the states                  same commutation relations.
+in  the  Hilbert  space  of  each  cluster  (although  in                By projecting onto|Φ0⟩ and the space of singly
+practice for cPT2 we only need states with Sz =                       and  doubly  excited  conﬁguration  functions,  and
+m,m + 1,m− 1,  where m is the Sz  value used in                       by utilizing the fact that for spin systems we have
+cMF), even though in the cMF optimization only                        up to 2-cluster excitations, the cCCSD equations
+one Sz sector of the Hilbert space was considered.                    naturally truncate and become
+In  addition,  due  to  the  structure  of  the  Hamilto-
+nian, we only have two types of 2-tile interactions
+(Sz-preserving and Sz mixing), as opposed to 5 (see
+Ref.  3) in the fermionic case.  Lastly, in order to                      EcCCSD =⟨Φ0|H|Φ0⟩ +⟨Φ0|H|T1Φ0⟩     (14a)⏐⏐⏐⏐(T2 + 1⟩
+go beyond second order,  we employed the usual                                                +⟨Φ0|H
+scheme of RS-PT.                                                                                                   2T 21 )Φ0
+
+2.5    Coupled-cluster theory
+In  this  paper,  our  aim  is  to  go  beyond  perturba-                EcCCSD tIi =⟨ΦIi|H|Φ0⟩ +⟨ΦIi|H|T1Φ0⟩   (14b)⏐⏐⏐⏐(T2 + 1⟩
+tion theory to a coupled-cluster framework.   Our                                    +⟨ΦIi|H
+work bears connection to Ref.  9, but it is impor-                                                         2T 21 )Φ0
+tant to note that in that work, the ground state of                                               ⏐⏐⏐⏐(T2T1 + 1         ⟩
+each cluster was neither optimized in the presence                                   +⟨ΦIi|H                 6T 31 )Φ0
+of other clusters nor tested on the same model.
+  The cluster coupled-cluster (cCC) expansion of
+the ground-state wave function can be written in
+an intermediate normalized form as follows:                           EcCCSD(tIiJj +tIitJj) =                                     (14c)
+                    |Ψ⟩ = e ˆT|Φ0⟩                          (10)                         ⟨ΦIi;Jj⏐⏐H|Φ0⟩
+                                                                                      +⟨ΦIi;Jj⏐⏐H|T1Φ0⟩
+where  ˆT  is the cluster operator.  In this work, we                                            ⏐⏐H ⏐⏐⏐⏐(T2 + 1        ⟩
+focus our attention to singles and doubles, there-                                    +⟨ΦIi;Jj                2T 21 )Φ0
+fore                                                                                                 ⏐⏐⏐⏐(T2T1 + 1         ⟩
+                                                                                      +⟨ΦIi;Jj⏐⏐H
+                      ˆT  =  ˆT1 + ˆT2                           (11)                                            6T 31 )Φ0
+                                                                                                 ⏐⏐H ⏐⏐⏐⏐(1                              ⟩
+and  in  the  cluster  language,   ˆT1  and  ˆT2  operators                           +⟨ΦIi;Jj          2T 22  + 12T2T 21  +  124T 41 )Φ0
+can be written as
+      ˆT1 =∑        tIiA†                                             where eq.  14a is the equation for the energy, and
+              i ∑       IiA0i                                    (12) 14b and 14c are for the single and double ampli-
+                I(i)
+                                                                      tudes,  respectively.   If  we  insert  eq.   12  and  eq.
+      ˆT2 =  12!∑               tIiJjA†IiA0iA†JjA0 j        (13)      13, we get a set of nonlinear equations and like in
+                  i ∑j⁄=i∑I(i) ∑J( j)                                 traditional coupled-cluster, we solve the equations
+where  the  coefﬁcients  tIi  and  tIiJj  are  the  single            self-consistently.
+and  double  amplitudes  respectively,  the  operator                    It should be emphasized that in a cCCSD calcu-
+A†                                                                    lation, the computation of the last term in the right-
+ Ii  excites cluster i to state I and operator A0i  de-               hand  side  of  eq.14c  is  the  most  time  consuming
+excites cluster i to its ground state. Also, we deem                  step,  which makes the cCCSD method computa-
+necessary  to  emphasize  the  connection  between                    tionally a O(n4) procedure, where n is the number
+A and the excitation operators of single-reference                    of clusters.
+
+
+                                                                  6
+  Lastly, similar to the conventional truncated CC                  in our cluster-based framework.  In section 4.2 we
+expansion,  the  truncated  cCC  expansion  is  also                show and compare the results from cMF, cPT2 and
+size extensive. For more information on the proof,                  cCCSD computations at J2/J1 = 0 to accurate nu-
+we encourage the reader to check Ref. 9.                            merical estimates of Refs.  34 and  42.  In section
+                                                                    4.3, we show and compare our results for all the
+                                                                    phase diagram to results of Ref. 34. Some numer-
+3    Computational details                                          ical results are provided for reference in the Sup-
+The cMF, cPT and cCCSD calculations presented                       porting Information.
+
+in this work were carried out with a locally pre-                   4.1    Basic idea
+pared code. In all the calculations with even num-
+ber of spins in each cluster, we use the same num-                  In this section we discuss most of the aspects re-
+ber of up and down spins so that the clusters are                   garding  cMF,  cPT  and  cCCSD.  In  this  way,  we
+Sz  eigenfunctions with Sz = 0, whereas in all the                  hope that the results presented in subsequent sec-
+cases with odd number of spins, we use the suit-                    tions will become more transparent to the reader.
+able  number  of  up  and  down  spins  in  order  to               We consider rectangular Heisenberg periodic lat-
+be able to construct Néel and collinear antiferro-                  tices  with J1,J2≥ 0.   As  a  ﬁrst  step,  we  choose
+magnetic  phases  respectively.   In  this  work,  we               the corresponding tiling scheme (i.e., deﬁning how
+choose to work with eigenstates of Sz in each clus-                 the  spins  are  grouped  into  clusters).    The  opti-
+ter for computational convenience.   This is not a                  mized cMF state in the cluster is expressed as a
+symmetry, so relaxing this constraint could lead to                 linear combination of all the possible (combinato-
+lower variational  cMF  solutions,  but  in the Néel                rial number) resulting conﬁgurations and it is op-
+and collinear phases it is adequate (the broken Sz                  timized by a self-consistent diagonalization of the
+states  after  the  optimization  will  turn  back  to Sz           appropriate cluster Hamiltonian.
+eigenstates).  The full relevant Sz sector of Hilbert                 At this point, we need to mention that we are in-
+space  within each  cluster was  used  in construct-                terested in the thermodynamic limit (TDL) prop-
+ing the cluster ground state|0⟩c. For small cluster                 erties (very large system sizes).  The two relevant
+sizes, the ground state in each cluster was found                   parameters with which this can be achieved are the
+by a standard diagonalization of the local cluster                  cluster  size  l  and  the  number  of  clusters  n;  the
+Hamiltonian.   For  larger  cluster  sizes,  a  David-              TDL is when l× n→ ∞.  One way to reach it is
+son49 algorithm was used to solve for the ground                    to use a ﬁxed cluster size l, while taking n→ ∞.
+state.  In the cPT and cCCSD, we included all the                   In  this  case,  neither  cMF  nor  cCC  with  a  ﬁxed
+states  of all Sz  sectors  (although in  principle  the            excitation level is exact in the TDL (but cCC us-
+number of states can be truncated, which was done                   ing n-fold excitations is).  A second way to reach
+in Ref.  3).   This means that for a system that is                 the TDL is to directly take cluster size l→ ∞.  In
+composed of 2 clusters,  cCCSD would be exact.                      this case, cMF is already exact in the TDL, and of
+For solving the cCCSD equations, the traditional                    course cPT and cCC are likewise.  For this work,
+CC iteration scheme was used.50                                     we used a limited number of cluster sizes, because
+                                                                    the exact diagonalization in large clusters becomes
+4    Results                                                        very expensive (recall that we require not only the
+                                                                    ground state in each cluster but also, in principle,
+In  this  section  we  present  results  of  cMF,  cPT2,            all excited states) and have extrapolated cMF and
+cPT4 and cCCSD calculations on the 2D Heisen-                       cPT2 to the TDL by taking l→ ∞; these methods
+berg model.  We start by providing the basic idea                   should both give the exact TDL result.  We were
+in section 4.1, where we dive into some details re-                 unable to do so for cCC since we could not per-
+garding the optimization of cMF states, as well as                  form cCC calculations with sufﬁciently large tiles
+the calculations of cPT and cCCSD. In addition,                     to  do  this  extrapolation.   We  have  instead  taken
+we outline the notion of the thermodynamic limit                    cCC calculations with ﬁxed l and taken the number
+                                                                    of tiles to inﬁnity for cCCSD. This gives a TDL
+
+                                                                7
+estimate,  but will not give the exact TDL result.
+However, to the extent that the effects of 3-cluster
+and  higher  terms  are  small,  the  thermodynamic
+limit of cCCSD should be a reasonable albeit in-
+exact approximation to the exact TDL result (see
+section 4.2 and section 4.3).
+  Lastly,  it  is  important  to  note  that  we  can  de-
+ﬁne a “thermodynamic limit" system size L  cor-
+responding  to  a  speciﬁc  cluster  size  l  as  the  the
+smallest system size for which the results do not
+change if  we increase it  further.   It is rigorously
+shown  that  for  the  Heisenberg  Hamiltonian  with
+periodic boundary conditions and clusters of even                    Figure  3:  cCCSD  energies  per  site  using  differ-
+dimensions, the thermodynamic limit system size                      ent square cluster conﬁgurations.   w corresponds
+of cMF is twice as large as the cluster size in each                 to the number of clusters in each dimension of the
+dimension of the rectangle, because the cMF so-                      system.  EcCCSD(9) corresponds to cCCSD using
+lution is uniform (although we do not put it as a                    2× 2 tiles in a 18× 18 system (9× 9 in terms of
+constraint, the ground state of cMF ends up as the                   tiles).  0.0 - cCCSD - 2× 2 denotes cCCSD using
+same wavefunction on every cluster) for the spe-
+ciﬁc model, and for cPT2 it is three times larger,                   2× 2 tiles with J2/J1 = 0.  Similar results can be
+because cPT2 only correlates neighbor tiles; there                   obtained for different values of J2/J1.
+are no Hamiltonian matrix elements between sep-
+arated tiles. For cCCSD, though, the above obser-                    and cCCSD, all the computational parameters are
+vations do not apply and it is more complicated to                   the same as for the cMF results.  We remind the
+compute this limit.  Because of this, we consider                    reader that all the possible excited states were used
+the  cCCSD  thermodynamic  limit  system  size  as                   to compute both the cPT2 and cCCSD energy, ex-
+the system size for which the total energy changes                   cept for the 16-site cases (only applicable to cPT2,
+after  5  decimal  places  if  we  increase  the  system             because we only used 2× 2 clusters with cCCSD)
+size any further.  In our case, for 2× 2 clusters it                 where fewer states  1  were used;  in this case,  we
+was shown that (see Fig. 3) this can be achieved in                  ensured that the energy was converged to at least
+a 5×5 system in terms of clusters, which is equiv-                   4 decimal places. The criterion for choosing those
+alent to a 10x10 system in terms of sites.                           states was their corresponding eigenvalues,  from
+                                                                     which we chose the lowest ones.
+4.2    cMF, cPT2 and cCCSD results at                                  In this work, we also went one step beyond and
+        J2/J1 = 0                                                    tried to extrapolate the cMF energy to the thermo-
+                                                                     dynamic limit (L→ ∞ and l→ ∞).  To do so, we
+All calculations in this section were performed in                   extrapolated  X× Y  clusters  to  the  limit  X→ ∞,
+periodic rectangular lattices.  Only uniform tiling                  Y→ ∞ by ﬁrst extrapolating Y→ ∞ for ﬁxed X,
+schemes were considered; clusters were rectangles                    then extrapolating X→ ∞ from there.
+of l lattice sites, each ﬁlled with l spins. All the re-               Although the energies are asymptotically linear
+sults are taken at the thermodynamic limit L→ ∞                      in 1/W,  2  we use a quadratic extrapolation since
+for a ﬁxed l, as explained in the previous section.                     11250 states in each relevant Sz sector were used.  More
+We note that broken-symmetry cMF solutions can                       speciﬁcally,  1250/12870 states for Sz = 0,  1250/11440 for
+be achieved, that is, a non-zero magnetization de-                   Sz = +1, 1250/11440 for Sz =−1 and 0 states in other sec-
+velops on each lattice site (for readers not familiar                tors, as the matrix elements vanish in that case.  As a result,
+with spin systems,  magnetizations are equivalent                    the total number of states used is 3750 out of 65536 states in
+to spin densities).  Speciﬁcally for J2/J1 = 0, the                  the Hilbert space.
+                                                                        2The difference between a 2× 6, a 2× 8 and a 2× 10 tile
+ground state of the inﬁnite lattice is a Néel anti-                  lies in the addition of extra ”internal“ sites in the tile, i.e., the
+ferromagnet (see Introduction).   Regarding cPT2
+
+                                                                 8
+the cluster sizes are not sufﬁciently large to display
+the  strictly  linear  asymptotic  behavior  expected.
+Figures 4 and 5 indeed show a nearly linear behav-
+ior as the size of the cluster increases, with some
+small deviation for larger 1/W. Lastly, we want to
+emphasize that as it can be seen from Figs. 4 and
+5, cPT2 converges more rapidly to the TDL than
+does cMF.
+  The J2/J1 = 0 limit has been well studied with
+careful  calculations  carried  out  by  several  meth-
+ods and we chose to compare our results to Refs.
+34,  32,  42.  Our results, as well as the results of
+the  aforementioned  methods,  are  summarized  in
+Tab.  1.   It  is  shown  that  they  generally  agree  to
+0.001 x J1.
+                                                                      Figure  5:   Energy  per  site  obtained  in  cMF  and
+                                                                      cPT2 calculations for J2/J1 = 0 as a function of
+                                                                      1/W.   W× ∞  energies  refer  to  the  extrapolated
+                                                                      energies  depicted  in  Fig.  4  and W× W  refer  to
+                                                                      energies computed with square clusters.  The ex-
+                                                                      trapolated results for cMF at (1/W  = 0) were ob-
+                                                                      tained  by  ﬁtting  a  quadratic  polynomial  and  can
+                                                                      be compared with reference calculations from Ref.
+                                                                      34 (see Tab. 1.)
+
+
+
+
+
+Figure  4:   Energy  per  site  obtained  in  cMF  and
+cPT2 calculations at J2/J1 = 0 using X×W  tiles
+(with X=2,3,4,5,6) as a function of 1/W.
+
+
+4.3    cMF, cPT2, cPT4 and cCCSD re-
+        sults for all the phase diagram
+We  continue  by  showing  our  results  for  0≤
+J2/J1≤ 1.0. It is important to remember that there
+is a Néel phase for J2/J1 < 0.4, a collinear anti-
+ferromagnetic phase for J2/J1 > 0.6,  and a non-
+magnetic  phase  for  0.4 < J2/J1 < 0.6.   For  the
+boundaries have very similar magnetizations.  If this is the          Figure 6: 4×2 (and 2×4) rectangular (on the left)
+case, then the error in the energy of the 2×W vs 2×∞ should           and tilted (on the right) clusters are shown.  Tilted
+behave nearly linearly, as observed in the plot. On the other         tiles were only used in the collinear antiferromag-
+hand,  the  nearly  linear  nature  of  the W× W  extrapolation       netic phase.
+with  respect  to  1/W  can  be  explained  because  the  error  is
+proportional to the surface (or in this case the perimeter) of
+the cluster.
+
+
+                                                                   9
+Table 1: Energy per site obtained by extrapolating                 evidently is not the case for the correlated meth-
+cMF calculations at J2/J1 = 0.  ∞× ∞ (1) is the                    ods (cPT2 and cPT4). Unfortunately, we currently
+result from extrapolating                                          only  have  a  prototype  cCCSD  code  which  be-
+W×∞→ ∞×∞, and ∞×∞ (2) is the result from                           comes too expensive for clusters larger than 2× 2,
+extrapolating                                                      but we believe that because the cPT2 and cPT4 re-
+W×W→ ∞×∞. The results from coupled-cluster                         sults show that 2× 2 is enough, this should simi-
+(CCM) and quantum Monte Carlo (QMC) meth-                          larly be the case for cCCSD. Also, ﬁg. 7 depicts a
+ods are shown for comparison.  The agreement is                    subtle difference between the 2× 2 and the 4× 4
+accurate to about 0.001 x J1.                                      cases;  it  seems  that  the  ﬁrst-order  critical  point
+                 Clusters           cMF (E/N)                      which is at∼0.6,  shifts signiﬁcantly towards the
+                                                                   left as the cluster size increases, while the second-
+                   2×∞               -0.62445                      order transition point, which is at∼0.4, stays rela-
+                   3×∞               -0.63836                      tively constant.  Lastly, one important observation
+                   4×∞               -0.64584                      to point out just for the paramagnetic phase is that
+                   5×∞               -0.65035                      the solution is exactly equivalent to the energy of
+                   6×∞               -0.65341                      a single tile with open boundary conditions:  i.  e.,
+            cMF - ∞×∞ (1)            -0.66911                      the inter-cluster interaction vanishes as there is no
+            cMF - ∞×∞ (2)            -0.66940                      magnetization along the cluster boundaries.
+            cPT2 - ∞×∞ (2)           -0.66917                         Regarding cPT2, we can see that even though it
+              CCM Ref. 34            -0.66923                      is not variational, there is evidence that the exact
+              QMC Ref. 42            -0.66944                      energy is lower than the cPT2 energy, because of
+                                                                   the results of Refs.  34.  There are three important
+                                                                   observations.   First,  increasing the cluster size is
+collinear phase,  tilted lattices as shown in Fig. 6               not as important for cPT2 as for cMF (see also Fig.
+were used, because they had a more robust behav-                   5).   This can be useful for real systems,  because
+ior  when  performing  the  extrapolations.   Again,               we do not have to use large clusters,  whose cost
+as  previously,  the  same  extrapolations  schemes                can be prohibitive. We have to underline, however,
+were used.   In Fig. 7 we demonstrate the energy                   that cPT2 and cCCSD should converge to the ex-
+per  site  obtained  for  different  values  of  l,  J2/J1         act answer as the size of the cluster increases. Sec-
+and the best cMF extrapolation, using cMF, cPT2                    ond, the energy improves signiﬁcantly even for the
+and cCCSD. We have also included, for compari-                     2× 2 case, which suggests that a large part of the
+son, the extrapolated results to the thermodynamic                 inter-cluster correlations can be treated perturba-
+limit calculated from coupled-cluster calculations                 tively. Third, even though the second-order critical
+computed in Ref.  34.  It is important to note that                point does not change signiﬁcantly with the cPT2
+in the intermediate regime we do not show any re-                  correction,  the  ﬁrst-order  one  shifts  signiﬁcantly
+sults, because to our knowledge, there is no reli-                 to J2/J1∼ 0.62, which agrees with the 2×∞ and
+able extrapolation scheme.  Some of the cMF re-                    4×∞ extrapolations in cMF. Lastly, we also tried
+sults  presented  have  also  been  published  in  Ref.            to extrapolate the cPT2 correlation energy to the
+51, but they correspond to fewer cluster sizes and                 thermodynamic limit (L→ ∞ and l→ ∞) for some
+there were no extrapolations performed. We show                    values of J2/J1. We have to remind the reader that
+3 curves because there are 3 different mean ﬁeld                   it should approach 0,  because clusters of inﬁnite
+solutions. Crossing points can be characterized as                 size capture all the energy at the cMF level.  Sim-
+critical points.                                                   ilarly to the cMF analysis, the correlation energy
+  Regarding  the  cMF  results,  we  emphasize  the                was plotted with respect to the inverse of the clus-
+signiﬁcance  of  the  choice  of  the  cluster,  as  the           ter size, and at J2/J1 = 0 we found a correlation
+2× 2 cluster cMF results are signiﬁcantly differ-                  energy of−0.00185, which is reasonably close to
+ent from all the other results, which suggests that                the expected 0 and again tests the quality of our
+at the cMF level, 2× 2 clusters are not sufﬁciently                extrapolation,  which  is  good  to  about  3  decimal
+large to capture all the physics of the system. This               places, similarly to table 1 where the extrapolated
+
+                                                               10
+results agree to 3 decimal places with the reference
+results.
+  Regarding cCCSD, we can see that the energy
+improves compared to the cPT2 energy in the Néel
+antiferromagnetic phase, but gives higher energies
+in the other two phases.  We think that this is due
+to  the  nature  of  the  paramagnetic  phase  and  the
+nature  of  the  tilted  clusters  in  the  collinear  anti-
+ferromagnetic phase, which suggests that there ex-
+ist  correlations  that  cannot  be  captured  by  using
+just 2×2 tiles and a low order coupled-cluster the-
+ory. This may imply that triples or quadruples are
+needed (discussed in the following section).   We
+have  to  emphasize,  however,  that  at  some  point
+cCC should become exact.
+  Lastly, regarding cPT4, we decided to compare
+the 2×2 with the 1×1 clusters for all the different                 Figure 7:  Energies per site using different tilings
+methods, mainly for two reasons: 1) This compari-                   and level of treatment, as well as extrapolated en-
+son will shed some light on the difference between                  ergies computed as described in section 4.2.
+cPT2 and cCCSD mentioned in the previous para-
+graph, and 2) The cost of extrapolating cPT4 to the
+thermodynamic limit l→ ∞ is prohibitive. Our re-
+sults are summarized in Fig. 8.  It is easily shown
+that  the  2× 2  results  are  much  better  for  all  the
+values of J2/J1 as well as all the different correla-
+tion methods.  In addition, it is also important to
+mention that around J2/J1≈ 0.5, the 1× 1 results
+are very poor due to the nature of the mean-ﬁeld
+wavefunction (not shown), which is also portrayed
+in Ref. 33, where the authors perform local excita-
+tions to very high orders on single-reference wave-
+functions. This establishes the fact that clustering,
+even with small clusters, is meaningful. Moreover,
+cPT4, which is still considered a low-order pertur-
+bation theory, can provide very accurate estimates
+for the energy even with small clusters, which in
+fact veriﬁes that small clusters with low-level cor-
+related theories are very useful. Lastly, another ob-
+servation is that cCCSD being less accurate than
+cPT2 and cPT4 is not unique to the 2× 2 case, be-                   Figure  8:   A  comparison  between  the  2× 2  and
+cause the results are similar for the 1×1 case, too.                1× 1 clusters in the thermodynamic limit L→ ∞.
+For a more extensive discussion about a compari-                    The 1× 1 results correspond to the conventional
+son of correlated methods we encourage the reader                   single-reference results.  More speciﬁcally, cMF-
+to read the Appendix.                                               1× 1 is equal to Hatree-Fock, cPTn-1× 1 is MPn
+                                                                    and cCCSD-1× 1 is CCSD.
+
+
+
+
+
+                                                                11
+5    Discussion                                                     used those approaches to study strongly interact-
+                                                                    ing systems, they may be used in other contexts.
+In section 2, we have described the cluster mean-                   More  speciﬁcally,  systems  which  can  be  effec-
+ﬁeld approach to treat strongly-correlated spin sys-                tively represented in terms of weakly interacting
+tems.  A cMF state is used as a variational ansatz                  fragments  of  strongly-correlated  subsystems  can
+for the ground state wavefunction, which is guar-                   be very efﬁciently described by cPT2 or cCCSD.
+anteed by construction to provide better variational                Lastly,  another  route  for  correlating  cMF  would
+estimates than HF when the size of the cluster is                   be to write the ansatz as a linear combination of
+larger than 1.  Because of the simple cluster lan-                  different cMFs of different tilings.  This has been
+guage, a RS-PT scheme can be easily adopted to                      tried for dimers by Garcia-Bach52 and has yielded
+account for the missing inter-cluster correlations.                 very promising results.
+The results presented in Secs. IV B and IV C pro-
+vide  evidence  that  a  cluster-based  approach  can
+(semi)-quantitatively  capture  the  physics  of  the               6    Conclusions
+ground state of the speciﬁc benchmark model, the                    In  this  work,  we  have  used  a  variational  cluster
+2D square J1− J2 Heisenberg model.  Due to the
+nature  of  the  Heisenberg  Hamiltonian,  contribu-                mean-ﬁeld approach,  correlated it with perturba-
+tions to the second-order energy arise only from                    tion and coupled-cluster theory, and applied all of
+two-cluster  spin  interactions.    A  signiﬁcant  im-              them to strongly-correlated spin systems. The op-
+provement to the ground state energy is obtained                    timization of the cluster mean-ﬁeld state has been
+with cPT2, cPT4, as well as cCCSD. We also no-                      carried out with the restriction that the cluster state
+tice that enlarging the size of the cluster in mean-                has well-deﬁned Sz quantum number.  The restric-
+ﬁeld calculations is worse than performing a cPT2,                  tions are imposed in order to preserve total Sz  in
+cPT4 or a cCCSD calculation;  for example,  Fig.                    the  full  system  and  facilitate  the  computation  of
+5 shows that cMF with 6× 6 tiles is farther from                    matrix elements.  The cluster product state consti-
+the exact result than is cPT2 with 2× 2 tiles.  The                 tutes an eigenstate of a mean-ﬁeld (zero-th order)
+good  quality  of  cPT  and  cCCSD  results  suggest                Hamiltonian, which allows us to go beyond mean-
+that the zero-th order Hamiltonian might be suit-                   ﬁeld in a perturbative and a coupled-cluster frame-
+able for describing spin lattices in general.                       work.    We  have  presented  mean-ﬁeld,  second-
+  In  the  rest  of  this  section  we  discuss  possible           order  perturbative  and  coupled-cluster  results  of
+strategies  that  can  improve  the  results  presented             the ground state energies of the square 2D Heisen-
+in  this  article.    The  simplest  strategy,  also  dis-          berg model in the thermodynamic limit (L→ ∞).
+cussed in Ref.  3,  is to use the full Hilbert space                Also, we have presented a relatively accurate ex-
+(not  restricted  to  a  given  Sz  sector).    This  will          trapolation scheme for thermodynamic limit (L→
+give more variational freedom to the cMF ansatz.                    ∞  and  l→ ∞)  energies.   In  general,  we  observe
+This approach, however, requires a Hilbert space                    that cPT2 and cPT4 energies with small clusters
+of much larger dimension.   As regards the cPT2                     are often better than cMF results with signiﬁcantly
+and the cCCSD methods, the most straightforward                     larger ones, and the same applies to cCCSD. Over-
+way to go beyond those is to use cPTn or cCCS-                      all,  the  results  of  this  work  suggest  that  a  clus-
+DTQ, etc.   To do so,  we must truncate the num-                    ter mean-ﬁeld approach can provide a good start-
+ber of states used, because the computational cost                  ing  point  and  a  path  to  an  efﬁcient  description
+will be prohibitive.  This truncation scheme could                  of strongly-correlated systems, while cPT2, cPT4
+be either based on the local character of the clus-                 and cCCSD provide an adequately accurate quan-
+ters or can be found stochastically.  Another pos-                  titative description.  Several strategies to improve
+sible route could be to exploit locality.  For exam-                the mean-ﬁeld description as well as correlated ap-
+ple, we can treat the interaction between nearest-                  proaches built on top of it have been suggested.
+neighbor clusters with cCC and with further clus-
+ters with cPT. One more advantage of the cluster-
+based  approaches,  is  that  even  though  we  have
+
+                                                                12
+Author Information
+
+Corresponding Author
+Athanasios  Papastathopoulos-Katsaros  -  De-
+partment of Chemistry, Rice University, Houston,
+Texas 77005, USA; Email:
+athanasios.papastathopoulos-katsaros@rice.edu
+  Acknowledgement This work was supported by
+the  U.S.  Department  of  Energy,  Ofﬁce  of  Ba-
+sic Energy Sciences, Computational and Theoret-
+ical  Chemistry  Program  under  Award  No.   DE-
+FG02-09ER16053.  CAJH is grateful for support                     Figure 9:  Energies per site using different tilings
+from  a  start-up  package  at  Wesleyan  University.             and level of treatment, as well as the extrapolated
+G.E.S. acknowledges support as a Welch Founda-                    energy computed as described in section 4.2.
+tion Chair (Grant No. C-0036).
+A    Comparing   the   correlated                                 sets of calculations.   The ﬁrst set of calculations
+                                                                  considers a toy model on the J1− J2  Heisenberg
+       methods                                                    chain, similarly to Li’s (see Ref. 9) work on block-
+                                                                  correlated coupled-cluster for ladder systems.  We
+One of the main questions in the present paper is                 consider a system where the inter-cluster correla-
+if clustering is useful:  is it better to remain with             tions are scaled by a factor λ.  The exact Hamil-
+small clusters and go to high order in CC or PT,                  tonian is recovered in the limit of λ  = 1 and cMF
+or  is  it  better  to  use  larger  clusters?   To  answer       becomes exact in the limit of λ  = 0. In this work,
+this question, we consider a set of calculations per-             our proposed methods seek to work very well in
+formed on the J1− J2 Heisenberg chain.  Our re-                   the 0≤ λ≤ 1 case.  By doing that, we can see if
+sults for different cluster sizes and level of corre-             the correlated methods improve or deteriorate re-
+lation at J2/J1 = 0 are summarized in Fig. 9.  We                 spectively.  More speciﬁcally, we use 2× 1 clus-
+notice the following important observations. First,               ters  and  periodic  boundary  conditions.   The  to-
+with cMF and cPT2 we roughly get a 1/x behavior                   tal  arrangement  corresponds  to  ﬁve  2× 1  clus-
+with respect to cluster size, with an even-odd al-                ters,  which are equal to a 10x1 system.   Our re-
+ternation. cPT3 and cPT4 might or might not have                  sults for J2/J1 = 0.0 are summarized in Fig. 10.
+that behavior, but we do not have enough points to                The  ﬁrst  observation  is  that  for  large  values  of
+ensure that.  Second, as the cluster size increases,              λ, cPTn and cCCSD break down, which suggests
+cCCSD approaches cPT2.  This is something that                    that cPTn and cCCSD are accurate because of rel-
+we suspect will remain true: cCCSD (incorrectly)                  atively  small  inter-cluster  interactions  (for  small
+predicts very weak next-nearest neighbor correla-                 values of λ  cPTn and cCCSD approach the exact
+tions, and the difference in nearest-neighbor corre-              answer very rapidly). In addition, we notice that as
+lations between cPT2 and cCCSD is small. Lastly,                  expected  from  single-reference  perturbation  the-
+we suggest that with a reasonable cluster size of                 ory and coupled-cluster, cCCSD signiﬁcantly im-
+1× 4 and a reasonable level of correlation, either                proves upon cPT2 and is worse than cPT4, cPT6
+cCCSD or cPT3/4, we can get a good balance of                     and cPT8.
+accuracy and cost. For example, cPT4 with a clus-                    The  same  observations  can  be  seen  with  the
+ter size of 1×6 (error 0.3×10−4J) is signiﬁcantly                 second  set  of  calculations.   This  time,  we  used
+better than LSUB12 from Bishop’s work (see Ref.                   the  same  conﬁgurations  as  for  the  previous  one,
+35, error 0.8× 10−4J).                                            but only with λ  = 1.0 and both J2/J1 = 0.0 and
+  To shed some light on the differences between                   J2/J1 = 0.5; the difference this time was that the
+cPT2  and  cCCSD,  we  decided  to  consider  two
+
+                                                              13
+parameter  that  was  changing  was  the  number  of
+orders  in  the  cPT  (RS-PT)  series.    In  the  ideal
+case,  we  want  the  cPT  series  to  converge  to  the
+exact answer with just a few terms and not need
+many terms to include or diverge completely.  In
+Fig. 11 we can see that this is truly the case, which
+suggests that indeed the inter-cluster interactions
+are relatively small.  Lastly, it is important to note
+that for larger clusters, the weight of inter-cluster
+compared to intra-cluster correlations is decreased
+and therefore calculations which use larger clus-
+ters are inherently more weakly correlated.  This
+explains the better performance of cPT2 (and pos-                    Figure 11: A comparison between J2/J1 = 0.0 and
+sibly cCCSD) in those scenarios.                                     J2/J1 = 0.5 with respect to the cPT order. 0.0-cPT
+
+                                                                     corresponds to cPTn at J2/J1 = 0.0. Larger orders
+                                                                     of cPT should correspond to better approximations
+                                                                     of the exact solution, as long as inter-cluster inter-
+                                                                     actions remain small.
+
+                                                                      (3)  Jiménez-Hoyos,   C.   A.;    Scuseria,   G.   E.
+                                                                            Cluster-based   mean-ﬁeld   and   perturbative
+                                                                            description  of  strongly  correlated  fermion
+                                                                            systems:   Application  to  the  one-  and  two-
+                                                                            dimensional  Hubbard  model.  Phys.  Rev.  B
+                                                                            2015, 92, 085101.
+                                                                      (4)  Fang,  T.;  Li,  S.  Block  correlated  coupled
+Figure 10: Energy error of cCCSD and cPTn with                              cluster  theory  with  a  complete  active-space
+respect  to  the  inter-cluster  tuning  parameter  λ.                      self-consistent-ﬁeld reference function:  The
+Small values of λ correspond to better approxima-                           formulation  and  test  applications  for  sin-
+tions of the exact solution.                                                gle bond breaking. The Journal of Chemical
+                                                                            Physics 2007, 127, 204108.
+                                                                      (5)  Isaev, L.; Ortiz, G.; Dukelsky, J. Hierarchical
+References                                                                  mean-ﬁeld approach to the J1–J2 Heisenberg
+                                                                            model on a square lattice. Phys. Rev. B 2009,
+ (1)  Bulik,  I.  W.;   Henderson,  T.  M.;   Scuse-                        79, 024409.
+      ria,  G.  E.  Can  Single-Reference  Coupled                    (6)  Schrödinger,  E.  Quantisierung   als  Eigen-
+      Cluster Theory Describe Static Correlation?                           wertproblem.  Ann.  Phys.  1926,  384,  361–
+      J.  Chem.  Theory  Comput. 2015,  11,  3171–                          376.
+      3179.
+ (2)  Zhao,  J.;   Jiménez-Hoyos,  C.  A.;   Scuse-                   (7)  Shavitt,  I.;  Bartlett,  R.  J. Many-body meth-
+      ria,  G.  E.;  Huerga,  D.;  Dukelsky,  J.;  Rom-                     ods  in  chemistry  and  physics:   MBPT  and
+      bouts,   S.   M.   A.;    Ortiz,   G.   Composite                     coupled-cluster  theory;   Cambridge  molec-
+      fermion-boson mapping for fermionic lattice                           ular  science;   Cambridge  University  Press,
+      models. J. Phys.: Condens. Matter 2014, 26,                           2009.
+      455601.                                                         (8)  Xu, E.; Li, S. Block correlated second order
+                                                                            perturbation  theory  with  a  generalized  va-
+
+                                                                14
+      lence  bond  reference  function. The Journal                        Density Matrix Embedding:  The Localized
+      of Chemical Physics 2013, 139, 174111.                               Active Space Self-Consistent Field Method.
+ (9)  Li, S. Block-correlated coupled cluster the-                         J.  Chem.  Theory  Comput.  2019,  15,  972–
+      ory:   The  general  formulation  and  its  ap-                      986.
+
+      plication  to  the  antiferromagnetic  Heisen-                (18)  Cirac,  J.  I.;  Verstraete,  F.  Renormalization
+      berg model. The Journal of Chemical Physics                          and tensor product states in spin chains and
+      2004, 120, 5017–5026.                                                lattices. J. Phys. A: Math. Theor. 2009,  42,
+(10)  Wang, Q.; Duan, M.; Xu, E.; Zou, J.; Li, S.                          504004.
+
+      Describing  Strong  Correlation  with  Block-                 (19)  Sharma,   S.;    Sivalingam,   K.;    Neese,   F.;
+      Correlated Coupled Cluster Theory. J. Phys.                          Chan,  G.  K.-L.  Low-energy  spectrum  of
+      Chem. Lett. 2020, 11, 7536–7543.                                     iron–sulfur   clusters   directly   from   many-
+(11)  Fang,  T.;  Shen,  J.;  Li,  S.  Block  correlated                   particle  quantum  mechanics.  Nature  Chem
+      coupled  cluster  method  with  a  complete-                         2014, 6, 927–933.
+
+      active-space   self-consistent-ﬁeld   reference               (20)  Gatteschi, D.; Sessoli, R.; Villain, J. Molec-
+      function:  The implementation for low-lying                          ular nanomagnets;  Mesoscopic physics and
+      excited   states.   The   Journal   of   Chemical                    nanotechnology 5; Oxford University Press,
+      Physics 2008, 129, 234106.                                           2006.
+
+(12)  Shen,  J.;   Li,  S.  Block  correlated  coupled              (21)  Wu, J.; Schmalz, T. G.; Klein, D. J. An ex-
+      cluster  method  with  the  complete  active-                        tended Heisenberg model for conjugated hy-
+      space   self-consistent-ﬁeld   reference   func-                     drocarbons. The Journal of Chemical Physics
+      tion:   Applications  for  low-lying  electronic                     2002, 117, 9977–9982.
+      excited   states.   The   Journal   of   Chemical             (22)  Dye, J. L. Electrides:  From 1D Heisenberg
+      Physics 2009, 131, 174101.                                           Chains  to  2D  Pseudo-Metals.  Inorg.  Chem.
+
+(13)  Abraham, V.; Mayhall, N. J. Selected Conﬁg-                          1997, 36, 3816–3826.
+      uration Interaction in a Basis of Cluster State               (23)  Van   Oosten,   A.   B.;   Broer,   R.;   Nieuw-
+      Tensor  Products.  J.  Chem.  Theory  Comput.                        poort,    W.    C.    Heisenberg    exchange    in
+      2020, 16, 6098–6113.                                                 La2CuO4. Int. J. Quantum Chem. 1995, 56,
+
+(14)  Knizia,  G.;  Chan,  G.  K.-L.  Density  Matrix                      241–243.
+      Embedding:   A  Simple  Alternative  to  Dy-                  (24)  Bethe,   H.   Zur   Theorie   der   Metalle:     I.
+      namical Mean-Field Theory. Phys. Rev. Lett.                          Eigenwerte   und   Eigenfunktionen   der   lin-
+      2012, 109, 186404.                                                   earen Atomkette. Z. Physik 1931,  71,  205–
+
+(15)  Wouters, S.; Jiménez-Hoyos, C. A.; Sun, Q.;                          226.
+      Chan,  G.  K.-L.  A  Practical  Guide  to  Den-               (25)  Dagotto, E.; Moreo, A. Phase diagram of the
+      sity Matrix Embedding Theory in Quantum                              frustrated spin-1/2 Heisenberg antiferromag-
+      Chemistry. J. Chem. Theory Comput. 2016,                             net  in  2  dimensions. Phys. Rev. Lett. 1989,
+      12, 2706–2719.                                                       63, 2148–2151.
+
+(16)  Parker, S. M.; Seideman, T.; Ratner, M. A.;                   (26)  Schulz,  H.  J.;  Ziman,  T.  A.  L.  Finite-Size
+      Shiozaki,  T.  Communication:   Active-space                         Scaling for the Two-Dimensional Frustrated
+      decomposition  for  molecular  dimers.  The                          Quantum  Heisenberg  Antiferromagnet.  Eu-
+      Journal  of  Chemical  Physics  2013,   139,                         rophys. Lett. 1992, 18, 355–360.
+      021108.
+(17)  Hermes,  M.  R.;  Gagliardi,  L.  Multiconﬁg-                 (27)  Richter,  J.;   Schulenburg,  J.  The  spin-1/2
+      urational Self-Consistent Field Theory with                          J1–J2  Heisenberg  antiferromagnet  on  the
+
+                                                               15
+      square   lattice:    Exact   diagonalization   for                     2 Heisenberg model. Phys. Rev. B 2012, 86,
+      N=40 spins. Eur. Phys. J. B 2010, 73, 117–                             024424.
+      124.                                                            (37)  Gong,    S.-S.;      Zhu,    W.;      Sheng,    D.;
+
+(28)  Capriotti,  L.;  Sorella,  S.  Spontaneous  Pla-                       Motrunich,   O.   I.;   Fisher,   M.   P.   Plaque-
+      quette  Dimerization  in  the  J1  –  J2  Heisen-                      tte   Ordered   Phase   and   Quantum   Phase
+      berg Model. Phys. Rev. Lett. 2000, 84, 3173–                           Diagram   in   the   Spin-1/2   J1-J2   Square
+      3176.                                                                  Heisenberg  Model.  Phys.  Rev.  Lett.  2014,
+(29)  Mambrini,  M.;  Läuchli,  A.;  Poilblanc,  D.;                         113, 027201.
+
+      Mila,  F.  Plaquette  valence-bond  crystal  in                 (38)  Murg, V.; Verstraete, F.; Cirac, J. I. Explor-
+      the frustrated Heisenberg quantum antiferro-                           ing  frustrated  spin  systems  using  projected
+      magnet  on  the  square  lattice.  Phys.  Rev.  B                      entangled pair states. Phys. Rev. B 2009, 79,
+      2006, 74, 144422.                                                      195119.
+
+(30)  Schulz,  H.  J.;  Ziman,  T.  A.;  Poilblanc,  D.               (39)  Yu, J.-F.; Kao, Y.-J. Spin- 1 2 J 1 - J 2 Heisen-
+      Magnetic  Order  and  Disorder  in  the  Frus-                         berg antiferromagnet on a square lattice:  A
+      trated Quantum Heisenberg Antiferromagnet                              plaquette renormalized tensor network study.
+      in Two Dimensions. J. Phys. I France 1996,                             Phys. Rev. B 2012, 85, 094407.
+      6, 675–703.                                                     (40)  Wang, L.; Poilblanc, D.; Gu, Z.-C.; Wen, X.-
+
+(31)  Schmalfuß,  D.;   Darradi,  R.;   Richter,  J.;                        G.;   Verstraete,  F.  Constructing  a  Gapless
+      Schulenburg,  J.;  Ihle,  D.  Quantum  J  1  -  J                      Spin-Liquid State for the Spin- 1 / 2 J 1 - J 2
+      2 Antiferromagnet on a Stacked Square Lat-                             Heisenberg Model on a Square Lattice. Phys.
+      tice:  Inﬂuence of the Interlayer Coupling on                          Rev. Lett. 2013, 111, 037202.
+      the Ground-State Magnetic Ordering. Phys.                       (41)  Capriotti,    L.;     Becca,    F.;     Parola,    A.;
+      Rev. Lett. 2006, 97, 157201.                                           Sorella,    S.    Resonating    Valence    Bond
+
+(32)  Darradi, R.;  Derzhko, O.;  Zinke, R.;  Schu-                          Wave Functions for Strongly Frustrated Spin
+      lenburg, J.; Krüger, S. E.; Richter, J. Ground                         Systems. Phys. Rev. Lett. 2001, 87, 097201.
+      state phases of the spin-1/2 J 1 – J 2 Heisen-                  (42)  Sandvik,    A.    W.    Finite-size    scaling    of
+      berg antiferromagnet on the square lattice: A                          the   ground-state   parameters   of   the   two-
+      high-order  coupled  cluster  treatment.  Phys.                        dimensional Heisenberg model. Phys. Rev. B
+      Rev. B 2008, 78, 214415.                                               1997, 56, 11678–11690.
+
+(33)  Bishop,  R.  F.;   Farnell,  D.  J.  J.;   Parkin-              (43)  Gelfand, M. P. Series investigations of mag-
+      son,  J.  B.  Phase  transitions  in  the  spin-half                   netically  disordered  ground  states  in  two-
+      J 1 - J 2 model. Phys. Rev. B 1998, 58, 6394–                          dimensional   frustrated   quantum   antiferro-
+      6402.                                                                  magnets. Phys. Rev. B 1990, 42, 8206–8213.
+
+(34)  Richter,  J.;  Zinke,  R.;  Farnell,  D.  J.  J.  The           (44)  Zhitomirsky, M. E.; Ueda, K. Valence-bond
+      spin-1/2 square-lattice J1-J2 model: the spin-                         crystal phase of a frustrated spin-1/2 square-
+      gap issue. Eur. Phys. J. B 2015, 88, 2.                                lattice  antiferromagnet.  Phys.  Rev.  B  1996,
+
+(35)  Farnell,   D.   J.;    Richter,   J.;    Zinke,   R.;                  54, 9007–9010.
+      Bishop,  R.  F.  High-order  coupled  cluster                   (45)  Takano, K.; Kito, Y.;  ¯Ono, Y.; Sano, K. Non-
+      method   (CCM)   calculations   for   quantum                          linear sigma Model Method for the J 1 - J 2
+      magnets with Valence-bond ground states. J.                            Heisenberg Model: Disordered Ground State
+      Stat. Phys. 2009, 135.                                                 with  Plaquette  Symmetry.  Phys.  Rev.  Lett.
+
+(36)  Jiang, H.-C.; Yao, H.; Balents, L. Spin liquid                         2003, 91, 197202.
+      ground state of the spin- 1 2 square J 1 - J
+
+                                                                 16
+(46)  Lante, V.; Parola, A. Ising phase in the J1 -
+      J2 Heisenberg model. Phys. Rev. B 2006, 73,
+      094427.
+
+(47)  Hu, W.-J.; Becca, F.; Parola, A.; Sorella, S.
+      Direct  evidence  for  a  gapless  Z  2  spin  liq-
+      uid by frustrating Néel antiferromagnetism.
+      Phys. Rev. B 2013, 88, 060402.
+
+(48)  Li, T.; Becca, F.; Hu, W.; Sorella, S. Gapped
+      spin-liquid phase in the J 1 - J 2 Heisenberg
+      model by a bosonic resonating valence-bond
+      ansatz. Phys. Rev. B 2012, 86, 075111.
+
+(49)  Davidson,  E.  R.  The  iterative  calculation
+      of   a   few   of   the   lowest   eigenvalues   and
+      corresponding   eigenvectors   of   large   real-
+      symmetric  matrices.  Journal  of  Computa-
+      tional Physics 1975, 17, 87–94.
+
+(50)  Scuseria,  G.  E.;  Lee,  T.  J.;  Schaefer,  H.  F.
+      Accelerating the convergence of the coupled-
+      cluster  approach.  Chemical  Physics  Letters
+      1986, 130, 236–239.
+
+(51)  Ren, Y.-Z.;  Tong, N.-H.;  Xie, X.-C. Cluster
+      mean-ﬁeld theory study of J 1 -J 2 Heisenberg
+      model on a square lattice. J. Phys.: Condens.
+      Matter 2014, 26, 115601.
+
+(52)  Garcia-Bach, M. Long-range spin-pairing or-
+      der  and  spin  defects  in  quantum  spin-  lad-
+      ders. Eur. Phys. J. B 2000, 14, 439–448.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                 17
+Supporting Information
+
+Table showing the energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a
+5 × 5 system in terms of clusters with periodic boundary conditions.
+
+Table 2:  Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5
+system in terms of clusters with periodic boundary conditions.
+
+ J2/J1                    cMF - 2 x 2     cMF - 4 x 4      cPT2 - 2 x 2     cPT2 - 4 x 4    cPT4 - 2 x 2     cCCSD - 2 x 2
+ Néel order
+ 0.0                      -0.584053       -0.624400        -0.644554        -0.656360       -0.663120        -0.649224
+ 0.1                      -0.543854       -0.585287        -0.604984        -0.616246       -0.623431        -0.608385
+ 0.2                      -0.506536       -0.548614        -0.567144        -0.577798       -0.585243        -0.569349
+ 0.3                      -0.473925       -0.515506        -0.532011        -0.541791       -0.548778        -0.533178
+ 0.4                      -0.450314       -0.488336        -0.504373        -0.510434       -0.514966        -0.502659
+ Paramagnetic order
+ 0.4                      -0.450000       -0.487971        -0.505509        -0.510478       -0.514966        -0.502273
+ 0.5                      -0.437500       -0.469097        -0.485590        -0.487792       -0.491195        -0.481673
+ 0.6                      -0.425000       -0.452088        -0.469097        -0.470728       -0.474357        -0.464788
+ Collinear order
+ 0.6                      -0.394376       -0.430190        -0.445175        -0.457787       -0.471560        -0.450628
+ 0.7                      -0.431394       -0.470243        -0.492452        -0.502625       -0.517835        -0.494262
+ 0.8                      -0.475245       -0.518060        -0.546428        -0.556238       -0.572628        -0.546040
+ 0.9                      -0.522516       -0.569710        -0.603393        -0.613883       -0.631654        -0.601842
+ 1.0                      -0.571747       -0.623527        -0.662009        -0.673711       -0.693110        -0.659863
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                          18

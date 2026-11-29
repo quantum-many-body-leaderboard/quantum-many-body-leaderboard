@@ -1,0 +1,577 @@
+                                      Spin-orbital quantum liquid on the honeycomb lattice
+
+                     Philippe Corboz,1 Mikl´os Lajk´o,2, 3 Andreas M. L¨auchli,4 Karlo Penc,2, 3 and Fr´ed´eric Mila5
+                                              1Theoretische  Physik,  ETH  Zurich,  8093  Zurich,  Switzerland
+                                 2Institute for Solid State Physics and Optics, Wigner Research Centre for Physics,
+                                       Hungarian Academy of Sciences,  H-1525 Budapest,  P.O.B. 49,  Hungary
+                      3Department of Physics, Budapest University of Technology and Economics, 1111 Budapest, Hungary
+                                 4Institut f¨ur Theoretische Physik, Universit¨at Innsbruck, A-6020 Innsbruck, Austria
+    5Institut de th´eorie des ph´enom`enes physiques,  ´Ecole Polytechnique F´ed´erale de Lausanne (EPFL), CH-1015 Lausanne, Switzerland
+                                                                    (Dated: October 31, 2018)
+                     In addition to low-energy spin ﬂuctuations,  which distinguish them from band insulators,  Mott insulators
+                  often possess orbital degrees of freedom when crystal-ﬁeld levels are partially ﬁlled.  While in most situations
+                  spins and orbitals develop long-range order, the possibility for the ground state to be a quantum liquid opens
+                  new perspectives.  In this paper, we provide clear evidence that the SU(4) symmetric Kugel-Khomskii model
+                  on the honeycomb lattice is a quantum spin-orbital liquid.  The absence of any form of symmetry breaking -
+                  lattice or SU(N) - is supported by a combination of semiclassical and numerical approaches: ﬂavor-wave theory,
+                  tensor network algorithm, and exact diagonalizations. In addition, all properties revealed by these methods are
+                  very accurately accounted for by a projected variational wave-function based on the π-ﬂux state of fermions
+                  on the honeycomb lattice at 1/4-ﬁlling.  In that state, correlations are algebraic because of the presence of a
+                  Dirac point at the Fermi level, suggesting that the symmetric Kugel-Khomskii model on the honeycomb lattice
+                  is an algebraic quantum spin-orbital liquid. This model provides a good starting point to understand the recently
+                  discovered  spin-orbital  liquid  behavior  of  Ba3CuSb2O9.   The  present  results  also  suggest  to  choose  optical
+                  lattices with honeycomb geometry in the search for quantum liquids in ultra-cold four-color fermionic atoms.
+
+                  PACS numbers: 67.85.-d, 71.10.Fd, 75.10.Jm, 02.70.-c
+
+
+                          I.    INTRODUCTION                                          where Si is a spin-1/2 operator and Ti a pseudo-spin 1/2 opera-
+                                                                                      tor that describes ﬂuctuations of a two-fold degenerate orbital
+   The investigation of orbital physics in transition metal ox-                       (a and b).  Introducing the local basis|⟩ =|↑  a⟩,|⟩ =|↓  a⟩,
+ides has been recently boosted by the possibility to observe or-                      |⟩ =|↑ b⟩,|⟩ =|↓ b⟩, the Hamiltonian exhibits the full SU(4)
+bital excitations with Resonant Inelastic X-ray Scattering[1].                        symmetry and can be written asH = ∑⟨i, j⟩ Pi, j, where Pi, j in-
+This has been demonstrated in cases where the crystal-ﬁeld                            terchanges the states on sites i and j. The local basis states are
+splitting is strong enough to select a unique orbital conﬁgura-                       often referred to as colors.  In fact, the model is the straight-
+tion in the ground state and push the orbital excitations to high                     forward  generalization  of  the  SU(2)  symmetric  Heisenberg
+energy,  hence  to  separate  them  from  magnetic  excitations.                      model for S  =  1/2 spins which, up to a constant and a fac-
+However, this is not the only possibility. If the electronic con-                     tor 2, has the same form when expressed with Pi, j operators.
+ﬁguration of the transition metal ion is such that several orbital                       The  ﬁrst  investigations  of  this  model  on  various  lattices
+occupations are consistent with the crystal ﬁeld environment,                         have emphasized the role of 4-site plaquettes, the natural unit
+a situation referred to as orbital degeneracy[2], orbital ﬂuctu-                      to build an SU(4) singlet [5,16,17].   The spontaneous for-
+ations are likely to be much softer. In most cases known until                        mation of 4-site plaquettes has been proven for an SU(4) lad-
+recently, a cooperative Jahn-Teller distortion occurs, resulting                      der [17], and plaquette coverings have been argued to provide
+in orbital order and gapped orbital excitations, but this needs                       the  relevant  variational  subspace  for  the  ground  state  prop-
+not be the case a priori, and the search for situations in which                      erties of the SU(4) model on both the square and triangular
+orbitals remain ﬂuctuating in the ground state has been very                          lattices [5,16],  with possibly plaquette long-range order on
+active over the past decade [3–9].   To which extent this oc-                         the  square  lattice  [18, 19].   In  a  variational  study  based  on
+curs in the triangular system LiNiO2 [10,11] or in the spinel                         projected fermionic wave functions a gapless spin-orbital liq-
+FeSc2S4 [12] is still debated [13].  Interestingly, a new candi-                      uid state has been predicted in Ref. [8] on the square lattice.
+date has been recently put forward, Ba3CuSb2O9  [14], a Cu                            These previous conclusions have recently been challenged for
+oxide that lives on a decorated honeycomb lattice in which no                         the square lattice [20], for which spontaneous dimerization (as
+trace of orbital order could be detected.                                             opposed to tetramerization) has been demonstrated on the ba-
+   On  the  theory  side,  transition-metal  oxides  with  orbital                    sis of state-of-the-art iPEPS (inﬁnite projected entangled-pair
+degeneracy  are  generally  described  by  a  Kugel-Khomskii                          state) simulations. In the dimerized phase, the dimers are an-
+model [15] in which spin and orbital degrees of freedom are                           tisymmetric states built out of 2 of the 4 colors, and they form
+coupled on each bond.   A minimal model to investigate the                            a columnar state.  Each dimer is preferentially surrounded by
+possibility to stabilize an orbital liquid is the symmetric ver-                      dimers built out of the other 2 colors, leading to long-range
+sion of that model deﬁned by the Hamiltonian                                          color  order  [20].   In  the  context  of  orbital  degeneracy,  this
+                       ∑                                                              phase is likely to be ordered. Indeed, one of the states selected
+                H =         (2Si· S j + 12)(2Ti· T j + 12)                (1)         by the dimerization consists of alternating pairs of a and b or-
+                       ⟨i, j⟩                                                         bitals times a spin singlet. When coupled to the lattice, such a
+                                                                                                                                                                   2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1. Summary of the main properties of the spin-orbital liquid of the SU(4) model on the honeycomb lattice. (a) Sketch of the local color-
+order.  This pattern is the only one that respects the sequence of 4 colors along all the zigzag chains, whatever their orientation (horizontal,
+π/3 or 2π/3).  (b) Color structure factor of the Gutzwiller projected π-ﬂux state (VMC). The singular conical peaks are typical of algebraic
+correlations.
+
+
+state is expected to undergo a cooperative Jahn-Teller distor-
+tion that will stabilize orbitals a and b, hence to lead to orbital
+long-range order.
+   In this paper, we consider the symmetric Kugel-Khomskii
+model on the honeycomb lattice. The ﬁrst motivation is purely
+theoretical: since there are no 4-site plaquettes on this lattice,
+the ground state is unlikely to be a crystal of singlet plaquettes.
+The second one comes from experiments: the recent observa-
+tion of a spin-liquid behaviour in Ba3CuSb2O9  points to the
+honeycomb geometry as an outstanding candidate.
+   The main result of the present investigation is summarized
+in  Fig.1:  The  SU(4)  symmetric  Kugel-Khomskii  model  is
+shown  to  be  a  quantum  spin-orbital  liquid  with  short-range                   FIG. 2.  Energy per site as a function of inverse bond dimension D
+color correlations that follow the pattern illustrated in the top                    (iPEPS) and as a function of inverse system size N (VMC and ED).
+panel,  and  strong  evidence  is  provided  in  favor  of  an  alge-                We note that the LFWT energy is not variational.
+braic spin-orbital liquid with typical conical singularities in
+the static structure factor, as shown in the bottom panel.
+   To reach these conclusions, we have used a variety of an-
+alytical  and  numerical  methods:   Linear  ﬂavor-wave  theory                      ready be drawn from this comparison.  First of all, among all
+(LFWT), inﬁnite projected entangled-pair states (iPEPS), ex-                         the Gutzwiller projected fermionic wave-functions we consid-
+act diagonalization of ﬁnite clusters (ED), and a variational                        ered, only one is really competitive, the wave-function based
+approach based on the Monte Carlo sampling of Gutzwiller                             on the quarter-ﬁlled Fermi sea of standard fermions in theπ-
+projected  fermionic  wave-functions  (VMC).  Details  about                         ﬂux state (see Sec.I Cfor details).  Its energy is much lower
+each  method  can  be  found  in  appendixA.  These  methods                         than that of the 0-ﬂux state, as well as that of the half-ﬁlled
+are complementary and shed lights on diﬀerent aspects of the                         Fermi sea of Majorana fermions with 0 orπ ﬂux, and these al-
+model: LFWT is a good starting point to test for lattice sym-                        ternative fermionic wave-functions will not be considered any
+metry  breaking  and  color  order.   iPEPS  is  a  variational  ap-                 further1.   Secondly,  the  agreement  between  iPEPS,  ED  and
+proach  for  inﬁnite  systems  that  has  proven  to  be  very  suc-                 Gutzwiller  projected π  ﬂux  state  is  quite  remarkable.   This
+cessful to check the presence of any kind of long-range or-                          suggests that all these methods constitute appropriate descrip-
+der [20,21].   Exact diagonalizations reveal nearly exact in-                        tions within their range of validity.2
+formation on short length-scale properties and are extremely
+useful to benchmark other approaches. The variational Monte
+Carlo of fermionic wave-functions have proven to provide a                            1 The variational energies (per site) of the π-ﬂux, Majorana 0-ﬂux, 0-ﬂux,
+remarkably accurate description of algebraic quantum liquids.                           and  Majorana π-ﬂux  states  in  the  96  site  cluster  are−0.895, −0.822,
+As a ﬁrst test, we compare in Fig.2the ground state energies                            −0.763, and−0.755, respectively.
+of the various approaches.  A number of conclusions can al-                           2 LFWT leads to a very low energy.  This is not a concern since the method
+                                                                                                                                                                 3
+
+             A.    Absence of lattice symmetry breaking
+
+   Lattice symmetry breaking, be it dimerization or plaquette
+formation, leads to bonds of diﬀerent strengths. At the classi-
+cal level, which consists in minimizing the energy in the sub-
+space of product wave-functions of the form|ψ⟩ = ∏i|ψi⟩, all
+bonds are fully satisﬁed.  Indeed, since the Hamiltonian of a
+bond Hi j is a simple permutation,⟨ψiψ j|Hi j|ψiψ j⟩ =|⟨ψi|ψ j⟩|2
+is  minimal  if  neighboring  states  are  orthogonal.   On  bipar-
+tite lattices such as the square or honeycomb lattices, it takes
+only 2 colors to achieve this, and the classical ground state for
+more than 2 colors is massively degenerate.  This degeneracy
+however can be in principle lifted by zero-point ﬂuctuations.
+The theory of harmonic ﬂuctuations has been developed pre-
+viously, and it goes under the name of ﬂavor-wave theory (see
+appendixA 1for details).  At the harmonic level, the energy
+of a bond takes the smallest possible value if the two colors of
+the bond are diﬀerent from the other nearest neighbors.  For
+the honeycomb lattice, this can be achieved for all bonds si-
+multaneously in an inﬁnite number of ways.  The conﬁgura-
+tion of Fig.1(a) is the most symmetric one. In this conﬁgura-                       FIG. 3.  Examples of states obtained with LFWT (a-b) and iPEPS for
+tion, all bonds have the same surrounding up to color permu-                        small bond dimension D (c-d). (a) Most symmetric conﬁguration. (b)
+tations. Other conﬁgurations can be generated by exchanging                         Conﬁguration obtained from the most symmetric one by exchanging
+the colors on a stripe of dimers (see Fig.√    3(a-b)), leading to a                colors on a stripe.  (c) Color-ordered state with one dominant color
+degeneracy of order 2        N since, once a direction has been cho-                per site, obtained with a 4× 4 unit cell and a bond dimension D = 6.
+sen, this can be done independently on all dimer stripes.  In                       (d) Dimer-N´eel ordered state obtained with a 2× 2 unit cell (shaded
+all conﬁgurations, the energy is the same on all bonds.  This                       in blue) and D = 6. Both the color order and the dimerization vanish
+is a ﬁrst hint that, by contrast to the square lattice, the lattice                 in the inﬁnite D limit. The pie charts show the local color density on
+symmetry is not broken for the honeycomb lattice.                                   each site and the thickness of a bond is proportional to the square of
+                                                                                    the energy on the corresponding bond.
+   The  same  family  of  degenerate  ground  states  is  obtained
+with iPEPS if a unit cell with 4× 4  =  16 diﬀerent tensors
+and a small bond dimension D =  2 are used.  Upon increas-                             Finally,  in Fig.4(b) we show the ED results for the con-
+ing D, more quantum ﬂuctuations are taken into account, and                         nected  bond  energy  correlations,  which  is  a  way  to  detect
+the symmetric state of Fig.3(a) is stabilized.  In this state, all                  dimerization and other bond energy pattern formation tenden-
+bonds have the same energy (see Fig.3(c)). To test how robust                       cies. The correlations decay quite rapidly with distance, mak-
+this conclusion is, we have challenged it by performing iPEPS                       ing dimerization or other patterns unlikely.
+simulations using a 2× 2 unit cell with only four diﬀerent ten-                        Thus, all methods consistently point towards a state which
+sors. This leads to a dimerized state with two types of dimers                      does not break the lattice symmetry.
+A and B, which can be distinguished by their dominant colors,
+and diﬀerent inter- and intra-dimer bond energies (Fig.3(d)).
+However, unlike on the square lattice, this dimerization van-                                    B.    Absence of SU(4) symmetry breaking
+ishes in the inﬁnite D limit, as shown in Fig.4(a) where the
+diﬀerence in bond energies, ∆Eb = max(Eb)−min(Eb), is plot-                            The  color-ordered  states  predicted  by  LFWT  and  iPEPS
+ted.  Thus, both low-energy states found with iPEPS preserve                        with a small bond dimension (Fig.3) break the SU(4) sym-
+the lattice symmetry in the large D limit.                                          metry.  Here we show that higher-order quantum ﬂuctuations
+   We also tested with VMC the stability of the π-ﬂux state                         destroy this color order, i.e. that in the ground state the SU(4)
+towards  the  dimerization  instability  shown  in  Fig.3(d)  by                    symmetry is in fact unbroken.
+strengthening/weakening the hopping amplitude of the bonds,                            In Fig.4(c) we present the iPEPS result for the local ordered
+with the conclusion that the variational energy is minimal in                       moment,
+the absence of any dimerization.  Similarly, we found no in-                                                    vu√
+dication toward quadrumerization (SU(4) singlet formation),                                                        4  ∑   (               )2
+where the hoppings connected to say red sites (forming a ‘tri-                                           m =                ⟨Sβα⟩− δαβ      ,                      (2)
+pod’) in Fig.1(a) are modiﬁed.                                                                                     3  α,β              4
+
+                                                                                    where Sβα  =|α⟩⟨β| are the generators of SU(4) and α,β run
+                                                                                    over  the  four  diﬀerent  ﬂavors.   A  ﬁnite  m  implies  that  the
+  is not variational, but this is an indication that, in the present case, higher   SU(4)  symmetry  is  spontaneously  broken  in  the  thermody-
+  orders are likely to be important.                                                namic limit. For both low-energy states found with iPEPS the
+                                                                                                                                                                        4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                       FIG. 5.  Properties of theπ-ﬂux state state.  (a) Sketch of the gauge
+                                                                                       used to implement theπ-ﬂux state: the hopping amplitude is positive
+                                                                                       on solid blue bonds,  negative on dashed red bonds.  The primitive
+                                                                                       unit cell (dark magenta) contains four sites, the hexagonal unit cell
+FIG.  4.      Various  correlation  functions  obtained  with  iPEPS,  ED              eight sites.  (b) Brillouin zones and high symmetry points.  The red
+and VMC. (a) Diﬀerence in bond energies obtained with iPEPS in                         circles  indicate  the  position  of  the  Dirac-nodes  at εD  = ±√3t  to
+the state shown in Fig.3(d). It is strongly suppressed with increasing                 which the Fermi surface reduces at quarter ﬁlling in theπ-ﬂux state.
+bond dimension D and vanishes in the inﬁnite D limit. (b) Connected                    The orange, outermost hexagon shows the extended Brillouin zone
+bond energy correlations⟨Pi jPkl⟩−⟨Pi j⟩⟨Pkl⟩ calculated with ED in                    of the triangular lattice (including sites at the centers of the hexagons
+the  ground  state  of  the  N  =  24  sample.   The  black  bond  denotes             in the honeycomb lattice), the structure factor is maximal and has a
+the reference bond. Solid blue (dashed red) bonds stand for positive                   cusp at M∆ = (π,π/√3) and the symmetry related points. K∆ is given
+(negative) correlation functions, and the width is proportional to the                 by (4π/3, 0), K is (2π/3, 2π/3√3). (c) The two-fold degenerate band
+absolute value of the correlation function. (c) Local ordered moment                   structure of the π-ﬂux state in the reduced Brillouin zone of 8-site
+m obtained with iPEPS as a function of inverse bond dimension.  It                     hexagonal unit cell.
+vanishes in the inﬁnite D limit for both low-energy states shown in
+Fig.3(c-d). (d) Spin correlation function in real space, as calculated
+from ED (right) and VMC (left) for a 24-site cluster.   The area is
+proportional to⟨P0i⟩− 1/4, where 0 is the index of the central site,                   liquid.
+and i labels the sites in the 24-site cluster.  The color keeps track of
+the sign (blue for positive, red for negative).
+
+                                                                                                           C.    Algebraic spin–orbital liquid
+
+local ordered moment is strongly suppressed with increasing                                A standard way to describe spin liquids for SU(2) models
+bond dimension, and most likely vanishes in the large D limit.                         is based on the fermionic representation of the spin operators
+This shows that quantum ﬂuctuations,  which are systemati-                             [22–26] using a variational wave function [27,28], where the
+cally taken into account by increasing D, eventually destroy                           multiply occupied sites are projected out from a suitable cho-
+the color order so that the SU(4) symmetry is restored. This is                        sen, noninteracting Fermi-sea. In the generic case, the Fermi-
+in contrast to the same model on the square lattice [20] where                         sea has a ﬁnite Fermi surface.  However this is not the only
+the local ordered moment was found to remain ﬁnite in the                              possibility.   For  the  SU(2)  Heisenberg  model  on  the  square
+inﬁnite D limit.                                                                       lattice, Marston and Aﬄeck have shown that introducing aπ-
+   Consistent  results  for  the  ﬂavor  correlation  function  are                    ﬂux per elementary plaquette leads to the formation of Dirac-
+obtained  with  ED  and  VMC  for  the π−ﬂux  state  shown  in                         nodes [29].   At half ﬁlling,  the Fermi surface of this   π-ﬂux
+Fig.4(d), which is decaying rapidly with increasing distance,                          state  shrinks  to  points,  and  its  energy  is  lower  than  that  of
+indicating absence of long range order. The very good qualita-                         the  state  with  equal  hopping  amplitudes  and  a  ﬁnite  Fermi
+tive and quantitative agreement between the ED and the VMC                             surface.  In such a spin-liquid the structure factor is singular
+results provides substantial evidence that theπ−ﬂux state cor-                         at  momenta  related  to  the  diﬀerence  between  Fermi-points,
+rectly describes the short range physics of the ground state of                        leading  to  the  algebraic  decay  of  spin  correlations.   In  one
+the Hamiltonian (1).   In the next section we will show that                           dimension, this type of approach leads to an accurate descrip-
+the decay predicted by VMC is algebraic, i.e.  that the state                          tion of the algebraic decay of the correlations for the SU(2)
+described  by  this  wave  function  is  an  algebraic  spin-orbital                   case [30], and as well as for SU(4) using the representation
+                                                                                                                                                                5
+
+Sβα =  f†α fβ  [8].
+   On the honeycomb lattice, a Dirac-node is already present
+at the middle of the band without any ﬂux, and the Fermi sur-
+face reduces to points at half ﬁlling.   So the zero ﬂux state
+would be a good starting point to describe an algebraic spin
+liquid for the SU(2) Heisenberg model [31–33]. However, for
+the SU(4) Heisenberg model, the band must be quarter-ﬁlled,
+and the equivalent of the Aﬄeck-Marston approach requires
+to have a Dirac node at the Fermi energy of the quarter-ﬁlled
+system. It turns out that this is achieved in theπ-ﬂux state, as
+shown in Fig.5(c).  As for the square lattice, this state leads
+to a lower energy than the zero-ﬂux state,  as already stated
+above.
+   Starting from the noninteracting wave function, with a band
+populated  up  to  the  Dirac-node  at εD  = −√3t  for  any  of
+the four ﬂavored fermions, we implemented the Gutzwiller-
+projection using a variational Monte-Carlo (VMC) sampling.                          FIG. 6. The algebraic decay of the correlation along a zig-zag chain
+The energy of this wave function, E =−0.894 per site, com-                          in the honeycomb lattice for the Gutzwiller projectedπ-ﬂux state in
+pares remarkably well with that of iPEPS (see Fig.2), espe-                         diﬀerent clusters (every second site is shown,δ is the distance along
+cially considering that no variational parameter was used. Let                      the chain).  In the inset we compare the correlations of the same π-
+us also mention that the state (and the ones related by symme-                      ﬂux state with the correlations of a 300 site long one-dimensional
+try) shown in Fig.1(a) has the maximal weight in the varia-                         chain  (we  projected  the  one-dimensional  quarter-ﬁlled  Fermi-sea).
+tional wave function.                                                               While the periodicity of four is visible in both cases, the correlations
+   To investigate the physics of this wave function, we have                        decay much faster in the two-dimensional honeycomb lattice.
+calculated the spin-spin correlation function as a function of
+distance.  The results clearly demonstrate an algebraic decay
+⟨Pi j− 1/4⟩∼|ri j|−α,  with an exponent α between 3 and 4,                          systems.
+as shown in Fig.6.   If one considers the honeycomb lattice
+as built from zigzag chains, these correlations correspond to
+even distances along one of the zigzag chains, and the expo-
+nent should be compared to that of the dominant correlations                                                 II.    CONCLUSIONS
+with wave vector π/2 of a single chain [34].  This exponent
+is equal to 3/2, a number actually very accurately reproduced                          In conclusion, the results reported in this paper provide very
+by VMC. So color-color correlations decay faster on the hon-                        strong  evidence  that  the  SU(4)  symmetric  Kugel-Khomskii
+eycomb lattice than on a chain, but still algebraically.  This is                   model  is  a  quantum  spin-orbital  liquid,  and  build  a  case  in
+a rather peculiar situation in view of the standard paradigms:                      favor of an algebraic spin-orbital liquid.  Clearly, the present
+the  development  of  long-range  order,  as  in  weakly  coupled                   results do not allow to exclude that the quantum spin-orbital
+SU(2) chains in square geometry, or the spontaneous forma-                          liquid is of another type, for instance some kind of resonating
+tion of local singlets and exponentially decaying color-color                       valence-bond  (RVB)  liquid  with  resonances  between  4-site
+correlations, as e.g. in the SU(4) ladder [17].                                     cluster singlets,  but our results suggest that the correspond-
+   This Gutzwiller projected π ﬂux state is actually a proto-                       ing gap would be quite small.  In particular, experience with
+typical wave function for a phase which should be called al-                        highly frustrated magnets have shown that, as good as its en-
+gebraic spin-orbital liquid in the present context, in analogy                      ergy might be,  a fermionic variational wave function might
+to  the  algebraic  spin  liquids  which  have  been  discussed  in                 fail  to  capture  the  correct  low-energy  physics.   This  seems
+the  spin  liquid  literature  [22, 24, 25, 35].   These  states  are               for instance to be the case for the SU(2) Heisenberg model
+characterized by the algebraic decay of a number of correla-                        on the kagome lattice, for which the variational energy of the
+tions, with wave vectors corresponding to diﬀerences between                        algebraic spin liquid wave function [25] is close to the best
+the Dirac cone locii.   In our case for example the algebraic                       numerical estimates [37,38],  yet DMRG results have given
+spin-orbital correlations are modulated with wave vector M in                       strong evidence in favor of a gapped Z2  spin liquid [37].  In
+the standard honeycomb Brillouin zone, and this corresponds                         the present case,  the projected fermionic wave function has
+to the distance between two Dirac cones in the π ﬂux state.                         not just been tested for its energy, but correlations have been
+Another important aspect of this wave function is that it has                       shown to be in remarkable agreement with ED up to interme-
+been shown that it can describe an extended phase in param-                         diate distances.  So we believe that the case is strong, but not
+eter space and not just an unstable ﬁne-tuned point [24,36].                        closed.
+Upon adding perturbations of suitable strength, many diﬀerent                          In any case, the fact that the ground state is a quantum spin-
+phases can be found in the vicinity of an algebraic spin-orbital                    orbital liquid is quite ﬁrmly established.  This result is quite
+liquid [24], making the present model an interesting starting                       interesting  in  view  of  the  liquid  behavior  reported  recently
+point for further explorations of exotic phases in spin-orbital                     in Ba3CuSb2O9.  A detailed comparison will clearly require
+                                                                                                                                                                6
+
+some  adaptation  of  the  present  model,  in  particular  to  take
+into account the additional magnetic Cu sites present in the
+system on top of the honeycomb lattice.  Still, the absence of
+orbital order reported in the present paper is consistent with
+the experimental results.
+   Finally,  we  note  that  the  SU(N)  Heisenberg  model  is  a
+rather accurate eﬀective model for the 1/N-ﬁlled Mott insu-
+lating phase of alkaline-earth metal atoms with N internal de-
+grees of freedom loaded in an optical lattice [39–41].   Cur-
+rently the main issue in that ﬁeld is to reach low enough en-
+tropies to observe correlations typical of long-range order, but
+the next step will deﬁnitely be to realize exotic quantum states.
+In that respect, the N  = 4 case on the honeycomb lattice ap-                      FIG. 7. (a) The honeycomb lattice is mapped to a square lattice with
+pears to be a very strong candidate.                                               brick-wall  structure.   There  is  no  Hamiltonian  term  between  sites
+                                                                                   connected by a dotted line.  A square lattice iPEPS is used for this
+                                                                                   lattice, where we choose the bond dimension along the dotted lines
+                   III.    ACKNOWLEDGMENTS                                         as  D  =  1.   (b) Ordered moment as a function of inverse χ which
+                                                                                   controls the accuracy of the contraction of the iPEPS. The values of
+   The ED simulations have been performed on machines of                           m for diﬀerent bond dimensions D only slightly depend onχ.
+the platform ”Scientiﬁc computing” at the University of Inns-
+bruck - supported by the BMWF, and the iPEPS simulations
+on the Brutus cluster at ETH Zurich.  We thank the support                         site.   It  can  be  seen  as  a  two-dimensional  generalization  of
+of the Swiss National Science Foundation,  MaNEP, and the                          matrix product states - the class of variational states underly-
+Hungarian OTKA Grant No. K73455.                                                   ing the famous density matrix renormalization group (DMRG)
+                                                                                   method [46]. On the square lattice each tensor      T pi jkl has a phys-
+                         Appendix A: Methods                                       ical index  p carrying the local Hilbert space of a lattice site
+                                                                                   with dimension d, and four auxiliary bond indices i, j, k, l with
+                    1.    Linear ﬂavor-wave theory                                 dimension D which connect to the four neighboring tensors.
+                                                                                   Thus, each tensor consists of dD4 variational parameters, and
+                                                                                   by changing the bond dimension D the accuracy of the ansatz
+   The linear ﬂavor-wave theory (LFWT) is a method to treat                        can be systematically controlled. A D = 1 PEPS simply corre-
+harmonic  quantum  ﬂuctuations  on  top  of  a  mean-ﬁeld  (or                     sponds to a site factorized wave function (a product state), and
+Hartree) solution based on a site-factorized variational wave                      upon increasing D quantum ﬂuctuations can be systematically
+function  [42, 43].   It  starts  from  a  Schwinger  boson  repre-                taken into account.
+sentation of the SU(4) operators with 4 types of bosons.  In                           An inﬁnite PEPS (iPEPS) [47,48] consists of a unit cell
+a mean-ﬁeld ground state, each site has a well deﬁned color.                       of  Lx× Ly  =  NT  tensors  which  is  periodically  repeated  in
+The corresponding boson is assumed to condense, and the re-                        the lattice to represent a wave function in the thermodynamic
+sulting Hamiltonian is a bosonic quadratic form. On a nearest-                     limit. We use the iPEPS method developed for the square lat-
+neighbor bond with colorα on site i and colorβ on site  j, it is                   tice described in Refs. [20,47,49] to simulate the model on
+given byHfw = A†i jAi j−1, with A†i j = b†α, j+bβ,i where b† and b                 the honeycomb lattice by mapping it onto a brick-wall lattice
+are bosonic operators. In a given mean-ﬁeld ground state, the                      as illustrated in Fig.7(a). The bond dimension of the auxiliary
+LFWT Hamiltonian is the sum of independent Hamiltonians                            bonds connecting two sites which do not directly interact (dot-
+that describe the motion of bosons on the connected clusters                       ted lines) can be chosen as D = 1. This ansatz is equivalent to
+spanned by pairs of colors.  The zero-point energy per bond                        an iPEPS with only three auxiliary indices on the honeycomb
+tends to increase with the cluster size,  and is minimal on a                      lattice. The advantage of this mapping is that the codes devel-
+2-site cluster, when the ground state energy of the Hamilto-                       oped for the square lattice only require minor modiﬁcations to
+nian is equal to−1, i.e., there is no zero-point contribution to                   simulate models on the honeycomb lattice.
+the energy.  By contrast, larger clusters lead to ﬁnite frequen-                       Describing the iPEPS method in full detail is beyond the
+cies, hence to strictly positive contributions to the zero-point                   scope of this paper and we therefore only mention the most
+energy.                                                                            important  technicalities  with  corresponding  references  and
+                                                                                   details on the simulation parameters in the following.  For an
+                                                                                   introduction to PEPS and iPEPS we refer to Refs. [45,49].
+       2.    Inﬁnite projected entangled-pair states (iPEPS)                           The optimization of the tensors (i.e.  ﬁnding the best vari-
+                                                                                   ational  parameters)  is  done  through  imaginary  time  evolu-
+   A  projected  entangled-pair  state  (PEPS)  [44, 45],  also                    tion, ﬁrst with the so-called simple update (see Refs. [49,50])
+called tensor product state, is a variational ansatz where the                     which  is  equivalent  to  the  time-evolving  block  decimation
+wave function of a two-dimensional system is eﬃciently rep-                        method in one dimension [51,52].   The solution is used as
+resented by a product of tensors, with one tensor per lattice                      an initial state for an imaginary time evolution using the full
+                                                                                                                                                               7
+
+update  [47, 49],  which  is  computationally  more  expensive,                                   4.    Fermionic Variational Monte Carlo
+but more accurate than the simple update, since the full wave
+function  is  taken  into  account  for  the  truncation  of  a  bond                 The variational wave function for the algebraic spin-orbital
+index.  We use a second order Trotter-Suzuki decomposition                         liquid is a Gutzwiller projected noninteracting Fermi sea at
+with time steps down to dτ =  10−3.  For large values of D a                       quarter ﬁlling:
+larger time step dτ = 10−2 is used, where the estimated Trotter
+error is small compared to symbol sizes (e.g. below 0.5% for                                                 ∑      4∏
+the ordered moment m (2)).                                                                           |Ψ⟩ =             w{ jα}| jα1 jα2... jαN/4⟩                (A1)
+   Expectation values of observables can be computed by con-                                                  { j}α=1
+tracting  the  tensor  network,  i.e.   by  computing  the  trace  of
+the product of all tensors. For the approximate contraction of                     where  jαl  denotes the position of the l-th fermion with colorα,
+the iPEPS we use the corner transfer matrix method described                       and the summation is over the all N!/((N/4)!)4 possible dis-
+in Refs.  [49,53, 54].   The accuracy  of this  contraction can                    tributions of the fermions so that each site is single occupied
+be controlled by the so-called boundary dimension χ, where                         (i.e.{ jα}∩{ jβ} is an empty set forα,β). The weight of each
+we used values up to χ =  500 (typically up to χ =  350) for                       conﬁguration is given by the
+large D. Observables like the energy and the ordered moment                                          ⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐                                  ⏐⏐⏐⏐⏐⏐⏐⏐⏐⏐
+are extrapolated inχ, with an extrapolation error being small                                           ξ1( jα1)  ξ2( jα1)  ...  ξN/4( jα1)
+compared to symbol sizes.  An example is shown in Fig.7(b)                                 w{ jα} =        ...      ...    ...    ...                     (A2)
+for the ordered moment m (2).                                                                         ξ1( jα
+   To increase the eﬃciency of the method we implemented                                                   N/4) ξ2( jαN/4) ... ξN/4( jαN/4)
+a Zq symmetry in the tensors (see Refs. [55,56]) which is a                        Slater-determinant,   where ξk( j)   is   the   amplitude   of   the
+discrete subgroup of SU(4). This implies that the tensors have                     fermion  at  site  j  in  the  k-th  eigenfunction  of  the  hopping
+a block structure (similar to a block diagonal matrix) which                       Hamiltonian
+reduces the computational cost considerably.
+   Since  iPEPS  is  an  ansatz  for  an  inﬁnite  system,  symme-                                            ∑     4∑ (χi, j f†
+tries such as SU(4) or translational symmetry may be sponta-                                       H f  =−                    j,α fi,α + h.c.) .             (A3)
+neously broken. In order to test diﬀerent types of translational                                              ⟨i, j⟩α=1
+symmetry breaking we compared the variational energies ob-
+tained with diﬀerent unit cell sizes. We found two competing                       The expectation values of operators with this variational wave
+low-energy states with unit cell sizes 2× 2 and 4× 4, shown in                     function are evaluated by a Monte Carlo sampling [27,28].
+Fig.3, which have similar energies for large bond dimension.                       The variational wave function with Majorana fermions is de-
+We note that broken symmetries can be an artifact of a ﬁnite                       scribed in detail in Ref. [8].
+bond dimension D, and that the symmetry can be restored if D                          The diﬀerent trial states correspond to diﬀerent choices of
+is suﬃciently large. In other words, a classical or a low entan-                   theχi, j hopping parameters.  In theπ-ﬂux state|χi, j| = 1 and
+glement solution (small D) might exhibit order, but this order                     the phases are chosen so that an electron hopping around the
+can be destroyed by quantum ﬂuctuations which are systemat-                        hexagon picks up a minus sign, ∏6k=1χik,ik+1  =−1, where the
+ically included upon increasing D.  Therefore, it is important                     product is over the bonds of a hexagon. This can be realized in
+to study order parameters as a function of D to verify if they                     many ways.  Here we choose real hopping amplitudes, where
+are ﬁnite in the large D limit.                                                    every hexagon has a single bond with a χi j  =−1, while the
+                                                                                   rest of the bonds have +1, as shown in Fig.5(a). Furthermore,
+                                                                                   we allow for antiperiodic boundary conditions when a degen-
+                       3.    Exact diagonalization                                 eracy of quarter ﬁlled Fermi sea needs to be removed for a
+                                                                                   given cluster.
+   We  have  performed  exact  diagonalizations  of  the  Hamil-                      We considered two families of ﬁnite size clusters with the
+tonian (1) for selected ﬁnite size samples of up to     N  =  24                   full D6 symmetry of the honeycomb lattice:  (i) clusters with
+sites.  The energies of the samples with 8,14,18 and 24 sites                      N = 2(2n)2 sites deﬁned by the lattice vectors g1 = (√3, 0)n
+are reported with star symbols in Fig.2.  Note that only the                       and g2  =  (√3/2, 3/2)n, where n is an integer (N  =  72, 200,
+samples with 8 and 24 sites can form a SU(4) singlet ground                        392, and 648 site clusters); (ii) clusters with N = 6(2n)2 sites
+state, and this explains the relatively high energy per site for                   with g1  = (3√3/2, 3/2)n and g2  = (0, 3)n, (N  =24, 96, 216,
+the samples with 14 and 18 sites.  Note also that due to com-                      384, 600).
+putational limitations we were only able to calculate the en-                         We use Monte Carlo sampling of the projected wave func-
+ergy and eigenfunction of the ground state in the completely                       tion|Ψ⟩ to evaluate physical quantities.  The elementary step
+symmetric representation of the spatial symmetry group of the                      is the exchange of two randomly chosen fermions with dif-
+N = 24 sample (the Hilbert space in this symmetry sector con-                      ferent colors.  To speed up the convergence we used impor-
+tains 4’008’417’658 states, including a cyclic color permuta-                      tance sampling,  with acceptance ratios deﬁned according to
+tion symmetry). Since this sector is the absolute ground state                     the Metropolis algorithm: the new conﬁguration is always ac-
+for the N = 8 sample, we expect this sector to host the ground                     cepted if its weight wnew is higher than the weight wold of the
+state for N = 24 as well.                                                          old conﬁguration, but for wnew < wold it is accepted only with
+                                                                                                                                                                       8
+
+a  probability  wnew/wold.   The  conﬁgurations  are  thus  repre-                     supposing that the ground state is a singlet wave function – as
+sented with a probability  p{ j}  proportional to their weight in                      it is the case when the hopping Hamiltonian is independent of
+the wave function:                                                                     the colors.  The measurement of the diagonal⟨nβknβl⟩ correla-
+                                p{ j}∝|w{ j}|2,                               (A4)     tion functions is quite simple using the importance sampling,
+                                                                                                             ⟨nβ     ⟩
+where  w{ j}  =  ∏4α=1 w{ jα}  denotes  the  coeﬃcient  of|{ j}⟩  =                                             knβl  MC =  N({k, l}⊂{ jβ})NMC    ,                   (A6)
+⊗4α=1| jα1 jα2... jαN/4⟩  in  the  projected  fermionic  state|Ψ⟩,  see
+Eq. (A2). We set the number of elementary steps between two                            where N({k, l}⊂{ jβ}) denotes the number of times both k and l
+measurements large enough to avoid autocorrelation eﬀects.                             sites were occupied withβ fermion among the NMC measured
+See TableIfor details. We also performed a binning analysis                            conﬁgurations.
+as a further test for the independence of the measurements.                               With  a  little  more  eﬀort  one  can  directly  calculate  the
+The statistical error for diﬀerent bin sizes did not show any                          oﬀ-diagonal ⟨Pk,l⟩  correlation  functions  as  well.   Using  the
+change, verifying once more that the sampling distances were                           fermionic  representation  for  thePk,l  exchange  operator,  the
+large enough. Furthermore, for each system we made several                             convenient  form  that  follows  the  convention  of  the  fermion
+(5 – 10) runs with randomly chosen starting conﬁgurations to                           ordering in the wave function is given as
+independently verify the error bars obtained from the binning                                       ∑                         ∑
+analysis.                                                                                   Pk,l =       Sβα(k)Sαβ(l) =−            f†α (k) f†β (l) fβ (k) fα (l)     (A7)
+                                                                                                     αβ                        αβ
+             N    τa.c.     ∆n   ratio  number of measurements
+            24      22   1000    45.5                             107                  In this case one follows the same importance sampling as be-
+            72    150    1000      6.7                            107                  fore, although the measurement itself is more complicated:
+            96    260    2000      7.7                            107                                               ∑                             ⏐⏐⏐{˜j}⟩
+           200    970    5000      5.1                        2· 106                                    ⟨Pk,l⟩ =      { j},{˜j}  ¯w{ j}w{˜j}⟨{ j}|Pk,l∑
+           216   1080    5000      4.6                        2· 106                                                ∑             { j}|w{ j}|2
+           384   2920   20000      6.8                        2· 106                                                  { j}|w{ j}|2 w{ j′}w{ j} sk,l({ j})
+           392   3340   20000      6.0                        2· 106                                            =          ∑
+           600   7080   40000      5.6                            106                                                      ∑{ j}|w{ j}|2
+           648   8100   40000      4.9                            106                                           =    1           w{ j′}
+                                                                                                                    NMC    { j}MCw{ j} sk,l({ j}),                   (A8)
+
+TABLE I. τa.c. autocorrelation times for the two site correlation func-                where{ j′} is the conﬁguration that leads to{ j} by exchanging
+tions compared to the number of elementary step between two mea-                       the color of fermions on sites k and l, and the sum in the last
+surements (∆n).                                                                        equation is over the measured conﬁguration{ j}MC. Following
+                                                                                       Eq. (A7),  the sign        sk,l({ j}) is 1 if the colors of fermions on
+   We  measured  diagonal  and  oﬀ-diagonal  operators.    The                         sites k and l in the conﬁguration{ j} are the same, and−1 if
+spin-spin correlation function, the average of the oﬀ-diagonal                         the colors are diﬀerent.  We have explicitly veriﬁed that the
+Pk,l can be expressed using the diagonal nβknβl  operator (where                       Eq. (A5) holds.                                    ⟩ as well, here for each
+nβk is the occupation number on site k for the fermion of color                           Similarly one can calculate ⟨Pi jPkl
+β) as                                                                                  { j} conﬁguration|{ j}⟩ =Pi jPkl|{ j′}⟩.  For the sign one should
+                                                                                       take sk,l({ j})si, j({ j}), here we assumed that the sites i, j,k, and l
+                          ⟨Pk,l⟩ = 20⟨nβknβl⟩− 1,                        (A5)          are all diﬀerent.
+
+
+
+
+
+ [1]J.  Schlappa,  K.  Wohlfeld,  K.  J.  Zhou,  M.  Mourigal,  M.  W.                   [4]L. F. Feiner, A. M. Ole     ´s, and J. Zaanen, Quantum melting of
+      Haverkort,  V.  N.  Strocov,  L.  Hozoi,  C.  Monney,  S.  Nishi-                      magnetic order due to orbital ﬂuctuations, Phys. Rev. Lett. 78,
+      moto, S. Singh, et al., Spin-orbital separation in the quasi-one-                      2799 (1997).
+      dimensional Mott insulator Sr2CuO3, Nature 485, 82 (2012).                         [5]Y. Q. Li, M. Ma, D. N. Shi, and F. C. Zhang,      SU(4) theory for
+ [2]J. van den Brink, Z. Nussinov, and A. M. Ole     ´s, Frustration in                      spin systems with orbital degeneracy, Phys. Rev. Lett. 81, 3527
+      systems with orbital degrees of freedom, in Introduction to Frus-                      (1998).
+      trated Magnetism, edited by C. Lacroix, P. Mendels, and F. Mila                    [6]G.   Khaliullin   and   S.   Maekawa,        Orbital   liquid   in   three-
+      (Springer Berlin Heidelberg, 2011), vol. 164 of Springer Series                        dimensional Mott insulator: LaTiO3, Phys. Rev. Lett. 85, 3950
+      in Solid-State Sciences, pp. 629–670, ISBN 978-3-642-10589-                            (2000).
+      0.                                                                                 [7]F. Vernay, K. Penc, P. Fazekas, and F. Mila,      Orbital degeneracy
+ [3]S. Ishihara, M. Yamanaka, and N. Nagaosa,      Orbital liquid in                         as a source of frustration in LiNiO2, Phys. Rev. B 70, 014428
+      perovskite transition-metal oxides, Phys. Rev. B 56, 686 (1997).                       (2004).
+                                                                                                                                                                                   9
+
+ [8]F. Wang and A. Vishwanath,      Z2 spin-orbital liquid state in the                      [28]C. Gros,        Physics of projected wavefunctions, Annals of Physics
+      square lattice Kugel-Khomskii model, Phys. Rev. B 80, 064413                                  189, 53 (1989).
+      (2009).                                                                                [29]I. A      ﬄeck and J. B. Marston, Large-n limit of the Heisenberg-
+ [9]J. Chaloupka and A. M. Ole     ´s, Spin-orbital resonating valence                              Hubbard  model:   Implications  for  high-Tc  superconductors,
+      bond liquid on a triangular lattice: Evidence from ﬁnite-cluster                              Phys. Rev. B 37, 3774 (1988).
+      diagonalization, Phys. Rev. B 83, 094406 (2011).                                       [30]T.  A.  Kaplan,  P.  Horsch,  and  P.  Fulde,         Close  relation  be-
+[10]Y. Kitaoka, T. Kobayashi, A. K       ¯oda, H. Wakabayashi, Y. Niino,                            tween  Localized-Electron  magnetism  and  the  paramagnetic
+      H. Yamakage, S. Taguchi, K. Amaya, K. Yamaura, M. Takano,                                     wave function of completely itinerant electrons, Phys. Rev. Lett.
+      et al., Orbital frustration and resonating valence bond state in                              49, 889 (1982).
+      the  spin-1/2  triangular  lattice  LiNiO2,  J.  Phys.  Soc.  Jpn.  67,                [31]M.  Hermele,        SU(2)  gauge  theory  of  the  Hubbard  model  and
+      3703 (1998).                                                                                  application to the honeycomb lattice, Phys. Rev. B 76, 035125
+[11]F.  Reynaud,  D.  Mertz,  F.  Celestini,  J.  Debierre,  A.  M.  Gho-                           (2007).
+      rayeb, P. Simon, A. Stepanov, J. Voiron, and C. Delmas, Orbital                        [32]A.  F.  Albuquerque,  D.  Schwandt,  B.  Het       ´enyi,  S.  Capponi,
+      frustration  at  the  origin  of  the  magnetic  behavior  in  LiNiO2,                        M. Mambrini, and A. M. L¨auchli, Phase diagram of a frustrated
+      Phys. Rev. Lett. 86, 3638 (2001).                                                             quantum antiferromagnet on the honeycomb lattice:  Magnetic
+[12]V. Fritsch, J. Hemberger, N. B       ¨uttgen, E. Scheidt, H. Krug von                           order versus valence-bond crystal formation, Phys. Rev. B 84,
+      Nidda, A. Loidl, and V. Tsurkan, Spin and orbital frustration in                              024406 (2011).
+      MnSc2S4 and FeSc2S4, Phys. Rev. Lett. 92, 116401 (2004).                               [33]B. K. Clark, D. A. Abanin, and S. L. Sondhi,        Nature of the spin
+[13]M. V. Mostovoy and D. I. Khomskii,        Orbital ordering in frus-                             liquid state of the Hubbard model on a honeycomb lattice, Phys.
+      trated Jahn-Teller systems with 90◦ exchange, Phys. Rev. Lett.                                Rev. Lett. 107, 087204 (2011).
+      89, 227203 (2002).                                                                     [34]B.  Frischmuth,  F.  Mila,  and  M.  Troyer,         Thermodynamics  of
+[14]S.  Nakatsuji,  K.  Kuga,  K.  Kimura,  R.  Satake,  N.  Katayama,                              the one-dimensional SU(4) symmetric spin-orbital model, Phys.
+      E. Nishibori, H. Sawa, R. Ishii, M. Hagiwara, F. Bridges, et al.,                             Rev. Lett. 82, 835 (1999).
+      Spin-Orbital Short-Range order on a Honeycomb-Based lattice,                           [35]F. F. Assaad,        Phase diagram of the half-ﬁlled two-dimensional
+      Science 336, 559 (2012).                                                                      SU(N)  Hubbard-Heisenberg  model:   A  quantum  monte  carlo
+[15]K.  I.  Kugel’  and  D.  I.  Khomski       ˘i,  The  Jahn-Teller  eﬀect  and                    study, Phys. Rev. B 71, 075103 (2005).
+      magnetism:  transition  metal  compounds,  Soviet  Physics  Us-                        [36]W. Rantner and X.-G. Wen,        Electron spectral function and al-
+      pekhi 25, 231 (1982).                                                                         gebraic spin liquid for the normal state of underdoped high Tc
+[16]M. van den Bossche, F. Zhang, and F. Mila,        Plaquette ground                              superconductors, Phys. Rev. Lett. 86, 3871 (2001).
+      state  in  the  two-dimensional  SU(4)  spin-orbital  model,  Eur.                     [37]S. Yan, D. A. Huse, and S. R. White,        Spin-Liquid ground state
+      Phys. J. B 17, 367 (2000).                                                                    of  the  S  =  1/2  kagome  Heisenberg  antiferromagnet,  Science
+[17]M. van den Bossche, P. Azaria, P. Lecheminant, and F. Mila,                                     332, 1173 (2011).
+      Spontaneous plaquette formation in the SU(4) Spin-Orbital lad-                         [38]A. M. L       ¨auchli, J. Sudan, and E. S. Sørensen, Ground-state en-
+      der, Phys. Rev. Lett. 86, 4124 (2001).                                                        ergy and spin gap of spin- 12  kagom´e-Heisenberg antiferromag-
+[18]H. Hung, Y. Wang, and C. Wu,        Quantum magnetism in ultra-                                 netic clusters: Large-scale exact diagonalization results, Phys.
+      cold alkali and alkaline-earth fermion systems with symplectic                                Rev. B 83, 212401 (2011).
+      symmetry, Phys. Rev. B 84, 054406 (2011).                                              [39]M.  A.  Cazalilla,  A.  F.  Ho,  and  M.  Ueda,        Ultracold  gases  of
+[19]E. Szirmai and M. Lewenstein,       Exotic magnetic orders for high-                            ytterbium:  ferromagnetism and Mott states in an SU(6) fermi
+      spin ultracold fermions, EPL (Europhysics Letters) 93, 66005                                  system, New J. Phys. 11, 103033 (2009).
+      (2011).                                                                                [40]M.  Hermele,  V.  Gurarie,  and  A.  M.  Rey,        Mott  insulators  of
+[20]P.  Corboz,  A.  M.  L       ¨auchli,  K.  Penc,  M.  Troyer,  and  F.  Mila,                   ultracold  fermionic  alkaline  earth  atoms:   Underconstrained
+      Simultaneous  dimerization  and  SU(4)  symmetry  breaking  of                                magnetism and chiral spin liquid, Phys. Rev. Lett. 103, 135301
+      4-Color fermions on the square lattice,  Phys. Rev. Lett. 107,                                (2009).
+      215301 (2011).                                                                         [41]A. V. Gorshkov, M. Hermele, V. Gurarie, C. Xu, P. S. Julienne,
+[21]P. Corboz, K. Penc, F. Mila, and A. M. L       ¨auchli, Simplex solids                          J. Ye, P. Zoller, E. Demler, M. D. Lukin, and A. M. Rey, Two-
+      in SU(N) Heisenberg models on the kagome and checkerboard                                     orbital SU(N) magnetism with ultracold alkaline-earth atoms,
+      lattices, Phys. Rev. B 86, 041106 (2012).                                                     Nat Phys 6, 289 (2010).
+[22]X.  Wen,         Quantum  orders  and  symmetric  spin  liquids,  Phys.                  [42]N.  Papanicolaou,        Pseudospin  approach  for  planar  ferromag-
+      Rev. B 65, 165113 (2002).                                                                     nets, Nucl. Phys. B 240, 281 (1984).
+[23]O.  I.  Motrunich,        Variational  study  of  triangular  lattice  spin-             [43]A. Joshi, M. Ma, F. Mila, D. N. Shi, and F. C. Zhang,        Elemen-
+      1/2  model  with  ring  exchanges  and  spin  liquid  state  in κ-                            tary  excitations  in  magnetically  ordered  systems  with  orbital
+      (ET)2Cu2(CN)3, Phys. Rev. B 72, 045105 (2005).                                                degeneracy, Phys. Rev. B 60, 6584 (1999).
+[24]M.  Hermele,  T.  Senthil,  and  M.  P.  A.  Fisher,        Algebraic  spin              [44]F.  Verstraete  and  J.  I.  Cirac,        Renormalization  algorithms  for
+      liquid as the mother of many competing orders, Phys. Rev. B                                   quantum-many  body  systems  in  two  and  higher  dimensions,
+      72, 104404 (2005).                                                                            arXiv:cond-mat/0407066 (2004).
+[25]Y. Ran, M. Hermele, P. A. Lee, and X. Wen,        Projected-Wave-                        [45]F. Verstraete, V. Murg, and J. I. Cirac,        Matrix product states,
+      Function study of the spin-1/2 Heisenberg model on the kagom´e                                projected entangled pair states,  and variational renormaliza-
+      lattice, Phys. Rev. Lett. 98, 117205 (2007).                                                  tion  group  methods  for  quantum  spin  systems,  Advances  in
+[26]A. Paramekanti and J. B. Marston,        SU(N) quantum spin mod-                                Physics 57, 143 (2008).
+      els: a variational wavefunction study, Journal of Physics: Con-                        [46]S. R. White,        Density matrix formulation for quantum renormal-
+      densed Matter 19, 125215 (2007).                                                              ization groups, Phys. Rev. Lett. 69, 2863 (1992).
+[27]H. Yokoyama and H. Shiba,        Variational Monte-Carlo studies of                      [47]J. Jordan, R. Or       ´us, G. Vidal, F. Verstraete, and J. I. Cirac, Clas-
+      Hubbard model. I, J. Phys. Soc. Jpn. 56, 1490 (1987).                                         sical simulation of Inﬁnite-Size quantum lattice systems in two
+                                                                                                    spatial dimensions, Phys. Rev. Lett. 101, 250602 (2008).
+                                                                                                                                                                                10
+
+[48]P. Corboz, S. R. White, G. Vidal, and M. Troyer,        Stripes in the                   [52]R. Or       ´us and G. Vidal, Inﬁnite time-evolving block decimation
+      two-dimensional  t-J  model  with  inﬁnite  projected  entangled-                             algorithm beyond unitary evolution, Phys. Rev. B 78, 155117
+      pair states, Phys. Rev. B 84, 041108 (2011).                                                  (2008).
+[49]P.  Corboz,  R.  Or       ´us,  B.  Bauer,  and  G.  Vidal,  Simulation  of              [53]T. Nishino and K. Okunishi,        Corner Transfer Matrix Renormal-
+      strongly  correlated  fermions  in  two  spatial  dimensions  with                            ization Group Method, J. Phys. Soc. Jpn. 65, 891 (1996).
+      fermionic  projected  entangled-pair  states,  Phys.  Rev.  B  81,                     [54]R. Or       ´us and G. Vidal, Simulation of two-dimensional quantum
+      165104 (2010).                                                                                systems on an inﬁnite lattice revisited:  Corner transfer matrix
+[50]H. Jiang,  Z. Weng,  and T. Xiang,        Accurate Determination of                             for tensor contraction, Phys. Rev. B 80, 094403 (2009).
+      Tensor Network State of Quantum Lattice Models in Two Di-                              [55]S. Singh,  R. N. C. Pfeifer,  and G. Vidal,        Tensor network de-
+      mensions, Phys. Rev. Lett. 101, 090603 (2008).                                                compositions in the presence of a global symmetry, Phys. Rev.
+[51]G. Vidal,        Eﬃcient Classical Simulation of Slightly Entangled                             A 82, 050301 (2010).
+      Quantum Computations, Phys. Rev. Lett. 91, 147902 (2003).                              [56]B.  Bauer,  P.  Corboz,  R.  Or       ´us,  and  M.  Troyer,  Implementing
+                                                                                                    global abelian symmetries in projected entangled-pair state al-
+                                                                                                    gorithms, Phys. Rev. B 83, 125106 (2011).

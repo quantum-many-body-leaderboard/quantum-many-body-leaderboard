@@ -1,0 +1,255 @@
+Simulating a two-dimensional frustrated spin system with fermionic resonating-valence-bond states
+
+                                                      Chung-Pin  Chou1  and  Hong-Yi  Chen2
+                                   1Beijing Computational Science Research Center,Beijing 100084,  China and
+                                2Department of Physics, National Taiwan Normal University, Taipei 116, Taiwan
+
+                    The frustrated Heisenberg J1− J2 model on a square lattice is numerically investigated by variational Monte
+                 Carlo simulations. We propose a antiferromagnetic fermion resonating-valence-bond (AF-fRVB) state that has
+                 ability to examine the entire phase diagram in the J1− J2  model.  Two phase transition points,  the second
+                 order  around J2/J1  =  0.45  and  the  ﬁrst  order  around J2/J1  =  0.6,  can  be  extracted  more  clearly  than
+                 the conventional bosonic RVB state.   At the maximally frustrated point (J2/J1  =  0.5),  the AF-fRVB state
+                 shows the variational ground-state energy in the thermodynamic limit very close to the one estimated by the
+                 projected entangled  pair state at  the largest  bond dimension available.   On the other  hand,  in the frustrated
+                 regime 0.4  <∼  J2/J1 ≤  0.5,  AF-fRVB  states  with s+−  (using  the  terminology  in  the  ﬁeld  of  iron-based
+                 superconductors) and dxy pairing symmetries are degenerate in the thermodynamic limit, implying the existence
+                 of gapless Dirac excitations in the spinon spectrum.
+
+                 PACS numbers: 75.10.Kt,75.10.Jm,71.10.Hf
+
+
+   Introduction.   Frustration  is  one  of  the  simplest  concepts              critical  points23,  it  is  very  difﬁcult  to  distinguish  the  PEPS
+to  induce  a  quantum  phase  transition  in  magnetic  systems.                 with  similar  energies  but  different  physical  properties.   On
+Quantum spin liquids, searched for both theoretically and ex-                     the  other  hand,  since  the  Gutzwiller  projection  enables  the
+perimentally  over  decades,  could  be  one  of  the  products  in               ground  state  to  recover  symmetries  lost  in  the  BCS  Hamil-
+frustrated spin models1,2.  Notably, studies of quantum phase                     tonian, a Gutzwiller-projected BCS wave function is invariant
+transitions between spin-liquid phases and adjacent magnet-                       with respect to the SU(2) transformation implying high de-
+ically  ordered  phases  are  important  to  understand  quantum                  generacies after the projection. An ideal Gutzwiller-projected
+spin liquids.  To tackle the problem about the quantum phase                      wave function for the 2D frustrated Heisenberg model can be
+transition, a systematic analysis of the detailed ground-state                    thus  obtained  by  using  gap  functions  with  different  pairing
+phase  diagram  of  frustrated  spin  systems  is  required.   The                symmetries24.
+zero-temperature phase diagram of the spin-1/2J1−J2 square                            In  this  work,  we  simply  extend  the  Gutzwiller-projected
+lattice model has been reported by exact diagonalization (ED)                     BCS  wave  function  to  construct  the  fermionic  RVB  state
+calculations3,4 and large-scale density matrix renormalization                    which has explicit AF magnetic orders, e.g.  checkerboard or
+group (DMRG) studies5,6.  It is well known that the ground                        collinear long-range patterns. We call it the AF fermion RVB
+state displays a checkerboard antiferromagnetic (AF) order at                     (AF-fRVB) state. The variational framework can demonstrate
+smallJ2/J1 and a collinear AF order at largeJ2/J1.  How-                          the  phase  transition  between  the  magnetic  order  and  quan-
+ever, the existence of a gapless or gapful quantum spin liquid                    tum spin disorder.  Thus, this idea allows us to determine the
+between checkerboard and collinear AF ordered phases has                          ground-state phase diagram of theJ1−J2 model by using the
+still remained unsolved.                                                          VMC technique. Our main ﬁndings are the following: (1) the
+   To  date,  most  of  variational  Monte  Carlo  (VMC)  studies                 zero-temperature phase diagram is successfully reproduced by
+of the J1−J2  model mainly focus on the maximally frus-                           the AF-fRVB wave function;  (2) a continuous phase transi-
+trated regime (J2/J1∼  0.5) and search a possible quantum                         tion nearJ2/J1∼ 0.45 and clear ﬁrst-order phase transition
+spin  liquid  by  using  either  Schwinger  bosonic  or  fermionic                at J2/J1  =  0.6 are numerically conﬁrmed;  (3) a much less
+resonating-valence-bond (RVB) wave functions7–13. The RVB                         computational  cost in  the  AF-fRVB wave  function than  the
+theory is the ﬁrst proposal by Anderson to describe the quan-                     PEPS is performed.  In particular, at J2/J1  =  0.5, the best
+tum spin liquid in a two-dimensional (2D) spin-1/2 Heisen-                        energy obtained from the AF-fRVB state is very close to the
+berg model14.  Aftermentioned, the bosonic RVB wave func-                         one reached by the PEPS with rather large bond dimension;
+tion,  categorized  by  the  projective  symmetry  group15,  has                  (4) in the highly frustrated regime, the next-nearest-neighbor
+been widely used to study different spin models16–18.  On the                     pairing symmetry of the AF-fRVB state can be eitherdxy  or
+other hand, the fermionic RVB wave function, constructed by                       s+−.  TheSU(2) symmetry suggests that the BCS Hamilto-
+the Gutzwiller projection onto BCS mean-ﬁeld states, has pre-                     nian with Dirac nodes reﬂects the gapless nature of the physi-
+dicted the existence of a gapless spin liquid in several different                cal excitation spectrum.
+lattice structures19–21.  However, both bosonic and fermionic                         Numerical Method. We begin with the Hamiltonian,
+RVB states fail to demonstrate the quantum phase transition                                  H =J1       ∑     Si· Sj +J2        ∑      Si· Sj,              (1)
+involving the long-range magnetic order.
+   Recently, a tremendous numerical effort using the projected                                          <i,j>                  ≪i,j≫
+entangled  pair  states  (PEPS)  has  been  performed.   The  nu-                 where<i,j > and≪i,j≫ denote nearest and next-nearest
+merical  result  shows  some  missing  data  in  a  large  part  of               neighbors, respectively.  Si is the spin operator at sitei, and
+the  collinear  regime22.    It  can  be  expected  that  when  the               J1≡ 1,J2 > 0. We consider theL×L square lattice with pe-
+ground  state  is  on  the  verge  of  various  instabilities  around             riodic boundary condition of sizeL = 8, 16, 20, 24. The AF-
+                                                                                                                                                              2
+
+fRVB wave function we used here is based on the fermionic
+projective ansatz.  The Gutzwiller-projected wave function in
+theJ1−J2 model for 0≤J2≤ 1 is given by
+
+                  |ΨAF−fRVB⟩ =  ˆPJ ˆPG|Ψ0⟩,                        (2)
+
+where  ˆPG≡ ∏i (1− ˆni↑ˆni↓) and  ˆPJ is the spin-spin Jastrow
+correlator.  ˆniσ  = c†iσciσ is the local density.  The mean-ﬁeld
+wave function|Ψ0⟩ is constructed by diagonalizing the mean-
+ﬁeld Hamiltonian,
+
+    HMF  = −   ∑              tijc†iσcjσ + ∑      ∆ijc†i↑c†i↓ +H.c.
+                     <i,j>,σ                  i,j
+                + ∑       σmic†iσciσ.                                          (3)
+                     i,σ
+Here  we  only  consider  the  nearest  neighbor  hopping  and
+tij≡ 1. The real pairing amplitude ∆ij is taken as the nearest
+neighbor (∆1) term and the next nearest neighbor (∆2) term.
+They can have different values along directions mutually per-
+pendicular, e.g. ∆1,x, ∆1,y and ∆2,x+y, ∆2,x−y.
+   Based on the pairing symmetry, the projected state with the
+constraint of one fermion per site can describe different spin                    FIG. 1: (a) The optimized energy per site of the AF-fRVB states on
+liquids  with  the  gapped  or  gapless  spinon  spectrum15.   De-                the  lattice  with N  =  L× L  sites  versus J2.   (b)  The  variational
+pending on the sign structure of ∆1 and ∆2 along both per-                        phase diagram for the J1− J2  model on the square lattice.  Filled
+pendicular directions, we can have different pairing symme-                       (Empty) symbols represent the checkerboard (collinear) AF magne-
+tries for ∆1  and ∆2:  (1) dx2−y2  (∆1,x∆1,y <  0) and s++                        tization⟨MCH⟩ (⟨MCO⟩).  Different colors denote different lattice
+(∆1,x∆1,y >  0) for ∆1;  (2) dxy  (∆2,x+y∆2,x−y <  0) and                         size as shown in (a).
+s+− (∆2,x+y∆2,x−y > 0) for ∆2. Notations ofs++ ands+−
+are  often  used  in  the  ﬁeld  of  iron-based  superconductors25.
+The  AF  order  parameter mi  can  have  two  spatial  patterns:                  same energy as the tensor-network state with a large number
+checkerboard (J2  = 0) or collinear (J2  = 1).  Once the pat-                     of variational parameters.
+tern is given, the amplitude of the order parameter would be                         Results.    Fig.    1(a)  reveals  the  optimized  energy  of  the
+homogeneous at each site, namely,|mi|≡m. The variational                          AF-fRVB state with both RVB correlations and magnetic or-
+degree of freedom from the AF order can help capture the ex-                      ders.   The fermionic ansatz for the ground-state wave func-
+act  phase  diagram  in  contrast  to  the  simple  fermionic  RVB                tion  including  the  RVB  pairing  and  the  long-range  AF  or-
+states.                                                                           der successfully reproduces the frustration-induced maximum
+   The spin-spin Jastrow correlator  ˆPJ is deﬁned as                             of the ground-state energy versusJ2 obtained by several ED
+                            ∑                                                     results4,26,27.  The optimized energy shows much weaker size
+                          e    i<jκij ˆSzi ˆSzj,                                   (4)dependence than the magnetization in the intermediate regime
+whereκij≡ ln(rβ                                                                   (0.3≤ J2 ≤  0.5),  as shown in Fig.1(b).   For two extreme
+                      ijwδj,i+γγ      ).  Hererij  is the chord length of         cases: J2 ∼  0  and J2 ∼  1,  the  AF-fRVB  wave  function
+|⃗ri−⃗rj| and  ˆSzi  is the spin operator along thez-direction at                 can approach the AF state associated with the checkerboard
+site i.  In addition to the parameter β  controlling long-range                   or collinear pattern.
+spin correlations, we further consider the other three param-                        Two interesting phenomena should be emphasized.  First,
+eters wγ  for  the  nearest  (γ  =  1),  second-nearest  (γ  =  2)                the  ﬁnite  size  calculation  shows  that  the  checkerboard  AF
+and third-nearest (γ = 3) neighbor spin-spin correlation. The                     phase would survive fromJ2 = 0 to 0.5. At a ﬁrst glance this
+Jastrow correlator  ˆPJ can describe the ferromagnetic (antifer-                  result seems to be inconsistent with the ground-state phase di-
+romagnetic) correlation if SziSzj >  0 (<  0).  In the case of                    agram obtained by ED and DMRG. However, in the regime
+wγ <  1,  for  example,  the  short-range  ferromagnetic  (anti-                  of 0.3≤ J2 ≤  0.5 the magnetization⟨MCH⟩ is obviously
+ferromagnetic) correlation would be suppressed (enhanced).                        reduced by increasing the size of a lattice.  It is necessary to
+On  the  other  hand,  the  factor rβij  controls  the  short-range               conclude the position of the transition point by further exam-
+(rij <  1)  and  long-range  (rij >  1)  correlation  in  an  op-                 ining the larger lattice size. In addition, the collinear AF phase
+posite  way.   In  the  long-range  case,  for  instance,  it  would              suddenly appears atJ2 = 0.6, implying a possible ﬁrst-order
+decrease (increase) ferromagnetic (antiferromagnetic) corre-                      transition.  Secondly, the AF-fRVB wave function would go
+lation if β <  0.   In the  following,  we  would illustrate that                 back to the fermionic RVB state without any magnetic order
+only seven variational parameters are needed to optimize en-                      in the highly frustrated regime, 0.5 < J2 < 0.6, which dis-
+ergy,  which are ∆, ∆′,m,wγ=1,2,3,β,  and almost reach the                        plays the typical behavior of the quantum spin liquid.
+                                                                                                                                                           3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2: Finite-size scaling of (a) the checkerboard AF magnetization
+⟨MCH⟩ for different J2 and (b) the variational ground-state energy
+at J2 = 0.5.
+
+
+   In order to examine the phase transition point,  we calcu-
+late the ﬁnite size scaling of the magnetization.  In Fig.2(a),
+it is obvious that the checkerboard AF magnetization⟨MCH⟩
+approaches zero atJ2 = 0.45 in the thermodynamic limit, in
+contrast to cases ofJ2 = 0.3 and 0.4. Thus the transition point
+between the checkerboard AF state and the spin liquid can be
+clearly estimated aroundJ2 = 0.45 which is closer to recent
+DMRG results6.  On the other hand, at the strongest frustra-                     FIG. 3:  (a) The nearest-neighbor energy EJ1  and the next-nearest-
+tion point (J2  =  0.5),  Fig.2(b) shows that the ground-state                   neighbor energy EJ2  in the J1− J2 model as a function of J2.  (b)
+energy per site is extrapolated to−0.4932(1) by using size                       The optimized parameter for the nearest-neighbor pairing ∆1 and the
+scaling with the ﬁnite exponent,−2.3.  The ground-state en-                      next-nearest-neighbor pairing ∆2 of the AF-fRVB state vs J2.  The
+ergy of the AF-fRVB state only with seven parameters is very                     size of the lattice is 20× 20.
+close to−0.4943(7) obtained by the PEPS with rather large
+bond dimension in the thermodynamic limit22, and also much                       ing of the AF-fRVB state also display the peculiar behavior
+lower  than−0.4893(2)  acquired  by  the  Schwinger  bosonic
+RVB wave function13.   Moreover,  the AF-fRVB wave func-                         as these magnetic phases are transited to the spin-liquid state.
+tion  on  a  16× 16  lattice  system  surprisingly  shows  much                  In Fig.3(b), we show that the pairing parameter ∆2 withdxy
+lower optimized energy (−0.4917(4)) atJ2 = 0.5 than other                        symmetry  is  nonzero  in  the  regime J2 >∼  0.45  and  rapidly
+tensor  network  states,  such  as  the  entangled-plaquette  state              increased beyondJ2  = 0.6.  More explicitly, the nonvanish-
+(−0.46299(3))9  and  the  renormalized  tensor  product  state                   ing ∆2 of the AF-fRVB wave function breaks theU(1) gauge
+(−0.45062)28. Therefore, the fermionic ansatz for the ground                     symmetry, and makes theZ2 symmetry for the quantum spin
+state of theJ1−J2 model not only reproduces the whole phase                      liquid.   Furthermore,  the pairing ∆1  with dx2−y2  symmetry
+diagram but also obtains a reasonable energy to further under-                   shows a bump in the spin-liquid regime (0.45≤ J2≤  0.6)
+stand the behavior of the quantum spin liquid in the interme-                    which would favor to stabilize the spin-liquid phase. Together
+diate regime.                                                                    with the vanishing magnetization,  therefore,  these two opti-
+   As  pointed  out  in  Ref.  10,  they  compute  the  static  spin             mized  pairings ∆1  and ∆2  of  the  AF-fRVB  state  give  evi-
+structure  factor  to  demonstrate  that  a  fully  gapped  bosonic              dence for the existence of quantum spin liquid in the frustrated
+RVB state can capture the critical points of theJ1−J2 model                      regime of theJ1−J2 model.
+in which the spin liquid is connected to the checkerboard AF                        In order to investigate possible pairing symmetries in the
+phase through a continuous transition atJ2 = 0.4 and to the                      spin-liquid phase of the frustrated model, we also consider dif-
+collinear AF state through a ﬁrst-order transition atJ2 = 0.6.                   ferent pairing structures of the AF-fRVB state. Due to the pat-
+Here we emphasize that the AF-fRVB state can easily reach                        tern of the local Hamiltonian, we examine boths++/dx2−y2
+qualitatively similar conclusion as the bosonic RVB state, but                   symmetry for the nearest-neighbor pairing ∆1  and s+−/dxy
+is much more accurate than the bosonic one near the magnet-                      for  the  next-nearest-neighbor ∆2.   It  is  worth  pointing  out
+ically ordered regime. In Fig.3(a), either the nearest-neighbor                  that  the  variational  energy  cannot  be  optimized  if  we  con-
+energy (EJ1) or the next-nearest-neighbor energy (EJ2) con-                      sider s++  symmetry in ∆1  (not shown).  The reason is that
+tinuously changes aroundJ2 = 0.45 where the checkerboard                         thedx2−y2  singlet pair would avoid the on-site Coulomb re-
+AF magnetization⟨MCH⟩ drops down to zero, thus exhibiting                        pulsion so that the dx2−y2  symmetry is more favorable than
+a second-order transition to the spin liquid atJ2 = 0.45. How-                   s++ in the Heisenberg model29.  As for ∆2, interestingly, the
+ever, the energy encounter a sudden jump when the collinear                      s+−  symmetry always competes with the dxy  symmetry for
+AF phase appears at J2  =  0.6, which obviously indicates a                      J2≤ 0.4 as shown in Fig.4(a).
+ﬁrst-order phase transition.                                                        In the intermediate regime (0.4<J2≤ 0.5), nevertheless,
+   On the other hand,  variational parameters about the pair-                    the AF-fRVB wave function withs+− symmetry shows much
+                                                                                                                                                                4
+
+                                                                                   where εk   = −2 (cos(kx) + cos(ky))  and  ∆k  is  the  gap
+                                                                                   function consisting of both the nearest-neighbor pairing ∆1
+                                                                                   and the next-nearest-neighbor pairing ∆2.  According to the
+                                                                                   spinon  spectrum Ek,  the  degeneracy  can  be  understood  by
+                                                                                   their equivalent nodal structures if we simply shift the spinon
+                                                                                   Fermi surface (black diamond, εk  =  0) by (π,π) shown in
+                                                                                   Fig.4(b). Note that plus thedx2−y2-wave form factor, the en-
+                                                                                   ergy dispersion Ek  with both dx2−y2  and s+−  pairing sym-
+                                                                                   metries (d +s) clearly displays four nodes at (±π/2,±π/2).
+                                                                                   Therefore,  the  spin-liquid  state  should  be  gapless  because
+                                                                                   of the mean-ﬁeld spinon spectrum with four Dirac points at
+                                                                                   (±π/2,±π/2) for thed +s pairing structure.
+                                                                                       Conclusions. We have numerically studied the ground-state
+                                                                                   phase diagram of theJ1−J2 Heisenberg model on a square
+                                                                                   lattice based on the AF-fRVB wave function.  The fermionic
+                                                                                   ansatz with long-range AF orders has successfully reproduced
+                                                                                   the ground-state phase diagram from ED4 and DMRG5 calcu-
+                                                                                   lations.  The AF-fRVB wave function also captures a second-
+                                                                                   order  transition  at J2  =  0.45  and  a  ﬁrst-order  transition  at
+                                                                                   J2  = 0.6 that is consistent with the conclusion made by the
+                                                                                   bosonic RVB states10. The AF-fRVB state naturally solves the
+FIG.  4:    (a)  The  percentage  of  the  energy  difference  between             problem that the purely fermionic RVB state cannot describe
+dx2−y2 + dxy (d + d) and dx2−y2 + s+− (d + s) AF-fRVB states                       the magnetic ordered state forJ2 < 0.45 andJ2 > 0.6.  We
+as a function of J2 for different lattice size. (b) dxy and s+− pairing            have shown that the AF-fRVB wave function with few vari-
+structures plotted in the ﬁrst Brillouin zone.  The black diamond is               ational parameters can reach almost the same energy as the
+the spinon Fermi surface.  White (Blue) regions present the positive               PEPS with very large bond dimension.  In addition, although
+(negative) pairing gap. Red lines mean the nodal line.                             the  mean-ﬁeld  spinon  spectrum  is  gapful  for dx2−y2  +dxy
+                                                                                   symmetry,  the  degeneracy  from s+−  and dxy  pairing  sym-
+lower energy than the one with dxy  symmetry in ﬁnite-size                         metries in the frustrated regime suggests that the spin-liquid
+calculations.  Notably, a further ﬁnite-size analysis illustrates                  phase can also exhibit Dirac spinon spectrum as a result of
+that the energy difference becomes smaller as increasing the                       d +s pairing symmetry.
+size of lattice. Thus it is reasonable to infer that the AF-fRVB                       We would like to thank F. Yang and T. Ma for useful dis-
+wave functions with s+−  and dxy  symmetry are always de-                          cussions.  C.P.C. is supported by Chinese Academy of Engi-
+generate in the thermodynamic limit.   Since Fig.2(a) shows                        neering Physics and Ministry of Science and Technology. The
+that there is no long-range magnetic order (mi = 0) in the in-                     calculations are performed in the National Center for High-
+termediate regime (0.4<J2≤ 0.5), Eq.(3) is just the mean-                          performance  Computing.   H.Y.C.  is  supported  by  National
+ﬁeld BCS Hamiltonian that can be easily diagonalized,                              Science Council of Taiwan under Grant No.  NSC-101-2112-
+                                 √                                                 M-003-005-MY3 and National Center for Theoretical Science
+                         Ek =       ε2k + ∆2k,                                (5)  of Taiwan.
+
+
+
+
+
+
+
+1  L. Balents, Nat. Phys. 464, 199 (2010).                                             Phys. Rev. Lett. 111, 037202 (2013).
+2  B. Normand, Contemp. Phys. 50, 533 (2009).                                      12  W. J. Hu, F. Becca, A. Parola, and S. Sorella, Phys. Rev. B 88,
+3  M. Mambrini, A. Lauchli, D. Poilblanc, and F. Mila, Phys. Rev. B                    060402(R) (2013).
+   74, 144422 (2006).                                                              13  Y. Qi and Z.-C. Gu, arXiv:1308.2759 (2013).
+4  J. Richter and J. Schulenburg, Eur. Phys. J. B 73, 117 (2010).                  14  P. W. Anderson, Science 235, 1196 (1987).
+5  H.-C.  Jiang,  H.  Yao,  and  L.  Balents,  Phys.  Rev.  B 86,  024424          15  X.-G. Wen, Phys. Rev. B 65, 165113 (2002).
+   (2012).                                                                         16  A. Auerbach and D. P. Arovas, Phys. Rev. Lett. 61, 617 (1988).
+6  S.-S. Gong et al., arXiv:1311.5962 (2013).                                      17  D. P. Arovas and A. Auerbach, Phys. Rev. B 38, 316 (1988).
+7  L. Capriotti, F. Becca, A. Parola, and S. Sorella, Phys. Rev. Lett.             18  R. Flint and P. Coleman, Phys. Rev. B 79, 014424 (2009).
+   87, 097201 (2001).                                                              19  S. Yunoki and S. Sorella, Phys. Rev. B 74, 014408 (2006).
+8  J. Lou and A. W. Sandvik, Phys. Rev. B 76, 104432 (2007).                       20  Y. Ran, M. Hermele, P. A. Lee, and X.-G. Wen, Phys. Rev. Lett.
+9  F. Mezzacapo, Phys. Rev. B 86, 045115 (2012).                                       98, 117205 (2007).
+10  T. Li, F. Becca, W. Hu, and S. Sorella, Phys. Rev. B 86, 075111                21  T. Li, arXiv:1101.1352 (2011).
+   (2012).                                                                         22  L.    Wang,     Z.-C.    Gu,     F.    Verstraete,     and    X.-G.    Wen,
+11  L. Wang, D. Poilblanc, Z. C. Gu, X. G. Wen, and F. Verstraete,                     arXiv:1112.3331 (2012).
+                                                                                                                                                                                5
+
+
+23  R. Darradi et al., Phys. Rev. B 78, 214415 (2008).                                      27  H. J. Schulz, T. A. L. Ziman, and D. Poilblanc, J. Phys. I 6, 675
+24  L. Capriotti, F. Becca, A. Parola, and S. Sorella, Phys. Rev. B 67,                        (1996).
+   212402 (2003).                                                                           28  J.-F. Yu and Y.-J. Kao, Phys. Rev. B 85, 094407 (2012).
+25  P. J. Hirschfeld,  M. M. Korshunov,  and I. I. Mazin,  Rep. Prog.                       29  D. J. Scalapino, Phys. Rep. 250, 329 (1995).
+   Phys. 74, 124508 (2011).
+26  E. Dagotto and A. Moreo, Phys. Rev. Lett. 63, 2148 (1989).

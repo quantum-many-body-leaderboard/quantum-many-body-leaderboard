@@ -1,0 +1,860 @@
+                            Atomization of correlated molecular-hydrogen chain:
+                           A fully microscopic Variational Monte-Carlo solution
+
+                            Andrzej Biborski,1,∗ Andrzej P. Kądzielawa,2,† and Józef Spałek2,‡
+                                        1Academic Centre for Materials and Nanotechnology,
+                  AGH University of Science and Technology, al. Mickiewicza 30, PL-30-059 Kraków, Poland
+                                2Marian Smoluchowski Institute of Physics, Jagiellonian University,
+                                          ulica Łojasiewicza 11, PL-30-348 Kraków, Poland
+                                                       (Dated: September 25, 2018)
+                  We discuss electronic properties and their evolution for the linear chain of H2 molecules in the
+               presence of a uniform external force f acting along the chain. The system is described by an ex-
+               tended Hubbard model within a fully microscopic approach. Explicitly, the microscopic parameters
+               describing the intra- and inter-site Coulomb interactions are determined together with the hopping
+               integrals by optimizing the system ground state energy and the single-particle wave functions in the
+               correlated state. The many-body wave function is taken in the Jastrow form and the Variational
+               Monte-Carlo (VMC) method is used in combination with an ab initio approach to determine the
+               energy.  Both the eﬀective Bohr radii of the renormalized single-particle wave functions and the
+               many-body wave function parameters are determined for eachf. Hence, the evolution of the system
+               can be analyzed in detail as a function of the equilibrium intermolecular distance, which in turn
+               is determined for each f value. The transition to the atomic state, including the Peierls distortion
+               stability, can thus be studied in a systematic manner, particularly near the threshold of the disso-
+               ciation of the molecular into atomic chain. The computational reliability of VMC approach is also
+               estimated.
+
+               PACS numbers:   71.30.+h 71.27.+a 71.15.-m 31.15.A-,
+
+
+                   I.  INTRODUCTION                                       i.e., H2 molecules dissociate in atomic structure, wchich
+                                                                          become metallic at a critical pressure.  This transition
+  Theoretical description of electronic systems, demand-                  was ﬁrst proposed by Wigner and Huntington  [6] and
+ing a consistent incorporation of inter-electronic correla-               is still under an intensive debate  [10, 11].  While the
+tions, is one of the most challenging tasks of condensed                  phase diagram of the solid hydrogen is surprisingly com-
+matter physics. At least two complementary strategies                     plex  [12–14] and predicted phase boundaries strongly
+for ﬁnding a proper description of these complex systems                  depend on subtle eﬀects such as a precise inclusion of the
+are usually considered: ab-initio oriented techniques and                 lattice dynamics  [7, 15, 16], the simpliﬁed models may
+parametrized model approaches. The former refers pri-                     provideinsightintotheelectronicpropertiesinvicinityof
+marily to the application of quantum-chemical methods,                    the pressure-induced molecular to atomic crystal trans-
+for instance the Density Functional Theory based tech-                    formation. As an illustration of this, we may quote the
+niques (e.g., DFT+U, LDA+DMFT), exact diagonaliza-                        Mott-Hubbard-like transitions proposed by us recently in
+tion (ED), post-Hartree- Fock methods such as the Con-                    the low-dimensional hydrogenic systems [17, 18].
+ﬁguration Interaction (CI), Møller-Plesset perturbation                      Previously we have used the Exact Diagonalization +
+theory etc., applied to particular physical or chemical                   Ab Initio (EDABI)method[19–24]andcouldhandleonly
+systems. The latter approaches, use e.g. the Hubbard                      arelativelysmallnumber, typicallyuptoN < 16 [23–25]
+[1] or t− J  [2] models and their variants to encom-                      atoms. Therefore, wehavedecidedtoreplaceherethe ex-
+pass the essential features of electronic correlations such               act diagonalization of the Hamiltonian matrix by means
+as an unconventional superconductivity observed in the                    of a Variational Monte-Carlo (VMC) solution  [26–28].
+cuprates [2–4], or the Mott-Hubbard  [1, 5] transition in                 This allows us to analyze the model of molecular hy-
+thetransitionmetaloxides. Anotherexampleistheprob-                        drogen chain consisting of dozens of atoms, which can
+lem of the the solid (molecular) hydrogen metallization                   serve as an extension of the well known computational
+at extreme pressure [6]. In fact, the last issue comprises                "benchmark" results for an equally spaced chain com-
+the most of challenges which are characteristic for both                  posed of hydrogen atoms  [29–31]. According to Peierls
+of the above mentioned methods [7–9].  It is believed                     theorem [32], such a chain for one electron per atom,
+that the metallization may occur by means of a transfor-                  i.e., at the half-ﬁlling, is unstable against spontaneous
+mation from the molecular crystal into the atomic one,                    alternating distortion. However, this statement can be
+                                                                          proved rigorously only in the absence of electron-electron
+                                                                          correlations [33]. The energetical stability of the corre-
+                                                                          lated and distored chain were performed both for the
+∗ andrzej.biborski@agh.edu.pl                                             parametrized models (c.f. e.g.,  [33, 34]), as well as in
+† kadzielawa@th.if.uj.edu.pl                                              the paradigm of ab-initio method, see e.g. [25, 29, 30].
+‡ jozef.spalek@uj.edu.pl
+                                                                                                                                            2
+
+The Peierls dimerization in Hn rings and (ﬁnite) chains
+within Full-CI formalism with the maximal n = 14 and
+open boundary conditions were studied by Giner et al.
+[25]. The linear hydrogen chain and its metallic proper-
+ties in the framework of VMC method were analyzed by
+Stella et al. [29], the state of art methods regarding this
+topic were also presented recently by Motta at al.  [30].
+The dimerizedH2 chains but for the limited range of the
+lattice spacing were also investigated in the framework of
+the Diﬀusion Monte-Carlo method (DMC) [35].
+  Here we follow a diﬀerent approach, in which we start
+from the molecular-H2 chain and stability of which is
+tuned by an external force. We thus provide methodol-
+ogy analogous to our EDABI-based studies [19–24]. Ap-
+plying an axial force (generalized pressure) to the sys-
+tem – which is a sole control parameter – we are able
+to construct the phase diagram and analyze electronic
+properties of the chain in the molecular (low-pressure)
+and nearly atomic (high-pressure) regimes. Namely, we
+study the chain distortion as a function of pressure and
+discuss the role of the system size via the ﬁnite-size scal-
+ing procedure.
+  In the following sections we describe the model, its
+parametrization and provide computational details (cf.
+Sec.  II). Next, we analyze the phase diagram and elec-
+tronic properties of the system from perspective of the
+force-induced dissociation into an atomic phase. We also
+analyze explicitly the eﬀect of system size and its role
+in the dissociation process by performing the ﬁnite-size
+scaling in Sec. III. We conclude and list further issues to
+be scrutinized next.                                                     FIG.1. (a)Schematicrepresentationofmolecularchain, char-
+                                                                         acterizedbylatticeparameteraandbondlengthb; theatomic
+                                                                         center of molecule are labelled as α or β; (b) hopping terms
+              II.  MODEL AND METHOD                                      range extends up to 2a. Note that only one atomα (blue cir-
+                                                                         cle) is marked for the sake of clarity. However, by symmetry
+                    A.  Molecular chain                                  the same hopping conﬁguration holds for β-centers; (c) Same
+                                                                         as in (b), but for the intersite (K) interactions.
+
+  We consider a linear hydrogenic-like molecular chain
+(MLC) characterized by intermolecular distance (lattice
+parameter) a and bond length b (cf. Fig. 1). Note that                   with L(i,ν) and j(i,ν) are speciﬁc functions mapping
+forb =a/2 the system reduces to an atomic linear chain                   the indices to the assumed cut-oﬀ radius rf  = 3a in the
+(ALC). While each molecule consists of two atomic cen-                   tight binding approximation. Additionally, weimposethe
+ters assigned as α and β; the corresponding Wannier                      orthogonality of{wi,µ(r)} basis, i.e.,
+functions are wi,α(r) and wi,β(r) for the i-th molecule.
+Orbitals wi,µ(r),where µ  = {α,β}, are assumed to be
+ﬁnite contractions of 1s Slater atomic orbitals
+
+                              √                                                            ⟨wi,µ(r)|wj,ν(r)⟩ =δµνδij,          (3)
+                   ψµ            ζ3           i|,           (1)
+                     i  (r)≡      π e−ζ|r−Rµ
+                                                                         which in practice is ensured in terms of performing
+  where ζ may play the role of a variational parameter                   the Löwdin symmetric orthogonalization for a block of
+and Rµi is its atomic position. In that situation                        molecules of size exceeding the interactions range (see
+                                                                         next Section). The expansion coeﬃcients cjν are taken
+                          L(i,µ)∑                                        for both atoms forming the central molecule in a block
+                                   ∑                                     and the resulting Wannier functionswi,µ(r) are repeated
+              wi,µ(r)≈                    cjνψνj (r),        (2)         periodically. This procedure allows to assure their mu-
+                          j(i,ν) ν∈{α,β}                                 tual orthogonality within desired accuracy.
+                                                                                                                                             3
+
+    B.  Hamiltonian and microscopic parameters                            As a variational ansatz for N-electron wave function we⟩ of the form
+                                                                          choose the trial state ⏐⏐ΨNT
+  As in our previously related [17, 18, 21, 23], we assume                                       ⏐⏐ΨNT ⟩≡  ˆP|ΦFE⟩,              (7)
+that Hamiltonian is of the extended Hubbard form, i.e.,
+
+         ˆH =∑                                                            whereP is the Jastrow factor
+                   ϵµi ˆni + ∑′   tµνij ˆc†iµσˆcjνσ             (4)                   [                                               ]
+               iµ          ijµνσ                                             ˆP = exp    −∑′     λiµ,jν ˆniµˆnjν−∑λiµˆniµ↑ˆniµ↓         ,  (8)
+                                         ∑′
+               +U∑       ˆniµ↑ˆniµ↓ + 1       Kµνij  ˆniµˆnjν                              iµ,jν                     iµ
+                     i,µ               2 ijµν
+                    ∑         2                                           speciﬁed by the set of variational parameters{λiµjν,λiµ}
+               + 1                                                        and provides a suﬃcient ﬂexibility to include electronic
+                  2  ij  |Ri− Rj|,                                        correlations, while|ΦFE⟩ is the solution for the system of
+                                                                          non-interacting electrons, i.e., for the caseU =Kµνij   = 0.
+  where ˆc†                                                               The uncorrelated solution|ΦFE⟩ may be written as an
+            iµσ(ˆciµσ) is fermionic creation (anihilation) op-            expansion in the basis{|x⟩} spanning N-electron Fock
+erator, the local particle number operator is  ˆniµσ ≡                    space, i.e.,
+ˆc†iµσˆciµσ and counts electrons of spin σ at lattice site i
+and for atom labelled bu µ  = α,β. We also deﬁne to-                                             |ΦFE⟩ =∑        cx|x⟩,              (9)
+tal number of electrons  ˆniµ≡  ˆniµ↓ + ˆniµ↑. The primed                                                     x
+summations emphasizes the exclusion of cases related to                   with
+i  = j∧µ  = ν. One–electron matrix elements: atomic
+energyϵµi ≡tµµii  and hopping amplitudestµνij , are deﬁned                                           n↑(|x↑⟩)∏     n↓(|x↓⟩)∏
+(in the atomic units) so that                                                 |x⟩≡|x↑⟩⊗|x↓⟩ =                 ˆc†iµ↑        ˆc†jν↓|0⟩,   (10)
+           ⟨          ⏐⏐⏐⏐⏐−∇2−  NS∑            ⏐⏐⏐⏐⏐wj,ν(r)⟩                                         iµ(|x↑⟩)     jν(|x↓⟩)
+   tµν       wi,µ(r)                      2                 ,   (5)       whereiµ,jν are single particle state indices and the total
+    ij ≡                              |Rl− r|
+                                 l=1                                      numberofspin-upandspin-downelectrons(n↑,n↓ respec-
+where NS is number of neighbors in interaction cut-oﬀ                     tively); are mapped from the spin-conﬁguration sectors
+sphere characterized by radius rin. The intra-site U and                  |x↑⟩ and|x↓⟩, with|0⟩ being the vacuum state. The av-
+inter-site Kµν                                                            erage of an operator  ˆO is given as
+              ij  parameters are the special cases of the                           ⟨     ⏐⏐⏐  ˆO⏐⏐⏐ΨNT⟩      ⟨ΨNT  ⏐⏐ x⟩⟨  ⏐⏐⏐  ˆO⏐⏐⏐ΨNT⟩
+general form of the interaction matrix elements                                       ΨNT                ∑                 x
+             ⟨                 ⏐⏐⏐⏐       ⏐⏐⏐⏐wkτ(r)wlρ(r′)⟩               ⟨ ˆO⟩≡     ⟨ΨNT  ⏐⏐ ΨNT⟩    =    ∑x  ⟨ΨNT  ⏐⏐ x⟩⟨x⏐⏐ ΨNT ⟩ , (11)
+ Vµντρ         wiµ(r)wjν(r′)         2                        , (6)                                           x
+   ijkl ≡                        |r− r′|
+                                                                          and may be expressed in terms of its local value Oloc(x)
+i.e., U =Vµµµµiiii     =Vννννiiii   andK =Vµνijij. We ensure that                             ⟨ ˆO⟩ =∑ρ(x)Oloc(x),           (12)
+all integrals are well deﬁned by means of assumption that
+rin = 2a < Rcf, i.e., Eq. (2) is always fulﬁlled. For the                                               x
+sakeofbrevitywenumberalltheconsideredhoppingstµνij                        where
+and interaction parameters Kµνij , as in Fig. 1. According                                                 ⟨   ⏐⏐⏐  ˆO⏐⏐⏐ΨNT⟩
+to the fact that single-electron wave functionswi,µ(r) are                                                   x
+real and taking into account system symmetries, selected                                      Oloc(x)≡        ⟨x⏐⏐ ΨNT⟩             (13)
+hopping and interaction parameters are identical.
+The last term in the Hamiltonian (4) describes Coulomb                    and
+interactions between ions which we treat in a classi-                                                 ⟨ΨNT  ⏐⏐ x⟩⟨x⏐⏐ ΨNT ⟩
+cal manner. We neglect lattice dynamics and electron-                                     ρ(x)≡    ∑    ⟨ΨNT  ⏐⏐ x’⟩⟨x’⏐⏐ ΨNT⟩        (14)
+phonon coupling, which is in principle possible to be in-                                             x’
+cluded in the VMC scheme  [36, 37].  In this context,                     is regarded as the probability density function. Eventu-
+its inclusion would complicate excessively our computa-                   ally, sampling M states|x⟩ from the distribution gov-
+tional procedure.                                                         erned byρ(x) - in our case performed in a standard man-
+                                                                          ner i.e., by means of application of Metropolis algorithm
+               C.  Variational Monte-Carlo                                - allows to obtain an approximate value⟨ ˆO⟩ in the form
+
+                                                                                                         m=M∑
+  We employ VMC method for ﬁnding an approximate                                             ⟨ ˆO⟩≈  1M         Oloc(xm).          (15)
+ground state of the system described by Hamiltonian (4).                                                  m=1
+                                                                                                                                           4
+
+In particular, the total trial energy is
+
+                 ET ({λiµ,jν,λiµ},ζ) =⟨ ˆH⟩,         (16)
+
+and its variance
+                                   ∑[                    ]2  (17)
+  δE2T ({λiµ,jν,λiµ},ζ)≡  1M            ⟨ ˆH⟩−Hloc(x)
+                                    x
+  can be computed. The trial energy, its variance or a
+linear combination of both may be used for the optimiza-
+tion leading to an approximate ground state.
+
+
+                 D.  Numerical procedure
+
+  We analyze the possibility of the molecular-chain dis-
+sociation into the atomic, possibly metallic state, within
+a fully microscopic approach developed and tested by us
+earlier. The external, collinear force f, is regarded here
+as an applied pressure on this translationally invariant
+1D system. This is the sole factor, which controls such
+an atomization. For simplicity, we also impose the peri-
+odic boundary conditions (PBC) to eliminate the bound-
+ary eﬀects. The proper thermodynamic potential in this
+case is the enthalpy [17, 18] which takes the form
+
+                      H
+                      N  =h≡fa2 + EN,             (18)
+where h is the enthalpy per particle and E is the sys-
+tem internal energy. The equilibrium value of h and the
+structural parameters a andb as well asζ at givenf are
+all found by means of minimization of functional
+
+               h(f;a,b,ζ) =fa2 + E(a,b,ζ)N   .        (19)
+
+  In practice to perform optimization one must be able
+to compute theE(a,b,ζ) (cf. Fig. 2). The optimization                               FIG. 2. Energy calculation ﬂow chart.
+run of VMC is carried out by minimiazing of δE2T de-
+ﬁned by Eq.(17). Note, that apart from the optimization
+oftheJastrowparameters, theenergymustbeminimized                                                III.  RESULTS
+with respect to ζ. The energy which is optimized with
+respect toζ in a given range ofa andb allows in turn ﬁnd                                  A.  Reliability of results
+the minima of h(a,b). The main computational eﬀort is
+optimization with respect to ζ for each considered pair
+a,b. The algorithm consist of: (i) single-particle basis                   While the quality of results obtained by means of uti-
+orthognalization 3, (ii) computation of microscopic pa-                 lization of chosen wave function ansatz (Eq. (7)) is not
+rameters according to Eqs.(5) and (6); (iii) optimization               a priori known, we have performed the testing calcula-
+withrespecttoJastrowvariationalparametersandζ. We                       tions for N  = 10, i.e., number of particles which is at-
+assume the cut-oﬀ radius for Jastrow factor parameters                  tainable by our exact treatment  [17–24]. Precisely, we
+as rP  = rin  =  2a, and therefore, the number of inter-                have applied the EDABI method to inspect the valid-
+action parameters, hoppings (with on-site atomic energy                 ity of the data obtained by means of VMC. As one may
+present)andtheJastrowvariationalparametersareequal                      deduce from Fig. 3, where the total system energy per
+which amounts to seven independent quantities. The re-                  electron versus ζ is plotted, the agreement between the
+sults of calculations presented in the following sections               exact and VMC results is very good; typical diﬀerences
+are obtained by means of self-developed codes, available                do not exceed the statistical error. The energy of the sys-
+from our computational library Quantum Metallization                    tem depends on ζ, in some cases, e.g., for a = 1.6a0 and
+Tools (QMT) [38].                                                       b = 0.5a0 (wherea0 is Bohr radius), is reduced even fac-
+                                                                                                                                             5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.3. Energyperelectronforthefourdiﬀerentchainconﬁg-
+urations as a function of variational parameter ζ for N = 10.
+The symbols refer to the data obtained by means of VMC and
+thesolidlinesareresultoftheexactdiagonalization(EDABI).
+The size of the symbols is larger than an estimated statistical
+error, i.e.,∼ 10−3 (Ry) per electron.
+
+
+tor of two when compared to the non-renormalized case
+(i.e., forζ =a−10  ). Thisobservationconﬁrmsthatthough
+it increases computational complexity, the optimization
+with respect to ζ is important, if not indispensable. An
+additional remark is in place. According toa/2 =b case,
+one ﬁnds that by treating ALC strictly as a speciﬁc vari-
+ant of MLC reduce the number of microscopic param-
+eters as relative to the MLC (e.g. t1  = t5). However,
+this implies also a similar reduction of the number of λij               FIG. 4.  Total energy as a function of b for selected a  =
+parameters.  The number of independent λiµjν can be                      1.5a0, 1.7a0, 1.85a0 and 2.0a0 obtainedbymeansofQVMCfor
+increased by extending of the correlation radius, but in                 N = 50. At ﬁxeda = 1.5a0 system tends to ALC solution,i.e.,
+such a scenario ALC would be solved for the diﬀerent                     the energy minimum is for b =a/2.
+form of the many-body wave-function ansatz. Therefore,
+wehavedecidedtointroduceasmalldistortionδb = 10−5
+to a/2 =b situation, i.e., b→b−δb. In this manner we                     the robustness of our approach to the exact treatment.
+treat ALC as a nearly undistorted MLC to conform the                     However, for the ﬁnite size scaling analysis we utilize
+consistency of the phase diagram. Results for a/2  = b                   data obtained for the ﬁve of largest considered systems,
+cases and presented in the following Subsections mean                    i.e., for N  = 34, 42, 50, 66, and 74. For each N we have
+that, strictly speaking a/2≈b−δb.                                        scanned the  (a,b) space to ﬁnd the pressure (force) at
+                                                                         which system undergoes a transition to the atomic state
+                                                                         in question. The size and range of the mesh was varied
+           B.  Phase diagram of ﬁnite system                             with N as the energy landscape depends on it (see next
+                                                                         Subsection). However, we assumed a constant resolution,
+  We have performed the set of calculations for the sys-                 ∆a = ∆b = 0.025a0. For the sake of clarity, in this Sub-
+tems consisting of N  =  10, 18, 26, 34, 42, 50, 66 and  74              section we present results obtained forN = 50 which are
+electrons with corresponding number of ions, with im-                    representative for the whole set, whereas, the important
+posed PBC. In a single VMC run, it is desired to en-                     conclusions obtained from the ﬁnite-size-scaling analysis
+sure that the number of considered electrons allows for                  are discussed in the following Subsection. Note the that
+formation of closed-shell  [26] conﬁguration within the                  results for N  = 66 and N  = 74 have been obtained for
+trial wave function. We found out that the selection of                  the sub-range of (a,b) if compared to those for N≤ 50
+N = 34, 42, 50, 66and 74meetsthisrequirement; itisnot                    due to the computational time limitations. However, we
+the case for N  = 10, 18, and 26. Despite this shortcom-                 can still to use these data to perform the ﬁnite-size scal-
+ing, the results obtained for N  = 10 seem to be reason-                 ing analysis.  In Fig. 4 we show the total energy as a
+able as might be deduced from Fig. 3 where we compare                    function ofb for the selecteda isolines. With the increas-
+                                                                                                                                               6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                          FIG. 6. Equilibrium structural parameters a andb as a func-
+                                                                          tion of external force f for N  = 50. Note that we plot a/2
+                                                                          instead of a to help the identiﬁcation of MLC→ ALC tran-
+                                                                          sition – a/2→b. The critical force value is fc≈ 4.64Ry/a0.
+                                                                          The inset contains corresponding dependency ζ(f)
+                                                                                                            .
+
+
+
+FIG. 5. Enthalpy as a function of a and b for the selected
+values of f with N  =  50.  The dashed line indicates ALC.
+Plots are obtained from the mesh with resolution ∆a = ∆b =
+0.025a0 by smoothing it within bilinear interpolation for the
+sake of clarity.
+
+
+ing a = 1.7a0, 1.85a0 and 2.0a0, the two symmetric (for
+b < a/2 and b > a/2) minima appear and indicate the
+molecular chain stability (at ﬁxed a). Results referring
+to b > a/2 are those obtained for b < a/2 but reﬂected
+with respect to the line b =a/2, in accordance with the
+system symmetry. The evolution of the location of the
+minimum of enthalpy is reﬂected in the relation between
+a and b (Fig. 6). As the force value is below fc, the sys-
+tem persists in molecular state, i.e., a/2 > b whereas at
+fc it becomes atomic. We observe that while the bond-                     FIG. 7.  Energy per electron for ﬁxed value of a  =  1.7 as
+length a decreases monotonically, it is not the case for b.               function of b for the selected N. Note the double minimum
+In vicinity of the critical force, but for f <fc, the value               (marked by the arrows) appearing with the increasing system
+ofb increases – following the prior decrease – and ﬁnally                 size.
+attains the critical value≈a/2.
+                                                                          shape of the energy per atom vs b for a ﬁxed a depends
+                                                                          on the system size not only quantitatively, but also dif-
+   C.  Ground state Energy and the critical force:                        fers qualitatively. Namely one sees (Fig. 7) that the E
+                       Finite size scaling                                minimum evolves from that corresponding to ALC for
+                                                                          N  =  18 as to that for N  =  26, where becomes ﬂatter
+  As mentioned above, the results obtained for N  = 50                    suggesting tendency towards the molecular solution. In
+represent qualitatively the trend for other N studied.                    eﬀect, it takes place for N≥ 42. The energy values do
+Namely, we observe atomization of the chain for each                      not diﬀer substantially for b≃ 0.7a0, i.e., when the sys-
+considered system size. However, we ﬁnd out diﬀerences                    tem is deep in the MLC state, if compared to b≃ a/2,
+between them. In Fig. 7 we plot the energy as a function                  where b is in the vicinity of that corresponding to the
+of b for a  =  1.7a0, for the speciﬁed values of N.  The                  ALC solution.
+                                                                                                                                           7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 8. The relation between adim and inverted system size              FIG. 9. Critical forcefc versus the inverse system size. Points
+N. The line indicates the linear ﬁt.                                    with the error bars indicate obtained values. Solid line is a
+                                                                        polynomialﬁt(explicitlywritteninabottom)whereasdashed
+                                                                        line marks the estimated value of fc(1/N→ 0).
+
+
+  We observe a shift of the minimum referring to the                               IV.  ELECTRONIC PROPERTIES
+ﬁrst occurrence of ALC on the E(a,b) plane, i.e., to the                   From the ﬁnite size scaling follows that ALC is a sta-
+highest possible a = b/2≡ adim as function of the sys-
+tem size. This behavior was also observed for the ﬁnite                 ble conﬁguration for ﬁnite valuef in the thermodynamic
+chains and rings by Giner et al.  [25].  Note that exis-                limit.  Therefore, we provide next the basic electronic
+tence of adim > 0 in the thermodynamic limit is a nec-                  properties for both the MLC and ALC states, particu-
+essary but not suﬃcient condition for the suppression                   larly in the regime a/2≈b.
+of the Peierls-like state. Therefore, we checked (within
+the accessible accuracy), if adim(1/N →  0) >  0 in the
+energy landscape.  To answer the question if dimeriza-                                     A.  Charge energy gap
+tion is suppressed under certain value of the force in a
+thermodynamic limit, we analyzed both adim and fc as                       To provide an evidence for insulating or metallic char-
+a functions of 1/N for N  = 34, 42, 50, 66, and 74,in the               acter of MLC close to the ALC solution we estimated the
+closed-shell cases  [26]. The adim(1/N) for the consid-                 charge energy gap [5, 39, 40]
+ered N exhibits a linear behavior (cf.  Fig. 8) so that
+adim(1/N→ 0)≈ 1.77. Therefore, to answer the ques-                           ∆≡[− 2E(N) +E(N− 4) +E(N + 4)]/4.   (20)
+tion if dimerization is suppressed in the thermodynamic
+limit at certain value of the applied force, we have per-               This form of ∆ allowed us to accomplish the closed-shell
+formed ﬁnite size scaling of fc which is shown in Fig. 9.               conﬁguration,  since for the considered system sizes
+We classify system as ALC atf =fc, which corresponds                    (i.e., N ∈ {34, 42, 50, 66, 74} we observe the four-fold
+to abrupt decrease of a and abrupt increase of b, such a                degeneracy (including spin) in |ΦFE⟩ for the highest
+a/2≈b (cf. Fig. 6). In Fig. 9 we also plot fc(1/N) with                 occupied and the lowest unoccupied levels. We intended
+the speciﬁed polynomial function ﬁtted to data, ﬁnally                  to isolate the size N as a single scaling parameter and
+obtainingfc(1/N→ 0)≈ 6.02±0.22(Ry/a0). This value                       we were not able to perform the conclusive scaling for
+mayseemtobeoverestimated, sincetendencyforN = 66                        a(1/N) and b(1/N) due to the limited accuracy and
+and N  = 74 is to suppress of the distored (Peierls-like)               maximal available value of N.  Moreover, performing
+state.                                                                  the scaling of  ∆(1/N) for given f provides additional
+  For the sake of comparison we have performed also                     complication, namely at given f the two systems of the
+calculations of the electronically non-interacting system               diﬀerent size, N1 < N2, may correspond to ALC and
+(cf. Sec. V. We observed that the distortion at f  =  0                 MLC solutions, respectively, what in turn reduces the
+(for which this approach predict absolute minimum of                    available number of points to be ﬁtted, especially close
+the enthalpy) is very small, i.e., a− 2b = 1.3988a0− 2×                 to the ALC. On the other hand, we have intended to
+0.6919a0≈ 0.015a0. Therefore, it may be concluded that                  single out, at least qualitatively, the electronic character-
+in the regime of the lower range of f (i.e., for a/2 > b),              istics of the molecular and atomic systems. Therefore,
+the correlations enhance the distortion magnitude.                      we have computed  ∆ for N ∈ {34, 42, 50, 66, 74} for
+                                                                                                                                             8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 10. Exemplary ﬁnite size scaling of the charge gap ∆ at             FIG. 11. Extrapolated charge gap ∆(f) for a(f),b(f) refer-
+f = 3Ry/a0. The line represents the linear ﬁt.                           ring to N  = 50 (see text). The vertical line separates MLC
+                                                                         and ALC (for N = 50), whereas the dashed line is as a guide
+                                                                         to the eye.
+
+
+
+
+
+conﬁgurations a(f),b(f) referring to those obtained for
+N  =  50.  It means that microscopic parameters (hop-
+pings, interactions, ions repulsion) remained function
+of f disregarding N.  In Fig. 10 we present exemplary
+∆(1/N) dependence .  We performed set of the linear
+ﬁts (cf. Fig. 10) to obtain ∆(1/N→ 0) limit by means
+of extrapolation which eventually provided provided
+∆(f) dependency (Fig. 11). The MLC system exhibits
+insulating characteristics as expected for the Peierls like
+state, however in the vicinity of ALC the gap seems to                   FIG. 12. The charge energy gap as a function of the selected
+be small or vanishing. In the ALC state the gap is closed                ratios between hoppings.
+indicating appearance of metallic state, in agreement
+with the full Hamiltonian solution obtained by Stella et                                     1.  Correlation functions
+al. [29]. Indeed, for f = 5Ry/a0 the ALC is stable with
+a/2≈b = 0.776a0. This value refers to the range of a/2
+where hydrogenic atomic linear chain is claimed to be                       As in related studies [24, 41–43] we consider next the
+metallic [29].  Note also, that sudden decrease of  ∆ to                 density-density and spin-spin correlation functions to
+≈ 0 at fc coincides with the claimed dissociation. The                   provide evidence (if any) for the charge density and spin
+∆ has also a clear dependence on the hopping ratios                      order in the system. We deﬁne the density-density cor-
+−t2/t4 and t3/t4 (cf. Appendix A for all the values of                   relations via
+microscopic parameters), as is shown in (Fig. 12ab).                                    Ciµ,jν≡⟨ˆniµˆnjν⟩−⟨ˆniµ⟩⟨ˆnjν⟩,       (21)
+Thet2 is positive and the ratio−t2/t4 increases with the
+increasing f. The charge gap closes at≈ t2/t4≈ 0.32,                     and, the spin-spin correspondants
+whereas remains close to the value of t2, reaching unity
+in the ALC limit, as expected. The charge gap closure                      Siµ,jν≡⟨(ˆniµ↑− ˆniµσ)(ˆnjν↑− ˆnjνσ)⟩ =⟨ ˆSziµ ˆSzjν⟩. (22)
+with the increasing−t2/t4 resembles behavior observed
+in the t− t′ Hubbard model, where the metallicity is                      In Fig. 13 we plot the density-density correlation func-
+induced by the increasing ratio between second (t′)                      tions for bothα andβ sites. The oscillations ofCiµjν de-
+and the nearest (t) neighbor hopping amplitudes [40],                    cay at relatively short distances. In fact, the amplitude
+i.e.,−t′/t. The relative (to t4) increase of the hopping                 exceeds the statistical noise only for the nearest and the
+amplitude, which we observe fort0,t1,t2 andt3 plays the                  next nearest neighbors which correspond to he distances
+role in the microscopic mechanism of the metallization.                  rjν  = b and rjν  = a−b respectively. While the system
+                                                                         is still in MLC state at chosen f, damped oscillations
+                                                                                                                                              9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 13. Density-density correlation functions plotted for the            FIG.15. Spin-spincorrelationfunctionsplottedfortheresults
+results obtained atf = 4.5 Ry/a0 andN = 50 for bothα (a)                  obtained at f = 4.5 Ry/a0 and N = 50 for both α (a) and β
+and β (b) sites, respectively.                                            (b) sites.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                          FIG.16. Spin-spincorrelationfunctionsplottedfortheresults
+                                                                          obtained at f  = 5 Ry/a0 and N  = 50 for both α (a) and β
+                                                                          (b) sites. As in Fig. 14 the distinction between α and β is
+FIG. 14. Density-density correlation functions plotted for the            arbitral since a/2≈b.
+results obtained at f  = 5 Ry/a0 and N  = 50 for both α (a)
+and β (b) sites.  Note that distinction between α and β is
+arbitral since a/2≈b.                                                             V.  SUMMARY AND CONCLUSIONS
+
+
+                                                                             Inthiswork,wehaveanalyzedthecaseofuniformcom-
+                                                                          pression of the molecular-hydrogen linear chain by means
+                                                                          of the Variational Monte-Carlo method combined with
+are antisymmetric as a> 2b, contrary to those obtained                    the ab-initio approach which determines the renormal-
+for ALC (cf. Fig.  14). Oscillations limited to the two                   ized single-particle wave function in the correlated state.
+nearestsitessuggest, thatthereisnocharge order/charge                     Thus we complement the benchmark model of the atomic
+density wave (CDW) present in the system.  Similarly as                   linearchainwiththeanalysisofitsstabilizationunderin-
+for density-density, we analyze the spin-spin correlation                 ﬂuence of the external force, starting from the linear ar-
+functions to inspect the magnetic order.  Likewise, we                    rangement of the molecules (MLC). We investigated the
+do not ﬁnd any clear indication of long-range spin order,                 possibility of dissociation of the molecular chain into the
+since Siµ,jν functions also decay on the same distances                   atomic linear chain within available accuracy. The ﬁnite
+(Fig. 15 and 16).                                                         size scaling analysis provided stabilization of the atomic
+                                                                                                                                             10
+
+phase. However, we are far from claiming that the dis-
+tortion is completely suppressed at ﬁnite force according
+to the numerical precision, applied wave-function ansatz,
+and the simpliﬁed form of the Hamiltonian. Despite this
+uncertainty we emphasize that particular system conﬁg-
+uration and its electronic state is tuned only by means of
+a single controllable external parameter – the forcef. In
+that sense, by considering one-dimensional enthalpy h,
+we provided thermodynamic solution for the system at
+T  = 0K. As it is also sometimes postulated for the solid
+hydrogen phases to become metallic before occurence of
+the expected atomization, it is in the molecular state by
+means of the band gap closure  [44]. Therefore, we in-
+spected charge energy gap of the molecular chain in the
+vicinity of the arrangement referring to the atomic state
+to ﬁnd out if it expose metallic properties. At attainable
+precision we observed vanishing  ∆ indicating the pres-
+ence of a metallic state which coincides with the atom-
+ization of chain. The qualitative analysis of correlation
+functions allowed to deduce lack of non-trivial charge or-
+der and spin order.
+  The role of an external force f is crucial. Previously,
+we analyzed the ladder-type stacking of H2 molecules
+[17] and have shown that such a lateral arrangement is
+energetically stable even for f  = 0. This is not the case
+here and physically the role of the forcef may be played
+by a substrate with the chain placed on its surface. In
+the situation, in which the substrate lattice parameter is
+commensurate with the intermolecular distance, we can
+regard the forcef as a uniform compressing action on the                    FIG. 17. Schematic representation of the essential results.
+chain.  In that situation, a variable force could appear
+by changing either the substrate parameter or studying
+system on diﬀerent substrates. Our analysis allows also                   the role of the electron-lattice interaction in the atomized
+for the Peierls distortion evolution via parameter                        state may become very important, as stated in a number
+                           δ≡ a− 2b                                       of recent papers (see e.g.  [45]), but this subject will not
+                                    a  .                (23)              be discussed any further here.  Finally, one may ask a
+                                                                          basic question, how the ordinary Peierls distortion pic-
+Namely, one sees that the correlations enhance the dis-                   ture ﬁts into the above picture, since the results depicted
+tortion in the molecular state, but it practically ceases                 in Fig.  17b do not show any δ ⁄=  0 for f ≥ fc?  To
+to exist at the atomization (metallic) limit. Our results                 addres this question, we have plotted concrete data for δ
+thus provide a systematic study of the distortion stabil-                 in the correlated (cf. Fig.  18a) and non-interacting (cf.
+ity. Only a very small, residual value of δ⁄= 0 remains                   Fig. 18b) cases, respectively. One sees that spontaneous
+in the metallic phase. The two latter results are repre-                  Peierls distortion δFE is about one order of magnitude
+sented in Figs.  17 and  18, respectively. Explicitly, in                 smaller than that (δ) in the correlated state. The δFE
+Fig.  17 we present schematically together the a/2 and                    is practically on the border of numerical accuracy with
+b distances, the Peierls distortion δ, and the charge gap,                increasing value of f.
+deﬁned by Eq. ( 20). Those quantities characterize the                       Whereas we believe that we included remarkable part
+atomization (a) at f  = fc, the associated with it disap-                 of electronic correlations in our model, we address the ne-
+pearance of appreciable Peierls distortion, mainly caused                 cessity to cover remaining matrix elements in the Hamil-
+by the chemical bonding in the molecular state (b), and                   tonian e.g. correlated hoppings, exchange amplitudes or
+disapperance of the charge gap at that point (c).  All                    even three- of four-centres integrals to answer if provided
+these characteristics, in conjuction with behavior of the                 conclusions are undoubtedly valid. Moreover, further in-
+density and spin correlations (cf. Figs. 13- 16), show that               clusion of lattice dynamics and application of electron–
+theatomizationtakesplacetoastandard-typeofmetallic                        phonon coupling may provide valuable outcome both in
+state. This conclusion has been also reached in our anal-                 view of computational (benchmark) aspects and physical
+ysis of metallization of H2 ladders [17] that the atomic                  mechanismsinthesuchphenomenonasconjecturedroom
+phase is close to a moderately, if not weakly, correlated                 temperature superconductivity in the metallic hydrogen
+and thus standard, metallic. However, this means that                     [46, 47].
+                                                                                                                                       11
+
+                                                                            Appendix B: Jastrow Variational parameters
+
+                                                                          For the sake of completness we also present Jastrow
+                                                                       variational parameters (cf.  Tab. III) numbered in the
+                                                                       similar manner as microscopic parameters. As expected
+                                                                       their amplitudes corresponds directly to the magnitude
+                                                                       of the interaction parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 18. Distortion evolution parameter obtained by means
+of the VMC and withN = 50 (a) and for the non-interacting
+electrons (b).
+
+
+                 ACKNOWLEDGMENTS
+
+  We thank Adam Rycerz and Michał Zegrodnik for
+many stimulating and clarifying discussions. The work
+was ﬁnancially supported by the National Science Centre
+(NCN),throughGrantNo.DEC-2012/04/A/ST3/00342.
+
+
+
+         Appendix A: Microscopic parameters
+
+  In Tables I and  II we provide all principal micro-
+scopic parameters (i.e., tµνij ,ϵ,Kµνij  and U), numbered as
+in Fig. 1 for the range of forces considered in Fig.  6 for
+N  = 50. Note that f  = 4.64(Ry/a0) and f  = 5(Ry/a0)
+refer to a nearly atomic phase. The hopping amplitudes
+between α and β sites are negative, whereas those be-
+tween sites from the same sublattice are positive. In the
+atomic phase (f≥ 4.64(Ry/a0)), t1≈t5, and t3≈t4, as
+follows from the symmetry of the atomic system. Sim-
+ilar relations hold for the interaction parameters, i.e.,
+K1 ≈ K5 and K3 ≈ K4.  Note that although U value
+is the highest, the inter-site interactions are up to∼ 2/3
+of U, which means that we can easily have the situation
+with  2K ≈ U, which drives additionally the molecular
+system towards metallization, in addition to the single-
+particle energy.
+                                                                                                                                                 12
+
+
+
+
+                        TABLE I. The optimized hopping integrals and atomic energy obtained for N = 50.
+                           f (Ry/a0)     t0 (Ry)      t1 (Ry)     t2 (Ry)    t3 (Ry)    t4 (Ry)     t5 (Ry)     ϵ (Ry)
+                              2.25      0.0820379    -0.167832    0.67744   -2.02135   -2.45895    -0.27246    -5.59409
+                               2.5       0.105143    -0.215954   0.807776   -2.42219   -2.79632   -0.316906    -5.54753
+                              2.75       0.114176    -0.231839    0.86109   -2.57243     -2.957   -0.339721    -5.50698
+                                3        0.125698    -0.262781   0.928341   -2.80194    -3.1156   -0.355215    -5.45454
+                              3.25       0.13296     -0.281589   0.971221   -2.94012   -3.21935   -0.366422    -5.41488
+                               3.5       0.143846    -0.300785    1.0376    -3.12185   -3.42089   -0.395242    -5.33852
+                              3.75       0.147344    -0.310661    1.05893   -3.19222   -3.47167   -0.400123    -5.31453
+                                4        0.157736    -0.344547    1.12335    -3.4169   -3.61479   -0.410421    -5.23649
+                              4.25       0.167423    -0.362063    1.18503   -3.58491   -3.80312   -0.436923    -5.14978
+                               4.5       0.175007    -0.384558    1.23421     -3.741   -3.92157   -0.448203    -5.08056
+                              4.635      0.184093    -0.43643     1.2946    -4.00422   -4.00438   -0.437029    -4.99011
+                                5        0.188949    -0.444742    1.32733   -4.08934    -4.1061   -0.451405    -4.9376
+
+
+
+
+
+
+                   TABLE II. Electron-electron interaction integrals considered in the optimized state N = 50.
+                             f (Ry/a0)    K0 (Ry)    K1 (Ry)     K2 (Ry)    K3 (Ry)    K4 (Ry)    K5 (Ry)     U (Ry)
+                                2.25      0.478449   0.627356    0.934136    1.56622    1.63987   0.641265    2.61841
+                                 2.5      0.514304   0.675894    1.00048     1.67231    1.72609   0.686352    2.72896
+                                2.75      0.527862   0.693729    1.02576     1.71076    1.76321   0.704012    2.77628
+                                  3       0.544872   0.717087    1.05719     1.76318    1.80322   0.725021    2.8324
+                                3.25      0.555068    0.73093    1.07595     1.79338    1.82756   0.737749    2.86468
+                                 3.5      0.570171   0.750606    1.10399     1.83494    1.86954   0.757562    2.91719
+                                3.75      0.575004   0.757181    1.11288     1.84936    1.88109   0.763578    2.93283
+                                  4       0.589371   0.776929     1.1393     1.89326    1.91453   0.781249    2.97984
+                                4.25      0.60242    0.793848    1.16348     1.92871    1.95109   0.798424    3.02543
+                                 4.5      0.612516    0.80744    1.18195     1.95763    1.97542   0.811095    3.05687
+                               4.635      0.624954   0.825457    1.20478     1.99996    1.99997   0.825457    3.09791
+                                  5       0.631417   0.833722    1.21668     2.01667    2.01819   0.834038    3.11952
+
+
+
+
+
+
+TABLE III. The Jastrow wave-function variational parameters for N  = 50 numbered in the same manner as the microscopic
+parameters, cf. Tab.  I.
+
+
+                          f (Ry/a0)        λ0           λ1          λ2         λ3          λ4          λ5          λU
+                             2.25      0.0494324    0.0857595   0.151032    0.233874   0.226763    0.0906117   0.543334
+                              2.5      0.0510948    0.0920228   0.161314    0.246269   0.241465    0.0961716   0.567389
+                             2.75      0.0437915    0.0770094   0.131836    0.205208   0.200832    0.0786332   0.479059
+                               3       0.0488745    0.0915902    0.16175    0.244208   0.242687    0.0957701   0.562443
+                             3.25      0.0447105    0.082466    0.144809    0.221195   0.219908    0.0852848   0.513539
+                              3.5      0.0419956    0.0788773   0.141055    0.217371   0.216265    0.0813463   0.504218
+                             3.75      0.0442797    0.0830695   0.143916    0.218546   0.215457    0.0844753   0.502372
+                               4       0.0432848    0.0814832   0.140217    0.21298    0.212156    0.0831675   0.491849
+                             4.25      0.0430579    0.0815563   0.138759    0.210457   0.208788    0.080752    0.484049
+                              4.5      0.0415801    0.0789011   0.135518    0.204778   0.205013    0.0795609   0.472317
+                            4.635      0.0396584    0.0752711   0.128925    0.195331   0.195577    0.0755712   0.450903
+                               5       0.0423223    0.080441     0.13515    0.202073   0.201048    0.0800144   0.461985
+                                                                                                                                                    13
+
+
+
+
+
+ [1]J. Hubbard, “Electron Correlations in Narrow Energy                            (2017).
+     Bands,” Proc. Roy. Soc. (London) 276, 238–257 (1963).                    [19]J. Spałek, R. Podsiadły, W. Wójcik,  and A. Rycerz,
+ [2]M. Zegrodnik and J. Spałek, “Eﬀect of interlayer pro-                          “Optimization of single-particle basis for exactly soluble
+     cesses on the superconducting state within the t−J−U                          models of correlated electrons,” Phys. Rev. B 61, 15676
+     model: Full Gutzwiller wave-function solution and rela-                       (2000).
+     tion to experiment,” Phys. Rev. B 95, 024507 (2017).                     [20]J. Spałek, E. M Görlich, A. Rycerz, and R. Zahorbeński,
+ [3]J. Spałek, M. Zegrodnik, and J. Kaczmarczyk, “Univer-                          “The combined exact diagonalization–ab initio approach
+     sal properties of high-temperature superconductors from                       and its application to correlated electronic states and
+     real-space pairing: t−J−U model and its quantitative                          Mott–Hubbard localization in nanoscopic systems,” J.
+     comparison with experiment,” Phys. Rev. B 95, 024506                          Phys.: Condens. Matter 19, 255212 (2007).
+     (2017).                                                                  [21]A. P. Kądzielawa, J. Spałek, J. Kurzyk, and W. Wójcik,
+ [4]M. Zegrodnik and J. Spałek, “Eﬀect of interlayer pro-                          “Extended Hubbard model with renormalized Wannier
+     cesses on the superconducting state within the t−J−U                          wave functions in the correlated state III,” Eur. Phys. J.
+     model: Full Gutzwiller wave-function solution and rela-                       B 86, 252 (2013).
+     tion to experiment,” Phys. Rev. B 95, 024507 (2017).                     [22]A. Kądzielawa, A. Bielas, M. Acquarone, A. Biborski,
+ [5]F. Gebhard,   The Mott Metal-Insulator Transition: Mod-                        M. M. Maśka, and J. Spałek, “H2 and (H2)2 molecules
+     els and Methods (Springer, Berlin, 1997).                                     with an ab initio optimization of wave functions in cor-
+ [6]E. Wigner and H. B. Huntington, “On the Possibility of                         related state: electron–proton couplings and intermolec-
+     a Metallic Modiﬁcation of Hydrogen,” J. Chem. Phys. 3,                        ular microscopic parameters,” New J. Phys. 16, 123022
+     764 (1935).                                                                   (2014).
+ [7]S. Azadi and W. M. C. Foulkes, “Fate of density func-                     [23]A.Biborski,A.P.Kądzielawa, andJ.Spałek,“Combined
+     tional theory in the study of high-pressure solid hydro-                      shared and distributed memory ab-initio computations
+     gen,” Phys. Rev. B 88, 014115 (2013).                                         of molecular-hydrogen systems in the correlated state:
+ [8]J. McMinis, R. C. Clay, D. Lee,  and M. A. Morales,                            process pool solution and two-level parallelism,” Comp.
+     “Molecular to Atomic Phase Transition in Hydrogen un-                         Phys. Commun. 197, 7 (2015).
+     der High Pressure,” Phys. Rev. Lett.114, 105305 (2015).                  [24]A. Rycerz,    Physical properties and quantum phase tran-
+ [9]N. D. Drummond, B. Monserrat, J. H. Lloyd-Williams,                            sitions  in  strongly  correlated  electron  systems  from
+     P. López Ríos, Ch. J. Pickard, and R. J. Needs, “Quan-                        a  combined  exact  diagonalization  –  ab  initio  ap-
+     tum Monte Carlo study of the phase diagram of solid                           proach, Ph.D. thesis, Jagiellonian University (2003),
+     molecular hydrogen at extreme pressures,” Nat. Comm.                          th-www.if.uj.edu.pl/ztms/download/phdTheses/
+     6, 7794 (2015).                                                               Adam_Rycerz_doktorat.pdf.
+[10]D.  Castelvecchi,  “Physicists  doubt  bold  report  of                   [25]E.  Giner,  G.L.  Bendazzoli,  S.  Evangelisti,    and
+     metallic hydrogen,”  Nature 542 (2017), 10.1038/na-                           A.  Monari,  “Full-conﬁguration-interaction  study  of
+     ture.2017.21379.                                                              the  metal-insulator  transition  in  model  systems:
+[11]X.-D. Liu, P. Dalladay-Simpson, R. T. Howie, B Li,                             Peierls  dimerization  in hn  rings  and  chains,”  The
+     and E. Gregoryanz, “Comment on “observation of the                            Journal  of  Chemical  Physics  138,  074315  (2013),
+     wigner-huntington transition to metallic hydrogen”,” Sci-                     https://doi.org/10.1063/1.4792197.
+     ence 357 (2017), 10.1126/science.aan2286.                                [26]F. Becca and S. Sorella,    Quantum Monte Carlo Ap-
+[12]R. P. Dias and I. F. Silvera, “Observation of the Wigner-                      proaches For Correlated Systems (Cambbridge Univer-
+     Huntington transition to metallic hydrogen,” Science                          sity Press, Cambridge, 2017).
+     (2017), 10.1126/science.aal1579.                                         [27]R. Rüger,    Implementation of the Variational Monte
+[13]R. T. Howie, Ph. Dalladay-Simpson, and E. Gregoryanz,                          Carlo method for the Hubbard model, Master’s thesis,
+     “Evidence for a new phase of dense hydrogen above 325                         Goethe University Frankfurt (2013).
+     gigapascals,” Nat. Mat 14, 495 (2015).                                   [28]W. M. C. Foulkes, L. Mitas, R. J. Needs,  and G. Ra-
+[14]P. Dalladay-Simpson, R. T. Howie, and E. Gregoryanz,                           jagopal, “Quantum Monte Carlo simulations of solids,”
+     “Evidence for a new phase of dense hydrogen above 325                         Rev. Mod. Phys. 73, 33–83 (2001).
+     gigapascals,” Nature 529, 63 (2016).                                     [29]L. Stella, C. Attaccalite, S. Sorella,  and A. Rubio,
+[15]M. Borinaga, I. Errea, M. Calandra, F. Mauri,  and                             “Strong electronic correlation in the hydrogen chain: A
+     A.Bergara,“Anharmoniceﬀectsinatomichydrogen: Su-                              variational Monte Carlo study,” Phys. Rev. B 84, 245117
+     perconductivity and lattice dynamical stability,” Phys.                       (2011).
+     Rev. B 93, 174308 (2016).                                                [30]M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,
+[16]S. Azadi, N. D. Drummond, and W. M. C. Foulkes, “Na-                           E. Gull, Sheng Guo, C. A. Jiménez-Hoyos, T. N. Lan,
+     ture of the metallization transition in solid hydrogen,”                      J. Li, F. Ma, A. J. Millis, N. V. Prokof’ev, U. Ray, G. E.
+     Phys. Rev. B 95, 035142 (2017).                                               Scuseria, S. Sorella, E. M. Stoudenmire, Q. Sun, I. S.
+[17]A. P. Kądzielawa, A. Biborski,  and J. Spałek, “Dis-                           Tupitsyn, S. R. White, D. Zgid, and S. Zhang (Simons
+     continuous transition of molecular-hydrogen chain to the                      Collaboration on the Many-Electron Problem), “Towards
+     quasiatomic state: Combined exact diagonalization and                         the Solution of the Many-Electron Problem in Real Ma-
+     ab initio approach,” Phys. Rev. B 92, 161101R (2015).                         terials: Equation of State of the Hydrogen Chain with
+[18]A. Biborski, A. P. Kądzielawa,  and J. Spałek, “Metal-                         State-of-the-Art Many-Body Methods,” Phys. Rev. X 7,
+     lization of solid molecular hydrogen in two dimensions:                       031059 (2017).
+     Mott-Hubbard-type transition,” Phys. Rev. B96, 085101
+                                                                                                                                                    14
+
+[31]A. Rycerz, “Pairwise entanglement and the Mott transi-                          Phys. Rev. Lett. 99, 216403 (2007).
+     tion for correlated electrons in nanochain,” New J. Phys.                [40]G. I. Japaridze, R. M. Noack, D. Baeriswyl, and L. Tin-
+     19, 053025 (2017).                                                             cani, “Phases and phase transitions in the half-ﬁlledt−t′
+[32]R.  Peierls,     More  Surprises  in  Theoretical  Physics                      Hubbard chain,” Phys. Rev. B 76, 115118 (2007).
+     (Princeton University Press, 1991) Chap. 2.3.                            [41]M. Hohenadler,  S. Wessel,  M. Daghofer,  A.,   and
+[33]V.Ya.KrivnovandA.A.Ovchinnikov,“Peierlsinstability                              F. Fakher, “Interaction-range eﬀects for fermions in one
+     in weakly nonideal one-dimensional systems ,” J. Exp.                          dimension,” Phys. Rev. B 85, 195115 (2012).
+     Theor. Phys. 90, 709–723 (1986).                                         [42]L.Wang, H.H.Hung, andM.Troyer,“Topologicalphase
+[34]J. E. Hirsch, “Eﬀect of Coulomb Interactions on the                             transition in the Hofstadter-Hubbard model,” Phys. Rev.
+     Peierls Instability,” Phys. Rev. Lett. 51, 296–299 (1983).                     B 90, 205111 (2014).
+[35]P.  Umari  and  N.  Marzari,  “Linear  and  nonlin-                       [43]S. Sorella, Y. Otsuka, and S. Yunoki, “Absence of a Spin
+     ear  susceptibilities  from  diﬀusion  quantum  Monte                          Liquid Phase in the Hubbard Model on the Honeycomb
+     Carlo:  Application to periodic hydrogen chains,” The                          Lattice,” Sci. Rep. (2012), 10.1038/srep00992.
+     Journal  of  Chemical  Physics  131,  094104  (2009),                    [44]A. García, T. W. Barbee, M. L. Cohen, and I. F. Silvera,
+     http://aip.scitation.org/doi/pdf/10.1063/1.3213567.                            “Band Gap Closure and Metallization of Molecular Solid
+[36]H. Watanabe,  K. Seki,   and S. Yunoki, “Charge-                                Hydrogen,” EPL (Europhysics Letters) 13, 355 (1990).
+     density wave induced by combined electron-electron and                   [45]Miguel Borinaga, Julen Ibañez Azpiroz, Aitor Bergara,
+     electron-phonon interactions in 1T−TiSe2: A variational                        and Ion Errea, “Strong electron-phonon and band struc-
+     Monte Carlo study,” Phys. Rev. B 91, 205135 (2015).                            ture eﬀects in the optical properties of high pressure
+[37]T. Ohgoe and M. Imada, “Variational Monte Carlo                                 metallic hydrogen,” Phys. Rev. Lett.120, 057402 (2018).
+     method for electron-phonon coupled systems,” Phys.                       [46]N.  W.  Ashcroft,  “Metallic  Hydrogen:   A  High-
+     Rev. B 89, 195139 (2014).                                                      Temperature Superconductor?” Phys. Rev. Lett. 21,
+[38]A.      Biborski      and      A.P.      Kądzielawa,                            1748 (1968).
+     “QMT: Quantum Metallization Tools Library,”  (2014).                     [47]R. Szczęśniak and M.W. Jarosik, “Properties of the su-
+[39]S. Ejima and S. Nishimoto, “Phase Diagram of the                                perconducting state in molecular metallic hydrogen un-
+     One-Dimensional Half-Filled Extended Hubbard Model,”                           der pressure at 347GPa,” Physica B: Condensed Matter
+                                                                                    406, 2235 – 2239 (2011).

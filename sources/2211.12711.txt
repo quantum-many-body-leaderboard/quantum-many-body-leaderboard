@@ -1,0 +1,631 @@
+  SnCQA: A hardware-efficient equivariant quantum
+                             convolutional circuit architecture
+
+              Han Zheng∗†, Christopher Kang∗, Gokul Subramanian Ravi∗, Hanrui Wang‡, Kanav Setia†,
+                                                      Frederic T. Chong∗, Junyu Liu†§¶∥
+                      ∗Department of Computer Science, The University of Chicago, Chicago, IL 60637, USA
+                                         †qBraid Co., Harper Court 5235, Chicago, IL 60615, USA
+                                                   ‡MIT EECS, Cambridge, MA 02139, USA
+                 §Pritzker School of Molecular Engineering, The University of Chicago, Chicago, IL 60637, USA
+                                          ¶Chicago Quantum Exchange, Chicago, IL 60637, USA
+                  ∥Kadanoff Center for Theoretical Physics, The University of Chicago, Chicago, IL 60637, USA
+                                                         E-mail: §junyuliu@uchicago.edu
+
+
+   Abstract—We   propose  SnCQA,   a   set  of   hardware-efficient            ing. Although suffering from quantum noises from devices and
+variational circuits of equivariant quantum convolutional circuits             measurements, variational algorithms might be noise-resilient,
+respective to permutation symmetries and spatial lattice symme-                and  they  have  the  potential  to  outperform  their  classical
+tries  with  the  number  of  qubits  n.  By  exploiting  permutation          counterparts [7], [8]. Variational quantum algorithms are used
+symmetries of the system, such as lattice Hamiltonians common                  in  Variational  Quantum  Eigensolvers  [9]  for  quantum  com-
+to many quantum many-body and quantum chemistry problems,
+Our  quantum  neural  networks  are  suitable  for  solving  machine           putational chemistry and quantum many-body physics, Quan-
+learning  problems  where  permutation  symmetries  are  present,              tum Alternating Approximation Algorithms (QAOA) [10] for
+which  could  lead  to  significant  savings  of  computational  costs.        quantum optimization, and quantum neural networks [11] for
+Aside   from   its   theoretical   novelty,   we   find   our   simulations    quantum machine learning.
+perform  well  in  practical  instances  of  learning  ground  states             Symmetries in classical and quantum machine learning:
+in  quantum  computational  chemistry,  where  we  could  achieve
+comparable performances to traditional methods with few tens of                Symmetry  is  a  ubiquitous  phenomenon  and  a  powerful  tool
+parameters. Compared to other traditional variational quantum                  to  employ  in  physics  and  chemistry.  Symmetry  has  emerged
+circuits,  such  as  the  pure  hardware-efficient  ansatz  (pHEA),            as  a  leading  tool  in  the  field  of  classical  machine  learning
+we  show  that  SnCQA  is  more  scalable,  accurate,  and  noise              [12]. Incorporating symmetries into machine learning models
+resilient  (with  20×  better  performance  on  3 × 4  square  lattice         by the name of equivariant neural networks, generalizing the
+and 200% − 1000% resource savings in various lattice sizes and
+key  criterions  such  as  the  number  of  layers,  parameters,  and          concept  of  convolutional  neural  networks,  has  proven  to  be
+times to converge in our cases), suggesting a potentially favorable            highly  effective  in  many  physical  and  chemical  problems
+experiment on near-time quantum devices.                                       such  as  force  fields  learning  of  molecules  [13]  and  learning
+                          I.  INTRODUCTION                                     ground   states   of   quantum   chemistry   and   quantum   many-
+                                                                               body  models.  Recently,  there  has  been  a  surge  of  interest
+   Quantum computing in the NISQ era: Quantum comput-                          to  borrow  the  insights  from  the  classical  equivariant  neural
+ing is one of the most promising new computational technolo-                   networks   to   variational   quantum   algorithms   by   designing
+gies  that  could  solve  certain  classically  intractable  problems          ans¨atze  respecting  the  underlying  symmetry  of  the  problems
+[1]. In the current Noisy Intermediate-Scale Quantum (NISQ)                    [14]–[17].  A  key  criterion  for  variational  quantum  circuits
+era  [2],  we  are  able  to  control  hundreds  to  thousands  of             is  if  the  given  circuits  could  achieve  computational  quantum
+physical  qubits,  while  quantum  noises  might  limit  the  scale            advantage [18]. Building symmetries into quantum variational
+and capability of quantum circuits. On the other hand, potential               ansatz, with appropriate state initialization such as performing
+near-term applications might still be useful regardless of noises              quantum  Schur  transform  [19]–[21],  is  speculated  to  be  im-
+before we arrive at large-scale, fault-tolerant quantum compu-                 mune to the so-called dequantization [22], which is stated in
+tation [3] that is able to perform quantum error correction [4]                the recently-proposed permutational quantum computing plus
+faithfully.                                                                    (PQC+)  model  [23]  in  the  case  of  global  SU(2)  symmetry
+   Variational    quantum    algorithms:    Quantum   machine                  on qubits. The so-called SU(2) symmetry on qubits concerns
+learning [5] enables quantum devices to run machine learning                   with  the  symmetry  to  applying  rotations  on  every  qubit  or
+algorithms  and  obtain  potential  speedups,  while  variational              commuting  to U⊗n  with U  is  any  single-qubit  unitary.  This
+quantum algorithms are leading paradigms to realize them in                    is suggestive that equivariant quantum neural networks could
+the NISQ era. Variational quantum algorithms [6] are made by                   lead to important insights about quantum advantage.
+shallow  quantum  circuits  parametrized  by  trainable  classical                SnCQA:  In this work, we propose a unified class of vari-
+variational angles. Those variational angles can be optimized                  ational quantum ans¨atze that respects global SU(2) symmetry
+from some loss functions, similar to classical machine learn-                  and  lattice  automorphism-symmetry  called  the  Sn  convolu-
+
+
+
+                                                                             1
+tional  quantum  alternating  (SnCQA)  ansatz  with  the  number                   for  solving  various  practical  relevant  questions  such  as  com-
+of  qubits  n  (Sn   permutation  description  is  equivalent  to                  binatorial  optimizations  and  challenging  quantum  chemistry
+SU(2)  in  representation  theory  in  this  case).  With  theoretical             and  quantum  physics  problems.  The  key  protocol  to  design
+foundations  [17],  [23]  set  in  hand,  we  add  extra  implemen-                good  variational  quantum  algorithms  is  to  build  the  quan-
+tations  to  make  it  hardware-efficient  and  discuss  practical                 tum  variational  ansatz,  which  can  be  loosely  described  from
+perspectives  on  how  SnCQA  behaves  as  a  computational                        two  main  categories:  (a)  problem-independent  ans¨atze  and
+architecture. First, we benchmark the performance of SnCQA,                        (b)  problem-specific  ans¨atze.  Problem-independent  ans¨atze  is
+showing that it performs much better than the pure hardware-                       normally  characterized  by  its  relative  simplicity  [24],  [25],
+efficient  ansatz  (pHEA)  [24],  [25].  Second,  we  benchmark                    [36]  and  by  its  asymptotic  expressibility  over  the  Hilbert
+the number of layers and parameters required to achieve fast                       space  2n × 2n  [37],  [38].  The  latter  makes  these  ans¨atze
+training, showing that SnCQA requires much fewer resources                         useful for many problems while flexible in practical hardware-
+compared  to  pHEA.  Finally,  through  noise  simulation,  we                     level implementation. For this reason, the problem independent
+show that SnCQA ansatz is scalable and resilient to quantum                        ans¨atze  are  often  referred  to  as  the  pure  hardware  efficient
+measurement  noises.  Our  result  indicates  that  incorporating                  ans¨atze or pHEA. The optimal expressibility, however, comes
+symmetry  into  variational  circuit  architecture  design  could                  with  the  price  of  trainability,  which  fundamentally  limits  its
+be  a  key  principle  in  quantum  machine  learning,  quantum                    practical  effectiveness  in  many  applications  [39],  [40].  On
+chemistry, and physics problems of interest.                                       the  other  hand,  there  are  problem-specific  ans¨atze  designs
+   Key Results:                                                                    that  take  into  account  the  specific  structure  of  the  problem,
+   •  Architecture  design.  We  design  SnCQA  architectures                      such  as  the  quantum  approximation  optimization  algorithms
+      based on theoretical foundation established in [17], [23]                    (QAOA) for solving combintorical puzzles. Taking inspiration
+      in  the  QAOA  form,  and  design  their  hardware-efficient                 from QAOA, a family of Hamiltonian variational ans¨atze has
+      version. We show that the hardware-efficient versions are                    been  proposed.  These  ansatzes  are  built  typically  according
+      implementable  in  the  near-term  quantum  devices.  They                   to  the  structure  of  the  problem  Hamiltonian  and  have  been
+      are discussed in Section III.                                                observed to mitigate trainability issues compared with pHEA
+   •  Performance  benchmarks.  We  benchmark  the  perfor-                        [41].  Quite  naturally,  one  might  take  inspiration  from  the
+      mance   of   SnCQA   compared   to   the   traditional   pure                fundamental principle of nature in realizing a class of efficient
+      hardware-efficient   ansatz   (pHEA)   on   various   homo-                  ans¨atze, by exploiting the symmetry of the system of interests.
+      geneous   frustration-free   antiferromagnetic   Heisenberg                  Recently  there  have  been  works  in  building  symmetry  into
+      model defind on 2D square lattices ranging sizes (row ×                      variational quantum ans¨atze [14], [16], [17], [42]. In particular,
+      column) from 2×2, 2×3, 2×4 and 3×4. We show that in                          in  the  case  of  SU(2)  symmetry,  there  have  been  a  class  of
+      our case, SnCQA could perform 20× better than pHEA                           algorithms  so-called  equivariant  quantum  alternating  ans¨atze
+      with the similar number of resources on 3 × 4 lattice, in                    built  using  the  representation  theory  of  the  symmetric  group
+      terms  of  the  precision  to  the  ground  state  energy.  They             Sn, which is speculated to possess super-exponential quantum
+      are discussed in Section IV-B.                                               advantage  [23].  Quantum  variational  ans¨atze  built  from  the
+   •  Resource  benchmarks. We benchmark the resource re-                          principle  of  symmetry,  effectively  reduces  the  effective  by
+      quirements  of  SnCQA  compared  to  the  traditional  pure                  even orders of magnitude (see Figure 1 for instance of SU(2)
+      hardware-efficient  ansatz  (pHEA).  We  show  that  in  our                 symmetry)  while  not  harming  the  performance,  suggesting  a
+      case, SnCQA could save from 200% to 1000% hardware                           fruitful direction toward building effective and robust ans¨atze.
+      resources  than  pHEA  with  comparable  performances.                          Noise. We expect the presence of noise in the quantum cir-
+      They are discussed in Section IV-C.                                          cuits in the NISQ era; thus building ans¨atze that are resilient to
+   •  Noise   resilience.  We  benchmark  the  performance  of                     the quantum noise are an essential consideration for any future
+      SnCQA with shot noises simulated using IBM Qiskit [26]                       large-scale  implementation.  There  have  been  studies  in  the
+      and qBraid [27]. We find that SnCQA is sufficiently noise                    performance of the variational ans¨atze in presence of hardware
+      resilient in our cases even with significant amount of shot                  noise [30], [43]. In particular, noise could result in the barren
+      noises. They are discussed in Section IV-D.                                  plateu,  severely  limiting  the  trainability  of  the  variational
+   •  Theoretical  advantages.  We  present  theoretical  argu-                    ans¨atze.  Without  full-scale  employment  of  the  fault-torelent
+      ments  favoring  SnCQA,  including  quantum  neural  tan-                    quantum circuits, it is, perhaps, prudent to devise certain error
+      gent  kernel  [28]–[31],  universality  [17],  quantum  ad-                  mitigation techniques in implementing variational ans¨atze. By
+      vantage  [23],  decoherence-free  subspaces  [32]–[34]  and                  building symmetry-respecting ans¨atze with certain appropriate
+      saddle-point  avoidance  [35].  They  are  discussed  in  Sec-               state  initialization  protocol,  the  effective  dimension  can  be
+      tion V.                                                                      restricted  to  only  the  relevant  subspace  (also  called  charge
+                           II.  BACKGROUND                                         sector)  where  the  optimal  solution  would  lie.  This  subspace,
+A.  Variational quantum algorithms                                                 by the principle of symmetry, contains all necessary physical
+                                                                                   information of the problem, whose dimension could often be
+   Brief  introduction.  The  variational  quantum  algorithms                     exponentially  suppressed  compared  to  the  full  Hilbert  space
+have  emerged  as  the  primary  application  in  the  NISQ  area                  (e.g.,  see  Figure  1)  in  tens  of  qubits,  falling  in  the  domain
+
+
+
+                                                                                2
+of  the  NISQ  device.  Furthermore,  the  system’s  underlying                    interaction.  The  spatial  lattice  symmetry  is  derived  from  the
+symmetry   is   known   to   be   capable   of   encoding   quantum                automorphism group of the spatial interaction of Hamiltonian.
+information to these charge sectors in which to protect against                    The  global  symmetry  is  the  additional  symmetry  that  each
+various  quantum  noises,  known  as  the  decoherence-free  sub-                  interaction term of the Hamiltonian respects. In the case of the
+spaces  [32]–[34].  Therefore,  it  is  natural  to  wonder  the  level            homogeneous  Heisenberg  Hamiltonian  (see  [17],  [23]),  each
+of  noise  resilience  the  symmetry-respecting  ans¨atze  would                   interaction  is  SU(2)-symmetric.  Furthermore,  the  symmetry
+possess  by  restricting  the  ans¨atze  into  the  relevant  charge               restricts  Hamiltonian  to  the  respective  charge  sectors  in  a
+sector of interest.                                                                block-diagonal  manner  by  the  Schur  lemma.  The  dimension
+B.  Equivariant neural networks                                                    of  the  largest  charge  sectors  has  dimension  144  on  12  sites
+                                                                                   possessing  only  roughly  4%  of  the  Hilbert  space  dimension
+   Equivariance.  One  of  the  most  important  neural  network                   (See  Figure  1).  Thus  it  is  intuitively  useful  to  exploit  the
+architectures  in  classical  machine  learning  is  Convolutional                 system’s symmetry to design symmetry-protecting ans¨atze that
+Neural  Networks  (CNNs)  [44]–[48].  In  recent  years,  CNNs                     could  lead  to  better  approximations  of  the  ground  state  and
+have also found applications in condensed matter physics and                       more robustness against experimental errors. Therefore, a key
+quantum  computing.  For  instance,  [49]  proposes  a  quantum                    question to address is to derive a principled way to implement
+convolutional neural network with log N  parameters to solve                       practical ans¨atz that could reinforce both kinds of symmetries
+topological   symmetry-protected   phases   in   quantum   many-                   yielding a good performance.
+body  systems,  where  N  is  the  system  size.  One  of  the  key
+properties  of  classical  CNNs  is  equivariance,  which  roughly
+states  that  if  the  input  to  the  neural  network  is  shifted,  then
+its  activations  translate  accordingly.  There  have  been  several
+attempts  to  introduce  theoretically  sound  analogs  of  convo-
+lution  and  equivariance  to  quantum  circuits,  but  they  have
+generally been somewhat heuristic. The major difficulty is that
+the  translation  invariance  of  CNNs  lacks  a  mathematically
+rigorous  quantum  counterpart  due  to  the  discrete  spectrum
+of  spin-based  quantum  circuits.  For  example,  [49]  uses  the
+quasi-local unitary operators to act vertically across all qubits.
+In  quantum  systems,  there  is  a  discrete  set  of  translations
+corresponding  to  permuting  the  qudits  as  well  as  a  contin-                FIG. 1: THE SCALING RATIO BETWEEN THE HILBERT SPACE
+uous  notion  of  translation  corresponding  to  spatial  rotations               DIMENSION 2n AND THE DIMENSION OF RELEVANT CHARGE
+by  elements  of  SU(d).  Combining  these  two  is  the  realm                    SECTORS  FOR  GROUND  STATES  AS n  GOES  FROM 4  TO 100.
+of  so-called  Permutational  Quantum  Computing  (PQC)  [50].                     AROUND 20-70 QUBITS, AN EXPONENTIAL RATE OF SAVING
+Therefore, a natural starting  point for realizing convolutional                   IN TERMS OF DIMENSINALITY IS OBSERVED.
+neural networks in quantum circuits is to look for permutation
+equivariance.                                                                                           III.  ARCHITECTURE DESIGN
+   Quantum neural networks. Designing quantum neural net-                          A.  SnCQA
+works  aware  of  the  problem  symmetry  (equivariant  quantum
+neural  networks)  is  an  exciting  emerging  field,  motivated  by                  SnCQA takes inspiration from inspiration from the quantum
+the success of classical equivariant neural networks. There are                    approximate  optimization  algorithm  (QAOA)  with  a  driver
+two  major  families  of  circuits:  hardware-efficient  as¨atze  and              Hamiltonian  that  is  the  problem  of  interest  and  a  mixer
+problem-inspired  ans¨atze.  The  former  is  designed  to  run  on                Hamiltonian  that  is  user-provided  [10].  The  QAOA  ans¨atz
+shallow  depth  consisting  of  one-and-two  local  gates,  and  the               takes  p  many  alternating  layers  of  Hamiltonian  simulation
+latter  draws  inspiration  from  quantum  adiabatic  computing,                   of  the  driver  and  mixer  Hamiltonian.  It  can  be  shown  that
+of  which  the  quantum  alternating  approximation  algorithm                     for  sufficiently large p,  QAOA ans¨atze  recovers the  quantum
+(QAOA)  is  an  example  of  solving  combinatorial  problems.                     adiabatic  computation.  Thus,  QAOA  ans¨atze  is  said  to  have
+The family of ans¨atze that respects symmetries lies in between                    guaranteed  performance  as  the  number  of  layers  increases.
+these  two  main  families:  such  a  family  is  only  expected  to               Designing  QAOA  that  respects  symmetries  has  two  major
+work  for  problems  themselves  to  exhibit  the  same  type  of                  obstacles:  (a)  how  to  construct  symmetry-respecting  Hamil-
+symmetry,  thus  problem-specific  in  nature,  but  these  ans¨atze               tonians,  and  (b)  efficient  protocol  for  state  initialization.  We
+might  also  be  hardware  efficient.  We  say  that  ans¨atz  that  is            address the above issues by proposing a novel class of QAOA
+hard-efficient  if  it  can  be  written  as O(n)  many  at  most  2-              circuits,  drawing  from  the  group  theory,  that  could  respect
+local  gates.  We  define  the  symmetry  group  G  as  the  set  of               both the global SU(2) symmetry of interactions and the spatial
+unitary  operations  that  commute  with  Hamiltonian  H,  The                     lattice symmetry. This becomes our paradigm of SnCQA.
+explicit  form  of  G  is  problem-specific.  In  this  paper,  we                    The  design  of  SnCQA  comes  from  the  Heisenberg J1-J2
+consider the spatial lattice symmetry and global symmetry per                      Hamiltonian  on  the  rectangular  lattice  (see  [17],  [23],  and
+
+
+
+                                                                                3
+                                                                                               gates The dominant cost lies in implementing SnCQA is thus,
+                                                                                               in practice, depends on Trotter methods [51]. It can be shown
+                                                                                               in theory that the cost of the hardware-efficient SnCQA is of
+                                                                                               O(n2) in [17] using the linear combination of unitaries.
+                                                                                               C.  State Initialization
+                                                                                                  State initialization becomes a key subroutine to perform. In
+                                                                                               particular, we should make sure that the state to be initialized
+                                                                                               to  the  span  of  the  desired  charge  sectors.  Common  to  [14],
+                                                                                               [17],  [52],  the  state  initialization  is  proposed  consisting  of
+                                                                                               applying bit flipping X followed by Hadmard and CNOT gates
+                                                                                               as shown in Figure 3
+                                                                                                               IV.  EXPERIMENTAL BENCHMARKS
+                                                                                               A.  The model
+                                                                                                  We consider the particular hardware-efficient ansatz design
+            FIG. 2: 3 × 4 SQUARE LATTICE  WITH  NEAREST-NEIGHBOR                               consisting of adjacent exponential (eSWAPs) and the so-called
+            AND SECOND-NEAREST NEIGHBOR PAIRING                                                YJM mixer layer, depicted in Figure 4. In particular, each layer
+                                                                                               consisted of the set of mutually commuting adjacent eSWAPs
+                                                                                               followed  by  the  mixer  layer  given  by  the  YJM  Hamiltonian.
+            Figure  2).  In  particular,  we  propose  families  of  the  SU(2)-               In  the  practical  simulation,  we  only  consider  the  first-order
+            invariant Hamiltonians called HYJM, where each term is made                        YJM Hamiltonian: ∑ni=2 βiXi. It is shown [23] that the total
+            by the Young-Jucy-Murphy (YJM) elements [17]. A particular                         circuit depth per layer scales as O(n2). Furthermore, one could
+            advantage  of  HYJM  is  that  its  ground  state  is  very  easy  to              even cut off the number of terms in the YJM Hamiltonian by
+            be initialized, requiring only constant-depth circuits where we                    sampling a selection of YJM elements, which would improve
+            called |ψ0⟩.  One  can  check  that |ψ0⟩  projects  to  the  charge                the circuit depth by reducing the constant overhead.
+            sector  with  the  same  magnetization  as  the  ground  state  of                 B.  Performance benchmarks
+            the  unfrustrated  regime  where  J2  =  0.  It  is  unknown  that                    We report the benchmark of performance for SnCQA with
+            in the frustrated regime, which charge sector the ground state                     hardware  efficient  ansatz  to  that  of  ansatz  proposed  in  [24],
+            would lie. As a result, we generalize the constant-depth state                     [25]  on  rectangular  Heisenberg  lattices  of  various  sizes.  The
+            initialization to each charge sector labeled by the total spin. We                 Hamiltonian consisted of the frustration-free antiferromagnetic
+            proposed  the  automorphism-invariant  QAOA  ansatz  towards                       Heisenberg  Hamiltonian  defined  by  nearest-neighbor  interac-
+            the  J1-J2  Hamiltonian:  {Hi,1, Hj,2}  where  Hi,1  takes  the                    tion.  It  is  shown  analytically  by  the  Marshall-Leib  theorem
+            exchange elements of a given orbit i of Aut(H1) the nearest-                       that  the  ground  state  lies  in  the  subspace  given  by  the  total
+            neighbor J1  Hamiltonian and Hj,2  orbit j  the second-nearest                     magnetization 0, which corresponds to the state initialization.
+            neighbor J2  Hamiltonian. The resulting ansatz, for which we                          We  observe  that  the  SnCQA  significantly  outperforms  the
+            call  the  SnCQA  ansatz,  is  thus  made  by  HYJM,  Hi,1  and                    pure  hardware  efficient  ansatz  both  in  circuit  depth  and  in
+            Hj,2. Note by the orbit-stabilizer theorem, the partition of Hi,1                  training  time  needed  to  converge  within  ϵ  precision  to  the
+            and Hj,2  is disjoint, though the ansatz might not commute in                      ground  state  energy.  The  threshold  value ϵ  is  set  to  be  0.05
+            general (see Figure 4).                                                            throughout the numerical comparisons.
+            B.  SnCQA: hardware-efficient implementations
+                The  form  of  SnCQA  discussed  above  has O(n4)  scaling                     TABLE  I:  THE  NUMBER  OF  LAYERS  AND  INDEPENDENT
+            circuit  depths  with  the  number  of  qubits n.  Thus,  we  might                PARAMETERS  NEEDED  FOR SNCQA  TO  CONVERGE  WITHIN
+            consider  a  family  of  symmetry  respecting  ansatz  that  also                  ϵ-PRECISION TO THE EXACT GROUND STATE ENERGIES.
+            could further decompose into geometrically more local SU(2)-
+            invariant  gates  in  shallow  circuits,  where  each  layer  would
+            pack more independent parameters. In particular, let’s consider
+            the adjacent SWAPs τi, which permutes the i-th and (i + 1)-
+            th  qubit.  We  say  τi  is  equivalent  to  τj,  denoted  τi ∼  τj  if
+            there  exists  a  unitary  in  the  symmetry  group  that  transforms                 The  number  of  layers  and  parameters  required  by  the
+            τi  to  τj.  Then  we  consider  the  geometrically  2-local  SU(2)                SnCQA  ansatz  4  to  converge  within ϵ-precision  to  the  exact
+            gates that are made by equivalence classes of τi  with respect                     ground  state  energies.  The  number  of  parameters  is  related
+            to the  symmetry group.  Combing with  the HYJM, we  obtain                        to  the  number  of  layers  by (n2  + γ(n − 1))p,  where p  is  the
+            the hardware efficient implementation of SnCQA (See Figure                         number  of  layers,  n  the  number  of  qubits,  and  γ  ≤  1  the
+            4).  In  our  gate  countings,  we  assume  the  standard  primitive               sampling  parameter  of  the  YJM  elements.  We  choose γ = 1
+
+
+
+                                                                                            4
+   SnCQA              2 × 2      2 × 3      2 × 4      3 × 4
+    Layers               1             3             4           10†
+Parameters #             5            24           44          80†
+                                FIG. 3: COMPLETE ROUNTINE FOR SNCQA WITH HARDWARE EFFICIENT IMPLEMENTATION
+
+
+                                                                                              layer  by  a  factor  of  2,  with  the  number  of  parameter  scales
+                                                                                              with the number of layers and qubits by 3np. However, as the
+                                                                                              system size starts to grow, the performance of the pHEA drop
+                                                                                              significantly.  In  the  case  of 3 × 4  lattice,  with 40  layers  and
+                                                                                              1440 independent parameters, the ansatz still could not reach
+                                                                                              within ϵ-precision  of  the  exact  ground  state  energy,  with  the
+                                                                                              gap  of  roughly  13.4.  We  fix  the  number  of  iterations  to  be
+                                                                                              1000  throughput  while  the  learning  rate  is  0.1.  Another  key
+                                                                                              criterion is the speed of the convergence: while running on the
+                                                                                              quantum device can be expansive in computational time, it is,
+                                                                                              therefore,  very  helpful  to  devise  an  ansatz  that  is  constantly
+                                                                                              able to converge with few iterations as possible. We notice that,
+                                                                                              in this category, the SnCQA also significantly outperforms that
+                                                                                              pHEAs.
+
+                                                                                              TABLE   III:   THE    MINIMAL    ITERATIONS    NEEDED    FOR
+            FIG.   4:   SCHEMATIC    ILLUSTRATION    OF   SNCQA    WITH                       SNCQA AND PHEA TO CONVERGE WITHIN ϵ-PRECISION TO
+            HARDWARE-EFFICIENT IMPLEMENTATION.                                                THE EXACT GROUND STATE ENERGIES.
+
+                                                                                                     Time until convergence      2 × 2      2 × 3      2 × 4      3 × 4
+                                                                                                             SnCQA                16           27           65          360†
+            throughout this section, except for in the case of 3× 4, where                                   pHEA                 33           55          219        1000∗
+            we only randomly sample 3 YJM elements out of a total of 11
+            different ones. Note that for 3×4 lattice, we used 4 randomly                        The number of layers used in SnCQA is 2, 4, 6, 10 respec-
+            sampled  YJM  elements  which  achieves  within  0.7-precision                    tively and in pHEA 10, 20, 40, 40 respectively. In the case of
+            to the exact ground state energy. Though it would not match                       3×4 lattice, the pHEA with 40 layers could not converge even
+            the  convergence  criterion,  we  note  that  it  still  significantly            after  1000  iterations.  We  show  the  performance  benchmark
+            outperforms that of the pHEA method.                                              between SnCQA and pHEA in Figure 5, where 20× separation
+            TABLE  II:  THE  NUMBER  OF  LAYERS  AND  INDEPENDENT                             of  the  relative  precision  to  the  exact  ground  state  energy  is
+            PARAMETERS NEEDED FOR PHEA TO CONVERGE WITHIN ϵ-                                  observed. † denotes that this is the observed time that SnCQA
+            PRECISION TO THE EXACT GROUND STATE ENERGIES.                                     ansatz would estimate the ground state up to ϵ = 0.7 precision.
+                                                                                                 A physically relevant and yet unsolved question is to look
+                                                                                              at  the  so-called  J1-J2  antiferromagnetic  Heisenberg  model,
+                                                                                              while with J2/J1 ≈ 0.5, there has been speculated novel phase
+                                                                                              called the spin-liquid phase.
+                                                                                                 The spin-1/2 J1-J2  Heisenberg model consists of nearest-
+                                                                                              neighbor  and  second-nearest  neighbor  interaction  defined  on
+               The  pHEA,  pure  hardware  efficient  ansatz,  agnostic  to  the              2D  lattices.  The  J1-J2  model  has  been  the  subject  of  in-
+            SU(2)  symmetry  can  pack  more  independent  parameters  per                    tense  research  over  its  speculated  novel  spin-liquid  phases
+
+
+
+                                                                                           5
+    pHEA              2 × 2      2 × 3      2 × 4      3 × 4
+    Layers               4            10           20           40∗
+Parameters #            48          180         480        1440∗
+                                                                                             of  deconfined  quantum  criticality  [56],  [57]  sparked  further
+                                                                                             interest in studying these regimes. Gaining physical insights in
+                                                                                             the intermediate quantum paramagnetic phase requires solving
+                                                                                             the  problem  of  the  ground  state  sign  structure  as  the  system
+                                                                                             approaches  the  phase  transition.  We  report  the  performance
+                                                                                             SnCQA on the frustrated rectangular lattice with J2/J1 = 0.5:
+
+                                                                                             TABLE   IV:   THE    NUMBER    OF    LAYERS,    INDEPENDENT
+                                                                                             PARAMETERS,    AND    ITERATIONS   (TIME)    NEEDED    FOR
+                                                                                             SNCQA  TO  CONVERGE  WITHIN ϵ-PRECISION  TO  THE  EX-
+                                                                                             ACT  GROUND  STATE  ENERGIES  IN  THE  FRUSTRATED  CASE
+                                                                                             J2/J1 = 0.5.
+
+
+
+
+
+            FIG. 5: THE PLOT INDICATES THAT, WHILE SNCQA UNDER
+            10  LAYERS  WITH  RANDOMLY  SAMPLED 3 YJM  ELEMENTS
+            AS  MIXER  IS  UNABLE  TO  ACHIEVE  ϵ  =  0.05  PRECISION                           Where  the  number  of  parameters  is  further  reduced  by
+            (-26.102),  ITS  ERROR  IS  CONSIDERABLY  SMALLER  THAN                          randomly sampling 1 YJM terms for 2×2 and 4 YJM terms for
+            THAT OF THE PHEA WITH 40 LAYERS (0.665 VS. 13.383)                               2×3 and 2×4 lattice size, while reaching the desired precision
+                                                                                             ϵ = 0.05. Throughout the entire section, all the algorithms are
+                                                                                             run with the same optimizer.
+                                                                                             C.  Resource benchmarks
+                                                                                                Building  an  efficient  ansatz  that  respects  SU(2)  symmetry,
+                                                                                             however,  comes  with  a  price  of  possible  worse  scaling  in
+                                                                                             terms of the circuit depth. Indeed, our SnCQA with hardware
+                                                                                             efficient  ansatz  scales  as O(pn2)  Figure  7  where  p  is  the
+                                                                                             number of layers and n the number of qubits. The gate counts
+                                                                                             are calculated by decomposing the circuits with the primitive
+                                                                                             gates: {I, RZ, CNOT, X, H, RY, CY, CRY, SX}, corresponding
+                                                                                             to the identity, controlled Pauli Z, CNOT, X, Hadamard, Pauli
+                                                                                             Y rotation, and controlled Pauli Y, controlled Pauli Y rotation,
+                                                                                             and  the  square  root  of  Pauli  X.  The  eSWAP  gates  used
+                                                                                             here  are  implemented  used  in  numerical  simulation.  In  some
+                                                                                             implementations, the identity is removed as it only results in
+                                                                                             a trivial global phase factor. As a result, this implementation
+                                                                                             is also known as the exchange interactions [58].
+            FIG. 6: THE RATES BETWEEN THE KEY CRITICAL FEATURES                                 The major cost lies in the implementation of the mixer layer
+            (LAYERS,  PARAMETERS  NUMBERS,  TIMES)  TO  CONVERGE                             by the first-order YJM Hamiltonian. As it is shown by some
+            TO ϵ  BETWEEN  THE  PHEA  AND SNCQA  ANSATZ  STUDIED                             of  us  that  the  mixer  YJM  Hamiltonian  serves  as  an  analog
+            IN [24], [25].                                                                   to  the  mixer  Hamiltonian  in  the  QAOA  [59]  setting  where
+                                                                                             the  eigenstate  can  be  chosen  as  the  so-called  Schur  basis
+                                                                                             by performing the efficient Schur transform [19]. The design
+            at  frustrated  regions  [53].  The  unfrustrated  regime  (J2   =               of  the  mixer  Hamiltonian  in  QAOA  is  known  to  provide  a
+            0 or J1  =  0)  for  the  anti-ferromagnetic  Heisenberg  model                  theoretical  guarantee  as  the  number  of  layers  increases.  In
+            is  characterized  by  the  bipartite  lattices,  for  which  the  sign          our  case,  with  varying  lattice  sizes,  we  observe  that  SnCQA
+            structures of the respective ground states are analytically given                results in a much faster convergence while packing much few
+            by  the  Marshall-Lieb-Mattis  theorem  [54].  The  system  is                   parameters and layers. We note that the scaling could be made
+            known to be highly frustrated when J1 and J2 are comparable                      into  sublinear  and  even  linear  time  by  only  sampling  fixed
+            J2/J1 ≈ 0.5 [55] and near the region of two phase transitions                    terms  from  the  YJM  Hamiltonian  (i.e.  set  γ  =  O(1/n)).
+            from  Neel  ordering  to  the  quantum  paramagnetic  phase  and                 It  would  also  be  beneficial  to  consider  the  direct  imple-
+            from   quantum   paramagnetic   to   colinear   phase,   where   no              mentation  by  the  so-called  exchange  interaction  (eSWAPs
+            exact  solution  is  known.  Moreover,  little  is  known  about  the            with  a  difference  in  global  phase)  [60].  Note  that  for  the
+            intermediate  quantum  paramagnetic  phase  –  recent  evidence                  mixing layer  by the  YJM Hamiltonian,  non-adjacent eSWAP
+
+
+
+                                                                                          6
+   SnCQA              2 × 2      2 × 3      2 × 4
+    Layers               4             6             6
+Parameters #            12           42           48
+    Times               15           52           56
+needed  to  be  implemented,  though  strictly  2-local.  In  our
+numerical simulation, the number of Trotter slices is 1, which
+would likely result in Trotter errors that break the symmetry.
+However, we note that this error could be completely avoided
+if we could implement eSWAPs as one of the primitives, given
+its relatively simple form in the computational basis, where it
+can  be  further  decomposed  into  a  set  of  primitives  without
+Trotterization by [52]. Furthermore, we wish to comment that
+the Trotterization error can be even suppressed in our case by
+adapting  the  symmetry  protection  scheme  considered  in  [32]
+by providing the unitary kicks given by {I⊗n, H⊗n}.
+
+
+
+
+
+
+                                                                                  FIG. 8: THE  PLOT  INDICATES  THE  RESILIENCE  OF SNCQA
+                                                                                  TO THE MEASUREMENT NOISE WITH THE NUMBER OF SHOTS
+                                                                                  RANGING   FROM  10, 50, 100, 500, 1000.  THE   HIGHER   THE
+                                                                                  SHOTS, THE LESS NOISY IS IN THE MEASUREMENT PROCESS.
+
+
+                                                                                 including  SnCQA,  would  have  better  performances  [?],  [?],
+                                                                                 [14]–[17], [23], [31]. Here, we propose some arguments sup-
+                                                                                 porting this claim for SnCQA.
+                                                                                     Quantum  neural  tangent  kernel.  Quantum  neural  tan-
+                                                                                 gent  kernels  are  theoretical  tools  to  explore  gradient  descent
+                                                                                 dynamics  for  quantum  neural  networks  [28]–[30].  Higher
+FIG.   7:   THE   CIRCUIT   DEPTH   OF   SNCQA   DEFINED   ON                    quantum   neural   tangent   kernel   eigenvalues   suggest   faster
+HEISENBERG   LATTICES   OF   VARYING   NUMBER   OF   SITES                       convergences and possible better generalization performances
+(QUBITS). THE  PLOT  INDICATES  THAT  THE  CIRCUIT  DEPTH                        with high alignments [61]. Thus, it is a good tool for analyzing
+SCALING OF O(pn2).                                                               variational  quantum  circuits  with  symmetries.  In  [29],  [31],
+                                                                                 it  is  shown  that  quantum  neural  tangent  kernel  eigenvalues
+D.  Noise benchmarks                                                             will  generically  scale  linearly  with  the  number  of  trainable
+                                                                                 parameters,  and  inversely  with  the  square  of  the  dimension
+   We  also  consider  experimental  noise  in  the  simulation                  of  Hilbert  space.  For  quantum  circuits  with  symmetries,  one
+system. In particular, we consider the measurement noise for                     can  define  effective  Hilbert  space  dimensions  [29],  [31]  that
+each  time  measuring  the  Heisenberg  Hamiltonian  during  the                 reduce the dimension of Hilbert space towards the symmetric
+gradient updates. The measurement noise is considered by the                     subspaces.  It  is  consistent  with  the  intuition  that  we  can  get
+IBM  state  vector  simulator: aer simulator statevector,  with                  better  performances  if  we  restrict  the  search  space  toward
+the number of shots ranging from 10, 50, 100, 500, 1000. The                     the   symmetric   subspaces.   Similarly,   it   is   shown   in   [32],
+more shots the less noisy the measurement result would be. In                    [33]  that  respecting  symmetry  in  Hamiltonian  simulation  by
+Figure 8 we choose that even a circuit with noisy measurement                    Trotterization  leads  to  faster  quantum  simulation.  This  faster
+would converge in very few iterations comparable to the noise-                   quantum  simulation  can  be  understood  also  by  the  reduction
+less simulation achieved by the pHEA ansatz. When the shots                      of  effective  dimension  in  simulation:  dimensions  of  charge
+increase such as 50, we note that the convergence time would                     sectors are often polynomially less than the 2n  Hilbert space,
+be comparable to that of noiseless simulation by the SnCQA                       if not exponential.
+on 2 × 2 lattice, suggesting a degree of noise resilience. The                       Quantum  advantage.  Building  on  the  framework  of  per-
+implementation  consisted  of  the  hyperparameters:  2  layers,                 mutational  quantum  computing  [50],  it  is  proposed  in  [23]
+1  trotter  slice,  randomly  sample  only  1  YJM  element  and                 that  there  exists  a  super-exponential  quantum  speedup  in
+learning rate of 0.1.                                                            evaluating matrix elements under the Schur basis with suitable
+                  V.  THEORETICAL ADVANTAGES                                     locality assumption on its generating Hamiltonian. This quan-
+                                                                                 tum  speedup  is  achieved  by  computing  the  so-called  Fourier
+   Aside from arguments of practical performances, theoretical                   coefficients  over  the  symmetric  group,  which  is  a  classically
+studies  suggest  that  equivariant  quantum  neural  networks,                  difficult  task  with  only  factorial  scaling  proposed  [62].  It  is,
+
+
+
+                                                                               7
+therefore, speculated in [17] that the SnCQA would be useful                        model in quantum mechanics, we benchmark the performance
+in  finding  the  ground  states  of  the  frustrated  magnets  in  the             of  SnCQA  about  their  convergence,  resource  estimation,  and
+NISQ between 20-70 qubits, where the exponential reduction                          noise  resilience.  We  show  that  SnCQA  could  perform  20×
+of  effective  dimension  is  achieved  in  Figure  1,  for  which                  better,  with  200% − 1000%  resource  savings,  compared  to
+classical  algorithms  such  as  the  neural  networks  struggle  to                pHEA,   the   traditional   hardware-efficient   quantum   circuits
+perform [63].                                                                       without respecting symmetries. Moreover, our work shows that
+   Universality.   Furthermore,   the   universality   result   given               SnCQA is noise-resilient.
+arbitrary  charge  sector  has  been  proved  in  [17]  using  the                     SnCQA  is  a  promising  design  for  future  realizations  of
+adjacent  eSWAPs  and  second-order  Hamiltonian.  This  offers                     NISQ algorithms in problems with symmetry. Along the line
+great potential as it ensures the ansatz is expressible enough to                   of our research, broader applications could be implemented in
+find the ground state. While its effective dimension restricted                     quantum computational chemistry, quantum optimization, and
+by  the  symmetry  might  suggest  a  more  robust  answer  to                      quantum machine learning in real problems [67].
+questions  such  as  the  barren  plateau  due  to  the  suppression                                          ACKNOWLEDGMENT
+of effective dimension of the dynamical Lie algebra [64]. For
+the hardware efficient implementation of SnCQA, we note that                           We thank Yi Ding, Jens Eisert, Laura Gagliardi, Liang Jiang,
+the  first-order  YJM  would  not  ensure  the  universality  within                Risi Kondor, Zimu Li, Zihan Pengmei and Sergii Strelchuk for
+a given charge sector, due to its optimal scaling of the circuit                    helpful discussions. This work is funded in part by EPiQC, an
+depth. Nevertheless, the numerical simulation with or without                       NSF  Expedition  in  Computing,  under  award  CCF-1730449;
+hardware  noise  suggests  its  Superior  performance  to  that  of                 in  part  by  STAQ  under  award  NSF  Phy-1818914;  in  part  by
+pHEA by a great margin.                                                             NSF award 2110860; in part by the US Department of Energy
+   Decoherence-free  subspaces. Charge sectors described by                         Office of Advanced Scientific Computing Research, Acceler-
+the system’s underlying symmetry can be used to encode quan-                        ated Research for Quantum Computing Program; and in part
+tum  information  to  the  so-called  decoherence-free  subspaces                   by  the  NSF  Quantum  Leap  Challenge  Institute  for  Hybrid
+[34],  providing  a  potentially  useful  route  to  demonstrate  ro-               Quantum Architectures and Networks (NSF Award 2016136)
+bustness against experimental noise. Roughly speaking, sym-                         and in part based upon work supported by the U.S. Department
+metry itself provides protection against various quantum noises                     of  Energy,  Office  of  Science,  National  Quantum  Information
+during  the  whole  process  of  quantum  machine  learning  (see,                  Science Research Centers. FTC is Chief Scientist for Quantum
+for  instance,  [65],  [66]).  Thus,  in  our  SnCQA  construction,                 Software at ColdQuanta and an advisor to Quantum Circuits,
+we  expect  that  perhaps  a  similar  mechanism  could  work,                      Inc. JL is supported in part by International Business Machines
+explaining the observed data with noise resilience.                                 (IBM) Quantum through the Chicago Quantum Exchange, and
+   Saddle-point avoidance. Finally, it has been shown recently                      the Pritzker School of Molecular Engineering at the University
+that  quantum  noises  might  be  helpful  in  variational  quantum                 of Chicago through AFOSR MURI (FA9550-21-1-0209). This
+algorithms due to the saddle-point avoidance mechanism [35].                        research also used resources of qBraid.com [27].
+In classical machine learning, stochastic gradient descents are                                                    REFERENCES
+often performed, where noises are added manually to prevent
+possible trappings inside the regime of saddle points. Due to                        [1]P. W. Shor, “Polynomial-time algorithms for prime factorization and
+similar mechanisms, quantum noises are pointed out to be also                             discrete logarithms on a quantum computer,” SIAM review 41 no. 2,
+                                                                                          (1999) 303–332.
+helpful  [35].  In  equivariant  quantum  machine  learning,  sym-                   [2]J. Preskill, “Quantum computing in the nisq era and beyond,”
+metries  might  lead  to  refined  structures  with  lower  numbers                       Quantum 2 (2018) 79.
+of  saddle  points,  and  those  saddle  points  might  be  easier  to               [3]J. Preskill, “Fault-tolerant quantum computation,” in      Introduction to
+                                                                                          quantum computation and information, pp. 213–269.  World Scientific,
+get avoided due to symmetries.                                                            1998.
+                                                                                     [4]J. Preskill, “Reliable quantum computers,”      Proceedings of the Royal
+                             VI.  SUMMARY                                                 Society of London. Series A: Mathematical, Physical and Engineering
+                                                                                          Sciences 454 no. 1969, (1998) 385–410.
+   Variational   quantum   algorithms   in   the   NISQ   era   have                 [5]J. Biamonte, P. Wittek, N. Pancotti, P. Rebentrost, N. Wiebe, and
+the  potential  to  outperform  their  classical  counterparts  and                       S. Lloyd, “Quantum machine learning,” Nature 549 no. 7671, (2017)
+solve  complex  classical  problems.  In  problems  with  intrinsic                       195–202.
+                                                                                     [6]M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin, S. Endo,
+symmetries,  variational  quantum  circuits  will  have  shallower                        K. Fujii, J. R. McClean, K. Mitarai, X. Yuan, L. Cincio, et al.,
+and  more  efficient  designs.  A  generic  type  of  symmetry  is                        “Variational quantum algorithms,” Nature Reviews Physics (2021)
+permutation  symmetry,  which  widely  appears  in  quantum                               1–20.
+                                                                                     [7]V. Havl     ´ıˇcek, A. D. C´orcoles, K. Temme, A. W. Harrow, A. Kandala,
+chemical  systems,  graphs,  and  recommendation  systems.  In                            J. M. Chow, and J. M. Gambetta, “Supervised learning with
+our work, we design SnCQA, a hardware-efficient variational                               quantum-enhanced feature spaces,” Nature 567 no. 7747, (2019)
+quantum  circuit  architecture  that  respects  Sn   permutation                          209–212.
+                                                                                     [8]Y. Liu, S. Arunachalam, and K. Temme, “A rigorous and robust
+symmetries  in  quantum  systems  with  n  qubits.  We  show                              quantum speed-up in supervised machine learning,” Nature Physics
+that  SnCQA  could  be  implemented  in  a  hardware-efficient                            (2021) 1–5.
+way,  and  they  are  scalable,  accurate,  and  noise-resilient  in                 [9]S. McArdle, S. Endo, A. Aspuru-Guzik, S. C. Benjamin, and X. Yuan,
+                                                                                          “Quantum computational chemistry,” Reviews of Modern Physics 92
+certain quantum systems. Using an example of the Heisenberg                               no. 1, (2020) 015003.
+
+
+
+                                                                                 8
+[10]E. Farhi, J. Goldstone, and S. Gutmann, “A quantum approximate                               [34]D. A. Lidar and K. Birgitta Whaley, “Decoherence-free subspaces and
+      optimization algorithm,” arXiv preprint arXiv:1411.4028 (2014) .                                  subsystems,” in Irreversible quantum dynamics, pp. 83–120.  Springer,
+[11]E. Farhi and H. Neven, “Classification with quantum neural networks                                 2003.
+      on near term processors,” 2018.                                                            [35]J. Liu, F. Wilde, A. A. Mele, L. Jiang, and J. Eisert, “Noise can be
+[12]T. Cohen and M. Welling, “Group equivariant convolutional networks,”                                helpful for variational quantum algorithms,” arXiv:2210.06723
+      in Proceedings of The 33rd International Conference on Machine                                    [quant-ph].
+      Learning, M. F. Balcan and K. Q. Weinberger, eds., vol. 48 of                              [36]P. K. Barkoutsos, J. F. Gonthier, I. Sokolov, N. Moll, G. Salis,
+      Proceedings of Machine Learning Research, pp. 2990–2999.  PMLR,                                   A. Fuhrer, M. Ganzhorn, D. J. Egger, M. Troyer, A. Mezzacapo, et al.,
+      New York, New York, USA, 20–22 jun, 2016.                                                         “Quantum algorithms for electronic structure calculations: Particle-hole
+[13]B. Anderson, T. S. Hy, and R. Kondor, “Cormorant: Covariant                                         hamiltonian and optimized wave-function expansions,” Physical
+      molecular neural networks,” in Advances in Neural Information                                     Review A 98 no. 2, (2018) 022322.
+      Processing Systems 32, H. Wallach, H. Larochelle, A. Beygelzimer,                          [37]J. Biamonte, “Universal variational quantum computation,”        Physical
+      F. d'Alch´e-Buc, E. Fox, and R. Garnett, eds., pp. 14510–14519.                                   Review A 103 no. 3, (2021) L030401.
+      Curran Associates, Inc., 2019.  http://papers.nips.cc/paper/9596-                          [38]M. Schuld, R. Sweke, and J. J. Meyer, “Effect of data encoding on the
+      cormorant-covariant-molecular-neural-networks.pdf.                                                expressive power of variational quantum-machine-learning models,”
+[14]F. Sauvage, M. Larocca, P. J. Coles, and M. Cerezo, “Building spatial                               Physical Review A 103 no. 3, (2021) 032430.
+      symmetries into parameterized quantum circuits for faster training,”                       [39]Z. Holmes, K. Sharma, M. Cerezo, and P. J. Coles, “Connecting ansatz
+      arXiv preprint arXiv:2207.14413 (2022) .                                                          expressibility to gradient magnitudes and barren plateaus,” PRX
+[15]M. Ragone, P. Braccia, Q. T. Nguyen, L. Schatzki, P. J. Coles,                                      Quantum 3 no. 1, (2022) 010313.
+      F. Sauvage, M. Larocca, and M. Cerezo, “Representation theory for                          [40]M. Cerezo, A. Sone, T. Volkoff, L. Cincio, and P. J. Coles, “Cost
+      geometric quantum machine learning,” arXiv preprint                                               function dependent barren plateaus in shallow parametrized quantum
+      arXiv:2210.07980 (2022) .                                                                         circuits,” Nature communications 12 no. 1, (2021) 1–12.
+[16]L. Schatzki, M. Larocca, F. Sauvage, and M. Cerezo, “Theoretical                             [41]R. Wiersema, C. Zhou, Y. de Sereville, J. F. Carrasquilla, Y. B. Kim,
+      guarantees for permutation-equivariant quantum neural networks,”                                  and H. Yuen, “Exploring entanglement and optimization within the
+      arXiv preprint arXiv:2210.09974 (2022) .                                                          hamiltonian variational ansatz,” PRX Quantum 1 no. 2, (2020) 020319.
+[17]H. Zheng, Z. Li, J. Liu, S. Strelchuk, and R. Kondor, “Speeding up                           [42]Q. T. Nguyen, L. Schatzki, P. Braccia, M. Ragone, P. J. Coles,
+      learning quantum states through group equivariant convolutional                                   F. Sauvage, M. Larocca, and M. Cerezo, “Theory for equivariant
+      quantum ans{¨a}tze,” ArXiv abs/2112.07611 (2021) .                                                quantum neural networks,” arXiv preprint arXiv:2210.08566 (2022) .
+[18]J. Cotler, H.-Y. Huang, and J. R. McClean, “Revisiting dequantization                        [43]S. Wang, E. Fontana, M. Cerezo, K. Sharma, A. Sone, L. Cincio, and
+      and quantum advantage in learning tasks,” arXiv preprint                                          P. J. Coles, “Noise-induced barren plateaus in variational quantum
+      arXiv:2112.00811 (2021) .                                                                         algorithms,” Nature communications 12 no. 1, (2021) 1–11.
+[19]H. Krovi, “An efficient high dimensional quantum schur transform,”                           [44]Y. LeCun, L. Bottou, Y. Bengio, and P. Haffner, “Gradient-based
+      Quantum 3 (Feb, 2019) 122.                                                                        learning applied to document recognition,” Proceedings of the IEEE 86
+      http://dx.doi.org/10.22331/q-2019-02-14-122.                                                      no. 11, (1998) 2278–2324.
+[20]A. W. Harrow, “Applications of coherent classical communication and                          [45]A. Krizhevsky, I. Sutskever, and G. E. Hinton, “Imagenet classification
+      the Schur transform to quantum information theory,” arXiv e-prints                                with deep convolutional neural networks,” Advances in neural
+      (Dec., 2005) quant–ph/0512255, arXiv:quant-ph/0512255                                             information processing systems 25 (2012) 1097–1105.
+      [quant-ph].                                                                                [46]K. Simonyan and A. Zisserman, “Very Deep Convolutional Networks
+[21]W. M. Kirby and F. W. Strauch, “A practical quantum algorithm for                                   for Large-Scale Image Recognition,” arXiv e-prints (Sept., 2014)
+      the schur transform,” 2018.                                                                       arXiv:1409.1556, arXiv:1409.1556  [cs.CV].
+[22]E. Tang, “Dequantizing algorithms to understand quantum advantage                            [47]C. Szegedy, W. Liu, Y. Jia, P. Sermanet, S. Reed, D. Anguelov,
+      in machine learning,” Nat Rev Phys (2022) .                                                       D. Erhan, V. Vanhoucke, and A. Rabinovich, “Going deeper with
+[23]H. Zheng, Z. Li, J. Liu, S. Strelchuk, and R. Kondor, “On the                                       convolutions,” in Proceedings of the IEEE conference on computer
+      super-exponential quantum speedup of equivariant quantum machine                                  vision and pattern recognition, pp. 1–9.  2015.
+      learning algorithms with su (d) symmetry,” arXiv preprint                                  [48]Y. LeCun, Y. Bengio, and G. Hinton, “Deep learning,”        nature 521
+      arXiv:2207.07250 (2022) .                                                                         no. 7553, (2015) 436–444.
+[24]A. Kandala, A. Mezzacapo, K. Temme, M. Takita, M. Brink, J. M.                               [49]I. Cong, S. Choi, and M. D. Lukin, “Quantum convolutional neural
+      Chow, and J. M. Gambetta, “Hardware-efficient variational quantum                                 networks,” Nature Physics 15 no. 12, (Aug, 2019) 1273–1278.
+      eigensolver for small molecules and quantum magnets,” Nature 549                                  http://dx.doi.org/10.1038/s41567-019-0648-8.
+      no. 7671, (2017) 242–246.                                                                  [50]S. P. Jordan, “Permutational quantum computing,” 2009.
+[25]M. Schuld, A. Bocharov, K. M. Svore, and N. Wiebe, “Circuit-centric                          [51]A. M. Childs, Y. Su, M. C. Tran, N. Wiebe, and S. Zhu, “Theory of
+      quantum classifiers,” Physical Review A 101 no. 3, (Mar, 2020) .                                  trotter error with commutator scaling,” Physical Review X 11 no. 1,
+      http://dx.doi.org/10.1103/PhysRevA.101.032308.                                                    (2021) 011020.
+[26]https://qiskit.org/.                                                                         [52]K. Seki, T. Shirakawa, and S. Yunoki, “Symmetry-adapted variational
+[27]https://qbraid.com/.                                                                                quantum eigensolver,” Physical Review A 101 no. 5, (May, 2020) .
+[28]J. Liu, F. Tacchino, J. R. Glick, L. Jiang, and A. Mezzacapo,                                       http://dx.doi.org/10.1103/PhysRevA.101.052340.
+      “Representation Learning via Quantum Neural Tangent Kernels,”                              [53]L. Balents, “Spin liquids in frustrated magnets,”        Nature 464 no. 7286,
+      arXiv:2111.04225  [quant-ph].                                                                     (2010) 199–208.
+[29]J. Liu, K. Najafi, K. Sharma, F. Tacchino, L. Jiang, and                                     [54]E. Lieb and D. Mattis, “Ordering Energy Levels of Interacting Spin
+      A. Mezzacapo, “An analytic theory for the dynamics of wide quantum                                Systems,” Journal of Mathematical Physics 3 no. 4, (July, 1962)
+      neural networks,” arXiv preprint arXiv:2203.16711 (2022) .                                        749–751.
+[30]J. Liu, Z. Lin, and L. Jiang, “Laziness, barren plateau, and noise in                        [55]M. Bukov, M. Schmitt, and M. Dupont, “Learning the ground state of
+      machine learning,” arXiv preprint arXiv:2206.09313 (2022) .                                       a non-stoquastic quantum hamiltonian in a rugged neural network
+[31]X. Wang, J. Liu, T. Liu, Y. Luo, Y. Du, and D. Tao, “Symmetric                                      landscape,” SciPost Physics 10 no. 6, (Jun, 2021) .
+      pruning in quantum neural networks,” arXiv preprint                                               http://dx.doi.org/10.21468/SciPostPhys.10.6.147.
+      arXiv:2208.14057 (2022) .                                                                  [56]A. Nahum, J. Chalker, P. Serna, M. Ortu       ˜no, and A. Somoza,
+[32]M. C. Tran, Y. Su, D. Carney, and J. M. Taylor, “Faster digital                                     “Deconfined quantum criticality, scaling violations, and classical loop
+      quantum simulation by symmetry protection,” PRX Quantum 2 no. 1,                                  models,” Physical Review X 5 no. 4, (Dec, 2015) .
+      (2021) 010323.                                                                                    http://dx.doi.org/10.1103/PhysRevX.5.041048.
+[33]N. H. Nguyen, M. C. Tran, Y. Zhu, A. M. Green, C. H. Alderete,                               [57]L. Wang, Z.-C. Gu, F. Verstraete, and X.-G. Wen, “Tensor product state
+      Z. Davoudi, and N. M. Linke, “Digital quantum simulation of the                                   approach to spin-12 squarej1 j2antiferromagnetic heisenberg model:
+      schwinger model and symmetry protection with trapped ions,” PRX                                   Evidence for deconfined quantum criticality,” Physical Review B 94
+      Quantum 3 no. 2, (2022) 020324.                                                                   no. 7, (Aug, 2016) . http://dx.doi.org/10.1103/PhysRevB.94.075143.
+
+
+
+                                                                                              9
+[58]D. P. DiVincenzo, D. Bacon, J. Kempe, G. Burkard, and K. B.
+      Whaley, “Universal quantum computation with the exchange
+      interaction,” nature 408 no. 6810, (2000) 339–342.
+[59]S.-X. Zhang, Z.-Q. Wan, C.-K. Lee, C.-Y. Hsieh, S. Zhang, and
+      H. Yao, “Variational quantum-neural hybrid eigensolver,” 2021.
+[60]Y. Y. Gao, B. J. Lester, K. Chou, L. Frunzio, M. H. Devoret, L. Jiang,
+      S. Girvin, and R. J. Schoelkopf, “Entangling bosonic modes via an
+      engineered exchange interaction,” arXiv preprint arXiv:1806.07401
+      (2018) .
+[61]J. Liu, C. Zhong, M. Otten, C. L. Cortes, C. Ti, S. K. Gray, and
+      X. Han, “Quantum Kerr Learning,” arXiv:2205.12004
+      [quant-ph].
+[62]M. Clausen and U. Baum, “Fast fourier transforms for symmetric
+      groups: Theory and implementation,” Mathematics of Computation 61
+      no. 204, (1993) 833–847. http://www.jstor.org/stable/2153256.
+[63]T. Westerhout, N. Astrakhantsev, K. S. Tikhonov, M. I. Katsnelson,
+      and A. A. Bagrov, “Generalization properties of neural network
+      approximations to frustrated magnet ground states,” Nature
+      Communications 11 no. 1, (Mar, 2020) .
+      http://dx.doi.org/10.1038/s41467-020-15402-w.
+[64]M. Larocca, N. Ju, D. Garc       ´ıa-Mart´ın, P. J. Coles, and M. Cerezo,
+      “Theory of overparametrization in quantum neural networks,” arXiv
+      preprint arXiv:2109.11676 (2021) .
+[65]L. Jiang, A. M. Rey, O. Romero-Isart, J. J. Garc       ´ıa-Ripoll, A. Sanpera,
+      and M. D. Lukin, “Preparation of decoherence-free cluster states with
+      optical superlattices,” Physical Review A 79 no. 2, (2009) 022309.
+[66]M. Friesen, J. Ghosh, M. Eriksson, and S. Coppersmith, “A
+      decoherence-free subspace in a charge quadrupole qubit,” Nature
+      communications 8 no. 1, (2017) 1–7.
+[67]Z. Li, H. Zheng, E. Thiede, J. Liu, and R. Kondor, “Group-Equivariant
+      Neural Networks with Fusion Diagrams,” arXiv:2211.07482
+      [cs.LG].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                             10

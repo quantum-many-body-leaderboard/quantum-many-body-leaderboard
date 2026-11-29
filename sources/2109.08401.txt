@@ -1,0 +1,900 @@
+     Quantum hardware calculations of periodic systems with partition-measurement
+        symmetry veriﬁcation:  simpliﬁed models of hydrogen chain and iron crystals
+
+     Kentaro Yamamoto,1,∗ David Zsolt Manrique,1 Irfan Khan,1 Hideaki Sawada,2 and David Mu˜noz Ramo1,†
+                1Cambridge  Quantum  Computing  Ltd.,  9a  Bridge  Street,  CB2  1UB  Cambridge,  United  Kingdom
+   2  Advanced Technology Research Laboratories, Nippon Steel Corporation, 20-1 Shintomi Futtsu, Chiba, 293-8511 Japan
+                                                             (Dated:  May 25, 2022)
+                   Running quantum algorithms on real hardware is essential for understanding their strengths and
+                limitations, especially in the noisy intermediate scale quantum (NISQ) era.  Herein we focus on the
+                practical  aspect  of  quantum  computational  calculations  of  solid-state  crystalline  materials  based
+                on theory developed in our group by using real quantum hardware with a novel noise mitigation
+                technique referred to as partition-measurement symmetry veriﬁcation, which performs post-selection
+                of  shot  counts  based  on Z2  and U1  symmetry  veriﬁcation.   We  select  two  periodic  systems  with
+                diﬀerent level of complexity for these calculations.  One of them is the distorted hydrogen chain as
+                an example of very simple systems, and the other one is iron crystal in the BCC and FCC phases as it
+                is considered to be inaccessible by using classical computational wavefunction methods.  The ground
+                state energies are evaluated based on the translational quantum subspace expansion (TransQSE)
+                method for the hydrogen chain, and periodic boundary condition adapted VQE for our iron models.
+                By applying these techniques for the simplest 2 qubit iron model systems, the correlation energies
+                obtained by the hardware calculations agree with those of the state-vector simulations within∼5
+                kJ/mol.  Although the quantum computational resources used for those experiments are still limited,
+                the  techniques  applied  to  obtain  our  simpliﬁed  models  will  be  applicable  in  essentially  the  same
+                manner to more complicated cases as quantum hardware matures.
+
+
+                    I.    INTRODUCTION                                        pressed as
+
+  “Quantum  computational  chemistry”  is  expected  to                                            E(θ) =⟨Ψ(θ)| ˆH|Ψ(θ)⟩,                     (1)
+be  a  promising  alternative  to  its  conventional  (classi-                where   ˆH  is  a  Hamiltonian  describing  the  system.   The
+cal) counterpart due to the eﬃcient way in which quan-                        trial  wavefunction|Ψ(θ)⟩  is  actually  implemented  into
+tum computers handle large Hilbert spaces.[1,2] Devel-                        the quantum computer in the following form
+opment in this ﬁeld has been signiﬁcantly accelerated by
+the implementation of cloud-accessible quantum comput-                                               |Ψ(θ)⟩ =  ˆU(θ)|Ψ0⟩,                        (2)
+ers from several providers.  Quantum hardware is still in
+its early stages, with devices displaying modest numbers                      where|Ψ0⟩  corresponds  to  an  initial  state  that  should
+of  noisy  qubits  (typically  50–100)  that  prevent  the  ap-               be easily prepared.  The unitary operator  ˆU(θ) is imple-
+plication  of  error  correction  schemes.   These  near-term                 mented as a parameterized quantum circuit, or ansatz.
+devices are frequently referred to as Noisy Intermediate                         While  molecular  ground  state  calculations  have  been
+Scale Quantum (NISQ) [3] devices.                                             focused  on  as  the  target  of  early-stage  quantum  simu-
+  Variational  algorithms  are  believed  to  be  the  most                   lations [2,5],  a number of solid-state quantum calcula-
+suitable  techniques  for  NISQ  devices  by  constructing  a                 tions have been performed by employing Periodic Bound-
+hybrid  quantum-classical  setup,  in  which  a  relatively                   ary  Conditions  (PBC)  [6–14].   These  simulations,  how-
+shallow  parameterized  quantum  circuit  performs  heavy                     ever,  have  been  performed  either  on  emulators  run  on
+tasks  such  as  encoding  correlated  molecular  wavefunc-                   classical machines, or on simpliﬁed tight-binding models
+tions  to  calculate  the  expectation  value  of  the  energy,               on quantum hardware.  Here, we consider the electronic
+while  the  classical  computer  collects  the  data  from  the               structure hamiltonian explicitly.  Solid state calculations
+quantum  computer  to  optimize  the  parameters  within                      are, in general, more expensive than molecular cases, be-
+the  variational  loop.   The  Variational  Quantum  Eigen-                   cause the Hamiltonian describing the system depends not
+solver (VQE) algorithm [4] is one of the most frequently                      only on the spin-orbitals but also on the reciprocal space
+used  variational  algorithms  to  run  quantum  chemistry                    points (k-points).[15] Most of the eﬀorts devoted to clas-
+simulations on NISQ devices.                                                  sical  computational  PBC  calculations  have  been  made
+  In the VQE algorithm, we consider a type of cost func-                      based on Density Functional Theory (DFT) [16,17].  For
+tion E(θ)  depending  on  a  set  of  parameters  θ  describ-                 example,  ﬁrst  principles  evaluation  of  the  properties  of
+ing an associated trial wavefunction|Ψ(θ)⟩, which is ex-                      solid-state iron materials has been addressed with DFT
+                                                                              methods in many works [18–23].  Such metallic solid state
+                                                                              calculations  are  known  to  be  sensitive  to  the  choice  of
+                                                                              DFT  exchange-correlation  functional  without  any  way
+∗Electronic address:kentaro.yamamoto@cambridgequantum.com                     to  systematically  improve  the  results,  in  contrast  with
+†Electronic address:david.munoz.ramo@cambridgequantum.com                     wavefunction  methods  where  a  clear  methodology  may
+                                                                                                                                                  2
+
+be followed to obtain increasingly accurate simulations.                    ware,  compared  to  the  exact  value  obtained  by  state-
+Using again the iron example, LDA cannot identify the                       vector simulations on a classical computer.  In addition,
+most stable phase of this metal and more complex func-                      we  introduce  a  novel  noise  mitigation  technique  called
+tionals  (GGA  in  this  case)  are  needed  to  address  this              Partition-Measurement  Symmetry  Veriﬁcation  (PMSV)
+problem  [24].    Despite  the  computational  diﬃculty  in                 which  signiﬁcantly  improves  our  results.    As  we  will
+scaling,  wavefunction  methods  have  also  been  reported                 demonstrate later, the combination of these noise mitiga-
+[25,25–28] to characterize the eﬀect of electronic corre-                   tion techniques gives us energy values within∼5 kJ/mol
+lation, which is known to be important in, for example,                     of agreement with theoretical values in the PBC-adapted
+the interpretation of the behavior of Mott insulators [29].                 VQE calculations for our iron models.
+Quantum  chemistry  calculations  on  quantum  hardware                        We  focus  on  the  challenges  of  calculating  total  ener-
+can potentially extend the applicability of wavefunction                    gies in this particular paper, which are important for a
+methods because of the capability of addressing an expo-                    wide range of problems including phase stability or defect
+nentially  growing  computational  basis  with  a  relatively               formation energies.  Quantum algorithms for many-body
+small number of qubits.                                                     band  structure  calculations  and  derived  properties  will
+  Even  at  this  early  stage,  it  is  essential  to  perform             be studied in future work.
+real  hardware  experiments  for  quantum  computational                       This paper is organized as follows.  In Sec.II, we pro-
+methods to understand the limitations to be overcome,                       vide  the  computational  method  of  the  simulations.   In
+because actual quantum and/or classical computational                       Sec.III, we provide our algorithm benchmarking on sim-
+costs  involved  in  variational  algorithms  are  not  only                ple  hydrogen  lattices,  followed  by  that  of  iron  crystals
+bound  by  theoretical  computational  complexity  results                  starting with classical calculations to determine the best
+[30],  but they may also be inﬂuenced by the character-                     way to simplify the system for calculations using quan-
+istics of the hardware used.  Such information should be                    tum algorithms.  SectionIVconcludes this paper with a
+continuously updated to be utilized for helping hardware                    summary of our ﬁndings and an outlook for the future.
+development, so that we can achieve quantum advantage
+as soon as possible.  Our motivation to write this paper is
+framed in this context, where we aim to perform bench-
+mark calculations for representative models in order to                                             II.    METHODS
+have a glimpse of the current state of quantum computing
+techniques for the study of periodic systems.  In particu-                     In this section,  we describe the methodology used to
+lar, we set two targets of PBC calculations as follows:  i)                 perform our experiments on quantum hardware.  In or-
+distorted hydrogen chain as one of the simplest periodic                    der to run these experiments, we follow a pragmatic line
+systems,  and  ii)  iron  crystals  as  a  representative  com-             and,  for  each  system  considered,  we  choose  a  quantum
+plex system that will not be easily accessible by classical                 algorithm  that  allows  us  to  create  the  simplest  quan-
+computational wavefunction methods.                                         tum circuit compatible with the particular features of the
+  Quantum hardware development is in its early stages                       system considered and thus ensures that it will be reli-
+and is probably not mature enough to ﬁnd quantum ad-                        ably executed on the quantum computer.  Following this
+vantage  in  the  ﬁeld  of  quantum  chemistry  at  this  mo-               criterion,  Translational  Quantum  Subspace  Expansion
+ment.   Here  instead  we  demonstrate  techniques  to  re-                 (TransQSE) is applied for the hydrogen chain,  whereas
+duce  the  quantum  computational  resource  requirement                    VQE  with  unitary  coupled  cluster  singles  and  doubles
+by providing a series of (approximate) techniques to al-                    with PBC (UCCSD–PBC) ansatz is used for iron crys-
+low us the execution of quantum hardware calculations                       tals.   The  main  gain  is  in  using  conservation  of  crystal
+with currently available NISQ devices and the study of                      momentum to simplify the ansatz, by discarding redun-
+their performance and challenges in the simulation of pe-                   dant excitations.  This reduction suppress the scaling of
+riodic systems.  The reduced capabilities of current de-                    the  number  of  parameters  in  ansatz  from O(N4L4)  to
+vices  force  us  to  use  a  series  of  drastic  approximations           O(N4L3), where N  and L are the number of orbitals in
+on our models.  In order to reduce qubit number require-                    a primitive cell and the number of k points, respectively.
+ments and circuit depth, we are restricted to small basis                   For further details about these quantum computational
+sets, which capture only a fraction of the correlation en-                  theories, see Ref.  [13].
+ergy for our systems, and small k-point meshes, which are                      This  section  is  structured  as  follows:   ﬁrst,  we  de-
+insuﬃcient to reach the thermodynamic limit.  However,                      scribe  the  computational  details  used  in  common  for
+these approximations can be rolled back as the hardware                     the distorted hydrogen chain and iron crystals, including
+improves in the future to scale up the complexity of the                    Hamiltonian construction, details of the quantum hard-
+target system.                                                              ware  employed  and  classical  optimization  schemes  cho-
+  We demonstrate that noise mitigation techniques are                       sen.  Then, we give details of the noise mitigation tech-
+essential for obtaining accurate energies from NISQ de-                     niques applied for this work.  Afterwards, we explain the
+vices.  In particular, we show that State Preparation And                   system-dependent setups and simpliﬁcations that guide
+Measurement (SPAM) [31] noise mitigation improves the                       our choice of quantum algorithm for each model consid-
+accuracy  of  the  energy  obtained  from  quantum  hard-                   ered.
+                                                                                                                                                    3
+
+               A.    General Technical Details                               shots is chosen to be 24000 for each quantum circuit mea-
+                                                                             surement process.
+  Similarly  to  the  molecular  methodology,  the  PBC-                        The  approximate  correlation  energy Ecorr  deﬁned  as
+adapted second-quantized Hamiltonian requires a set of                       the  diﬀerence  between  post-HF  and  HF  energies  is  the
+electronic integrals.  We employ localized atomic Gaus-                      primary  target  in  our  quantum  hardware  experiments.
+sian basis set adapted to translational symmetry [25].  In                   For convenience, hereafter we use ∆E(θ) deﬁned as
+contrast to the more popular use of plane wave basis sets                                     ∆E(θ) =Etotal(θ)−E◦HF,                     (3)
+in condensed matter simulations, it requires signiﬁcantly
+smaller number of basis functions with the expensive inte-                   where E◦HF  denotes  the  HF  energy  calculated  with  the
+gral evaluation costs as a drawback.  Gaussian basis sets                    classical computer andEtotal(θ) refers to the total energy
+are  favourable  for  quantum  computations  in  the  NISQ                   calculated by using Eq.  (1) with the chemistry Hamil-
+era,  because  a  smaller  number  of  basis  functions  leads               tonian  on  quantum  hardware  or  simulator,  which  may
+to a smaller number of qubit and circuit depth require-                      be  inﬂuenced  by  the  noise  and/or  stochastic  error.   If
+ments.  We use the Jordan–Wigner scheme [32] to encode                       these errors are negligible, the value of ∆E(θ) with op-
+a chemistry Hamiltonian and an ansatz  expressed with                        timal  parameters  θ  is  equivalent  to Ecorr,  which  must
+fermionic operators to the corresponding qubit operators                     be a negative value.  However, noise in the NISQ device
+to be used in Eq.  (1) and Eq.  (2), respectively [2,5].                     can make it even a positive value, because noise-induced
+  The  present  calculations  are  dependent  on  a  number                  high  energy  excited  states  may  contaminate  the  calcu-
+of  software  packages.   The  periodic  molecular  integral                 lated ground state wavefunction.
+evaluations associated with the Hartree–Fock (HF) cal-
+culations are performed by using the classical computa-
+tional chemistry package PySCF version 1.7.2.[33].Gaus-                                     B.    Noise Mitigation Methods
+sian  density  ﬁtting  is  used  for  eﬃciently  handling  elec-
+tron integrals.  To facilitate convergence, primitive Gaus-                     By the nature of the chemistry-motivated ans¨atze [45]
+sian functions with exponents less than 0.1 are discarded                    used in this study, the eﬀect of hardware noise may be un-
+to  avoid  severe  linear  dependency.    Divergence  in  ex-                derstood in terms of involvement of states that should not
+change energy at the center of the Brillouin zone of PBC-                    participate in the ground state wavefunction, like those
+adapted  HF  or  hybrid  DFT  is  addressed  by  the  Ewald                  not  guaranteeing  particle  number  conservation  (ionized
+correlation  scheme.The  same  tool  is  used  to  perform                   conﬁgurations) or involving a diﬀerent spin sector (“spin-
+reference  (classical)  post-HF  calculations  [34, 35]  such                ﬂipped” states) than the one corresponding to the ground
+as k-point dependent Møller–Plesset perturbation theory                      state.   Noise  mitigation  techniques  with  these  ans¨atze
+(MP2) and coupled cluster singles and doubles (CCSD).                        work to partially suppress these type of symmetry viola-
+PBC-adapted  quantum  computational  methods  (Tran-                         tions.
+sQSE and PBC-adapted VQE) are implemented into our                              In  the  present  paper  we  employ  two  types  of  noise
+quantum  computational  chemistry  software  InQuanto                        mitigation techniques to post-process the resulting shot
+[36],  combined  with  the       OpenFermion  packageversion                 counts.    The  ﬁrst  technique  is  SPAM  mitigation  im-
+0.11.0[37]  to  facilitate  fermionic  operations.   Quantum                 plemented  in  pytket,  whereas  the  second  technique  is
+circuits  are  optimized  and  compiled  for  each  quantum                  PMSV implemented in InQuanto.
+backend  with  the  retargetable  quantum  compiler  tket                       SPAM mitigation [31] assumes that noise-induced er-
+[38] via its      Python interface, pytket version 0.6.0.  Quan-             rors are independent on the circuit to be executed, but
+tum  simulations  running  on  the  classical  computer  are                 only  occur  during  the  state  preparation  and  measure-
+performed with Qulacs [39] for state-vector simulations                      ment steps.  Therefore the density matrix is preliminar-
+and QasmSimulator of  Qiskit [40] for shot-based sam-                        ily sampled to get the noise proﬁle of the device.  Then,
+pling simulations,both via                pytket interface.                  application  of  the  inverse  of  the  density  matrix  to  the
+  To  execute  variational  optimization,  we  employ  two                   quantum state would suppress the error caused by these
+classical  optimization  algorithms:   Rotosolve  [41]  and                  noise channels.
+Stochastic  Gradient  Descent  (SGD).  [42, 43].    Roto-                       PMSV  is  a  novel  technique  we  have  developed  to
+solve  is  a  gradient-free  optimization  algorithm  based                  symmetry-verify  quantum  calculations  in  an  eﬃcient
+on  machine-learning  techniques  originally  designed  for                  way. Molecular symmetries can be represented as a linear
+hardware-eﬃcient  ans¨atze,  whereas  the  SDG  algorithm                    combination of Pauli strings.  Symmetries such as mirror
+requires  gradient  evaluated  also  by  the  quantum  com-                  planes (Z2) and electron-number conservation (U1) can
+puter [44].  Variational optimization of TransQSE is per-                    be  represented  by  a  single  Pauli  string  that  tracks  the
+formed by using Rotosolve, whereas VQE with UCCSD-                           parity  of  the  wavefunction  [46].   One  can  exploit  these
+PBC  ansatz  is  performed  by  using  both  Rotosolve  and                  symmetries to apply qubit tapering techniques if the sys-
+SGD.                                                                         tem is described by an Abelian point group [47,48].  Al-
+  Quantum hardware experiments are performed by us-                          ternatively,  point  group  symmetry  may  be  applied  to
+ing  ibmq   casablanca via cloud service, which is one of                    mitigate  noise.   In  PMSV,  we  perform  symmetry  veri-
+the  IBM  Quantum  Falcon  Processors.   The  number  of                     ﬁcation by taking advantage of the commutation of the
+                                                                                                                                                    4
+
+Pauli symmetries with terms in the Hamiltonian.  We can
+partition these Hamiltonian terms and Pauli symmetries
+into groups of commuting Pauli strings [49,50].  If each
+Pauli  string  in  the  partitioned  set  commutes  with  the
+symmetry operator, then each measurement circuit that
+measures that commuting set can be symmetry-veriﬁed
+without  extra  quantum  resources,  discarding  the  mea-                   FIG. 1:   Schematic representation of the unit cell (indicated
+surements that violate the point group symmetries of the                     by dashed lines) of the distorted hydrogen chain with alter-
+system.  Periodic systems are described by space groups,                     nating bond lengths, d and 1.5d.  The bond parameter is set
+but by transforming into the reciprocal space, they can be                   to be d = 0.75 ˚A in the present paper.
+described by point groups, so that we can apply PMSV
+for  solid-state  systems  as  in  molecular  systems  [13].   A                One could naively consider performing VQE hardware
+more detailed explanation of this method can be found                        calculations with the UCCSD–PBC ansatz for the 2 k-
+in AppendixA.                                                                point  model,  requiring  four  qubits  with  six  variational
+  Compared  to  the  other  error  mitigation  methods,                      parameters to be optimized after applying the qubit ta-
+PMSV  would  be  characterized  as  a  method  exploiting                    pering technique based on the symmetry of the system
+the symmetry with no extra quantum resources, which is                       [47,48].  However, this setup has been found not to be
+scalable and independent of the type of noise.  One can                      feasible  on  currently  available  hardware  because  of  the
+perform  symmetry  veriﬁcation  using  mid-circuit  mea-                     large  circuit  depth  of  the  corresponding  ansatz,  which
+surements, ancilla readouts or the quantum subspace ex-                      includes many excitations with amplitudes of similar ab-
+pansion algorithm [51], at the expense of extra quantum                      solute value [13].
+resources.  Some studies using actual quantum comput-                           For  this  reason,  instead  of  VQE  with  UCCSD–PBC
+ers [52,53] employ McWeeny puriﬁcation for 2 qubit sys-                      ansatz,  we  demonstrate  the  TransQSE  algorithm  [13]
+tems.   The  one-body  reduced  density  matrix  (1-RDM)                     with  further  approximations  for  this  system.   To  per-
+can  be  easily  puriﬁed,  but  the  two-body  reduced  den-                 form the TransQSE experiment for the 2 k-point hydro-
+sity matrix (2-RDM) cannot be extended to larger sys-                        gen  chain,  the  Hamiltonian  and  the  ansatz  are  trans-
+tems  without  further  theoretical  investigation.   PMSV                   formed  to  a  localized  space  representation  spanned  by
+works with both 1-RDM and 2-RDM in a scalable man-                           Wannier orbitals [56].  In this localized representation it
+ner.  Other studies use a method relying on the extrap-                      has been found that a UCCSD-VQE wavefunction for the
+olation technique.  For example, this study [54] assumes                     chosen distorted hydrogen chain geometry has two dou-
+that noise in a basis of states is the same as that in the                   ble excitations with signiﬁcantly larger amplitudes than
+actual  simulation,  then  applies  an  inversion  matrix  to                the others.  This is in contrast with the momentum space
+clean the results.  PMSV does not have any assumptions                       solution,  where  no  predominant  excitations  have  been
+on the type of noise.                                                        found.  The dominance of these excitations can be also
+                                                                             observed in the MP2 approximated amplitudes, and fur-
+      C.    Setup for Hydrogen Molecular Lattices                            thermore, the amplitudes of the dominating excitations
+                                                                             are the same due to translational symmetry.  By neglect-
+                                                                             ing  all  other  excitation  operators  apart  from  these  two
+  Let us proceed to the ﬁrst system to be investigated,                      major  ones,  the  cluster  operator  in  the  UCC  ansatz  in
+a  distorted  hydrogen  chain.   It  is  usually  taken  as  the             the real space  ˆUR =e ˆT− ˆT†  is simpliﬁed as
+ﬁrst target of the PBC-adapted variational calculations                                (                                                         )
+as  in  Refs.   [7, 8, 13, 14, 55].   More  extensive  calcula-               ˆT≈ θ     ˆa†                                                        ,
+tions using a quantum simulator running on the classical                            2     1,1,↑ˆa0,0,↑ˆa†1,1,↓ˆa0,0,↓ + ˆa†0,1,↑ˆa1,0,↑ˆa†0,1,↓ˆa1,0,↓
+computer for systems including H2, He, and LiH lattices                                                                                          (4)
+up to three-dimensional lattices are available in previous                   where  ˆa†R,p,σ  and  ˆaR,p,σ  are  the  creation  and  the  anni-
+work [13].                                                                   hilation operators for the localized orbital p with spin σ
+  We consider a one-dimensional hydrogen chain with al-                      on the R-th H2  molecule in the chain.  Both excitations
+ternating bond length withd and 1.5d, withd being equal                      are inter-molecular and due to the periodic boundary the
+to 0.75 ˚A (comparable to the molecular equilibrium H–H                      second term is obtained from the ﬁrst term by applying
+distance).   With  this  distortion,  we  ensure  the  insulat-              a  translation  operator  ˆΛ,  which  shifts  this  term  to  the
+ing character of the model.  See Fig.1for the schematic                      next unit cell on the right.  By taking advantage of the
+representation of the geometry in the unit cell.                             translational  operator,  instead  of  the  Trotterized  UCC
+  To generate the integrals in the crystalline orbitals, k-                  ansatz we write the TransQSE ansatz as
+point dependent restricted HF (RHF) with the STO-3G
+basis  set  is  used.   The  spin  multiplicity  and  the  total                       |ΨTQSE(θ)⟩ =c1|ΨW(θ)⟩ +c2 ˆΛ|ΨW(θ)⟩,       (5)
+charge per H2 molecule are set to be 1 (spin-singlet) and                                             θ
+0  (charge-neutral),  respectively.   Here  we  consider  a  2               where|ΨW(θ)⟩ =e2 ˆa†1,1,↑ˆa0,0,↑ˆa†1,1,↓ˆa0,0,↓−h.c.|Φ0⟩ and the
+k-point model.                                                               ground-state  energy  is  found  by  minimizing  the  energy
+                                                                                                                                                    5
+
+function
+
+                  ETQSE(θ) = h0(θ) +h1(θ)1 +s1(θ)  ,                  (6)
+
+where
+
+               h0(θ)  = ⟨ΨW(θ)|  ˆH|ΨW(θ)⟩,                  (7)
+               h1(θ)  = ⟨ΨW(θ)|  ˆH ˆΛ|ΨW(θ)⟩,               (8)
+               s1(θ)  = ⟨ΨW(θ)| ˆΛ|ΨW(θ)⟩,                  (9)              FIG. 2:  Schematic representation of the unit cell of (a) body-
+                                                                             centered cubic (BCC) and (b) face-centered cubic (FCC) crys-
+as discussed in Ref.  [13].  Since the excitation only in-                   tal structures [57].
+volves a limited range of 4 qubits in|ΨW(θ)⟩, the oper-
+ators in Eq.  (6) are reduced to only 4 qubits from 8 by
+contraction.  Further resource reduction can be made by                      and FM-FCC is fairly small [23].  Thus, we consider only
+exploiting the symmetry [48].  This system has a set of                      the FM-BCC structure with only one possible spin con-
+symmetry operators  ˆS as                                                    ﬁguration,  which  is  technically  simpler  as  it  allows  us
+           ˆS ={−1·  ˆZ0 ˆZ2,−1·  ˆZ1 ˆZ3, +1·  ˆZ1 ˆZ2}.       (10)         to  consider  a  small  simulation  cell.   Hereafter  we  refer
+                                                                             to  this  BCC–FCC  energy  diﬀerence  without  mention-
+The ﬁrst and second operators are associated with par-                       ing their magnetic features.  We shall leave the consid-
+ticle conservation for↑ and↓ spins, respectively, and the                    eration  of  AFM-FCC  structures  with  a  variety  of  spin
+third one represents the mirror plane spatial symmetry                       conﬁgurations for future studies.  This is due to the in-
+[46].  We use the ﬁrst two operators for obtaining the 2-                    creased  resources  required,  as  the  model  must  be  con-
+qubit system by tapering oﬀ the third and fourth qubits,                     structed with prohibitively large super-cells, and single-
+and  apply  the  third  operator  to  PMSV  noise  mitiga-                   determinant HF solutions are bad starting points for the
+tion. After these simpliﬁcations are considered, one needs                   calculations.
+to  measure  the  expectation  value  of  ﬁve  2-qubit  Pauli                   We exploit the simpliﬁed model system in the follow-
+strings to determine ETQSE(θ) with the 2-qubit ansatz,                       ing  two  steps.   i)  Classical  CCSD  calculations  are  per-
+                                                                             formed for the system with a relatively large number of
+U(θ)|Ψ0⟩ =e−iθ ˆY0 ˆX1|0001⟩.  To further reduce the num-                    k-points (which may be too many for VQE with currently
+ber of measurements, the commuting Pauli strings were                        available hardware) obtained to characterize the eﬀect of
+measured together using a graph coloring algorithm im-                       electron correlation on the energy diﬀerence.  ii) Simpli-
+plemented  into  pytket,  totalling  to  two  circuits  to  be               ﬁed model systems with the smaller number of k-points
+measured.                                                                    and/or active orbitals are designed via a careful analy-
+  To  facilitate  the  variational  optimization  with  hard-                sis of the larger system investigated in the step (i).  In
+ware, the term 1/(1 +s1(θ)) in Eq.  (6) is expanded into                     contrast  to  the  hydrogen  chain  case,  we  identify  a  few
+a Taylor series as                                                           leading excitations in the cluster operator in momentum
+     ETQSE  =  (h0(θ) +h1(θ))(1−s1(θ) +O(s20)). (11)                         space.  This allows us to construct a simpliﬁed UCCSD–
+                                                                             PBC ansatz for our VQE calculations.
+As the overlap termS(θ) is expected to be small in mag-                         The resulting simpliﬁed model system is subjected to
+nitude  due  to  the  relatively  low  correlation,  taking  the             the  hardware  experiment  of  VQE  with  UCCSD–PBC
+ﬁrst order of S(θ) should be a good approximation.  It                       ansatz  [13].     The  momentum-space  second-quantized
+gives us a steeper function in the large|θ| region to ac-                    Hamiltonian  ˆHK is expressed as [13]
+celerate the convergence.  Hereafter we use Eq.  (11) to                                        ′∑                     ′∑
+the ﬁrst order of S(θ) as the cost function of TransQSE.                             ˆHK  =        hPQˆc†P ˆcQ + 1         hPRQS ˆc†P ˆcQˆc†RˆcS,  (12)
+                                                                                               PQ                 2 PQRS
+
+                 D.    Setup for Iron Crystals                               where hPQ  and hPRQS  are  the  transformed  one-  and  two-
+                                                                             electron integrals of the periodic system, with P,Q,R,S
+  To set a practical starting point of the quantum com-                      denoting the composite indices of k-point in the Brillouin
+putational iron calculations, here we compute the energy                     zone k, spatial orbitalsp, and spinσ.  Here k = k(1)L1 b1 +
+diﬀerence  between  the  body-centered  cubic  [BCC,  Fig.                    k(2)
+2(a)]  and  face-centered  cubic  [FCC,  Fig.2(b)]  crystal                   L2 b2+k(3)L3 b3 with b1,b2 and b3 denoting the reciprocal
+structures,  We  focus  on  the  ferromagnetic  (FM)  phase                  lattice  vectors  and k(1), k(2)  and k(3)  are  integers  such
+of  iron  in  both  BCC  and  FCC  lattices,  although  it  is               that−Lα2 <k(α)≤ Lα2   for α = 1, 2, 3 for the [L1 L2 L3]
+known  that  the  ground  state  of  the  FCC  cell  is  anti-               k-point mesh.  Indexp labels orbitals in energy-ascending
+ferromagnetic (AFM) [18,20,23].  This is a fair approxi-                     order of each k-point.  The index is actually determined
+mation because the energy diﬀerence between AFM-FCC                          via a mapping function as P  =qK(k,p,σ) [13].  ˆ c†P  (ˆcP )
+                                                                                                                                                     6
+
+is the creation (annihilation) operator at the orbital P .
+The prime symbol in Eq.  (12) on the sum indicates that
+it  runs  only  with  indices  satisfying  crystal  momentum
+conservation [25].  The cluster operator of the UCCSD–
+PBC ansatz  ˆUK =e ˆT− ˆT†  is expressed as
+                            ˆT  =  ˆT1 +  ˆT2,                            (13)
+
+                                  ′∑
+                          ˆT1 =      tAI ˆc†AˆcI,                         (14)
+
+                                 AI
+                               ′∑
+                   ˆT2 = 14        tABIJ  ˆc†AˆcIˆc†BˆcJ,                 (15)
+
+                            ABIJ
+
+wheretAI  andtABIJ  arecomplex-valued coupled cluster am-
+plitudes in general, with     I,J andA,B being the compos-
+ite indices for occupied and virtual orbitals, respectively.                  FIG.  3:       Progress  of  energy  estimate  ∆E(θ)  and  along
+  DFT calculations are performed to support the CCSD                          the variational optimization on hardware (ibmq           casablanca)
+calculations by checking that the properties are not sig-                     by  using  the  rotosolve  algorithm  (solid  lines  with  markers).
+niﬁcantly  changed  as  the  number  of  k-points  increases.                 (Etotal,E◦HF) = (−2.7226×103 kJ/mol,−2.6766×103 kJ/mol)
+See AppendixBfor the details.                                                 according to the state-vector simulations.  The dashed line de-
+  We employ the basis set family of Los Alamos National                       notes the correlation energyEcorr for the given model Hamil-
+Lab (LANL) eﬀective core potentials (ECPs).[58] LANL-                         tonian. The optimization is performed for the expectation val-
+ECPs plus double-zeta basis set (LANL2DZ [59]) is used                        ues calculated with SPAM- and PMSV-corrected shot counts
+for all the iron calculations.  Single-reference calculations                 (lower  triangles).   Those  calculated  with  raw  (circles)  and
+are  performed  with  the  k-point  dependent  unrestricted                   SPAM-corrected (upper triangles) shot counts are also shown
+HF (UHF) method implemented in PySCF. The number                              for comparison.
+of unpaired electrons is set to be 2 per atom to represent
+the iron FM phases.  Total charge is set to be neutral.                       although  it  should  be  virtually  0  kJ/mol  by  deﬁnition.
+  Technically, UHF calculations are not numerically sta-                      Hereafter  each  uncertainty  in  the  reported  expectation
+ble.  From our experience, this feature tends to be promi-                    values is calculated as the standard deviation evaluated
+nent  in  the  larger  lattice  constant.   If  the  initial  guess           from the samples for each θ taken from the noisy simu-
+of  UHF  is  generated  at  each  lattice  constant,  the  po-                lator emulating the hardware.PMSV can inﬂuence this
+tential  energy  curve  may  become  discontinuous  due  to                   uncertainty as some of the measurement outcomes may
+the diﬀerent reference conﬁguration.  To obtain a smooth                      be discarded,  but such an eﬀect was found to be negli-
+curve for the consistent analysis, we start our calculation                   gible in the present work, as the percentage of discarded
+with small lattice constant with a locally generated initial                  shots is∼ 1% for the H chain.The variational experi-
+guess, and then use the converged crystal orbitals for cal-                   ments converge in three iterations and ﬁnd the optimal
+culating the next point in the lattice-constant-ascending                     point ∆E(−0.0823) =−31± 4 kJ/mol,  whose parame-
+order.                                                                        ter θ  is  in  good  agreement  with  the  state-vector  result
+
+                                                                              ∆E(−0.0928)  = −46.03  kJ/mol  (the  gradient  is  small⏐⏐⏐θ=−0.0928  = 13 kJ/mol),  but the energy is again
+          III.    RESULTS AND DISCUSSION                                      d(∆E)
+                                                                                dθ
+  A.    TransQSE for distorted hydrogen molecular                             shifted  upwards  due  to  the  device  noise.   The  error  is
+                     chain with 2 k-points                                    larger than those of the iron model systems discussed in
+                                                                              Sec.III B, probably because the energy is evaluated as a
+                                                                              product of two expectation values as shown in Eq.  (11)
+    1.    Variational optimization with quantum hardware                      to enhance the relative error due to the noise.
+                                                                                Thanks  to  SPAM  correction,  the  resulting  energy  is
+  Here  we  demonstrate  the  variational  optimization  of                   driven to lower values than the classically evaluated HF
+TransQSE with the approximate cost function Eq.  (11)                         energy, that is, ∆E < 0.  The SPAM correction improves
+to the ﬁrst order by using Rotosolve with quantum hard-                       the total energy in all the points in Fig.3by about 50
+ware.  Initial guess of the amplitude is set to beθ = 10−5                    kJ/mol  on  average.   PMSV  is  found  to  display  no  sig-
+(virtually HF state but with nonzero amplitude to avoid                       niﬁcant eﬀect on energy in this particular case.  This is
+over simpliﬁcation of the quantum circuit by tket).                           due to the relatively small value ofθ, and SPAM already
+  The progress of the energy estimate is shown as lower                       mitigating the eﬀect of the symmetry-violating measure-
+triangles  (connected  by  lines  as  visual  guides)  in  Fig.               ment results to be excluded by PMSV. See AppendixA
+3.   At  the  initial  point,  ∆ E(10−5)  =  15± 5  kJ·mol−1,                 if one is interested in the details.
+                                                                                                                                                   7
+
+  As shown above, even in this simple case, it was found
+to be diﬃcult to obtain a quantitative agreement between
+the energies obtained from state-vector simulations and
+the  quantum  device  results  used  in  these  calculations.
+However, the optimal θ is reproduced accurately within
+12%  of  relative  error.   Improvements  in  the  agreement
+between theoretical and experimental ∆E(θ) mainly de-
+pend on quantum hardware development,  although ad-
+vances  in  noise  mitigation  techniques  will  also  have  an
+impact on these results.  In contrast to the PBC-adapted
+VQE, TransQSE can still be compact even with more k-
+points by truncating spatial long-range correlations.  The
+state-vector simulation of TransQSE demonstrates that
+good approximations of the ground state energy value are
+obtained (∆E =−46.03 kJ/mol) with a smaller number
+of parameters than the analogous PBC-adapted VQE cal-
+culation (∆E =−57.73 kJ/mol [13]).  However, exactly
+predicting  in  which  cases  TransQSE  is  a  more  feasible                FIG. 4:    Potential energy curves of FM-BCC and FM-FCC
+choice is generally not trivial.  In this sense, cheap pre-                  iron as functions of lattice constants for [4 4 4] k-point mesh
+processing techniques to screen important angles in the                      at UHF level.  Also represented are single-point calculations
+ansatz may help to solve this question.                                      at CCSD level at optimized lattice constant values for BCC
+                                                                             and FCC. The  energy baseline  is set so  that the  lowest en-
+                                                                             ergy  is  equal  to  zero  for  each  UHF  and  UHF/CCSD.  The
+                                                                             optimized lattice constants from the accurate plane-wave ba-
+              B.    Simulations of iron systems                              sis DFT calculations [23] are indicated by vertical lines (BCC:
+                                                                             2.83 ˚A, FCC: 3.64 ˚A), while the BCC–FCC energy diﬀerence
+1.    Classical CCSD calculation with a [4 4 4] k-point mesh                 is represented by the horizontal red line (14.67 kJ/mol).
+
+  First we investigate the eﬀect of electronic correlation
+on the BCC–FCC energy diﬀerence by performing clas-
+sical UHF/CCSD calculations.  We will consider a model
+for  these  iron  phases  simpliﬁed  in  such  a  way  that  the
+most important features in these relatively complex sys-                     calculations of the potential energy curve as a function of
+tems are captured with as much ﬁdelity as possible.                          the lattice constant with UHF for each of FCC and BCC,
+  Within the available computational resources, we con-                      as shown in Fig.4.  The UHF calculations accurately re-
+sider a UHF/CCSD setup with a [4 4 4] Monkhorst-Pack                         produce the reference lattice constants, but the estimated
+mesh, with the active space consisting of the crystal or-                    BCC–FCC diﬀerence (30 kJ/mol) is signiﬁcantly overes-
+bitals with orbital and spin indices (p,σ) ={(8,↑), (9,↑                     timated,  to  almost  twice  the  reference  value  as  shown
+), (6,↓), (7,↓)}  for  each k  value.   These  crystal  orbitals             in  Fig.4.   Such  a  disagreement  is  corrected  by  taking
+correspond  to  linear  combinations  of  iron d  orbitals  in               the electronic correlation into account with CCSD. The
+the  region  around  the  Fermi  level.   The  total  number                 total  energy  with  CCSD/UHF  at  the  optimized  lattice
+of active electrons and crystal orbitals are equal to 128                    constant with UHF for each of BCC and FCC is shown
+and 256,  respectively.  The reference electronic conﬁgu-                    in Fig.4.  We ﬁnd that the energy diﬀerence is corrected
+ration is not uniform between k-points, but each k sector                    to 12 kJ/mol, which is indeed comparable to the reference
+contains 0 to 4 electrons in it.  We have indirectly con-                    value indicated by the horizontal line in Fig.4.
+ﬁrmed that this [4 4 4] k-point mesh is suﬃcient by using
+DFT with the same basis set, because the potential en-
+ergy curves were not signiﬁcantly changed as the number                         These results suggest that the FCC phase is more inﬂu-
+of k-points increased (see AppendixB). The number of                         enced by the electronic correlation than the BCC phase.
+k-points is still signiﬁcantly smaller than the converged                    We will not provide a detailed interpretation, but many
+values in literature [19,23,60,61], but it is large enough                   competing phases may contribute to increasing the elec-
+for the k-point sampling error to be suﬃciently small for                    tronic  correlation  in  the  FCC  case,  in  contrast  to  the
+the purposes of this study.                                                  isolated BCC phase [19].  Hereafter we focus on this fea-
+  One  of  the  remarkable  features  in  the  comparison  of                ture to construct simpliﬁed model systems to set a real-
+UHF  vs.   CCSD  results  is  that  UHF  signiﬁcantly  over-                 istic starting point for experiments on currently available
+estimates  the  BCC–FCC  energy  diﬀerence,  but  CCSD                       quantum computers.  In other words, our simpliﬁcations
+corrects this energy diﬀerence to a value comparable to                      should take into account that the correlation energy in
+accurate  plane-wave  basis  DFT  results  [23],  which  are                 our simpliﬁed FCC model will be larger than that of the
+used as reference values.  This trend is illustrated in our                  BCC model.
+                                                                                                                                                     8
+
+
+                                                                              TABLE  I:    Approximate  correlation  energy Ecorr  of  iron
+                                                                              crystal calculations with 2 k-points obtained by using either
+                                                                              CASCI, CCSD or VQE with the UCCSD-PBC ansatz.  The
+                                                                              active  space  used  is  identiﬁed: {(k, 8,↑),  (k, 9,↑),  (k, 6,↓),
+                                                                              (k, 7,↓)} for k = 0, 1 (see Fig.6).
+                                                                                     Method     excitation operator(s)     Ecorr / kJ·mol−1
+                                                                                                                            BCC      FCC
+                                                                                      CASCI                all             -236.4        -281.1
+                                                                                      CCSD                 all             -235.2        -281.1
+                                                                                       VQE                 all             -236.0        -281.1
+                                                                                       VQE                onea)            -220.5        -271.5
+                                                                                                    a) ˆc†1,8,↑ˆc0,9,↑ˆc†1,6,↓ˆc0,7,↓
+
+
+                                                                              this  simple  model  is  validated  and  we  will  employ  the
+FIG.  5:       Potential  energy  curves  as  functions  of  lattice          [2 1 1] k-point mesh with the active space for quantum
+constants  for  [2  1  1]  k-point  mesh  with  UHF,  CCSD/UHF                hardware  experiments.   Hereafter  the  optimized  lattice
+with  active  space  [indicated  by  CCSD(a),   See  Fig.6],                  constants (2.84 ˚A for BCC and 3.64 ˚A for FCC) obtained
+and  CCSD/UHF  with  all  the  valence  orbitals  [indicated  by              by  UHF/CCSD  with  the  active  space  are  used.    The
+CCSD(b)].  UHF overestimates the BCC–FCC energy diﬀer-                        resulting  approximate  correlation  energy Ecorr  for  each
+ence (168 kJ/mol), and CCSD corrects it to some extent [118                   of BCC and FCC is shown in Tab.I, which is used for
+kJ/mol for CCSD(a) and 100 kJ/mol for CCSD(b)], which is                      comparing with the quantum computational methods.
+qualitatively the same feature found in the accurate case with                   It is required to further simplify the model system, be-
+[4 4 4] k-points.  The meanings of the vertical and horizontal                cause  the  quantum  circuits  corresponding  to  the  PBC-
+lines in each panel are the same as those in Fig.4.                           adapted  VQE  with  the  UCCSD  ansatz  are  still  too
+                                                                              deep for the currently available quantum hardware.  To
+        2.    Simpliﬁed system with [2 1 1] k-point mesh                      demonstrate the quantum hardware calculations,  let us
+                                                                              perform further simpliﬁcation of the system based on the
+                                                                              same idea applied for the TransQSE calculations, that is,
+  As a ﬁrst step towards the quantum hardware experi-                         focusing on the excitation operators with prominent am-
+ments, we start from a simpliﬁed model system to adjust                       plitudes.  We performed state-vector simulations of VQE
+the resources needed for PBC-adapted VQE calculations                         for  iron  with  the  active  space  mentioned  above.   The
+to the constraints imposed by the device we are going to                      resulting  energies  of  both  BCC  and  FCC  are  in  good
+target. Let us employ the simplest possible [2 1 1] k-point                   agreement with the CCSD counterpart (see Tab.I).The
+mesh to test if this simpliﬁed system can reproduce the                       complete active space conﬁguration interaction (CASCI)
+FCC–BCC features mentioned in Sec.III B 1.                                    via exact diagonalization is also performed for compari-
+  The potential energy curves calculated with UHF on                          son.The nonzero cluster amplitudes of VQE are listed
+this model [Fig.5] indicate that UHF overestimates the                        in Tab.IIand Tab.IIIfor BCC and FCC, respectively.
+BCC–FCC energy diﬀerence, which is the same trend ob-                         Note  that  all  the  amplitudes  in  the  ansatz  are  of  real
+served in the [4 4 4] k-point mesh cases.  Although these                     number as a consequence of the reduction to 2 k-points.
+simpliﬁed models are quantitatively insuﬃcient, the UHF                       In both cases, we can ﬁnd one prominent cluster ampli-
+calculation returns a good estimate of the equilibrium lat-                   tude corresponding to a inter-k-point double excitation.
+tice constant.  This implies that this drastically simpliﬁed                  This  inter-k-point  double-excitation  has  more  than  ten
+model is able to qualitatively reproduce the properties of                    times  larger  amplitude  in  magnitude  compared  to  the
+the iron phases in which we are interested.                                   others.  Therefore we may deﬁne an even more compact
+  The    potential    energy    curves    calculated    with                  active space consisting of these four crystal orbitals with
+UHF/CCSD,   including   all   the   excitation   operators                    an ansatz including one double excitation.
+in the cluster operator  ˆT , are shown in Fig.5.  Although                      As shown in Tab.I, more than 90% of the reference
+the BCC–FCC energy diﬀerence is still overestimated, it                       correlation energy is reproduced with this one double ex-
+is indeed corrected in the right direction.  As shown in                      citation  operator  in  both  BCC  and  FCC  cases.   More
+Fig.5,  similar  results  are  obtained  by  using  the  same                 excitation  operators  in  the  ansatz  can  in  principle  im-
+active space used for the [4 4 4] k-point mesh case, that                     prove the correlation energy, but such a small diﬀerence
+is,  (p,σ)  ={(8,↑), (9,↑), (6,↓), (7,↓)}  for  each k.   The                 may not be resolved with the deepened quantum circuit
+reference conﬁguration is given as{1, 1, 1, 1} for k = 0                      on the device currently available.  Therefore the cluster
+and{0,  0,  0,  0} for k  = 1,  where k≡ k = k2b1.  This                      operator is approximately expressed as
+suggests that the correlation energy is dominated by the                                       ˆT (θ) ≈ θˆc†
+frontier orbitals as in the molecular cases [62].  Therefore,                                                1,8,↑ˆc0,9,↑ˆc†1,6,↓ˆc0,7,↓,              (16)
+                                                                                                                                                           9
+
+
+TABLE  II:   Non-zero  cluster  amplitudes tABIJ   of  the  PBC-
+adapted VQE calculation with the UCCSD ansatz for the 2
+k-point  model  of  iron  BCC  structure  with  the  active  space
+(see text).
+              A     I     B     J                         tABIJ
+           (1, 7,↓)  (0, 7,↓)  (1, 6,↓)  (0, 6,↓)      -0.0060
+           (1, 8,↑)  (0, 8,↑)  (1, 6,↓)  (0, 6,↓)       0.0160
+           (1, 8,↑)  (0, 8,↑)  (1, 7,↓)  (0, 6,↓)      -0.0001                   FIG. 6:   Schematic representation of the orbital energy levels
+           (1, 9,↑)  (0, 8,↑)  (1, 6,↓)  (0, 6,↓)       0.0001                   for the simpliﬁed 2 k-point iron model.  Each horizontal bar
+           (1, 9,↑)  (0, 8,↑)  (1, 7,↓)  (0, 6,↓)      -0.0528                   represents the energy level with the number corresponding to
+           (1, 8,↑)  (0, 8,↑)  (1, 6,↓)  (0, 7,↓)       0.0004                   the orbital index p with spin σ  ={↑,↓}.  Occupied orbitals
+           (1, 8,↑)  (0, 8,↑)  (1, 7,↓)  (0, 7,↓)       0.0206                   are  indicated  by  the  points  “•”.   The  active  space  used  in
+           (1, 9,↑)  (0, 8,↑)  (1, 6,↓)  (0, 7,↓)      -0.0709                   the  present  hardware  calculations  is  represented  by  the  red
+                                                                                 rectangle in color.
+           (1, 9,↑)  (0, 8,↑)  (1, 7,↓)  (0, 7,↓)      -0.0003
+           (1, 8,↑)  (0, 9,↑)  (1, 6,↓)  (0, 6,↓)       0.0008
+           (1, 8,↑)  (0, 9,↑)  (1, 7,↓)  (0, 6,↓)      -0.0420                   As a consequence, we have elaborated a simple compu-
+           (1, 9,↑)  (0, 9,↑)  (1, 6,↓)  (0, 6,↓)       0.0311                   tational  setup  consisting  of  four  active  crystal  orbitals
+           (1, 9,↑)  (0, 9,↑)  (1, 7,↓)  (0, 6,↓)      -0.0002                   with  one  double-excitation  operator  of  the  UCCSD–
+           (1, 8,↑)  (0, 9,↑)  (1, 6,↓)  (0, 7,↓)      -0.4892                   PBC  ansatz  with  two  electrons.    See  Fig.6for  the
+           (1, 8,↑)  (0, 9,↑)  (1, 7,↓)  (0, 7,↓)      -0.0002                   schematic representation of the orbital energy levels and
+           (1, 9,↑)  (0, 9,↑)  (1, 6,↓)  (0, 7,↓)      -0.0003                   the  active  space.   The  same  symmetry  operators  as  in
+           (1, 9,↑)  (0, 9,↑)  (1, 7,↓)  (0, 7,↓)       0.0058                   the  model  system  for  TransQSE  (Eq.    (10))  are  used
+                                                                                 for  reducing  the  sytem  to  an  equivalent  2-qubit  sys-
+           (1, 9,↑)  (0, 9,↑)  (1, 8,↑)  (0, 8,↑)      -0.0630                   tem  by  applying  the  qubit  tapering  technique,  and  for
+                                                                                 PMSV  noise  mitigation.   To  determine  the  expectation
+                                                                                 value⟨Ψ(θ)| ˆHK|Ψ(θ)⟩, one needs to measure the expec-
+                                                                                 tation value of four 2-qubit Pauli strings with the ansatz
+                                                                                 U(θ)|Ψ0⟩  = e−iθ ˆY0 ˆX1|0001⟩.   Applying  the  same  parti-
+                                                                                 tioning by using  pytket, two circuits are actually mea-
+TABLE  III:   Non-zero  cluster  amplitudes tABIJ   of  the  PBC-                sured in both BCC and FCC models.
+adapted VQE calculation with the UCCSD ansatz for the 2
+k-point  model  of  iron  FCC  structure  with  the  active  space
+(see text).                                                                               3.    Variational quantum hardware experiments
+              A     I     B     J                         tABIJ
+           (1, 7,↓)  (0, 7,↓)  (1, 6,↓)  (0, 6,↓)      -0.0088                      Let  us  proceed  to  demonstrate  the  variational  opti-
+           (1, 8,↑)  (0, 8,↑)  (1, 6,↓)  (0, 6,↓)      -0.0121                   mization of the energy by using real quantum hardware
+           (1, 8,↑)  (0, 8,↑)  (1, 7,↓)  (0, 6,↓)      -0.0047                   provided  through  cloud  by  IBM  Quantum.    We  need
+           (1, 9,↑)  (0, 8,↑)  (1, 6,↓)  (0, 6,↓)      -0.0023                   at least∼10 kJ/mol of accuracy to reliably discuss the
+           (1, 9,↑)  (0, 8,↑)  (1, 7,↓)  (0, 6,↓)       0.0040                   BCC–FCC energy diﬀerence, but reaching this threshold
+           (1, 8,↑)  (0, 8,↑)  (1, 6,↓)  (0, 7,↓)      -0.0113                   has been found to be unfeasible without noise mitigation
+           (1, 8,↑)  (0, 8,↑)  (1, 7,↓)  (0, 7,↓)       0.0221                   in  our  preliminary  calculations,  even  for  this  simpliﬁed
+           (1, 9,↑)  (0, 8,↑)  (1, 6,↓)  (0, 7,↓)      -0.0445                   2-qubit  model  system.   To  realize  this  accuracy  on  the
+                                                                                 NISQ device, we apply SPAM and PMSV noise mitiga-
+           (1, 9,↑)  (0, 8,↑)  (1, 7,↓)  (0, 7,↓)      -0.0217                   tion.   By  using  these  techniques  for  ibmq            casablanca,
+           (1, 8,↑)  (0, 9,↑)  (1, 6,↓)  (0, 6,↓)       0.0069                   a  suﬃciently  accurate  expectation  value  is  estimated
+           (1, 8,↑)  (0, 9,↑)  (1, 7,↓)  (0, 6,↓)       0.0050                   within∼ 5 kJ/mol of error compared to the state-vector
+           (1, 9,↑)  (0, 9,↑)  (1, 6,↓)  (0, 6,↓)      -0.0320                   simulation results.
+           (1, 9,↑)  (0, 9,↑)  (1, 7,↓)  (0, 6,↓)      -0.0083                      First  we  show  the  results  of  variational  optimization
+           (1, 8,↑)  (0, 9,↑)  (1, 6,↓)  (0, 7,↓)      -0.5839                   with Rotosolve.  The progress of correlation energy along
+           (1, 8,↑)  (0, 9,↑)  (1, 7,↓)  (0, 7,↓)      -0.1017                   the variational optimization by using Rotosolve is shown
+           (1, 9,↑)  (0, 9,↑)  (1, 6,↓)  (0, 7,↓)      -0.0053                   in  Fig.7(a)  and  Fig.7(b)  for  BCC  and  FCC,  re-
+           (1, 9,↑)  (0, 9,↑)  (1, 7,↓)  (0, 7,↓)       0.0009                   spectively.    In  both  cases,  optimization  rapidly  con-
+                                                                                 verges  to  the  point  that  it  is  in  very  good  agreement
+           (1, 9,↑)  (0, 9,↑)  (1, 8,↑)  (0, 8,↑)      -0.0499                   with  the  energy  obtained  by  the  state-vector  simula-
+                                                                                 tion.The resulting parameter and the energy are repre-
+                                                                                 sented as ∆E(−0.5561) =−215±3 kJ/mol for BCC and
+                                                                                                                                                10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7:   Evolution of the ∆E with respect to the number of steps used by the Rotosolve optimization process.  (Etotal,E◦HF) =
+(−3.228573× 105  kJ/mol,−3.226368× 105  kJ/mol)  for  BCC  and  (Etotal,E◦HF)  =  (−3.227450× 105  kJ/mol,−3.224735×
+105  kJ/mol)  for  FCC  according  to  the  state-vector  simulations.    Black  points  show  hardware  results  obtained  with  the
+ibmq  casablanca device.  The line is included as a visual guide to show the progress of the correlation energy estimate along
+the variational optimization.  The dashed line is the correlation energy Ecorr for the given model Hamiltonian.  FCC result has
+51 kJ/mol more correlation energy in magnitude to correct the BCC–FCC energy diﬀerence from 168 kJ/mol to 117 kJ/mol,
+which is qualitatively the same feature found in the accurate case with [4 4 4] k-point mesh.  SPAM and PMSV are applied at
+the same time.  Raw and SPAM-corrected ∆E are given for each optimization step to show the eﬀect of noise mitigation.
+
+
+∆E(−0.6522)  =−265± 2  kJ/mol  for  FCC.The  small                          energy  (∼5%  of  correlation  improvement  compared  to
+number  of  optimization  steps  owes  to  the  properties  of              the ﬁrst one).  Larger hardware experiments with more
+Rotosolve,  which  is  designed  for  systems  described  by                qubits  and  more  excitation  operators  (i.e.,  wider  and
+quantum circuits with parameterized rotation gates.  re-                    deeper  quantum  circuits)  with  further  noise  mitigation
+liably tell the diﬀerence in correlation energy (not the to-                techniques  including  PMSV  are  the  subject  of  future
+tal energy) between FM-BCC and FM-FCC (51 kJ/mol),                          work, and will be reported elsewhere.
+in which FM-FCC has more correlation energy to correct
+the UHF value indeed to the right direction.
+  Similarly,  the  SDG  optimizer  can  also  accurately  lo-                       IV.    CONCLUSIONS AND OUTLOOK
+cate  the  ground  state  obtained  in  the  reference  state-
+vector simulation.  The results of the progress of ∆E(θ)                       We  have  performed  quantum  hardware  calculations
+along the variational optimization are shown in Fig.8(a)                    for  the  solid-state  model  systems  with  periodic  bound-
+for BCC and Fig.8(b) for FCC. The resulting energies                        ary conditions (PBC). We employed a distorted hydro-
+are also in good agreement with the exact results from                      gen  chain  and  iron  crystals  as  the  targets,  which  are
+state-vector  simulations.   In  contrast  to  Rotosolve,  the              both systematically simpliﬁed to set a starting point for
+SDG method uses energy derivatives with respect to the                      simulations on current quantum hardware with 2 qubit
+circuit  parameter,  which  is  also  evaluated  by  using  the             1  parameter  ans¨atze.   We  have  applied  the  TransQSE
+quantum computer.The resulting parameter and energy                         method  for  the  hydrogen  chain  and  the  PBC-adapted
+are represented as ∆E(−0.5196) =−214± 3 kJ/mol for                          VQE method for the iron crystals.
+BCC  and  ∆E(−0.6060)  =−264± 2  kJ/mol  for  FCC.                             To  make  the  most  of  NISQ  devices,  we  have  applied
+The resulting energy of SDG agrees with that of Roto-                       noise  mitigation  techniques  to  improve  the  agreement
+solve  for  each  of  BCC  and  FCC.  The  parameters  look                 between the experimental energy estimate and reference
+diﬀerent, but it is likely due to the small gradient around                 state-vector simulation values.  We have applied the state
+the optimal point, which is implied by the slow improve-                    preparation and measurement (SPAM) correction for all
+ment of the energy in Fig.8.  The SDG optimizer takes                       the  variational  optimizations  on  hardware.   In  all  the
+more steps in this 1-parameter case, but it may become                      cases the energy estimates were improved.  In addition to
+more eﬃcient if we take more excitation operators (cir-                     SPAM correction, we applied the novel PMSV noise mit-
+cuit parameters) into account in the ansatz.As in the                       igation technique, in which shot counts are post-selected
+case of the hydrogen chain, the percentage of discarded                     so that the intrinsic symmetries of the system (Z2  and
+shots due to the PMSV correction is low, of the order of                    U1) are not violated.  SPAM and PMSV are simultane-
+∼ 5% for this system.                                                       ously  used  to  realize∼  5  kJ/mol  of  agreement  in  the
+  In this particular case, additional excitation operators                  calculations of simpliﬁed iron crystal models.  Although
+to the ansatz would not have a signiﬁcant eﬀect on the                      these results are for very simple model systems, we be-
+                                                                                                                                                  11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  8:     Evolution  of  ∆E  with  respect  to  the  number  of  steps  used  by  the  SDG  optimization  process.   (Etotal,E◦HF)  =
+(−3.228573× 105  kJ/mol,−3.226368× 105  kJ/mol)  for  BCC  and  (Etotal,E◦HF)  =  (−3.227450× 105  kJ/mol,−3.224735×
+105 kJ/mol) according to the state-vector simulations.  Black points show hardware results obtained with the ibmq                      casablanca
+device.  The black line is included as a visual guide to show the progress of the correlation energy estimate along the variational
+optimization.   The  dashed  line  is  the  correlation  energy Ecorr  for  the  given  model  Hamiltonian.   Error  mitigation  based  on
+SPAM and PMSV are applied at the same time.  Raw and SPAM-corrected ∆E are given for each optimization step to show
+the eﬀect of noise mitigation.
+
+
+lieve  that  these  results  set  an  important  starting  point             erally, exploitation of quantum resource savings derived
+for systematic improvement of quantum chemical calcula-                      from translational symmetry should always be taken into
+tions on quantum computers by rolling back the simpliﬁ-                      account when one deals with PBC systems.
+cation procedure presented in this paper.  Once quantum                         Now that all the basic tools to perform PBC-adapted
+computers  improve,  larger  basis  sets  and  k-point  grids                VQE calculations have been tested on hardware, we ex-
+can be considered, and much more accurate estimates of                       pect that larger numbers of basis functions and k-points
+the total energy for these systems can be obtained.                          with wider active spaces will be possible as hardware im-
+  In  addition  to  the  hardware  improvement  itself,  sev-                proves.  Among others, bigger hardware calculations with
+eral  techniques  would  be  useful  to  extend  the  range  of              more complex ans¨atze and a variety of noise mitigation
+periodic  systems  that  we  may  simulate  with  quantum                    techniques are underway in order to go one step ahead,
+computers in the near term.  One of the promising ap-                        which will be reported elsewhere.
+proaches to handle a large system is using quantum em-
+bedding techniques like density matrix embedding theory
+(DMET) [63] or Dynamical Mean-Field Theory [64,65].
+For example, the complete unit cell energy in DMET is                                               Acknowledgments
+calculated as the sum of fragment energies.  The interac-
+tion between each fragment and the rest of the unit cell
+(referred to as bath) is calculated self-consistently.  The                     We appreciate useful discussions with Koji Hirano from
+ﬂexibility of the choice of the size of the fragment allows                  Nippon  Steel  Corporation.   From  Cambridge  Quantum
+us to reduce the quantum resource requirements to ad-                        Computing  Ltd.,  we  are  grateful  to  Will  Simmons  for
+dress bigger unit cells step by step.  Similar gains can be                  the discussion on PMSV noise mitigation, Silas Dikes for
+obtained by using other embedding techniques.                                useful discussion on SPAM implementation of  tket, and
+  We  highlight  that  consideration  of  the  translational                 Cono Di Paola and Michal Krompiec for useful comments
+nature  of  periodic  systems,  both  in  direct  and  recipro-              and help with ﬁgures.  The numerical simulations in this
+cal  space,  has  allowed  us  to  apply  simpliﬁcations  that               work  were  performed  on  Microsoft  Azure  Virtual  Ma-
+mitigate the additional resources needed to treat our ex-                    chines provided by the program Microsoft for Startups.
+tended systems on a quantum computer.  This is a signif-                     We  acknowledge  the  use  of  IBM  Quantum  services  for
+icant advantage over the consideration of molecular sys-                     this work.  The views expressed are those of the authors,
+tems with similar sizes in terms of basis sets and numbers                   and do not reﬂect the oﬃcial policy or position of IBM
+of  qubits  required  to  perform  a  simulation.   More  gen-               or the IBM Quantum team.
+
+
+
+
+
+ [1]A. Aspuru-Guzik, A. D. Dutoi, P. J. Love, and M. Head-                    [2]S. McArdle, S. Endo, A. Aspuru-Guzik, S. C. Benjamin,
+     Gordon, Science 309, 1704 (2005).
+                                                                                                                                                              12
+
+     and X. Yuan, Rev. Mod. Phys. 92, 015003 (2020).                               [33]Q.  Sun,  T.  C.  Berkelbach,  N.  S.  Blunt,  G.  H.  Booth,
+ [3]J. Preskill, Quantum    2, 79 (2018).                                                S. Guo, Z. Li, J. Liu, J. D. McClain, E. R. Sayfutyarova,
+ [4]A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q.                               S. Sharma, et al., Wiley Interdiscip. Rev. Comput. Mol.
+     Zhou,  P.  J.  Love,  A.  Aspuru-Guzik,  and  J.  L.  O’brien,                      Sci. 8, e1340 (2018).
+     Nature Comm. 5, 1 (2014).                                                     [34]T.  Helgaker,   P.  Jorgensen,   and  J.  Olsen,         Molecular
+ [5]B.  Bauer,  S.  Bravyi,  M.  Motta,  and  G.  Kin-Lic  Chan,                         electronic-structure theory (John Wiley & Sons, New Jer-
+     Chem. Rev. 120, 12685 (2020).                                                       sey, 2014).
+ [6]F.  T.  Cerasoli,  K.  Sherbert,  J.  S lawi´nska,  and  M.  B.                [35]A.  Szabo  and  N.  S.  Ostlund,        Modern  quantum  chem-
+     Nardelli, Phys. Chem. Chem. Phys. 22, 21816 (2020).                                 istry:  introduction to advanced electronic structure theory
+ [7]J.  Liu,  L.  Wan,  Z.  Li,  and  J.  Yang,  J.  Chem.  Theory                       (Courier Corporation, 2012).
+     Comput. 16, 6904 (2020).                                                      [36]  InQuanto,  quantum  computational  software  package  for
+ [8]N.   Yoshioka,   Y.   O.   Nakagawa,   Y.-y.   Ohnishi,   and                        quantum   computers,   URL   https://www.quantinuum.
+     W. Mizukami, arXiv:2008.09492 (2020).                                               com/products/inquanto.
+ [9]S.  H.  Sureshbabu,   M.  Sajjan,   S.  Oh,   and  S.  Kais,                   [37]J. R. McClean, N. C. Rubin, K. J. Sung, I. D. Kivlichan,
+     arXiv:2103.02037 (2021), arXiv:2103.02037.                                          X. Bonet-Monroig, Y. Cao, C. Dai, E. S. Fried, C. Gid-
+[10]N.     Yoshioka,      W.     Mizukami,      and     F.     Nori,                     ney, B. Gimby, et al., Quantum Sci. Technol. 5, 034014
+     arXiv:2010.01358 (2020), arXiv:2010.01358.                                          (2020).
+[11]R.   Babbush,   N.   Wiebe,   J.   McClean,   J.   McClain,                    [38]S. Sivarajah, S. Dilkes, A. Cowtan, W. Simmons, A. Edg-
+     H.  Neven,  and  G.  K.-L.  Chan,  Phys.  Rev.  X 8,  11044                         ington, and R. Duncan, Quantum Sci. Technol. (2020).
+     (2018).                                                                       [39]Y.   Suzuki,   Y.   Kawase,   Y.   Masumura,   Y.   Hiraga,
+[12]I.  Aleiner,  F.  Arute,  K.  Arya,  J.  Atalaya,  R.  Bab-                          M.  Nakadai,  J.  Chen,  K.  M.  Nakanishi,  K.  Mitarai,
+     bush, J. C. Bardin, R. Barends, A. Bengtsson, S. Boixo,                             R. Imai, S. Tamiya, et al., arXiv:2011.13524 (2020).
+     A. Bourassa, et al., arXiv:2012.00921 (2020).                                 [40]H.  Abraham,  AduOﬀei,  R.  Agarwal,  I.  Y.  Akhalwaya,
+[13]D.  Z.  Manrique,  I.  T.  Khan,  K.  Yamamoto,  V.  Wi-                             G.  Aleksandrowicz,  T.  Alexander,  M.  Amy,  E.  Arbel,
+     chitwechkarn,  and  D.  Mu˜noz  Ramo,  arXiv:2008.08694                             A. Asfaw, A. Avkhadiev, et al.,  Qiskit:  An  open-source
+     (2020).                                                                             framework for quantum computing  (2019).
+[14]K.  Mizuta,  M.  Fujii,  S.  Fujii,  K.  Ichikawa,  Y.  Ima-                   [41]M. Ostaszewski, E. Grant, and M. Benedetti, Quantum
+     mura, Y. Okuno, and Y. O. Nakagawa, arXiv:2104.00855                                5, 391 (2021).
+     (2021).                                                                       [42]J. Stokes, J. Izaac, N. Killoran, and G. Carleo, Quantum
+[15]R.  A.  Evarestov,         Quantum   chemistry   of   solids:    the                 4, 269 (2020).
+     LCAO  ﬁrst  principles  treatment  of  crystals,  vol.  153                   [43]N. Yamamoto, arXiv:1909.05074 (2019).
+     (Springer Science & Business Media, 2007).                                    [44]A. Harrow and J. Napp, arXiv:1901.05374 (2019).
+[16]W.  Koch  and  M.  C.  Holthausen,        A  chemist’s  guide  to              [45]D. Mills,  S. Sivarajah,  T. L. Scholten,  and R. Duncan,
+     density functional theory  (John Wiley & Sons, 2015).                               arXiv:2006.01273 (2020).
+[17]R.  M.  Martin,        Electronic  structure:   basic  theory  and             [46]T.-C.  Yen,  R.  A.  Lang,  and  A.  F.  Izmaylov,  J.  Chem.
+     practical methods  (Cambridge University Press, 2020).                              Phys. 151, 164111 (2019).
+[18]J. K¨ubler, Phys. Lett. A      81, 81 (1981).                                  [47]S.   Bravyi,   J.   M.   Gambetta,   A.   Mezzacapo,   and
+[19]D.  Jiang  and  E.  A.  Carter,  Phys.  Rev.  B      67,  214103                     K. Temme, arXiv:1701.08213 (2017).
+     (2003).                                                                       [48]K. Setia, R. Chen, J. E. Rice, A. Mezzacapo, M. Pistoia,
+[20]J.-T. Wang, D.-S. Wang, and Y. Kawazoe, Appl. Phys.                                  and J. D. Whitﬁeld, J. Chem Theory Comput. 16, 6091
+     Lett. 88, 132513 (2006).                                                            (2020).
+[21]C. Domain, C. Becquart, and J. Foct, Phys. Rev. B      69,                     [49]P.  Gokhale,  O.  Angiuli,  Y.  Ding,  K.  Gui,  T.  Tomesh,
+     144112 (2004).                                                                      M. Suchara, M. Martonosi, and F. T. Chong, Minimizing
+[22]D. H. Fors and G. Wahnstr¨om, Phys. Rev. B      77, 132102                           state preparations in variational quantum eigensolver by
+     (2008).                                                                             partitioning into commuting families (2019), 1907.13623.
+[23]T. Q. Nguyen, K. Sato, and Y. Shibutani, Mater. Trans.                         [50]A. Cowtan, W. Simmons, and R. Duncan,       A generic com-
+     59, 870 (2018).                                                                     pilation  strategy  for  the  unitary  coupled  cluster  ansatz
+[24]T.  Asada  and  K.  Terakura,  Phys.  Rev.  B       46,  13599                       (2020), 2007.10515.
+     (1992).                                                                       [51]X. Bonet-Monroig, R. Sagastizabal, M. Singh, and T. E.
+[25]J. McClain,  Q. Sun,  G. K.-L. Chan,  and T. C. Berkel-                              O’Brien,   Physical  Review  A  98  (2018),   ISSN  2469-
+     bach, J. Chem. Theory Comput. 13, 1209 (2017).                                      9934, URL  http://dx.doi.org/10.1103/PhysRevA.98.
+[26]I. Y. Zhang and A. Gr¨uneis, Front. Mater.      6, 123 (2018).                       062339.
+[27]G. H. Booth, A. Gr¨uneis, G. Kresse, and A. Alavi, Nature                      [52]Y.   Kawashima,   E.   Lloyd,   M.   P.   Coons,   Y.   Nam,
+     493, 365 (2013).                                                                    S.  Matsuura,  A.  J.  Garza,  S.  Johri,  L.  Huntington,
+[28]C. Pisani, M. Busso, G. Capecchi, S. Casassa, R. Dovesi,                             V.  Senicourt,  A.  O.  Maksymov,  et  al.,  Communica-
+     L. Maschio, C. Zicovich-Wilson, and M. Sch¨utz, J. Chem.                            tions Physics 4 (2021), URL https://doi.org/10.1038/
+     Phys. 122, 094113 (2005).                                                           s42005-021-00751-9.
+[29]N. Mott and R. Peierls, Proc. Phys. Soc.      49, 72 (1937).                   [53]F. Arute, K. Arya, R. Babbush, D. Bacon, J. C. Bardin,
+[30]S.  Arora  and  B.  Barak,        Computational  complexity:   a                     R. Barends, S. Boixo, M. Broughton, B. B. Buckley, D. A.
+     modern approach  (Cambridge University Press, 2009).                                Buell,  et  al.,  Science 369,  1084  (2020),  URL  https://
+[31]C.  Jackson  and  S.  van  Enk,  Phys.  Rev.  A      92,  042312                     doi.org/10.1126/science.abb9811.
+     (2015).                                                                       [54]Q.  Gao,  G.  O.  Jones,  M.  Motta,  M.  Sugawara,  H.  C.
+[32]P. Jordan and E. P. Wigner, in        The  Collected  Works  of                      Watanabe, T. Kobayashi, E. Watanabe, Y. ya Ohnishi,
+     Eugene Paul Wigner  (Springer, 1993), pp. 109–129.                                  H.  Nakamura,  and  N.  Yamamoto,  npj  Computational
+                                                                                                                                                   13
+
+     Materials  7  (2021),  URL  https://doi.org/10.1038/                    An  example  would  be  the  use  of  quantum  simulations
+     s41524-021-00540-6.                                                     to ﬁnd ground states for molecular and material science
+[55]M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,                    problems.  Our symmetry veriﬁcation routine makes use
+     E. Gull, S. Guo, C. A. Jim´enez-Hoyos, T. N. Lan, J. Li,                of  a  measurement  reduction  technique  implemented  in
+     F. Ma, et al., Phys. Rev. X 7, 031059 (2017).                           tket. This technique ﬁnds partitions of commuting Pauli
+[56]G. H. Wannier, Phys. Rev.      52, 191 (1937).                           strings and maps them to measurement circuits [50]. This
+[57]K. Momma and F. Izumi, J. Appl. Cryst.      44, 1272 (2011).             method is referred to as Partition-Measurement Symme-
+[58]T. H. Dunning and P. J. Hay, in        Modern  theoret.  chem.           try Veriﬁcation (PMSV).
+     (Plenum Press New York, 1977), vol. 3, p. 1.                               In  PMSV,  one  partition  of  commuting  Pauli-strings
+[59]P.  J.  Hay  and  W.  R.  Wadt,  J.  Chem.  Phys.      82,  270
+     (1985).                                                                 corresponds to one measurement circuit.  To make a mea-
+[60]S. Alnemrat, J. P. Hooper, I. Vasiliev, and B. Kiefer, J.                surement circuit “symmetry-veriﬁable”,  we check if the
+     Phys.:  Condens. Matter 26, 046001 (2014).                              partition of commuting Pauli strings commutes with ev-
+[61]B.  K.  Godwal,   F.  Gonz´alez-Cataldo,   A.  K.  Verma,                ery Pauli symmetry that a chemical system exhibits.  If
+     L. Stixrude, and R. Jeanloz, Earth Planet. Sc. Lett. 409,               this  check  is  true,  these  Pauli-symmetries  can  be  mea-
+     299 (2015).                                                             sured  by  the  measurement  circuit  as  well  as  the  Pauli
+[62]K. Fukui, T. Yonezawa, and H. Shingu, J. Chem. Phys.                     strings of the Hamiltonian.  When we process the quan-
+     20, 722 (1952).                                                         tum measurement result, we measure the parity,x, of our
+[63]G.  Knizia  and  G.  K.-L.  Chan,  Phys.  Rev  Lett.       109,          Pauli-symmetry ﬁrst.  We use this check as a constraint
+     186404 (2012).                                                          to keep or discard a particular measurement result, be-
+[64]A. Georges, G. Kotliar, W. Krauth, and M. J. Rozenberg,                  fore  post-processing  the  expectation  value  of  the  other
+     Rev. Mod. Phys. 68, 13 (1996).
+[65]I.   Rungger,   N.   Fitzpatrick,   H.   Chen,   C.   Alderete,          Pauli strings.  We observe that our symmetry veriﬁcation
+     H. Apel, A. Cowtan, A. Patterson, D. M. Ramo, Y. Zhu,                   scheme can be performed for any quantum simulation via
+     N. H. Nguyen, et al., arXiv:1910.04735 (2019).                          the application of a small classical processing step,  but
+[66]J. P. Perdew,  K. Burke,  and M. Ernzerhof,  Phys. Rev.                  without extra quantum requirements.
+     Lett. 77, 3865 (1996).                                                     The algorithm to prepare a set of quantum circuit and
+                                                                             result mapping is given in Algorithm1, whereas that to
+   Appendix A: Partition Measurement Symmetry                                post-select the measurement result is shown in Algorithm
+                Veriﬁcation algorithm details                                2.
+
+                                                                                      Algorithm 1 Prepare Symmetry Veriﬁable
+  Symmetry veriﬁcation in the NISQ era aims to post-                                                Measurement Circuits
+select on quantum measurement results based on a mea-                          1:  Result: {Measurable  Quantum  Circuits,  Measurement
+surable property of a quantum circuit during runtime of                           Result Map}
+the computation.  The veriﬁcation procedure reads out a                        2:  Initialize    collection    of    Pauli    strings    to    measure,
+conserved property during the quantum calculation with                            { ˆP0,..., ˆPN−1}
+respect to the projection  ˆP  expressed as                                    3:  Initialize collection of Pauli strings based on commuting
+                                                                                  sets,{SET0,...,SETM−1}
+                       ˆP  = 1 [ˆI + (−1)x ˆS]                                 4:  Initialize Pauli symmetries,{ ˆS0,..., ˆSK−1}
+                             2                   ,                    (A1)     5:  for SET  in{SET0,...,SETM−1} do
+                                                                               6:      for  ˆSj  in{ ˆS0,..., ˆSK−1} do
+where  ˆI  is the identity operation, and  ˆS  is a symmetry                   7:     all     commutes←True
+operation with the parity represented by (−1)x, with x                         8:           for  ˆPi in{ ˆP0,..., ˆPN−1} do
+being an integer. Techniques in literature include symme-                      9:                if  [ ˆSj, ˆPi]⁄= 0 then
+try veriﬁcation via mid-circuit measurements or ancilla-                      10:          all         commutes←False
+controlled  operations  plus  readouts  [51].   The  inherent                 11:                    break
+                                                                              12:                end if
+problem with these techniques is the introduction of ad-                      13:           end for
+ditional two-qubit gate operations.  Another diﬃculty is                      14:           if allcommutes then
+identifying what symmetries a system possesses and how                        15:                  Insert  ˆSj  in SET
+to represent them as operations on many-qubit systems,                        16:           end if
+which may be a non-trivial process.  For applications in                      17:      end for
+quantum chemistry, point-group symmetries and space-                          18:   Circuit,Map←partition             to  measurement(SET )
+group symmetries can be used to deﬁne the symmetries                          19:  end for
+for systems of interest.  These can be represented as op-
+erations on many-qubit systems by following prescribed                          We demonstrate how PMSV works by comparing the
+routines available in literature [48].                                       probabilities of the measurement outcome from the noisy
+  We introduce a technique that can symmetry-verify a                        simulation  with  diﬀerent  error  mitigation  techniques.
+quantum  circuit  without  imposing  the  extra  two-qubit                   Single point energy calculation with the preliminary op-
+gate penalty.  In the NISQ era, this is a necessity for any                  timized parameter (by state-vector simulation) is consid-
+simulation  that  aims  to  preserve  particular  properties.                ered for convenience.  Noise model is taken from the IBM
+                                                                                                                                                 14
+
+     Algorithm 2 Post-Select Measurement Result
+ 1:  Result:{Symmetry-Veriﬁed Quantum Measurement re-
+    sult}
+ 2:  Initialize   map   from   measurement   result   to   Pauli-
+    symmetries result, map       list
+ 3:  Initialize quantum measurement result, result         list
+ 4:  Initialize expected parity of Pauli Symmetries, targets
+ 5:  for result in result   list do
+ 6:   pauli    parities←{} (empty list)
+ 7:      for map in map     list do
+ 8:             Insert map(result) in pauli  parities
+ 9:      end for
+10:      if pauli parities⁄=targets then
+11:             discard result from result  list
+12:      end if
+13:  end for
+
+
+device identiﬁed with ibmq         casablanca.  Two simpliﬁed
+systems (the hydrogen chain and iron BCC) used in the
+main text are taken as examples.  In both cases we have
+two circuits to be measured for both evaluating expecta-
+tion value and symmetry-veriﬁcation.
+  As  shown  in  Tab.IV,  the  result  without  error  miti-
+gation (Raw) includes nonzero probabilities for “01” and
+“10”  of  Circuit  (1),  and  “01”  and  “11”  of  Circuit  (2).
+These correspond to symmetry-violating states that must
+be  caused  by  the  noise.   When  PMSV  is  applied,  only
+the  symmetry-veriﬁed  states  are  post-selected,  but  the
+proportion of the probabilities for each circuit is not in
+good agreement with the corresponding noiseless results.
+SPAM  correction  improves  the  probability  both  in  the
+proportion of the probabilities and the reduction of the
+symmetry-violating states.  Therefore no signiﬁcant im-
+provement was made by PMSV followed by SPAM in this                         FIG. 9:    Potential energy curves as functions of lattice con-
+particular case.                                                            stants  for  various  k-point  mesh  indicated  by  [Lm Lm Lm]
+  The situation is diﬀerent in the iron simulations.  Tab.                  obtained  with  the  U-DFT/PBE  level  of  theory  with  (a)
+V,  shows  that  SPAM  does  not  reduce  the  number  of                   LANL2DZ and (b) LANL2TZ basis sets.  The optimized lat-
+symmetry-violating  states  as  much  as  in  the  hydrogen                 tice constants from the accurate DFT calculations from the
+chain case, and we ﬁnd that the SPAM+PMSV combi-                            literature [23] are indicated by vertical lines, while the BCC–
+nation gives us the lowest energy, whereas all the other                    FCC energy diﬀerence is shown in the horizontal line on each
+tendency is the same.  We can understand this diﬀerence                     panel.  Energy baseline is set so that the energy of optimal
+by  comparing  the  magnitude  of  the  parameter θ.   As                   lattice constant of BCC is equal to zero for each Lm.
+the parameter θ =−0.09283 of the hydrogen chain case
+is  smaller  than  that  of  the  iron  case, θ  =−0.53038  in              using Perdew–Burke-Ernzerhof (PBE) functional [66] to
+magnitude, noise induced by SPAM would be the major                         check  if  the  potential  curves  are  stationary  as  k-point
+source  of  error  in  the  former  case,  so  that  SPAM  cor-             number and/or basis set size increase.  We compare the
+rection works well and minimises the room for PMSV to                       BCC–FCC energy diﬀerence and the lattice constants ob-
+improve the result.                                                         tained with various k-point meshes, namely, [LmLmLm]
+                                                                            Monkhorst-Pack meshes with Lm ={1, 2, 3, 4, 5}.
+                                                                               The potential energy curves obtained with the double-
+Appendix B: DFT/PBE calculations to estimate the                            zeta basis (LANL2DZ) (Figure9(a)) and triple-zeta basis
+                        required k-points                                   (LANL2TZ) (Figure9(b)) indicate that a [4 4 4] k-point
+                                                                            mesh with the LANL2DZ basis set would be suﬃcient for
+  To   support   that   the   [4   4   4]   k-point   mesh   for            stationary estimation of the BCC–FCC energy diﬀerence.
+UHF/CCSD/LANL2DZ iron calculations would be suf-                               The [1 1 1] k-point (Γ-point) with the LANL2DZ basis
+ﬁciently dense, instead of performing larger UHF/CCSD                       gives  a  reasonable  result  in  the  BCC–FCC  energy  dif-
+calculation  (which  is  found  to  be  unfeasible),  we  per-              ference, but it changes signiﬁcantly with the LANL2TZ
+form  an  exploration  with  unrestricted  DFT  (U-DFT)                     basis.  The lattice constants are overestimated up to 0.2
+                                                                                                                                                             15
+
+
+TABLE IV:  Probabilities of the measurement outcome from the noisy simulation of the simpliﬁed hydrogen chain system with
+the preliminary optimized parameterθ =−0.09283.  See Sec.III Afor the computational details.  Noise model is taken from the
+IBM device identiﬁed with ibmq           casablanca.  “–” indicates a value of zero.  Noiseless simulation result is given for reference.
+                                                      Circuit (1)                          Circuit (2)
+                                             00        01        10        11      00        01        10        11  ∆E / kJ·mol−1
+                      Raw                  0.9657  0.0105  0.0143  0.0095       0.4290  0.0009  0.5543  0.0077               24.4
+                      PMSV                 0.9892      –          –      0.0108 0.4363      –      0.5637      –            −7.3
+                      SPAM                 0.9903  0.0001  0.0001  0.0095       0.4241  0.0002  0.5755  0.0001             −26.0
+                      SPAM+PMSV            0.9905      –          –      0.0095 0.4243      –      0.5757      –           −26.3
+                      Noiseless            0.9910      –          –      0.0090 0.4094      –      0.5906      –           −41.7
+
+
+TABLE V:   Probabilities of the measurement outcome from the noisy simulation of the simpliﬁed iron BCC system with the
+preliminary optimized parameter θ =−0.53038.  Noise model is taken from the IBM device identiﬁed with ibmq                                      casablanca.
+See Sec.III B 2for the computational details.  “–” indicates a value of zero.  Noiseless simulation result is given for reference.
+                                                      Circuit (1)                          Circuit (2)
+                                             00        01        10        11      00        01        10        11  ∆E / kJ·mol−1
+                      Raw                  0.7203  0.0151  0.0208  0.2437       0.0967  0.0063  0.8883  0.0088             −187.5
+                      PMSV                 0.7472      –          –      0.2528 0.0981      –      0.9019      –           −196.3
+                      SPAM                 0.7336  0.0036  0.0073  0.2555       0.0713  0.0055  0.9177  0.0055             −208.8
+                      SPAM+PMSV            0.7417      –          –      0.2583 0.0721      –      0.9279      –           −213.2
+                      Noiseless            0.7447      –          –      0.2553 0.0621      –      0.9369      –           −221.0
+
+
+˚A  in  both  BCC  and  FCC  cases.   The  [2  2  2]  k-point                      to be underestimated up to 0.1 ˚A. The [4 4 4] and [5 5 5]
+mesh calculations commonly return the opposite energy                              k-point mesh calculations commonly return the accurate
+diﬀerence in DZ and TZ basis sets.  The lattice constants                          energy diﬀerences both with DZ and TZ basis.  As a con-
+are  similarly  overestimated.   The  [3  3  3]  k-point  mesh                     sequence,  we  have  focused  on  the  [4  4  4]  k-point  mesh
+still returns the opposite energy diﬀerence with DZ ba-                            with LANL2DZ basis set in the iron calculations in the
+sis, but with TZ basis it is in good agreement with the                            main text.
+value from the literature [23].  The lattice constants turn

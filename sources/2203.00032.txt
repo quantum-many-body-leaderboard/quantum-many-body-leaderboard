@@ -1,0 +1,647 @@
+       Order, Disorder and Monopole Conﬁnement in the Spin-1/2 XXZ Model on a
+                                                             Pyrochlore Tube
+
+                   Chunhan Feng,1  Alexander Wietek,2  E. Miles Stoudenmire,2  and Rajiv R. P. Singh1
+                              1Department  of  Physics,  University  of  California,  Davis,  CA  95616,  USA
+               2Center  for  Computational  Quantum  Physics,  Flatiron  Institute,  New  York,  New  York  10010,  USA
+                                                             (Dated:  March 2, 2022)
+                   We study the ground state and thermodynamic properties of the spin-half XXZ model, with an
+                Ising  interaction Jz  and  a  transverse  exchange  interaction Jx,  on  a  pyrochlore  tube  obtained  by
+                joining together elementary cubes in a one-dimensional array.  Periodic boundary conditions in the
+                transverse directions ensure that the bulk of the system consists of corner-sharing tetrahedra, with
+                the same local geometry as the pyrochlore lattice.  We use exact diagonalization, the density matrix
+                renormalization group (DMRG), and minimally entangled typical thermal states (METTS) methods
+                to study the system.  When Jz  is antiferromagnetic (Jz > 0) and Jx is ferromagnetic (Jx < 0), we
+                ﬁnd  a  transition  from  a  spin  liquid  to  an  XY  ferromagnet,  which  has  power-law  correlations  at
+                T  = 0.  For Jz < 0 and Jx > 0, spin-two excitations are found to have lower energy than spin-one
+                at the transition away from the fully polarized state, showing evidence for incipient spin-nematic
+                order.  When both interactions are antiferromagnetic, we ﬁnd a non-degenerate ground state with
+                no  broken  symmetries  and  a  robust  energy  gap.   The  low  energy  spectra  evolve  smoothly  from
+                predominantly Ising to predominantly XY interactions.  In the spin-liquid regime of small|Jx|, we
+                study the conﬁnement of monopole-anti-monopole pairs and ﬁnd that the conﬁnement length scale
+                is  larger  for Jx <  0  than  for Jx >  0,  although  both  length  scales  are  very  short.   These  results
+                are  consistent  with  a  local  spin-liquid  phase  for  the  Heisenberg  antiferromagnet  with  no  broken
+                symmetries.
+
+
+                    1.    INTRODUCTION                                        central  role  in  the  development  of  long-range  order  in
+                                                                              the  system.   Here,  our  primary  goal  is  to  understand
+  Recent  years  have  seen  signiﬁcant  advancements  in                     short-range behavior in the model, which is less sensitive
+computational techniques for quantum spin systems [1],                        to dimensionality and could be indicative of presence of
+allowing  for  a  better  understanding  of  their  ground                    short-range order in the full three-dimensional lattice as
+state  phases  including  quantum  spin  liquids  with  long-                 well.  We also study ways in which the low dimensionality
+range  entanglement  [2].   The  extension  of  the  density                  alters the long distance behavior.
+matrix  renormalization  group  (DMRG)  to  cylinders  of
+increasing width has allowed substantial progress to be
+made on two-dimensional quantum spin models such as
+the kagome lattice Heisenberg antiferromagnets[3,4].
+  The study of three-dimensional quantum spin models
+are  even  more  challenging  as  there  are  two  transverse
+directions making the area-law entanglement grow very
+rapidly with increase in transverse dimensions.
+  The  quantum  XXZ  model  on  the  pyrochlore  lattice
+is  a  key  model  in  the  search  for  quantum  spin  liquid
+phases  [5–8].    The  possibility  that  highly  resonating
+quantum  ground  states  can  arise  from  the  manifold  of
+degenerate  spin  ice  states,   with  exotic  fractionalized
+quasiparticles and emergent gauge ﬁelds, has motivated
+many  theoretical  and  experimental  works  [9–14].   Yet,                   Figure 1.  A pyrochlore tube lattice with length L = 4 (cubic
+the ground state of perhaps the simplest such model, the                      unit cells) in the long direction.  There are four tetrahedron in
+Heisenberg antiferromagnet on the pyrochlore lattice, is                      each cube and the total number of sites N = 4× 4×L = 64.
+not well established [8,15–29], even as recent numerical
+studies  observed  a  possible  inversion  symmetry  broken                      The three primary phases of the model are shown in
+ground state [19,20].                                                         Fig.2.    When  the  Ising  coupling  is  antiferromagnetic
+  In  this  paper  we  study  the  XXZ  antiferromagnet  on                   and  the  XX  coupling Jx  is  ferromagnetic,  our  study
+a pyrochlore tube,  shown in Fig. 1.  Periodic boundary                       ﬁnds a transition from the spin liquid phase to the XY
+conditions in the directions transverse to the tube imply                     ferromagnet  as  known  for  the  pyrochlore  lattice  [30].
+that,   in  terms  of  local  coordination,   the  system  is                 There are quantitative diﬀerences in both the location of
+the  same  as  the  pyrochlore  lattice  with  corner  sharing                the transition point and the nature of the phases — long-
+tetrahedron.     We  know  that  dimensionality  plays  a                     range  order  is  replaced  by  power-law  correlations  due
+                                                                                                                                                       2
+
+                                                                               the  question  of  short-range  order  in  this  system  is  far
+                                                                               from  settled.   In  our  study,  we  ﬁnd  a  non-degenerate
+                                                                               ground  state  with  no  broken  symmetries  and  a  robust
+                                                                               energy  gap  for  the  Heisenberg  antiferromagnet.    Our
+                                                                               results support the development of short-range nematic
+                                                                               correlations  near  the  Heisenberg  limit,  which  persists
+                                                                               all  the  way  to  the  XY  limit  (Jx →∞).   In  the  latter
+                                                                               case, such correlations can be seen by coming from the
+                                                                               ferromagnetic Ising side [8].  As in the 3D case, we ﬁnd
+                                                                               that  the  lowest  excitations  in  the  ferromagnetic  phase,
+                                                                               on  approach  to  the  transition,  carry  spin-two  and  not
+                                                                               spin-one, thus suggesting an incipient nematic order.
+                                                                                  We   also   examine   the   conﬁnement   of   monopole-
+                                                                               antimonopole pairs due to the quasi-one dimensionality
+                                                                               of the system in the spin ice phase at small transverseJx.
+                                                                               We look at the lowest energy state in the Sz = 1 sector
+                                                                               in  a  system  with  periodic  boundary  conditions.   This
+                                                                               forces at least two tetrahedra to not satisfy the ice rules.
+                                                                               In other words,  they contain the monopole excitations.
+                                                                               For  very  small  transverse  couplings,   there  are  only
+                                                                               two  such  tetrahedra.     We  examine  the  distribution
+                                                                               of  distances  between  the  monopole-antimonopole  pairs.
+                                                                               We  ﬁnd  that  for  ferromagnetic  transverse  coupling  the
+                                                                               conﬁnement length is larger than the conﬁnement length
+                                                                               for  the  antiferromagnetic  transverse  coupling  although
+                                                                               both length scales are quite short.
+                                                                                  Another   issue   of   interest   is   the   persistence   of   a
+                                                                               ﬁnite temperature entropy plateaus in quantum systems,
+                                                                               where  such  plateaus  must  be  rounded  due  to  quantum
+                                                                               ﬂuctuations  [30, 32].   The  minimally  entangled  typical
+                                                                               thermal  states  (METTS)  algorithm  is  an  extension  of
+                                                                               DMRG  that  allows  us  to  study  the  ﬁnite  temperature
+Figure 2.   The upper panel shows the three primary ground                     properties of the system [33,34]. We obtain heat capacity
+state regimes of the model as a function of φ deﬁned by the                    and entropy as a function of temperature.  We ﬁnd that
+relations Jz  = J cosφ, Jx  = J sinφ:   (i)  Ising  ferromagnet                the  plateau  in  the  entropy  at  the  well-known  Pauling
+(FM)  also  called  all-in-all-out  (AIAO)  phase  (see  text),  (ii)          value,  a  key  signature  of  classical  spin  ice  [9],  is  lost
+XY ferromagnet and (iii) spin liquid.  The nature of the spin                  as  one  moves  away  from  the  Ising  limit.    Ultimately,
+liquid phase and whether there are multiple phases within the                  our quasi-one dimensional system has a robust gap and
+spin liquid region is a primary focus of our study.  The lower                 the  temperature  scale  over  which  the  entropy  goes  to
+panels show the phases with|Jz| = 1.                                           zero  from  its  spin-ice  value  is  much  larger  than  in  the
+                                                                               three-dimensional  pyrochlore  lattice.   This  reﬂects  the
+                                                                               absence  of  a  gapless  photon  mode  in  the  quasi-one
+to one-dimensionality.  Finite temperature properties at                       dimensional system.  It is also consistent with the view
+high and intermediate temperatures also agree between                          that low temperature properties of the model are strongly
+our  system  and  the  fully  three-dimensional  one  [30].                    modiﬁed due to the altered dimensionality.
+However, the low temperature thermodynamic properties
+are clearly diﬀerent, as would be expected with changing
+dimensionality.                                                                                            2.    MODEL
+   Our main focus here  is the case  of antiferromagnetic                         The XXZ Hamiltonian on a pyrochlore lattice is given
+transverse    couplings.         This    case    is    particularly            by
+challenging  because  of  the  absence  of  quantum  Monte
+Carlo algorithms without a sign problem for this system
+[30, 31].   Previous  studies  have  proposed  a  number  of                              H =∑JzSziSzj  +Jx(SxiSxj  +SyiSyj ) ,         (1)
+diﬀerent types of order in the system including a variety                                        ⟨i,j⟩
+of  quantum  spin  liquids  [15, 18, 23]  nematic  quantum                     where ⟨i, j⟩   denotes   the   nearest   neighbours   on   the
+spin-liquid   [8],   valence-bond   order   [27,  28],   broken
+symmetry  between  up  and  down  pointing  tetrahedron                        pyrochlore lattice. ⃗Si  =  ℏ2⃗σi  (we set  ℏ = 1,  and ⃗σi  are
+[19,20] and broken time-reversal symmetry.  Thus, even                         Pauli matrices) is the spin operator for site i. Jx and Jz
+                                                                                                                                                    3
+
+                                                                             phase  in  the  middle  (near φ  = π)  corresponds  to  the
+                                                                             local-basis Ising ferromagnet or the all-in-all-out (AIAO)
+                                                                             phase.    The  phase  to  the  right  of  this  is  a  local  XY
+                                                                             ferromagnet, which ends in a quantum spin liquid as we
+                                                                             approach the highly degenerate spin ice state at φ = 2π.
+                                                                             The phase to the left of the AIAO phase is the primary
+                                                                             focus of our investigation in this paper.  It also ends in
+                                                                             a quantum spin-liquid phase as we approach the highly
+                                                                             degenerate spin ice state at φ = 0.
+
+
+                                                                                                  3.    METHODOLOGY
+
+                                                                                The  density  matrix  renormalization  group  (DMRG)
+                                                                             [35]  has  become  the  most  powerful  method  for  ground
+                                                                             state  studies  of  1D  systems.     Here  we  apply  it  to
+                                                                             a  quasi-1D  pyrochlore  tube  lattice.     The  important
+Figure 3.    Low-lying spectrum of an L = 2 periodic cluster                 condition behind the success of the method is area-law
+with  32  spins.    The  states  are  characterized  by  their Sz            entanglement  and  existence  of  a  reduced  state  space
+quantum numbers.  Three classes of ground-state regimes are                  which can capture all the interesting physics.
+evident from the ﬁgure.  A high-Sz ground-state phase in the                    DMRG  in  its  modern  form  is  based  on  a  matrix
+middle, which corresponds to an Ising ferromagnet, and two                   product   state   (MPS)   ansatz   which   is   variationally
+Sz = 0 ground-state regimes on the sides ending at the highly                optimized to converge to the desired ground state [1,3,
+degenerate spin ice states at φ = 0 or 2π.                                   4].   The  ansatz  is  based  on  a  Schmidt  decomposition
+                                                                             of  wave  functions.     For  any  bipartition  of  a  system
+describe  the  coupling  strength  in  the  transverse  (X,Y)                into  subsystems A  and B,   a  wave  function  can  be
+and  Ising  (Z)  directions  respectively.    Both  negative                 expressed  as |ψ⟩  = ∑iA,jBMiA,jB|i⟩A|j⟩B  where |i⟩A
+(ferromagnetic) and positive (antiferromagnetic) Jz  and                     and |j⟩B   represent  bases  of  states  on  subsystems A
+Jx  will  be  considered  in  this  work.   To  view  the  global            and B.   The  matrix MiA,jB  encodes  the  entanglement
+phase diagram it is useful to deﬁne                                          between  the  subsystems.     Within  a  matrix  product
+                Jz =J cosφ,   Jx =J sinφ,                (2)                 state  approximation,  one  truncates  the  singular  value
+                                                                             decompositionM =USV†, by either choosing a maximal
+with J >  0.    For  studying  energy  and  temperature                      number of singular values (also referred to as the maximal
+dependent properties, we set|Jz| = 1.                                        bond dimensionD) or by choosingD such that the total
+  In  physical  realizations  of  the  model  in  rare-earth                 sum of squares of truncated singular values, or truncated
+pyrochlores,  the  spin-operators  in  Eq.1are  deﬁned  in                   weight, is less than a cutoﬀ ε.  In our study, we typically
+a local coordinate system, where the positive z-direction                    use  a  truncated  weight  cutoﬀ  of ε  =  10−6.   We  have
+at  a  site  points  from  the  center  of  the  neighboring                 checked the convergence of our results when decreasing
+down  tetrahedron  to  the  center  of  the  neighboring  up                 the cutoﬀ ε.
+tetrahedron.   Thus  a  ferromagnetic  Ising  order  for  our                   We use another MPS-based technique, the minimally
+model in the Sz  direction corresponds to an All-In-All-                     entangled typical thermal states algorithm (METTS) [33,
+Out (AIAO) state in the global coordinate system (Also                       34],  to  compute  ﬁnite  temperature  quantities.   Instead
+shown  in  Fig.2),  where  all  spins  point  in  for  each  up              of converting quantum problems into classical ones and
+tetrahedron and point out for each down tetrahedron or                       sampling  both  quantum  and  thermal  ﬂuctuations  as
+vice-versa.   In  this  paper,  we  will  mostly  use  the  local            in  a  typical  quantum  Monte  Carlo  algorithm,  METTS
+coordinate system to describe the spin-state.                                provides  a  way  to  directly  sample  quantum  states.   It
+  A pyrochlore tube lattice,  consists of cubic unit cells                   begins   with   expressing   the   expectation   value   of   an
+of a face centered cubic (FCC) lattice with a four-point                     observableO, at inverse temperature β as
+basis, joined along one direction.  A tube of lengthL = 4                                   ⟨O⟩ =  1
+(in  terms  of  the  cubic  unit)  (N  =  64  sites),  is  shown                                     Z Tr(e−βHO)
+in  Fig.  1.   We  use  periodic  boundary  condition  (PBC)                                     =  1   ∑⟨i|e−βH/2Oe−βH/2|i⟩             (3)
+in the transverse direction.  In the DMRG and METTS                                                  Z
+studies,  mostly open boundary condition (OBC) in the                                                   ∑i
+long direction is used to simplify the calculations.                                             =  1        P (i)⟨φ(i)|O|φ(i)⟩ ,              (4)
+  A panoramic view of the phases of the model can be                                                 Z    i
+obtained  from  looking  at  the  low-lying  states  of  a  32-
+site  periodic  cluster  as  shown  in  Fig3.   Each  state  is              where  ⏐⏐φ(i)⟩ =P (i)−1/2e−βH/2⏐⏐i⟩,     and  P (i)      =
+characterized by its conservedSz quantum number.  The                        ⟨i⏐⏐e−βH⏐⏐i⟩. Z   is  the  partition  function  and |i⟩  is
+                                                                                                                                                     4
+
+any orthonormal basis set.  Notice that the probability of
+the quantum state|φ(i)⟩, P (i), is real and non-negative.
+Thus, the METTS algorithm is free of any Monte Carlo
+sign problems as long as one can eﬃciently perform the
+imaginary time evolution of each state, which is the case
+for  states  of  quasi-one-dimensional  systems  represented
+as  MPS.  Since  the  computational  cost  of  using  MPS
+increases rapidly as the entanglement entropy of a state
+grows,  a  natural  choice  of  the  orthonormal  basis|i⟩  is
+classical product states.  The METTS algorithm allows
+the  construction  of  a  sequence  of  product  states  by
+collapsing  the  previous  quantum  state  obtained  after
+the operation of e−βH/2 into a local basis.  It guarantees
+that quantum states are sampled eﬃciently and with the
+desired distribution.
+  The  step  which  controls  the  eﬃciency  and  accuracy
+of  the  METTS  algorithm  is  the  operation  of e−βH/2
+on  each  product  state.    This  is  ﬁrst  accomplished  by
+the  time-evolving  block  decimation  (TEBD)  [36, 37]
+algorithm  for  time-evolving  MPS,  which  is  controlled
+and  accurate  and  allows  one  to  adaptively  grow  the
+MPS  bond  dimension D.    It  is  followed  by  the  more
+eﬃcient  two-site  time  dependent  variational  principle
+(TDVP)  [38, 39]  algorithm  (which  scales  as     ND3d2β,
+where  N  is  the  number  of  sites  and  d  is  the  degrees  of
+freedom for the local site) to further increase the bond
+dimension D and ﬁnally one-site TDVP for a ﬁxed large
+bond dimension, which is approximately twice as fast as
+the two-site TDVP algorithm.  The same approach was
+recently  used  to  study  ﬁnite  temperature  properties  of                 Figure  4.   Upper:  Ferromagnetic  structure  factor  in  the x-
+the Hubbard model [40,41].  More detailed discussions                         component  as  a  function  of  coupling  strength Jx  for N  =
+of these algorithms can be found in the review [42].  All                     64  and N  =  96  systems  for Jz >  0  and Jx <  0.   Lower:
+simulations in this work use the ITensor library[43].                         the  logarithm  of  spin-spin  correlations  as  a  function  of  the
+                                                                              logarithm of site distance.  A linear relationship forJx =−0.2
+                                                                              and Jx  = −0.5  indicates  a  power  lower  decay  of  spin-spin
+       4.    RESULTS FOR T  = 0 PROPERTIES                                    correlations. N  =  96  and N  =  64  data  are  represented  by
+                                                                              circle and diamond symbols respectively.
+
+  In  this  section,  we  discuss  DMRG  results  for  ground
+state properties of the model.  We compute the ground                         larger|Jx| by a phase transition.  To study these phases
+state energy, energy gap, bipartite entanglement entropy,                     and  the  transition,  we  calculate  the  transverse  spin-
+and a variety of correlation functions of relevance to the                    spin correlation functions and structure factors SxxFM  =
+diﬀerent phases.  For each set of Hamiltonian parameters,                     Sxx(q = 0), where
+we  typically  perform  thirty  DMRG  sweeps  across  the                                                     ∑
+lattice.   We  set  the  maximum  bond  dimension  to D  =                                   Sxx(q) =  1          ⟨SixSjx⟩eiq·(i−j),              (5)
+2000  and  the  truncation  error  cutoﬀ  to ϵ  =  10−6,  the                                             N   ⟨i,j⟩
+latter  setting  the  actual  bond  dimension  used  in  the
+calculations.    By  varying ϵ  we  have  checked  that  our                  together with energy gap and entanglement entropy.  The
+results are well converged with respect to the truncation                     ferromagnetic  structure  factor  is  plotted  as  a  function
+error.  We present results for diﬀerent signs of Jz and Jx                    of  coupling  strength Jx  in  Fig.4(a).   Results  for  two
+in the subsections below.                                                     lattice  sizes N   =  64  and N   =  96  are  shown  in  the
+                                                                              plot. SxxFM  starts  from  a  small  value  at Jx  =  0  and
+                                                                              gradually increases as Jx becomes more negative.  When
+  A.    Antiferromagnetic Jz and Ferromagnetic Jx:                            |Jx|<|Jc∼−0.2|, for diﬀerent lattice sizes SxxFM  curves
+Transition from a Spin Liquid to an XY Ferromagnet                            roughly  overlap.    In  contrast,  for |Jx| > |Jc|,  there
+                                                                              is  a  signiﬁcant  increase  in SxxFM  as  lattice  size  grows,
+  For ferromagnetic Jx < 0 and antiferromagnetic Jz >                         indicating  development  of  longer  range  ferromagnetic
+0, the phase at small|Jx| is a quantum spin-liquid which                      (FM) correlations in the transverse direction.
+must be separated from an XY Ferromagnetic phase at                             The  lower  panel  in  Fig.4shows  the  logarithm  of
+                                                                                                                                                     5
+
+                                                                              B.    Antiferromagnetic Jz and Antiferromagnetic Jx
+
+                                                                                 For positive (antiferromagnetic) Jx  and Jz  couplings,
+                                                                              we  have  measured  spin-spin,  dimer-dimer  as  well  as
+                                                                              nematic   correlation   functions.      All   the   correlation
+                                                                              functions  show  rapid  exponential  decay.   We  focus  on
+                                                                              the nematic structure factor Snematic deﬁned as
+                                                                                               ∑
+                                                                                S1 =   1Nb           ⟨(SxiSxj−SyiSyj )(Sxi′Sxj′−Syi′Syj′)⟩   (6)
+                                                                                            ⟨ij⟩⟨i′j′⟩
+
+                                                                              and
+                                                                                S2 =   1      ∑      ⟨(SxiSy
+                                                                                       Nb                    j  +SyiSxj )(Sxi′Syj′ +Syi′Sxj′)⟩,   (7)
+                                                                                            ⟨ij⟩⟨i′j′⟩
+
+                                                                              where⟨ij⟩ and⟨i′j′⟩ denote the bonds of the pyrochlore
+                                                                              lattice.    These  two  types  of  deﬁnitions  are  equivalent
+                                                                              and  the  results  given  by S1  and S2  are  found  to  be
+                                                                              identical  and  shown  in  Fig.6.   A  long  range  order  is
+                                                                              not  observed  but  a  short  range  nematic  order  develops
+                                                                              near the Heisenberg  limit and persists for Jx & 1.  We
+Figure  5.    Energy  gap  ∆  and  entanglement  entropy SA|B                 deﬁne  the  corresponding  nematic  correlation  function
+vs. Jx  for Jz >  0  and Jx <  0.   In  the  power-law  XY  FM                between two bonds with sites (i,j) and (i′j′) respectively,
+phase|Jx|> 0.2, the extrapolated energy gap closes and the                    as B(r)  = ⟨(SxiSxj − Sy
+entanglement  entropy  grows  logarithmically  with  size.   The              is  the  distance  between  the  bond  centers.    The  loweriSyj )(Sxi′Sxj′− Syi′Syj′)⟩,  where r
+energy gap is ﬁnite and nearly size independent in the spin-                  panel shows that nematic correlations decay rapidly with
+liquid phase.                                                                 distance for all values of Jx.  If one assumes a power-law
+                                                                              decay,  the power will be very large (of order 10).  It is
+                                                                              consistent with an exponential decay.
+                                                                                 Fig.7shows the energy gap and entanglement entropy
+                                                                              of the system for various sizes.  There is a robust energy
+spin-spin  correlation  ln(SxSx(r))  as  a  function  of  the                 gap  for  all  values  of Jx.    Although  the  entanglement
+logarithm of the distance ln(r).  For smaller Jx  the plot                    entropy  increases with  size of  the system,  it ultimately
+curves down showing exponential decay.  For larger Jx,                        saturates  rather  than  continuing  to  increase.    These
+the plot settles down to a linear relationship indicating                     results  are  consistent  with  a  gapped  ground  state  with
+a power law decay of spin-spin correlations, as expected                      a ﬁnite correlation length and no broken symmetries.
+for  a  quasi-1D  lattice.   We  note  that  in  3D,  there  is  a
+transition  to  a  long-range  ferromagnetic  XY  phase  at                      C.    Ferromagnetic Jz and Antiferromagnetic Jx:
+Jx≈−0.104 [30].                                                                          instability of the ferromagnetic state
+
+  The energy gap ∆ and bipartite entanglement entropy                            In  this  section  our  primary  goal  is  to  study  the
+SA|B  as  a  function  of Jx  are  shown  in  the  upper  and                 instability   of   the   Ising   ferromagnetic   state   as   the
+lower  panels  of  Fig.5respectively.   When   |Jx| <  0.2,                   transverse  coupling Jx  is  increased  relative  to Jz <  0.
+the energy gap is only weakly size dependent, while for                       As  before  we  set|Jz|  =  1.   Since,  the  z-couplings  are
+|Jx|> 0.2, the gap decreases with lattice size and clearly                    unfrustrated, one needs to go well past Jx = 1 to see the
+extrapolates to zero for|Jx|> 0.3 as expected in a power-                     transition  away  from  the  fully  polarized  ferromagnetic
+law XY ferromagnetic phase.  The robust energy gap in                         state.  One-particle excitations around the ferromagnetic
+the spin-liquid phase is in contrast to the gapless photon                    state  can  be  calculated  analytically.   Since,  the  Hilbert
+mode  in  the  3-dimensional  system.    In  the  power-law                   space for two-particle states in an N-site cluster is only
+ferromagnetic phase, the bipartite entanglement entropy,                      of size N(N− 1)/2, relatively large system sizes can be
+when the system is divided into two equal halves, grows                       diagonalized exactly.
+logarithmically with system size and is consistent with a                        We  study  periodic  clusters  up  to N   =  128  spins.
+conformally invariant behavior with central charge c = 1                      The  results  for Sz  =  1  and Sz  =  2  excitations  with
+(more  details  can  be  found  in  the  Appendix).   These                   respect  to  the  ferromagnetic  ground  state  are  nearly
+results are as expected for the power-law ferromagnetic                       size independent.  As shown in Fig.8, we ﬁnd that the
+phase in one-dimension.                                                       spin-two excitations become lower in energy relative to
+                                                                                                                                                           6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                 Figure 7.  Energy gap ∆ and entanglement entropy SA|B  v.s.
+                                                                                 Jx forJx > 0 andJz > 0.  A robust energy gap is observed for
+                                                                                 all Jx  values and entanglement entropy saturates ultimately
+                                                                                 when lattice size increases.
+
+
+
+
+Figure  6.    Upper:   Nematic  structure  factor Snematic  as  a
+function  of  coupling  strength Jx  for N  =  64  and N  =  96
+systems.  Overlap of diﬀerent lattice sizes curves imply that it
+is a short-ranged order.  Lower:  the logarithm of bond-bond
+nematic correlations as a function of the logarithm of bond
+distance.The slopes are−13,−7.9,−6.8 forJx = 0.2, 1.0, 10.0,
+indicating correlation lengths are 0.08, 0.13, 0.15 in units of a
+cubic unit cell respectively for these cases.  Correlation length
+in terms of nearest-neighbor distance are 0.21, 0.36 and 0.42.
+N  =  96  and N  =  64  data  are  represented  by  circle  and
+diamond symbols respectively.
+
+
+the  spin-one  excitations  for Jx >  2.2.   For Jx >  2.6,
+the  two-spins  ﬂipped  state  is  lower  in  energy  than  the
+ferromagnetic state.
+   The  transition  away  from  the  ferromagnetic  state
+happens a bit earlier.  In Fig.9we show the lowest energy                        Figure  8.    Excitation  energy  ∆  for Sz  =  1  and Sz  =  2
+of  states  with  diﬀerent Sz  quantum  numbers  relative                        excitations  from  the  ferromagnetic  state  for Jz <  0  and
+to  the  Ising  ferromagnetic  state  for  diﬀerent  values  of                  Jx > 0.  The results are essentially size independent and were
+Jx.    This  calculation  is  for  the  32-site  cluster.    The                 checked up to 128-site periodic cluster.
+ground state switches from the Ising ferromagnetic state
+to  the  singlet  state  at Jz ≈  2.3.    As  one  goes  into
+the  singlet  ground  state,  a  strong  odd-even  behavior                      Heisenberg model [44].
+persists as a function of spin.  These results are indicative                       One   of   the   most   noticeable   aspects   of   the   32-
+of  a  nematic  state,  where  elementary  excitations  have                     site  cluster  spectra  in  Fig.3is  the  smooth  behavior
+a  spin-two  character.     This  behavior  persists  as Jx                      across  the  Heisenberg  model  point  of  the  Hamiltonian
+is  further  increased.   Nematic  states  at  the  transition                   (φ =π/4).   It  strongly  suggests  that  as  one  goes  from
+between ferromagnetic and antiferromagnetic states have                          the  predominantly  Ising  coupling  to  the  predominantly
+been previously observed on an extended kagome lattice                           XY  coupling,  the  ground  state  phase  does  not  change.
+                                                                                                                                                   7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 9.  Lowest energy states, relative to the ferromagnetic               Figure 10.  (a)(b)Probability of monopole-antimonopole pair
+state,  in diﬀerent Sz  sectors for the 32-site periodic cluster.            separations P  v.s.  pair separations r  (c)(d)logarithm of the
+Close to the transition atφ/π≈ 0.61 we observe an even-odd                   probability ln(P ) v.s.  separation r
+eﬀect, indicative of nematic order.
+
+It  argues  against  any  special  state  or  an  increased                  antimonopole   pairs   decreases   exponentially   as   the
+degeneracy  at  the  Heisenberg  point.     To  the  extent                  separation r increases.  The probability almost vanishes
+this  behavior  is  representative  of  the  3D  system,   it                whenr> 2. We also get a linear relationship between the
+argues  against  many  proposed  ground  states  for  the                    logarithm of the probability ln(P ) and pairs separation
+Heisenberg   model   including   dimerization,   long-range                  r  in  the  lower  panels.   The  ﬁtting  curves  are  ln(P )  =
+nematic,  broken  inversion  or  time  reversal  symmetry.                   −2.2r + 1.2 for Jx  = +0.01 and ln(P ) =−0.93r + 0.83
+One   possibility   is   that   this   behavior   arises   due   to          for Jx  =−0.01,  suggesting that the correlation lengths
+quasi-one  dimensionality  and  the  resulting  conﬁnement                   are  1/2.2 ≈  0.45  and  1/0.93 ≈  1.08  in  units  of  the
+discussed in the next section.  The short-range correlated                   length  of  a  unit  cube  respectively.   In  other  words,  for
+quantum spin-liquid phase is mostly featureless.                             ferromagneticJx the conﬁnement distance is longer than
+                                                                             for antiferromagnetic Jx.
+
+
+                  5.    CONFINEMENT OF                                           6.    FINITE TEMPERATURE PROPERTIES
+       MONOPOLE-ANTIMONOPOLE PAIRS
+  In   this   section   we   examine   the   conﬁnement   of                    In   this   section   we   study   the   ﬁnite   temperature
+monopole-antimonopole    pairs    due    to    quasi    one-                 properties  of  the  model  using  the  METTS  method.
+dimensionality  of  the  system.   To  do  this  we  perform                 This   allows   us   to   show   that   basic   thermodynamic
+DMRG simulations on a 192-site clusters with periodic                        properties  such  as  internal  energy,  heat  capacity  and
+                                                                             entropy at intermediate and high temperatures are not
+boundary  conditions  in  all  directions.   We  consider  the               much  aﬀected  by  the  dimensionality  of  the  system.
+Sz = 1 sector, which guarantees that at least one pair of                    On  the  other  hand,   the  low  temperature  properties
+monopole-antimonopole  pairs  must  be  present  in  each                    can  be  qualitatively  diﬀerent.    We  are  also  interested
+classical  conﬁguration.   We  collapse  many  independent                   in  studying  the  rounding  of  entropy  plateaus  due  to
+classical Ising conﬁgurations|ψ′⟩ from the ground state                      quantum ﬂuctuations [30–32].
+                                                              ′|ψ0⟩|2.
+|ψ0⟩  obtained  by  DMRG  with  probability |⟨ψ                                 We ﬁrst present results for an antiferromagneticJz and
+Sampling  from  the  desired  distribution  is  nontrivial.                  a  ferromagnetic Jx.   We  ﬁx Jz  =  1.0  and  vary Jx.   A
+An  MPS  based  algorithm  makes  it  realizable  and  a                     range of values are considered.  In Fi.g.11, we show plots
+detailed  discussion  of  the  algorithm  can  be  found  in                 of the thermodynamic properties for Jx =−1/11,−0.2.
+[34,45] The location of monopole-antimonopole pair and                       The parameter Jx =−1/11 is close to the transition to
+their  distance  is  recorded.   In  this  way  the  probability             the XY ferromagnetic phase in the 3D pyrochlore lattice
+distribution function associated with their separation is                    and there is quantum Monte Carlo data available in the
+constructed and by plotting it against the logarithm of                      literature [30] to compare with.  In the ﬁgure, Energy   E
+the separation, the conﬁnement length is obtained.                           as a function of temperatureT are shown for two diﬀerent
+  We ﬁnd for antiferromagneticJx couplingJx = +0.01,                         lattice sizesN = 64(square points), N = 96 (solid lines).
+the   probability P   of   separation   between   monopole-                  Heat capacityC and EntropyS are obtained by using the
+                                                                                                                                                    8
+
+formula C(T ) = dE                                                C
+                      dT  and S(T ) = S(Tmax)−∫TmaxT              TdT
+respectively. We assumeS(T  = 0.01,Jx =−0.2) = 0 and
+S(T  = 0.01,Jx = 1.0) = 0 since the system is gapped at
+these Jx  values.   For  negative Jx  entropy S(Tmax,Jx)
+is  assumed  to  be  equal  to S(Tmax,Jx  =−0.2)  and  for
+positive Jx, S(Tmax,Jx) is determined by S(Tmax,Jx =
+1.0).
+  For Jx  =−1/11,  when cooling the system from high
+temperatures, entropy decreases from ln 2 gradually and
+forms  a  plateau  near  the  Pauling  entropy Sp  =   12 ln  32
+in  the  region  10−2 < T <   10−1.     A  comparison
+with  previous  QMC  data  on  the  3D  pyrochlore  lattice
+(red   triangle   curve)   is   shown.      At   high   T   there
+is   good   agreement,    which   is   consistent   with   the
+general expectation that only local coordination dictates
+the   high-temperature   behavior.      However,   the   low
+temperature behavior is quite diﬀerent and the drop in
+entropy to zero and a second heat capacity peak occurs
+at  a  much  higher  temperature  around T ∼  0.02  in  the
+quasi-1D  system.   By Jx  =−0.2,  there  are  no  signs  of
+an entropy plateau in the data and the entropy rapidly
+drops to zero at an even higher temperature.
+  In  Fig.12,  the  results  are  shown  for  the  case  of     Jx
+positive. Again, we have studied a range ofJx values. We
+show results forJx = 0, 0.1, 0.3 and 1.0.  We can compare
+with the numerical linked cluster expansion (NLC) data
+[17] for the 3D pyrochlore lattice in the literature at  Jx =
+1.0.   Once  again  there  is  very  good  agreement  at  high
+temperatures.  However, they deviate below the peak in
+the NLC data at T ≈ 0.5.  In the quasi-1D system, the
+high temperature peak in the heat capacity merges with
+and becomes a shoulder for the low temperature peak at
+T ≈  0.2J.   However,  well  before Jx  =  1.0  the  entropy
+plateau is washed out.  By Jx = 0.3, there is only a very
+slight hint of a shoulder in the entropy.
+                                                                             Figure 11.  Energy, heat capacity and entropy per site E  as
+                                                                             a  function  of  temperature T  for  ﬁxed Jz  =  1  and  several
+       7.    DISCUSSION AND CONCLUSIONS                                      diﬀerent spin X and Y coupling strengthJx = 0,−1/11,−0.2.
+                                                                             Diﬀerent  lattice  sizes N  =  64  (square  point)  and N  =  96
+                                                                             (solid lines) are shown in all the panels.  The red triangular
+  In  this  work  we  have  studied  the  spin-half  XXZ                     QMC data points for the 3D pyrochlore lattice are obtained
+model  on  a  pyrochlore  tube.   It  is  a  model  of  corner               from [30].
+sharing tetrahedra formed by joining fcc cubic cells of a
+pyrochlore lattice along one direction.  Locally, the model
+has  the  geometry  of  the  pyrochlore  lattice  and  indeed                limit.  No evidence for any long-range order of any type
+high  temperature  thermodynamic  properties  are  found                     including  nematic  order  is  found.   (iv)  The  low-energy
+to be in agreement with studies of the latter [8,17,30].                     spectrum evolves smoothly from the predominantly Ising
+The low temperature properties are aﬀected by the quasi-                     to the predominantly XY couplings and the ground state
+one  dimensionality  of  the  model.    Our  main  ﬁndings                   of the Heisenberg model is essentially featureless.  (v) For
+are:  (i) With antiferromagnetic Ising and ferromagnetic                     ferromagnetic Ising and antiferromagnetic XY couplings,
+XY  coupling,  there  is  a  transition  from  the  spin  ice                the  transition  away  from  the  fully  polarized  ground
+phase  to  an  XY  ferromagnetic  phase,  where  the  latter                 state is preceded by spin-two excitations becoming lower
+has  power-law  spin  correlations  as  expected  from  the                  in  energy  than  spin-one.    This  is  further  support  for
+dimensionality of the system.  (ii) When both couplings                      development of local nematic correlations in the system
+are antiferromagnetic, there is a unique ground state with                   [8].   (vi)  The  disordered  spin  ice  phases  for  both  signs
+an  energy  gap  in  the  system.   (iii)  As  the  parameters               of the XY coupling are gapped and there is no gapless
+change  from  the  Ising  to  the  Heisenberg  limit,  short                 photon  mode  in  the  quasi-1D  system.   (vii)  Monopole-
+range  nematic  correlations  develop.   These  correlations                 antimonopole  pairs  are  conﬁned  with  a  conﬁnement
+are  nearly  unchanged  from  the  XY  to  the  Heisenberg                   length  which  is  short,  especially  for  antiferromagnetic
+                                                                                                                                                      9
+
+                                                                              technique  can  treat  very  long  systems  in  one  direction
+                                                                              but only a small extent in the other two. This has allowed
+                                                                              us to perform an unbiased study of the ground state and
+                                                                              thermodynamic  properties  with  high  accuracy  for  tube
+                                                                              geometries.  One expects the short-range order found in
+                                                                              this  study,  such  as  nematic  correlations,  to  reﬂect  the
+                                                                              behavior of the full three dimensional pyrochlore system
+                                                                              as well.  Our results are consistent with a local quantum
+                                                                              spin-liquid  for  the  Heisenberg  antiferromagnet,   with
+                                                                              only  very  short-range  correlations  and  entanglement.
+                                                                              However,  the  extent  to  which  this  may  relate  to  long-
+                                                                              range  correlations/entanglement  in  the  3D  pyrochlore
+                                                                              lattice  remains  an  open  question  that  deserves  further
+                                                                              attention.
+
+                                                                              Acknowledgements:              We  would  like  to  thank  Owen
+                                                                              Benton  for  very  useful  suggestions  regarding  studies  of
+                                                                              conﬁnement in the model.  The work of Chunhan Feng
+                                                                              and Rajiv Singh is supported in part by NSF-DMR grant
+                                                                              number 1855111.  The Flatiron Institute is a division of
+                                                                              the Simons Foundation.
+
+                                                                                                          Appendix
+
+                                                                                 In  this  Appendix  we  plot  the  bipartite  entanglement
+                                                                              entropySA|B, when the system is divided into two equal
+                                                                              halves, as a function of the logarithm of lattice size ln(N)
+                                                                              for  power-law  ferromagnetic  phase Jx  =−0.5,Jz  =  1.
+                                                                              The slope of the ﬁtting curve is c/6∼ 0.153, consistent
+                                                                              with a conformally invariant behavior with central charge
+                                                                              c = 1.
+
+
+
+
+
+Figure 12.  Energy, heat capacity and entropy per site E  as
+a  function  of  temperature T  for  ﬁxed Jz  =  1  and  several
+diﬀerent spin X and Y coupling strength Jx = 0, 0.1, 0.3, 1.0.
+Diﬀerent  lattice  sizes N  =  64  (square  point)  and N  =  96
+(solid lines) are shown in all the panels.  NLC Data [17] for the
+Heisenberg antiferromagnet (Jx = 1.0) for the 3D pyrochlore
+lattice is shown by blue triangles.
+
+
+transverse   coupling.      (viii)   The   plateau   in   entropy
+that  exists  in  the  purely  Ising  model  is  rounded  with
+the  addition  of  transverse  terms.     Comparison  with
+a  previous  quantum  Monte  Carlo  study  of  a  three-
+dimensional  system  shows  that  the  rounding  is  more
+abrupt  in  the  quasi-1D  system,  where  the  entropy  is
+released at a relatively higher temperature.
+  Computational   studies   of   highly   frustrated   three-                 Figure S1.  Bipartite entanglement entropySA|B as a function
+dimensional  spin  system  remains  a  major  challenge,                      of  the  logarithm  of  lattice  size  ln(N)  for  XY  ferromagnetic
+especially  when  the  system  has  a  sign  problem  within                  phase Jx  = −0.5,Jz  =  1.   The  slope  of  the  ﬁtting  curve
+quantum  Monte  Carlo  simulations.   Here  we  studied  a                    indicates central charge c∼ 1
+simpliﬁed  model  making  it  ﬁnite  in  extent  along  two
+directions  and  much  longer  in  the  third.   The  DMRG
+                                                                                                                                                                10
+
+
+
+
+
+ [1]U. Schollw¨ock, The density-matrix renormalization group                              temperature,Phys. Rev. B            102, 054408 (2020).
+     in  the  age  of  matrix  product  states,Annals  of  Physics                  [18]H.-J. Yang, N. Shannon, and S. Lee, Hidden phases born
+     326, 96 (2011), january 2011 Special Issue.                                          of a quantum spin liquid:  Application to pyrochlore spin
+ [2]L.  Savary  and  L.  Balents,  Quantum  spin  liquids:    a                           ice,Phys. Rev. B      104, L100403 (2021).
+     review,Reports  on  Progress  in  Physics            80,  016502               [19]N. Astrakhantsev,  T. Westerhout,  A. Tiwari,  K. Choo,
+     (2016).                                                                              A.  Chen,  M.  H.  Fischer,  G.  Carleo,  and  T.  Neupert,
+ [3]Y.-C. He, M. P. Zaletel, M. Oshikawa, and F. Pollmann,                                Broken-symmetry ground states of the Heisenberg model
+     Signatures of dirac cones in a dmrg study of the kagome                              on  the  pyrochlore  lattice,Phys.  Rev.  X           11,  041021
+     Heisenberg model,Phys. Rev. X      7, 031020 (2017).                                 (2021).
+ [4]S.   Yan,    D.   A.   Huse,   and   S.   R.   White,   Spin-                   [20]I. Hagym´asi, R. Sch¨afer, R. Moessner, and D. J. Luitz,
+     liquid    ground    state    of    the    S    =    1/2    kagome                    Possible  inversion  symmetry  breaking  in  the S  =  1/2
+     Heisenberg  antiferromagnet,Science                     332,  1173  (2011),          pyrochlore  Heisenberg  magnet,Phys.  Rev.  Lett.             126,
+     https://www.science.org/doi/pdf/10.1126/science.1201080.                             117204 (2021).
+ [5]B.  Canals  and  C.  Lacroix,  Quantum  spin  liquid:   The                     [21]R. Moessner and J. T. Chalker, Properties of a classical
+     Heisenberg  antiferromagnet  on  the  three-dimensional                              spin liquid:  The Heisenberg pyrochlore antiferromagnet,
+     pyrochlore lattice,Phys. Rev. B           61, 1149 (2000).                           Phys. Rev. Lett. 80, 2929 (1998).
+ [6]M. Hermele, M. P. A. Fisher, and L. Balents, Pyrochlore                         [22]T.  Okubo,  T.  H.  Nguyen,  and  H.  Kawamura,  Cubic
+     photons:    The U(1)  spin  liquid  in  a s   =     12   three-                      and   noncubic   multiple-q   states   in   the   Heisenberg
+     dimensional frustrated magnet,Phys. Rev. B            69, 064404                     antiferromagnet on the pyrochlore lattice,Phys. Rev. B
+     (2004).                                                                              84, 144432 (2011).
+ [7]G.-W.   Chern,   R.   Moessner,   and   O.   Tchernyshyov,                      [23]O.  Benton  and  N.  Shannon,  Ground  state  selection
+     Partial  order  from  disorder  in  a  classical  pyrochlore                         and  spin-liquid  behaviour  in  the  classical  Heisenberg
+     antiferromagnet,Phys. Rev. B                     78, 144418 (2008).                  model   on   the   breathing   pyrochlore   lattice,Journal
+ [8]O. Benton, L. D. C. Jaubert, R. R. P. Singh, J. Oitmaa,                               of  the  Physical  Society  of  Japan  84,  104710  (2015),
+     and  N.  Shannon,  Quantum  spin  ice  with  frustrated                              https://doi.org/10.7566/JPSJ.84.104710.
+     transverse exchange:  From a π-ﬂux phase to a nematic                          [24]Y.   Huang,   K.   Chen,   Y.   Deng,   N.   Prokof’ev,   and
+     quantum  spin  liquid,Phys.  Rev.  Lett.           121,  067201                      B. Svistunov, Spin-ice state of the quantum Heisenberg
+     (2018).                                                                              antiferromagnet  on  the  pyrochlore  lattice,Phys.  Rev.
+ [9]A. P. Ramirez, A. Hayashi, R. J. Cava, R. Siddharthan,                                Lett. 116, 177203 (2016).
+     and B. S. Shastry, Zero-point entropy in ‘spin ice’,Nature                     [25]K. Aoyama and H. Kawamura, Spin-lattice-coupled order
+     399, 333 (1999).                                                                     in Heisenberg antiferromagnets on the pyrochlore lattice,
+[10]J.  S.  Gardner,  M.  J.  P.  Gingras,  and  J.  E.  Greedan,                         Phys. Rev. Lett. 116, 257201 (2016).
+     Magnetic  pyrochlore  oxides,Rev.  Mod.  Phys.          82,  53                [26]K.  Uematsu  and  H.  Kawamura,  Randomness-induced
+     (2010).                                                                              quantum  spin  liquid  behavior  in  the s  =  1/2  random-
+[11]M. J. P. Gingras and P. A. McClarty, Quantum spin ice:                                bond   Heisenberg   antiferromagnet   on   the   pyrochlore
+     a search for gapless quantum spin liquids in pyrochlore                              lattice,Phys. Rev. Lett.           123, 087201 (2019).
+     magnets,Reports  on  Progress  in  Physics              77,  056501            [27]M.    Hering,    V.    Noculak,    F.    Ferrari,    Y.    Iqbal,
+     (2014).                                                                              and     J.     Reuther,     Dimerization     tendencies     of
+[12]J.     G.     Rau     and     M.     J.     Gingras,     Frustrated                   the    pyrochlore    Heisenberg    antiferromagnet:        A
+     quantum    rare-earth    pyrochlores,Annual    Review                                functional   renormalization   group   perspective   (2021),
+     of    Condensed    Matter    Physics    10,    357    (2019),                        arXiv:2110.08160 [cond-mat.str-el].
+     https://doi.org/10.1146/annurev-conmatphys-022317-                             [28]E. Berg, E. Altman, and A. Auerbach, Singlet excitations
+     110520.                                                                              in  pyrochlore:   A  study  of  quantum  frustration,Phys.
+[13]K.  A.  Ross,  L.  Savary,  B.  D.  Gaulin,  and  L.  Balents,                        Rev. Lett. 90, 147204 (2003).
+     Quantum excitations in quantum spin ice,Phys. Rev. X                           [29]H.        Tsunetsugu,        Antiferromagnetic        quantum
+     1, 021002 (2011).                                                                    spins     on     the     pyrochlore     lattice,Journal     of
+[14]A.  Bhardwaj,  S.  Zhang,  H.  Yan,  R.  Moessner,  A.  H.                            the    Physical    Society    of    Japan   70,    640    (2001),
+     Nevidomskyy,   and   H.   J.   Changlani,   Sleuthing   out                          https://doi.org/10.1143/JPSJ.70.640.
+     exotic quantum spin liquidity in the pyrochlore magnet                         [30]Y. Kato and S. Onoda, Numerical evidence of quantum
+     Ce2Zr2O7 (2021),arXiv:2108.01096 [cond-mat.str-el].                                  melting  of  spin  ice:    Quantum-to-classical  crossover,
+[15]M.  Taillefumier,  O.  Benton,  H.  Yan,  L.  D.  C.  Jaubert,                        Phys. Rev. Lett. 115, 077202 (2015).
+     and  N.  Shannon,  Competing  spin  liquids  and  hidden                       [31]Y.  Motome,  K.  Penc,  and  N.  Shannon,  Monte  Carlo
+     spin-nematic order in spin ice with frustrated transverse                            study of half-magnetization plateau and magnetic phase
+     exchange,Phys. Rev. X          7, 041057 (2017).                                     diagram   in   pyrochlore   antiferromagnetic   Heisenberg
+[16]Y.  Iqbal,   T.  M¨uller,   P.  Ghosh,   M.  J.  P.  Gingras,                         model,Journal  of  Magnetism  and  Magnetic  Materials
+     H. O. Jeschke, S. Rachel, J. Reuther, and R. Thomale,                                300, 57–61 (2006).
+     Quantum   and   classical   phases   of   the   pyrochlore                     [32]R.  Applegate,  N.  R.  Hayre,  R.  R.  P.  Singh,  T.  Lin,
+     Heisenberg  model  with  competing  interactions,Phys.                               A.  G.  R.  Day,  and  M.  J.  P.  Gingras,  Vindication  of
+     Rev. X 9, 011005 (2019).                                                             Yb2Ti2O7 as a model exchange quantum spin ice,Phys.
+[17]R. Sch¨afer, I. Hagym´asi, R. Moessner, and D. J. Luitz,                              Rev. Lett. 109, 097205 (2012).
+     Pyrochlore s  =   12  Heisenberg  antiferromagnet  at  ﬁnite                   [33]S. R. White, Minimally entangled typical quantum states
+                                                                                                                                                                 11
+
+     at  ﬁnite  temperature,Phys.  Rev.  Lett.             102,  190601                    E.  M.  Stoudenmire,  Stripes,  antiferromagnetism,  and
+     (2009).                                                                               the  pseudogap  in  the  doped  Hubbard  model  at  ﬁnite
+[34]E. M. Stoudenmire and S. R. White, Minimally entangled                                 temperature,Phys. Rev. X            11, 031007 (2021).
+     typical thermal state algorithms,New Journal of Physics                         [41]A.    Wietek,    R.    Rossi,    F.         ˇSimkovic,    M.    Klett,
+     12, 055026 (2010).                                                                    P.    Hansmann,    M.    Ferrero,    E.    M.    Stoudenmire,
+[35]S.  R.  White,  Density  matrix  formulation  for  quantum                             T.  Sch¨afer,  and  A.  Georges,  Mott  insulating  states
+     renormalization groups,Phys. Rev. Lett.           69, 2863 (1992).                    with competing orders in the triangular lattice Hubbard
+[36]G.   Vidal,   Eﬃcient   classical   simulation   of   slightly                         model,Phys. Rev. X      11, 041013 (2021).
+     entangled quantum computations,Phys. Rev. Lett.                     91,         [42]S.  Paeckel,  T.  K¨ohler,  A.  Swoboda,  S.  R.  Manmana,
+     147902 (2003).                                                                        U.  Schollw¨ock,  and  C.  Hubig,  Time-evolution  methods
+[37]G.    Vidal,    Eﬃcient    simulation    of    one-dimensional                         for matrix-product states,Annals of Physics          411, 167998
+     quantum   many-body   systems,Phys.   Rev.   Lett.              93,                   (2019).
+     040502 (2004).                                                                  [43]M. Fishman, S. R. White, and E. M. Stoudenmire, The
+[38]J.  Haegeman,  J.  I.  Cirac,  T.  J.  Osborne,  I.  Piˇzorn,                          ITensor software library for tensor network calculations
+     H.   Verschelde,   and   F.   Verstraete,   Time-dependent                            (2020),arXiv:2007.14822.
+     variational  principle  for  quantum  lattices,Phys.  Rev.                      [44]A.  Wietek  and  A.  M.  L¨auchli,  Valence  bond  solid  and
+     Lett. 107, 070601 (2011).                                                             possible  deconﬁned  quantum  criticality  in  an  extended
+[39]J. Haegeman, C. Lubich, I. Oseledets, B. Vandereycken,                                 kagome  lattice  Heisenberg  antiferromagnet,Phys.  Rev.
+     and    F.    Verstraete,    Unifying    time    evolution    and                      B 102, 020411 (2020).
+     optimization  with  matrix  product  states,Phys.  Rev.  B                      [45]A. J. Ferris and G. Vidal, Perfect sampling with unitary
+     94, 165116 (2016).                                                                    tensor networks,Phys. Rev. B        85, 165146 (2012).
+[40]A.  Wietek,  Y.-Y.  He,  S.  R.  White,  A.  Georges,  and

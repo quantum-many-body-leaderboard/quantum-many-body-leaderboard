@@ -1,0 +1,1429 @@
+Continuum variational and diﬀusion quantum
+Monte Carlo calculations
+
+                  R J Needs, M D Towler, N D Drummond and P L´opez R´ıos
+                  Theory of Condensed Matter Group, Cavendish Laboratory, Cambridge CB3 0HE,
+                  UK
+
+                  Abstract.    This topical review describes the methodology of continuum variational
+                  and diﬀusion quantum Monte Carlo calculations.  These stochastic methods are based
+                  on many-body wave functions and are capable of achieving very high accuracy.  The
+                  algorithms  are  intrinsically  parallel  and  well-suited  to  petascale  computers,  and  the
+                  computational cost scales as a polynomial of the number of particles.  A guide to the
+                  systems and topics which have been investigated using these methods is given.  The
+                  bulk of the article is devoted to an overview of the basic quantum Monte Carlo methods,
+                  the forms and optimisation of wave functions, performing calculations within periodic
+                  boundary  conditions,  using  pseudopotentials,  excited-state  calculations,  sources  of
+                  calculational inaccuracy, and calculating energy diﬀerences and forces.
+
+
+
+
+Submitted to:  J. Phys.:  Condens.  Matter
+Continuum variational and diﬀusion quantum Monte Carlo calculations                      2
+
+1.  Introduction
+
+The  variational  Monte  Carlo  (VMC)  and  diﬀusion  Monte  Carlo  (DMC)  methods  are
+stochastic approaches for evaluating quantum mechanical expectation values with many-
+body Hamiltonians and wave functions [1].  VMC and DMC methods are used for both
+continuum and lattice systems, but here we describe their application only to continuum
+systems.  The main attraction of these methods is that the computational cost scales
+as some reasonable power (normally from the second to fourth power) of the number of
+particles [2].  This scaling makes it possible to deal with hundreds or even thousands of
+particles, allowing applications to condensed matter.
+     Continuum  quantum  Monte  Carlo  (QMC)  methods,  such  as  VMC  and  DMC,
+occupy  a  special  place  in  the  hierarchy  of  computational  approaches  for  modelling
+materials.  QMC computations are expensive, which limits their applicability at present,
+but  they  are  the  most  accurate  methods  known  for  computing  the  energies  of  large
+assemblies of interacting quantum particles.  There are many problems for which the
+high  accuracy  achievable  with  QMC  is  necessary  to  give  a  faithful  description  of  the
+underlying science.  Most of our work is concerned with correlated electron systems, but
+these methods can be applied to any combination of fermion and boson particles with
+any inter-particle potentials and external ﬁelds  etc.  Being based on many-body wave
+functions,  these  are  zero-temperature  methods,  and  for  ﬁnite  temperatures  one  must
+use other approaches such as those based on density matrices.
+     Both the VMC and DMC methods are variational, so that the calculated energy
+is  above  the  true  ground  state  energy.   The  computational  costs  of  VMC  and  DMC
+calculations scale  similarly with the  number  of particles studied,  but the  prefactor is
+larger for the more accurate DMC method.  QMC algorithms are intrinsically parallel
+and are ideal candidates for taking advantage of the petascale computers (1015  ﬂops)
+which are becoming available now and the exascale computers (1018 ﬂops) which will be
+available one day.
+     DMC  has  been  applied  to  a  wide  variety  of  continuum  systems.   A  partial  list
+of topics investigated within DMC and some references to milestone papers are given
+below.
+  •  Three-dimensional electron gas [3, 4, 5, 6].
+  •  Two-dimensional electron gas [7, 8, 9, 10].
+  •  The equation of state and other properties of liquid  3He [11, 12].
+  •  Structure of nuclei [13].
+  •  Pairing in ultra-cold atomic gases [14, 15, 16].
+  •  Reconstruction of a crystalline surface [17] and molecules on surfaces [18, 19].
+  •  Quantum dots [20].
+  •  Band structures of insulators [21, 22, 23].
+  •  Transition metal oxide chemistry [24, 25, 26].
+Continuum variational and diﬀusion quantum Monte Carlo calculations                      3
+
+  •  Optical band gaps of nanocrystals [27, 28].
+  •  Defects in semiconductors [29, 30, 31].
+  •  Solid state structural phase transitions [32].
+  •  Equations of state of solids [33, 34, 35, 36].
+  •  Binding of molecules and their excitation energies [37, 38, 39, 40, 41].
+  •  Studies of exchange-correlation [42, 43, 44, 45].
+     The same basic QMC algorithm can be used for each of the applications mentioned
+above with only minor modiﬁcations. The complexity and sophistication of the computer
+codes arises not from the algorithm itself, which is in fact quite simple, but from the
+diversity  of  the  Hamiltonians  and  many-body  wave  functions  which  are  involved.   A
+number  of  computer  codes  are  currently  available  for  performing  continuum  QMC
+calculations  of  the  type  described  here  [46].    We  have  developed  the  casino  code
+[47],  which  can  deal  with  systems  of  diﬀerent  dimensionalities,  various  interactions
+including the Coulomb potential, external ﬁelds, mixtures of particles of diﬀerent types
+and diﬀerent types of many-body wave function.
+     The VMC and DMC methods are described in section 2 and the types of many-
+body wave function we use are described in section 3.  The optimisation of parameters
+in  wave  functions  using  stochastic  methods  which  are  both  subtle  and  unique  to  the
+ﬁeld is described in section 4.  QMC calculations within periodic boundary conditions
+are described in section 5, the use of pseudopotentials in QMC calculations is discussed
+in section 6 and excited-state DMC calculations are brieﬂy described in section 7.  The
+scaling  of  the  QMC  methods  with  system  size  is  discussed  in  section  8.   Sources  of
+errors in the DMC method and practical methods for handling errors in QMC results
+are described in section 9.  In section 10 we describe how to evaluate other expectation
+values apart from the energy.  Section 11 deals with the calculation of energy diﬀerences
+and energy derivatives in the VMC and DMC methods, and we make our ﬁnal remarks
+in section 12.
+
+2.  Quantum Monte Carlo methods
+
+The  VMC  method  is  conceptually  very  simple.    The  energy  is  calculated  as  the
+expectation  value  of  the  Hamiltonian  with  an  approximate  many-body  trial  wave
+function.  In  the  more  sophisticated  DMC  method  the  estimate  of  the  ground  state
+energy  is  improved  by  performing  a  process  described  by  the  evolution  of  the  wave
+function in imaginary time.  Throughout this article we will consider only systems with
+spin-independent Hamiltonians and collinear spins.  We will also restrict the discussion
+to  systems  with  time-reversal  symmetry,  for  which  the  wave  function  may  be  chosen
+to  be  real.   It  is,  however,  straightforward  to  generalise  the  VMC  algorithm  to  work
+with complex wave functions, and only a little more complicated to generalise the DMC
+algorithm to work with them [48].
+Continuum variational and diﬀusion quantum Monte Carlo calculations                      4
+
+2.1.  The VMC method
+
+The variational theorem of quantum mechanics states that, for a real, proper [49] trial
+wave function ΨT, the variational energy,
+                          ∫ ΨT(R) ˆHΨT(R)dR
+                  EV =          ∫ Ψ2T(R)dR    ,                                                                 (1)
+
+is an upper bound on the exact ground state energyE0, i.e.,EV≥E0.  In equation (1),
+ˆH  is the many-body Hamiltonian and R denotes a 3N-dimensional vector of particle
+coordinates.  As discussed in section 3.1, the spin variables in equation (1) are implicitly
+summed over.
+      To facilitate the stochastic evaluation, EV is written as∫
+                  EV =       p(R)EL(R)dR,                                                                       (2)
+where the probability distribution p is
+
+                  p(R) =      Ψ2T(R)∫ Ψ2T(R′)dR′ ,                                                                          (3)
+
+and the local energy,
+                  EL(R) = Ψ−1T   ˆHΨT .                                                                               (4)
+is straightforward to evaluate at any R.
+      In VMC the Metropolis algorithm [50] is used to sample the probability distribution
+p(R).  Let the electron conﬁguration at a particular step be R′.  A new conﬁguration
+R is drawn from the probability density T (R← R′),  and the move is accepted with
+probability                                {                             }
+
+                  A(R← R′) = min             1, T (R′← R)Ψ2T(R)T (R← R′)Ψ2T(R′).                                        (5)
+
+It can easily be veriﬁed that this algorithm satisﬁes the detailed balance condition
+                  Ψ2T(R)T (R′← R)A(R′← R) = Ψ2T(R′)T (R← R′)A(R← R′).         (6)
+Hence p(R) is  the equilibrium  conﬁguration distribution of  this Markov process  and,
+so  long  as  the  transition  probability  is  ergodic  (i.e.,  it  is  possible  to  reach  any  point
+in conﬁguration space in a ﬁnite number of moves), it can be shown that the process
+will converge to this equilibrium distribution.  Once equilibrium has been reached, the
+conﬁgurations are distributed as p(R), but successive conﬁgurations along the random
+walk are in general correlated.
+      The variational energy is estimated as
+
+                               M∑
+                  EV≃  1M
+                               i=1EL(Ri),                                                                              (7)
+where M   conﬁgurations  Ri  have  been  generated  after  equilibration.     The  serial
+correlation  of  the  conﬁgurations  and  therefore  local  energies EL(Ri)  complicates  the
+calculation  of  the  statistical  error  on  the  energy  estimate:   see  section  9.2.    Other
+expectation values may be evaluated in a similar manner to the energy.
+Continuum variational and diﬀusion quantum Monte Carlo calculations                      5
+
+     Equation (2) is an importance sampling transformation of equation (1).  Equation
+(2) exhibits the zero variance property:  as the trial wave function approaches an exact
+eigenfunction (ΨT→ φi),  the local energy approaches the corresponding eigenenergy,
+Ei,  everywhere  in  conﬁguration  space.   As  ΨT  is  improved, EL  becomes  a  smoother
+function of R and the number of sampling points, M, required to achieve an accurate
+estimate of EV is reduced.
+     VMC is a simple and elegant method.  There are no restrictions on the form of trial
+wave function which can be used and it does not suﬀer from a fermion sign problem.
+However, even if the underlying physics is well understood it is often diﬃcult to prepare
+trial wave functions of equivalent accuracy for two diﬀerent systems, and therefore the
+VMC estimate of the energy diﬀerence between them will be biased.  We use the VMC
+method mostly to optimise parameters in trial wave functions (see section 4) and our
+main calculations are performed with the more sophisticated DMC method,  which is
+described in the next section.
+
+2.2.  The DMC method
+
+In DMC the operator exp(−t ˆH) is used to project out the ground state from the initial
+state.  This can be viewed as solving the imaginary-time Schr¨odinger equation, which
+for electrons is                                               (                            )
+                                     ( ˆH−ET) Φ(R,t) =
+                  − ∂∂tΦ(R,t) =                                  −12∇2R +V (R)−ET             Φ(R,t),(8)
+
+where t is a real variable measuring the progress in imaginary time, V  is the potential
+energy (assumed to be local for the time being), and ET  is an arbitrary energy oﬀset
+known  as  the  reference  energy.   Throughout  this  article  we  use  Hartree  atomic  units
+whereme = ¯h =|e| = 4πϵ0 = 1, whereme is the mass of the electron ande is its charge.
+Equation (8) can be solved formally by expanding Φ(R,t) in the eigenstates φi of the
+Hamiltonian,
+                 Φ(R,t) =∑
+                               i ci(t)φi(R),                                                                       (9)
+which leads to
+                              ∑
+                 Φ(R,t) =
+                               i  exp[−(Ei−ET)t]ci(0)φi(R).                                         (10)
+For long times one ﬁnds
+                 Φ(R,t→∞)≃ exp[−(E0−ET)t]c0(0)φ0(R),                                   (11)
+which is proportional to the ground state wave function, φ0.
+     The Hamiltonian is the sum of kinetic and potential terms:  ˆH =−(1/2)∇2R+V (R).
+Suppose for a moment that we can interpret the initial state,∑ici(0)φi, as a probability
+distribution.   If  we  neglect  the  potential  term  then  the  imaginary-time  Schr¨odinger
+equation (8) reduces to a diﬀusion equation in the conﬁguration space.  If, on the other
+hand,  we  neglect  the  kinetic  term,  (8)  reduces  to  a  rate  equation.   It  should  not  be
+surprising that a short time slice of the imaginary-time evolution can be simulated by
+Continuum variational and diﬀusion quantum Monte Carlo calculations                      6
+
+taking  a  population  of  conﬁgurations{Ri}  and  subjecting  them  to  random  hops  to
+simulate the diﬀusion process,  and “birth” and “death” of conﬁgurations to simulate
+the  rate  process.   By  “birth”  and  “death”  we  mean  replicating  some  conﬁgurations
+and  deleting  others  at  the  appropriate  rates,  a  process  which  is  often  referred  to  as
+“branching”.
+     Unfortunately the wave function cannot in general be interpreted as a probability
+distribution.  A wave function for two or more identical fermions must have positive and
+negative regions, as should an excited state of any system.  One can construct algorithms
+which  are  formally  exact  using  two  distributions  of  conﬁgurations  with  positive  and
+negative weights [51], but they are ineﬃcient and the scaling of the computational cost
+with system size is unclear.
+     The ﬁxed-node approximation [52, 53] provides a way to evade the sign problem.
+(In a 3D system,  the nodal surface is the (3N− 1)-dimensional surface on which the
+wave function is zero and across which it changes sign.)  The ﬁxed-node approximation
+is equivalent to placing an inﬁnite repulsive potential barrier on the nodal surface of the
+trial wave function which is suﬃciently strong to force the wave function to be zero on
+the nodal surface.  In eﬀect we solve the Schr¨odinger equation exactly within each pocket
+enclosed by the nodal surface, subject to the boundary condition that the wave function
+is zero on the nodal surface.  The inﬁnite repulsive potential barrier has no eﬀect if the
+trial nodal surface is placed correctly but, if it is not, the energy is always raised.  It
+follows that the DMC energy is always less than or equal to the VMC energy with the
+same trial wave function, and always greater than or equal to the exact ground-state
+energy.
+     The  ﬁxed-node  DMC  algorithm  described  above  is  extremely  ineﬃcient  and  a
+vastly  superior  algorithm  can  be  obtained  by  introducing  an  importance  sampling
+transformation [54, 55].  Consider the mixed distribution,
+                 f(R,t) = ΨT(R)Φ(R,t),                                                                    (12)
+which has the same sign everywhere if and only if the nodal surface of Φ(R,t) equals
+that of ΨT(R).  Substituting in equation (8) for Φ we obtain
+
+                  − ∂f∂t  =−12∇2Rf +∇R· [vf] + [EL−ET]f ,                                      (13)
+where the 3N-dimensional drift velocity is deﬁned as
+                 v(R) = Ψ−1T  (R)∇RΨT(R).                                                                 (14)
+The three terms on the right-hand side of equation (13) correspond to diﬀusion, drift
+and  branching  processes,  respectively.   The  importance  sampling  transformation  has
+several  consequences.   First,  the  density  of  conﬁgurations  is  increased  where|ΨT|  is
+large, so that the more important parts of the wave function are sampled more often.
+Second, the rate of branching is now controlled by the local energy which is normally
+a much smoother function than the potential energy.  This is particularly important for
+the Coulomb interaction, which diverges when particles are coincident.  The importance
+sampling transformation, together with an algorithm that imposes f(R,t)≥ 0, ensures
+Continuum variational and diﬀusion quantum Monte Carlo calculations                      7
+
+that  ΨT  and  Φ(R,t)  have  the  same  nodal  surfaces,  as  can  be  seen  in  equation  (12).
+The importance sampling transformation also reduces the statistical error bar on the
+estimate of the energy and leads to a zero variance property analogous to that in VMC.
+     The importance-sampled imaginary-time Schr¨odinger equation may be written in
+integral form:               ∫
+                 f(R,t) =       G(R← R′,t−t′)f(R′,t′)dR′ ,                                        (15)
+where the Green’s function G(R← R′,t−t′) is a solution of equation (13) satisfying
+the initial condition G(R← R′, 0) = δ(R− R′).  The exact Green’s function can be
+sampled using the Green’s function Monte Carlo (GFMC) algorithm developed by Kalos
+and coworkers [56, 57, 55, 58, 59].
+     Let us interpret f(R,t) as the probability distribution of a discrete population of
+P  conﬁgurations with positive weights:
+                             ⟨ P∑                        ⟩
+                 f(R,t) =                                   ,                                                    (16)
+                               p=1wp(t)δ[R− Rp(t)]
+where  the pth  conﬁguration  at  time t  has  position Rp(t)  in  conﬁguration  space  and
+weightwp(t), and the angled brackets denote an ensemble average.  Using equation (15),
+the evolution of f(R,t) to time t +τ  yields
+                                   ⟨ P∑                             ⟩
+                 f(R,t +τ) =
+                                    p=1wp(t)G[R← Rp(t),τ]
+                                   ⟨ P∑                                  ⟩
+                               =                                           .                                (17)
+                                    p=1wp(t +τ)δ[R− Rp(t +τ)]
+The  dynamics  of  the  conﬁgurations  and  their  weights  is  governed  by  the  Green’s
+function.
+     The  GFMC  algorithm  is  computationally  expensive,   but  considerably  faster
+calculations can be made using an approximate Green’s functions which becomes exact
+in the limit of inﬁnitely small time steps.  Within the short-time approximation
+                 G(R← R′,τ)≃Gst(R← R′,τ) =GD(R← R′,τ)GB(R← R′,τ),  (18)
+where                                                    (                           )
+
+                 GD(R← R′,τ) =        1(2πτ)3N/2 exp       −[R− R′−τv(R′)]22τ                        (19)
+
+is the drift-diﬀusion Green’s function and(                                      )
+                 GB(R← R′,τ) = exp            −τ2 [EL(R) +EL(R′)− 2ET]                               (20)
+is the branching factor.
+     The process described byGD(R← R′,τ) is simulated by making each conﬁguration
+R′ in the population drift through a distanceτv(R′), then diﬀuse by a random distance
+drawn from a Gaussian distribution of variance τ.  Each conﬁguration is then copied
+or deleted in such a fashion that, on average, GB(R← R′,τ) conﬁgurations continue
+from  the  new  position R.   When  using  the  short  time  approximation,  conﬁgurations
+Continuum variational and diﬀusion quantum Monte Carlo calculations                      8
+
+occasionally attempt to cross the nodal surface but such moves may simply be rejected.
+The short time approximation leads to a dependence of DMC results on the time step.
+It is important to investigate the size of the time step dependence, and it is common
+practice  to  extrapolate  the  energy  to  zero  time  step:  see  ﬁgure  5.   It  turns  out  that
+Gst does not precisely satisfy the detailed-balance condition, but it is standard practice
+to reinstate detailed balance by incorporating an accept-reject step.  The importance-
+sampled ﬁxed-node fermion DMC algorithm was ﬁrst used by Ceperley and Alder in
+their ground-breaking study of the homogeneous electron gas (HEG) [3].
+     It  can  be  seen  that  the  reference  energy ET  appears  in  the  branching  factor  of
+equation (20).  By adjusting the reference energy during the simulation we may keep the
+total population close to a target value, preventing the population from either increasing
+exponentially or dying out.  An example of the behaviour of the total population and
+the reference energy can be seen in ﬁgure 1 [1].
+     Another  important  aspect  of  practical  implementations  is  that  the  particles  are
+normally  moved  one  at  a  time  in  both  VMC  and  DMC  algorithms.   The  trial  wave
+function can usually be evaluated more rapidly when a single particle has been moved
+than if all particles have been moved, and a longer time step can be employed for an
+equivalent  time-step  error.   The  correlation  length  of  the  local  energy  is  shorter  for
+single-particle moves and overall the eﬃciency is considerably increased [60].
+     The  initial  conﬁgurations  are  normally  taken  from  a  VMC  calculation  and
+equilibrated within DMC for a period of imaginary time. The importance-sampled DMC
+algorithm  generates  conﬁgurations  asymptotically  distributed  according  to f(R)  =
+ΨT(R)φ0(R), where φ0 is the ground state of the Schr¨odinger equation subject to the
+ﬁxed-node boundary condition.  Noting that  ˆHφ0  = E0φ0  everywhere (except on the
+nodal surface where φ0  =  0) the ﬁxed-node DMC energy can be evaluated using the
+formula
+                                                  ∫ f(R)EL(R)dR
+                 ED≡E0 =⟨φ0| ˆH|ΨT⟩⟨φ0|ΨT⟩    =       ∫ f(R)dR                                              (21)
+
+                                                      M∑
+                                               ≃  1M
+                                                      i=1EL(Ri).                                            (22)
+Some example DMC data are shown in ﬁgure 1.
+
+3.  Trial wave functions
+
+Trial wave functions are of central importance in VMC and DMC calculations because
+they  introduce  importance  sampling  and  control  both  the  statistical  eﬃciency  and
+accuracy obtained.  The accuracy of a DMC calculation depends on the nodal surface of
+the trial wave function via the ﬁxed-node approximation, while in VMC the accuracy
+depends on the entire trial wave function.  VMC energies are therefore more sensitive
+to the quality of the trial wave function than DMC energies.
+Continuum variational and diﬀusion quantum Monte Carlo calculations                      9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    Figure  1.   DMC  data  for  a  silane  (SiH4)  molecule,  with  the  ions  represented  by
+                    pseudopotentials.    The  upper  panel  shows  the  ﬂuctuations  in  the  population  of
+                    conﬁgurations arising from the branching process used to simulate equation (20).  The
+                    reference energy, ET, is altered during the run to control the population.  Speciﬁcally,
+                    the reference energy is set to return the population to the target population (128,000
+                    conﬁgurations) on the same time-scale as the autocorrelation period of the energy data
+                    [1].  The total energy is shown in the lower panel as a function of the move number.
+                    The  black  line  shows  the  instantaneous  value  of  the  local  energy  averaged  over  the
+                    current population of conﬁgurations, the red line is the reference energy ET  and the
+                    green line is the best estimate of the DMC energy as the simulation progresses.  The
+                    conﬁgurations at move number zero are from the output of a VMC simulation,  and
+                    the energy decays rapidly from its initial VMC value of about -6.250 a.u. and reaches
+                    a  plateau  with  a  DMC  energy  of  about  -6.305  a.u.   The  data  up  to  move  1000  are
+                    deemed to form the equilibration phase, and are discarded.
+
+
+3.1.  Slater-Jastrow wave functions
+
+QMC calculations require a compact trial wave function which can be evaluated rapidly.
+Most studies of electronic systems have used the Slater-Jastrow form, in which a pair
+of up- and down-spin determinants is multiplied by a Jastrow correlation factor,
+                                              [ψn(r↑    ] det  [ψn(r↓     ],                                             (23)
+                    ΨSJ(R)=eJ(R) det                  i )              j)
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    10
+                                               [ψn(r↑   ] is a determinant of single-particle orbitals
+whereeJ is the Jastrow factor and det                 i )
+for the up-spin electrons.  The quality of the single-particle orbitals is very important,
+and they are often obtained from density functional theory (DFT) or Hartree-Fock (HF)
+calculations.  Note that the spin variables themselves do not appear in equation (23).
+Formally the sum over spin variables in the expectation values in equations (1) and (21)
+has already been performed and the single determinant with spin variables is replaced
+by two determinants of up- and down-spin orbitals whose arguments are the up- and
+down-spin electron coordinates R↑ and R↓, respectively.  This is explained in more detail
+in reference [1].
+     The  Jastrow  factor  is  taken  to  be  symmetric  under  the  interchange  of  identical
+particles and its positivity means that it does not alter the nodal surface of the trial
+wave function.  The Jastrow factor introduces correlation by making the wave function
+depend explicitly on the particle separations.  The optimal Jastrow factor is normally
+small when particles with repulsive interactions (for example, two electrons) are close
+to one another and large when particles with attractive interactions (for example,  an
+electron and a positron) are close to one another.
+     The Jastrow factor can also be used to ensure that the trial wave function obeys the
+Kato cusp conditions [61], which leads to smoother behaviour in the local energyEL(R).
+When two particles interacting via the Coulomb potential approach one another,  the
+potential energy diverges, and therefore the exact wave function Ψ must have a cusp so
+that the local kinetic energy−(1/2)Ψ−1∇2Ψ supplies an equal and opposite divergence.
+It seems very reasonable to enforce the cusp conditions on trial wave functions because
+they are obeyed by the exact wave function.  Imposition of the cusp conditions is in fact
+very important in both VMC and DMC calculations because divergences in the local
+energy lead to poor statistical behaviour and even instabilities in DMC calculations due
+to divergences in the branching factor.
+     Figure  2  shows  the  local  energies  generated  during  two  VMC  runs  for  a  silane
+molecule in which the Si4+ and H+ ions are described by smooth pseudopotentials.  In
+ﬁgure  2(a)  the  trial  wave  function  consists  of  a  product  of  up-  and  down-spin  Slater
+determinants  of  molecular  orbitals.   The  Kato  cusp  conditions  for  electron-electron
+coalescences are therefore not satisﬁed and the local energy shows very large positive
+spikes when two electrons are close together.  Figure 2(b) shows the eﬀect of adding a
+Jastrow factor which satisﬁes the electron-electron cusp conditions.  The large positive
+spikes in the local energy are removed and the mean energy is lowered. Some small spikes
+remain, and the frequency and size of the positive and negative spikes are roughly equal.
+These spikes arise from electrons approaching the nodes of the trial wave function, where
+the local kinetic energy diverges positively on one side of the node and negatively on
+the other side.
+     The  basic  Jastrow  factor  that  we  use  for  systems  of  electrons  and  ions  contains
+the sum of homogeneous, isotropic electron-electron terms u, isotropic electron-nucleus
+terms χ  centred  on  the  nuclei  and  isotropic  electron-electron-nucleus  terms f,  also
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                  Figure 2.  Local energy of a silane (SiH4) molecule from a VMC calculation (a) using
+                  a Slater-determinant trial wave function and (b) including a Jastrow factor.
+
+
+centred on the nuclei [62].  We use a Jastrow factor of the form exp[J(R)], where
+
+                                       N∑            Nions∑ N∑             Nions∑ N∑
+                  J({ri},{rI}) =
+                                      i>ju(rij) +     I=1  i=1χI(riI) +     I=1  i>jfI(riI,rjI,rij),   (24)
+N  is the number of electrons, Nions is the number of ions, rij = ri− rj, riI = ri− rI, ri
+is the position of electroni and rI is the position of nucleusI.  The functionsu,χ andf
+are represented by power expansions with optimisable coeﬃcients.  Diﬀerent coeﬃcients
+are used for terms involving diﬀerent spins.  Note that, even if the determinant part of
+the Slater-Jastrow wave function is an eigenfunction of the spin operator  ˆS2,  the use
+of diﬀerent coeﬃcients for parallel-spin and antiparallel-spin pairs of electrons generally
+leads to a trial wave function that is not an eigenfunction of  ˆS2.
+     When using periodic boundary conditions, we often add a plane-wave term in the
+electron-electron separations, p(rij), which describes similar sorts of correlation to the
+u  term.   The u(rij)  term,  however,  is  cut  oﬀ  at  a  distance  less  than  or  equal  to  the
+Wigner-Seitz  radius  of  the  simulation  cell,  and  the p  term  adds  variational  freedom
+in the corners of the simulation cell.  Occasionally we add a plane-wave expansion in
+electron position, q(ri), and also occasionally add three-body electron-electron-electron
+terms.
+     We have recently developed a more general form of Jastrow factor [63] which allows
+the inclusion of higher order terms than those of equation (24), such as terms involving
+the  distances  between  four  or  more  particles.   An  example  of  the  application  of  such
+a  Jastrow  factor  to  the H2  molecule  is shown  in  ﬁgure 3.   The molecular  orbital  was
+calculated within Hartree-Fock theory and VMC calculations were performed including
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   Figure 3.  The diﬀerence between the VMC energy and the exact ground state energy
+                   against the variance of the VMC local energies on logarithmic scales for H2 at a bond
+                   length of 1.397453 a.u. obtained using Jastrow factors of increasing complexity.  “HF”
+                   indicates a wave function consisting of a molecular orbital obtained from a Hartree-
+                   Fock calculation and “e-e-N” denotes a term in the Jastrow factor involving the three
+                   distances between two electrons and one proton, etc.
+
+
+Jastrow factors of increasing complexity.  The Jastrow factor of equation (24) includes
+electron-nucleus (e-N etc.), e-e and e-e-N terms, but the additional reductions in energy
+from including the e-N-N and e-e-N-N terms are clearly visible in ﬁgure 3.
+
+3.2.  Pairing wave functions
+
+Slater-Jastrow  wave  functions  are  not  appropriate  for  all  systems.   For  example,  the
+strongly  attractive  interaction  between  electrons  and  holes  within  an  eﬀective-mass
+theory  leads  to  the  formation  of  excitons,  which  are  not  well  described  by  a  Slater-
+Jastrow  wave  function.   A  more  appropriate  wave  function  [64]  is  formed  from  the
+antisymmetrised product of identical electron-hole pairing functions ψ, multiplied by a
+Jastrow factor,
+                                             [ψ(r↑        ].                                                           (25)
+                   ΨSP(R) =eJ(R) det               i, r↓j)
+It is also possible to include additional orbitals for unpaired particles within this wave
+function.
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    13
+
+3.3.  Multi-determinant wave functions
+
+Multi-determinant  expansions  have  been  used  with  considerable  success  over  many
+decades  within  the  quantum  chemistry  community.   The  trial  wave  function  can  be
+written as
+                                                  [ψn(r↑    ] det [ψn(r↓   ],                                   (26)
+                  ΨMD(R)=eJ(R)∑                          i )             j)
+                                       n cn det
+where thecn are coeﬃcients.  This method provides a systematic approach to improving
+the trial wave function, and there have been numerous applications of multi-determinant
+trial wave functions in QMC calculations for small molecules [65, 66, 67]. Such trial wave
+functions can capture near-degeneracy eﬀects (also known as static correlation).  Multi-
+determinant  wave  functions  are  not  in  general  suitable  for  large  systems  because  the
+number of determinants required to retrieve a given fraction of the correlation energy
+increases exponentially with system size.  An exception to this occurs if only a small
+region of the system requires a multi-determinant description.  An example of a DMC
+calculation  of  this  type  is  the  study  of  the  electronic  states  formed  by  the  strongly
+interacting dangling bonds at a neutral vacancy in diamond by Hood et al. [30].
+
+3.4.  Backﬂow wave functions
+
+Additional  correlation  eﬀects  can  be  incorporated  in  the  trial  wave  function  using
+backﬂow transformations [68, 69].  Consider a solid ball falling through a classical liquid.
+The incompressible liquid is pushed out of the way and it ﬁlls in behind the ball to form
+a  characteristic  ﬂow  pattern.   One  can  imagine  that  similar  correlations  occur  as  a
+quantum particle moves through a quantum ﬂuid, as shown in ﬁgure 4.  Much of this
+correlation  can  be  captured  in  a  Jastrow  factor  which,  however,  preserves  the  nodal
+surface  of  the  wave  function.   The  backﬂow  motion  gives  an  additional  contribution
+which leaves its imprint on the nodes.  Quantum backﬂow was discussed by Feynman
+and coworkers [68, 69] for excitations in  4He and the eﬀective mass of a  3He impurity
+in  liquid  4He.   Backﬂow  wave  functions  have  been  used  successfully  in  QMC  studies
+of  liquid  He  [70,  12],  the  electron  gas  [71,  72,  5],  hydrogen  systems  [34],  and  various
+inhomogeneous systems [60, 73, 74].
+     The backﬂow wave functions we use [60] can be written as
+                                           [ψi(r↑              ] det [ψi(r↓              ].                  (27)
+                  ΨBF(R) =eJ(R) det               i + ξi(R))                j + ξj(R))
+For a system of N  electrons and Nion classical ions we write the backﬂow displacement
+for electron i in the form
+                         N∑           Nion∑            N∑ Nion∑
+                  ξi =      ηijrij +       µiIriI +            (ΦjIi  rij + ΘjIi  riI).                         (28)
+                        j⁄=i            I             j⁄=i  I
+In this expressionηij =η(rij) is a function of electron-electron separation,µiI =µ(riI) is
+a function of electron-ion separation, and ΦjIi   = Φ(riI,rjI,rij) and ΘjIi   = Θ(riI,rjI,rij).
+We parameterise the functions η, µ, Φ and Θ using power expansions with optimisable
+coeﬃcients [60].
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                  Figure  4.   Eﬀect  of  the  motion  of  an  electron  (black,  with  the  arrow  showing  the
+                  direction  of  motion)  on  the  backﬂow-transformed  coordinates  of  three  opposite-spin
+                  electrons (red, green and blue).  Circles with the same colour intensity correspond to
+                  the same instant in the motion.
+
+
+3.5.  Other wave functions
+
+The  wave  function  types  of  equations  (23),  (25),  (26),  and  (27)  can  be  combined  in
+various  ways  within  the  casino  code  [47]  so  that,  for  example,  it  is  possible  to  use
+Slater-Jastrow-pairing-backﬂow  wave  functions,  etc.   Of  course  the  range  of  possible
+wave  functions  could  be  extended  by,  for  example,  including  Pfaﬃan  wave  functions
+[75, 76], etc.
+
+4.  Optimisation of trial wave functions
+
+Optimising trial wave functions is a very important part of QMC calculations which can
+consume large amounts of human and computing resources.  With modern stochastic
+methods it is possible to optimise hundreds or even thousands of parameters in the wave
+function.  The parameters which can be optimised include those in the Jastrow factor,
+the coeﬃcients of determinants in a multi-determinant wave function, the parameters
+in the backﬂow functions and the parameters in single-particle and pairing orbitals.
+     The  trial  wave  function  used  in  a  DMC  calculation  should  ideally  be  optimised
+within  DMC,  but  reliable  and  eﬃcient  methods  to  achieve  this  are  still  under
+development [77, 78].  Minimisation of the DMC energy has been performed “by hand”
+for small numbers of parameters [6, 10].  Wave function optimisation within casino is
+performed by minimising the VMC energy or its variance.
+     Optimising wave functions by minimising the variance of the energy is an old idea
+dating back to the 1930s.  The ﬁrst application within Monte Carlo methods may have
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    15
+
+been  by  Conroy  [79],  but  the  method  was  popularised  within  QMC  by  the  work  of
+Umrigar and coworkers [80].  It is now generally believed that it is better to minimise
+the VMC energy than its variance, but it has proved more diﬃcult to develop robust and
+eﬃcient algorithms for this purpose.  Since the trial wave function forms used cannot
+generally represent energy eigenstates exactly, except in trivial cases, the minima in the
+energy  and  variance  do  not  coincide.   Energy  minimisation  should  therefore  produce
+lower VMC energies, and although it does not necessarily follow that it produces lower
+DMC energies, experience indicates that, more often than not, it does.
+
+4.1.  Variance minimisation
+The variance of the VMC energy is
+                              ∫ [ΨαT(R)]2[EαL (R)−EαV]2dR
+                  σ2(α) =               ∫ [ΨαT(R)]2dR      ,                                              (29)
+
+where α denotes the set of variable parameters.  The minimum possible value of σ2(α)
+is  zero,  which  is  obtained  if  and  only  if  ΨαT  is  an  exact  eigenstate  of  ˆH.   In  practice
+the trial wave function forms used are incapable of representing the exact eigenstates.
+Nevertheless, the minimum value ofσ2(α) is still expected to correspond to a reasonable
+set of wave function parameters.
+     Minimisation ofσ2(α) is carried out via a correlated sampling approach in which a
+set of conﬁgurations distributed according to [Ψα0T  ]2 is generated, where α0 is an initial
+set of parameter values [81]. σ2(α) is then evaluated as
+                              ∫ [Ψα0T  ]2 wαα0 [EαL−EαV]2dR
+                  σ2(α) =             ∫ [Ψα0T  ]2 wαα0dR     ,                                                (30)
+
+where the integrals contain weights, wαα0, given by
+
+                  wαα0(R) =  [ΨαT]2[Ψα0T  ]2 ,                                                                               (31)
+
+and EV is evaluated using
+                          ∫ [Ψα0T  ]2 wαα0 EαL dR
+                  EV =       ∫ [Ψα0T  ]2 wαα0dR  .                                                                  (32)
+
+     After generating the initial set of conﬁgurations, the optimisation proceeds using
+standard techniques to locate the new parameter values which minimise σ2(α).  With
+perfect  sampling σ2(α)  is  independent  of  the  initial  parameter  values  α0.   For  real
+(ﬁnite) sampling, however, one runs into problems because the values ofwαα0 for diﬀerent
+conﬁgurations can vary by many orders of magnitude if α and α0 diﬀer substantially.
+During the minimisation procedure a few conﬁgurations (often only one) acquire very
+large weights and the estimate of the variance is reduced almost to zero by a poor set of
+parameter values.  This optimisation scheme is therefore often unstable, and in practice
+modiﬁed versions of it are used.
+     The  above  scheme  can  be  made  much  more  stable  by  altering  the  weights wαα0.
+A  robust  procedure  is  to  set  all  the  weights wαα0  in  equation  (30)  to  unity,  which  is
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    16
+
+reasonable because the minimum value of σ2(α) = 0 is still obtained only if EL(R) is
+a constant independent of R, which holds only for eigenstates of the Hamiltonian.  We
+call  this  the  “unreweighted  variance”  minimisation  method.   The  procedure  is  cycled
+until the parameters converge to their optimal values (within the statistical noise).  For
+a  number  of  model  systems  it  was  found  that  the  trial  wave  functions  generated  by
+unreweighted variance minimisation iterated to self-consistency have a lower variational
+energy than wave functions optimised by reweighted variance minimisation [82].
+     If the Jastrow factor of equation (24) can be written in the form
+                            ∑
+                  J(R) =
+                             n αnfn(R),                                                                           (33)
+then it is possible to simplify the calculation of the variance of the VMC energy [83, 82].
+It  can  be  shown  that  the  unreweighted  variance  is  a  quartic  function  of  the  linear
+parameters αn  [82].   This  has  two  advantages:  (i)  the  unreweighted  variance  can  be
+evaluated extremely rapidly at a cost which depends only on the number of parameters
+and is independent of the number of particles; and (ii) the unreweighted variance along
+a  line  in  parameter  space  is  a  quartic  polynomial.   This  is  useful  because  it  allows
+the exact global minimum of the unreweighted variance along the line to be computed
+analytically by solving the cubic equation obtained by setting the derivative equal to
+zero.
+     The unreweighted variance minimisation method works well for optimising Jastrow
+factors,  but  it  often  performs  poorly  when  parameters  which  alter  the  nodal  surface
+of ΨT  are optimised.  The problem is that the local energy EL  generally diverges for
+a  conﬁguration  on  the  nodal  surface.   As  the  parameter  values  are  changed  during  a
+minimisation cycle the nodal surface can move through a conﬁguration, resulting in a
+very large (positive or negative) value of EL, which adversely aﬀects the optimisation.
+Such an eﬀect would not occur when using the weights wαα0  because they go to zero on
+the nodal surface.  We have developed two schemes which solve this problem.  In the ﬁrst
+scheme we limit the weights by replacing them with min(wαα0,W ), so that the weight
+goes to zero on the nodal surface but can never become larger than a chosen value W .
+In the second scheme we use a weight which goes smoothly to zero as EL deviates from
+an estimate of the energy.
+     Unreweighted  variance  minimisation  belongs  to  a  wider  class  of  wave-function
+optimisation methods which are based on minimising a measure of the spread of the set
+of local energies. Another measure of spread that we have used with considerable success
+for wave-function optimisation is the mean absolute deviation of the local energies of a
+set of conﬁgurations from the median energy,
+                         ∫ [Ψα0T  (R)]2|EαL (R)−Eαm|dR
+                  M =              ∫ [Ψα0T  (R)]2dR     .                                                   (34)
+
+In  this  expression, Eαm  is  the  median  value  of  the  local  energies  evaluated  with  the
+parameter  values  α.   This  is  useful  for  optimising  parameters  that  aﬀect  the  nodal
+surface, because outlying local energies are less signiﬁcant.
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    17
+
+4.2.  Energy minimisation
+
+A well-known method for ﬁnding approximations to the eigenstates of a Hamiltonian is
+to express the wave function as a linear combination of basis states gi,
+                                p∑
+                  ΨT(R) =
+                               i=1βigi(R),                                                                         (35)
+calculate the matrix elementsHij =⟨gi| ˆH|gj⟩ andSij =⟨gi|gj⟩, and solve the two-sided
+eigenproblem ∑jHijβj  = E∑jSijβj  by standard diagonalisation techniques.  One can
+also  do  this  in  QMC  [84],  although  the  statistical  noise  in  the  matrix  elements  leads
+to slow convergence with respect to the number of conﬁgurations used to evaluate the
+integrals.
+     Nightingale and Melik-Alaverdian [85] reformulated the diagonalisation procedure
+as  a  least-squares  ﬁt  rather  than  integral  evaluation,  which  leads  to  much  faster
+convergence with the number of conﬁgurations.  Let us assume that the set{gi} spans
+an invariant subspace of  ˆH, which means that the result of acting  ˆH on any member of
+the set{gi} can be expressed as a linear combination of the{gi}, i.e.,
+                                 p∑
+                  ˆHgi(R) =
+                                i=1Eijgj(R) ∀i.                                                              (36)
+The eigenstates and associated eigenvalues of  ˆH can then be obtained by diagonalising
+the matrixEij.  Within a Monte Carlo approach we could evaluate thegi(R) and  ˆHgi(R)
+forp uncorrelated conﬁgurations generated by a VMC calculation and solve the resulting
+set of linear equations for theEij.  For problems of interest,  however,  the assumption
+that the set{gi} span an invariant subspace of  ˆH does not hold and there exists no set of
+Eij which solves equation (36).  If we tookp conﬁgurations and solved the set ofp linear
+equations,  the  values  ofEij  would  depend  on  which  conﬁgurations  had  been  chosen.
+To  overcome  this  problem,  a  number  of  conﬁgurations M ≫ p  is  sampled  to  obtain
+an overdetermined set of equations which can be solved in a least-squares sense using
+singular value decomposition.  In fact Nightingale and Melik-Alaverdian recommended
+that  equation  (36)  be  divided  by  ΨT(R)  so  that  in  the  limit  of  perfect  sampling  the
+scheme corresponds precisely to standard diagonalisation.
+     The  method  of  Nightingale  and  Melik-Alaverdian  works  very  well  for  linear
+variational parameters as in equation (35).  The natural generalisation to parameters
+which appear non-linearly in ΨT is to consider the basis of the initial trial wave function
+(g0 = ΨT) and its derivatives with respect to the variable parameters,⏐⏐⏐⏐⏐β0i
+
+                  gi = ∂ΨT∂βi      .                                                                                      (37)
+
+In its simplest form this algorithm turns out to be highly unstable because the ﬁrst-order
+approximation  in  equation  (37)  is  often  inadequate.   Umrigar  and  coworkers  [86,  87]
+showed how this method can be stabilised.  The details of the stabilisation procedures
+are quite involved and we refer the reader to the original papers [86, 87] for the details.
+The stabilised algorithm works well and is quite robust.  The VMC energies given by this
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    18
+
+method are usually lower than those obtained from any of the variance-based algorithms
+described in section 4.1, although the diﬀerence is often small.
+
+5.  QMC calculations within periodic boundary conditions
+
+QMC  calculations  for  extended  systems  may  be  performed  using  cluster  models  or
+periodic boundary conditions, just as in other techniques.  Periodic boundary conditions
+are preferred because they give smaller ﬁnite size eﬀects.  One can also use the standard
+supercell  approach  for  systems  which  lack  three-dimensional  periodicity  where  a  cell
+containing, for example, a point defect and a small part of the host crystal, are repeated
+periodically throughout space.  Just as in other electronic structure methods, one must
+ensure that the supercell is large enough for the interactions between defects in diﬀerent
+supercells to be small.
+     When   using   standard   single-particle-like   theories   within   periodic   boundary
+conditions  such  as  density  functional  theory,  the  charge  density  and  potentials  are
+taken  to  have  the  periodicity  of  a  chosen  unit  cell  or  supercell.   The  single  particle
+orbitals  can  then  be  chosen  to  obey  Bloch’s  theorem  and  the  results  for  the  inﬁnite
+system  are  obtained  by  summing  quantities  obtained  from  the  diﬀerent  Bloch  wave
+vectors within the ﬁrst Brillouin zone.  This procedure can also be applied within HF
+calculations, although the Coulomb interaction couples the Bloch wave vectors in pairs.
+The situation with the many-particle wave functions described in section 3 is somewhat
+diﬀerent.  Although the many-particle wave function satisﬁes Bloch theorems [88, 89], it
+is not possible to perform a many-particle calculation using a set of k-points; one has to
+perform it at a single k-point.  A single k-point normally gives a poor representation of
+the inﬁnite-system result, so that one either chooses a larger non-primitive simulation
+cell, or averages over the results of QMC calculations at a set of diﬀerent k-points [90],
+or both.
+     Many-body techniques such as QMC also suﬀer from ﬁnite size errors arising from
+long-ranged interactions, most notably the Coulomb interaction.  Coulomb interactions
+are  normally  included  within  periodic  boundary  conditions  calculations  using  the
+Ewald  interaction.   Long-ranged  interactions  induce  long-ranged  exchange-correlation
+interactions,  and if the simulation cell is not large enough these eﬀects are described
+incorrectly.  Such eﬀects are absent in local DFT calculations because the interaction
+energy is written in terms of the electronic charge density,  but HF calculations show
+very  strong  eﬀects  of  this  kind  and  various  ways  to  accelerate  the  convergence  have
+been developed.  The ﬁnite size eﬀects arising from the long-ranged interaction can be
+divided into potential and kinetic energy contributions [91, 92].  The potential energy
+component can be removed from the calculations by replacing the Ewald interaction by
+the so-called model periodic Coulomb (MPC) interaction [93, 94, 95].  Recent work has
+added substantially to our understanding of ﬁnite size eﬀects, and theoretical expressions
+have been derived for them [91, 92], but at the moment it seems that they cannot entirely
+replace extrapolation procedures.
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    19
+
+     Kwee  et  al. [96] have developed an alternative approach for estimating ﬁnite size
+errors in QMC calculations.  DMC results for the three-dimensional HEG are used to
+obtain  a  system-size-dependent  local  density  approximation  (LDA)  functional.   The
+correction to the total energy is given by the diﬀerence between the DFT energies for
+the ﬁnite-sized and inﬁnite systems.  This approach appears promising, although it does
+rely on the LDA giving a reasonable description of the system.
+
+6.  Pseudopotentials in QMC calculations
+
+The computational cost of a DMC calculation increases with the atomic number Z  of
+the  atoms  as  roughly Z5.5  [97,  98]  which  makes  calculations  with Z >  10  extremely
+expensive.  This problem can be solved by using pseudopotentials to represent the eﬀect
+of the atomic core on the valence electrons.  The use of non-local pseudopotentials within
+VMC is quite straightforward [99, 100], but DMC poses an additional problem because
+the use of a non-local potential is incompatible with the ﬁxed-node boundary condition.
+To  circumvent  this  diﬃculty  an  additional  approximation  is  made.   In  the  “locality
+approximation” [101] the non-local part of the pseudopotential  ˆVnl is taken to act on the
+trial wave function rather than the DMC wave function, i.e., ˆVnl is replaced by Ψ−1T  ˆVnlΨT.
+The leading-order error term in the locality approximation is proportional to (ΨT−φ0)2
+[101], where φ0 is the exact ﬁxed-node ground state wave function, although it can be
+of either sign,  so that the variational property of the algorithm is lost.  Casula  et  al.
+[102, 103] have introduced a fully variational “semi-localisation” scheme for dealing with
+non-local pseudopotentials within DMC, which also shows superior numerical stability
+to the locality approximation.
+     Currently  it  is  not  possible  to  generate  pseudopotentials  entirely  within  a  QMC
+framework, and therefore they are obtained from other sources.  There is evidence that
+HF theory provides better pseudopotentials than DFT for use within QMC calculations
+[104], and we have developed smooth relativistic HF pseudopotentials for H to Ba and
+Lu  to  Hg,  which  are  suitable  for  use  in  QMC  calculations  [105,  106,  107].   Another
+set of pseudopotentials for use in QMC calculations has been developed by Burkatzki
+et  al. [108].  In the few cases where reliable tests have been performed [109, 110], the
+pseudopotentials of references [105, 106, 107] and those of [108] have produced almost
+identical results, although those of references [105, 106, 107] are a little more eﬃcient
+as they have smaller core radii.
+
+7.  DMC calculations for excited states
+
+The ﬁxed-node DMC algorithm is useful for studying excited states because it gives the
+exact excited-state energy if the nodal surface of the trial wave function matches that
+of the exact excited state and it gives an approximation to the excited-state energy if a
+trial wave function with an approximate nodal surface is used.
+     This can be proved as follows.  The local energy calculated with the exact excited-
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    20
+
+state wave function is equal to the exact excited-state energy throughout conﬁguration
+space, and, by deﬁnition, the wave function is zero at the nodal surface and nowhere else.
+Hence within each nodal pocket the exact excited-state wave function is the ground-state
+solution of the Schr¨odinger equation subject to the boundary condition of being zero on
+the pocket boundary.  Therefore the ground-state pocket eigenvalues are all equal to the
+exact excited-state energy, and the ﬁxed-node DMC algorithm indeed gives the exact
+excited-state energy.
+     An  important  diﬀerence  from  the  ground  state  case  is  that  the  existence  of  a
+variational  principle  for  excited  state  energies  cannot  in  general  be  guaranteed,  and
+it depends on the symmetry of the trial wave function [111].  In practice DMC works
+quite well for excited states [22, 23, 112, 113, 27, 28, 114].  Ceperley and Bernu [115]
+have devised a method which combines DMC and the variational principle to calculate
+the eigenvalues of several diﬀerent excited states simultaneously.  However, this method
+suﬀers from stability problems in large systems.
+
+8.  Scaling of computational eﬀort with system size
+
+Over the accessible range of system sizes, the computational cost of a single conﬁguration
+move in a VMC or DMC calculation is usually determined by the time taken to evaluate
+each of theO(N) orbitals in the Slater part of the wave function at each of theN electron
+positions [1].  If the delocalised orbitals are expanded in localised basis functions then
+the  time  taken  to  move  a  conﬁguration  scales  asO(N 2).   However,  the  number  of
+conﬁguration moves required to achieve a given error bar on the total energy grows as
+O(N), because the variance of the energy is proportional to the system size.  Hence the
+time taken to evaluate the total energy to within a given statistical error bar scales as
+O(N 3).  (Note that the time taken to evaluate the Slater determinants during the run
+scales asO(N 4), but with a small prefactor.  In fact, for the DMC method the scaling
+with system size is ultimately exponential due to correlations within the conﬁguration
+population [2].)
+     The  scaling  of  the  QMC  methods  can  be  improved  by  using  localised  orbitals,
+so  that  the  number  of  nonzero  orbitals  to  be  evaluated  at  each  electron  position  is
+independent of the system size [116, 117].  In this case the CPU time required to achieve
+a given error bar on the total energy scales asO(N 2) over the relevant range of system
+sizes.  To maximise the localisation of the orbitals, the orthogonality constraint can be
+dropped, for it is irrelevant in QMC.  However, it is not possible to “cheat” on the size
+of  the  orbital  localisation  regions  in  QMC,  because  this  would  compromise  the  high
+accuracy of the method.  (The use of localised orbitals enables the use of sparse linear
+algebra to compute the Slater determinants, improving the scaling of this part of the
+algorithm by a factor of N  as well.)
+     In calculations of the energy per particle of a periodic crystal the number of moves
+required to achieve a given error per particle falls oﬀ asO(N−1).  Hence the CPU time
+required to achieve a given error bar on the energy per particle increases asO(N) in
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    21
+
+the standard algorithm and is roughly independent of the system size when localised
+orbitals are used.
+
+9.  Sources of error and statistical analysis
+
+9.1.  Sources of error in DMC calculations
+
+The potential sources of errors in DMC calculations may be summarised as follows.
+  •  Statistical errors.  The standard error in the mean is proportional to 1/√M, where
+     M  is the number of particles moves.  It therefore costs a factor of 100 in computer
+     time  to  reduce  the  statistical  error  bars  by  a  factor  of  10.   On  the  other  hand,
+     a random error is much better than a systematic one as its size can normally be
+     reliably estimated.
+  •  Fixed-node error.  This is the central approximation of the DMC technique, and is
+     normally the limiting factor in the accuracy of the results.
+  •  Time-step bias.  The short time approximation leads to a bias in the f  distribution
+     and hence in expectation values.  This bias is often signiﬁcant and can be of either
+     sign,  but  it  can  be  largely  removed  by  performing  calculations  for  diﬀerent  time
+     steps  and  extrapolating  to  zero  time  step  or  by  simply  choosing  a  small  enough
+     time step.  An example of time-step extrapolation is shown in ﬁgure 5.
+  •  Population control bias.  Thef  distribution is represented by a ﬁnite population of
+     conﬁgurations which ﬂuctuates due to branching. The population may be controlled
+     in various ways, but this introduces a population control bias which is positive and
+     falls oﬀ as the reciprocal of the population.  In practice the population control bias
+     is normally so small that it is diﬃcult to detect [118, 6].
+  •  Finite size errors within periodic boundary conditions calculations.  It is important
+     to correct for ﬁnite size eﬀects carefully, as mentioned in section 5.
+  •  The pseudopotential approximation inevitably introduces errors.  In DMC there is
+     an additional error arising from the localisation [101] or semi-localisation [103] of
+     the non-local pseudopotential operator.  The localisation error appears to be quite
+     small in the cases for which it has been tested [73].
+
+
+9.2.  Practical methods for handling statistical errors in QMC results
+
+Two  main  practical  problems  are  encountered  when  dealing  with  errors  in  the  QMC
+data:  the data are serially correlated and the underlying probability distributions are
+non-Gaussian.  The probability distribution of the local energies has|E−E0|−4  tails,
+where E0 is a constant.  These tails arise from singularities in the local energy such as
+the divergence at the nodal surface [105, 106],  as shown in ﬁgure 6.  In consequence,
+although the mean energy and its variance are well deﬁned, the variance of the variance
+is  inﬁnity.   For  other  quantities  the  problem  may  be  even  more  severe;  for  example,
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    22
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                  Figure 5.  DMC energy against time step for a 64-electron ferromagnetic 2D hexagonal
+                  Wigner crystal at density parameter rs = 50 a.u. with a Slater-Jastrow wave function.
+                  The solid line is a linear ﬁt to the data.
+
+the probability distributions for the Pulay terms in the forces described in section 11.2
+decay  as|F−F0|−5/2,  so  that  the  variance  of  the  force  is  inﬁnity  [119].   Reasonably
+robust estimates of the errors can still be made,  although it has to be accepted that
+they are not as well founded as for Gaussian statistics.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                  Figure 6.  Variation in the local energy EL of a silane (SiH4) molecule as an electron
+                  moves through the nodal surface at x = 0.  The local energy diverges as 1/x.
+
+      The data produced by VMC and DMC calculations are correlated from one step
+to  the  next.   The  problem  is  very  important  in  DMC  because  short  time  steps  are
+used to reduce the eﬀect of the approximation in the Green’s function.  The simulation
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    23
+
+eﬀectively produces only one independent data point per correlation time, so that the
+estimate  of  the  statistical  error  obtained  on  the  assumption  that  the  data  points  are
+independent is too small.  We use the “blocking method” to obtain an estimate of the
+error.  In this approach adjacent data points are averaged to form block averages [120].
+This procedure is carried out recursively so that after each blocking transformation the
+number  of  data  points  is  reduced  by  one  half.   An  example  of  blocking  is  shown  in
+ﬁgure 7.  The computed value of the standard error ∆k  increases with the number of
+blocking transformationsk until a limiting value is reached when the block length starts
+to  exceed  the  correlation  time.   The  standard  error  in  the  mean  is  estimated  by  the
+value  of  ∆  on  the  plateau.   Because  the  sizes  of  the  error  bars  on  QMC  expectation
+values  are  themselves  approximate  estimates,  apparent  outliers  in  QMC  data  can  be
+more common than one might expect on the basis of Gaussian statistics.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                  Figure 7.  Blocking analysis of data for an (all-electron) lithium atom.  The blocking
+                  analysis indicates that the true standard error in the mean is about ∆ = 2.6× 10−5
+                  a.u., which is reached at about blocking transformation k = 10, while the raw value is
+                  ∆0 = 7.0× 10−6 a.u.
+
+
+
+10.  Evaluating other expectation values
+
+As mentioned in section 1, VMC and DMC can be used to calculate expectation values
+of many time-independent operators,  not just the Hamiltonian.  Typical quantities of
+interest are particle densities, pair correlation functions and one- and two-body density
+matrices, all of which can be evaluated using the casino code. It is not possible to obtain
+unbiased expectation values directly from the DMC distribution, f(R),  for operators
+which  do  not  commute  with  the  Hamiltonian  (which  includes  all  of  the  quantities
+mentioned in the previous sentence).  Unbiased (within the ﬁxed-node approximation)
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    24
+
+estimates can be obtained as pure expectation values,
+                           ∫ φ0(R) ˆAφ0(R)dR
+                  ⟨ ˆA⟩ =       ∫ φ20(R)dR   .                                                                 (38)
+
+Pure expectation values can be obtained using a variety of methods:  the approximate
+(but  often  very  accurate)  extrapolation  technique  [58],  the  future  walking  technique
+[121, 122], which is formally exact but statistically poorly behaved, and the reptation
+QMC technique of Baroni and Moroni [123], which is formally exact and well behaved,
+but  quite  expensive.   The  extrapolation  technique  can  be  used  for  any  operator,  but
+the future walking and reptation techniques are limited to spatially local multiplicative
+operators.
+      Here  we  shall  illustrate  the  use  of  the  extrapolation  technique  [58]  to  calculate
+the charge density of a Wigner crystal.  The pure estimate of the charge density ρ is
+approximated as
+                  ρext≃ 2ρDMC−ρVMC.                                                                          (39)
+The errors in both the VMC and DMC charge densities ρVMC  and ρDMC  are linear in
+the error in the trial wave function, but the error in the extrapolated estimate ρext  is
+quadratic in the error in the wave function.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                  Figure 8.  Charge density of a triangular antiferromagnetic Wigner crystal at density
+                  parameter rs = 30 a.u., plotted along a line between a pair of nearest-neighbour lattice
+                  sites. Two diﬀerent wave functions are used: wave function 1 was optimised by variance
+                  minimisation, while wave function 2 was optimised by energy minimisation.  The inset
+                  shows the extrapolation with wave function 1 at the minimum in greater detail.
+
+      At low densities the HEG freezes into a Wigner crystal to minimise the electrostatic
+repulsion between electrons.  The charge density of a 2D Wigner crystal [10, 124] close
+to the crystallisation density is shown in ﬁgure 8.  VMC, DMC and extrapolated results
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    25
+
+are shown for two diﬀerent trial wave functions.  It can be seen that the dependence
+of  the  extrapolated  estimate  on  the  trial  wave  function  is  much  smaller  than  for  the
+raw  VMC and  DMC  estimates,  so we  may have  more conﬁdence  in  the  extrapolated
+estimate of the charge density.
+
+11.  Energy diﬀerences and energy derivatives
+
+In electronic structure theory one is almost always interested in the diﬀerences in energy
+between systems.  All electronic structure methods for complex systems rely for their
+accuracy on the cancellation of errors in energy diﬀerences.  In DMC this helps with
+all the sources of error mentioned in section 9 except the statistical errors.  Fixed-node
+errors  tend  to  cancel  because  the  DMC  energy  is  an  upper  bound,  but  even  though
+DMC often retrieves 95% or more of the correlation energy, non-cancellation of nodal
+errors is the most important source of error in DMC results.
+
+11.1.  Energy diﬀerences in QMC
+
+Correlated sampling methods allow the computation of the energy diﬀerence between
+two similar systems with a smaller statistical error than those obtained for the individual
+energies [81].  Correlated sampling is relatively straightforward in VMC, and a version
+of it is described in section 4.1 in the context of optimising wave functions by variance
+minimisation.
+
+11.2.  Energy derivatives (forces) in QMC
+
+Atomic forces are useful for relaxing the structures of molecules and solids, calculating
+their vibrational properties, and for performing molecular dynamics (MD) simulations.
+It has proved diﬃcult to develop accurate and eﬃcient methods for calculating atomic
+forces  within  QMC,  although  considerable  progress  has  been  made  in  recent  years.
+Diﬃculties  have  arisen  in  obtaining  accurate  expressions  for  DMC  forces  which  can
+readily be evaluated and in the statistical properties of the expressions, which are not
+as advantageous as those for the energy.
+     According to the Hellmann-Feynman theorem (HFT), the derivative of the energy
+with respect to a parameter λ in the Hamiltonian is
+                        ∫ Ψ  ˆH′ ΨdR
+                 E′ =     ∫ Ψ ΨdR  ,                                                                              (40)
+
+where the primes denote derivatives with respect to λ.  This expression is valid when Ψ
+is an exact eigenstate of  ˆH.
+     Unfortunately the HFT is not normally applicable within QMC because the wave
+functions  are  approximate.   Exact  expressions  for  the  VMC  and  DMC  forces  must
+therefore  contain  additional  Pulay  terms  which  depend  on  Ψ′T.   To  deﬁne  the  force
+properly it is therefore necessary to deﬁne and evaluate Ψ′T.
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    26
+
+     The  DMC  algorithm  solves  for  the  ground  state  of  the  ﬁxed-node  Hamiltonian
+exactly  and  therefore  the  HFT  holds.    Unfortunately  the  ﬁxed-node  Hamiltonian
+is  diﬀerent  from  the  physical  Hamiltonian  because  it  contains  an  additional  inﬁnite
+potential barrier on the nodal surface of ΨT  which forces the DMC wave function φ0
+to go to zero.  As λ varies, the nodal surface, and hence the inﬁnite potential barrier,
+moves, giving a contribution to  ˆH′ [125, 126, 127] which depends on ΨT and Ψ′T and is
+classiﬁed as a Pulay term.
+     The Pulay terms arising from the derivative of the mixed estimate of the energy
+of equation (21) contain φ′0, the derivative of the DMC wave function.  This quantity
+cannot readily be evaluated, and the approximation
+                  φ′0
+                  φ0≃ Ψ′TΨT                                                                                              (41)
+has normally been used [128, 129, 130, 131, 132, 133, 127, 134, 135].  However, it leads to
+errors of ﬁrst order in (ΨT−φ0) and (Ψ′T−φ′0); therefore its accuracy depends sensitively
+on the quality of ΨT and Ψ′T, and in practice this approximation is often inadequate.
+     The pure DMC energy,
+                          ∫ φ0 ˆHφ0dR
+                  ED =     ∫ φ0φ0dR ,                                                                             (42)
+
+is equal to the mixed DMC energy.  Forces may also be calculated within pure DMC,
+and although this is more expensive it brings signiﬁcant advantages.  The derivative E′D
+contains the derivative of the DMC wave function, φ′0.  However, Badinski  et  al. [127]
+showed thatφ′0 can be eliminated from the pure DMC expression, giving the exact result
+                          ∫ φ0φ0φ−10   ˆH′φ0dR          ∫ φ0φ0 Ψ−2T|∇RΨT|Ψ′TdS
+                  E′D =         ∫ φ0φ0dR  − 12                    ∫ φ0φ0dR      ,                    (43)
+
+where dS   denotes   an   element   of   the   nodal   surface.      Unfortunately   it   is   not
+straightforward to evaluate integrals over the nodal surface.  The nodal surface integral
+can  be  converted  into  a  volume  integral  in  which φ′0  does  not  appear  using  an
+approximation with an error of order (ΨT−φ0)2, giving[φ−10   ˆH′φ0 + Ψ−1T( ˆH−ED) Ψ′T] dR
+                          ∫ φ0φ0
+                  E′D =                        ∫ φ0φ0dR                           +                            (44)
+                          ∫ ΨTΨT (EL−ED) Ψ−1T  Ψ′TdR
+                                      ∫ ΨTΨTdR                +O[(ΨT−φ0)2].                      (45)
+
+This expression is readily calculable if one generates conﬁgurations distributed according
+to the pure (φ20) and variational (Ψ2T) distributions.  The approximation is in the Pulay
+terms, which are smaller in pure than in mixed DMC and, in addition, the approximation
+in equation (44) is second order compared with the ﬁrst-order error in equation (41).
+Equation (44) satisﬁes the zero variance condition; if ΨT and Ψ′T are exact the variance
+of the force obtained from equation (44) is zero.  Equation (44) has been used to obtain
+very accurate forces in small  molecules  [135, 119].  The calculation of accurate DMC
+forces is still in its infancy, but it does appear that equation (44) oﬀers a very promising
+way forward.
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    27
+
+12.  Conclusions
+
+QMC methods provide a framework for computing the properties of correlated quantum
+systems to high accuracy within polynomial time [2], facilitating applications to large
+systems.   They  can  be  applied  to  fermions  and  bosons  with  arbitrary  inter-particle
+potentials and external ﬁelds.  These intrinsically parallel methods are ideal for utilising
+current and next-generation massively parallel computers.  Their accuracy,  generality
+and wide applicability suggest that they will play an important role in improving our
+understanding of the behaviour of large assemblies of quantum particles.
+     It is believed [136] that a complete solution to the fermion sign problem may be
+impossible,  and  any  exact  fermion  method  may  be  exponentially  slow  on  a  classical
+computer.  Accurate quantum chemistry techniques such as the “gold standard” coupled
+cluster with single and double excitations and perturbative triples [CCSD(T)] have been
+applied with considerable success to correlated electron problems but, although they are
+also polynomial time algorithms,  their cost increases much more rapidly with system
+size than for QMC methods.  DFT methods have proved extremely useful in describing
+correlated electron systems, but there are many examples where the accuracy of current
+density functionals has proved wanting.  It is important to remember that trial wave
+functions  for  QMC  calculations  could  be  improved  by  developing  new  wave  function
+forms and better optimisation methods, whereas improving approximate DFT methods
+requires the development of better density functionals, which seems likely to be a much
+harder problem.
+     These considerations motivate the development of approximate QMC methods such
+as  those  described  in  this  review.   Although  the  basics  of  the  DMC  algorithm  used
+by  Ceperley  and  Alder  in  1980  [3]  have  remained  unchanged,  enormous  progress  has
+been  made  in  using  more  complex  trial  wave  functions  and  in  optimising  the  many
+parameters  in  them.   There  is  every  reason  to  believe  that  the  current  high  rate  of
+progress  will  continue  for  many  years  to  come.   Although  these  QMC  methods  will
+remain approximate, it is clear that they can deliver highly accurate results provided
+the trial wave functions are accurate enough.  Development of sophisticated computer
+packages [46] such as the casino code [47, 107] should help to promote these methods.
+
+13.  Acknowledgements
+
+We would like to thank all of our collaborators who have contributed so much to our
+QMC project.  Much of this work has been supported by the Engineering and Physical
+Sciences  Research  Council  (EPSRC)  of  the  UK.    NDD  acknowledges  support  from
+the Leverhulme Trust and Jesus College, Cambridge, and MDT acknowledges support
+from  the  Royal  Society.   Computing  resources  were  provided  by  the  Cambridge  High
+Performance Computing Service.
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    28
+
+References
+
+  [1]  Foulkes W M C, Mitas L, Needs R J and Rajagopal G 2001 Rev. Mod. Phys. 73 33
+  [2]  The scaling of DMC is expected to become exponential in very large systems because of increasing
+         correlation  in  the  data,  see  Nemec  N  2009  Diﬀusion  Monte  Carlo  computational  cost  scales
+         exponentially for large systems  arXiv:0906.0501. VMC does not suﬀer from this problem.
+  [3]  Ceperley D M and Alder B J 1980 Phys. Rev. Lett. 45 566
+  [4]  Moroni S, Ceperley D M and Senatore G 1995 Phys. Rev. Lett. 75 689
+  [5]  Zong F H, Lin C and Ceperley D M 2002 Phys. Rev. E 66 036703
+  [6]  Drummond N D, Radnai Z, Trail J R, Towler M D and Needs R J 2004 Phys. Rev. B 69 085116
+  [7]  Tanatar B and Ceperley D M 1989 Phys. Rev. B 39 5005
+  [8]  Moroni S, Ceperley D M and Senatore G 1992 Phys. Rev. Lett. 69 1837
+  [9]  Attaccalite C, Moroni S, Gori-Giorgi P and Bachelet G B 2002 Phys. Rev. Lett. 88 256601
+ [10]  Drummond N D and Needs R J 2009 Phys. Rev. Lett. 102 126402
+ [11]  Lee M A, Schmidt K E, Kalos M H and Chester G V 1981, Phys. Rev. Lett. 46 728
+ [12]  Holzmann M, Bernu B and Ceperley D M 2006 Phys. Rev. B 74 104510
+ [13]  Carlson J 2007 Nuclear Physics  A 787 516
+ [14]  Carlson J, Chang S-Y, Pandharipande V R and Schmidt K E 2003 Phys. Rev. Lett. 91 050401
+ [15]  Astrakharchik G E, Boronat J, Casulleras J and Giorgini S 2004 Phys. Rev. Lett. 93 200404
+ [16]  Carlson J and Reddy S 2008 Phys. Rev. Lett. 100 150403
+ [17]  Healy S B, Filippi C, Kratzer P, Penev E and Scheﬄer M 2001 Phys. Rev. Lett. 87 016105
+ [18]  Filippi C, Healy S B, Kratzer P, Pehlke E and Scheﬄer M 2002 Phys. Rev. Lett. 89 166102
+ [19]  Kim Y-H, Zhao Y, Williamson A, Heben M J and Zhang S B 2006 Phys. Rev. Lett. 96 016102
+ [20]  Ghosal A, Guclu A D, Umrigar C J, Ullmo D and Baranger H U 2006 Nature Physics 2 336
+ [21]  Mitas L and Martin R M 1994 Phys. Rev. Lett. 72 2438
+ [22]  Williamson A J, Hood R Q, Needs R J and Rajagopal G 1998 Phys. Rev. B 57 12140
+ [23]  Towler M D, Hood R Q and Needs R J 2000 Phys. Rev. B 62 2330
+ [24]  Needs R J and Towler M D 2003 Int. J. Mod. Phys. B 17 5425
+ [25]  Wagner L and Mitas L 2003 Chem. Phys. Lett. 370 412
+ [26]  Wagner L K and Mitas L 2007 J. Chem. Phys. 126 034105
+ [27]  Williamson  A  J,  Grossman  J  C,  Hood  R  Q,  Puzder  A  and  Galli  G  2002  Phys.  Rev.  Lett. 89
+         196803
+ [28]  Drummond N D, Williamson A J, Needs R J and Galli G 2005 Phys. Rev. Lett. 95 096801
+ [29]  Leung W-K, Needs R J, Rajagopal G, Itoh S and Ihara S 1999 Phys. Rev. Lett. 83 2351
+ [30]  Hood R Q, Kent P R C, Needs R J and Briddon P R 2003 Phys. Rev. Lett. 91 076403
+ [31]  Alf`e D and Gillan M J 2005 Phys. Rev. B 71 220101
+ [32]  Alf`e D, Alfredsson M, Brodholt J, Gillan M J, Towler M D and Needs R J 2005 Phys. Rev. B 72
+         014114
+ [33]  Natoli V, Martin R M and Ceperley D M 1993 Phys. Rev. Lett. 70 1952
+ [34]  Delaney K T, Pierleoni C and Ceperley D M 2006 Phys. Rev. Lett. 97 235702
+ [35]  Maezono R, Ma A, Towler M D and Needs R J 2007 Phys. Rev. Lett. 98 025701
+ [36]  Pozzo M and Alf`e D 2008 Phys. Rev. B 77 104103
+ [37]  Manten S and L¨uchow A 2001 J. Chem. Phys. 115 5362
+ [38]  Grossman J C 2002 J. Chem. Phys. 117 1434
+ [39]  Aspuru-Guzik A, El Akramine O, Grossman J C, Lester W A Jr 2004 J. Chem. Phys. 120 3049
+ [40]  Gurtubay I G, Drummond N D, Towler M D and Needs R J 2006 J. Chem. Phys. 124 024318
+ [41]  Gurtubay I G and Needs R J 2007 J. Chem. Phys. 127 124306
+ [42]  Hood R Q, Chou M-Y, Williamson A J, Rajagopal G, Needs R J and Foulkes W M C 1997 Phys.
+         Rev. Lett. 78 3350
+ [43]  Hood R Q, Chou M-Y, Williamson A J, Rajagopal G and Needs R J 1998 Phys. Rev. B 57 8972
+ [44]  Nekovee M, Foulkes W M C and Needs R J 2001 Phys. Rev. Lett. 87 036401
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    29
+
+ [45]  Nekovee M, Foulkes W M C and Needs R J 2003 Phys. Rev. B 68 235108
+ [46]  www.qmcwiki.org/index.php/Research             resources
+ [47]  Needs  R  J,  Towler  M  D,  Drummond  N  D  and  L´opez  R´ıos  P  2009  CASINO  version  2.3  User
+         Manual, University of Cambridge, Cambridge, UK
+ [48]  Ortiz G, Ceperley D M and Martin R M 1993 Phys. Rev. Lett. 17, 2777
+ [49]  The  trial  wave  function  ΨT  should  have  the  correct  symmetry  under  particle  exchange,  the
+         ﬁrst derivative should be continuous everywhere except where the potential is inﬁnite and the
+         integrals∫ Ψ2T dR and∫ ΨT ˆHΨT dR must exist. In addition, to obtain a reasonable estimate
+         of the error in the energy, it is desirable that∫ ΨT ˆH2ΨT dR exists.
+ [50]  Metropolis N, Rosenbluth A W, Rosenbluth M N, Teller A H and Teller E 1953 J. Chem. Phys.
+         21 1087
+ [51]  Kalos M H, Colletti L and Pederiva F 2005 J. Low Temp. Phys. 138 747
+ [52]  Anderson J B 1975 J. Chem. Phys. 63 1499
+ [53]  Anderson J B 1976 J. Chem. Phys. 65 4121
+ [54]  Grimm R C and Storer R G 1971 J. Comput. Phys. 7 134
+ [55]  Kalos M H, Levesque D and Verlet L 1974 Phys. Rev. A 9 257
+ [56]  Kalos M H 1962 Phys. Rev. 128 1791
+ [57]  Kalos M H 1967 J. Comput. Phys. 2 257
+ [58]  Ceperley D M and Kalos M H, in Monte Carlo Methods in Statistical Physics, 2nd ed., edited by
+         Binder K (Springer, Berlin, Germany, 1986), p. 145
+ [59]  Schmidt K E and Kalos M H, in Applications of Monte Carlo Methods in Statistical Physics, 2nd
+         ed., edited by Binder K (Springer, Berlin, Germany, 1987), p. 125
+ [60]  L´opez R´ıos P, Ma A, Drummond N D, Towler M D and Needs R J 2006 Phys. Rev. E 74 066701
+ [61]  Kato T 1957 Comm. Pure Appl. Math. 10 151
+ [62]  Drummond N D, Towler M D and Needs R J 2004 Phys. Rev. B 70 235119
+ [63]  L´opez R´ıos P and Needs R J unpublished
+ [64]  de Palo S, Rapisarda F and Senatore G 2002, Phys. Rev. Lett. 88, 206401
+ [65]  Filippi C and Umrigar C J 1996, J. Chem. Phys. 105, 213
+ [66]  Schautz F, Buda F and Filippi C 2004 J. Chem. Phys. 121 5836
+ [67]  Harkless J A W and Irikura K K 2006 Int. J. Quant. Chem. 106 2373
+ [68]  Feynman R P 1954 Phys. Rev. 94 262
+ [69]  Feynman R P and Cohen M 1956 Phys. Rev. 102 1189
+ [70]  Schmidt K E, Lee M A, Kalos M H and Chester G V 1981 Phys. Rev. Lett. 47 807
+ [71]  Kwon Y, Ceperley D M and Martin R M 1993 Phys. Rev. B 48 12037
+ [72]  Kwon Y, Ceperley D M and Martin R M 1998 Phys. Rev. B 58 6800
+ [73]  Drummond N D, L´opez R´ıos P, Ma A, Trail J R, Spink G, Towler M D and Needs R J 2006  J.
+         Chem. Phys. 124 224104
+ [74]  Brown M D, Trail J R, L´opez R´ıos P and Needs R J 2007 J. Chem. Phys. 126 224110
+ [75]  Bajdich M, Mitas L, Drobn´y G, Wagner L K and Schmidt K E 2006 Phys. Rev. Lett. 96 130201
+ [76]  Bajdich M, Mitas L, Wagner L K and Schmidt K E 2008 Phys. Rev. B 77 115112
+ [77]  L¨uchow A, Petz R and Scott T C 2007 J. Chem. Phys. 126 144110
+ [78]  F A Reboredo, R Q Hood and P R C Kent 2009 Phys. Rev. B 79 195117
+ [79]  Conroy H 1964 J. Chem. Phys. 41 1331
+ [80]  Umrigar C J, Wilson K G and Wilkins J W 1988 Phys. Rev. Lett. 60 1719
+ [81]  Dewing M and Ceperley D M 2002 Methods for Coupled Electronic-Ionic Monte Carlo in Recent
+         Advances  in  Quantum  Monte  Carlo  Methods,  Part  II, ed by Lester W A, Rothstein S M and
+         Tanaka S (World Scientiﬁc, Singapore)
+ [82]  Drummond N D and Needs R J 2005 Phys. Rev. B 72 085124
+ [83]  Moroni S, Fantoni S and Senatore G 1995 Phys. Rev. B 52 13547
+ [84]  Riley K E and Anderson J B 2003 Mol. Phys. 101 3129
+ [85]  Nightingale M P and Melik-Alaverdian V 2001 Phys. Rev. Lett. 87 043401
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    30
+
+ [86]  Umrigar C J, Toulouse J, Filippi C, Sorella S and Hennig R G 2007 Phys. Rev. Lett. 98 110201
+ [87]  Toulouse J and Umrigar C J 2007 J. Chem. Phys. 126 084102
+ [88]  Rajagopal G, Needs R J, Kenny S, Foulkes W M C and James A 1994 Phys. Rev. Lett. 73 1959
+ [89]  Rajagopal G, Needs R J, James A, Kenny S D and Foulkes W M C 1995 Phys. Rev. B 51 10591
+ [90]  Lin C, Zong F H and Ceperley D M 2001 Phys. Rev. E 64 016702
+ [91]  Chiesa S, Ceperley D M, Martin R M and Holzmann M 2006 Phys. Rev. Lett. 97 076404
+ [92]  Drummond N D, Needs R J, Sorouri A and Foulkes W M C 2008 Phys. Rev. B 78 125106
+ [93]  Fraser L M, Foulkes W M C, Rajagopal G, Needs R J, Kenny S D and Williamson A J 1996
+         Phys. Rev. B 53 1814
+ [94]  Williamson A J, Rajagopal G, Needs R J, Fraser L M, Foulkes W M C, Wang Y and Chou M-Y
+         1997 Phys. Rev. B 55 4851
+ [95]  Kent P R C, Hood R Q, Williamson A J, Needs R J, Foulkes W M C and Rajagopal G 1999
+         Phys. Rev. B 59 1917
+ [96]  Kwee H, Zhang S and Krakauer H 2008 Phys. Rev. Lett. 100 126404
+ [97]  Ceperley D M 1986 J. Stat. Phys. 43 815
+ [98]  Ma A, Drummond N D, Towler M D and Needs R J 2005 Phys. Rev. E 71 066704
+ [99]  Fahy S, Wang X W and Louie S G 1998 Phys. Rev. Lett. 61 1631
+[100]  Fahy S, Wang X W and Louie S G 1990 Phys. Rev. B 42 3503
+[101]  Mit´aˇs L, Shirley E L and Ceperley D M 1991 J. Chem. Phys. 95 3467
+[102]  Casula M, Filippi C and Sorella S 2005 Phys. Rev. Lett. 95 100201
+[103]  Casula M 2006 Phys. Rev. B 74 161102
+[104]  Greeﬀ C W and Lester W A Jr 1998 J. Chem. Phys. 109 1607
+[105]  Trail J R and Needs R J 2005 J. Chem. Phys. 122 014112
+[106]  Trail J R and Needs R J 2005 J. Chem. Phys. 122 174109
+[107]  www.tcm.phy.cam.ac.uk/∼mdt26/casino2            pseudopotentials.html
+[108]  Burkatzki M, Filippi C and Dolg M 2007 J. Chem. Phys. 126 234105; ibid. 2008 129 164115
+[109]  Trail J R and Needs R J 2008 J. Chem. Phys. 128 204103
+[110]  Santra B, Michaelides A, Fuchs M, Tkatchenko A, Filippi C and Scheﬄer M 2008 J. Chem. Phys.
+         129 194111
+[111]  Foulkes W M C, Hood R Q and Needs R J 1999 Phys. Rev. B 60 4558
+[112]  Porter A R, Al-Mushadani O K, Towler M D and Needs R J 2001 J. Chem. Phys. 114 7795
+[113]  Porter A R, Towler M D and Needs R J 2001 Phys. Rev. B 64 035320
+[114]  Bande A, L¨uchow A, Della Sala F and G¨orling G 2006 J. Chem. Phys. 124 114114
+[115]  Ceperley D M and Bernu B 1988 J. Chem. Phys. 89 6316
+[116]  Williamson A J, Hood R Q and Grossman J C 2001 Phys. Rev. Lett. 87 246406
+[117]  Alf`e D and Gillan M J 2004 J. Phys.:  Condensed Matter 16 305
+[118]  Umrigar C J, Nightingale M P and Runge K J 1993 J. Chem. Phys. 99 2865
+[119]  Badinski A, Haynes P D, Trail J R and Needs R J 2009 to appear in J. Phys.:  Condensed Matter
+[120]  Flyvbjerg H and Petersen H G 1989 J. Chem. Phys. 91 461
+[121]  Liu K S, Kalos M H and Chester G V 1974 Phys. Rev. A 10 303
+[122]  Barnett R N, Reynolds P J and Lester W A Jr 1991 J. Comput. Phys. 96 258
+[123]  Baroni S and Moroni S 1999 Phys. Rev. Lett. 82 4745
+[124]  Drummond N D and Needs R J 2009 Phys. Rev. B 79 085414
+[125]  Huang K C, Needs R J and Rajagopal G 2000 J. Chem. Phys. 112 4419
+[126]  Schautz F and Flad H-J 2000 J. Chem. Phys. 112 4421
+[127]  Badinski A, Haynes P D and Needs R J 2008 Phys. Rev. B 77 085111
+[128]  Reynolds P J, Barnett R N, Hammond B L, Grimes R M and Lester W A Jr 1986 Int. J. Quant.
+         Chem. 29 589
+[129]  Assaraf R and Caﬀarel M 1999 Phys. Rev. Lett. 83 4682
+[130]  Casalegno M, Mella M and Rappe A M 2003 J. Chem. Phys. 118 7193
+[131]  Assaraf R and Caﬀarel M 2003 J. Chem. Phys. 119 10536
+Continuum variational and diﬀusion quantum Monte Carlo calculations                    31
+
+[132]  Lee M W, Mella M and Rappe A M 2005 J. Chem. Phys. 122 244103
+[133]  Badinski A and Needs R J 2007 Phys. Rev. E 76 036707
+[134]  Badinski A and Needs R J 2008 Phys. Rev. B 78 035134
+[135]  Badinski A, Trail J R and Needs R J 2008 J. Chem. Phys. 129 224101
+[136]  Troyer M and Wiese U-J 2005 Phys. Rev. Lett. 94 170201

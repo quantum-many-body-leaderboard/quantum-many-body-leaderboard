@@ -1,0 +1,1702 @@
+ Ab Initio Finite Temperature Auxiliary Field
+                         Quantum Monte Carlo
+
+
+                  Yuan Liu, Minsik Cho, and Brenda Rubenstein∗
+
+Department of Chemistry, Brown University, Providence, Rhode Island 02912, USA
+
+
+                             E-mail:  brenda    rubenstein@brown.edu
+
+
+                                              Abstract
+
+      We present an ab initio auxiliary ﬁeld quantum Monte Carlo method for studying
+
+  the electronic structure of molecules, solids, and model Hamiltonians at ﬁnite temper-
+
+  ature.  The algorithm marries the  ab  initio  phaseless auxiliary ﬁeld quantum Monte
+
+  Carlo algorithm known to produce high accuracy ground state energies of molecules
+
+  and solids with its ﬁnite temperature variant, long used by condensed matter physi-
+
+  cists for studying model Hamiltonian phase diagrams,  to yield a phaseless,  ab  initio
+
+  ﬁnite temperature method.  We demonstrate that the method produces internal ener-
+
+  gies within chemical accuracy of exact diagonalization results across a wide range of
+
+  temperatures for H2O (STO-3G), C2 (STO-6G), the one-dimensional hydrogen chain
+
+  (STO-6G), and the multi-orbital Hubbard model.  Our method eﬀectively controls the
+
+  phase problem through importance sampling,  often even without invoking the phase-
+
+  less approximation, down to temperatures at which the systems studied approach their
+
+  ground  states  and  may  therefore  be  viewed  as  exact  over  wide  temperature  ranges.
+
+  This technique embodies a versatile tool for studying the ﬁnite temperature phase di-
+
+  agrams of a plethora of systems whose properties cannot be captured by a Hubbard
+
+  U term alone.  Our results moreover illustrate that the severity of the phase problem
+
+
+
+                                                   1
+       for model Hamiltonians far exceeds that for many molecules at all of the temperatures
+
+       studied.
+
+
+1    Introduction
+
+
+It goes without saying that most real world phenomena occur at ﬁnite temperature.  Many
+
+of  these  phenomena,  including  most  chemical  reactions,  transpire  at  suﬃciently  low  tem-
+
+peratures that it may comfortably be assumed that the involved species’ electrons remain
+
+in their ground, or at most, ﬁrst few excited states.  Nevertheless, the thermal distribution
+
+of electrons assumes a critical role in shaping solid phase diagrams, including the phase di-
+agrams of many superconductors,1  magnetic materials,2  and trapped ultracold atoms and
+
+molecules.3,4 Thermal electrons moreover determine much of the behavior of matter under
+
+extreme conditions, such as plasmas in the warm dense matter regime often realized in iner-
+
+tial conﬁnement experiments,5,6  planetary and stellar interiors,7  and materials undergoing
+
+laser irradiation.8 In order to fully understand this wealth of phenomena, as well as to gauge
+
+precisely when typical ground state assumptions erode, electronic structure methods capable
+
+of not only properly accounting for temperature, but also for strong electron correlation must
+
+be developed.
+
+    The last several decades have been marked by the emergence of a wealth of techniques
+
+adept at handling strong correlation in the ground state, including coupled cluster theory, 9
+
+ﬂavors of density functional theory,10,11 and stochastic methods.12,13 The development of ﬁ-
+nite temperature generalizations of these methods, and in particular, generalizations capable
+
+of treating ab initio Hamiltonians, has occurred at a far more gradual pace.  Finite temper-
+
+ature mean ﬁeld theories (MFT)14 and exact diagonalization (ED) techniques that account
+
+for a system’s full spectrum of eigenvalues15  have existed since the early days of quantum
+
+mechanics.  Nevertheless, just as in the ground state situation, mean ﬁeld theories are only
+
+reliable in the limit of weak eﬀective electron-electron interactions and ED scales exponen-
+
+
+
+                                                        2
+tially with the system size, limiting its applicability to only the smallest of quantum systems.
+
+In recent years, attempts to generalize various ground state post Hartree-Fock methods, such
+
+as many-body perturbation16,17  and coupled-cluster18  theories,  to ﬁnite temperature have
+
+been made, but this remains an active and growing area of research. 19–21 Finite temperature
+
+generalizations of density functional theory are becoming increasingly popular in condensed
+
+matter physics.22–27 Nevertheless, they necessitate the development and proper benchmark-
+
+ing of thermal exchange correlation functionals.24,28,29  Perhaps the most resoundingly suc-
+
+cessful ﬁnite temperature algorithms have arisen from the long-standing eﬀort to map the
+
+phase diagrams of correlated lattice models, such as the Hubbard model.  Green’s function
+
+methods,  including  dynamical  mean  ﬁeld  theory  (DMFT),30–32  the  dynamical  cluster  ap-
+
+proximation (DCA),33,34 and most recently, self-energy embedding theory (SEET), 35–37 have
+driven much of our current understanding of strongly correlated material phase diagrams.
+
+These methods, however, rely upon being able to solve an impurity problem suﬃciently large
+
+that it can emulate the correlations within the much larger system.  In many cases, correla-
+
+tion lengths exceed the current size limits of common ﬁnite temperature impurity solvers, 38
+
+reducing their overall applicability and reliability.
+
+    Because  they  are  naturally  capable  of  sampling  the  abundance  of  states  populated  at
+
+ﬁnite temperature and can both be used as highly accurate impurity solvers as well as stand-
+
+alone techniques, quantum Monte Carlo (QMC) methods that make use of random sampling
+
+oﬀer  a  path  forward.   Finite  temperature  Monte  Carlo  techniques,  such  as  Path  Integral
+
+Monte Carlo (PIMC)39 and worldline Monte Carlo,40 have been resoundingly successful at
+
+mapping out the phase diagrams of bosons such as  4He because bosons lack a sign problem,
+the exponential decrease of signal to noise typically observed in QMC simulations of fermions
+
+that often precludes these simulations from making meaningful predictions.  A generalization
+
+of real-space PIMC to fermions, restricted path integral Monte Carlo, 41,42  uses constraints
+
+based upon a trial density matrix to curb the sign problem, but has been found to exhibit non-
+
+ergodic behavior.43,44  A permutation blocking PIMC algorithm that samples conﬁguration
+
+
+                                                        3
+space rather than real space has been demonstrated to circumvent these issues in plasmas. 45,46
+
+A related ﬁnite temperature variational Monte Carlo technique,  VAFT, has recently been
+
+proposed,  but  also  has  not  yet  been  generalized  to  ab  initio  Hamiltonians.47,48  Some  of
+
+the  shortcomings  of  real  space  techniques  have  been  overcome  by  recent  continuous-time
+
+techniques, which now routinely provide high accuracy solutions to lattice-based impurity
+
+problems,49 but the applicability of these techniques is often limited because of the severity
+
+of the sign problem for many Hamiltonians within this framework.  State-of-the-art quantum
+
+Monte Carlo methods have therefore proven themselves fully capable of sampling large ﬁnite
+
+temperature state spaces, but have yet to fully demonstrate their ability to treat  ab initio
+
+Hamiltonians.
+
+    In this paper, we develop a new generalization of Auxiliary Field Quantum Monte Carlo
+(AFQMC)50 to ﬁnite temperature ab initio systems and benchmark its performance against
+
+a variety of chemical and model Hamiltonians that involve a range of interaction types and
+
+magnitudesi.  Our work is motivated by the remarkable ability of the ground state phaseless
+
+AFQMC  method  to  negotiate  the  sign/phase  problemii  for  an  increasingly  large  range  of
+
+applications with high accuracy at a relatively low computational cost. 51,52 In parallel, de-
+
+terminant quantum Monte Carlo (DQMC) has been employed for decades to illuminate ﬁnite
+
+temperature lattice physics.53 Applications of DQMC have overwhelmingly been limited to
+
+sign-free Hamiltonians out of fear of the growth of the sign problem 54 and the inaccuracies
+
+that  sign-constraining  approximations,  such  as  that  employed  in  more  recently  developed
+
+ﬁnite temperature AFQMC (FT-AFQMC) algorithms for the Hubbard model, 55 may intro-
+
+duce.  Here, we illustrate that this fear is not entirely warranted:  the phase problem is not
+
+   iThe  source  code  can  be  obtained  from  the  Brown  Digital  Repository  https://doi.org/10.7301/
+Z0VX0F1Z upon request.
+   iiIn  the  rest  of  this  paper,  we  will  focus  on  the  phaseless  AFQMC  method  and  the  performance  of
+its phaseless approximation because of the continuous Hubbard-Stratonovich transformation we employ to
+decouple ab initio Hamiltonians.  Nevertheless, the majority of past ﬁnite temperature auxiliary ﬁeld eﬀorts,
+as well as some of our concluding examples, focus upon Hamiltonians that can be decoupled via the discrete
+Hubbard-Stratonovich transformation, which can give rise to a sign problem.  For the sake of brevity, we will
+view the sign problem as a speciﬁc form of the phase problem, even though its precise origin and approaches
+for constraining it diﬀer.
+
+
+                                                           4
+as severe as may have previously been presumed in DQMC, particularly for many ab initio
+
+Hamiltonians, even upon cooling to the ground state.  For benchmark systems ranging from
+
+water to C2 to hydrogen chains, we ﬁnd that the phase problem is so manageable that con-
+
+straints are often not even required to achieve answers with milliHartree errors relative to
+
+exact results at the usual QMCO(N 3)−O(N 4) scaling (see the Supplement for more details
+
+regarding the scaling of this method).  This is yet further evidence for how controllable the
+
+phase problem for ab initio Hamiltonians is within an overcomplete basis of nonorthogonal
+
+determinants.50  Even more importantly, this work establishes ﬁnite temperature phaseless
+
+AFQMC  as  a  viable  approach  for  studying  warm  dense  matter  and  solids  heretofore  be-
+
+yond the reach of ﬁnite temperature quantum chemical methods, or even, other stochastic
+
+approaches.
+    Our paper is organized as follows:  In Section 2, we review the auxiliary ﬁeld formalism
+
+for fermions at ﬁnite temperature.  We then present and demonstrate how this formalism
+
+may be generalized to ab initio  Hamiltonians.  In order to illustrate both the performance
+
+and versatility of our approach, in Section 3, we benchmark our method against exact di-
+
+agonalization  (ED)  for  a  plethora  of  ﬁrst-  and  second-row  atoms  on  the  periodic  table,
+
+as  well  as  H2O.  We  moreover  present  results  on  C2,  one-dimensional  H10  chains,  and  the
+
+multi-orbital Hubbard-Kanamori model, that contextualize the accuracy of our method by
+
+comparing against the results of other common alternatives.  We conclude with a discussion
+
+of our ﬁndings in Section 4 and leave additional supporting results and derivations for the
+
+Supplement.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                       5
+2    Methodology
+
+2.1    The Ab Initio Hamiltonian
+
+In the following, we aim to model systems described by the ab initio Hamiltonian
+
+
+                         ˆH   =    ˆK + ˆV                                                                                       (1)
+                             = ∑       (Tmnˆc†mˆcn +H.C.) + 1        ∑    Vmnrsˆc†mˆc†nˆcsˆcr,                         (2)
+
+                                  mn                              2 mnrs
+
+
+wherem,n,r, ands denote spin orbital indices, ˆc†m creates an electron in spin orbitalm, and
+
+ˆcn annihilates an electron in spin orbitaln. Tmn is the collection of all one-body integrals and
+ˆK =∑        (Tmnˆc†mˆcn +H.C.). Vmnrs likewise denotes the collection of all two body integrals
+         mn
+and  ˆV  =   1 ∑
+             2    mnrsVmnrsˆc†mˆc†nˆcsˆcr.  As will be used in the derivations below,  the two body
+contributions may be re-expressed in terms of spatial orbitals and spin components
+
+
+
+                                    ˆV    =   1 ∑     Vmnrsˆc†mˆc†nˆcsˆcr                                                   (3)
+                                              2 mnrs
+                                                ∑     N∑
+                                         =   12           Vαβαβijkl   ˆc†iαˆc†jβˆclβˆckα.                                        (4)
+                                                 αβ  ijkl
+
+Here, i,j,k  and l  denote spatial orbital indices, N  denotes the number of spatial orbitals
+
+in the chosen basis, and α and β  denote spins.  Note that, while Vmnrs  could be expanded
+
+into Vαβγδijkl   , many of these integrals are zero in chemists’ notation, leaving only the Vαβαβijkl
+
+integrals behind.
+
+
+2.2    Finite Temperature AFQMC
+
+DQMC has long been employed to delineate the phase boundaries of fermion lattice mod-
+
+els.56 Recently, the DQMC algorithm has been modiﬁed into an FT-AFQMC algorithm that
+
+incorporates importance sampling and constraints on the sign problem. 55 In the following,
+
+                                                         6
+we review the FT-AFQMC formalism in order to ensure that our exposition is self-contained
+
+and to highlight the key modiﬁcations we have made to it in order to apply it to ab initio
+
+Hamiltonians.
+
+    In  FT-AFQMC,  it  is  customaryiii  to  work  in  the  grand  canonical  ensemble.   The  key
+
+quantity  to  sample  in  order  to  compute  observables  is  thus  the  grand  canonical  partition
+
+function, Ξ, which may be expressed as
+
+
+                                               Ξ≡Tr(e−β( ˆH−µ ˆN)),                                                    (5)
+
+
+whereµ is the chemical potential,  ˆN =∑iαc†iαciα, andβ = 1/kBT is the inverse temperature.
+
+The exponential is discretized into L imaginary time pieces
+
+                                                          (         L∏
+                               Tr(e−β( ˆH−µ ˆN)) =Tr         lim∆τ→0    e−∆τ( ˆH−µ ˆN))                             (6)
+                                                                     l
+
+with ∆τ =β/L so that a Suzuki-Trotter factorization of the one- and two-body contributions
+
+to the Hamiltonian may then be performed on each time slice propagator
+
+
+                             e−∆τ( ˆH−µ ˆN) =e−∆τ ˆK/2e−∆τ ˆVe−∆τ ˆK/2 +O(∆τ 3).                              (7)
+
+
+Here, we let  ˆK denote the collection of all one body operators and  ˆV  denote that of all two
+
+body operators.  Equation (7) may then be substituted into Equation (6) to yield
+
+                                        (          L∏ [
+                              Ξ =Tr        ∆τ→0lim     e−∆τ ˆK/2e−∆τ ˆVe−∆τ ˆK/2])       .                                (8)
+                                                   l
+
+As the imaginary time step∆τ→ 0, the exact partition function is recovered.
+
+    The  key  to  simplifying  this  expression  used  by  DQMC  and  all  of  its  related  modern-
+
+day extensions is the Hubbard-Stratonovich (HS) Transformation.  The HS Transformation
+
+  iiiThe grand canonical formalism is certainly not required.  See 57,58 for an example of a canonical ensemble
+version of this approach.
+
+
+                                                           7
+enables an exponential of a two body operator to be re-expressed as either a sum (if the trans-
+
+formation is discrete) or integral (if the transformation is continuous) of one body operators
+
+that  are  functions  of  so-called  auxiliary  ﬁelds.59  In  conventional  DQMC,  as  is  commonly
+
+applied to Hubbard Hamiltonians that contain only density-density interactions, a discrete
+
+version  of  this  transformation  is  most  often  employed  because  of  its  relative  eﬃciency. 60
+
+Where  our  algorithm  diﬀers  from  these  implementations  is  in  its  use  of  a  continuous  HS
+
+Transformation.
+
+
+2.3    The Continuous Hubbard-Stratonovich Transformation for De-
+
+        coupling Ab Initio Hamiltonians
+
+In order to simplify the partition function into a form amenable to sampling for an ab initio
+
+Hamiltonian, a continuous HS Transformation must instead be performed.  This is because
+general two body operators are not amenable to discrete transformations.  The continuous
+
+HS transformation may be written as
+
+                                                     ∫ ∞
+                               e−∆τλˆv2/2 =    1√                         −λ∆τ ˆv,                                    (9)
+                                                 2π    −∞dφe−φ2/2eφ√
+
+where λ  denotes  a  constant,  ˆv  denotes  a  one  body  operator,  and φ  denotes  a  Gaussian-
+
+distributed auxiliary ﬁeld.  This transformation implies that, as long as a two body interac-
+
+tion can be rewritten as the square of one body operators, it can be decoupled.  While not
+inherently obvious, it can be shown that ab initio  potentials may be decoupled into such a
+
+sum of squares of one body operators.13 This may be done by ﬁrst reordering the potential
+
+
+
+
+
+
+
+
+
+
+
+
+                                                        8
+operators so that creation and annihilation operators are paired
+
+                                          ∑     N∑
+                                  ˆV  =12           Vαβαβijkl   ˆc†iαˆc†jβˆclβˆckα
+
+                                           αβ   ijkl
+                                              ∑     N∑
+                                     =− 12              Vαβαβijkl   ˆc†iαˆc†jβˆckαˆclβ
+                                               αβ  ijkl
+                                          ∑     N∑
+                                     =12            Vαβαβijkl   ˆc†iαˆckαˆc†jβˆclβ
+                                           αβ   ijkl
+                                              ∑     N∑  ( N∑           )ˆc†
+                                        − 12                   Vααααikkj  iαˆcjα
+                                               α    ij     k
+                                          ∑     N∑
+                                     =12            Vαβαβijkl   ˆc†iαˆckαˆc†jβˆclβ−∑ˆρα0                                   (10)
+                                           αβ   ijkl                            α
+
+in which  ˆρα0  =   1 ∑N
+                     2    ij (∑Nk Vααααikkj   )c†iαcjα.  Since the  ˆρα0 s are entirely comprised of one body
+operators, they can be combined into  ˆK.  The two body terms may be decoupled by recasting
+
+theVαβαβijkl    into a Hermitian supermatrix of dimension (2N)2×(2N)2 with two sets of indices,
+
+V(iα,kα),(lβ,jβ).  This supermatrix may then be decomposed via exact diagonalization (or an
+
+alternative decomposition method) into the form
+
+
+
+                                                       (2N)2∑
+                                  V(iα,kα),(lβ,jβ) =         R(iα,kα)γλγR∗(lβ,jβ)γ,                                   (11)
+                                                         γ
+
+where λγ  is the γ-th eigenvalue, and R(iα,kα)γ  is the (iα,kα)-th element of the γ-th eigen-
+
+vector.  Because the supermatrix is semi-positive deﬁnite for ab initio Hamiltonians (see the
+
+Supplement for a proof), λγ≥ 0.  This can be reinserted into Equation (10) to obtain
+
+
+                           (2N)2∑[∑                       ]     [∑                       ]
+                  ˆV  = 1               R(iα,kα)γˆc†iαˆckα   λγ        R∗(lβ,jβ)γˆc†jβˆclβ −∑       ˆρα0.               (12)
+                        2    γ     ikα                             ljβ                          α
+
+
+
+
+
+
+
+
+                                                            9
+Let  ˆργ≡∑ikαR(iα,kα)γˆc†iαˆckα.  Then,  ˆρ†γ≡∑jlβR∗(lβ,jβ)γˆc†jβˆclβ and
+
+
+
+                                                   (2N)2∑
+                                         ˆV  = 1         λγ{ˆργ, ˆρ†γ}−∑         ˆρα0.                                         (13)
+                                                4    γ                       α
+
+
+Manipulating this (see the Supplement for more details) yields the desired quadratic expres-
+
+sion for the two body operator
+
+
+                                       (2N)2∑
+                              ˆV  = 1         λγ[(ˆργ + ˆρ†γ)2− (ˆργ− ˆρ†γ)2]−∑             ˆρα0.                            (14)
+                                     8    γ                                             α
+
+
+This form is now directly amenable to the continuous HS Transformation of Equation (9).
+
+This yields
+
+
+                 ∑(2N)2                                   (2N)2∏(   1   )2∫∫ ∞                       φ2γ++φ2γ−
+            e− 18  γ   λγ∆τ[(ˆργ+ˆρ†γ)2−(ˆργ−ˆρ†γ)2] =            √                                      2
+                                                            γ       2π         −∞dφγ−dφγ+e−
+                                                                      √∆τλγ                 √∆τλγ
+                                                                 ×ei     2  φγ+(ˆργ+ˆρ†γ)e      2  φγ−(ˆργ−ˆρ†γ).       (15)
+
+
+As  two  sets  of  exponentials  must  be  decoupled,  two  sets  of  HS  ﬁelds, φγ−  and φγ+,  are
+
+present in the above.  If ⃗φ≡{φγ+,φγ−}, where γ = 1, 2,..., (2N)2 is deﬁned as the full set
+
+of auxiliary ﬁelds at a given imaginary time step,  then all of the one body operators and
+
+Gaussians may be combined to yield
+
+
+                                 ∑(2N)2                                   ∫ ∞
+                            e− 18   γ   λγ∆τ[(ˆργ+ˆρ†γ)2−(ˆργ−ˆρ†γ)2] =
+                                                                            −∞d⃗φp(⃗φ) ˆB(⃗φ),                          (16)
+
+where
+                                                √∆τλγ                 √∆τλγ
+                                   ˆB(⃗φ) =ei      2  φγ+(ˆργ+ˆρ†γ)e      2  φγ−(ˆργ−ˆρ†γ)                                  (17)
+
+
+and
+
+                                                                φ2γ++φ2γ−
+                                                  p(⃗φ) =e−         2  .                                                    (18)
+
+
+
+
+                                                             10
+Note that the up and down contributions to  ˆB(⃗φ) may further be partitioned into a product
+
+of up and down one body pieces  ˆB↑(⃗φ) ˆB↓(⃗φ).  Equation (16) may next be substituted into
+
+Equation (8) to yield                           ∫ ∞
+                                          [ L∏                                   ]
+                                 Ξ≈Tr                                              .                                  (19)
+                                              l   −∞d⃗φlp(⃗φl) ˆB↑(⃗φl) ˆB↓(⃗φl)
+
+Taking  the  trace  over  fermion  operators 61  produces  the  ﬁnal  expression  for  the  partition
+
+function
+
+                                 ∫ ∞
+                           Ξ≈
+                                  −∞d⃗φlp(⃗φl)Det[I +B↑(⃗φL)...B↑(⃗φ2)B↑(⃗φ1)]
+                             ×Det[I +B↓(⃗φL)...B↓(⃗φ2)B↓(⃗φ1)].                                               (20)
+
+
+2.4    Monte Carlo Sampling
+
+This resulting grand canonical partition function is a highly multidimensional integral over
+
+auxiliary  ﬁeld  space.   The  most  eﬃcient  way  to  obtain  observables  such  as  energies  and
+
+correlation functions from the partition function is thus to employ Monte Carlo sampling.
+
+While it is most common in conventional DQMC to sample all ﬁelds at once, we follow a
+
+more recent FT-AFQMC algorithm55 and sample the ﬁelds in a step by step and orbital by
+
+orbital fashion.  This aﬀords us the option of applying a constraint,  such as the phaseless
+
+constraint described below, at each interval.  In particular, each walker (e.g., random sample)
+
+in the simulations is initialized to have a weight of 1 and a trial density matrix, constructed
+
+from L short-time propagators,  ˆBT ,  such that the initial determinants may be written as
+
+Det[I +BT...BTBT ].   Note  that,  throughout  this  work,  we  use  a  mean  ﬁeld  trial  density
+matrix.  At each time slice and orbital, a new auxiliary ﬁeld is sampled and the corresponding
+
+trial density matrix is replaced with an updated one body operator.  Let φik  denote all of
+
+the ﬁelds sampled at time slice k for orbital i, and Mαik denote the resulting determinant
+
+                                    [     (L−k∏       )                                     ]
+                      Mαik =Det      I +         BTα   Bα(φik...φ1k)...Bα(⃗φ2)Bα(⃗φ1)        .                     (21)
+                                             l=1
+
+                                                         11
+α  denotes  spin,  as  before.   As  each  ﬁeld  is  sampled,  the  walker  weight  is  multiplied  by  a
+
+factor, W (φik), the ratio of the newly updated determinants to the previous determinants
+
+
+                                          W (φik) =   M↑ikM↓ik            .                                             (22)
+                                                       M↑(i−1)kM↓(i−1)k
+
+Once all ﬁelds are sampled, each walker’s observables may be computed based upon its ﬁnal
+
+determinants.  A weighted average may then be obtained over all walker determinants.  This
+
+process, starting from the trial density matrices, may then be repeated until observables of
+
+interest are converged.
+
+
+2.5    Background Subtraction
+
+As is clear from Equation (9), the positive eigenvalues obtained from a continuous HS Trans-
+formation  of  a  fully  ab  initio  Hamiltonian  result  in  complex  one  body  propagators.   This
+
+produces walkers with complex weights that span the complex plane.  Complex weights may
+
+cancel each other when averaged,  resulting in noise that is large and even uncontrollable.
+
+These are the symptoms of the so-called phase problem (a generalization of the sign problem
+
+for  real-valued  Monte  Carlo  algorithms  to  the  complex  plane).   While  the  phase  problem
+
+is  insurmountable,  it  may  be  mitigated  through  background  subtraction  and  importance
+
+sampling.13,62
+
+    In  background  subtraction,  the  magnitude  of  the  imaginary  part  of  the  propagators
+
+is  substantially  reduced  by  subtracting  a  background  estimate  of  the  true  densities.   In
+
+particular, subtracting⟨ˆργ + ˆρ†γ⟩MF  and⟨ˆργ− ˆρ†γ⟩MF  from  ˆργ + ˆρ†γ  and  ˆργ− ˆρ†γ  in Equation
+
+(14), leads to a new expression for the two body term
+
+
+                     (2N)2∑   {[(ˆργ + ˆρ†γ)−⟨ˆργ + ˆρ†γ⟩MF]2−[(ˆργ− ˆρ†γ)−⟨ˆργ− ˆρ†γ⟩MF]2}
+        ˆH2   =   18       λγ                                                                               ,    (23)
+
+                       γ
+
+where the⟨·⟩MF  expectation values are taken with respect to the mean ﬁeld trial density
+
+
+                                                         12
+matrices.
+
+    As detailed in the Supplement, recasting H2 in this form, engenders new one body terms
+
+that may be combined with the ﬁrst term in Equation (1).  The continuous HS transform
+
+can then be applied to this new two body term to decouple it into one body operators, and
+
+calculate the partition function and physical observables.
+
+    The⟨ˆργ + ˆρ†γ⟩MF  and⟨ˆργ− ˆρ†γ⟩MF  used in the background subtraction can, in principle,
+
+be  arbitrary.   Nevertheless,  the  closer  the  trial  densities  are  to  the  exact  densities,  the
+
+smaller  the  ﬂuctuations  in  the  exponential  and  the  better  the  results  will  be.   As  will  be
+
+demonstrated in the following section, mean ﬁeld trial densities are suﬃcient for suppressing
+
+most of the ﬂuctuations.  However, our results may be systematically improved by employing
+
+more accurate trial density matrices.
+
+
+2.6    Importance Sampling and the Phaseless Approximation
+
+For strongly correlated systems at low temperatures,  background subtraction may be not
+enough to control the phase problem eﬀectively. In such cases, importance sampling may also
+
+need to be employed.  In the context of AFQMC, importance sampling is used to dynamically
+
+adjust the center of the Gaussian distribution from which the auxiliary ﬁelds are sampled
+
+according to the current estimate of the wave function so as to sample the “most important”
+
+auxiliary ﬁelds at each interval.  The constant shift introduced for importance sampling is
+
+called the force bias.62
+
+    The force bias shifts,  ¯φγ+  and  ¯φγ−,  may be incorporated into the propagator given by
+
+Equation  (15)  by  subtracting  them  from  the  Gaussian-distributed  auxiliary  ﬁelds  at  each
+
+time slice and for each γ
+
+
+                     ˆB(φγ+− ¯φγ+,φγ−− ¯φγ−)
+                       √∆τλγ                                √∆τλγ
+                  =ei     2     (φγ+−¯φγ+)[ˆργ+ˆρ†γ−⟨ˆρ†γ+ˆργ⟩]e2     (φγ−−¯φγ−)[ˆργ−ˆρ†γ−⟨ˆργ−ˆρ†γ⟩]         (24)
+
+
+
+
+                                                        13
+Inserting background subtraction and force bias terms into Equation (17) results in the ﬁnal
+
+expression for the two body exponential used throughout this work
+
+
+            (2N)2∏    ∫ ∫ ∞
+e−∆τ ˆH2 =         1
+
+              γ   2π       −∞dφγ−dφγ+p(φγ+,φγ−)W′(φγ+, ¯φγ+,φγ−, ¯φγ−) ˆB(φγ+− ¯φγ+,φγ−− ¯φγ−).
+
+                                                                                                            (25)
+
+
+In the above, W′(φγ+, ¯φγ+,φγ−, ¯φγ−) denotes an additional weight factor which contains an
+
+amalgam of all shift-related and background subtraction constants (see the Supplement for
+
+more details) and p(φγ+,φγ−) is the same Gaussian distribution as used in Equation (18).
+
+When performing Metropolis MC, it is the total weight, which is the product of the weight
+
+given in Equation (22) and W′, that is ultimately sampled.  It can be approximately shown
+
+that optimal importance sampling is achieved when the shift is set equal to the expectation
+
+value of the corresponding one body operator,  ¯φi≈−⟨ˆvi⟩.  The optimal ﬁeld shift for each
+
+HS transform in Equation (25) is then
+
+                                      ⟨  √∆τλγ     [(ˆργ + ˆρ†γ)−⟨ˆργ + ˆρ†γ⟩MF]⟩
+                           ¯φγ+≈−      i                                             ,
+                                      ⟨√     2
+                           ¯φγ−≈−         ∆τλγ    [(ˆργ− ˆρ†γ)−⟨ˆργ− ˆρ†γ⟩MF]⟩.                             (26)
+                                            2
+
+
+The overall expectation value is typically computed using the density matrices calculated
+
+during a previous propagation step, while the⟨·⟩MF expectation values are taken with respect
+
+to the mean ﬁeld trial density matrices, as described above.  As illustrated in the following,
+importance sampling dramatically reduces the statistical error bars we would otherwise ob-
+
+serve.
+
+    Even making use of these advanced numerical techniques, phase problems still typically
+
+emerge during simulations of strongly correlated systems at suﬃciently low temperatures. 50,63
+
+To  control  the  phase  problem,  the  phaseless  approximation  may  be  invoked. 50  Similar  in
+
+spirit to the constrained path approximation used to curb the sign problem, the phaseless
+
+
+                                                       14
+approximation  introduces  a  constraint  that  conﬁnes  all  walkers  to  the  positive  real  axis.
+
+This  is  accomplished  by  ﬁrst  calculating  the  total  weight  (from  Equation  (22)  and W′)
+
+after each propagation step for each walker, which is typically complex, and then projecting
+
+it  onto  the  real  axis.   Moreover,  as  in  the  constrained  path  approximation,  any  walkers
+
+remaining with negative weights after this projection are killed, leaving only walkers with
+
+positive, real weights behind.  Because our propagators may also become complex, applying
+
+the phaseless approximation to the weights alone does not fully resolve the phase problem.
+
+To guarantee that our observables are physical, we furthermore ignore their typically small
+
+complex components during measurements.
+
+    As further described below, one of the key ﬁndings of this work is that, for many common
+
+molecules and models even at temperatures that near the ground state, we do not  need to
+employ the phaseless approximation to obtain meaningful results.  Consequently, the major-
+
+ity of the results reported below are produced using background subtraction and importance
+
+sampling alone.
+
+    As in previous ﬁnite temperature DQMC algorithms, we also employ a birth/death pop-
+
+ulation control scheme to control walker weights and stabilize our product of propagators. 64
+
+
+2.7    Observables
+
+In  order  to  calculate  energies,  the  expectation  value  of  the  Hamiltonian  must  be  taken.
+
+Drawing upon Wick’s Theorem to simplify expectation values over products of four or more
+
+fermion operators, the energy may be expressed as
+
+ ⟨ ˆH⟩ =∑       N∑                  ∑     N∑                        ∑     N∑
+                    Tiα,jαDαij + 12           Vαβαβijkl DαikDβjl + 12        Vααααijkl   (DαikDαjl−DαilDαjk).  (27)
+            α   ij                  α⁄=β  ijkl                       α   ijkl
+
+Dαij denotes the density matrix of electrons with spinα in the above.  These density matrices
+may  be  obtained  by  noting  that  they  are  directly  related  to  the  equal  time,  one  electron
+
+
+
+
+                                                        15
+Green’s functions, Dαij =δij−Gαji, where
+
+
+                               Gαij = Tr[ˆciαˆc†jα ˆBα(⃗φL) ˆBα(⃗φL−1)... ˆBα(⃗φ1)]
+                                       [          ITr[ ˆBα(⃗φL) ˆBα(⃗φL−1)... ˆBα(⃗φ1)]]
+
+                                    =
+                                        I +Bα(⃗φL)Bα(⃗φL−1)...Bα(⃗φ1)          ij.                                   (28)
+
+The  occupancies  of  electrons  with  spin α  reported  throughout  the  paper  are  obtained  by
+
+summing the diagonal terms of the one body density matrix, Dα,
+
+
+                                                           N∑
+                                               ⟨ ˆNα⟩ =       Dαii.                                                     (29)
+                                                          i=1
+
+3    Results and Discussion
+
+3.1    Molecules
+
+As a ﬁrst test of our formalism, we apply our ﬁnite temperature ab initio AFQMC algorithm
+
+to  a  range  of  molecular  species,  including  ﬁrst  and  second  row  atoms,  water  molecules,
+
+and the carbon dimer.  These species were selected not only because of their ubiquity, but
+
+also because all but the carbon dimer are amenable to exact diagonalization in a minimal
+
+basis  and  can  therefore  be  used  for  thorough  benchmarking.   In  Table  1,  we  present  the
+
+energies  we  obtain  for  the  beryllium  atom  in  the  MIDI  basis  using  exact  diagonalization,
+
+our ab initio ﬁnite temperature AFQMC algorithm, and mean ﬁeld theory as a function of
+
+inverse temperature.  As discussed for completeness in the Supplement, our mean ﬁeld theory
+
+replaces all two body operators with a product of a one body operator and a mean ﬁeld.
+The reported exact diagonalization results have been produced by an in-house code and are
+
+what we use as our exact benchmark.  All of the reported AFQMC results were obtained
+
+using ∆τ = 0.05 for β≥ 1 (or L = 20 for β < 1) with 128 walkers averaged over 20 blocks;
+
+any exceptions are noted in the captions.  Please refer to the Supplement for details about
+
+the error analysis performed.  As expected, mean ﬁeld energies most align with ED results
+
+                                                        16
+Table 1:  The internal energy of the Be atom at various inverse temperatures in the MIDI
+basis set, using ED (exact), AFQMC, and MFT. All energies are reported in Hartree.
+
+                             1/kBT         ED           AFQMC            MFT
+                              0.01      -10.81253      -10.812(7)      -10.80377
+                               0.1      -11.48668       -11.48(2)      -11.39578
+                                1       -13.99009      -13.991(5)      -13.82935
+                                5       -14.26004       -14.26(2)      -14.17466
+                               10       -14.39662      -14.395(2)      -14.30915
+                               20       -14.47835      -14.482(2)      -14.43693
+                               50       -14.48459      -14.485(1)      -14.47476
+                               100      -14.48460      -14.485(2)      -14.47504
+
+
+at high temperatures.  In contrast, AFQMC energies are within milliHartrees of the exact
+
+results throughout the temperature range studied.  Similar behavior is seen for He, Li, and
+
+H2, as presented in the Supplement.  We limit our comparison to ED to these species in this
+
+basis because of the relatively small number of orbitals involved;  AFQMC can readily be
+
+applied to larger systems and its accuracy can be systematically improved by increasing the
+number of samples taken and decreasing the imaginary time step sizes used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 1:  Occupancy of the nitrogen atom at diﬀerent chemical potentials for T  = 0.1 and
+T  =  1.0  Hartree/kB,  calculated  using  the  STO-6G  basis,  averaged  over  54  blocks.   The
+occupancy is calculated by summing up the diagonal terms of the one body density matrix,
+as in Equation (29).
+
+
+    Because this algorithm is constructed in the grand canonical ensemble, obtaining accurate
+energies for a given electron number necessitates determining the correct chemical potential
+
+                                                      17
+to achieve that ﬁlling.  In this work, we scan through chemical potentials to arrive at our
+
+desired occupancies.  This is made possible by the emergence of a step-like proﬁle reminiscent
+
+of the Fermi-Dirac distribution in occupancy vs.  chemical potential plots at temperatures
+
+for  which kBT ≪  ∆E,  where  ∆E  is  the  energy  diﬀerence  between  states  with  diﬀerent
+
+occupancies.  This proﬁle is depicted for the nitrogen atom in the STO-6G basis in Figure
+
+1  at  two  diﬀerent  illustrative  temperatures.   At  the  lowest  chemical  potentials,  all  of  the
+
+valence electrons in the nitrogen atom are stripped away, resulting in an average occupancy
+
+of twoiv As the chemical potential is increased, the occupancy is increased in a continuous
+
+fashion at high temperatures and in an increasingly step-wise fashion at lower temperatures.
+
+These step-like plateaus make chemical potential searches not only feasible, but simple and
+
+highly accurate, circumventing the immediate need for a canonical ensemble formalism.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 2:  Internal energy of the (a) H2O (STO-3G basis) and (b) C2  (STO-6G) molecules
+across a wide range of inverse temperatures using FT AFQMC, ED (exact), and mean ﬁeld
+theory.  The C-C and O-H bond lengths are 1.262 ˚A and 0.96 ˚A respectively, and the H-O-H
+bond angle is 109.5◦.  Exact ground state energies were obtained using the full conﬁguration
+interaction routine in Molpro;65,66 the full spectrum of exact excited state energies was too
+expensive to compute.  The inset highlights the energies observed in the low temperature
+regime.  AFQMC results for C2 are averaged over 100 blocks.  Note that the exact FT internal
+energies for C2 cannot be obtained due to system size.
+
+
+    In Figure 2,  we step beyond atomic species and present the internal energies of water
+
+  ivAlthough not depicted here, if even lower chemical potentials were employed, even the two remaining
+core electrons would be stripped resulting in no occupancy whatsoever.
+
+                                                        18
+and the carbon dimer as a function of inverse temperature.  Overall, AFQMC agrees very
+
+well with the exact results across the whole temperature regime from high to low tempera-
+
+tures.  In contrast, mean ﬁeld theory tends to overestimate the internal energy, as it does not
+
+capture correlated contributions.  Speciﬁcally, at high temperatures, these systems approach
+
+the classical limit and are dominated by one body kinetic and electron-nuclear contributions
+
+to  the  Hamiltonian,  which  are  also  well  captured  by  mean  ﬁeld  theory.   As  the  tempera-
+
+ture is lowered, the internal energy decreases as states with lower energies are favored.  At
+
+the same time, the structure of the two body interactions becomes perceptible.  In the low
+
+temperature limit, the system collapses almost entirely to the ground state and the energy
+
+approaches its zero temperature ground state value.  The mean ﬁeld energies also plateau
+
+at a value consistently larger than the exact result.  Interestingly, as is evident in Figure 2,
+mean ﬁeld theory makes the largest errors at intermediate temperatures.  This is because,
+
+at intermediate temperatures, the system occupies a range of very speciﬁc excited states, a
+
+situation that mean ﬁeld theory fails to capture.  At the lowest temperatures, evidence of
+
+the phase problem begins to emerge, as manifested by increasingly large error bars.  Even
+
+so, the results presented were obtained without the phaseless approximation.  This is par-
+
+ticularly fascinating because Table 1 and Figure 2 demonstrate that our ﬁnite temperature
+
+results come within milliHartrees of the exact ground state results.  This suggests that ﬁ-
+
+nite temperature internal energies, which near the ground state energy before a pernicious
+
+phase problem crops up, may powerfully serve as a “phase problem-light” way of obtaining
+
+ground state energies without explicitly simulating the ground state.  These plots may also
+
+hint at the fact that, in the ground state, averaging over blocks of simulations carried out
+to  a  ﬁnite β  before  a  catastrophic  phase  problem  sets  in  may  yield  better  statistics  than
+
+carrying out continuous simulations to inﬁnite β, as is commonly performed.  It is moreover
+
+clear from Figure 2 that C2  is far more correlated than H2O. Previous work suggests that
+
+C2 contains a complex quadruple bond,67 which accounts for its more correlated behavior.
+
+Indeed, the diﬀerence between the ﬁrst excited and ground state of H2O (.3863 Hartree) is
+
+
+                                                       19
+eight times greater than that for C2 (.04539 Hartree).  Regardless, AFQMC readily obtains
+
+highly accurate C2 internal energies given suﬃcient averaging.
+
+
+3.2   Ab Initio Solids
+
+As a demonstration of the applicability of our method to solids,  we calculate the internal
+
+energy of a one dimensional H10 chain at diﬀerent bond lengthsv with open boundary con-
+
+ditions, as shown in Figure 3.  The H10 chain in a small basis may be viewed as the simplest
+
+representation of a solid that still retains non-density-density terms within its Hamiltonian. 51
+
+Beyond its simplicity, what makes the hydrogen chain particularly illuminating is that its
+
+degree of correlation changes as its bond distances change.  In particular, as the hydrogen
+
+chain evolves from the equilibrium geometry in Figure 3 (a) to the stretched geometry in
+
+Figure 3 (b), the overlap between adjacent hydrogen atoms decreases resulting in a smaller
+
+band gap and increased multi-reference character, which leads to a larger mean ﬁeld error in
+
+Figure 3 (b) than in Figure 3 (a).  Even so, FT-AFQMC is robust regardless of bond length,
+and by extension, metallic vs.  insulating character.
+
+
+3.3    Multi-Orbital Hubbard Model
+
+Given the convincing results presented above for molecules and a model ab initio  solid, we
+also benchmark our algorithm on a notoriously strongly correlated model Hamiltonian, the
+
+two-band  Hubbard-Kanamori  Hamiltonian.   The  multi-orbital  Hubbard-Kanamori  model
+
+is a multi-band generalization of the Hubbard model that includes Hund’s coupling terms
+
+pivotal to the accurate description of many transition metal oxides,  such as the pnictides
+
+and ruthenates.68–71 Its Hamiltonian may be expressed as
+
+
+                          ˆH =  ∑          tmm′ij    ˆc†imαˆcjm′α−µ∑  ˆnimα +∑      ˆhi                           (30)
+
+                                ⟨i,j⟩,α,mm′                      imα             i
+
+   vHere, we constrain the geometry to have equal bond lengths between all hydrogens.
+
+
+
+                                                      20
+Figure 3: Internal energy of the one-dimensional H10 chain at its (a) equilibrium bond length
+and (b) an elongated bond length with the STO-6G basis set using FT AFQMC and mean
+ﬁeld theory.  The dashed black line labels the exact energy in the ground state. 52 Note that
+the exact FT internal energies cannot be obtained due to their prohibitive computational
+cost.  AFQMC results for kBT < 0.1 Hartrees are averaged over 80 blocks.
+
+
+where
+
+
+               ˆhi =U∑      ˆnim↑ˆnim↓ +U′ ∑                                           ˆnimαˆnim′α
+
+                         m                    m⁄=m′ ˆnim↑ˆnim′↓ + (U′−J) ∑m>m′,α
+                  +J ∑       (ˆc†
+                                im↑ˆcim′↑ˆc†im′↓ˆcim↓ + ˆc†im↑ˆcim′↑ˆc†im↓ˆcim′↓)                                       (31)
+                       m⁄=m′
+
+is the local intra-site interaction for site i.  ˆc†imα and ˆcimα are the creation and annihilation
+
+operators for an electron with spinα at orbitalm of sitei.  ˆnimα is the density operator of an
+electron with α spin at orbital m of site i. U  is the on-site intra-orbital Coulomb repulsion,
+
+U′ is the on-site inter-orbital Coulomb repulsion, and J  is the Hund’s exchange interaction.
+
+Assuming a spherically symmetric interaction and t2g  wave functions (the typical choice),
+
+U′ =U− 2J.72 While theU  andU′ density-density terms are readily amenable to standard
+
+DQMC, the Hund’s exchange terms result in a substantial sign problem that thwarts the
+
+direct application of most QMC techniques.73 Nevertheless, these same terms may be viewed
+
+as particular instances of the full ab initio Hamiltonian and consequently may be treated by
+
+the methods we have described above.
+
+
+                                                       21
+    To  demonstrate  the  applicability  of  our  method  to  this  more  challenging  model,  we
+
+calculate its energy on a 4×2 rectangular lattice with intermediate Hund’s coupling strength
+
+(J =U/4) at half-ﬁlling. Furthermore, we assume that hopping occurs only between adjacent
+
+sites within the same orbitals, i.e.,tmm′ij     =t⟨i,j⟩δmm′. Comparing the top and bottom panels of
+
+Figure 4, we see that the diﬀerence between the mean ﬁeld and exact results for the two-band
+
+Hubbard Model is signiﬁcantly larger than the same diﬀerence for the one-band Hubbard
+
+model,  demonstrating  that  the  two-band  model  is  signiﬁcantly  more  correlated  than  the
+
+one-band model.  Despite having structurally similar two body terms in their Hamiltonians,
+
+the  Hubbard-Kanamori  model  moreover  manifests  dramatically  stronger  correlation  than
+
+the molecules illustrated above.  The Hubbard-Kanamori model may therefore be viewed as
+
+a particularly challenging “ab initio” test case for algorithmic advances, such as improved
+trial density matrices, that may be needed for the more strongly correlated model systems to
+
+which we aspire to ultimately treat.  Regardless, the convergence of the internal energies with
+
+decreasing temperature suggests that these models are within reach of our methodology.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 4:  The internal energy of (a) the 4× 2, one-band Hubbard Model at U/t=4 and half-
+ﬁlling  and  (b)  the  two-band  Hubbard-Kanamori  Model  at  U/t=4,  J/t=1,  and  half-ﬁlling
+averaged over 56 walkers for 100 blocks using variants of FT AFQMC and mean ﬁeld theory
+over a range of temperatures.  Exact FT internal energies were not obtained due to their
+exorbitant computational cost.  The AFQMC results for the one-band Hubbard model are
+averaged over 10 blocks, while the two-band Hubbard-Kanamori model results are averaged
+over 100 blocks with 56 walkers.
+
+
+
+                                                       22
+3.4    The Phase Problem
+
+As demonstrated in the previous sections, ab initio Hamiltonians generally result in a phase
+
+problem.   To  gain  a  quantitative  understanding  of  the  severity  of  the  phase  problem  and
+
+therefore the eﬃcacy of our method for the range of Hamiltonians studied, we analyze the
+
+weight distributions and average phase angles of our walkers for C2 and H2O using both the
+
+free propagation and background subtraction versions of our algorithm, as well as for H10 at
+
+equilibrium and stretched bond lengths using just the background subtraction version of our
+
+algorithm.  We do not present Hubbard or Hubbard-Kanamori phase angles here because
+these models do not possess a phase problem for the ﬁllings employed in Section 3.3; we save
+
+a discussion of non-half-ﬁlling Hubbard-Kanamori results that possess a phase problem for
+
+a subsequent paper.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 5:  (a) The average absolute value of the phase angle at diﬀerent temperatures for
+the various systems investigated.  Dashed lines represent the free propagation results, while
+solid lines denote background subtraction results.  (b) The walker weight distribution of free
+propagation (outer circle) and background subtraction (inner circle) samples in polar coordi-
+nates for H2O at T  = 1 Hartree/kB.(c) The walker weight distribution in polar coordinates
+for  H2O  at  diﬀerent  temperatures  (outer  circle  for  high  temperature,  and  inner  circle  for
+lower  temperature)  with  background  subtraction.   In  both  (b)  and  (c),  each  empty  circle
+represents one walker.  Each circle’s polar angle denotes its walker’s complex phase, while
+each circle’s shading scales with the absolute value of its walker’s weight.  1280 walkers are
+plotted in each case.
+
+
+    As  is  illustrated  in  Figure  5(a),  free  propagation  (dashed  lines)  leads  to  phase  angles
+
+that  rapidly  increase  with  inverse  temperature,  reaching  90◦  even  after  just  a  few  inverse
+
+Hartree.  In contrast, when background subtraction (solid lines) is applied, the phase angle
+
+                                                        23
+increases at a much slower pace, so slow that even at low temperatures close to ground state,
+
+the  phase  problem  is  still  tractable.   Interestingly,  the  phase  problem  appears  to  plateau
+
+in  these  systems  at  intermediate  inverse  temperatures,  suggesting  that  most  of  the  phase
+
+problem stems from propagating down from a larger ensemble of states to a small subset of
+
+excited states, not from resolving between a handful of states and the ground state.  This is
+
+consistent with our previous observation that the largest amount of correlation is present at
+
+the same intermediate inverse temperatures.  To better understand the eﬀect of background
+
+subtraction as compared to free propagation, Figure 5(b) plots the walker weight distribution
+
+employing both techniques for H2O at T  = 1 Hartree/kB.  When freely propagated, walker
+
+weights tend to distribute evenly among all phase angle values (the outer circle) and they
+
+largely cancel each other in Monte Carlo averages, resulting in a very severe phase problem.
+Once background subtraction is applied (inner circle), all the walker weights tend to cluster
+
+around  a  phase  angle  of  zero,  with  walkers  with  larger  absolute  weights  carrying  smaller
+
+absolute phase angles.  This greatly reduces the cancellation in Monte Carlo averages, and
+
+improves the sampling eﬃciency.  Lastly, Figure 5(c) demonstrates the severity of the phase
+
+problem at diﬀerent temperatures taking H2O as an example.  In the high temperature limit,
+
+nearly all the walker weights are distributed on the real axis with similar absolute weights,
+
+as shown by the overlapping dark black circles on the outermost ring at 0 phase angle for
+
+T  = 100 Hartree/kB.  As the temperature is lowered to T  = 1 Hartree/kB  (middle ring),
+
+the  walkers  develop  larger  phase  angles  and  spread  over  a  larger  portion  of  phase  angle
+
+space.   When  the  temperature  is  decreased  further  to T  =  0.1  Hartree/kB  (inner  ring),
+
+walker weights nearly uniformly populate the full complex plane.  Altogether, the fact that
+the phase angle is well-behaved for the disparate ab initio examples studied here bodes well
+
+for this method.
+
+
+
+
+
+
+
+
+                                                        24
+4    Conclusions
+
+
+In summary, we report an ab initio FT-AFQMC method capable of high accuracy predictions
+
+across  a  wide  range  of  temperatures  for  molecules,  solids,  and  model  Hamiltonians  alike.
+
+We  ﬁnd  that  for  all  of  the  systems  presented,  the  phase  problem  at  ﬁnite  temperature  is
+
+signiﬁcantly smaller than the corresponding ground state phase problem and can therefore
+
+be eﬀectively controlled not only without invoking the phaseless approximation, but also only
+
+making use of easy-to-acquire mean ﬁeld trial density matrices.  This suggests a path toward
+
+exploiting ﬁnite temperature (or ﬁxed β) simulations to acquire ground state information.
+
+Our algorithm moreover beneﬁts from the lowO(N 3)−O(N 4) scaling characteristic of other
+AFQMC  algorithms,  which  places  warm  dense  matter,  solid  state,  and  condensed  matter
+
+applications within reach.  We look forward to ab initio  FT-AFQMC explorations of these
+
+systems in the near future.
+
+
+Acknowledgement
+
+B.R. and Y.L. thank James Shepherd, Garnet Chan, Shiwei Zhang, and Hao Shi for stim-
+
+ulating discussions,  and Tingwei Meng for providing a proof for the positive semi-deﬁnite
+
+property of the ab initio  supermatrix.  Y.L. thanks the Brown Presidential Fellowship and
+
+B.R. thanks NSF grant DMR-1726213 for ﬁnancial support.  This research was conducted
+
+using computational resources and services at the Brown University Center for Computation
+
+and Visualization.
+
+
+Supporting Information Available
+
+
+The following ﬁles are available free of charge.   Additional theoretical details and tabulated
+
+data.
+
+
+
+
+                                                     25
+References
+
+
+ (1)Jarrell,  M.;  Maier,  T.;  Hettler,  M.  H.;  Tahvildarzadeh,  A.  N.  Phase  diagram  of  the
+
+      Hubbard model:  Beyond the dynamical mean ﬁeld. EPL (Europhysics Letters) 2001,
+
+      56, 563–569.
+
+ (2)Schiﬀer, P.; Ramirez, A. P.; Bao, W.; Cheong, S.-W. Low Temperature Magnetoresis-
+
+      tance and the Magnetic Phase Diagram of La1−xCaxMnO3. Phys. Rev. Lett. 1995, 75,
+
+      3336–3339.
+
+ (3)Balakrishnan,  N.  Perspective:   Ultracold  molecules  and  the  dawn  of  cold  controlled
+
+      chemistry. J. Chem. Phys. 2016, 145, 150901.
+
+ (4)Bohn, J. L.;  Rey, A. M.;  Ye, J. Cold molecules:  Progress in quantum engineering of
+
+      chemistry and quantum matter. Science 2017, 357, 1002–1010.
+
+ (5)Keefe, D. Inertial conﬁnement fusion.      Annu. Rev. Nucl. Part. S. 1982, 32, 391–441.
+
+ (6)Betti, R.; Hurricane, O. Inertial-conﬁnement fusion with lasers.      Nat. Phys. 2016, 12,
+
+      435–448.
+
+ (7)Guillot, T. Interiors of giant planets inside and outside the solar system.      Science 1999,
+      286, 72–77.
+
+ (8)Glenzer, S. H.; Landen, O. L.; Neumayer, P.; Lee, R. W.; Widmann, K.; Pollaine, S. W.;
+
+      Wallace, R. J.; Gregori, G.; H¨oll, A.; Bornath, T.; Thiele, R.; Schwarz, V.; Kraeft, W.-
+      D.;  Redmer,  R.  Observations  of  Plasmons  in  Warm  Dense  Matter.  Phys.  Rev.  Lett.
+
+      2007, 98, 065002.
+
+ (9)Bartlett, R. J.;  Musia l, M. Coupled-cluster theory in quantum chemistry.      Rev.  Mod.
+      Phys. 2007, 79, 291–352.
+
+(10)Perdew, J. P.; Schmidt, K. Jacobs ladder of density functional approximations for the
+
+      exchange-correlation energy. AIP Conference Proceedings 2001, 577, 1–20.
+
+                                                       26
+(11)Medvedev, M. G.; Bushmarinov, I. S.; Sun, J.; Perdew, J. P.; Lyssenko, K. A. Density
+
+      functional theory is straying from the path toward the exact functional. Science 2017,
+
+      355, 49–52.
+
+(12)Foulkes,  W.  M.  C.;  Mitas,  L.;  Needs,  R.  J.;  Rajagopal,  G.  Quantum  Monte  Carlo
+
+      simulations of solids. Rev. Mod. Phys. 2001, 73, 33–83.
+
+(13)Motta, M.; Zhang, S. Ab Initio Computations of Molecular Systems by the Auxiliary-
+
+      Field Quantum Monte Carlo Method. arXiv:1711.02242 2017,
+
+(14)Mermin, N. D. Stability of the thermal Hartree-Fock approximation.        Ann. Phys. 1963,
+      21, 99–121.
+
+(15)Kou, Z.; Hirata, S. Finite-temperature full conﬁguration interaction.        Theor. Chem. Acc.
+
+      2014, 133, 1487.
+
+(16)Hirata,  S.;  He,  X.  On  the  Kohn–Luttinger  conundrum.        J.  Chem.  Phys. 2013,  138,
+
+      204112.
+
+(17)Santra, R.; Schirmer, J. Finite-temperature second-order many-body perturbation the-
+
+      ory revisited. Chem. Phys. 2017, 482, 355–361.
+
+(18)Mandal, S. H.; Ghosh, R.; Sanyal, G.; Mukherjee, D. A ﬁnite-temperature generalisation
+
+      of the coupled cluster method:  A non-perturbative access to grand partition functions.
+
+      Int. J. Mod. Phys. B 2003, 17, 5367–5377.
+
+(19)He, X.;  Ryu, S.;  Hirata, S. Finite-temperature second-order many-body perturbation
+
+      and  Hartree–Fock  theories  for  one-dimensional  solids:  An  application  to  Peierls  and
+
+      charge-density-wave  transitions  in  conjugated  polymers.  J.  Chem.  Phys. 2014,  140,
+
+      024702.
+
+(20)Hermes, M. R.; Hirata, S. Finite-temperature coupled-cluster, many-body perturbation,
+
+      and  restricted  and  unrestricted  Hartree–Fock  study  on  one-dimensional  solids:  Lut-
+
+                                                        27
+      tinger liquids, Peierls transitions, and spin-and charge-density waves. J. Chem. Phys.
+
+      2015, 143, 102818.
+
+(21)Jakliˇc, J.; Prelovˇsek, P. Lanczos method for the calculation of ﬁnite-temperature quan-
+
+      tities in correlated systems. Phys. Rev. B 1994, 49, 5065.
+
+(22)Eschrig, H. T¿ 0 ensemble-state density functional theory via Legendre transform.        Phys.
+
+      Rev. B 2010, 82, 205120.
+
+(23)Pittalis, S.; Proetto, C.; Floris, A.; Sanna, A.; Bersier, C.; Burke, K.; Gross, E. K. Exact
+
+      conditions in ﬁnite-temperature density-functional theory. Phys. Rev. Lett. 2011, 107,
+
+      163001.
+
+(24)Karasiev,  V.  V.;  Sjostrom,  T.;  Dufty,  J.;  Trickey,  S.  Accurate  homogeneous  electron
+
+      gas exchange-correlation free energy for local spin-density calculations. Phys. Rev. Lett.
+
+      2014, 112, 076403.
+
+(25)Smith, J. C.; Pribram-Jones, A.; Burke, K. Thermal corrections to density functional
+
+      simulations of warm dense matter. preprint 2015,
+
+(26)Dharma-wardana, M. C. Current issues in ﬁnite-T density-functional theory and warm-
+
+      correlated matter. Computation 2016, 4, 16.
+
+(27)Cytter, Y.; Rabani, E.; Neuhauser, D.; Baer, R. Stochastic Density Functional Theory
+
+      at Finite Temperatures. arXiv preprint arXiv:1801.02163  2018,
+
+(28)Groth,  S.;  Dornheim,  T.;  Sjostrom,  T.;  Malone,  F.  D.;  Foulkes,  W.;  Bonitz,  M.  Ab
+
+      initio exchange-correlation free energy of the uniform electron gas at warm dense matter
+
+      conditions. Phys. Rev. Lett. 2017, 119, 135001.
+
+(29)Karasiev, V. V.;  Calder´ın, L.;  Trickey, S. Importance of ﬁnite-temperature exchange
+
+      correlation for warm dense matter calculations. Phys. Rev. E 2016, 93, 063207.
+
+
+
+                                                         28
+(30)Georges, A.; Kotliar, G.; Krauth, W.; Rozenberg, M. J. Dynamical mean-ﬁeld theory
+
+      of strongly correlated fermion systems and the limit of inﬁnite dimensions. Rev. Mod.
+
+      Phys. 1996, 68, 13–125.
+
+(31)Kotliar, G.; Savrasov, S. Y.; Haule, K.; Oudovenko, V. S.; Parcollet, O.; Marianetti, C.
+
+      Electronic  structure  calculations  with  dynamical  mean-ﬁeld  theory.  Rev.  Mod.  Phys.
+
+      2006, 78, 865–951.
+
+(32)Kotliar, G.; Vollhardt, D. Strongly correlated materials: Insights from dynamical mean-
+
+      ﬁeld theory. Phys. Today 2004, 57, 53–60.
+
+(33)Hettler, M.; Tahvildar-Zadeh, A.; Jarrell, M.; Pruschke, T.; Krishnamurthy, H. Nonlo-
+
+      cal dynamical correlations of strongly interacting electron systems. Phys. Rev. B 1998,
+      58, R7475.
+
+(34)Hettler, M.; Mukherjee, M.; Jarrell, M.; Krishnamurthy, H. Dynamical cluster approx-
+
+      imation:  Nonlocal  dynamics  of  correlated  electron  systems.  Phys.  Rev.  B  2000,  61,
+
+      12739.
+
+(35)Rusakov,  A.  A.;  Zgid,  D.  Self-consistent  second-order  Greens  function  perturbation
+
+      theory for periodic systems. J. Chem. Phys. 2016, 144, 054106.
+
+(36)Welden, A. R.; Rusakov, A. A.; Zgid, D. Exploring connections between statistical me-
+
+      chanics and Greens functions for realistic systems:  Temperature dependent electronic
+
+      entropy  and  internal  energy  from  a  self-consistent  second-order  Greens  function.  J.
+      Chem. Phys. 2016, 145, 204106.
+
+(37)Zgid, D.; Gull, E. Finite temperature quantum embedding theories for correlated sys-
+
+      tems. New J. Phys. 2017, 19, 023047.
+
+(38)Zheng, B.-X.; Chung, C.-M.; Corboz, P.; Ehlers, G.; Qin, M.-P.; Noack, R. M.; Shi, H.;
+
+
+
+
+                                                        29
+      White, S. R.; Zhang, S.; Chan, G. K.-L. Stripe order in the underdoped region of the
+
+      two-dimensional Hubbard model. Science 2017, 358, 1155–1160.
+
+(39)Ceperley,  D.  M.  Path  integrals  in  the  theory  of  condensed  helium.        Rev.  Mod.  Phys.
+
+      1995, 67, 279–355.
+
+(40)Batrouni,  G.  G.;  Scalettar,  R.  T.  World-line  quantum  Monte  Carlo  algorithm  for  a
+
+      one-dimensional Bose model. Phys. Rev. B 1992, 46, 9051–9062.
+
+(41)Ceperley, D. M. Fermion nodes.        J. Stat. Phys. 1991, 63, 1237–1267.
+
+(42)Militzer, B.; Ceperley, D. M. Path Integral Monte Carlo Calculation of the Deuterium
+
+      Hugoniot. Phys. Rev. Lett. 2000, 85, 1890–1893.
+
+(43)Malone, F. D.; Blunt, N. S.; Shepherd, J. J.; Lee, D. K. K.; Spencer, J. S.; Foulkes, W.
+
+      M. C. Interaction picture density matrix quantum Monte Carlo. J. Chem. Phys. 2015,
+
+      143, 044116.
+
+(44)Malone, F. D.; Blunt, N. S.; Brown, E. W.; Lee, D. K. K.; Spencer, J. S.; Foulkes, W.
+
+      M. C.;  Shepherd, J. J. Accurate Exchange-Correlation Energies for the Warm Dense
+
+      Electron Gas. Phys. Rev. Lett. 2016, 117, 115701.
+
+(45)Schoof, T.;  Groth, S.;  Vorberger, J.;  Bonitz, M. Ab initio thermodynamic results for
+
+      the degenerate electron gas at ﬁnite temperature. Phys. Rev. Lett. 2015, 115, 130402.
+
+(46)Dornheim, T.; Schoof, T.; Groth, S.; Filinov, A.; Bonitz, M. Permutation blocking path
+      integral Monte Carlo approach to the uniform electron gas at ﬁnite temperature. The
+
+      Journal of Chemical Physics 2015, 143, 204101.
+
+(47)Takai, K.; Ido, K.; Misawa, T.; Yamaji, Y.; Imada, M. Finite-Temperature Variational
+
+      Monte  Carlo  Method  for  Strongly  Correlated  Electron  Systems.  J.  Phys.  Soc.  Jpn.
+
+      2016, 85, 034601.
+
+
+
+                                                        30
+(48)Claes, J.; Clark, B. K. Finite-temperature properties of strongly correlated systems via
+
+      variational Monte Carlo. Phys. Rev. B 2017, 95, 205109.
+
+(49)Gull,  E.;  Millis,  A.  J.;  Lichtenstein,  A.  I.;  Rubtsov,  A.  N.;  Troyer,  M.;  Werner,  P.
+
+      Continuous-time Monte Carlo methods for quantum impurity models. Rev. Mod. Phys.
+
+      2011, 83, 349–404.
+
+(50)Zhang,  S.;  Krakauer,  H.  Quantum  Monte  Carlo  Method  using  Phase-Free  Random
+
+      Walks with Slater Determinants. Phys. Rev. Lett. 2003, 90, 136401.
+
+(51)Motta, M.; Zhang, S. Ab initio computations of molecular systems by the auxiliary-ﬁeld
+
+      quantum Monte Carlo method. arXiv preprint arXiv:1711.02242  2017,
+
+(52)Motta, M.; Ceperley, D. M.; Chan, G. K.-L.; Gomez, J. A.; Gull, E.; Guo, S.; Jim´enez-
+
+      Hoyos,  C.  A.;  Lan,  T.  N.;  Li,  J.;  Ma,  F.;  Millis,  A.  J.;  Prokof’ev,  N.  V.;  Ray,  U.;
+
+      Scuseria, G. E.; Sorella, S.; Stoudenmire, E. M.; Sun, Q.; Tupitsyn, I. S.; White, S. R.;
+
+      Zgid, D.; Zhang, S. Towards the Solution of the Many-Electron Problem in Real Ma-
+
+      terials:  Equation  of  State  of  the  Hydrogen  Chain  with  State-of-the-Art  Many-Body
+
+      Methods. Phys. Rev. X  2017, 7, 031059.
+
+(53)White, S.; Sugar, R.; Scalettar, R. Algorithm for the simulation of many-electron sys-
+
+      tems at low temperatures. Phys. Rev. B 1988, 38, 11665–11668.
+
+(54)Scalettar,  R.  T.;  Moreo,  A.;  Dagotto,  E.;  Bergomi,  L.;  Jolicoeur,  T.;  Monien,  H.
+
+      Ground-state properties of the Hubbard model on a C60  cluster. Phys. Rev. B  1993,
+      47, 12316–12319.
+
+(55)Zhang, S. Finite-temperature monte carlo calculations for systems with fermions.        Phys.
+
+      Rev. Lett. 1999, 83, 2777.
+
+(56)Scalettar, R. T.; Scalapino, D. J.; Sugar, R. L. New algorithm for the numerical simu-
+
+      lation of fermions. Phys. Rev. B 1986, 34, 7911–7917.
+
+
+                                                        31
+(57)Fanto,   P.;   Alhassid,   Y.;   Bertsch,   G.   Particle-number   projection   in   the   ﬁnite-
+
+      temperature mean-ﬁeld approximation. Phys. Rev. C  2017, 96, 014305.
+
+(58)Van  Houcke,  K.;  Rombouts,  S.;  Pollet,  L.  Quantum  Monte  Carlo  simulation  in  the
+
+      canonical ensemble at ﬁnite temperature. Phys. Rev. E 2006, 73, 056703.
+
+(59)Hirsch, J. E. Discrete Hubbard-Stratonovich transformation for fermion lattice models.
+
+      Phys. Rev. B 1983, 28, 4059–4061.
+
+(60)Buendia,  G.  M.  Comparative  study  of  the  discrete  and  the  continuous  Hubbard-
+
+      Stratonovich transformation for a one-dimensional spinless fermion model. Phys. Rev.
+
+      B 1986, 33, 3519–3521.
+
+(61)Hirsch, J. E. Two-dimensional Hubbard model: Numerical simulation study.        Phys. Rev.
+
+      B 1985, 31, 4403–4419.
+
+(62)Purwanto, W.; Zhang, S. Quantum Monte Carlo method for the ground state of many-
+
+      boson systems. Phys. Rev. E 2004, 70, 056702.
+
+(63)Rubenstein, B. M.; Zhang, S.; Reichman, D. R. Finite-temperature auxiliary-ﬁeld quan-
+
+      tum Monte Carlo technique for Bose-Fermi mixtures. Phys. Rev. A 2012, 86, 053606.
+
+(64)White, S.; Scalapino, D.; Sugar, R.; Loh, E.; Gubernatis, J.; Scalettar, R. Numerical
+
+      study of the two-dimensional Hubbard model. Phys. Rev. B 1989, 40, 506–516.
+
+(65)Werner,  H.-J.;  Knowles,  P.  J.;  Knizia,  G.;  Manby,  F.  R.;  Sch¨utz,  M.;  Celani,  P.;
+      Gy¨orﬀy, W.; Kats, D.; Korona, T.; Lindh, R.; Mitrushenkov, A.; Rauhut, G.; Shama-
+
+      sundar, K. R.; Adler, T. B.; Amos, R. D.; Bernhardsson, A.; Berning, A.; Cooper, D. L.;
+
+      Deegan, M. J. O.;  Dobbyn, A. J.;  Eckert, F.;  Goll, E.;  Hampel, C.;  Hesselmann, A.;
+
+      Hetzer,  G.;  Hrenar,  T.;  Jansen,  G.;  K¨oppl,  C.;  Liu,  Y.;  Lloyd,  A.  W.;  Mata,  R.  A.;
+
+      May, A. J.;  McNicholas, S. J.;  Meyer, W.;  Mura, M. E.;  Nicklass, A.;  O’Neill, D. P.;
+
+      Palmieri,  P.;  Peng,  D.;  Pﬂ¨uger,  K.;  Pitzer,  R.;  Reiher,  M.;  Shiozaki,  T.;  Stoll,  H.;
+
+
+                                                        32
+      Stone, A. J.;  Tarroni, R.;  Thorsteinsson, T.;  Wang, M. MOLPRO, version 2015.1,  a
+
+      package of ab initio programs. 2015; see http://www.molpro.net.
+
+(66)Werner, H.-J.; Knowles, P. J.; Knizia, G.; Manby, F. R.; Sch¨utz, M. Molpro:  a general
+
+      purpose quantum chemistry program package. WIREs Comput Mol Sci 2012, 2, 242–
+
+      253.
+
+(67)Shaik, S.; Danovich, D.; Wu, W.; Su, P.; Rzepa, H. S.; Hiberty, P. C. Quadruple bonding
+
+      in C2 and analogous eight-valence electron species. Nat. Chem. 2012, 4, 195.
+
+(68)Aoki, H. Triplet superconductivity–spin vs. charge ﬂuctuations and fermiology.        Phys.
+
+      B 2006, 374, 229–234.
+
+(69)Koga, A.; Kawakami, N.; Rice, T.; Sigrist, M. Orbital-selective Mott transitions in the
+
+      degenerate Hubbard model. Phys. Rev. Lett. 2004, 92, 216402.
+
+(70)Piefke,  C.;  Lechermann,  F.  LDA+  slave-boson  approach  to  the  correlated  electronic
+
+      structure of the metamagnetic bilayer ruthenate Sr3Ru2O7. Phys. Status Solidi B 2011,
+
+      248, 2269–2275.
+
+(71)Si, Q.; Yu, R.; Abrahams, E. High-temperature superconductivity in iron pnictides and
+
+      chalcogenides. Nat. Rev. Mater. 2016, 1, 16017.
+
+(72)Georges,  A.;  de’Medici,  L.;  Mravlje,  J.  Strong  Correlations  from  Hund’s  Coupling.
+
+      Annu. Rev. Condens. Matter Phys. 2013, 4, 137–178.
+
+(73)Sakai,  S.;  Arita,  R.;  Aoki,  H.  Numerical  algorithm  for  the  double-orbital  Hubbard
+
+      model:  Hund-coupled  pairing  symmetry  in  the  doped  case.  Phys.  Rev.  B  2004,  70,
+
+      172504.
+
+
+
+
+
+
+
+
+                                                        33
+Figure 6:  Table of Contents (TOC)
+
+
+
+
+
+
+
+
+
+
+
+
+                   34

@@ -1,0 +1,957 @@
+ STRONG ELECTRON CORRELATION FROM PARTITION DENSITY
+                                             FUNCTIONAL THEORY
+
+
+
+
+
+                  Yi Shi                                      Yuming Shi                                 Adam Wasserman
+       Department of Chemistry                Department of Physics and Astronomy                    Department of Chemistry
+           Purdue University                              Purdue University                              Purdue University
+       West Lafayette, IN 47906                       West Lafayette, IN 47906                       West Lafayette, IN 47906
+         shi427@purdue.edu                              shi449@purdue.edu                             awasser@purdue.edu
+
+
+
+                                                         September 12, 2023
+
+                                                             ABSTRACT
+
+          Standard approximations for the exchange-correlation (XC) functional in Kohn-Sham density func-
+          tional theory (KS-DFT) typically lead to unacceptably large errors when applied to strongly-correlated
+          electronic systems. Partition-DFT (PDFT) is a formally exact reformulation of KS-DFT in which
+          the ground-state density and energy of a system are obtained through self-consistent calculations on
+          isolated fragments, with a partition energy representing the inter-fragment interactions. Here we show
+          how typical errors of the local density approximation (LDA) in KS-DFT can be largely suppressed
+          through a simple approximation, the generalized overlap approximation (GOA), for the partition
+          energy in PDFT. Our method is illustrated on simple models of one-dimensional strongly-correlated
+          linear hydrogen chains.  The GOA, when used in combination with the LDA for the fragments,
+          improves the LDA dissociation curves of hydrogen chains and produces results that are comparable
+          to those of spin-unrestricted LDA, but without breaking the spin symmetry.  GOA also induces a
+          correction to the LDA electron density that partially captures the correct density dimerization in
+          strongly-correlated hydrogen chains. Moreover, with an additional correction to the partition energy,
+          the approximation is shown to produce dissociation energies in quantitative agreement to calculations
+          based on the Density Matrix Renormalization Group method.
+
+1    Introduction
+
+Perdew’s Jacob’s ladder of approximations to the exchange-correlation (XC) energy functional Exc[n] [1] provides
+a map that guides us toward the goal of finding usefully accurate functionals for Kohn-Sham [2] and Generalized
+Kohn-Sham [3] Density Functional Theory (DFT). One of the greatest challenges at every step of the ladder is the
+description of strongly-correlated electronic systems. The local density approximation (LDA), the first density functional
+approximation (DFA) to the XC functional, typically fails when applied to strongly-correlated systems.  A simple,
+representative case is that of a closed-shell molecule stretched beyond its equilibrium bond length, when its ground
+state wavefunction cannot be accurately represented by a single Slater determinant.  Near-degeneracies present at
+the stretched confirguration lead to large static-correlation errors in LDA calculations [4, 5, 6]. The LDA may yield
+quantitatively correct energies in the weakly-correlated region near the equilibrium bond length, but overestimates the
+energy significantly as the molecule is stretched. DFAs at higher rungs of the ladder, including the generalized gradient
+approximation (GGA)[7, 8], meta-GGA[9, 10], and hybrid functionals[11, 12, 13], suffer from similar problems. Those
+DFAs do account for a certain fraction of correlation effects, but they typically continue to fail in the presence of strong
+electron correlation[14, 15].
+Strong electron correlation plays a central role in many exotic properties of condensed matter, such as high-temperature
+superconductivity[16, 17], quantum Hall effects[18, 19], and Mott-type metal-insulator transitions[20]. Various methods
+that lie outside of the KS-DFT framework have been developed for treating such systems.  Some of these lead to
+quantitatively correct results by adding corrections to one-electron theories.  For instance, in the popular DFT+U
+method [21, 22], a somewhat ad hoc parameter, Hubbard U, can be imposed on certain states of the system to fix
+                                STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+the errors caused by XC functionals in KS-DFT. Many-body methods where the one-electron approximation is not
+applied, such as the dynamical mean field theory (DMFT)[23, 24, 25] and the density matrix renormalization group
+(DMRG)[26, 27, 28] method, are also powerful tools for strongly correlated systems, but they are typically much more
+computationally expensive than DFT.
+Linear chains of hydrogen atoms are among the simplest models that can reveal the effects of strong electron correlation.
+They are computationally tractable and have been well investigated by researchers from diverse areas[29, 30, 31, 32, 33,
+34, 35, 36]. Despite their simplicity, linear hydrogen chains embody richer chemical complexities than simpler models
+such as the Hubbard model, so they can be used as step stones toward realistic materials of the strongly-correlated type.
+In particular, the hydrogen chains display characteristics of strongly-correlated physics when the interatomic distances
+increase beyond equilibrium separations. Here we study simplified models in one dimension (1D) that retain some
+of the essential properties of their three-dimensional counterparts. We study 1D strongly correlated hydrogen chains
+using a fragment-based DFT approach, Partition-DFT (PDFT)[37, 38], and demonstrate that a simple approximation to
+the partition energy functional of PDFT [39] captures key signatures of strongly-correlated physics, as demonstrated
+through detailed comparisons with numerically exact DMRG calculations [34].
+We begin by summarizing the essential background of Partition-DFT in Sec.II, where we also introduce an extension
+of a recent Overlap Approximation [39] to the partition energy (GOA). After providing computational details in
+Sec.III, we illustrate in Sec.IV how restricted LDA dissociation curves of 1D Hydrogen chains are corrected by the
+GOA toward the unrestricted LDA energies but without breaking the correct spin symmetry. Another key signature
+of strongly-correlated physics, the dimerization of electron density, is discussed in Sec.V, where we demonstrate
+numerically that the GOA provides a dimerization measure lying roughly in between the incorrect LDA values and
+those of exact DMRG calculations. Finally, we discuss in Sec.VI a possible correction to the GOA that brings LDA
+energies even closer to exact DMRG results.
+
+2    Partition-DFT
+
+PDFT [37, 38] is a formally exact reformulation of KS-DFT in which a system of interacting fragments is mapped onto
+one of non-interacting fragments with the same total density. The ground state energies {Eα} and densities {nα} of
+these non-interacting fragments are obtained through self-consistent KS-DFT calculations that minimize the sum of
+fragment energies Ef = ∑α Eα[nα] under the constraint:
+
+                                                     nf(r) = ∑        nα(r) = nM(r),                                                                  (1)
+                                                                  α
+ensuring that the sum of fragment densities nf(r) and the true ground state density of the entire system nM(r) are
+equal. A one-body local potential enforcing the constraint of Eq. (1), the partition potential vp(r), acts as the Lagrange
+multiplier in this minimization. The total energy in PDFT is calculated as
+                                                  E[{nα}] = Ef[{nα}] + Ep[{nα}],                                                             (2)
+where the partition energy Ep is the contribution from vp(r) to the total energy due to its presence in the fragment KS
+equations, accounting for the interaction between fragments. The partition potential vp(r) is given by the functional
+derivative vp(r) = δEp[{nα}]/δnα(r) at the minimizing densities. The partition energy in PDFT can be decomposed
+into four non-additive KS components:
+                                             Ep[{nα}] =T nads    [{nα}] + Enadext [{nα}]
+                                                             + EnadH   [{nα}] + Enadxc  [{nα}],                                                       (3)
+where, for instance, Enadxc  [{nα}] = Exc[nf] − ∑α EXC[nα].
+With Ef  and Ep  accounting for intra- and inter-fragment interactions, respectively, PDFT is in principle exactly
+equivalent to KS-DFT, that is, it produces the same results as KS-DFT for a given DFA (see for example Fig.1).
+However, PDFT offers additional flexibility as one can construct unique approximations from fragment properties,
+making it possible to go beyond approximate KS-DFT. In particular, in the overlap approximation (OA) for binary
+fragmentation [39, 40], the partition energy of Eq.(3) is approximated by multiplying its XC-component by an overlap
+functional SOA[{nα}] of the fragment densities:
+                                             EOAp    = T nads     + Enadext  + EnadH    + SOAEnadXC .                                                      (4)
+For a system partitioned into two fragments A and B, defining the overlap as{∫ √                 }
+
+                                           SOA[nA, nB] = erf          2        nA(r)nB(r)dr         ,                                                    (5)
+
+
+                                                                       2
+                                STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+has  been  shown  to  yield  quantitatively  correct  LDA  and  GGA  dissociation  curves  for  singly-bonded  diatomic
+molecules[39].  The explanation is simple and physically sound:  When applied in a spin-restricted manner, stan-
+dard DFAs like LDA typically lead to a static correlation error for stretched molecules. Consider H2: The molecule
+remains a spin-singlet in the dissociation limit and, with the exact condition that n↑(r) = n↓(r), fractional spins must
+be assigned to the isolated atoms.  As is well known, most DFAs lead to incorrect energies for such fractional-spin
+calculations [41].  A spin-unrestricted KS-DFT calculation will improve the description of molecular dissociation
+beyond the Coulson-Fischer point[42], but good energies are obtained at the expense of breaking the symmetry of
+the spin densities [43, 44, 45]. The static-correlation error of restricted LDA for stretched H2 is entirely contained in
+Enadxc  [{nα}] [40], and the overlap functional of Eq.(5), when used within Eq.(4), suppresses this error as the molecule
+is stretched while conserving the correct spin symmetry.  As an error function of the density overlap, SOA  has a
+range between 0 and 1.  For molecules with small bond lengths near equilibrium, SOA stays close to 1 and has no
+noticeable impact on the original Ep in this range of bond lengths. When the system is stretched, however, and it starts
+experiencing the effects of strong correlation, SOA gradually descends so that the static correlation error inherent in
+Enadxc   is removed without breaking the spin symmetry.
+We strive to obtain similar results for hydrogen chains, i.e. improving the energies without breaking the spin symmetry.
+The OA is a malleable approximation in that its form can be tailored to various situations [40].
+We define here the generalized overlap approximation (GOA) as the expression of Eq.(4) but with SOA replaced by:
+                                                                             ∫ √                     
+                                                                   2      ∑
+                                   SGOA[{nα}] = erf         Nf − 1                   nα(r)nβ(r)dr ,                                          (6)
+                                                                         ⟨α,β⟩
+where Nf  denotes the number of fragments. The symbol ⟨α, β⟩ means that the sum is over all nearest neighbors among
+the fragments. Eqs.(4) and (6) will be shown here to not only achieve the goal of correcting the LDA energies without
+breaking symmetries, but also capturing other key signatures of the strongly-correlated physics that manifests when
+stretching bonds.
+
+3    Computational Details
+
+All calculations are done on 1D hydrogen chains under the Born-Oppenheimer approximation. The nuclei (protons, in
+this case) are evenly spaced at fixed coordinates in a 1D box with open boundary conditions. The exact ground-state
+properties of 1D hydrogen chains are computed with DMRG using ITensor[46]. Atomic units are used throughout.
+KS-DFT is implemented in MATLAB on a 1D real-space grid[47, 48] for comparison with DMRG. The kinetic energy
+in KS-DFT is computed on the grid with a sixth-order finite-difference approximation[47]. The Hartree and external
+terms are integrated directly on the grid. To avoid the complication resulting from divergences of the bare Coulomb
+interaction in 1D, the electrostatic interactions are represented by a soft Coulomb potential
+                                                 Coulomb    →    soft Coulomb
+                                                     ZZ′                 √
+                                                   |x − x′|    →             ZZ′1 + |x − x′|2 ,                                                             (7)
+
+where x and x′ are the positions of the two particles experiencing the electrostatic interaction with their charges denoted
+by Z and Z′. LDA is used here for the XC energy. The 1D LDA exchange and correlation functionals are obtained
+based on the exact exchange and correlation energy of a 1D homogeneous electron gas[49, 50], respectively.
+PDFT is implemented in 1D by self-consistently solving each fragment with 1D KS-DFT. T nads     in Eq. (3) is calculated
+directly through a density-to-potential inversion[51, 52], and we use LDA again for both the fragment XC energies
+and EnadXC  in PDFT. As mentioned in Sec. 1, the results of KS-DFT are reproduced exactly by PDFT when the same
+DFA is used in both calculations. This is verified with a numerical calculation on a 1D hydrogen molecule (H2). Fig.
+1 shows (a) the dissociation curve (energy per atom as a function of bond length R) of H2 and (b) the ground-state
+electron density of H2 at R = 4, calculated with KS-DFT and PDFT using LDA as the DFA. In PDFT, the molecule is
+partitioned as two fragments with one hydrogen atom in each. It is evident from Fig. 1 that both the energy and the
+density from KS-DFT are exactly reproduced by PDFT.
+
+
+
+
+
+
+
+                                                                       3
+                             STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 1:  (a) Dissociation curve (energy per atom) of H2 calculated with KS-DFT (in orange) and PDFT (in blue) in
+1D using the same DFA (LDA) for the XC energy functional. (b) Electron density of 1D H2 obtained from KS-DFT (in
+orange) and PDFT (in blue) calculations using LDA.
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                  4
+                               STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 2:  (a) Dissociation curve of H2 calculated by combining LDA and GOA (LDA-GOA, blue) in PDFT. LDA (solid
+orange) and ULDA (dashed orange) curves are obtained through KS-DFT calculations for comparison. (b) Non-additive
+components of Ep, plotted as functions of R. LDA is used for EnadXC  and GOA is not applied. The repulsion between
+nuclei VNN  is added to Enadext  + EnadH    so that they are in the same order of magnitude with T nads     and EnadXC .
+
+4    Dissociation Curves
+
+Analogous to the case of diatomic molecules, a linear chain of atoms experiences effects of strong static correlation as
+the inter-nuclear separations R are stretched beyond their equilibrium values. When standard DFAs are used in KS-DFT
+to compute the dissociation curves of hydrogen chains, static-correlation errors emerge in the large R regions. A density
+functional method that can be used for strongly correlated systems must, at least, provide a quantitative treatment for
+these large-R regions of dissociation curves.
+We begin by testing the GOA of Eqs.(4) and (6) on a 1D H2 molecule. For H2 in 3D, the LDA-OA of Eqs.(4-5) has
+been shown to yield excellent agreement with unrestricted LDA energies, without breaking the spin symmetry [39].
+Since the GOA of Eq.(6) reduces to the OA of Eq.(5) for the case of only two fragments, we expect to obtain similar
+results here, but it is important to check because 1D (with soft Coulomb interactions) differs from 3D. Fig. 2(a) shows
+the dissociation curve (energy per atom) of 1D H2 calculated by combining GOA and LDA in PDFT, compared with the
+KS-LDA (solid orange) and unrestricted KS-LDA (ULDA, dashed orange). In the weakly-correlated regime (R near the
+equilibrium bond length), the three curves are almost the same. Unrestricted KS-LDA does not break the spin symmetry
+in that range of R.  SGOA stays close to 1 and thus does not have a significant impact on Ep.  When the molecule
+is stretched beyond the Coulson-Fischer point (R = 3.4a.u.), ULDA produces lower energy by breaking the spin
+symmetry. As H2 approaches the dissociation limit, EH2LDA(R = 5) = −1.256a.u. and EH2ULDA(R = 5) = −1.298a.u.
+
+
+                                                                     5
+                               STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 3:   (a) Dissociation curve of H4 calculated with three methods (LDA, ULDA, and LDA-GOA). (b) Dissociation
+curve of H10 calculated with three methods (LDA, ULDA, and LDA-GOA).
+
+
+The LDA-GOA calculation yields EH2LDA−GOA(R = 5) = −1.284a.u. Although the LDA-GOA does not reproduce the
+ULDA energy at R = 5a.u. as closely as it does in 3D, it corrects about 70% of the LDA static-correlation error (as
+measured with respect to ULDA) without breaking the spin symmetry.
+Panel (b) of Fig.  2 shows the four non-additive components of Ep in Eq.  (3) as functions of R, all extracted from
+bare LDA PDFT calculations done without the GOA. As R → ∞, the only term remaining positive is EnadXC , which
+contains a significant fraction of the static correlation error. The sum of Enadext , EnadH   , and the inter-nuclear repulsion
+VNN vanishes in the dissociation limit. The non-additive kinetic energy T nads     is negative when R = 5a.u., but it has
+also been shown to vanish asymptotically as R → ∞[40].
+We now examine the performance of the GOA on hydrogen chains where, interestingly, the static-correlation error of
+the LDA is suppressed even more significantly than in H2 as the number of hydrogen atoms increases. Dissociation
+curves are shown in panels (a) and (b) of Fig.3 for H4 and H10, respectively. Similar to the case of H2, the LDA-GOA
+energies remain indistinguishable from LDA and ULDA when R ≲ 3.6a.u. (SGOA ∼ 1 in those regions). For larger
+separations (R ≳ 3.6a.u.), SGOA gradually decreases and removes the error contained in Enadxc   . At R = 5a.u., the GOA
+ends up rectifying about 74% and 78% of the error caused by the LDA for H4 and H10, respectively.
+
+
+
+
+
+
+
+                                                                    6
+                                 STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+5    Dimerization of Electron Density
+
+The resonating valence bond (RVB) state of quantum spin chains has received constant attention since Anderson
+described a copper oxide superconductor as such a state in 1987[53]. The idea is based on the fact that adjacent spins
+in the lattice can form dimers in multiple ways. The term “dimer" here refers to strong spin-spin correlation between
+adjacent spins. A system in an RVB state is considered to be resonating among all possible dimerized states. Fig. 4 is
+an illustration of a linear spin chain resonating between two dimerized states, in which strong spin-spin correlation
+occurs between different pairs of adjacent spins. The ground state of this chain is described by the average of these two
+states, so the interactions between each two adjacent spins are equal throughout the entire system.
+For a chain with a finite length, this translational symmetry is broken and spin dimerization occurs in the ground state.
+A measure of spin dimerization can be defined as the difference between two spin-spin correlation functions[54]:
+                                                   ∆N(i) = |⟨Si · Si+1⟩ − ⟨Si−1 · Si⟩|,                                                            (8)
+in which N is the number of sites/spins in the chain, and index i denotes the i-th site in the lattice. This dimerization
+measure compares the strengths of interactions between two pairs of adjacent spins on the two sides of site i.  The
+greater ∆N  is, the more dimerized the chain becomes. In conformal field theory (CFT), it has been shown that this
+measure decays as the number of sites grows in the chain following a power law[54], that is,
+                                                                    [         (πi   )]−d
+                                                        ∆N(i) ∝       N sin      N         ,                                                                  (9)
+
+where the exponent d is a system-dependent parameter. For a spin-1/2 Heisenberg model, CFT predicts d = 1/2.
+Motta et al. discovered a similar dimerized state of three-dimensional hydrogen chains, and concluded that the decay
+of the dimerization follows the same power-law order as spin chains do while the number of atoms in the chain
+increases[36]. For a finite-size hydrogen chain with open boundary conditions, the dimerization results from the open
+ends of chains, which can be viewed as a local perturbation to the density. As the size of a chain grows, that perturbation
+has less and less influence on the atoms far away from the ends. The definition of a dimerization measure is borrowed
+from Eq. (8):  the difference between the strengths of two adjacent H-H bonds on both sides of the i-th atom.  The
+strength of a bond is usually represented by the electron density at the bond critical points (BCP)[55, 56], i.e., the local
+minima in electron density, and thus, the dimerization measure can be simply represented by the difference between
+two adjacent minima of the density on the two sides of the i-th atom:
+                                                                    ⏐⏐⏐ni+1, i            ⏐⏐⏐ .                                                                (10)
+                                                       ∆N(i) =         BCP  − ni, i−1BCP
+
+We now explore the existence of such a power-law order in 1D hydrogen chains with PDFT. For simplicity, we studied
+the density dimerization in the center of the chains. Choosing i = N/2 in Eq. (10) gives
+                                                 ∆mid                                            ⏐⏐ .                                                       (11)
+                                                   N    = ∆N(N/2) = ⏐⏐nmidBCP − nminBCP
+For instance, as demonstrated in Fig. 5(a), nmidBCP and nminBCP are the two density minima on two different sides of the
+fifth atom in H10. One may conclude from Eq. (9) that
+                                                                 ∆midN   ∝ N−d                                                                             (12)
+if the dimerization in hydrogen chains also decays as a power-law order like spin chains.
+Fig. 5(b) plots the dimerization measure for a series of hydrogen chains with different sizes, calculated with DMRG at a
+fixed interatomic distance R = 3a.u. To elucidate how the strength of the electron-electron interaction (Vee) influences
+
+
+
+
+
+
+
+
+
+Figure 4:  Illustration of two dimerized states of a spin chain, where the solid and dashed lines represent strong and
+weak interactions between spins, respectively.
+
+
+                                                                         7
+                                 STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 5: (a) Dimerized electron density of H10, associated with the alternative presence of strong and weak bonds
+along the chain. The difference between the two dashed lines defines the dimerization measure ∆N. (b) Dependence
+of ∆midN    on the size of hydrogen chains (R = 3a.u.) computed with DMRG. The electron-electron interaction Vee in
+DMRG is adjusted to study the effect of interaction strength on dimerization order.
+
+
+the presence of dimerization, densities are calculated by tuning the strength of the electron-electron interaction. The
+effective interaction, V ′ee, is set to be in 0, 25%, 50%, 75%, and 100% of the strength of the original Vee. The linearity
+of those logarithm plots indicates the validity of Eq. (12). The magnitude of ∆N represents the extent of the density
+dimerization in hydrogen chains, and the slope corresponds to the exponent d in Eq. (12), which measures the decay
+rate of the dimerization as the size of the chain increases.  Table 1 lists the slopes and coefficients of determination
+for all data sets in Fig. 5(b). When the electrons are non-interacting (V ′ee = 0), the power law clearly breaks down.
+As V ′ee increases from 0 to 100% of Vee, we observe an increase in the linearity, verifying that the presence of the
+power-law order in the decay of density dimerization is indeed a result of the electron-electron interaction. The linearity
+emerges even when the interaction is weak (V ′ee = 0.25Vee). We also notice that different interaction strengths lead to
+different values for d. According to Table 1, d increases as V ′ee increases from 0 to 0.5Vee, where it reaches a maximum
+of d ≈ 0.724, but further increasing the interaction strength above 50% leads to a decrease in the value of d. For the
+fully interacting system, d ≈ 0.566.
+
+                      Table 1: Slopes d and coefficients of determination ⟨R2⟩ of the plots in Fig. 5(b).
+
+
+                                                 V ′ee/Vee            Slope (d)         ⟨R2⟩
+                                                   0.00                 -0.101              0.0174
+                                                   0.25                 0.686              0.9784
+                                                   0.50                 0.724              0.9997
+                                                   0.75                 0.644              0.9997
+                                                   1.00                 0.566              0.9998
+
+We now compare the density dimerization measure in hydrogen chains obtained via PDFT with and without the GOA.
+As is demonstrated in Fig. 6, all of the three methods (DMRG, LDA, and LDA-GOA) produce linear log ∆N −log(1/N)
+plots. According to Fig. 6, not only does the LDA underestimate the magnitude of ∆N  for all the hydrogen chains
+
+
+                                                                         8
+                               STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 6:   Dependence of ∆midN    on the size of hydrogen chains (R = 3a.u.). Results are calculated with DMRG (in
+green), LDA (in blue), and LDA-GOA (in red).
+
+
+listed above, but it also overestimates d by ∼ 80%.  The underestimation of the magnitude of ∆N  by LDA implies
+that it generally underestimates how dimerized the electron density can be in hydrogen chains.  Furthermore, the
+overestimation of the slope indicates that the LDA causes the dimerization to decay too rapidly as the hydrogen chain
+grows. By using the GOA in PDFT, both ∆N and d improve significantly over the LDA. The magnitudes of ∆N are
+closer to DMRG results for all hydrogen chains, and the slope d is predicted to be 0.855, a 30% improvement.
+This improvement can be mainly attributed to the density correction brought by the GOA, which can be seen also from
+the corresponding exchange-correlation potentials. Here, we first use the simple example of H2 to demonstrate this
+correction. Fig. 7(a) shows the ground-state density of a 1D hydrogen molecule (H2, R = 5a.u.) computed with the
+three methods: DMRG, LDA, and LDA-GOA. Panel (b) of Fig. 7 compares the exchange-correlation potential vXC(x)
+obtained from inverting the three densities in panel (a). Out of the three densities, the (exact) DMRG density is the
+most localized around the nuclei, and the LDA density is the most delocalized; the GOA-LDA density falls in between.
+The XC potential inverted from the exact density (in green in panel (b)) exhibits sharp valleys around the nuclei and a
+high barrier at the BCP of the H-H bond, while the LDA potential only has two shallow valleys along with a much
+lower barrier in between the nuclei. This contrast in the potentials accounts for the differences in density localization
+seen in panel (a). The GOA-LDA potential shows a higher barrier than the LDA at the BCP, whereas the valleys near
+the nuclei are almost the same as those in the LDA potential.
+Similar corrections to the electron densities and the corresponding XC potentials occur in the case of the hydrogen
+chains. Unlike the case of H2, we are now more interested in the extent of density dimerization present in the chain.
+Fig. 8(a) shows the ground-state density of H10 (R = 3). DMRG produces a density in which electrons form stronger
+dimers than LDA. In other words, LDA underestimates the difference between strong and weak H-H bonds in the chain.
+Correspondingly, we see that the XC potential corresponding to the DMRG density displays four high barriers and five
+low barriers at the BCPs in panel (b) of Fig. 8, while the heights of barriers in the LDA XC potential are considerably
+similar to each other. The GOA leads to a correction to the LDA density and produces results closer to those of DMRG.
+For most of the dimers (except for the two at the ends of the chain), the GOA drives the density to be more dimerized
+by increasing the heights of certain barriers in vXC(x). Particularly, the two barriers near the center of the chain are
+close to those of the DMRG potential. However, the GOA does not improve the other two barriers of the LDA XC
+potential, leaving them almost unchanged. Clearly, a more elaborate approximation for the partition energy is needed to
+achieve this.
+
+
+
+
+
+
+
+
+
+
+                                                                      9
+                             STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 7:  (a) Ground-state density of H2 (R = 5a.u.) computed from DMRG (in green), LDA (in blue), and LDA-GOA
+(in red). (b) The XC potential obtained from inverting the three densities in panel (a).
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                 10
+                             STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 8:    (a) Ground-state density of H10  (R  =  3a.u.)  computed from DMRG (in green), LDA (in blue), and
+LDA-GOA (in red). (b) The XC potential obtained from inverting the three densities in panel (a).
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                11
+                               STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 9:    Dissociation curve of H2 computed with DMRG (green), ULDA (orange), and ED with SC (red) and
+exponential (blue) interactions. The dissociation limit (E(H) = −0.670a.u.) is marked by the dashed black line.
+
+6    Towards the Exact Dissociation Limit
+
+We showed in Sec. 4 that the GOA yields energies similar to those of ULDA calculations (but without breaking the
+spin symmetry). We now compare with numerically exact DMRG calculations. Unlike 1D-DFT, DMRG adopts an
+exponential interaction in place of the soft Coulomb potential for VNN  [57]. To evaluate the effects of such a difference
+on our calculations, we perform two exact diagonalization (ED) calculations on 1D H2, using exponential (exp) and
+soft Coulomb (SC) interaction potentials. Fig. 9 shows the dissociation curve of 1D H2 computed with DMRG (green),
+ULDA (orange), and ED with the SC (red) and exponential potential (blue).  We see that the ED energies with the
+exponential potential match exactly those of DMRG. Replacing the exponential potential with the SC interaction in ED
+leads to a slightly different dissociation curve, but the differences between the two are generally distributed around the
+small-R region around the equilibrium separation. For the large-R region (when R > 3), the SC potential does not
+have a significant impact on the energies. In contrast, the ULDA results (which are computed with an SC interaction),
+deviate significantly from the exact values for the entire range of separations.
+We now explore if PDFT can produce the correct dissociation limit E(R → ∞) of a hydrogen chain in 1D, improving
+over the LDA-GOA (which approaches the incorrect ULDA limit). The exact ground-state energy of a 1D hydrogen
+atom is predicted by DMRG to be -0.670a.u., while the 1D-ULDA yields -0.647a.u.[49] As a result, there is a difference
+between ULDA and DMRG in E(R → ∞). To fix the error caused by 1D-ULDA in the dissociation limit, an additional
+correction to Ep is made by modifying the non-additive Hartree term:
+
+                                              EcGOAp       = T nads     + Enad(ext  + SGOAEnad)XC
+
+                                                           +    1 − 1 − SGOANf       EnadH   ,                                                        (13)
+
+where the superscript cGOA stands for corrected generalized overlap approximation. Fig. 10(a) shows the dissociation
+curve of H10 calculated with PDFT using the cGOA for Ep, compared against the exact results obtained from DMRG,
+along with LDA and LDA-GOA. Focusing on the large-R region (R ∈  [3.6, 5.0]),  we see that the LDA-cGOA
+calculation drives the curve to the correct dissociation limit, whereas all the other calculations (LDA, ULDA, and
+LDA-GOA) do not converge to the correct energy as R → ∞.
+We further check the cGOA by plotting the components of the total energy in PDFT. Fig. 10(b) depicts Ep and Ef  in
+the large R region for H10, in which −Ep is plotted for convenience. The three different Ep’s are extracted from LDA,
+LDA-GOA, and LDA-cGOA calculations. Ef  is the sum of fragment energies calculated using LDA for the XC energy,
+VNN is the soft Coulomb inter-nculear repulsion, and E(H) is the DMRG energy of a hydrogen atom. The total energy in
+PDFT reads Ep(R)+Ef(R)+VNN(R), so we consider PDFT to produce the correct dissociation limit of the system if
+Ep(∞)+Ef(∞)+VNN(∞)−10E(H) → 0, which means that the magnitude of −Ep and Ef(R)+VNN(R)−10E(H)
+should match for large R’s in Fig. 10(b). Now we look at the energies at R = 5a.u. Although R = 5a.u. is not yet the
+dissociation limit, we know from Fig. 10(a) that Eel(R = 5) + VNN(R = 5) ≈ Eel(∞). In Fig. 10(b), the difference
+
+
+                                                                    12
+                               STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 10:  (a) Dissociation curve of H10 obtained with DMRG (green), LDA (solid orange), ULDA (dashed orange),
+LDA-GOA (blue), and LDA-cGOA (red) calculations. The dissociation limit (E(H) = −0.670a.u.) is marked by the
+dashed black line. (b) Ef + VNN − 10E(H) compared with −Ep calculated with LDA (orange), LDA-GOA (blue),
+and LDA-cGOA (red) in the large R region. E(H) = −0.670a.u. is the exact ground-state energy of a hydrogen atom
+obtained with DMRG.
+
+
+between the LDA −Ep (orange stars) and Ef(R) + VNN(R) − 10E(H) (green squares) at R = 5a.u. can be identified
+as the static correlation error. LDA-GOA (blue circles) partly rectifies this error since that energy difference is smaller
+but remains non-zero at R = 5a.u.  In contrast, Ep obtained with LDA-cGOA (red diamonds) exactly cancels off
+Ef(R) + VNN(R) − 10E(H) at R = 5 and yields the correct dissociation limit of H10.
+
+7    Conclusion
+
+The overlap approximation of PDFT [39] has been generalized to be applicable to multi-fragment systems (GOA). When
+applied to strongly-correlated 1D hydrogen chains, we observed that using the LDA for the fragments, PDFT with the
+GOA produces dissociation curves that are close to those of 1D unrestricted-LDA calculations while retaining the correct
+spin symmetries.  Furthermore, the GOA improves upon the LDA electron densities of hydrogen chains leading to
+dimerization measures that approach those of DMRG, partially capturing an important signature of strongly-correlated
+physics. Moreover, with an additional correction (cGOA) to the non-additive Hartree component to make the partition
+energy more negative as needed, LDA-cGOA calculations in PDFT produce the correct dissociation limit for H10.
+We note that the density correction induced by the GOA addresses only part of the error in the LDA density, so it
+is insufficient to describe the full density dimerization observed from DMRG calculations.  Nevertheless, the GOA
+
+
+                                                                   13
+                                STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+represents a step in the right direction.  Looking ahead, it will be important to:  (1) Find more robust and generally
+applicable approximations to the partition energy of PDFT, perhaps based on the foundation of the GOA; and (2) Extend
+these calculations to 3D systems so that PDFT can be applied to more realistic strongly-correlated materials.
+The method described in this work does not abandon the use of standard functionals for the fragments (here, the LDA),
+suggesting that a promising density-functional route to strongly-correlated physics consists on supplementing Perdew’s
+Jacob’s ladder of approximations for the fragments with a smaller ladder of approximations for the inter-fragment
+interactions. After all, as is well known, to get up to heaven one needs a big ladder: A big ladder and another smaller
+one [58].
+Acknowledgement: This work was supported by the U.S. National Science Foundation under Grant No. CHE-2306011.
+Acknowledgement is also made to the donors of the American Chemical Society Petroleum Research Fund for partial
+support of this research under grant No. 62544-ND6.
+Code Availability:  The  MATLAB  code  used  for  all  the  1D-PDFT  calculations  reported  here  is  available  from
+https://github.com/yishi62751/PDFT_1D.git.
+
+References
+
+ [1]  John P Perdew and Karla Schmidt.   Jacob’s ladder of density functional approximations for the exchange-
+      correlation energy.  In AIP Conference Proceedings, volume 577, pages 1–20. American Institute of Physics,
+      2001.
+ [2]  W. Kohn and L. J. Sham. Phys. Rev., 140:1133, 1965.
+ [3]  A Seidl, Andreas Görling, Peter Vogl, Jacek A Majewski, and Mel Levy. Generalized kohn-sham schemes and the
+      band-gap problem. Physical Review B, 53(7):3764, 1996.
+ [4]  A. J. Cohen, P. Mori-Sánchez, and W. Yang. Science, 321:792, 2008.
+ [5]  A. J. Cohen, P. Mori-Sánchez, and W. Yang. J. Chem. Phys., 129:121104, 2008.
+ [6]  D. Zhang and D. G. Truhlar. J. Chem. Theory Comput., 16:5432, 2020.
+ [7]  J. P. Perdew et al. Phys. Rev. B, 46:6671, 1992.
+ [8]  J. P. Perdew, K. Burke, and M. Ernzerhof. Phys. Rev. Lett., 77:3865, 1996.
+ [9]  J. Tao, J. P. Perdew, V. N. Staroverov, and G. E. Scuseria. Phys. Rev. Lett., 91:146401, 2003.
+[10]  Adrienn Ruzsinszky Jianwei Sun and John P. Perdew. Phys. Rev. Lett., 115:036402, 2015.
+[11]  A. D. Becke. J. Chem. Phys., 98:5648, 1993.
+[12]  P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch. J. Chem. Phys., 98:11623, 1994.
+[13]  J. P. Perdew, M. Ernzerhof, and K. Burke. J. Chem. Phys., 105:9982, 1996.
+[14]  E. Pavarini. Riv. Nuovo Cim., 44:597, 2021.
+[15]  J. P. Perdew. Electron Correlations and Materials Properties 2, pages 237–252. Springer, Boston, Massachusetts,
+      2002.
+[16]  P. W. Anderson et al. J. Phys. Cond. Mat., 16:R755, 2004.
+[17]  A. Garg, M. Randeria, and N. Trivedi. Nature Phys, 4:762, 2008.
+[18]  Jörn W. F. Venderbos, Stefanos Kourtis, Jeroen van den Brink, and Maria Daghofer. Phys. Rev. Lett., 108:126405,
+      2012.
+[19]  Alvaro Ferraz and Evgenii Kochetov. Phys. Rev. B, 105:245128, 2022.
+[20]  F. Fazileh, R. J. Gooding, W. A. Atkinson, and D. C. Johnston. Phys. Rev. Lett., 96:046410, 2006.
+[21]  V. I. Anisimov, J. Zaanen, and O. K. Andersen. Phys. Rev. B, 44:943, 1991.
+[22]  A. I. Liechtenstein, V. I. Anisimov, and J. Zaanen. Phys. Rev. B, 52:R5467(R), 1995.
+[23]  Gabriel Kotliar and Dieter Vollhardt. Physics Today, 57:3,53, 2004.
+[24]  Dominika Zgid and Garnet Kin-Lic Chan. J. Chem. Phys., 134:094115, 2011.
+[25]  Nan Lin, C. A. Marianetti, Andrew J. Millis, and David R. Reichman. Phys. Rev. Lett., 106:096402, 2011.
+[26]  S. R. White. Phys. Rev. Lett., 69:2863, 1992.
+[27]  U. Schollwöck. Rev. Mod. Phys., 77:259, 2005.
+
+                                                                     14
+                               STRONG ELECTRON CORRELATION FROM PARTITION DENSITY FUNCTIONAL THEORY
+
+
+[28]  Garnet Kin-Lic Chan et al. J. Chem. Phys., 145:014102, 2016.
+[29]  Anton V. Sinitskiy, Loren Greenman, and David A. Mazziotti. J. Chem. Phys., 133:014104, 2010.
+[30]  A. Gallo-Bueno, M. Kohout, and A. Martín Pendás. J. Chem. Theory Comput., 12:3053, 2016.
+[31]  Jing Kong, Emil Proynov, and Jianguo Yu. J. Phys. Chem. Lett., 8:3142, 2017.
+[32]  Adrienn Ruzsinszky et al. Phys. Rev. A, 77:060502, 2008.
+[33]  Lorenzo Stella, Claudio Attaccalite, Sandro Sorella, and Angel Rubio. Phys. Rev. B, 84:245117, 2011.
+[34]  E. M. Stoudenmire, Lucas O. Wagner, Steven R. White, and Kieron Burke. Phys. Rev. Lett., 109:056402, 2012.
+[35]  Mario Motta et al. Phys. Rev. X, 7:031059, 2017.
+[36]  Mario Motta et al. Phys. Rev. X, 10:031058, 2020.
+[37]  P. Elliott, K. Burke, M. Cohen, and A. Wasserman. Phys. Rev. A, 82:024501, 2010.
+[38]  J. Nafziger and A. Wasserman. J. Phys. Chem. A, 118:7623, 2014.
+[39]  J. Nafziger and A. Wasserman. J. Chem. Phys., 143:234105, 2015.
+[40]  Yuming Shi, Yi Shi, and Adam Wasserman.  Stretching bonds in density functional theory without artificial
+      symmetry breaking, 2023.
+[41]  Aron J Cohen, Paula Mori-Sánchez, and Weitao Yang.  Insights into current limitations of density functional
+      theory. Science, 321(5890):792–794, 2008.
+[42]  C.A. Coulson and I. Fischer. Phil. Mag., 40:386, 1949.
+[43]  B. I. Dunlap. Adv. Chem. Phys., 69:287, 1987.
+[44]  A. Görling. Phys. Rev. A, 47:2783, 1993.
+[45]  J. P. Perdew et al. PNAS, 118:e2017850118, 2021.
+[46]  Matthew Fishman, Steven R. White, and E. Miles Stoudenmire. The ITensor Software Library for Tensor Network
+      Calculations. SciPost Phys. Codebases, page 4, 2022.
+[47]  B. Fornberg. Math. Comput., 51:699, 1988.
+[48]  Y. Oueis and A. Wasserman. Eur. Phys. J. B, 91:247, 2018.
+[49]  Lucas O. Wagner, E. M. Stoudenmire, Kieron Burke, and Steven R. White. Phys. Chem. Chem. Phys., 14:8581,
+      2012.
+[50]  N. Helbig et al. Phys. Rev. A, 83:032503, 2011.
+[51]  D. S. Jensen and A. Wasserman. Int. J. Quantum Chem., 118:e25425, 2017.
+[52]  Y. Shi and A. Wasserman. J. Phys. Chem. Lett., 12:5308, 2021.
+[53]  P. W. Anderson. Science, 235:1196, 1987.
+[54]  Natalia Chepiga, Ian Affleck, and Frédéric Mila. Phys. Rev. B, 93:241108(R), 2016.
+[55]  G. R. Runtz, R. F. W. Bader, and R. R. Messer. Can. J. Chem., 55:3040, 1977.
+[56]  Christian R. Wick and Timothy Clark. J. Mol. Model., 24:142, 2018.
+[57]  Thomas E. Baker et al. Phys. Rev. B, 91:235141, 2015.
+[58]  R. Valens. La Bamba, 1958.
+[59]  D. R. Hartree. Math. Proc. Cambridge, 24:89, 1928.
+[60]  V. A. Fock. Z. Physik, 61:126, 1930.
+[61]  P. Hohenberg and W. Kohn. Phys. Rev., 136:864, 1964.
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                    15

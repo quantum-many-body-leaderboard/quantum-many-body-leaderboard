@@ -1,0 +1,1242 @@
+Classical-Assisted  Quantum  Ground  State  Prepara-
+tion  with  Tensor  Network  States  and  Monte  Carlo
+Sampling
+
+Feng-Yu  Le1,2,  Zhao-Yun  Chen∗2,  Lu  Wang1,2,  Cheng  Xue2,  Chao  Wang2,  Yong-Jian
+Han2,3,4,5, Yu-Chun Wu2,3,4,5, Qing Yan7, Shaojun Dong∗2, and Guo-Ping Guo2,3,4,5,6
+
+
+1AHU-IAI AI Joint Laboratory, Anhui University, Hefei, Anhui, 230601, P. R. China
+
+2Institute of Artificial Intelligence, Hefei Comprehensive National Science Center, Hefei, Anhui, 230088, P. R.
+China
+3CAS Key Laboratory of Quantum Information, University of Science and Technology of China, Hefei, Anhui,
+230026, P. R. China
+4CAS Center For Excellence in Quantum Information and Quantum Physics, University of Science and Tech-
+
+nology of China, Hefei, Anhui, 230026, P. R. China
+5Hefei National Laboratory, Hefei, Anhui, 230088, P. R. China
+
+6Origin Quantum Computing Company Limited, Hefei, Anhui, 230088, P. R. China
+
+7College of Electrical Engineering and Automation, Anhui University, Hefei, Anhui 230601, P. R. China
+
+
+
+           Quantum computing offers potential solutions for finding ground states in
+       condensed-matter physics and chemistry. However, achieving effective ground
+       state preparation is also computationally hard for arbitrary Hamiltonians. It
+       is necessary to propose certain assumptions to make this problem efficiently
+       solvable, including preparing a trial state of a non-trivial overlap with the
+       genuine ground state. Here, we propose a classical-assisted quantum ground
+       state preparation method for quantum many-body systems, combining Tensor
+       Network States (TNS) and Monte Carlo (MC) sampling as a heuristic method
+       to prepare a trial state with a non-trivial overlap with the genuine ground
+       state. We extract a sparse trial state by sampling from TNS, which can be
+       efficiently prepared by a quantum algorithm on early fault-tolerant quantum
+       computers. Our method demonstrates a polynomial improvement in scaling of
+       overlap between the trial state and genuine ground state compared to random
+       trial states, as evidenced by numerical tests on the spin-1/2 J1-J2 Heisenberg
+       model. Furthermore, our method is a novel approach to hybridize a classical
+       numerical method and a quantum algorithm and brings inspiration to ground
+       state preparation in other fields.
+
+
+1    Introduction
+
+    Quantum simulation plays a crucial role in many realms including condensed-matter
+physics, high-energy physics, atomic physics, and quantum chemistry [1].  One impor-
+tant aspect is the ground state preparation of quantum many-body interacting systems,
+
+Zhao-Yun Chen∗:chenzhaoyun@iai.ustc.edu.cn
+Shaojun Dong∗:sj.dong@iai.ustc.edu.cn
+
+
+                                                      1
+which describes the most interesting phases of matter, such as quantum magnetism and
+high-temperature superconductivity [2–5]. However, the computational cost of accurately
+calculating the ground state scales exponentially with the size of the system [6].  This
+exponential explosion problem has hindered the development of classical efficient methods
+for quantum many-body systems [7,8]. Quantum computing has emerged as an alterna-
+tive approach for exploring the behavior and properties of ground states that may provide
+solutions and potentially outperform classical methods in terms of efficiency [9].
+    MostexistingquantumgroundstatepreparationalgorithmsconcentrateonHamiltonian-
+agnostic configuration which is hopefully applied to random Hamiltonian. However, effi-
+cient ground state preparation cannot be feasible for all Hamiltonians, since the task of
+local Hamiltonians is proven to be QMA-complete [10,11].  Many algorithms propose
+certain assumptions to make this problem efficiently solvable [10–16].  It is noteworthy
+that quantum algorithms with provable performance guarantees require the preparation
+of a trial state with a non-trivial overlap with the genuine ground state as a prerequi-
+site [15,16]. Moreover, the time complexity of these algorithms is affected by the overlap,
+which tends to decrease exponentially with the size of the system, especially employing
+random trial states. Hence, improving the overlap holds great potential for significantly
+improving the performance of quantum ground state preparation methods.
+    Substantial progress has been made in preparing trial states with a non-trivial overlap
+for quantum chemistry application.  Adiabatic algorithms [17], Hartree-Fock state, and
+VariationalQuantumEigensolver(VQE)[18]methodareproposedtobeaheuristicmethod
+to first obtain a trial state [19], which works effectively better than just using random trial
+states [20]. These advancements have served as inspiration for our research.
+    Inthispaper, weproposeaclassical-assistedquantumgroundstatepreparationmethod
+for quantum many-body systems, by combining tensor network states [21–23] and Monte
+Carlo [24] sampling as a heuristic method to prepare a trial state with a non-trivial overlap
+with the genuine ground state. Our method demonstrates a polynomial improvement in
+the scaling of overlap between the trial state and genuine ground state compared to using
+random trial states, reducing from 20.5L to 20.5δL and 0<δ< 1. Notably,δ is only 0.37 in
+our numerical test, which implies that our time complexity exhibits a slower growth rate
+in relation to L. On the classical aspect, we employ the simple update (SU) imaginary
+Time Evolution Block Decimation (iTEBD) algorithm [25] which exhibits the efficient
+performance of gaining access to the ground state of high fidelity [26]. Despite the high
+overlap of the entire TNS, preparing it as a trial state leads to high time complexity [27].
+Excitingly, a numerical investigation of spin-1/2J1-J2 Heisenberg model suggests that the
+Hamiltonian ground state exhibits a phenomenon that ground state wavefunction has a
+localized distribution, shown in AppendixB. Therefore, implement Monte Carlo sampling
+to generate sparse trial states with M major components to reduce time complexity, and
+we provide the solution for obtaining the optimal value of M that minimizes the time
+complexity. And on the quantum aspect, we utilize the Faster Ground State Preparation
+(FGSP) algorithm [14] which demonstrates the optimal time complexity for the known
+ground energy under suitable assumptions.
+    Inthenumericaltest, wefocusonthetwo-dimensionalspin-1/2J1-J2 Heisenbergmodel
+which is a popular strongly correlated quantum many-body model that describes the mag-
+netic behavior of half-filled Hubbard model in large-U limit. The numerical test demon-
+strates a polynomial improvement in scaling of overlap compared to just using random trial
+states. Moreover, our method has the potential to be extended to other tensor network
+methods and quantum algorithms. For instance, they can be replaced by variational meth-
+ods [28,29], the Density Matrix Renormalization Group (DMRG) [30–32] or near-optimal
+
+
+                                                      2
+                                          Table 1: Symbol Table.
+
+              Symbol  Meaning
+                 H     Hamiltonian
+                 L     Size of the system, also means the number of qubits
+                 N     The dimension of Hamiltonian
+                |λ0⟩    Genuine ground state of Hamiltonian
+                 λ0     Lowest eigenvalue of Hamiltonian
+                 M     Number of major components for sampling
+                 T     Complexity of our proposed method
+                 m     Number of approximating the cosine of the Hamiltonian
+                  ϵ     Given precision to the genuine ground state
+                 ∆     Minimum value for the spectral gap of Hamiltonian
+                 Φ     Gate cost for preparing a trial state
+                 Λ     “Base cost” of the Hamiltonian simulation
+                 f1     Fidelity between PEPS and genuine ground state
+                 f2     Fidelity between trial state and genuine ground state
+                 α     Exponential factor of f2 and L
+                 β     Exponential factor of f1 and L
+                 γ     Exponential factor of M and L
+
+
+quantum ground state preparation [15].
+    The outline of the remainder of the paper is as follows: in Sec.2, we provide the
+theoretical background of tensor network states. In Sec.3, we elaborate on the technical
+details of the method and provide the solution for obtaining the optimal value of M that
+minimizes the time complexity.  In Sec.4, a series of numerical tests demonstrate the
+feasibility of our algorithm and the effectiveness of polynomial acceleration. In Sec.5, we
+discuss future research prospects and outlooks. Collectively, our findings demonstrate that
+our approach presents the potential in applications of ground state preparation problems.
+
+2    Tensor Network States
+
+    Tensor network states are a class of mathematical representations for entangled quan-
+tumstatesinmany-bodyphysicssystems[21–23],includingmatrixproductstate(MPS)for
+one-dimensional lattices and pair-entangled projected state (PEPS) as its two-dimensional
+extension. In this section, we focus on PEPS and provide a concise overview of its theo-
+retical foundations.
+    Consider a quantum state denoted as|Ψ⟩, composed ofL =L1×L2 spins represented
+by the basis states|si,j⟩. PEPS is defined on a two-dimensional lattice withL sites, where
+each site possesses a physical degree of freedom denoted as s. The general quantum state
+of this system can be expressed in the following form:
+                           |Ψ⟩ =∑      Cs1,1,s1,2,...,sL1,L2|s1,1,s1,2,...,sL1,L2⟩                 (1)
+                                    s
+whereCs1,1,s1,2,...,sL1,L2 is the amplitude of the wavefunction over the basis, which satisfies
+∑
+  {s}|Cs1,1,s1,2,...,sL1,L2|2  =  1.  The dimension of the Hilbert space is given by N  = dL,
+which exhibits an exponential increase with the size of the system. Here, d represents the
+physical dimension at each site of the system. For the sake of simplicity, we assume a
+uniform dimension of d = 2 for all sites.
+
+                                                      3
+Figure 1: The graphical representation of tensor A[i,j]Si,jdi,j,1di,j,2,.... Every leg denotes a tensor index.
+The red line represents the physical leg.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   (a) 4 × 4 square lattice                       (b) 4 × 4 triangular lattice
+
+Figure 2: (a) A PEPS on a 4× 4 square lattice, where the tensors have a maximum of 4 virtual legs.
+(b) A PEPS on a 4× 4 triangular lattice, where the tensors have a maximum of 6 virtual legs. Each
+circle corresponds to a site in the lattice. The free legs are the physical legs.
+
+
+    However, as the system size L increases, it becomes infeasible to represent all the
+amplitudes explicitly. TNS gives an approximated representation of the wavefunction by
+representing it as the contraction of individual tensors.  For example, PEPS on a 2D
+lattice is constructed as below.  Each site in the two-dimensional lattice, identified by
+its coordinates (i,j), is assigned a tensor denoted as A[i,j]Si,jdi,j,1di,j,2,..., where di,j,1di,j,2,...
+represents virtual indices corresponding to the virtual legs that connect with neighboring
+sites. The PEPS can be expressed as:
+                                  ∑      [∏                        ]
+                       |Ψ⟩ =  1Z       C       A[i,j]Si,jdi,j,1di,j,2,...|s1,1,s1,2,...,sm,n⟩             (2)
+                                   {s}     i,j
+whereC means to contract all connected virtual legs,Z is the normalization constant and
+A denotes the tensor.
+    The exact form of PEPS is determined by the topology and the size of the lattice.
+For instance, consider the tensor A[i,j] on a square lattice, which possesses 5 legs. This
+tensor can be visualized as a vector with dimensions [D,D,D,D,d], where the first four
+legs represent the virtual indices, and the last leg corresponds to the physical index. The
+bond dimension D denotes the dimension of virtual legs and d denotes physical indices,
+establishingD as the control parameter for the state. In order to represent the tensor more
+vividly, weusethegraphicalnotation[33,34]todenote    A[i,j]andPEPS.Fig.1graphically
+represents the single tensor, and Fig.2shows the PEPS on square and triangular lattices.
+
+
+
+
+                                                        4
+3    Method
+
+3.1    Framework
+    The core of our method is merging tensor network methods and Monte Carlo sampling
+to prepare a trial state with non-trivial overlap with the genuine ground state for certain
+quantum ground state preparation methods in quantum many-body systems.  And the
+method presented here is based on the observation that the ground state of spin-1/2J1-J2
+Heisenberg model exhibits a phenomenon that ground state wavefunction has a localized
+distribution, shown in AppendixB. As depicted in Fig.3, our method contains three main
+steps: classical, trial state, and quantum, which is structured as follows:
+
+   1.We obtain the rough ground state |φ0⟩ on classical computers through certain tensor
+       networks methods like iTEBD, DMRG, and variational methods [28].
+
+   2.Rather than encoding entire |φ0⟩ into the trial state in a quantum computer, we
+       select the major components of the|φ0⟩ by Monte Carlo sampling [24].
+
+   3.Utilize the trial state in certain quantum ground state preparation algorithms.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 3: An illustration of the classical and quantum steps of our method: (1) Obtain the approximate
+state from the classical ground state preparation method, like iTEBD, DMRG, and variational methods;
+(2) Prepare the trial state by sampling major components; (3) Through amplitude encoding, the trial
+state is utilized in quantum ground state preparation algorithms, including FGSP, phase estimation
+algorithms, and QAOA method. Finally, we can obtain the ground state by measurement.
+
+    The candidates for our classical-assisted method are the iTEBD method with ansatz
+TNS and FGSP respectively. The iTEBD method exhibits the efficient performance of
+gaining access to the ground state of high fidelity and lower time complexity than other
+tensor network methods. The FGSP method scales exponentially better in the allowed
+error to the genuine ground state, and polynomially better with the spectral gap and the
+overlap compared to using phase estimation.
+    To describe this method more concretely, it is convenient to assume that H is an
+N×N Hermitian matrix and N = 2L. We are interested in gaining access to the genuine
+ground state|λ0⟩ and ground energy λ0 ofH. In conjunction with the description in [14],
+we present the specific implementation steps outlined in Algorithm1. Here, we modify
+some symbols and prepare three requirements in advance: Hamiltonian H, the number of
+major components M, and the value of parameter m. First, we acquire rough normalized
+
+
+
+                                                      5
+tensor network state|φ0⟩ and energyE01 by the iTEBD method on the classical computer.
+Second, we employ the Monte Carlo method to sample the major components of|φ0⟩. The
+number of sampling sweeps T is related to the size of the system. The sparse trial state
+can be represented as|φ1⟩ =∑M−1j=0 caj|aj⟩, where|aj⟩ denotes major component and caj
+is the corresponding amplitude. Third, we utilize the Faster Ground State Preparation in
+3-5 steps when the energy is known. Here, we denote the overlap of trial state and genuine
+ground state as|ϕ0| =|⟨λ0|φ1⟩|.
+
+Algorithm 1 Algorithm for ground state preparation combines simple update iTEBD
+with TNS and FGSP.
+Require: HamiltonianH; The number of major components M; The number of approx-
+    imating the cosine of the Hamiltonian m.
+ 1: Obtain rough normalized ground state|φ0⟩ and energy E0 by iTEBD method;
+ 2: Prepare the trial state|φ1⟩ =∑M−1j=0 caj|aj⟩ by sampling M major components from
+    TNS;
+ 3: Approximate cosmH as a linear combination of terms of the form e−iHtk;
+ 4: Using the techniques in Ref. [35], we implement this linear combination on  |φ1⟩ using
+    Hamiltonian simulation and the Linear Combination of Unitaries (LCU).
+ 5: Using amplitude amplification to obtain the ground state.
+
+    The detail of our hybrid methods and the time complexity of which will be described in
+the following sections. Since the quantum component of our method serves as an applica-
+tion of FGSP, we have provided a detailed introduction to the FGSP method in Appendix
+C. Therefore, the following sections are classical, trial state, and complexity analysis.
+
+3.2    Classical Ground State Preparation
+    We utilize the iTEBD method with the ansatz TNS as an example for quantum many-
+body systems. Tensor network state has been demonstrated to be a remarkably effective
+tool for studying the physics of strongly correlated many-body systems in one and two
+dimensions. The iTEBD method is computationally efficient, requiring a lower computa-
+tional cost.
+    The detailed structure of iTEBD method involves three steps. First, initialize the TNS
+representation of wavefunction, which involves setting up the tensor network structure and
+assigning random values to the tensors. Second, run several steps of time evolution which
+is described in [36]. Third, calculate the energy as an evaluation criterion for the ground
+state.
+    Our code is built on the TNS Package [36].  We have tested our methods on the
+two-dimensional spin-1/2 J1-J2 Heisenberg model with bond dimensions D = 6 and ran
+300 times of each step length which decreases gradually from 0.1 to 0.00001. Moreover,
+selecting appropriate values of D and steps can enable the extension of the algorithm to
+higher-dimensional scenarios.
+
+3.3    Prepare Trial State
+    How to prepare the trial state from TNS on classical computer? It is worth noting
+that despite the high overlap of the entire tensor network state, utilizing it as a trial state
+
+
+   1In quantum many-body systems, the average lattice energy is computed as E =  ⟨φ|H|φ⟩/L, where φ
+represents the tensor and L corresponds to the size of system.
+
+
+                                                     6
+results in high time complexity.  In light of this, our algorithm takes inspiration from
+the observation that the ground state of the spin-1/2 J1-J2 Heisenberg model exhibits a
+phenomenon that ground state wavefunction has a localized distribution. To capture the
+major components efficiently, we employ the Monte Carlo sampling technique, aligning
+with this motivation.
+    Three distinct approaches of trial state preparation are illustrated in Fig.4(a). Among
+these, our proposed algorithm represents the third approach, while the remaining two
+serve as comparison methods in this paper.  As depicted in Fig.4(b), we focus on the
+fidelity relationship among the PEPS, trial state, and genuine ground state, where fidelity
+represents the square of the overlap.
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 4: Three trial state preparation approaches and illustration of our preparation route. In Fig.(a),
+combing PEPS and MC sampling surpasses the other algorithm using random state or entire PEPS in
+terms of efficiency under the same conditions in Sec.4. In Fig.(b), the three vertices of the triangle
+represent the PEPS, trial state, and genuine ground state. The blue dotted arrow shows the exponential
+decay of fidelity f1 between PEPS and genuine ground state as L increases, with β (1 < β < 2) as
+the exponential factor. When β equals 1, the fidelity remains constant regardless of L, which is ideal.
+Conversely, β equals 2 indicates using a random trial state. Similarly, the black arrow signifies the
+fidelity f2 between our trial state and the genuine ground state, characterized by α (1 < α <  2).
+Additionally, assuming exponential growth of the number of samples M with L, characterized by the
+exponential factor γ, we can derive α≈β/γ from Eq. (3).
+
+    The blue dotted arrow indicates the preparation route of random states and PEPS
+in Fig.4(a). We assume this fidelity    f1 between PEPS and genuine ground state decays
+exponentially as L increases, characterized by an exponential factor β where 1 < β < 2.
+In the case where β is equal to 1, the fidelity remains constant regardless of the value of
+L which is ideal for us. Conversely, when β equals 2, it indicates that the trial state is a
+random state. Inspired by the observation that the ground state distribution of the spin-
+1/2 J1-J2 Heisenberg model seeming exhibits Normal distribution, we assume a Gaussian
+error relationship function (erf) between the number of major components M, size L and
+f1:                                                                  ∫ aM
+
+                                                                         βL +e
+                   f1(M,L) =g· erf(aMβL +e) +h =  2g√π
+                                                                      0    e−t2dt +h,           (3)
+where a,e,g,h are parameters added for modification. We have performed a fitting of the
+spin-1/2 J1-J2 Heisenberg model in the case of L = 4× 2 in AppendixB, and the result
+demonstrates a well fit. AsβL varies across different sizes ofL, we assume an upper bound
+β = max{βL}.
+    The black arrows symbolize our preparation route, which highlights our two approxi-
+mations of the genuine ground state. The first approximation involves the optimization of
+projected entangled-pair states, while the second approximation utilizes the MC sampling
+method. After MC sampling, the fidelity f2 between our trial state and genuine ground
+state decays exponentially as L increases, characterized by an exponential factor α where
+
+
+                                                        7
+1<α< 2. Additionally, given thatM is known after sampling, we assume the relationship
+about f2 and L as
+                                            f2(L) = aαL +e,                             (4)
+
+where a,e are modification parameters. In this paper, we treat these irrelevant modifier
+parameters as undifferentiated, despite their distinct values. Next, we illustrate the reason-
+ableness of the assumption of this model. It is noteworthy that observation demonstrates
+that M seemingly can be a function of the exponential growth of L, characterized by an
+exponential factor γ.
+                                           M(L) =aγL +e,                             (5)
+wherea,e are modification parameters. By substituting this equation into Eq. (3), we can
+treat L as an independent variable and obtain
+
+                                          f2(L) = ~O((γ/β)L),                            (6)
+
+which demonstrates our assumption is correct and α≈β/γ.
+    Building upon these three models, we observed the key of our method is gaining the
+model of M and L. The number of major components M ranges theoretically between 0
+and 2L for a system of scale L. However, a smaller M results in lower fidelity, while a
+larger M leads to higher time complexity for amplitude encoding. We will explore deeper
+into the analysis of the optimal complexity by exploring the values ofM andL, along with
+the corresponding conditions.
+
+3.3.1  Monte Carlo Sampling
+    TheMonteCarlosamplingmethodisatoolthatusesaprobabilisticapproachtosample
+the basis vectors (which we call configurations) according to their possibility with respect
+to a given wavefunction. Here, we represent the wavefunction by|φ0⟩ =  1ZW (S)|S⟩, where
+S = s1,1s1,2... denotes a configuration and Z  =∑S|W 2(S)| denotes normalization coef-
+ficient. The probability for each configuration|S⟩ to be sampled is   1Z|W 2(S)|. Therefore
+the more important configurations are more likely to be sampled within the limited number
+of samples. The detailed process of MC sampling on PEPS is as follows:
+
+   1.Initial a randomly generated PEPS configuration denoted as   S0.
+
+   2.Randomly select a lattice position and flip the corresponding spin to generate a new
+      configuration as S1. Calculate the squared amplitudes before and after the update,
+      W 2(S0) and W 2(S1) respectively.
+
+   3.Generate a uniformly distributed random value  r ranging from 0 to 1.  If p0  =
+       W 2(S1)
+       W 2(S0) >r, we accept the update and consider the new configuration as the starting
+      point for the next step. Conversely, this update is rejected.
+
+   4.By iteratively performing the update and acceptance steps, we construct a Markov
+      chain where each step generates a configuration of the PEPS.
+
+    In our numerical test, we perform Monte Carlo sampling on|φ0⟩. The number of MC
+samples ranges from 5, 000 to 50, 000 as the system size varies from L = 8 to L = 20.
+
+
+
+
+
+
+                                                     8
+3.4    Complexity analysis
+    Our proposed algorithmic analysis includes two components of time complexity: classi-
+cal and quantum. The classical analysis characterizes the time complexity of the imaginary
+time evolution and sampling performed on a classical computer. The quantum analysis Tq
+consists of a time complexity analysis of quantum circuits involving trial state preparation
+and FGSP.
+
+3.4.1  Classical Algorithm Analysis
+    Thetimecomplexity analysis oftheclassicalpartincludesboththeimaginarytimeevo-
+lution and the computational energy, which is mainly related to the virtual bond dimension
+D, samples M, and size L of the tensor network states.
+    For optimization, we use an imaginary time evolution with a simple update algo-
+rithm [37], in which the environment of tensors is approximated by the product of some
+diagonal matrices. In this method, the tensors are updated site by site by singular value
+decomposition, and the bond dimensions are truncated back to D. By combining QR/LQ
+decomposition, when dealing with the nearest neighbor (NN) interactions [24], the com-
+putational cost in the update process is greatly reduced toO(D5).
+    For calculating energy and W (S) once, the computational scaling cost is as high as
+O(D10) [21,38] when strictly contracting the whole tensor network in square lattices
+with open boundary conditions (OBC). Using the Monte Carlo sampling technique, the
+computational cost isO(D6) [8].
+    Our experience shows that in large systems such as 8× 8, the configurations of Markov
+chains are basically unduplicated and of the same order of magnitude as M. Therefore,
+considering L site shrinkages and M executions at a time, the total computational cost is
+O(MD6L).
+
+3.4.2  Quantum Algorithm Analysis
+    According to Ref. [14],    Λ is the “base cost” of the simulation,  ∆ is the known lower
+bound on the spectral gap of H and Φ is preparation of a trial state. The total quantum
+gate complexity Tq is
+                                        Tq = ~O(    Λ|ϕ0|∆ +   Φ|ϕ0|),                           (7)
+
+where  ∆ and  Φ are necessary to analyze according to specific Hamiltonian, as different
+Hamiltonian properties can be simulated by choosing an appropriate method.  In this
+paper, the cost of our state preparation  Φ is O(ML) which is related to the number of
+selected major componentsM and the scale of the systemL according to [39–41]. We will
+discuss Φ of specific Hamiltonian in Sec.4.2.
+    Ultimately, owing to the disparate computational efficiencies and temporal character-
+istics of classical and quantum computers, it is conjectured that the processing time of a
+single step on a classical computer is considerably shorter compared to that of a quantum
+computer. The comprehensive time complexity is subsequently derived by amalgamating
+the computational aspects of both classical and quantum components, thereby yielding the
+following expression:
+                                  T  = ~O(MD6L + ML|ϕ0|  +    Λ∆|ϕ0|).                      (8)
+
+It is clear from the equation that the total time complexity depends on the values of M
+and L since|ϕ0| is determined by them.
+
+
+                                                     9
+3.4.3  Optimality of the complexity
+    In this section, our objective is to determine the optimal complexity of our method
+by choosing appropriate values for M and L.  We begin by delving into the process of
+obtaining the optimal M in the case of known L. Next, we provide the time complexity
+with three distinct trial state preparations and derive the conditions based on a comparison
+with the other two complexities.
+    First, we discuss the value ofM for optimal time complexity. As previously mentioned,
+weaimtotreatLasanindependentvariable, butitisnecessarytogetthemodelofoptimal
+M and L by Eq.(5). The key to how to balance the complexity of classical and quantum
+and achieving the optimal time complexity lies in the selection of an appropriate value of
+M, when in the case of fixed L. We expect to obtain the optimal M by deriving T with
+respect to M
+
+               ∂T                                                           ∂f1(M)
+               ∂M  =D6L +Lf1(M)−1/2− (ML + Λ∆)        12f2(M)3/2               ∂M     = 0.        (9)
+
+AsM tends to 1, the derivative tends towards negative infinity. As M tends to be 2L, the
+derivative tends to be D6L. Because as M increases, ∂f1(M)/∂M and 1/f1(M) decrease
+and  0 <  1/f1(M) <  1, the derivative is a curve that continues to grow from negative
+infinity.  Therefore, the time complexity seeming can be seen as a continuous concave
+curve. Thus, we get the value of M when ignoring some items
+
+
+                                          3
+                          M = (f1(M)2D6 +f1(M))(∂f1(M)∂M    )−1− ΛL.                (10)
+
+The optimalM is obtained by drawing or solving analytically through Eq. (10) to optimize
+time complexity. Thus, we can obtain the exponential factorγ by fitting the optimal value
+of M with the corresponding value of L using Eq. (5). Finally, we can think of  T as an
+exponential relation with respect to L:
+
+                       T  = ~O(γLD6L +   γLL + Λ√              )≈ ~O((γβ)(L/2)).             (11)
+                                            ∆    erf((γ/β)L)
+
+The derivation process for this step is presented in AppendixA.
+    Second,wediscusstheconditionswhenourproposedmethodislowerthantheothertwo
+methods. Tab.2displays the gate complexity associated with the three distinct methods
+employed for trial state preparation. The primary discrepancy arises from the complexity
+variation of the Φ cost and overlap, since the Λ and ∆ are same in one Hamiltonian. The
+random state can be generated by employing a random circuit of constant depth, denoted
+as c. For the sake of convenience, we assume the cost of state preparation isO(1) in the
+case of utilizing random state. The PEPS preparation cost on a quantum computer in [27]
+is approximately ~O(|V|2|E|2κ2ϵ∆      +|V|kd6). Here,G = (V,E) represents an interaction graph
+with a bounded degree and a predefined total order on V. The set A(v)v∈V [t2] comprises
+injective PEPS projectors of dimension d×Dk associated with each vertex v in V up to
+the vertext2 (according to the total vertex order), forming a sequence of PEPS. The term
+κ = maxv∈V κ(A(v)) denotes the largest condition number among all PEPS projectors.
+    Given that the state preparation complexity of PEPS incorporates the precision ϵ,
+typically set to ϵ = 10−4, we assume that the complexity of our proposed method is lower
+than PEPS state preparation. Therefore, we only discuss the conditions of L when the
+time complexity of our proposed method is lower than the random state. We assume that
+
+                                                    10
+Table 2: Gate complexity for three trial state preparations using FGSP method in the case when the
+ground energy is known beforehand to the required precision.
+
+       Preparation            Gates                                   Φ       |ϕ0|
+
+       This paper    ~O(MD6L +   Φ|ϕ0| +     Λ∆|ϕ0|)    O(ML)    O(α−L/2)
+       Random state     ~O(  Φ|ϕ0| +     Λ∆|ϕ0|)       O(1)     O(2−L/2)
+       PEPS        ~O(D6L +   Φ|ϕ0| +     Λ∆|ϕ0|)   ~O(|V|2|E|2κ2ϵ∆      +|V|kd6) O(β−L/2)
+
+       1 Exponential factor α and β are equivalent to those in Fig.4.
+
+
+the complexity of using random states is O(2L/2), and compare it with our method in
+Eq. (11):
+                                          ′
+                                        T
+                                                             2 > 1.                         (12)
+                                        T  = 2(1−log2(γβ))L
+The efficiency of our algorithm is higher than the random state when under the condition
+
+                                                 γβ < 2.                                (13)
+
+Finally, by utilizing Eq. (10) and (13), we can determine the optimal time complexity,
+where a larger value of L corresponds to a more significant advantage on our method.
+
+4    Experiments
+
+    Our numerical test aims to demonstrate that our proposed method can obtain lower
+time complexity compared to the random trial state and entire PEPS preparation, by
+providing a trial state with iTEBD and MC sampling methods.
+    We apply our algorithm to the spin-1/2 J1-J2 Heisenberg model on a square lattice,
+which is a popular strongly correlated quantum many-body model that describes the mag-
+netic behavior of half-filled Hubbard model in large-U limit. This model is important as
+it describes the magnetic background of cupric oxide which becomes a high-Tc supercon-
+ductor under doping [42–46]. On the other hand, this model is also a possible model that
+holds spin-liquid phase, which is arguably topologically ordered [47–52].
+    In this section, we begin by introducing the theoretical knowledge and significance of
+the test model. Then, we perform a Hamiltonian simulation time complexity analysis of
+the test model. Finally, we give an analysis of our experimental results.
+
+4.1    Model
+    The Hamiltonian of the spin-1/2 J1-J2 Heisenberg model on a square lattice reads
+                                 ∑                   ∑
+                       H =J1         Si· Sj +J2           Si· Sj,    (J1,J2> 0),             (14)
+                                 ⟨i,j⟩              ⟨⟨i,j⟩⟩
+
+where i,j means two-dimensional coordinates,⟨...⟩ denotes nearest neighbors,⟨⟨...⟩⟩ de-→σi represents the spin operator at site i. J1
+notes the next-nearest neighbor, and Si =  12
+and J2 represent the strength of nearest neighbor and next-nearest neighbor interaction
+respectively.
+    The spin-1/2 J1-J2 Heisenberg model has a rich phase diagram with varied J2/J1
+value [52]. When   J2/J1 <  0.45 the model is in a magnetic-ordered Neel phase. In the
+
+                                                     11
+region, 0.45 < J2/J1 < 0.56, the model is in a possibly gapless spin liquid phase. In the
+region, 0.56 < J2/J1 < 0.61, the model is in a valence bond solid phase. In the region,
+J2/J1> 0.61, the model is in a magnetic-ordered stripe phase [52].
+
+4.2    Hamiltonian Simulation Analysis
+    In this paper, we apply the algorithm presented in Ref. [53] which does not require the
+Hamiltonian to be expressed in any particular form. It is designed to work efficiently for
+bothsparseandnon-sparseHamiltonians,anditcansimulatetheevolutionofHamiltonians
+with arbitrary time-dependent coefficients. We employ Corollary 16 in [53] which is called
+Hamiltonian Simulation of a Linear Combination of Unitaries. This method proposes that
+given a Hamiltonian denoted asH =∑dj=1αjUj where∥⃗α∥1 =∑dj=1|αj| andd represents
+the number of components, the “base cost” complexity isO(∥⃗α∥1).
+    For our test model Hamiltonian, we can derive αj  ={J1,J2} and Uj  =   14(σxj1σxj2 +
+σyj1σyj2 +σzj1σzj2) wherej refers to the set of two-dimensional coordinates of the nearest and
+next-nearest neighbors and the set has two components j1 and j2. For example, j  =  0
+denotes the set of{j1 = (0, 0),j2 = (0, 1)}. Considering the structure of lattices in Fig.2,
+we can get d =O(L) because the number of sets of nearest and next-nearest neighbors is
+proportional to L.
+    Finally, our proposed method complexity of spin-1/2 J1-J2 Heisenberg model is
+
+                                  T  = ~O(MD6L + ML|ϕ0|  +  L∆|ϕ0|).                     (15)
+
+4.3    Results
+    In order to obtain fidelity f2 of trial state and genuine ground state, it is crucial to
+acquire the genuine ground state via the Lanzcos algorithm in advance. The experimental
+bond dimension isD = 6. In the part of imaginary time evolution on a classical computer,
+we do not necessarily need to achieve the best accuracy and could choose smaller steps.
+We ran 300 times each step length which decreases gradually from 0.1 to 0.00001.
+    We determine the optimal value of M through the construction of a graph illustrat-
+ing the time complexity.  This procedure consists of two steps.  First, we plot a curve
+representing the time complexity as a function of M, aiming to identify the minimum
+value across differentL values. The outcomes of the model testing are recorded in Tab.3,
+which presents the approximate energy (E0) of TNS alongside the corresponding optimal
+M values for different system sizes (L).
+
+Table 3: Results of various sizes of testing models, which show the approximate energy (E0) of TNS
+and optimal point (M) which leads to the lowest time complexity for various system sizes (L).
+
+
+             L(2D)     J2/J1 = 0      J2/J1 = 0.5      J2/J1 = 0.7E0     M     E0     M     E0     M
+
+              4×2     -0.53487     4     -0.45374     4     -0.41321     7
+              4×3     -0.55097     9     -0.45571    11    -0.40416    15
+              4×4     -0.56680    16    -0.46252    18    -0.41655    28
+              4×5     -0.57519    23    -0.46412    32    -0.41635    50
+
+            1 In the 2D case, we set the size of the square lattice to be fixed with the first digit
+              as 4.
+
+                                                     12
+    Second, fit M versus L according to the optimal value. The experimental figures for
+this part are placed in the appendix. We generate curves representing the optimal values
+of M and L through the fitting Eq. (5), as illustrated in Fig.5. It is noteworthy that the
+base γ, characterizing the scaling behavior, exhibits values as low as 1.04. Additionally,
+the fitting yields a maximum value of 1.24 for β. By considering Eq. (11), we can get
+the exponential factor of γβ≈ 1.29 from our numerical test. In other words, we achieve
+a reduction in time complexity from  20.5L to  1.290.5L ≈  20.185L which implies that our
+time complexity exhibits a slower growth rate in relation to L. This finding highlights the
+polynomial acceleration of our approach compared to using random states, particularly in
+larger systems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 5: The relationship between optimal M and L of the spin-1/2 J1-J2 Heisenberg model where
+J2/J1 = 0, 0.5 and 0.7. The fitted equation is M =aγL +e, where factor γ can be as low as 1.04 in
+the case of J2/J1 = 0.
+
+    Third, utilizing the optimalM derived from the analysis, we sample the tensor network
+state to acquire the trial state by MC sampling. The MC sampling number is from 5000 to
+50000 when the size ranges from L = 8 to L = 20. In accordance with the Faster ground
+state preparation method, we conduct simulation experiments for each of the three models,
+with a system dimension of L = 4× 2. The parameter m was varied from 1 to 100 in our
+numerical test.
+    Here, we discuss the outcomes of our simulation experiments according to the state
+|φ2⟩ before amplitude amplification which is described in AppendixC. We describe   |φ2⟩ as
+
+                              |φ2⟩ =√p|0⟩⊗b|ψ0⟩ +√1−p|0⟩⊗b⊥|ψ1⟩,                  (16)
+
+where√p denotes the amplitude of|ψ0⟩ which determines the success rate of amplitude
+amplification and|ψ0⟩ is the target state which can be rewritten as
+                                                       √
+                              |ψ0⟩ =⟨λ0|ψ0⟩|λ0⟩ +         1−⟨λ0|ψ0⟩2|λ⊥0⟩,                  (17)
+
+where|⟨ψ0|λ0⟩| denotes overlap of result state|ψ0⟩ and genuine ground state. Hence,
+                                          √
+      |φ2⟩ =√p⟨λ0|ψ0⟩|0⟩⊗b|λ0⟩ +            p−p⟨λ0|ψ0⟩2|0⟩⊗b|λ⊥0⟩ +√1−p|0⟩⊗b⊥|ψ1⟩.     (18)
+
+Therefore, the overall overlap of our entire quantum algorithm is absolute of√p⟨ψ0|λ0⟩
+which consists of the amplification overlap√p and the overlap⟨ψ0|λ0⟩ with final resultant
+
+                                                     13
+state and genuine ground state. The outcomes of these simulation experiments, including
+energy error, fidelity⟨ψ0|λ0⟩2, amplitude√p, and overall overlap, are presented in Fig.6.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 6: The performance of Energy error, fidelity, Amplitude, and success for m ranges from 1 to 100
+on the spin-1/2J1-J2 Heisenberg model where J2/J1 = 0, 0.7, 0.8, 0.9. The rationale behind selecting
+these specific values is based on the observation of a phase transition point of 0.8 depicted in Fig.7.
+The energy error is the absolute value of the difference between the experimental and genuine ground
+state energy. Overall overlap is the product of fidelity|⟨ψ0|λ0⟩|2 and amplitude√p, which increases as
+m grows. We can determine the appropriate m by observing convergence.
+
+    To analyze the physical property and verify the accuracy of the final result state, we
+calculate the magnetic structure factor m2k  =    1L2∑i,j⟨ϕ|SiSj|ϕ⟩eik(ri−rj) for k  =  (π,π)
+and k = (π, 0), which are order parameters for Neel phase, and vertical stripe phase. The
+system undergoes a phase transition from the Neel phase to the vertical stripe phase, and
+the phase transition point is J2/J1 = 0.8 on 4× 2 lattice. As depicted in Fig.7, it shows
+that our experimental results are in perfect agreement with the results of the exact ground
+state, indicating the accuracy of our algorithm.
+    In conclusion, our proposed method for ground state preparation using iTEBD and
+FGSP methods has demonstrated polynomial acceleration compared to using random
+states, by preparing a trial state that has a relatively high probability. The continuous
+concave nature of the algorithm’s time complexity curve allows us to find the optimal M
+that minimizes the time complexity. These results demonstrate the polynomial accelera-
+tion of our method and show our method’s potential for simulations of complex and larger
+
+                                                        14
+systems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 7: Illustration of the m2k at k  = (π,π) and k  = (π, 0) obtained by exact ground states and
+experimental states where J2/J1 ranges from 0.1 to 1.8. The horizontal dashed line indicates phase
+transition point is 0.8 on 4× 2 lattice of the spin-1/2 J1-J2 Heisenberg model.
+
+
+5    Conclusion
+
+    In this paper, we propose a classical assisted quantum ground state preparation method
+for quantum many-body systems, by combining tensor network states and Monte Carlo
+sampling as a heuristic method to prepare a trial state with non-trivial overlap.  We
+employ the combination of iTEBD with TNS and FGSP [14] on classical and quantum
+computers respectively. Monte Carlo sampling is a bridge to generate a trial state with
+a twice-approximated process. We demonstrate the effectiveness of our approach through
+numerical tests in spin-1/2 J1-J2 Heisenberg model.  The numerical test demonstrates
+a polynomial acceleration in the scaling of overlap between the trial state and genuine
+ground state compared to random trial states, reducing from 20.5L to 20.5δL and 0<δ< 1.
+Notably, δ is only 0.37 in the case of J2/J1 = 0, which implies that our time complexity
+exhibits a slower growth rate in relation to L, resulting in a more pronounced difference
+as L increases.  Moreover, the states obtained by our method are highly accurate and
+exhibit a significant phase transition. Furthermore, our method has the potential to be
+extendedtoothertensornetworkmethodsandquantumalgorithms. Forinstance, theycan
+be replaced by variational methods [28,29], the Density Matrix Renormalization Group
+(DMRG) [30–32] or near-optimal quantum ground state preparation [15].
+    While our method shows significant results, there is still room for improvement. Firstly,
+determining the optimal value of M relies on graphing the method’s time complexity,
+which could be simplified if an analytical solution were derived by directly taking partial
+derivatives. Secondly, althoughwehavedemonstratedthefeasibilityofourmethodthrough
+numerical tests, the efficiency of the three specifications of the method mentioned in Fig.4
+arecurrentlyconjecturesandlacktheoreticalproof. Infutureresearch, itwouldbevaluable
+to analyze the nature of the ground state and potentially obtain a more accurate model
+analysis.
+
+                                                     15
+    Overall, our work provides a method for effectively preparing a trial state with non-
+trivial overlap that is used in certain quantum ground state preparation methods in quan-
+tum many-body systems. We hope that our work will inspire further research in this area
+and be applied to larger-scale models and real quantum computers.
+
+6    Acknowledgement
+
+    This work was supported by the National Natural Science Foundation of China (No.
+12104433).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                    16
+References
+
+ [1]Iulia M Georgescu, Sahel Ashhab, and Franco Nori. Quantum simulation.     Reviews of
+     Modern Physics, 86(1):153, 2014.
+ [2]Alexander Vasiliev, Olga Volkova, Elena Zvereva, and Maria Markina. Milestones of
+     low-d quantum magnetism.  npj Quantum Materials, 3(1):18, 2018.
+ [3]M Buzzi, D Nicoletti, M Fechner, N Tancogne-Dejean, MA Sentef, A Georges, T Bies-
+     ner, E Uykur, M Dressel, A Henderson, et al. Photomolecular high-temperature su-
+     perconductivity.  Physical Review X, 10(3):031028, 2020.
+ [4]CBroholm, RJCava, SAKivelson, DGNocera, MRNorman, andTSenthil. Quantum
+     spin liquids.  Science, 367(6475):eaay0668, 2020.
+ [5]Leon Balents. Spin liquids in frustrated magnets.     Nature, 464(7286):199–208, 2010.
+ [6]Abhinav Kandala, Antonio Mezzacapo, Kristan Temme, Maika Takita, Markus Brink,
+     Jerry M Chow, and Jay M Gambetta. Hardware-efficient variational quantum eigen-
+     solver for small molecules and quantum magnets.  nature, 549(7671):242–246, 2017.
+ [7]David J Luitz, Nicolas Laflorencie, and Fabien Alet. Many-body localization edge in
+     the random-field Heisenberg chain.  Physical Review B, 91(8):081103, 2015.
+ [8]Wen-Yuan Liu, Shao-Jun Dong, Yong-Jian Han, Guang-Can Guo, and Lixin He.
+     Gradient optimization of finite projected entangled pair states.  Physical  Review  B,
+     95(19):195154, 2017.
+ [9]William J Huggins, Bryan A O’Gorman, Nicholas C Rubin, David R Reichman, Ryan
+     Babbush, and Joonho Lee. Unbiasing fermionic quantum monte carlo with a quantum
+     computer.  Nature, 603(7901):416–420, 2022.
+[10]David Poulin and Pawel Wocjan. Preparing ground states of quantum many-body
+     systems on a quantum computer.  Physical review letters, 102(13):130503, 2009.
+[11]Jessica Lemieux, Guillaume Duclos-Cianci, David Sénéchal, and David Poulin. Re-
+     source estimate for quantum many-body ground-state preparation on a quantum com-
+     puter.  Physical Review A, 103(5):052408, 2021.
+[12]Edward Farhi, Jeffrey Goldstone, and Sam Gutmann. A quantum approximate opti-
+     mization algorithm.  arXiv preprintarXiv:1411.4028     , 2014.
+[13]William J Huggins, Joonho Lee, Unpil Baek, Bryan O’Gorman, and K Birgitta Wha-
+     ley.  A non-orthogonal variational quantum eigensolver.   New  Journal  of  Physics,
+     22(7):073009, 2020.
+[14]Yimin Ge, Jordi Tura, and J Ignacio Cirac.  Faster ground state preparation and
+     high-precision ground energy estimation with fewer qubits.  Journal of Mathematical
+     Physics, 60(2):022202, 2019.
+[15]Lin Lin and Yu Tong. Near-optimal ground state preparation.       Quantum, 4:372, 2020.
+[16]Lin Lin and Yu Tong. Heisenberg-limited ground-state energy estimation for early
+     fault-tolerant quantum computers.  PRX Quantum, 3(1):010318, 2022.
+[17]James D Whitfield, Jacob Biamonte, and Alán Aspuru-Guzik. Simulation of electronic
+     structureHamiltoniansusingquantumcomputers. Molecular Physics, 109(5):735–750,
+     2011.
+[18]Dipanjali Halder, Valay Agarawal, Rahul Maitra, et al. Digital quantum simulation
+     of strong correlation effects with iterative quantum phase estimation over the varia-
+     tional quantum eigensolver algorithm:  H4 on a circle as a case study.  arXiv preprint
+     arXiv:2110.02864, 2021.
+[19]Sangchul Oh. Quantum computational method of finding the ground-state energy and
+     expectation values.  Physical Review A, 77(1):012326, 2008.
+
+
+
+
+                                                    17
+[20]Man-Hong Yung, James D Whitfield, Sergio Boixo, David G Tempel, and Alán
+     Aspuru-Guzik. Introduction to quantum algorithms for physics and chemistry. Quan-
+     tum Information and Computation for Chemistry, pages 67–106, 2014.
+[21]Frank Verstraete, Valentin Murg, and J Ignacio Cirac. Matrix product states, pro-
+     jected entangled pair states, and variational renormalization group methods for quan-
+     tum spin systems.  Advances in physics, 57(2):143–224, 2008.
+[22]Román Orús. A practical introduction to tensor networks: Matrix product states and
+     projected entangled pair states.  Annals of physics, 349:117–158, 2014.
+[23]Piotr Czarnik, Jacek Dziarmaga, and Philippe Corboz.  Time evolution of an in-
+     finite projected entangled pair state:  An efficient algorithm.   Physical  Review  B,
+     99(3):035115, 2019.
+[24]Ling Wang, Iztok Pižorn, and Frank Verstraete. Monte carlo simulation with tensor
+     network states.  Physical Review B, 83(13):134421, 2011.
+[25]Guifré Vidal. Efficient classical simulation of slightly entangled quantum computa-
+     tions.  Physical review letters, 91(14):147902, 2003.
+[26]Román Orús and Guifré Vidal. Simulation of two-dimensional quantum systems on
+     an infinite lattice revisited: Corner transfer matrix for tensor contraction.  Physical
+     Review B, 80(9):094403, 2009.
+[27]MartinSchwarz,KristanTemme,andFrankVerstraete. Preparingprojectedentangled
+     pair states on a quantum computer.  Physical review letters, 108(11):110502, 2012.
+[28]Matthew Low. The use of matrix product state representations in simulating many
+     body quantum systems, May 2010.
+[29]Jan-Michael Reiner, Frank Wilhelm-Mauch, Gerd Schön, and Michael Marthaler.
+     Finding the ground state of the hubbard model by variational methods on a quantum
+     computer with gate errors.  Quantum Science and Technology, 4(3):035005, 2019.
+[30]Steven R White. Density matrix formulation for quantum renormalization groups.
+     Physical review letters, 69(19):2863, 1992.
+[31]Ippei Danshita and Pascal Naidon. Bose-hubbard ground state: Extended bogoliubov
+     and variational methods compared with time-evolving block decimation.   Physical
+     Review A, 79(4):043601, 2009.
+[32]Guifré Vidal. Efficient simulation of one-dimensional quantum many-body systems.
+     Physical review letters, 93(4):040502, 2004.
+[33]Ulrich Schollwöck. The density-matrix renormalization group in the age of matrix
+     product states.  Annals of physics, 326(1):96–192, 2011.
+[34]Ulrich Schollwöck. The density-matrix renormalization group: a short introduction.
+     Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engi-
+     neering Sciences, 369(1946):2643–2661, 2011.
+[35]Andrew M Childs, Robin Kothari, and Rolando D Somma. Quantum algorithm for
+     systems of linear equations with exponentially improved dependence on precision.
+     SIAM Journal on Computing, 46(6):1920–1950, 2017.
+[36]Shao-Jun Dong, Wen-Yuan Liu, Chao Wang, Yongjian Han, G-C Guo, and Lixin
+     He. Tnspackage: A fortran2003 library designed for tensor network state methods.
+     Computer Physics Communications, 228:163–177, 2018.
+[37]Hong-Chen Jiang, Zheng-Yu Weng, and Tao Xiang. Accurate determination of tensor
+     network state of quantum lattice models in two dimensions.  Physical review letters,
+     101(9):090603, 2008.
+[38]Frank Verstraete and J Ignacio Cirac. Renormalization algorithms for quantum-many
+     body systems in two and higher dimensions. arXiv preprintcond-mat/0407066     , 2004.
+
+
+
+                                                    18
+[39]Emanuel Malvetti, Raban Iten, and Roger Colbeck.  Quantum circuits for sparse
+     isometries.  Quantum, 5:412, 2021.
+[40]TiagoMLdeVeras, LeonDdaSilva, andAdeniltonJdaSilva. Doublesparsequantum
+     state preparation.  Quantum Information Processing, 21(6):204, 2022.
+[41]Niels Gleinig and Torsten Hoefler. An efficient algorithm for sparse quantum state
+     preparation. In 2021 58th ACM/IEEE Design Automation Conference (DAC), pages
+     433–438. IEEE, 2021.
+[42]PatrickALee, NaotoNagaosa, andXiao-GangWen. Dopingamottinsulator: Physics
+     of high-temperature superconductivity.  Reviews of modern physics, 78(1):17, 2006.
+[43]Rajiv RP Singh, Zheng Weihong, CJ Hamer, and J Oitmaa. Dimer order with striped
+     correlations in the J1-J2 Heisenberg model.  Physical Review B, 60(10):7278, 1999.
+[44]T Einarsson and HJ Schulz.  Direct calculation of the spin stiffness in the   J1-J2
+     Heisenberg antiferromagnet.  Physical Review B, 51(9):6151, 1995.
+[45]HJ Schulz, TAL Ziman, and Didier Poilblanc. Magnetic order and disorder in the frus-
+     trated quantum Heisenberg antiferromagnet in two dimensions.  Journal de Physique
+     I, 6(5):675–703, 1996.
+[46]NB Ivanov and P Ch Ivanov. Frustrated two-dimensional quantum Heisenberg anti-
+     ferromagnet at low temperatures.  Physical Review B, 46(13):8206, 1992.
+[47]Ling Wang, Zheng-Cheng Gu, Frank Verstraete, and Xiao-Gang Wen. Tensor-product
+     state approach to spin-1/2 square J1-J2 antiferromagnetic Heisenberg model: Evi-
+     dence for deconfined quantum criticality.  Physical Review B, 94(7):075143, 2016.
+[48]Wen-Jun Hu, Federico Becca, Alberto Parola, and Sandro Sorella. Direct evidence for
+     a gapless Z2 spin liquid by frustrating néel antiferromagnetism.  Physical Review B,
+     88(6):060402, 2013.
+[49]Shou-Shu Gong, Wei Zhu, DN Sheng, Olexei I Motrunich, and Matthew PA Fisher.
+     Plaquette ordered phase and quantum phase diagram in the spin-1/2 J1-J2 square
+     Heisenberg model.  Physical review letters, 113(2):027201, 2014.
+[50]Hong-Chen Jiang, Hong Yao, and Leon Balents.  Spin liquid ground state of the
+     spin-1/2 square J1-J2 Heisenberg model.  Physical Review B, 86(2):024424, 2012.
+[51]Ji-Feng Yu and Ying-Jer Kao. Spin-      1/2 J1-J2 Heisenberg antiferromagnet on a
+     square lattice: A plaquette renormalized tensor network study.  Physical  Review  B,
+     85(9):094407, 2012.
+[52]Wen-Yuan Liu, Shou-Shu Gong, Yu-Bin Li, Didier Poilblanc, Wei-Qiang Chen, and
+     Zheng-Cheng Gu. Gapless quantum spin liquid and global phase diagram of the spin-
+     1/2 J1-J2 square antiferromagnetic Heisenberg model.  Science bulletin, 67(10):1034–
+     1041, 2022.
+[53]Guang Hao Low and Isaac L Chuang. Hamiltonian simulation by qubitization.       Quan-
+     tum, 3:163, 2019.
+[54]Gilles Brassard, Peter Hoyer, Michele Mosca, and Alain Tapp. Quantum amplitude
+     amplification and estimation.  Contemporary Mathematics, 305:53–74, 2002.
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                    19
+A    Derivation of Complexity
+
+    As described in Eq. (11), we focus on exponential growth and ignore polynomials. Our
+analysis centers around the complexity of erf((γ/β)L) in the denominator. We visualize
+the variable upper limit integral in Fig.8. The integration region spans from 0 to         (γ/β)L
+beneath the functiony =e−t2. We letx = (γ/β)L and approximate this region as the area
+of the rectangle framed by the black line in the figure. Then, the integral value can be
+approximated as xe−x2. To further evaluate this, we perform a Taylor expansion on e−x2,
+yielding
+                                        x(1−x2 + x42  +O(x6)),                         (19)
+where 0<x< 1 normally in our numerical test. Thus at largeL, we seem to ignore values
+above the second order.
+                                            Terf = ~O((γ/β)L),                            (20)
+which can be substituted into Eq. (11), obtain
+
+                                      T  = ~O(γL/2(γL/2 +βL/2)).                        (21)
+Furthermore, since γ <β, we can approximate
+                                            T  = ~O((γβ)L/2).                            (22)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 8: Variable upper limit integral of e−t2 for (γ/β)L. The solid black line denotes t = (γ/β)L
+and the black dashed line represents the corresponding y-axis coordinates. We assume 0< (γ/β)L < 1
+since normally γ <β in our numerical test.
+
+
+B    Additional Numerical Tests
+
+    In this section, we provide some of the experimental data to complement our proposed
+algorithm. First, we assume there exists a Gaussian error relationship between M and
+f. The distribution of the exact ground state for the spin-1/2 J1-J2 Heisenberg model is
+Normal distribution in a system size of L = 4× 5, as shown in Fig.9.
+    For instance, for a system size of L = 4× 2, the fitting curve has high overlap with
+original data shown in Fig.10. Next, in order to reconcile these contrasting time complex-
+ities, a parameter δ is introduced to achieve a harmonized integration. Then, we plot the
+time complexity by Eq. (8) and search the optimal  M.
+
+                                                     20
+Figure 9: The distribution of amplitude square for the exact ground state in the scale of L = 4× 5 in
+spin-1/2 J1-J2 Heisenberg model where J2/J1 = 0.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 10: The distribution of fidelity f1 between PEPS and genuine ground state and major compo-
+nents M is analyzed in in spin-1/2 J1-J2 Heisenberg model where J2/J1  = 0 and L = 4× 2. The
+horizontal coordinates represent the interval of the probability squared, divided by 0.00001. The vertical
+coordinates indicate the number of individuals in the x-axis interval.
+
+C    Faster Ground State Preparation
+
+    Faster Ground State Preparation is a method to filter the trial state by employing
+LCU lemma and a linear combination of time-evolutions of different time lengths, which
+achieves the complexity up to logarithmic factors [14].
+    A condition for this algorithm is that the spectrum of Hamiltonian is contained in [0,
+1]. Assuming knowledge of the lowest eigenvalue λ0 and maximum eigenvalue λm ofH, it
+is straightforward to transform into ~H = (H−λ0I)/λm. Then, prepare a state ϵ-close to
+|ϕ0⟩ by (approximately) projecting|φ1⟩ onto ground state of ~H. Given that Λ represents
+the “base cost” of the simulation, ∆ denotes the established minimum value for the spectral
+gap of H, and Φ is responsible for preparing a trial state. Let χ be a known lower bound
+on overlap|⟨ϕ0|φ1⟩| and assume that χ =e−O(logN) throughout this paper.
+    First, approximate cosmH as a linear combination of terms of the form e−iHtk. This
+
+
+                                                       21
+Figure 11: The time complexity for various M on the Heisenberg model with a size of L = 4× 2. The
+black dashed line represents the optimal point M = 4.
+
+
+was proved by assuming m  =  2n for simplicity and LHS represents the probability of
+observing more than n +m0 heads when flipping 2n coins in [14]. Thus,
+
+                                               m0∑
+                                cos2nH =             αke−2iHk +O(χϵ),                    (23)
+                                             k=−m0
+where                                                  (  2n    )
+                                          αk := 2−2n     n +k                                          (24)
+
+and
+                                         m0 = Θ( 1∆ log3/2  1χϵ)                          (25)
+
+Then, we employ the LCU lemma to implement e−2iHk:  Let B be a circuit on b  :=
+⌈log2(2m0 + 1)⌉ qubits that maps|0⟩⊗b to
+
+                                                         m0∑   √
+                                    B|0⟩⊗b :=    1√αs            αk|k⟩,                      (26)
+                                                       k=−m0
+
+where αs  = ∑m0k=−m0αk and let U be the controlled Hamiltonian simulation U|k⟩|φ1⟩ =
+|k⟩e−2iHk|φ1⟩. Then,
+
+                                                                 m0∑
+             |φ2⟩ = (B†⊗        1  )U(B⊗        1  )|φ1⟩ =  1αs|0⟩⊗b   αke−2iHk|φ1⟩ +|R⟩,      (27)
+                                                               k=−m0
+
+Finally, we apply amplitude amplification. By separating the target and non-target states,
+we can rewrite
+                              |φ2⟩ =√p|0⟩⊗b|ψ0⟩ +√1−p|0⟩⊗b⊥|ψ1⟩,                  (28)
+where|ψ0⟩ is the target state and p denotes the success rate.
+    The expression of Q has been elaborated thatQ =−AS0A−1Sχ [54]. Here, the unitary
+transformation A is the same as A in Fig.13. The function of     S0 is to flip the amplitude
+                                                                        ′
+of|ψ⟩ when it is all 0 and−Sχ is to flip the amplitude of|ψ0⟩ when|q⟩ is 0. This flip can
+
+                                                    22
+                                       −Sχ   A−1    S0    A
+                              |1⟩        Z                     Z
+
+                              |0⟩
+                                                  A−1                   A
+
+
+Figure 12: Quantum circuits of Q =−AS0A−1Sχ. According to the expression, the quantum circuit
+involves four parts from left to right. Each part corresponds to the topmost marker. The input state
+consists of an auxiliary qubit|1⟩ and|ψ⟩. The gate A is the same as A in Fig.13.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 13: Quantum circuit of the quantum ground state preparation algorithm. The whole circuit
+involves two parts: linear combination and amplitude amplification which is consisting of several Q
+gates. The top is an auxiliary bit for amplitude amplification. Gate SP denotes state preparation, and
+it maps|0⟩⊗L to trial state|φ1⟩ which is sampled from TNS.
+
+
+be achieved by applying the Z gate to an auxiliary qubit|1⟩. Therefore, the circuit ofQ is
+constructed as shown in Fig.12. And the total quantum circuit is shown in Fig.13.
+    However, the number of QAA executions j depends on|ψ0| which is the measured
+probability that|φ2⟩ yields our target state.  When the amplitude of|ψ0⟩ is unknown,
+Quantum Amplitude Estimation (QAE) is an effective technique that aims to estimate the
+amplitude of a given quantum superposition state.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                        23

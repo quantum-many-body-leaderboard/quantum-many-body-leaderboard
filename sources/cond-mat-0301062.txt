@@ -1,0 +1,965 @@
+      Testing of  two-dimensional  local  approximations  in the
+
+           current-spin and  spin-density-functional  theories.
+
+
+H. Saarikoski, E. R¨as¨anen, S. Siljam¨aki, A. Harju, M. J. Puska, and R. M. Nieminen
+
+Laboratory  of Physics, Helsinki University of Technology,  P.O. Box 1100,  FIN-02015 HUT,
+
+                                                 FINLAND
+
+                                           (November 17, 2018)
+
+
+
+                                                 Abstract
+
+
+          We  study  a  model  quantum  dot  system  in  an  external  magnetic  ﬁeld  by
+
+         using  both  the  spin-density-functional  theory  and  the  current-spin-density-
+
+         functional  theory.   The  theories  are  used  with  local  approximations  for  the
+
+         spin-density  and the vorticity.  The reliabilities  of  diﬀerent  parametrizations
+
+         for  the  exchange-correlation  functionals  are  tested  by  comparing  the  ensu-
+
+         ing energetics  with  quantum  Monte  Carlo  results.  The limit  where the  vor-
+
+         ticity  dependence  should  be  used  in  the  exchange-correlation  functionals  is
+
+         discussed.
+         71.  Electronic structure - 73.21.La  Electron states  and collective  excitations
+
+         in multilayers, quantum wells, mesoscopic, and nanoscale systems - 85.35.Be
+
+         Quantum well devices (quantum dots, quantum wires, etc.)
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                    Typeset using REVTEX
+
+                                                       1
+                                           I.  INTRODUCTION
+
+
+    The success of the spin-density-functional theory (SDFT)1 within the local-spin-density
+
+approximation  (LSDA)  to  predict  accurate  results  for  the  electronic  structure  of  two-
+
+dimensional  quantum  dot  systems  depends  on  the  exchange-correlation  functionals  used.
+
+Until recently, functionals based on the diﬀusion quantum Monte Carlo (DMC) calculations
+
+by Tanatar and Ceperley2  have been widely employed.  The simulations were performed for
+
+the  spin-compensated  and  spin-polarized  two-dimensional  electron  gas  (2DEG).  Recently,
+
+Attaccalite  et  al.3,4  made  ﬁxed-node  DMC  calculations  with  improved  accuracy  for  the
+
+2DEG  including  several  partial  spin-polarizations.   They  provided  interpolation  formulas
+
+which fulﬁl several exact results at the low and high electron density limits.
+
+    In the current-spin-density-functional theory (CSDFT), used to describe electron systems
+
+in magnetic ﬁelds, the exchange-correlation energy depends also on the paramagnetic current
+
+density5.  In the local approximation the current-dependence is converted to the dependence
+on the vorticity or on the Landau-level ﬁlling factor.  The low ﬁlling factor (strong magnetic
+
+ﬁeld)  limit  for  the  totally  spin-polarized  electron  gas,  is  well  known  from  the  works  by
+
+Levesque,  Weis  and  MacDonald6,  Fano  and  Ortolani7,  and  Price  and  Das  Sarma8.   The
+
+problem is how to interpolate the exchange-correlation energy between this limit and the high
+
+ﬁlling factor (zero-magnetic ﬁeld) limit for a given spin-polarization.  Several interpolation
+
+schemes have been suggested9–11.
+
+    The purpose of the present work is to study the reliabilities of the two zero-ﬁeld exchange-
+
+correlation functionals and various exchange-correlation interpolation schemes with respect
+
+to the  ﬁlling  factor in  the  CSDFT calculations.  We  use  a parabolically-conﬁned  quantum
+
+dot  as  the  test  system  and  compare  our  SDFT  and  CSDFT  total  energies  with  those  ob-
+tained in variational quantum Monte  Carlo (VMC) calculations12,13.  In the zero-ﬁeld case
+
+the  parabolic  conﬁnement  is  lowered  towards  the  limit  of  Wigner-crystallization  and  the
+
+diﬀerence  between  the  total energies  of the spin-polarized  and spin-compensated  solutions
+
+are monitored.  For a ﬁnite conﬁnement we calculate the ground state energy as a function
+
+
+                                                         2
+of  the  external  magnetic  ﬁeld.   Besides  the  CSDFT  schemes,  calculations  are  performed
+
+also with the SDFT, i.e ignoring the current-dependence of the exchange-correlation energy.
+
+Thus, our calculations enlighten how important improvement the CSDFT is in comparison
+
+with the SDFT. For the quantitative comparisons we need numerically accurate results.  We
+
+perform  the  SDFT  and  CSDFT  calculations  on  two-dimensional  point  grids  imposing  no
+
+symmetry restrictions13,14.  The convergence with respect to the grid size and other numeri-
+
+cal approximations is carefully tested.  The VMC results are converged beyond the statistical
+
+noise.
+
+    The outline of the present paper is as follows.  In Sec.  II we shortly describe the exchange-
+
+correlation functionals in zero magnetic ﬁeld and give our results for a six-electron quantum
+dot as a function of the conﬁnement.  In Sec.  III we discuss the interpolation as a function
+
+of the Landau level ﬁlling factor and show our results for the magnetic ﬁeld dependence on
+
+the ground-state total energy.  Sec.  IV contains the conclusions.  Eﬀective atomic units are
+
+used in the formulas throughout the paper and for presenting the results they are converted
+
+by using the material parameters of GaAs, i.e.  the dielectric constant ǫ = 12.4, the eﬀective
+
+mass  m∗  =  0.067  and  the  gyromagnetic  constant  g∗  =  −0.44.   We  choose  the  coordinate
+
+system  so  that  x  and  y  are  in  the  plane  of the  dot  and  the  z-axis  is  perpendicular  to  the
+
+plane.
+
+
+
+                     II. ZERO-FIELD AND  THE  LOW-DENSITY LIMIT
+
+
+    Attaccalite  et  al.  (AMGB)3,4  calculated  the ground state  of the 2DEG with  the  ﬁxed-
+
+node  DMC.  Compared  to  the  work  by  Tanatar  and  Ceperley  (TC)2  there  are  a  number
+of  improvements  in  the  numerical  calculations.   Backﬂow  correlations  in  many-body  wave
+
+functions  are  included,  and  inﬁnite  size  extrapolations  are  performed  in  the  Monte  Carlo
+
+data.  An important new feature of the results  by Attaccalite et  al.  is the appearence of a
+
+spin-polarized ground state before the Wigner crystallization.
+
+    On the basis of their DMC calculations, AMGB3 proposed a new analytic representation
+
+
+                                                         3
+of  the  correlation  energy.   It  takes  into  account  several  exact  results  in  the  low  and  high
+
+density limits.  They give the exchange-correlation energy of the homogeneous electron gas
+
+as
+
+           exc(rs, ζ) = ex(rs, ζ) + (e−βrs − 1)e(6)x  (rs, ζ) + α0(rs) + α1(rs)ζ 2 + α2(rs)ζ 4.          (1)
+
+Here  rs  =  1/√πn  is  the  density  parameter,  calculated  from  the  two-dimensional  electron
+density  n,  and  ζ  =  (n↑ − n↓)/n  is  the  spin  polarization  determined  by  the  spin-up  and
+
+spin-down electron densities n↑ and n↓, respectively.  ex(rs, ζ) is the exchange energy, which
+
+can be written as
+
+                              ex(rs, ζ) = −2√2[(1 + ζ)3/2 + (1 − ζ)3/2]/3πrs.                                 (2)
+
+In Eq.  (1), e(6)x    contains the terms of the Taylor expansion of ex  with respect to ζ  at ζ  = 0
+which are beyond the fourth order in ζ, α’s are density dependent functions of the generalized
+
+Perdew-Wang form15, and β = 1.3386.
+
+    The above form (1) is based on DMC calculations for partial polarizations (0 < ζ  < 1).
+
+TC2  made DMC calculations only for spin-compensated (ζ = 0) and spin-polarized (ζ = 1)
+
+systems.  To calculate the correlation potential for ﬁnite polarizations the TC data is often
+
+used  with  the  exchange-like  interpolation16  of  Eq.   (2).   This  leads  to  deviations  from  the
+
+exact results at high electron densities and too small spin-susceptibilities at low densities3.
+
+    Our test system is a six-electron quantum dot conﬁned by a parabolic external potential
+
+
+                                                  Vext =  12m∗ω20r2,                                                           (3)
+
+
+where  ¯hω0  is  the  conﬁnement  strength.   First  we  use  a  zero  magnetic  ﬁeld  and  compare
+
+the  results  obtained  with  the  two  LSDA  functionals  to  the  VMC  results.   We  study  the
+weak-conﬁnement  limit  at  which  the  electron  density  in  the  dot  is  low  and  therefore  the
+
+contribution of the exchange-correlation energy to the total energy is relatively large.  Thus,
+
+the  high-correlation  eﬀects  in  this  particular  system,  i.e.   the  Wigner  crystallization,  spin
+
+density  wave  (SDW)  formation,  and  spin-polarization,  are  assumed  to  be  sensitive  to  the
+
+LSDA functional used.
+
+
+                                                            4
+    Fig.   1  shows  the  energy  diﬀerence  between  the  Sz  =  3  and  Sz  =  0  spin  states  as  a
+
+function of the conﬁnement  strength.  The agreement with the VMC results is remarkably
+
+better  for  the  AMGB  functional  than  for  the  TC  parametrization.   In  the  AMGB  results
+
+the  spin-polarization  is  favoured  at  conﬁnement  strengths  below  ¯hω0  = 0.23 meV.  This  is
+
+roughly in the middle between the TC and VMC results of 0.18 and 0.28 meV, respectively.
+
+As  the  conﬁnement  is  made  stronger,  the  diﬀerence  between  the  parametrizations  grows
+
+further  enhancing  the  advantage  of  the  new  LSDA  so  that  it  smoothly  follows  the  VMC
+
+curve.  The origin of the diﬀerence is in the total energy of the polarized (Sz = 3) state.  It
+
+is lowered when the AMGB functional is used instead of the TC one.  This observation is in
+
+accord with the result of Gori-Giorgi et al.4 that the improvement due to the new functional
+is  directly  proportional to the  polarization and  the  electron  density  of the  system.  In  the
+
+present  case,  however,  there  is  a  signiﬁcant  diﬀerence  between  these  two  approximations
+
+down  to  ¯hω0  ≃  0.15  meV.  This  corresponds  to  quite  a  small  electron  density,  i.e.   rs  =
+
+(N 1/4¯hω0)−2/3 ∼ 14 (Ref. 16).  In our calculations, this is actually the smallest conﬁnement
+
+strength for which we have strictly converged SDFT results.
+
+    The  transition  point  to  the  Sz  =  0  SDW  state  also  seems  to  depend  strongly  on  the
+
+applied type of LSDA. By using the TC functional we ﬁnd the breaking of the spin symmetry
+
+at ¯hω0 ≃ 0.45 meV, whereas with the new LSDA the transition occurs already at ¯hω0 ≃ 0.8
+
+meV,  which  corresponds  to  rs  =  4.5.   This  should  be  compared  with  the  estimation  by
+
+Koskinen et al.  that in the case of closed shells, a SDW is found for rs >∼ 5 (Ref. 16).  Fig.
+
+1 shows also the results obtained by forcing the spin densities  to be equal,  i.e.  preventing
+
+the  SDW formation.  It  can be  seen  that the  values  of the  SDW  solutions  are in  a clearly
+better agreement with the VMC results than those of the symmetry-restricted solution.  The
+
+relative amplitude of the SDW grows rapidly at low conﬁnements below the transition point,
+
+and the electron density shows localization around six maxima, corresponding to the Wigner
+
+crystallization.  The behavior of the electron density is presented in more detail in Ref. 13.
+
+
+
+
+
+                                                          5
+                                 III. EXTERNAL  MAGNETIC  FIELD
+
+
+    Next  we  add  an  external  magnetic  ﬁeld  perpendicular  to  the  dot  (i.e.   parallel  to  the
+
+z-axis)  and  ﬁx  the  conﬁnement  strength  to  5  meV.   SDFT  calculations  are  done  with  a
+
+minimal  substitution  of the  external  vector  potential  in  the  Schr¨odinger  equation,  and  by
+
+using  the  zero-ﬁeld  exchange-correlation  functionals  for  the  2DEG.  In  the  CSDFT5  the
+exchange-correlation  functionals  depend  on  the  electron  currents  in  the  system,  and  they
+
+are functionals of the spin densities and the vorticity,
+                                                                      ⏐⏐⏐⏐z.                                                        (4)
+                                               γ(r) = ∇ × jp(r)n(r)
+
+Above, n is the electron density and jp is the paramagnetic current density.  Equally, we can
+
+use the Landau level ﬁlling factor given by
+
+                                                     ν = 2πn/γ.                                                               (5)
+
+    The data for the 2DEG in magnetic ﬁeld is scarce.  Fano and Ortolani7 used the Monte
+
+Carlo data by  Morf et  al.17  and gave  the  ν  dependence  of the  2DEG exchange-correlation
+
+energy for low ν  values from 0 to about 0.8, corresponding to high magnetic ﬁelds.  At the
+
+limit of the inﬁnite magnetic ﬁeld (ν → 0), the resulting curve agrees well with the results
+
+by  Levesque,  Weis,  and  MacDonald6.   Price  and  Das  Sarma8  obtained  for  the  polarized
+
+2DEG  the  density  dependence  of  the  exchange-correlation  energy  at  the  ν  values  of  1/7,
+
+1/5, 1/3, 1 and 2.  In the low ν region the fractional quantum Hall eﬀect causes cusps in the
+
+exchange-correlation  energy.   Heinonen  et  al.10  took  them  into  account  in  their  modeling,
+
+but we have  ignored them because  in our test case of the six-electron  quantum dot,  the ν
+
+values were above 0.9 in the magnetic ﬁelds up to 10 T.
+    In  the  present  calculations  we  have  used  expressions  given  by  Koskinen  et  al.11  and
+
+Ferconi  and  Vignale18  for  the  magnetic-ﬁeld  dependence  of  the  exchange-correlation  (See
+
+also Ref. 9).  Koskinen et al.  ﬁtted their functionals in the high vorticity limit and used the
+
+following formula for the interpolation to the zero-ﬁeld limit,
+
+                      eKxc(n, ζ, ν) = −0.782√2πne−f(ν) + eB=0xc   (n, ζ)(1 − e−f(ν)),                        (6)
+
+                                                           6
+where  f(ν)  =  1.5ν + 7ν4.   Koskinen  et  al.   used  the  TC  functional  as  the  zero-ﬁeld  limit
+
+eB=0xc   .  We replace it by the AMGB functional (Eq.  (1)).  Ferconi and Vignale applied a Pad´e
+
+approximant, ﬁtting the low ν limit of Levesque et al.6 to the zero magnetic ﬁeld functionals,
+
+i.e.,
+
+                        ePADExc     (n, ζ, ν) = (eLWMxc    (n, ν) + ν4eB=0xc   (n, ζ))/(1 + ν4),                           (7)
+
+where eLWMxc      is the interpolation formula for the inﬁnite magnetic ﬁeld limit6,
+
+
+                         eLWMxc     = −0.782133√2πn(1 − 0.211ν0.74 + 0.012ν1.7).                            (8)
+
+
+As before, we insert the AMGB functional for eB=0xc   .  The above formulae interpolate between
+
+the fully polarized electron gas values at high magnetic ﬁelds and the zero-ﬁeld limit, which
+
+may have arbitrary polarization.  Data for the intermediate polarizations at high magnetic
+
+ﬁelds would be desirable to test the interpolation further.
+
+    Fig.   2(a)  shows  the  quantum  Monte  Carlo  data  by  Price  and  Das  Sarma8  and  Fano
+
+and Ortolani7 for the exchange-correlation energy of the polarized 2DEG at n = 0.138 a.u.
+
+The horizontal line indicates the zero-ﬁeld limit of AMGB. Fig.  2(a) shows also values from
+
+exchange-correlation energy by Koskinen et al.  (Eq.  (6)).  At low ν values all the data agree
+
+well but when ν  increases the results by Price and Das Sarma (ν = 1 and ν = 2) approach
+much  more  slowly  the  zero-ﬁeld  limit  than  the  data  by  Fano  and  Ortolani.   Therefore  we
+
+propose  a  new  functional  which  is  an  interpolation  to  the  data  by  Price  and  Das  Sarma.
+
+The resulting functional is
+
+
+ enewxc  (n, ζ, ν) = (eLWMxc    (n, ν) + ν4eB=0xc   (n, ζ))/(1 + 0.0061ν − 0.0314ν2 − 0.0201ν3 + ν4),   (9)
+
+
+and it is shown in Fig.  2(b).  In the same ﬁgure we have also plotted ePADExc       of Ferconi and
+
+Vignale.  One should note that at ν < 1 it approaches the zero-ﬁeld limit much more slowly
+
+than the data by Fano and Ortolani in Fig.  2(a).  The ePADExc       shows a maximum above the
+
+zero-ﬁeld values, for which there is, however, no physical reason.
+
+    The exchange-correlation potential Vxc  is obtained in the local approximation by calcu-
+
+
+                                                          7
+lating the functional derivative
+
+                                        Vxc,σ(n↑, n↓, ν) = ∂(nexc)/∂nσ.                                             (10)
+
+In the CSDFT, the vector potential depends on the derivative with respect to the vorticity.
+
+The x and y components of the exchange-correlation vector potential Axc are
+
+                                             Axc,x = 1/n ∂       ∂(nexc)
+                                                             ∂y     ∂γ     ,                                                   (11)
+                                            Axc,y = −1/n  ∂       ∂(nexc)
+                                                              ∂x     ∂γ     .                                                  (12)
+It  should  be  noted  that  the  contribution  of  the  exchange-correlation  energy  to  the  total
+
+energy  arises  via  the value of exc  at the given  density  and vorticity  and via its derivatives
+
+with respect to both density and vorticity.  Therefore the total energies are sensitive to even
+
+slight variations in the exchange-correlation functionals.
+
+    The vorticity is a functional of the ratio between the paramagnetic current density and
+
+the electron density (Eq.  (4)).  Its values increase rapidly towards low density areas causing
+
+numerical instabilities.  To circumvent them we have used the convoluted form of Koskinen
+
+et al.11 in the calculation of the partial derivatives ∂exc/∂γ  in Eqs.  (11) and (12),
+                                             ∫   (γ′ − γ)
+                                   ∂exc                       −(γ′−γ)2
+                                    ∂γ   ≈       √2π∆3 e        2∆2    exc(n, ζ, γ′).                                      (13)
+
+
+Above,  the width ∆ of the Gaussian function should be carefully adjusted to the vorticity
+
+of  the  system  at  the  given  magnetic  ﬁeld  strength.   Too  small  values  for  ∆  may  result  in
+
+convergence problems.  On the other hand using too large a value for ∆ may cause inaccuracy
+
+in the results.  In our calculations ∆ ranges from 0.025 to 0.05.
+    Fig.   3  shows  the  total  ground  state  energy  of  a  six-electron  dot  as  a  function  of  the
+
+magnetic  ﬁeld  up  to  10  T.  Results  obtained  with  the  SDFT  and  CSDFT  formalisms  and
+
+diﬀerent  functionals  are  compared  with  the  VMC  data.   Assuming  again  that  the  VMC
+
+results follow most faithfully the exact ones, the CSDFT formalism is a clear improvement
+
+over the SDFT formalism:  The CSDFT results obtained with the AMGB functional using
+
+the  Pad´e  approximant  for  the  ﬁlling  factor  interpolation,  are  closer  to  the  VMC  values
+
+                                                            8
+than the SDFT values already at magnetic ﬁelds slightly above 2 T. In this region Sz = 0.
+
+The improvement  of the CSDFT formalism is also clear above 5 T, where Sz  = 3 and the
+
+maximum density droplet (MDD) has been formed.  The use of the AMGB functional instead
+
+of  the  TC  functional  improves  the  SDFT  results  in  the  regions  of  large  spin  polarization,
+
+i.e., around B = 4.5T where Sz = 2, and in the MDD region.  This conclusion matches again
+
+well with the analysis by Gori-Giorgi et al.4.
+
+    In  the  CSDFT,  the  ground  state  energy  depends  clearly  on  the  chosen  exchange-
+
+correlation  functional.   As  shown  in  Fig.   3  the  interpolation  suggested  by  Koskinen  et
+
+al.  (Eq.  6) does not cause a big diﬀerence between the CSDFT and SDFT results.  This is
+
+because eKxc saturates quickly to the zero-ﬁeld values at about ν = 1 due to the exponential
+factors.   The  clear  diﬀerence  obtained  by  using  the  Pad´e  approximant  (Eq.   (8))  with  an
+
+increasing magnetic ﬁeld results in a much better agreement with the VMC data.  Second,
+
+the results obtained with the AMGB functional coincide well in the MDD region with the
+
+VMC ones, whereas those obtained with the TC functional (not shown in Fig.  3) are higher
+
+in energy resembling the situation in the SDFT calculations.  Third, the new functional (Eq.
+
+(9))  based  on  the  data  by  Price  and  Das  Sarma  seems  to  overcorrect  the  SDFT  results.
+
+We  conclude  that  despite  the  good  ﬁt  to  the  Monte  Carlo  data  for  polarized  2DEG,  the
+
+derivatives of exc seem to be poorly approximated by Eq.(9) as well as the spin compensated
+
+ζ = 0 values for exc.
+
+    In  the  MDD  region  of  the  VMC  results  the  Sz  =  2  state  constitutes  the  ground  state
+
+in  the  CSDFT  calculations  for  the  exchange-correlations  energies  given  in  Eqs.   (7)  and
+
+(9).   The  corresponding  energies  are  given  in  Fig.   3  as  x-marks  and  dots,  respectively.
+However,  we  believe  that  the  Sz  =  2  groundstate  is  an  artifact  due  to  the  interpolation
+
+of  the  exchange-correlation  energy  between  the  high-ﬁeld  totally-polarized  and  the  zero-
+
+ﬁeld partially-polarized electron gas values.  Due to lack of simulation data the polarization
+
+dependence enters the exchange-correlation functionals only through the zero-ﬁeld limits in
+
+Eqs.   (6),  (7),  and  (9).  The  high-ﬁeld  Sz  =  2  CSDFT  ground  states  have  the  same  value
+
+for the total angular momentum,  Lz  = 15, as for the Sz  = 3 MDD-state, but the electron
+
+                                                          9
+at the innermost orbital has a ﬂipped spin.  Therefore, Hund’s rule should favor the totally
+
+polarized Sz = 3 state.  Further, we see that also around B = 4.5T, where both the CSDFT
+
+and VMC give the Sz = 2 state, the CSDFT clearly underestimates the total energy.
+
+
+
+                                           IV.  CONCLUSIONS
+
+
+    We  have  studied  the  electronic  structure  of  a  parabolically-conﬁned  six-electron  quan-
+
+tum dot using the spin-density-functional  and the current-spin-density-functional  theories.
+
+In particular the eﬀects  of weak  conﬁnement  and strong external  magnetic ﬁeld  were  con-
+
+sidered.  Our main  aim  was  to  investigate,  how  reliably  the  diﬀerent  local approximations
+
+for the  electron  exchange  and  correlation follow  variational quantum  Monte  Carlo results,
+which we consider as benchmarks.  We have especially investigated the various interpolation
+
+schemes between the spin-compensated and totally polarized electron gas and the vorticity
+
+dependence of the exchange-correlation functionals.
+
+    We ﬁnd that the new LSDA functional by Attaccalite et al.  gives in the zero magnetic
+
+ﬁeld  much  better  results  for the  total energy  than the  old  form by  Tanatar and  Ceperley.
+
+According  to  our  results,  the  same  is  also  true  in  an  external  magnetic  ﬁeld  for  a  six-
+
+electron quantum dot with a typical conﬁnement of ¯hω0 = 5 meV. For this system the eﬀect
+
+of currents on the exchange-correlation energy becomes important in magnetic ﬁelds larger
+
+than 2 - 3 T. In our calculations for these high magnetic ﬁelds the local Landau level ﬁlling
+
+factor ν is of the order of 0.9.  The simulation data for the homogeneous electron gas in this
+
+regime is scarce, which hampers establishing of interpolation forms between the low and high
+
+magnetic ﬁeld limits (large and small Landau level ﬁlling factors).  The Pad´e interpolation
+by Ferconi and Vignale gives a very good agreement with the quantum Monte Carlo results
+
+in  the case  of spin-compensated  and spin-polarized  states  of our system.  The  exponential
+
+interpolation form by Koskinen et al.  underestimates clearly the eﬀect of the magnetic ﬁeld.
+
+Our results for the partially spin-polarised states in magnetic ﬁeld are remarkably worse than
+
+those for the spin-compensated and spin-polarized states.  Thus, our tests with the CSDFT
+
+
+                                                        10
+call for further simulations for the homogeneous electron gas in order to determine reliable
+
+interpolation forms for the vorticity and polarization dependence of the exchange-correlation
+
+functionals.
+
+
+
+                                     ACKNOWLEDGMENTS
+
+
+    This work has been supported by Academy of Finland through the Centre of Excellence
+
+Program (2000-2005).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                    11
+                                                  FIGURES
+
+0.6
+
+
+0.5
+
+
+0.4                                                              AMGB
+
+
+0.3                                         TC                                            SDW
+
+
+0.2
+
+                                                  SDW                                                    LDA
+0.1
+
+                                                                                     VMC
+  0
+
+    0                    0.2                    0.4                   0.6                    0.8                     1
+                                                     h       [meV]ω 0
+
+
+    FIG. 1.  Total  energy  diﬀerence  between  the  Sz  =  3  and  Sz  =  0  spin  states  in  a  six-electron
+
+quantum dot.  The results obtained with the SDFT using the LSDA functionals by TC2 and AMGB3
+
+are compared with the VMC data.  The onsets of SDW solutions with decreasing conﬁnement are
+
+marked by arrows.  The dotted curve shows the symmetry-restricted results, corresponding to the
+
+LDA.
+
+
+
+
+
+
+
+                                                       12
+−0.58      B=0
+
+ −0.6
+−0.62
+−0.64                   − = Koskinen et al.
+
+−0.66
+−0.68                  −−  = Fano and Ortolani
+
+ −0.7                  o  = Price and Das Sarma
+−0.72
+−0.740          0.5         1         1.5          2         2.5
+                                  ν
+                            (a)
+
+
+−0.58      B=0
+
+ −0.6
+−0.62
+−0.64
+−0.66
+−0.68              − = LWM−Pade
+
+ −0.7
+−0.72       −− = New fit to data of Price and Das Sarma
+
+−0.740          0.5         1         1.5         2          2.5
+                                  ν
+                           (b)
+
+
+
+
+
+
+
+
+
+
+
+
+                             13
+    FIG. 2.  Exchange-correlation energy per electron as a function of the Landau level ﬁlling factor
+
+for  the spin-polarized  2DEG  with  n = 0.138  a.u.  (a)  Monte  Carlo simulation  data calculated  by
+
+Price  and  Das  Sarma8  (open  circles),  and  the  interpolation  forms  by  Fano  and  Ortolani7  and
+
+Koskinen et al.11  (Eq.  (6)).  The zero-ﬁeld limit by AMGB is shown by the dotted line.  (b) Data
+
+of Price and Das Sarma8, the Pad´e approximant used by Ferconi and Vignale18  (Eq.  (7)) and the
+
+new ﬁt (Eq.  (9)) to the data of Price and Das Sarma enewxc   .
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                             14
+  94
+93.5              (10,2)
+  93          (7,1)         TC
+92.5  (3,1)
+  92 (0,0)                    AMGB      CDW
+
+91.5         (6,0)
+  91               VMC       (15,3)
+                                         (21,3)
+90.5
+  90                                   (20,2)
+
+89.50       2      4       6       8      10
+                        B[T]
+                  (a)
+
+94
+
+93
+     (3,1)                   SDFT        (21,3)
+92(0,0)
+
+91       (6,0)  (10,2)           VMC
+
+90                           (15,3)
+                 CSDFT
+
+89
+
+880        2      4       6       8       10
+                       B[T]
+                  (b)
+
+
+
+                    15
+    FIG. 3.  Ground  state  energy  (minus  6  ¯hωh  =  6  ¯h√ω20 + (ωc/2)2,  where  ωc  =  eB/m∗  is  the
+
+cyclotron frequency) for the six-electron  quantum dot in parabolic conﬁnement with the strength
+
+¯hω0  =  5 meV.   (a)  SDFT  results  using  the  AMGB  (solid  line)  and  TC  (dash-dotted  line)  func-
+
+tionals.  The VMC results are marked with the bold dashed line.  The x-marks denote the CSDFT
+
+results  obtained  using  the  exchange-correlation  functional  by  Koskinen  et  al.   (Eq.   (6)).   CDW
+
+denotes charge density wave state which breaks the rotational symmetry.  (b) CSDFT results using
+
+the exchange-correlation interpolations by Ferconi and Vignale (Eq.  (7)) (bold solid line) and the
+
+new  functional  (Eq.   (9))  (dotted  line).   The  best  SDFT  results  are  repeated  (solid  line).   The
+
+zero-ﬁeld AMGB exchange-correlation functional has been used in these calculations.  The x-marks
+
+and dots  denote the CSDFT results for the Sz  = 2 state obtained using the Ferconi and Vignale
+
+functional and the new  functional,  respectively.  The z-components  of  the total  spin and and the
+
+total angular momentum are given in parenthesis as (Lz, Sz) and arrows mark the transition points.
+
+It should be noted that the (7, 1) state is missing in CSDFT.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                            16
+                                            REFERENCES
+
+
+
+ 1 For  a  review,  see  e.g.  R.  M.  Dreizler  and  E.  K.  U.  Gross,  Density  functional  Theory,
+
+  Spinger-Verlag (Berlin, 1990).
+
+
+ 2 B. Tanatar and D.M. Ceperley, Phys. Rev. B 39, 5005 (1989).
+
+
+
+ 3 Claudio Attaccalite, Saverio Moroni, Paola Gori-Giorgi, and Giovanni B. Bachelet, Phys.
+
+  Rev. B. 88 256601 (2002).
+
+
+ 4 P. Gori-Giorgi, C. Attaccalite, S. Moroni, and G. B. Bachelet, cond-mat/0110444.
+
+
+
+ 5 G. Vignale, and M. Rasolt, Phys. Rev. B 37, 10 685 (1988).
+
+
+
+ 6 D. Levesque, J. J. Weis, and A. H. MacDonald, Phys. Rev. B. 30 1056 (1984).
+
+
+
+ 7 G. Fano and F. Ortolani, Phys. Rev. B. 37, 8179 (1988).
+
+
+
+ 8 R. Price and S. Das Sarma, Phys. Rev. B. 54, 8033 (1996).
+
+
+
+ 9 M. Rasolt and F. Perrot, Phys. Rev. Lett. 69, 2563 (1992).
+
+
+
+10 O. Heinonen, M. I. Lubin, and M. D. Johnson, Phys. Rev. Lett. 75, 4110 (1995).
+
+
+
+11 M. Koskinen, J. Kolehmainen, S. M. Reimann, J. Toivanen, and M. Manninen, Eur. Phys.
+
+  J. D, 9, 487 (1999).
+
+
+12 A. Harju, S. Siljam¨aki, and R. M. Nieminen, Phys. Rev. B 65, 075309 (2002).
+
+
+
+13 H. Saarikoski, E. R¨as¨anen, S. Siljam¨aki, A. Harju, M. J. Puska, and R. M. Nieminen, Eur.
+
+  Phys. J. B, 26, p. 241-252 (2002).
+
+
+14 M.  Heiskanen,  T.  Torsti,  M.  J.  Puska,  and  R.  M.  Nieminen,  Phys.  Rev.  B  63,  245106
+
+  (2001).
+
+
+15 J. P. Perdew, and Y. Wang, Phys. Rev. B 45, 13 244 (1992).
+
+
+
+16 M. Koskinen, M. Manninen, S. M. Reimann, Phys. Rev. Lett. 79, 1389 (1997).
+
+
+                                                      17
+17 R. Morf, N. d’Ambrumenil, and B. I. Halperin, Phys. Rev. B 34, 3 037 (1986).
+
+
+
+18 M. Ferconi and G. Vignale, Phys. Rev. B 50, 14 722 (1994).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                      18

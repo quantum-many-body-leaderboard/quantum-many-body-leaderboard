@@ -1,0 +1,637 @@
+                                                                                                                                                    1
+PEPS++: Towards Extreme-scale Simulations of
+       Strongly Correlated Quantum Many-particle
+                          Models on Sunway TainhuLight
+
+          Lixin He∗, Hong An†, Chao Yang‡§, Fei Wang¶, Junshi Chen†, Chao Wang∗, Weihao Liang†,
+          Shaojun Dong∗, Qiao Sun‡, Wenting Han†, Wenyuan Liu∗, Yongjian Han∗ and Wenjun Yao†
+   ∗ CAS Key Lab of Quantum Information, University of Science and Technology of China, Hefei, China
+† School of Computer Science & Technology, University of Science and Technology of China, Hefei, China
+        ‡ CCSE & CAPT, School of Mathematical Sciences & NELVT, Peking University, Beijing, China
+            § Institute of Software & State Key Laboratory of Computer Science, CAS, Beijing, China
+        ¶ National Research Center of Parallel Computer Engineering and Technology, Beijing, China
+
+
+
+                                                                         !
+
+
+
+
+Abstract—The study of strongly frustrated magnetic systems has drawn        system size, and therefore the system size of the ED method
+great  attentions  from  both  theoretical  and  experimental  physics.  Efﬁ-is limited to less than 50 sites [7]. QMC suffers from the noto-
+cient simulations of these models are essential for understanding their     rious sign problem for fermionic and frustrated systems [8];
+exotic  properties.  Here  we  present  PEPS++,  a  novel  computational    and DMRG is limited to 1D or quasi-1D systems and does
+paradigm for simulating frustrated magnetic systems and other strongly      not  work  well  for  higher  dimension  systems  [9].  Recently,
+correlated quantum many-body systems. PEPS++ can accurately solve           inspired  by  the  insight  of  quantum  entanglement  in  the
+these  models  at  the  extreme  scale  with  low  cost  and  high  scalabilityperspective of quantum information theory, a class of wave
+on modern heterogeneous supercomputers. We implement PEPS++ on
+Sunway TaihuLight based on a carefully designed tensor computation          functions, namely tensor network states (TNS) are proposed
+library  for  manipulating  high-rank  tensors  and  optimize  it  by  invokingto  describe  the  strongly  correlated  systems.  Especially  in
+various  high-performance  matrix  and  tensor  operations.  By  solving  a 2D,  the  projected  entangled  pair  states  (PEPS)  [10],  [11]
+2D strongly frustrated J1-J2 model with over ten million cores, PEPS++      have  been  proved  to  be  powerful  simulation  methods  to
+demonstrates the capability of simulating strongly correlated quantum       explore the strongly correlated systems. The tensor network
+many-body problems at unprecedented scales with accuracy and time-          states methods open the possible way to understand the 2D
+to-solution far beyond the previous state of the art.                       strongly correlated physics.
+
+Index Terms—Quantum spin liquid, PEPS++, Sunway TaihuLight                      Considering a 2D square lattice with N=Lx×Ly  sites,
+                                                                            andd-dimensional local Hilbert space (which we call “spin”
+                                                                            in this work), denoted as|sm⟩ on the sitem=(i,j), the PEPS
+1    INTRODUCTION                                                           wave function of this system can be written as [10],
+The  numerical  methods  play  the  key  role  for  us  to  un-                                     d∑
+derstand  the  physics  from  the  cosmology  to  many-body                         |ΨPEPS⟩ =           Tr(As11 As22 ···AsNN  )|s1···sN⟩,       (1)
+physics. Even though, it have obtained great achievements,                                        sm=1
+to  ﬁnd  an  effective  numerical  method  to  attack  the  2D              where Asmm  =Am(l,r,u,d,sm)  is  a  rank-ﬁve  tensor  located
+strongly  correlated  and  frustrated  models  is  still  a  big            on  site m.  The  physical  index sm  takes  value  from 1  to d
+challenge. The popular density functional theory (DFT) [1],                 and four virtual indices l,r,u,d, which correspond to four
+[2],  [3],  and  other  perturbative  methods,  although  have              nearest neighbors. The dimension of each virtual bond isD.
+made great successes for simulating weakly correlated ma-                   and  the  “Tr”  denotes  the  contraction  over  all  the  virtual
+terial  systems,  will  completely  fail  for  the  strongly  corre-        indices  of  the  tensor  network.  PEPS  can  be  viewed  as  a
+lated  systems.  The  dynamical  mean  ﬁeld  theory  [4]  that              generation of DMRG, which is based on the matrix product
+is  effective  for  3D  systems  is  also  unﬁt  for  2D  systems           states (MPS), in higher dimensions [10].
+which  have  stronger  quantum  ﬂuctuations.  Revealing  the                    In  PEPS,  the  many-particle  wave  functions  are  repre-
+fascinating physical natures in these systems mainly relays                 sented  by  parameters  which  number  grows  up  polyno-
+on  the  non-perturbative  numerical  methods,  such  as  exact             mially  with  the  size  of  the  system  instead  of  exponential
+diagonalization (ED), quantum Monte Carlo (QMC) method                      one. The ground state can be obtained variationally. In this
+[5] and density matrix renormalization group (DMRG) [6].                    sense,  the  PEPS  (more  generally  the  TNS)  method  is  very
+However,  these  methods  all  have  serious  limitations:  e.g.,           similar  to  the  variational  quantum  Monte  Carlo  (VQMC)
+the computational cost of ED grows exponentially with the                   method,  which  is  well  established  and  has  been  applied
+                                                                                                                                                         2
+successfully to many strongly-correlated systems [12], [13].                  This  new  method,  which  is  called  PEPS++,  is  intrinsically
+Unlike the traditional VQMC method, which rely strongly                       parallel, and therefore paves a new path for us to investigate
+on  the  trial  wavefunctions,  PEPS  is  in-principle  an  exact             the strongly correlated quantum systems e.g., quantum spin
+method,  provided  the  virtual  bond  dimension D  is  large                 liquids at unprecedented scale with controlled accuracy.
+enough and can systematically approach the exactly desired                         We  demonstrate  our  methods  on  the  frustrated J1-J2
+state.                                                                        model, which is considered as one of the most challenging
+    However,  there  are  two  major  difﬁculties  that  impede               ones.  The  frustrated  interactions  (J2)  result  in  a  large  de-
+the  efﬁciency  and  the  applications  of  the  PEPS.  First,  the           generacy of the ground state, and the quantum ﬂuctuation
+computational  costs  have  extremely  high  scaling  to D.                   may lead to massive coherent superposition of the degener-
+For  example,  to  contract  a  PEPS,  the  computation  cost  is             ated states, implying a novel highly entangled (correlated)
+at  least  O(D10)  for  the  open  boundary  conditions  (OBC)                quantum  state,  known  as  quantum  spin  liquid  (QSL)  [25],
+with nearest-neighbor interactions, and O(D18) for the pe-                    [26], [27], which lacks any long range magnetic order even
+riodic boundary conditions (PBC). Furthermore, because of                     down to zero temperature. Because of the anomalously high
+the  strongly  coupled  nature  of  PEPS,  extremely  high  data              degree  of  entanglement,  QSLs  have  nontrivial  topological
+throughput and global communications are required, which                      properties which may host exotic excitations with fractional
+makes the parallelization of PEPS very difﬁcult, especially                   statistics,  such  as  spinons,  and  visions,  etc.,  which  have
+on  today’s  heterogeneous  supercomputers.  No  massively                    important applications in quantum computing [28], [29]. It
+parallelization  of  the  PEPS  has  been  reported  so  far,  and,           is widely believed that this peculiar ground state will appear
+without  signiﬁcant  innovations,  is  unlikely  to  be  achieved             in the region nearJ2∼0.5J1. However, the exact nature of
+in  the  future.  As  a  result,  the  bond  dimension D  in  most            the model near theJ2≃0.5J1  region is still controversially
+existing simulations were restricted to small values, which                   unclear. Because of the frustrated character, the ground state
+in turn limits the application of this powerful method in real                will possess long correlation length and high entanglement,
+applications.                                                                 large  bond  dimension  and  system  size  are  both  eagerly
+    To reduce the calculation cost, an approximate imaginary                  required  to  bring  reliable  simulations  into  the  reality.  By
+time  evolution  with  simple  update  (SU)  algorithm  was                   demonstrating our method, named as PEPS++, on the frus-
+proposed [14]. In this scheme, the environment of a tensor                    tratedJ1-J2 model, especially for the fascinatingJ2∼0.5J1
+is  approximated  by  products  of  some  diagonal  matrices,                 region,  we  successfully  obtain  accurate  simulation  results
+and therefore it substantially reduces the calculation cost in                at  an  unprecedented  scale  of  entangled  24×24  sites  by
+the update process to O(D5) for the nearest neighbor (NN)                     using over 10 million heterogeneous cores from the world-
+interactions  [15].  Unfortunately,  this  approximation  brings              leading Sunway TaihuLight supercomputer, and thus enable
+some uncontrolled errors into the calculations, and therefore                 a promising paradigm for solving this long standing model
+the accuracy of these calculations is quite low [16], [17].                   in quantum physics.
+    Great effort has been made to improve the accuracy of
+SU  [18], [19], e.g. the cluster update method [17] and the full
+update (FU) method [17], [20], etc. which taken the enviro-                   2    INNOVATIONS REALIZED
+ment into better account. Unfortunately, the computational
+scaling  of  the  FU  is  still  O(D10)  for  the  nearest  neighbor          To deal with the severe challenges arising from strongly cor-
+interactions,  which  prevents  one  using  larger D  in  PEPS                related quantum many-body systems, we need an ingenious
+further.  For  many  strongly  correlated  systems  which  are                strategy  that  is  highly  distinct  from  all  above  mentioned
+highly entangled with rather long correlation length, large                   methods. To that end, we propose PEPS++, which is a novel
+bond dimensionD is critical to get reliable results.                          computational paradigm with three major advantages listed
+    In this work, we present a novel low scaling and highly                   as follows.
+scalable method, which takes the advantages of both PEPS
+and Monte Carlo (MC) techniques, to simulate the strongly                          •     High  scalability:  The  method  combines  PEPS  with
+correlated  and  frustrated  2D  quantum  systems  on  many-                           MC  sampling,  therefore  can  provide  two  levels  of
+core based massively parallel clusters at the extreme scale.                           parallelism and is hardware friendly on modern het-
+We note that by taking the advantages of symmetries, e.g.,                             erogeneous supercomputers.
+SU(2)  [21],  [22],  one  can  signiﬁcantly  reduce  the  compu-                   •     Low cost: The computational complexity of the pro-
+tational  costs.  More  speciﬁcally,  for  a  translation  invariant                   posed method is O(MD6), therefore is able to han-
+system (where only small unite cell is considered), one can                            dle  systems  with  very  large  bond  dimension D  far
+treat  inﬁnite  systems  directly  via  so  called  inﬁnite  PEPS                      beyond the current state of the art.
+(iPEPS) [21], [22], [23], [24]. However, these symmetries are                      •     Controlled  accuracy:  Unlike  many  approximate  al-
+not always applicable. Therefore, here we focus on the most                            gorithms, the proposed method can deliver faithful
+general case on ﬁnite size systems, where no symmetries are                            simulation results on challenging strongly correlated
+enforced. In this algorithm, the energy together with energy                           systems  with  the  help  of  a  gradient  optimization
+gradients  of  a  given  PEPS  are  calculated  through  the  MC                       technique.
+sampling technique which dramatically reduces the scaling
+of  the  calculation  to  O(MD6),  where M  is  the  sampling                 We  summarize  below  the  main  aspects  of  PEPS++,  and
+sweeps,  signiﬁcantly  less  than  the  original  method.  The                show how it is implemented and optimized on the Sunway
+physical quantities can also be calculated using the the MC                   TaihuLight supercomputer to bring unprecedented comput-
+sampling  technique,  with  the  same  computational  scaling.                ing capability into full play.
+                                                                                                                                                           3
+                                                                               be  evaluated  through  MC  importance  sampling  according
+                                                                               to  the  conﬁguration  weight W 2(S)  [31],  [32].  In  the  MC
+                                                                               scheme, the most time consuming part is to calculateW (S),
+                                                                               which  is  obtained  by  contracting  a  single-layer  network,
+                                                                               rather  than  the  double-layer  one  in  the  original  method.
+                                                                               Similarly,  we  need  to  introduce  truncation Dc1  to  contract
+                                                                               PEPS,  and  the  cost  of  this  process  is  O(D4D2c1).  In  high
+                                                                               contrast  to Dc2∼D2  in  the  double-layer  PEPS, Dc1 ∝ D
+                                                                               is sufﬁcient for the single-layer PEPS, and therefore the total
+                                                                               computational complexity to calculate the energy is O(D6).
+                                                                                    The energy derivation with respect to the tensor element
+Fig.  1.  (a)  A  double-layer  tensor  network  composed  of  bra⟨ΨPEPS|      Asmlrud can also be evaluated by MC sampling as:
+and  ket|ΨPEPS⟩  with  bond  dimension  D.  After  contraction  of  spin              ∂E
+conﬁguration|S⟩, it reduces to a network with bond dimension D2. (b)
+The single-layer tensor network for a given spin conﬁguration. (c) When             ∂Asmlrud  = 2⟨∆smlrud(S)E(S)⟩− 2⟨∆smlrud(S)⟩⟨E(S)⟩,     (5)
+two lines of tensors are contracted, a bond dimension truncation Dc is
+introduced.                                                                    where sm  is the physical index of tensor A located on site
+                                                                               m, and⟨···⟩ denotes the MC average. ∆smlrud is deﬁned as
+2.1    PEPS++ Algorithm                                                                                         ∂W (S)
+The PEPS provides a systematically improvable variational                              ∆smlrud(S) =     1W (S)  ∂Asmlrud  =     1W (S)Bsmlrud(S) .      (6)
+wave functions for strongly correlated quantum many-body
+problems.  For  a  given  PEPS  wave  function|ΨPEPS⟩,  the                    In the above equation,Bsmlrud(S) is the element of tensor
+total energy can be calculated as
+                                                                                      Bsm(S) = Tr(As11 As22 ···Asm−1m−1Asm+1m+1···AsNN  ) ,     (7)
+                      E =⟨ΨPEPS| ˆH|ΨPEPS⟩⟨ΨPEPS|ΨPEPS⟩ ,                          (2)which is nothing but a tensor summing over all the indices
+
+which needs to be minimized to obtain the ground state. The                    except those linked with site m on the ﬁxed conﬁguration
+PEPS variational wave functions are given by Eq. 1, where                      |S⟩.  The  cost  of  calculating  the  energy  gradient  is  also
+l,r,u,d=1,··· ,D. HereD is known as the bond dimension.                        O(D6).
+To calculate the energy, we need to contract the double-layer                       Once we have the energy gradients, the total energy can
+PEPS (⟨ΨPEPS|, and|ΨPEPS⟩) i.e., to sum over all dummy                         be  optimized  via  a  gradient  optimization  (GO)  algorithm
+variables, as schematically shown in Fig. 1(a). It is easy to see              [33], with tensor elements updating as follows:
+that exactly contracting PEPS will lead to the exponentially
+growth of the bond dimensions with the number of the lines                        Asmlrud(n + 1) =Asmlrud(n)−p·δt(n)· sign( ∂E∂Asmlrud ) ,    (8)
+contracted during the process [11]. Therefore a truncation of
+the bond dimension is necessary during the contraction [30].                   where p ∈(0,1)  is  a  random  number  for  each Asmlrud  and
+In the standard contraction methods to calculate Eq. 2, the                    δt(n)  is  the  step  length.  Only  the  correct  signs  of  energy
+computational  complexity  is  at  least  O(D4D3c2 +dD6D2c2)                   derivations  (   ∂E
+for OBC. The errors induced by the bond dimension trunca-                      in  this  method  [31].  The  random  step  lengthes  may  help∂Asmlrud )  are  used  instead  of  the  exact  values
+tion can be well controlled by systematically increasingDc2,                   avoid  the  local  minima.  However,  our  tests  show  that  a
+and usually the cut-off bond dimensionDc2∝D2 is enough                         direct GO optimization starting from a random PEPS is very
+to  bring  high  accuracy.  Therefore,  in  order  to  contract  the           expensive  and  often  trapped  at  local  minima.  To  save  the
+whole PEPS, the computational scaling with respect toD is                      computational  time,  we  ﬁrst  perform  the  imaginary  time
+at least O(D10) for OBC with nearest-neighbor interactions                     evolution method with SU, a fast local optimization method,
+only. Because the contraction process is highly coupled, it is                 to  get  a  very  good  approximate  state  to  the  exact  ground
+difﬁcult to parallelize.                                                       state. The PEPS wave function is then further optimized via
+    Note  that  the  calculation  of  energy  in  Eq.  2  can  be  re-         the  GO  method.  Our  results  show  that  the  combined  SU
+expressed as follows,                                                          method and GO method has been demonstrated to be very
+       E =⟨ΨPEPS|H|ΨPEPS⟩                     ∑   W 2(S)E(S) ,     (3)         robust and effective to optimize the PEPS.
+               ⟨ΨPEPS|ΨPEPS⟩    =  1Z          S
+
+with                               W (S′)                                      2.2    Parallelization Strategies
+                   E(S) = ∑        W (S)⟨S′|H|S⟩.                      (4)     The   overall   computational   complexity   of   the   PEPS++
+                              S′                                               method  is  O(MD6)  as  compared  to  O(D12)  in  direct  con-
+Here |S⟩   = |s1s2···sN⟩  is  the  short  notation  for  spin                  traction  method  for  the J1-J2  model,  where M  is  the  MC
+conﬁguration and                                                               sampling numbers. One of the most important advantages
+                   W (S) = Tr(As11 As22 ···AsNN  ).                            of  PEPS  is  that  it  is  particularly  suitable  for  massive  par-
+                                                                               allelization on modern supercomputers with both process-
+Z   =  ∑SW 2(S)  is  the  normalization  factor.  The  total                   and thread-level parallelisms. The parallelization strategies
+number  of  spin  conﬁgurations  is dN ,  but  the  energy  can                are described below.
+                                                                                                                                                         4
+                                                                               2.3    Implementation on Sunway TaihuLight
+                                                                               2.3.1    Brief overview of Sunway TaihuLight
+                                                                               The  Sunway  TaihuLight  supercomputer  [34],  [35]  is  built
+                                                                               upon   the   260-core   SW26010   processor   that   is   designed
+                                                                               as  a  highly  integrated  architecture  for  high  performance
+                                                                               computing  [36].  Each  SW26010  processor  can  deliver  3.06
+                                                                               TFLOPS  performance  in  double  precision.  The  computer
+                                                                               has  40  cabinets  with  each  consisting  of  1,024  processors,
+                                                                               interconnected  with  each  other  via  an  Inﬁniband  network
+                                                                               with 16 GB/s link bandwidth. Overall, there are 40,960 such
+                                                                               processors  in  the  whole  system,  leading  to  an  aggregate
+                                                                               peak  performance  of  125.4  PFLOPS.  As  shown  in  Figure
+                                                                               4,  each  SW26010  processor  has  four  core  groups  (CGs),
+Fig. 2. The process-level parallelization of PEPS++.                           connected  via  a  low  latency  on-chip  network.  Each  CG
+                                                                               consists  of  one  management  processing  element  (MPE),
+                                                                               one  computing  processing  element  (CPE)  cluster,  and  one
+2.2.1    Process-level parallelism                                             memory  controller  (MC).  Each  MPE  has  a  32  KB  L1  data
+The main purpose of PEPS++ is to optimize tensor elements                      cache,  a  32  KB  L1  instruction  cache,  and  a  256  KB  L2
+of the tensor network to get the ground state with the lowest                  cache.  Each  CPE  has  a  16  KB  L1  instruction  cache  and  a
+energy possible. To accomplish this goal, the program exe-                     64KB scratch pad memory, which is also called local device
+cutes in steps as shown in Figure 2. The computation starts                    memory (LDM). Similar to shared memory in typical GPUs,
+from a precomputed initial approximate state obtained from                     programmers need to explicitly control the LDM to achieve
+the  imaginary  time  evolution  method  with  SU  (Step  A),                  high performance. The 64 CPEs attached with a same MPE
+which is read from a ﬁle. Then in the main loop of the gra-                    are  organized  as  a  CPE  cluster.  CPEs  within  a  cluster  are
+dient optimization (Step B), the total energy and the energy                   connected in an 8x8 mesh topology by register buses.
+gradient are computed through Eq. 2 and Eq. 5 respectively
+in the MC sampling process (Step B-a), which takes most of                     2.3.2    TNSPackage for tensor network states algorithms
+the execution time, before calculating the tensor corrections                  The implementation of PEPS++ method depends heavily on
+(Step  B-b).  The  iteration  of  the  main  loop  ends  when  the             the  operations  of  high-rank  tensors,  including  contraction,
+energy  approaches  to  a  given  criteria,  which  is  chosen                 permutation,  and  reshape  tensors,  etc..  We  develop  a  For-
+to  be  10−5  here.  Considering  the  fact  that  the  sum  over              tran package, called TNSPackage, which includes all kinds
+spin  conﬁgurations|S⟩  is  done  by  importance  sampling                     of basic tensor operations designed for tensor network states
+with  independent  Markov  chains,  which  are  intrinsically                  (TNS)  algorithms.  The  PEPS++  program  is  implemented
+parallel, we distribute the MC sampling tasks across all MPI                   based  on  the  TNSPackage,  which  greatly  simpliﬁes  the
+processes to achieve good parallel scalability except process                  coding  works.  An  advantage  of  using  the  TNSPackage  is
+#0, which is solely used for data distribution and collection.                 that the thread-level parallelism can be successfully hidden
+                                                                               and isolated from the process-level parallelism managed in
+2.2.2    Thread-level parallelism                                              the PEPS++ main program. We have made great efforts to
+In  the  MC  sampling,  the  most  time  consuming  part  is  to               optimize  and  improve  the  efﬁciency  of  high-rank  tensor
+contract  a  single  layer  PEPS  network  for  each  spin  con-               operations,  by  transforming  the  tensors  to  dense  matrices,
+ﬁguration|S⟩,  which  still  has  rather  high  cost  of  O(D6).               so that high-performance matrix operations, such as matrix
+Parallelization over this part by exploiting the thread-level                  multiplications,  permutation,  and  QR  decompositions  etc.
+concurrency  is  also  essential  to  deal  with  systems  with                can  be  used  to  accelerate  the  computation.  For  example,
+large  bond  dimension D.  The  parallelization  of  the  MC                   tensor  contraction  is  the  basic  and  most  time-consuming
+sampling is shown in Figure 3. We ﬁrst randomly create a                       operation  in  the  PEPS++  program.  To  accelerate  the  oper-
+spin conﬁguration (Step 1) and then compute the coefﬁcients                    ation, we need to reformat the tensor contractions into two-
+W (S) of the spin conﬁguration through single-layer tensor                     dimensional matrix multiplications. To make this possible,
+contraction (Step 2) before evaluating whether it is accepted                  we  ﬁrst  rearrange  the  dimensions  of  the  tensor  and  then
+or  not  (Step  3).  Once  it  is  accepted,  we  ﬁrst  calculate  the         reshape  the  tensors  to  matrices.  We  carefully  design  the
+exotic  upper/lower/left/right  auxiliary  tensors  (Step  4),                 optimal contraction order to reduce the numbers of permu-
+which  will  be  used  later  to  save  total  computing  time,                tations, as well as the memory consumption. In particular,
+and then calculate the sampling values for the energy and                      on Sunway TaihuLight, the thread-level parallelism and op-
+gradient terms (Step 5). After that, we cumulate the energy                    timization of the time-consuming kernels mentioned above
+and gradient results (Step 6). If the spin conﬁguration is not                 will be addressed below.
+accepted in Step 3, we go directly to Step 6. We then go back                  2.3.3    Permutation optimizations
+to the beginning the MC sampling loop Step 1. In summary,
+the whole process of the MC sampling depends heavily on                        In order to reduce the cost of high-rank tensor permutations,
+contracting exotic high rank tensors, which is optimized to                    we  reduce  them  into  3D  or  2D  transpositions  through  re-
+take  advantage  the  on-chip  parallelism;  details  on  how  to              shaping dimensions. They work in the out-of-place style for
+optimize them will be shown later.                                             easy implementation and a high bandwidth utilization. The
+                                                                                                                                                           5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig. 3. Thread-level parallelization of the MC sampling with tensor contractions of exotic shapes.
+
+
+                                                                                2.3.4    DGEMM optimizations
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                Fig. 5. Performance optimizations of DGEMM.
+
+
+Fig. 4. The SW26010 processor in Sunway TaihuLight.
+
+
+
+
+3D permutation kernel works in two modes depending on
+whether ﬁxing the ﬁrst or the third dimension while swap-
+ping  the  other  two  dimensions;  e.g.,  (A,B,C)⇒(B,A,C),
+(A,B,C)⇒(B,A,C).  The  ﬁrst  mode  which  is  preferentially
+used  can  achieve  a  higher  memory  bandwidth  than  the
+second  due  to  the  consecutive  read  and  write  of  the  ﬁrst              Fig.  6.  Various  matrix  sizes  of  DGEMM  in  a  typical  running  scenario
+dimension. A blocked method is employed to both 3D and                          (D = 16, Dc = 32).
+2D  permutations  on  various  shape  and  size  of  matrices.
+The CPEs are invoked to transpose the matrix tiles loaded                           The  performance  of  DGEMM  for  matrix-matrix  multi-
+and stored with the DMA operations. For the performance                         plications  is  critical  for  PEPS++.  One  particular  issue  of
+difference  of  DMA  read  and  write,  non-square  tile  shapes                DGEMM in PEPS++ is that the matrices are highly irregular
+are chosen. The tile size is limited to half of the LDM space                   due  to  the  intrinsic  nature  of  the  high-rank  tensors.  For
+so that a SIMD-based out-of-place transpose kernel can be                       example, the statistics of dimension ratios of DGEMM in a
+employed.  In  addition  to  that,  the  permutation  strategies                typical running scenario of PEPS++ are provided in Figure 6.
+are  adapted  to  take  advantage  of  the  matrix  transposes                  To achieve high performance with various sizes of DGEMM
+provided in the transposed versions of DGEMM.                                   matrices,  we  employ  the  widely  adopted  parallel  blocked
+                                                                                                                                                           6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  7.  Schematic  diagram  of  J1-J2  model  and  quantum  spin  liquid
+(QSL) state. J1, J2 are antiferromagnetic (AFM) exchange interactions
+between  the  nearest-neighbor  and  the  next-nearest-neighbor  spins,
+respectively. (a) For J2=0, the ground state is dominated by the AFM
+spin  conﬁguration.  (b)  When J2 ≃0.5J1,  the  ground  state  may  be  a
+superposition of massive degenerated states, known as QSL.
+
+
+matrix-matrix  multiplication  algorithm  [37]  and  customize
+it  on  SW26010  with  further  optimizations.  In  the  blocked
+DGEMM  algorithm,  the  product  of  the i-th  tile  row  in
+matrixA and thej-th tile column in matrixB  updates the
+resultant tile (i,j) in matrixC, as shown in Figure 5. To avoid
+repetitive loads/stores of the tiles in Matrix C  and ensure
+parallelism, all the CPEs are assigned to perform complete
+updates to these independent tiles inC. On top of that, we
+manually arrange the SIMD assembly codes in the kernel to
+optimize the computing performance and apply a dynamic                          Fig. 8. (a) Compare the relative errors of the SU (circle), FU (triangle)
+work-sharing strategy reduce the imbalance caused by han-                       and PEPS++ (square) methods as functions of D in the case of J2=0
+dling  boundaries  and  run-time  contentions.  The  relevant                   for various sizes L. (b) The staggered magnetization M2 for J2=0 and
+tiles  for  each  CPE  are  loaded/stored  by  high  bandwidth                  J2=0.5 as functions of 1/(L− 4), calculated using D=10. For J2=0.5,
+                                                                                M2=0, as 1/(L−4) approaching 0. (c) The spin-spin correlation function
+asynchronized DMA mechanism where a double-buffering                            for J2=0, showing long range AFM order; and (d) the spin-spin correla-
+technique  is  used  to  hide  the  non-negligible  transferring                tion function on the 2D lattice for J2=0.5, which has only short range
+time. Performance-related parameters such as the tile size in                   magnetic order, implying the ground state is a QSL state.
+each dimension and the number of threads are auto-tuned
+to better ﬁt with various irregular matrices.                                   lattices (see Fig. 7). The model is a promising candidate to
+2.3.5    Other Optimizations                                                    search  for  the  exotic  and  highly  entangled  quantum  spin
+Several  global  optimizations  are  attempted  to  sustain  an                 liquid state. The model Hamiltonian is,
+averagely high performance in all other operations, includ-                                   H =J1     ∑    Si· Sj +J2       ∑     Si· Sj,               (9)
+
+ing  matrix  vector  multiplications  (DGEMV),  QR  factoriza-                                          ⟨i,j⟩                ⟨⟨i,j⟩⟩
+tions (DGEQRF, DORGQR), vector updates (DDOT, DSCAL,                            where⟨i,j⟩  and⟨⟨i,j⟩⟩  denote  the  nearest  neighbor  (NN)
+DAXPY, DCOPY),  among others.  Under  the  circumstances                        and  the  next  nearest  neighbor  (NNN)  spin  pairs  respec-
+of  the  large  number  of  irregular  data  structures,  it  is  a             tively. We set J1=1 in all experiments. It is known that the
+necessity  that  we  implement  the  MPE  alternatives  of  each                NN interactions favorite an antiferromagnetic (AFM) order,
+primitive,  so  that  the  thread  spawning  overhead  can  be                  whereas the NNN terms favorite a stripe order. In the most
+avoided by directly calling the MPE version when the input                      frustrated region nearJ2=0.5, because of the strong compe-
+size is too small. Further, the important running parameters,                   tition  between  the  NN  and  NNN  interactions,  a  QSL  may
+such as the number of CPEs and LDM buffer sizes etc. are                        appear  whereas  the  above  two  ordered  states  disappear.
+tuned on the basis of exhaustive empirical experiments and                      Although the model has been studied by various methods,
+automatically  selected  during  runtime.  Besides,  the  CPEs                  the results are still very controversial.
+spawned  in  a  parallel  section  are  distributed  to  exploit  all               We ﬁrst validate PEPS++ by studying the case of J2=0,
+four  sets  of  on-mesh  data  buses  so  as  to  maximize  the                 where the results of QMC can be used as benchmarks. We
+bandwidth  usage  and  avoid  bus  contentions.  Lastly,  we                    then  study  the  case  of J2=0.5,  where  QMC  fails  due  to
+manually  align  all  arrays  in  the  code  to  a  256-byte  which             the  sign  problem.  We  use Dc=2D  for  the J2=0  case,  and
+in turn can effectively enhance the DMA efﬁciency.                              Dc=3D forJ2=0.5, which converge the results very well. The
+3    HOW PERFORMANCE WAS MEASURED                                               maximum MC sampling number we use in the calculations
+3.1    Experiment Setup                                                         is 20000 per site, which suppresses the MC sampling error to
+                                                                                less than 10−5. Figure 8(a) compares the energy errors rela-
+We  demonstrate  PEPS++  method  and  code  by  solving  a                      tive to the QMC results, deﬁned as|EPEPS−EQMC|/EQMC,
+strongly  frustrated J1-J2  quantum  spin  model  on  square                    in the case ofJ2=0, forLx=Ly=10, 16, 24, calculated by SU,
+                                                                                                                                                           7
+FU  and  PEPS++  methods.  The  results  of  SU  and  FU  are                  ber  of  double-precision  arithmetic  operations  by  adding
+taken from Ref. [17]. Generally the error decreases with the                   instrumentation code in all kernel functions including, e.g.,
+increasing D. The typical relative errors of SU method are                     DGEMM,  DGEQRF,  DORGQR,  DDOT,  DAXPY,  DSCAL.
+approximately∼10−3 - 10−2, whereas the FU method gives                         The same code is ported to an Intel Xeon E5-2680v3 platform
+better results. The best FU result forL=10 has a relative error                on  which  we  use  the  PAPI  performance  monitor  to  count
+∼10−3, which may not be completely reliable for studying                       total  number  of  ﬂoating-point  operations.  The  results  ob-
+QSL.  By  using  PEPS++,  the  error  is  approaching  10−5  for               tained by the two methods differ by less than 2%, suggesting
+L=10 ifD=16 is used, which is signiﬁcantly better than the                     that our performance measurement on Sunway TaihuLight
+best FU results. We observe that however, the error may be                     is accurate enough.
+lager for lager systems as shown in Fig. 8(a). This may be
+because the larger systems have long correlation length, and                    4    PERFORMANCE RESULTS
+need  signiﬁcant  more  MC  samplings,  and  more  GO  steps
+to converge the results. An important work in future is to                     In our experiment, we ﬁx the virtual bond dimension and its
+improve  the  MC  sampling  efﬁciency  and  GO  convergent                     truncation toD = 16,Dc = 32 and control two parameters
+rate. Since different geometries and boundary conditions are                   including the size of the system N  = L×L and the total
+used,  it  is  very  difﬁcult  to  directly  compare  the  energy  at          number of samplings which is deﬁned as the number of spin
+J2=0.5  with  previous  state  of  art  DMRG  results  [38].  Here             conﬁgurations accepted during the MC sampling process.
+we  only  list  the  energy  on  the  16×16  lattice  at  different
+virtual dimensionD in Table 1 as a benchmark.                                  4.1    Many-core Acceleration on SW26010
+
+                                 TABLE 1
+  Energy of J1-J2 model on the 16×16 square lattice at J2=0.5 as a
+                     function of virtual dimension D .
+
+      D                 4                  6                  8                 10                12
+   Energy      -0.48885      -0.48991      -0.49020      -0.49037      -0.49051
+
+    We   also   calculate   the   spin-spin   correlation   function
+m2s(k) =    1N2 ∑mm′⟨Sm· Sm′⟩eik·(rm−rm′), whereN  is the
+total number of spins included in the summation, using the
+optimized  PEPS  wave  functions.  To  reduce  the  boundary
+effects,  we  restrict  our  summation  to  the  central  lattice
+with  bulk  size  [39]  (L− 4)×(L− 4)  to  obtain M2(L)  ,
+where N   =   (L− 4)2.  We  calculate M2   on  the  lattice
+with  different  size L=8  -  24.  It  is  well  known  that  the
+ground  state  in  the  case  of J2=0  has  an  AFM  order,  with
+non-zero  staggered  magnetization M2= m2s(π,π).  The  re-
+sults  are  shown  in  Fig.  8(b).  We  extrapolate M2(L)  to
+the  thermodynamic  limit L → ∞  using  a  second-order
+polynomial  function  and  obtain M2(∞)  =  0.094± 0.001,                      Fig.  9.  Performance  comparison  on  different  optimized  versions  of
+i.e., M(∞)=0.307±0.002,  which  is  in  excellent  agreement                   PEPS++ using a single core group. Six categories are proﬁled in the
+with  the  MC  result MQMC(∞)=0.307.  We  also  calculate                      time breakdown, namely matrix-matrix multiplications (DGEMM), high-
+                                                                               rank  tensor  permutations  in  2D  and  3D  (PERM2D,  PERM3D),  QR
+M2(L) for J2=0.5, and perform ﬁnite size scaling. Clearly,                     decompositions (QR), other various operations (Others), and I/O.
+asL→∞, we obtainM2(∞)=0, i.e., there is no long range
+magnetic order in the system, implying the ground state of                          First we evaluate the performance of PEPS++ on a single
+J2=0 is a QSL state.                                                           core  group  to  for  a  problem  of N  =  16× 16  to  examine
+    To illustrate the difference between the ground states of                  the  effects  of  different  optimization  techniques;  the  results
+J2=0 and J2=0.5, we plot the spin correlations⟨S0·Sm⟩ on                       are  shown  in  Figure  9.  We  run  the  test  and  record  the
+the  2D  lattice,  with S0  placed  in  the  center  of  the  lattice,         total  execution  time  of  ten  gradient  optimization  steps.
+in Figure 8(c),(d) respectively. Clearly there is a long AFM                   The  baseline  we  choose  is  the  a  highly  optimized  MPE-
+order  in  the  case  of J2=0,  whereas  for J2=0.5,  there  is                only  version  of  PEPS++  linked  with  the  MPE  version  of
+only  a  short  range  order,  but  no  long  range  order,  which             the  xMath  extended  math  library.  From  the  ﬁgure  we  can
+is  consistent  with  the  results  in  Figure  8(b).  More  subtle            see that the performance improvement is remarkable when
+properties of the QSL states can be investigated by various                    applying different optimization techniques on the CPEs as
+correlation functions, which can be calculated with similar                    described  in  Section  2.3,  including  the  DGEMM  optimiza-
+complexity as those of spin-spin correlation functions. More                   tion,  the  DGEMM-aware  permutation  strategy,  the  tensor
+detailed results and discussion on the properties of QSL in                    data alignment, and the auto-turning method. A breakdown
+J1-J2 model will be presented in a separate paper.                             of  the  runtime  is  also  provided  in  the  ﬁgure  for  further
+3.2    Performance Measurement                                                 analysis.  The  DGEMM  operations  contribute  around  50%
+                                                                               of  the  execution  time  and  the  permutations  cost  another
+To  perform  an  accurate  performance  measurement  of  our                   30%. In particular, the average performance of DGEMM on
+PEPS++  code  on  Sunway  TaihuLight,  we  collect  the  num-                  the various irregular shaped matrices can deliver over 300
+                                                                                                                                                                          8
+GFLOPS performance and the memory bandwidth usage of                                   7%. Overall it shows that our implementation and optimiza-
+the 2D and 3D permutations can reach 17.6 GB/s and 19.5                                tion  of  PEPS++  on  Sunway  TaihuLight  can  dramatically
+GB/s, respectively. With all optimizations utilized, PEPS++                            increase the performance of all major operations with more
+can  sustain  a  ﬁnal  speedup  of  31.73X  as  compared  to  the                      processors in use. In terms of the strong scalability, PEPS++
+optimized MPE-only version.                                                            can  successfully  reduce  the  time-to-solution  by  14.88  fold
+                                                                                       when the total number of processor cores is increased from
+4.2    Strong Scaling Results                                                          65,000  to  over  10  million  with  a  parallel  efﬁciency  of  over
+                                                                                       90%  and  an  aggregate  performance  of  18.99  PFLOPS  in
+                                    TABLE 2                                            double precision.
+                    Conﬁguration of strong scaling tests.
+                                                                                       4.3    Weak Scaling Results
+     # Processes       # Sites       # Samplings/Process     # Samplings
+         10,000         16× 16                     256                        2,560,000
+         18,000         16× 16                     142                        2,556,000                                     TABLE 3
+         31,000         16× 16                       83                        2,573,000                    Conﬁguration of weak scaling tests.
+         57,000         16× 16                       45                        2,565,000
+       100,000         16× 16                       26                        2,600,000      # Processes       # Sites       # Samplings/Process     # Samplings
+       160,000         16× 16                       16                        2,560,000          8,000          10× 10                      80                            640,000
+                                                                                                18,000         12× 12                      51                            921,600
+    In  the  parallel  scalability  tests,  we  record  the  total  ex-                         34,000         14× 14                      36                          1,254,400
+ecution  time  of  a  single  gradient  optimization  step.  In  the                            60,000         16× 16                      26                          1,638,400
+strong  scaling  tests,  we  increase  the  total  number  of  MPI                             100,000         18× 18                      20                          2,073,600
+processes, with each corresponding to one core group of 65                                     160,000         20× 20                      16                          2,560,000
+cores, to investigate the overall speedup of solving a large                                Different  from  the  strong  scaling  run,  the  purpose  of
+problem with ﬁxed problem size. The detailed conﬁguration                              the  weak  scaling  tests  is  to  examine  the  performance  of
+of strong scalability tests is shown in Table 2. In the tests, the                     solving large problems when more processor cores are used.
+number of sites is ﬁxed to beN = 16× 16 and the number                                 Considering  the  boundary  effects,  the  contributed  degree
+of samplings per process is decreased in proportion to the                             of  freedom  of  the  lattice  is  in  the  order  of (L− 2)2  when
+number of processes so that the total number of samplings                              the  number  of  sites  is N  = L×L.  While  the  number  of
+is kept around 2, 560, 000.                                                            sites increased, the number of sampling should be increased
+                                                                                       accordingly.  Based  on  the  above  principles,  we  design  the
+                                                                                       weak scaling tests with the conﬁguration listed in Table 3.
+                                                                                       In  the  tests  both  the  number  of  sites  and  the  number  of
+                                                                                       samplings  are  adjusted  as  the  number  of  MPI  processes
+                                                                                       changes so that the averaged degree of freedom per process
+                                                                                       is maintained around 5,120.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig. 10. Strong scaling results from 650,000 cores (10,000 core groups)
+to 10,400,000 cores (160,000 core groups).
+
+    We run the test and record the total execution time of a
+single  gradient  optimization  step.  The  test  results  are  pre-                   Fig. 11. Weak scaling results from 520,000 cores (8,000 core groups) to
+sented in Figure 10, in which the parallel efﬁciency, the sus-                         10,400,000 cores (160,000 core groups).
+tained PFLOPS, and the total runtime are also summarized.
+From the ﬁgure, it is observed that the major cost of PEPS++                                The weak scaling results are drawn in Figure 11. Some
+is the DGEMM on various irregular matrices and the 2D and                              additional  information  on  the  parallel  efﬁciency,  the  sus-
+3D permutation of high-rank tensors, contributing together                             tained PFLOPS, and the total runtime are also given. Again,
+around  82%  to  91%  of  the  total  runtime.  Besides  that,  the                    we can observe that DGEMM and tensor permutations takes
+I/O and MPI communication takes only a negligible portion                              a major part of the total runtime, while I/O cost is negligible.
+of the total runtime. The other operations including QR fac-                           Unlike the strong scaling results, the MPI communication in
+torizations,  vector  BLAS-1  updates,  etc.  contribute  around                       the weak scaling tests takes larger time, but is still below 2%
+                                                                                                                                                                    9
+of the total. In terms of weak scalability, the PEPS++ scales                       electronic systems for understanding the high Tc supercon-
+from 520,000 cores to over 10 millions cores with a parallel                        ductivity and the highly entangled fermion systems that is
+efﬁciency  of  85.2%  for  a  20-fold  increase  of  problem  size.                 beyond the entanglement area law.
+At the full system scale, the sustained performance is 19.63
+PFLOPS in double precision, which is above 16% of the peak
+performance.                                                                         ACKNOWLEDGMENTS
+                                                                                    The   authors   would   like   to   acknowledge   the   contribu-
+5    CONCLUDING REMARKS                                                             tions   of   Xin   Liu   for   suggestions   on   performance   opti-
+                                                                                    mizations.  Special  thanks  go  to  NSCC-Wuxi  for  provid-
+The  study  of  strongly  correlated  quantum  systems  poses                       ing   free   access   to   Sunway   TaihuLight.   We   also   thank
+great  challenges  in  condensed  matter  physics  [40].  Ad-                       Ziyang  Meng,  Guangyu  Sun,  Binghui  Yan,  Chenzhi  Liao,
+vanced  numerical  methods  that  can  ﬁt  well  on  modern                         Hao  Zhang,  Yang  Yu,  Zhichao  Su,  and  Lijuan  Jiang  for
+supercomputers have become a key to unveiling the fasci-                            valuable  technical  discussions.  The  work  is  supported  by
+nating phenomena of strongly correlated quantum systems.                            the  National  Key  Research  and  Development  Program  of
+In  this  work,  we  developed  PEPS++,  a  low  scaling  and                       China  (Grants  No.  2016YFB0201202  and  2016YFB0201902)
+highly scalable method that hybridizes PEPS with MC sam-                            and  National  Natural  Science  Foundation  of  China  (Grant
+pling  techniques,  so  as  to  efﬁciently  simulate  challenging                   No.  91530323).  The  corresponding  author  is  Chao  Yang
+problems arising from strongly correlated quantum systems.                          (chao    yang@pku.edu.cn).
+We demonstrated our method on a highly frustrated 2DJ1-
+J2  model  and  showed  that  the  code  can  scale  to  the  full                   REFERENCES
+system of over ten million cores on the Sunway TaihuLight
+supercomputer,  sustaining ∼20  PFLOPS  performance  in                             [1]W.  Kohn,  “Nobel  lecture:  Electronic  structure  of  matter¯wave
+double precision. With this ability, we are able to investigate                           functions  and  density  functionals,”  Rev.  Mod.  Phys.,  vol.  71,  pp.
+systems with size up to 24×24, and bond dimensionD up                                     1253–1266, 1999.
+to 16, with extremely high accuracy approaching 10−5  and                           [2]F. Gygi, E. W. Draeger, M. Schulz, B. R. de Supinski, J. A. Gunnels,
+dramatically reduced time-to-solution.                                                    V. Austel, J. C. Sexton, F. Franchetti, S. Kral, C. W. Ueberhuber, and
+                                                                                          J.  Lorenz,  “Large-scale  electronic  structure  calculations  of  high-
+    In  order  to  achieve  high  performance  on  the  Sunway                            z  metals  on  the  bluegene/l  platform,”  in  Proceedings  of  the  2006
+TaihuLight supercomputer, we have exploited the intrinsic                                 ACM/IEEE Conference on Supercomputing, ser. SC ’06.    New York,
+process-level  parallelism  by  distributing  the  MC  sampling                           NY, USA: ACM, 2006.
+                                                                                    [3]Y.  Hasegawa,  J.  I.  Iwata,  M.  Tsuji,  D.  Takahashi,  A.  Oshiyama,
+tasks  across  different  MPI  processes,  and  made  best  uti-                          K.  Minami,  T.  Boku,  F.  Shoji,  A.  Uno,  M.  Kurokawa,  H.  Inoue,
+lization of the on-chip thread level parallelism by breaking                              I.  Miyoshi,  and  M.  Yokokawa,  “First-principles  calculations  of
+down  each  MC  sampling  task  into  high-rank  tensor  com-                             electron  states  of  a  silicon  nanowire  with  100,000  atoms  on  the
+putations. Highly optimized tensor computation kernels for                                k computer,” in 2011 International Conference for High Performance
+                                                                                          Computing,  Networking,  Storage  and  Analysis  (SC),  Nov  2011,  pp.
+the exotic tensor contraction, permutation, and reshape etc.                              1–11.
+have  been  encapsulated  in  a  standalone  software  package                      [4]A. Georges, G. Kotliar, W. Krauth, and M. J. Rozenberg, “Dynam-
+TNSPackage with both general considerations for invoking                                  ical mean-ﬁeld theory of strongly correlated fermion systems and
+                                                                                          the  limit  of  inﬁnite  dimensions,”  Rev.  Mod.  Phys.,  vol.  68,  p.  13,
+fast  BLAS  and  LAPACK  libraries  and  speciﬁc  treatments                              1996.
+for  enhanced  data  layout  and  reduced  memory  footprint.                       [5]J. B. Anderson,      Quantum Monte Carlo: Origins, Development, Appli-
+The implementation and optimization technique we applied                                  cations.    Oxford University Press, 2007.
+in  this  study  may  serve  as  a  demonstration  on  how  to                      [6]S. R. White, “Density matrix formulation for quantum renormal-
+                                                                                          ization groups,” Phys. Rev. Lett., vol. 69, pp. 2863–2866, 1992.
+deploy  a  tensor-based  application  on  Sunway  TaihuLight                        [7]L. Savary and L. Balents, “Quantum spin liquids: a review,”      Rep.
+with extreme-scale parallelisms. Moreover, the major ideas                                Prog. Phys., vol. 80, p. 016502, 2017.
+of PEPS++ have a broader range of applications than already                         [8]M. Troyer and U.-J. Wiese, “Computational complexity and fun-
+demonstrated  in  this  paper,  and  can  be  generalized  to  a                          damental  limitations  to  fermionic  quantum  monte  carlo  simula-
+                                                                                          tions,” Phys. Rev. Lett., vol. 94, p. 170201, 2005.
+larger variety of many-core based supercomputers, includ-                           [9]U. Schollw     ¨ock, “The density-matrix renormalization group in the
+ing systems equipped with GPU accelerators or Intel Xeon                                  age of matrix product states,” Annals of Physics, vol. 326, no. 1, pp.
+Phi coprocessors.                                                                         96 – 192, 2011.
+    With    the    faithful    and    scalable    simulation    results             [10]F.  Verstraete  and  J.  I.  Cirac,  “Renormalization  algorithms  for
+                                                                                          quantum-many  body  systems  in  two  and  higher  dimensions,”
+achieved in this study, we can make a conﬁdent conclusion                                 cond-mat/0407066, 2004.
+about the physics, especially, whether there is a spin liquid                       [11]F.  Verstraete,  M.  M.  Wolf,  D.  Perez-Garcia,  and  J.  I.  Cirac,  “Crit-
+in the strong frustrated region and reveal some major char-                               icality,  the  area  law,  and  the  computational  power  of  projected
+                                                                                          entangled pair states,” Phys. Rev. Lett., vol. 96, p. 220601, 2006.
+acteristics of the highly entangled quantum system. This re-                        [12]R. M. Martin, L. Reining, and D. M. Ceperley,       Interacting Electrons,
+search may have successfully opened up a promising route                                  Theory and Computational Approaches.   Cambridge University Press,
+to  solving  various  important  strongly  correlated  quantum                            2016.
+many-body problems. The PEPS++ method can be directly                               [13]J. Gubernatis, N. Kawashima, and P. Werner,       Quantum Monte Carlo
+                                                                                          Methods,  Algorithms  for  Lattice  Models.      Cambridge  University
+applied  to  investigate  other  strongly  frustrated  boson  and                         Press, 2016.
+quantum  spin  models,  including  the  Kitaev’s  models  and                       [14]H.  C.  Jiang,  Z.  Y.  Weng,  and  T.  Xiang,  “Accurate  determination
+the Kagome model, etc., which are very difﬁcult to solve by                               of tensor network state of quantum lattice models in two dimen-
+previous methods. In addition, it can be further applied to                               sions,” Phys. Rev. Lett., vol. 101, p. 090603, 2008.
+                                                                                    [15]J. Wang, I. Pi       ˇzorn, and F. Verstraete, “Monte carlo simulation with
+other challenging problems, such as the strongly correlated                               tensor network states,” Phys. Rev. B, vol. 83, p. 134421, 2011.
+                                                                                                                                                                                             10
+
+[16]L. Wang, Z.-C. Gu, F. Verstraete, and X.-G. Wen, “Tensor-product                              [30]F.  Verstraete,  V.  Murg,  and  J.  Cirac,  “Matrix  product  states,  pro-
+      state  approach  to  spin- 12  square J1-J2  antiferromagnetic  heisen-                            jected entangled pair states, and variational renormalization group
+      berg  model:  Evidence  for  deconﬁned  quantum  criticality,”  Phys.                              methods for quantum spin systems,” Advances in Physics, vol. 57,
+      Rev. B, vol. 94, p. 075143, 2016.                                                                  no. 2, pp. 143–224, 2008.
+[17]M.  Lubasch,  J.  I.  Cirac,  and  M.-C.  B.  nuls,  “Unifying  projected                     [31]A.  W.  Sandvik  and  G.  Vidal,  “Variational  quantum  monte  carlo
+      entangled pair state contractions,” New Journal of Physics, vol. 16,                               simulations  with  tensor-network  states,” Phys. Rev. Lett.,  vol.  99,
+      no. 3, p. 033014, 2014.                                                                            p. 220602, 2007.
+[18]H.  N.  Phien,  J.  A.  Bengua,  H.  D.  Tuan,  P.  Corboz,  and  R.  Or       ´us,           [32]N. Schuch, M. M. Wolf, F. Verstraete, and J. I. Cirac, “Simulation
+      “Inﬁnite projected entangled pair states algorithm improved: Fast                                  of  quantum  many-body  systems  with  strings  of  operators  and
+      full update and gauge ﬁxing,” Phys. Rev. B, vol. 92, p. 035142, 2015.                              monte  carlo  tensor  contractions,”  Phys.  Rev.  Lett.,  vol.  100,  p.
+[19]I. Pi       ˇzorn, L. Wang, and F. Verstraete, “Time evolution of projected                          040501, 2008.
+      entangled  pair  states  in  the  single-layer  picture,”  Phys.  Rev.  A,                  [33]W.-Y. Liu, S.-J. Dong, Y.-J. Han, G.-C. Guo, and L. He, “Gradient
+      vol. 83, p. 052321, 2011.                                                                          optimization of ﬁnite projected entangled pair states,” Phys. Rev.
+[20]M. Lubasch,  J.  I.  Cirac, and  M.-C.  Ba       ˜nuls,  “Algorithms for  ﬁnite                      B, vol. 95, p. 195154, 2017.
+      projected  entangled  pair  states,” Phys. Rev. B,  vol.  90,  p.  064425,                  [34]H.  Fu,  J.  Liao,  J.  Yang,  L.  Wang,  Z.  Song,  X.  Huang,  C.  Yang,
+      2014.                                                                                              W. Xue, F. Liu, F. Qiao, W. Zhao, X. Yin, C. Hou, C. Zhang, W. Ge,
+[21]P. Corboz, M. Lajk       ´o, A. M. L¨auchli, K. Penc, and F. Mila, “Spin-                            J. Zhang, Y. Wang, C. Zhou, and G. Yang, “The Sunway Taihulight
+      orbital  quantum  liquid  on  the  honeycomb  lattice,”  Phys.  Rev.  X,                           supercomputer: System and applications,” Science China Informa-
+      vol. 2, p. 041013, 2012.                                                                           tion Sciences, vol. 59, no. 7, p. 072001, 2016.
+[22]P. Corboz, T. M. Rice, and M. Troyer, “Competing states in the      t-j                       [35]J. Dongarra, “Sunway Taihulight supercomputer makes its appear-
+      model: Uniform d-wave state versus stripe state,” Phys. Rev. Lett.,                                ance,” National Science Review, vol. 3, no. 3, pp. 265–266, 2016.
+      vol. 113, p. 046402, 2014.                                                                  [36]F. Zheng, H.-L. Li, H. Lv, F. Guo, X.-H. Xu, and X.-H. Xie, “Cooper-
+[23]H.  J.  Liao,  Z.  Y.  Xie,  J.  Chen,  Z.  Y.  Liu,  H.  D.  Xie,  R.  Z.  Huang,                   ative computing techniques for a deeply fused and heterogeneous
+      B.  Normand,  and  T.  Xiang,  “Gapless  spin-liquid  ground  state  in                            many-core processor architecture,” Journal of Computer Science and
+      the s = 1/2 kagome antiferromagnet,” Phys. Rev. Lett., vol. 118, p.                                Technology, vol. 30, no. 1, pp. 145–162, 2015.
+      137202, 2017.                                                                               [37]K.  Goto  and  R.  van  de  Geijn,  “Anatomy  of  high-performance
+[24]P.   Corboz,   “Variational   optimization   with   inﬁnite   projected                              matrix multiplication,” ACM Transactions on Mathematical Software,
+      entangled-pair states,” Phys. Rev. B, vol. 94, p. 035133, 2016.                                    vol. 34, no. 3, p. 12, 2008.
+[25]P.  Anderson,  “Resonating  valence  bonds:  A  new  kind  of  insula-                        [38]S.-S.  Gong,  W.  Zhu,  D.  N.  Sheng,  O.  I.  Motrunich,  and  M.  P.  A.
+      tor?” Materials Research Bulletin, vol. 8, no. 2, pp. 153 – 160, 1973.                             Fisher, “Plaquette ordered phase and quantum phase diagram in
+[26]P.  W.  Anderson,  “The  resonating  valence  bond  state  in  la2cuo4                               the spin- 12  J1-J2  square heisenberg model,” Phys. Rev. Lett., vol.
+      and superconductivity,” Science, vol. 235, no. 4793, pp. 1196–1198,                                113, p. 027201, 2014.
+      1987.                                                                                       [39]E.  Stoudenmire  and  S.  R.  White,  “Studying  two-dimensional
+[27]L. Balents, “Spin liquids in frustrated magnets,”        Nature, vol. 464,                           systems with the density matrix renormalization group,” Annual
+      p. 199, 2010.                                                                                      Review of Condensed Matter Physics, vol. 3, no. 1, pp. 111–128, 2012.
+[28]A. Kitaev, “Fault-tolerant quantum computation by anyons,”        An-                         [40]P. W. Anderson, “More is different,”       Science, vol. 177, no. 4047, pp.
+      nals of Physics, vol. 303, no. 1, pp. 2 – 30, 2003.                                                393–396, 1972.
+[29]——, “Anyons in an exactly solved model and beyond,”       Annals of
+      Physics, vol. 321, no. 1, pp. 2 – 111, 2006.

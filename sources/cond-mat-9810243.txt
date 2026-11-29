@@ -1,0 +1,1043 @@
+          Finite  size errors in  quantum  many–body  simulations  of extended  systems
+
+   P. R. C. Kent1, Randolph Q. Hood1, A. J. Williamson1∗, R. J. Needs1, W. M. C. Foulkes2, and G. Rajagopal1
+                                  1Cavendish  Laboratory,  Madingley Road,  Cambridge CB3 0HE,  UK
+                     2The Blackett  Laboratory,  Imperial College, Prince Consort  Road,  London  SW7 2BZ, UK
+                                                                  (June 14, 2021)
+
+
+       Further  developments  are  introduced  in  the  theory  of  ﬁnite  size  errors  in  quantum  many–body  simulations  of
+       extended  systems  using  periodic  boundary  conditions.   We  show  that  our  recently  introduced  Model  Periodic
+       Coulomb interaction [A. J. Williamson  et  al., Phys.  Rev.  B 55, R4851 (1997)] can be applied consistently to all
+       Coulomb interactions in the system.  The Model Periodic Coulomb interaction greatly reduces the ﬁnite size errors
+       in quantum many–body simulations.  We illustrate the practical application of our techniques with Hartree–Fock
+       and  variational  and  diﬀusion  quantum  Monte  Carlo  calculations  for  ground  and  excited  state  calculations.   We
+       demonstrate that the ﬁnite size eﬀects in electron promotion and electron addition/subtraction excitation energy
+       calculations are very similar.
+                PACS: 71.10.-w, 71.15.-m, 71.15.Nc
+
+
+                     I.  INTRODUCTION                                         size errors in periodic boundary condition DFT calcula-
+                                                                              tions are signiﬁcantly diﬀerent from those in the standard
+  Most  simulations  of  extended  quantum  systems  are                      formulations of quantum many–body techniques such as
+performed  using  ﬁnite  simulation cells.  This  introduces                  QMC, and therefore a simple application of a DFT ﬁnite
+“ﬁnite size errors” which are one of the major problems                       size correction may not lead to accurate results.  We have
+limiting  the  application  of  accurate  many–body  tech-                    understood the reason for this diﬀerence and have found
+niques to extended systems.  The standard method of re-                       a way to reduce the ﬁnite size errors in quantum many–
+ducing the ﬁnite size errors is to apply periodic boundary                    body simulations using a new “Model Periodic Coulomb”
+conditions, but important ﬁnite size errors often remain.                     (MPC)  interaction,  which  has  the  additional  advantage
+In this paper we present further developments of the the-                     that  the  residual  ﬁnite  size  eﬀects  are  reasonably  well
+ory of ﬁnite  size eﬀects  in quantum many–body simula-                       described  by  standard DFT  calculations.  The  accuracy
+tions subject to periodic boundary conditions.  Our mo-                       can be further increased by using an extrapolation proce-
+tivation  is  to  understand  and  reduce  the  ﬁnite  size  ef-              dure, but the extrapolation corrections are considerably
+fects  encountered in  quantum Monte  Carlo simulations,                      reduced  and  can  therefore  be  evaluated  using  a  smaller
+although the  techniques described here are of wide gen-                      range of system sizes.
+erality  and  can  be  readily  applied  to  other  many–body                    The layout of this paper is as follows.  In section II we
+electronic structure methods.                                                 describe the Hamiltonian within periodic boundary con-
+  Quantum  Monte  Carlo  (QMC)  methods  in  the  varia-                      ditions, while in section III we discuss various ﬁnite size
+tional [1] and diﬀusion [2,3] forms are capable of yielding                   correction  and  extrapolation  procedures.   In  section  IV
+highly  accurate  results  for  correlated  electron  systems.                we  review  the  “independent  particle  ﬁnite  size  eﬀects”,
+These  methods  are  very  promising  because  (i)  electron                  showing how our k–space sampling techniques are related
+correlations are included essentially without approxima-                      to  those  used  in  mean–ﬁeld  theories.   In  section  V  we
+tion  and  (ii)  the  methods  scale  favourably  with  system                introduce  our  MPC  interaction  for  reducing  ﬁnite  size
+size.  Nevertheless, for realistic systems the cost of these                  eﬀects  in  periodic  systems  and  show  that  it  can  be  ap-
+calculations  remains  large,  and  it  would  be  highly  de-                plied  to  all  the  Coulomb interactions.  We  present tests
+sirable  to  reduce  the  ﬁnite  size  errors  so  that  accurate             of the MPC interaction within HF theory (section VI A),
+results can be obtained using small simulation cells.  We                     VMC (section VI B), and DMC (section VI C).  The lat-
+stress  that  all  quantum  many–body  calculations  which                    ter section includes DMC results for a system with 1000
+use periodic boundary conditions to model extended sys-                       electrons, which is the  largest number in any DMC cal-
+tems suﬀer from ﬁnite size eﬀects and that the ideas dis-                     culation to date.  In section VII we discuss ﬁnite size er-
+cussed  in  this  paper  are  relevant  whenever  long  ranged                rors present in calculations of excitation energies.  Tests
+interactions are involved.                                                    within  HF  theory  are  presented  in  section  VII A,  while
+  Finite size errors in many–body calculations have tra-                      in  section  VII B  we  present  VMC  results  for  the  “op-
+ditionally been corrected for by extrapolation techniques                     tical  absorption”  and  “photoemission”  gaps,  the  latter
+and/or by  using  the  results  of  more approximate calcu-                   being the ﬁrst such calculations for a three–dimensional
+lations, such as those based on density functional theory                     periodic  system.   Calculations  with  up  to  512  electrons
+(DFT). While extrapolation techniques can certainly be                        demonstrate that the ﬁnite size errors in the “optical ab-
+successful  they  are  very  costly.   In  addition,  the  ﬁnite              sorption” and “photoemission” gaps are similar and that
+
+
+
+                                                                          1
+the ﬁnite size eﬀects are quite small even for a 64–electron                         III.  FINITE  SIZE  CORRECTION  AND
+simulation cell.  We draw our conclusions in section VIII.                                EXTRAPOLATION  FORMULAE
+
+                                                                                The basic idea behind ﬁnite size correction formulae is
+   II.  THE  HAMILTONIAN  WITHIN  PERIODIC                                   to write the energy for the inﬁnite system as
+                BOUNDARY  CONDITIONS
+                                                                                               E∞ =EN + (E∞ −EN ),                        (3)
+  The many–body Hamiltonian for a system of electrons                        where  the  subscript  denotes  the  system  size.   A  highly
+at positions ri  and static ions at positions xα  is [4]                     accurate many–body calculation for the N–particle sys-
+  ˆH = ∑− 1                  ∑vα(ri, xα)                                     tem  is  then  performed  to  obtain  an  approximation  for
+                2∇2i  + ∑                                                    EN , and the correction term in brackets is approximated
+          i               i    α                                             using a much less expensive scheme which can be applied
+     +  1  ∑∑v(ri, rj) + 1           ∑    ∑    vαβ(xα, xβ) .     (1)         to very large systems.
+         2   i  j⁄=i              2   α  β⁄=α                                   In an extrapolation procedure the energyEN  is calcu-
+An inﬁnite system is normally modeled by a ﬁnite simu-                       lated  for  a  range  of  system  sizes  and  ﬁtted  to  a  chosen
+lation cell subject to periodic boundary conditions.  The                    functional  form  which  contains  parameters.   Correction
+model interaction terms,vα,v, andvαβ, are chosen such                        and extrapolation procedures can be combined to give an
+that  the  potential  energy  of  the  model  system,  which                 expression
+
+involves  only  the  positions  of  the  particles  in  the  ﬁnite                       E∞ ≃EN + (E′∞ −E′N ) +F (N),                 (4)
+simulation  cell,  mimics  the  potential  energy  of  the  inﬁ-             where  the  prime  indicates  that  a  less  expensive  scheme
+nite  system  as  closely  as  possible.   Since  the  potential             is used and F (N) is an extrapolation function.  Clearly,
+energy  of  the  inﬁnite  system  depends  on  the  positions                the optimal form of F (N) depends  on the  method used
+of  all  the  charges  in  the  solid,  only  a  few  of  which  are         to calculate the correction term.  The practical diﬀerence
+included in the simulation, the model interaction energy                     between  correction  and  extrapolation  is  that  correction
+is approximate even in crystalline solids.  To enforce the                   requires  a  single  calculation  of EN  using  the  accurate
+periodic  boundary  conditions  the  functions vα, v,  and                   (and normally very costly) many–body technique, while
+vαβ  must be invariant under the translation of either ar-                   extrapolation  requires  several  such  calculations  for  dif-
+gument  by  a  member  of  the  set  of  translation  vectors                ferent  values  of N  and  a  subsequent  ﬁt  to  the  chosen
+of  the  simulation  cell  lattice,  {R}.    The  standard  ap-              functional  form F (N).   The  extrapolation  procedure  is
+proach is to choose the model Hamiltonian such that the                      costly because it involves more calculations and is prone
+full potential energy of Eq. 1, evaluated by summing the                     to inaccuracy because one has to perform a ﬁt with only a
+model  interactions  between  all  pairs  of  particles  in  the             few data points.  In designing a correction/extrapolation
+simulation cell, equals the potential energy per cell of an                  procedure one therefore tries  to  make the  extrapolation
+inﬁnite  array  of  identical  copies  of  the  simulation  cell.            term as small as possible.
+However,  even  when  we  restrict  each  simulation  cell  in                  Candidate methods for evaluating the correction term
+the array of copies to be overall charge neutral, the sum                    include  Kohn–Sham  DFT  and  HF  theory.    The  most
+of inter–particle Coulomb 1/r interactions is only condi-                    convenient methods are the local density approximation
+tionally convergent, [5] and to deﬁne this model interac-                    (LDA)  to  DFT,  or  extensions  such  as  the  Generalized
+tion  uniquely  the  boundary  conditions  at  inﬁnity  must                 Gradient Approximation.  These methods are very widely
+be speciﬁed.  The standard procedure is to deﬁne the po-                     applied in periodic boundary conditions calculations and
+tential by solving Poisson’s equation subject to periodic                    are computationally  inexpensive,  while  retaining  a real-
+boundary conditions, in which case the model interaction                     istic  description  of  the  system.   Within  an  independent
+is the Ewald interaction. [6] For two electrons separated                    particle  theory,  such  as  Kohn–Sham  DFT,  calculations
+by r, the Ewald interaction is                                               for  periodic  systems  are  normally  performed  by  solving
+        vE(r) =  1     ∑      4π                                             within  the  primitive  unit  cell.  [7]  To  obtain  the  correct
+                   Ω  {G}⁄=0  G2 exp [−G2/4κ2 +iG.r]                         result for the inﬁnite  system it is  necessary to integrate
+                                 erfc (κ|r + R|)                             over k–space, and the integral is normally approximated
+               − π                                                           by  a  sum  over  a  ﬁnite  set  of  k–points.   A  determinant
+                   κ2Ω + ∑{R}        |r + R|    ,                  (2)       formed from the occupied orbitals at a single k–point in
+                                                                             the ﬁrst Brillouin zone (BZ) of the primitive unit cell is
+where Ω is the volume of the simulation cell, {G} is the                     a  many–body  wave function  for  a  simulation cell  of  the
+set of reciprocal space translation vectors of the simula-                   size of the primitive  unit cell.  Adding  a second k–point
+tion  cell  lattice,  and κ  is  a  positive  but  otherwise  arbi-          doubles the size of the  determinant and is equivalent to
+trary constant.                                                              doubling the size of the simulation cell, etc.
+
+
+                                                                          2
+  An  important  subtlety  arises  when  ﬁnite  size  correc-                        EQMC
+tions  derived  from  an  independent  particle  theory  such                           ∞      ≃EQMCN      +a(ELDA∞     −ELDAN     ) + bN ,         (6)
+as  LDA–DFT  are  used  to  correct  the  results  of  a  true                 which reduces to Eq. 5 for a homogeneous system.
+many–body  method  such  as  QMC.  Suppose  the  many–                            As mentioned above, a large part of the ﬁnite size er-
+body  calculation  is  performed  using  the  Ewald  interac-                  ror  in  the  interaction  energy  arises  from  the  use  of  the
+tion,  so  that  the  Coulomb  energy  is  that  of  an  inﬁnite               Ewald interaction. [15,16] Our approach to the  problem
+periodic array of copies of the simulation cell.  Given that                   of  the  ﬁnite  size  errors  diﬀers  from  that  of  Ceperley  et
+the solid we are trying to model is crystalline, and hence                     al.  in an important respect.  We try to reduce the ﬁnite
+the  charge  density  is  truly  periodic,  the  Ewald  interac-               size eﬀects within the many–body calculation by modify-
+tion  gives  a  good  description  of  the  classical  Coulomb                 ing the interaction terms in the many–body Hamiltonian.
+or  Hartree  energy.  However,  because  the  electronic  po-                  The  Ewald  interaction  is  a  periodic  function  which  dif-
+sitions are mirrored exactly in every copy of the simula-                      fers from 1/r in such a way that the sum of interactions
+tion cell, the electronic correlations are also forced to be                   between pairs of particles within one cell  gives the exact
+periodic, and the exchange–correlation (XC) energy cor-                        Coulomb  energy  per  cell  of  a  periodic  lattice  of  identi-
+responds to a system with a periodic XC hole.  This un-                        cal cells.  This ensures that the Ewald Hamiltonian gives
+physical  approximation  is  particularly  inaccurate  when                    the correct Hartree energy, but  the  deviations  from 1/r
+the  simulation  cell  is  small.   In  Kohn–Sham  DFT  cal-                   give  rise  to  a  spurious  contribution  to  the  XC  energy,
+culations  the  XC  energy  is  evaluated  using  a  standard                  corresponding to  the  periodic  repetition of  the  XC  hole
+functional  such  as  the  LDA  of  Perdew  and  Zunger  [8],                  discussed  earlier.  [15,16]  Our  solution  is  to  change  the
+which was obtained by ﬁtting to the results of DMC cal-                        many–body Hamiltonian so that the interaction with the
+culations for jellium. [9] There is an important diﬀerence,                    XC  hole  is  exactly  1/r  (see  section  V)  for  any  size  and
+however,  in  that  the  DMC  results  were  extrapolated  to                  shape of simulation cell, without altering the form of the
+the inﬁnite–system–size limit before the ﬁt was made.                          Hartree energy.  This source of ﬁnite size error is therefore
+  The  consequences  of  this  diﬀerence  are  nicely  illus-                  eliminated and Eq. 3, with the correction term calculated
+trated by considering many–body and LDA calculations                           within  the  LDA,  gives  a  much  better  description of  the
+for jellium, in which the charge density is uniform.  The                      remaining ﬁnite size errors.  Greater accuracy can be ob-
+LDA gives the XC energy for the inﬁnite system irrespec-                       tained by adding an extrapolation term, but this term is
+tive of the size of the simulation cell, but the XC energy                     much smaller than if the Ewald interaction is used.
+obtained from a many–body simulation using the Hamil-                             The  idea  of  changing  the  Hamiltonian  to  reduce  the
+tonian of Eq. 1 with the  Ewald interaction gives an XC                        ﬁnite size errors may seem strange at ﬁrst, so it is worth
+energy which depends on the size and shape of the simu-                        discussing  a  simple  example.    Imagine  that  a  periodic
+lation cell.  Consequently, evaluating the correction term                     boundary  condition  QMC  technique  is  being  used  to
+in  Eq.  4  within  the  LDA  does  not  give  a  good  approx-                study  an  isolated  molecule.    If  the  molecule  is  placed
+imation  to  the  ﬁnite  size  correction  in  the  many–body                  at  the  center  of  the  periodically  repeated  simulation
+simulation and a signiﬁcant extrapolation term remains.                        cell,  the  calculated  energy  is  that  of  an  array  of  iden-
+  The issue of ﬁnite size corrections to both the kinetic                      tical  molecules,  including  unwanted  inter–molecular  in-
+and interaction energies has been addressed by Ceperley                        teractions.   The  results  improve  as  the  simulation  cell
+and coworkers. [10–13] Their approach is to add separate                       is  made  larger,  but  the  convergence  is  slow,  especially
+extrapolation  terms  for  the  kinetic  and  interaction  en-                 for molecules with permanent dipole moments.  A better
+ergies.   In  their  work  on  hydrogen  solids,  Ceperley  and                solution  is  to  cut  oﬀ  all  Coulomb  interactions  between
+Alder [11] performed DMC calculations for a number of                          charges on diﬀerent molecules, i.e., to replace the Ewald
+diﬀerent system sizes and ﬁtted to the formula                                 interactions by truncated Coulomb 1/r interactions act-
+                                                                               ing only within the simulation cell.  As long as the molec-
+          EDMC∞      ≃EDMCN      +a(T∞ −TN) + b                                ular  wave  function  has  decayed  to  zero  before  the  sim-
+                                                      N ,              (5)     ulation  cell  boundary  is  reached,  this  procedure  should
+where a  and b  are  parameters,  and T  is  the  kinetic  en-                 give essentially exact results.  The changes to the interac-
+ergy of the  non–interacting electron gas.  The b/N  term                      tion to be discussed in this paper are a generalization of
+accounts  for  the  ﬁnite  size  eﬀects  arising  from  the  in-               this  approach to  make  it  useful  in  simulating  genuinely
+teraction  energy  and  the  diﬀerence  of  the  parameter a                   periodic  systems  such  as  crystals.  In  this  case  the  very
+from unity accounts for the diﬀerence between the kinetic                      “strict” notion of periodicity built into the Ewald inter-
+energies of the interacting and non–interacting systems.                       action  produces  an  artiﬁcial  periodic  replication  of  the
+Normally a >  1  because  the  interacting  kinetic  energy                    XC  hole  as  well  as  the  required  periodic  replication  of
+is  larger than the  non–interacting kinetic  energy.  Engel                   the  charge  density.   Our  modiﬁed  Hamiltonian  removes
+et  al. [14] used the following formula for inhomogeneous                      the eﬀects  of the unwanted extra periodicity just as the
+systems:                                                                       simple  truncation  removed  the  unwanted  periodicity  in
+                                                                               the molecular example.
+
+
+                                                                           3
+  An alternative procedure is to evaluate the correction                      have  described  the  theory  of  the  “special  k–points”  for
+term  in  Eq.  3  using  HF  data.  HF  theory  is  an  approx-               many–body  calculations  in  our  earlier  work  [19,20] and
+imate  method  for  solving  the  many–body  Hamiltonian,                     here we concentrate on the practicalities of choosing ks.
+and if we use the Ewald formula for the electron–electron                     Baldereschi [17]  deﬁned  the  “mean–value  point”,  which
+interaction terms in both the many–body and HF theo-                          is a k–point at which smooth periodic functions of wave
+ries, the ﬁnite size error in the HF exchange energy will                     vector  accurately  approximate  their  averages  over  the
+tend to cancel the ﬁnite size error in the many–body in-                      BZ,  and  clearly  the  Baldereschi  mean–value  point  is  a
+teraction  energy.    At  ﬁrst  sight  this  appears  to  be  an              strong candidate for ks.  However, we ﬁnd it convenient
+excellent  solution  to  the  ﬁnite  size  problem.   However,                to choose ks to be equal to half a translation vector of the
+this  procedure  gives  too  large  a  correction,  presumably                simulation  cell  reciprocal  lattice  (ks  =  G/2),  which  al-
+because  the  HF  exchange  hole  is  signiﬁcantly  diﬀerent                  lows the construction of real single–particle orbitals and
+from the screened XC hole of the many–body system.                            hence  is  computationally  more  eﬃcient.   Some  freedom
+                                                                              is still left in the selection of ks, and we choose from the
+                                                                              G/2 according to the symmetrized plane wave test of BZ
+   IV.  INDEPENDENT  PARTICLE FINITE  SIZE                                    integration  quality  introduced  by  Baldereschi.  [17]  For
+                             EFFECTS                                          example,  for  an  fcc  simulation  cell  the  half–reciprocal–
+                                                                              lattice  vectors  correspond  to  the  Γ, X  and L  points  of
+  We  call  the  correction term  (ELDA∞     −ELDAN     )  the  “in-          the  BZ  of  the  simulation  cell  reciprocal  lattice.   For  a
+dependent particle ﬁnite size eﬀect” (IPFSE). The ﬁnite                       crystal  with  the  full  cubic  symmetry  ks  ≡ L  gives  the
+size  eﬀect  arising  from  the  particular  model  interaction               best BZ integration and ks ≡ Γ the worst.
+used  is  called  the  “Coulomb  ﬁnite  size  eﬀect”  (CFSE).                    It  is  illuminating  to  relate  these  k–point  schemes  to
+In this section we discuss the IPFSE in more detail.  The                     the  multi–point  schemes  used  in  LDA  and  HF  calcula-
+“ﬁnite  size  error”  in  an  LDA  calculation  for  a  perfect               tions.   In  LDA  and  HF  calculations  one  normally  sam-
+crystal  arises  from  errors  in  the  BZ  integration.   In  an             ples the BZ of the primitive unit cell, whereas in a QMC
+LDA  calculation the  computational cost is  proportional                     calculation  one  samples  the  BZ  of  the  simulation  cell.
+to the number of k–points used.  However, in a QMC cal-                       Suppose that the simulation cell has translation vectors
+culation the volume of the simulation cell is proportional                    N1a1,N2a2, andN3a3, where theNi are integers and the
+to  the  number  of  k–points  in  the  primitive  BZ  and  the               ai are vectors deﬁning the primitive unit cell.  When un-
+computational cost increases approximately as the cube                        folded into the BZ of the primitive unit cell the k–point
+of the volume of the simulation cell.  This means that it                     ks  maps onto the regular mesh
+is even more important to choose the k–points carefully
+in a QMC calculation so as to make the IPFSE as small                                  klmn = lN1 b1 + mN2 b2 + nN3 b3 + ks ,             (7)
+as possible.
+  Additional  errors  arise  when  using  the  supercell  ap-                 wherel = 0,...N1−1,m = 0,...N2−1,n = 0,...N3−1,
+proximation for systems which break translational sym-                        and the bi  are reciprocal to the  ai.  This mesh is of the
+metry.  Consider a  crystal containing  a  point  defect.  In                 same type as deﬁned in the widely–used Monkhorst–Pack
+the supercell approach a ﬁnite simulation cell containing                     scheme  [18] for  BZ  integration, diﬀering  only  by  an  oﬀ-
+a  single  defect  is  repeated throughout space to  form  an                 set  from  the  origin.   The  multi–point  generalization  of
+inﬁnite  three–dimensional array.  The  supercell must be                     the  Baldereschi  scheme  which  can  be  used  in  LDA  and
+suﬃciently large that the interaction between defects in                      HF  calculations  is  now  obvious:  one  chooses  the  oﬀset
+diﬀerent cells is negligible.  This type of ﬁnite size eﬀect                  ks  to  be  equal  to  the  mean–value  point  [17]  of  the  lat-
+is distinct from the BZ integration error because it per-                     tice  deﬁned  by  the  translation  vectors Niai.   As  men-
+sists even when the BZ integration is performed exactly.                      tioned above, for our purposes we prefer to choose ks  to
+However,  the  correction  to  the  defect  formation  energy                 be  equal  to  half  a  translation  vector  of  the  simulation
+from this type of ﬁnite size error should be described rea-                   cell  reciprocal  lattice.   This  choice  gives  a  smooth  and
+sonably well by a (ELDA∞    −ELDAN     ) correction term, where               rapid convergence of the  BZ integration with increasing
+ELDA∞     and ELDAN      are,  respectively,  the  defect  formation          values of the Ni  [20].  For example, as mentioned above,
+energies for a large simulation cell and a smaller one, each                  for  fcc  crystals  we  choose  ks  to  be  an L–point  of  the
+containing a single defect.                                                   BZ  of  the  lattice  deﬁned  by  the Niai.   In  this  case  the
+  A determinantal Bloch wave function  suitable for  use                      Monkhorst–Pack [18] deﬁnition of the oﬀset corresponds
+in a  QMC calculation may  be  formed from a  set of sin-                     to taking anL–point forNi even, but the Γ–point forNi
+gle  particle  orbitals  at  a  single  k–point,  ks,  in  the  Bril-         odd.  The latter choice gives poor results and this prob-
+louin  zone  of  the  simulation  cell  reciprocal lattice.  The              lem has prompted some researchers to avoid Monkhorst–
+IPFSE can be greatly reduced for insulating systems by                        Pack meshes with odd values of the Ni, but in fact odd
+a  careful  choice  of  ks  using  the  method  of  “special  k–              values can be very eﬃcient if the mesh is oﬀset according
+points” borrowed from band structure theory. [17,18] We                       to our prescription.
+
+
+                                                                          4
+        V.  COULOMB  FINITE  SIZE  EFFECTS                                    where ρ is the electronic charge density and
+
+  In  this  section  we  summarize  the  theory  of  the  MPC                                           f(r) =   1rm .                                   (10)
+interaction.   More  details  and  background  are  given  in
+Refs.  [15] and [16].  In section  III  we  described how the                 The deﬁnition of the cutoﬀ Coulomb function,f, involves
+CFSE arises from the XC energy and the dependence of                          a minimum image convention whereby the inter–electron
+the  Ewald interaction, vE,  on the  size and  shape  of  the                 distance,  r,  is  reduced  into  the  Wigner–Seitz  (WS)  cell
+simulation  cell.   Expanding vE  around  zero  separation                    of the simulation cell lattice by removal of simulation cell
+gives [15,16]                                                                 lattice translation vectors, leaving a vector rm.  This en-
+                                                      ( r4     )              sures  that   ˆHe−e  has  the  correct translational and  point
+vE(r) = constant + 1r  +  2π3Ω  rT  · D · r + O          Ω5/3       ,  (8)    group  symmetry.    The  ﬁrst  term  in  Eq.  9  is  a  direct
+where Ω is the volume of the simulation cell, and the ten-                    Coulomb  interaction  between  electrons  within  the  sim-
+sor D depends on the shape of the simulation cell.  (For a                    ulation  cell  and  the  second  term  is  a  sum  of  potentials
+cubic cell D=I.) The constant term arises from the con-                       due to electrons “outside the simulation cell”.  Note that
+dition  that  the  average of vE  over the  simulation  cell  is              the  second  term  is  a  one–body  potential  similar  to  the
+zero.  The  term  of  order r2  and  the  higher  order  devia-               Hartree  potential.   It  depends  on  the  electronic  charge
+tions from 1/r make the Ewald interaction periodic and                        density, ρ, but is not a function of the separation of the
+ensure that the sum of interactions between the particles                     electrons.
+in the  simulation cell gives the potential energy per cell                      The electron–electron contribution to the total energy
+of an inﬁnite periodic lattice.  These terms are responsi-                    is  evaluated  as  the  expectation  value  of   ˆHe−e  with  the
+ble for the spurious contribution to the XC energy, which                     many-electron wave function,φ, minus a double counting
+is the source of the large ﬁnite size eﬀect in many–body                      term:
+
+calculations using the Ewald interaction. [15,16] For cu-                     Ee−e = ⟨φ| ˆHe−e|φ⟩∫
+bic cells the interaction at short distances is larger than                           −  1
+1/r  and  therefore  the  XC  energy  is  more negative  than                            2   WSρ(r)ρ(r′) [vE(r − r′) −f(r − r′)] dr dr′ .  (11)
+it  should  be,  and  because  the  leading  order  correction
+is  proportional to  the  inverse of  the  simulation  cell  vol-             Evaluating the expectation value gives
+ume  the  error  per  electron  is  inversely  proportional  to                                  ∫
+the number of electrons in the cell.                                                Ee−e =  12
+  Clearly  it  is  desirable  to  remove  this  spurious  contri-                                WSρ(r)ρ(r′)vE(r − r′) dr dr′
+bution to the XC energy, but we must remember that the                                           ∫
+Hartree energy is correctly evaluated using the Ewald in-                                  +                    f(ri − rj) Πk drk
+teraction.   The  key  requirements  for  a  model  Coulomb                                       WS |φ|2 ∑i>j
+interaction  giving  small  CFSEs  in  simulations  with  pe-                                    ∫
+riodic  boundary  conditions  are  therefore:   (i)  it  should                            −  12                                          ,          (12)
+give  the  Ewald  interaction  for  the  Hartree  terms,  and                                      WSρ(r)ρ(r′)f(r − r′) dr dr′)
+(ii) it should be exactly 1/r for the interaction with the                    where the ﬁrst term on the right hand side is the Hartree
+XC  hole.   Unfortunately,  the  only  periodic  solution  of                 energy  and  the  term  in  brackets  is  the  XC  energy.   We
+Poisson’s equation for a  periodic array of charges is  the                   can  see  immediately  that  the  Hartree  energy  is  calcu-
+Ewald interaction, which obeys criterion (ii) only in the                     lated  with  the  Ewald  interaction  while  the  XC  energy
+limit  of an inﬁnitely  large simulation cell.  We  therefore                 (expressed as the diﬀerence between a full Coulomb term
+abandon the use of Poisson’s equation and the Ewald in-                       and  a  Hartree term)  is  calculated  with  the  cutoﬀ  inter-
+teraction, and instead use a “Model Periodic Coulomb”                         actionf.
+(MPC) interaction which satiﬁes both criteria.  This may                         The charge densityρ appears in Eqs. 9, 11, and 12.  In
+seem a drastic step, but we point out that we are trying                      QMC methods, the charge density is known with greatest
+to model an inﬁnite system by a ﬁnite one and that the                        statistical accuracy at the end of the calculation.  This is
+inter–particle interaction used in the ﬁnite simulation cell                  not a serious complication for VMC simulations as the in-
+must  model  the  eﬀects  of  all  the  charges  in  the  inﬁnite             teraction energy may be evaluated at the end of the sim-
+system.                                                                       ulation  using  the  accumulated charge  density.  In  DMC
+  Our MPC interaction [16] can be written as                                  this  is  not  possible  because  the  local  energy  [2,3]  is  re-
+      ˆHe−e = ∑f(ri − rj)                                                     quired at every step.  We investigate this point further in
+                                                                              section VI C.
+                i>j                                                              The  CFSE  may  be  viewed in  another  way [15].  Con-
+              ∫
+      + ∑                                                                     sider a large cluster of identical simulation cells.  Almost
+          i    WS [vE(ri − r) −f(ri − r)]ρ(r) dr ,           (9)              all  possible  conﬁgurations  of  the  electrons  within  the
+
+
+                                                                           5
+simulation  cell  have  a  net  dipole  moment.   The  dipole                           ∫           
+                                                                                                    ∑                          ∑
+moments  in  the  periodic  replicas  of  the  simulation  cell                      +                    f(ri − rj) − ∑             Zαf(ri − xα)
+are aligned, resulting in a depolarization ﬁeld across the                                WS |Ψ|2     i>j                    i   α
+sample.  (In real non-ferroelectric solids the dipoles from                                                         
+diﬀerent  regions  are  not  aligned  and  the  depolarization                       +  ∑     ZαZβf(xα − xβ) Πk drk Πγ dxγ .       (13)
+ﬁeld  is  greatly  reduced.)   To  make  the  electrostatic  po-                        α>β
+tential periodic deep within the cluster we need to apply
+a cancelling external electric ﬁeld.  In the limit of a very                     We now employ the adiabatic approximation to sepa-
+large cluster this is equivalent to using the Ewald inter-                    rate the electronic and nuclear dynamical variables:
+action.  In a cubic system the total energy of interaction
+between the dipoles, which includes the interaction with                             Ψ({ri}, {xα}) =φ({ri}; {xα})Φ({xα}) ,          (14)
+the depolarization ﬁeld, does not contribute to the O(r2)                     where  the  {xα}  appear  only  as  parameters  in φ.    To
+term  in  Eq.  8  [21].   For  a  cubic  system  the  O(r2)  term             make  further  progress  we  must  assume  a  form  for  the
+in  Eq.  8  therefore  arises  solely  from  the  interaction  be-            nuclear  part  of  the  wave  function,   Φ.     The  simplest
+tween the dipoles and the external ﬁeld.  In a non–cubic                      assumption  is  that  Φ  can  be  written  as  an  appropri-
+system the O(r2) term contains contributions from both                        ately  symmetrized  product  of  very  strongly  localized
+the dipole–dipole interactions and the interactions of the                    non–overlapping single–nucleus functions.  Regardless of
+dipoles  with  the  external  ﬁeld.    The  advantage  of  our                whether  the  product  is  antisymmetrized,  symmetrized,
+MPC interaction is that it prevents the O(r2) terms con-                      or not symmetrized, Eq. 13 reduces to
+tributing to the XC energy.                                                                  ∫
+  If the simulation cell is not big enough to accommodate
+the  true  XC hole then the  XC hole  is squeezed into the                       Eint =  12
+cell  and  a  ﬁnite  size  error  ensues.   This  appears  to  be                         ∫    WSρ(r)ρ(r′)[vE(r − r′) −f(r − r′)] dr dr′
+the largest ﬁnite size error in the interaction energy after                           +                  f(ri − rj) Πk drk
+the  CFSE  has  been  removed.   Extrapolation  currently                                 ∫WS |φ|2 ∑i>j
+appears  to  be  the  best  method  of  correcting  this  error.                       −                  ∑    ZαvE(ri −      xα) Πk drk
+When the XC hole is squeezed by the ﬁnite simulation cell                                   WS |φ|2 ∑
+the  XC  energy  calculated  using  the  MPC  interaction  is                                          i    α
+too negative.  The eﬀect of the O(r2) term in the Ewald                                +  ∑     ZαZβvE(xα −        xβ) ,                               (15)
+interaction  is  to  make  it  even  more  negative,  however,                            α>β
+and so the MPC interaction is still better than the Ewald                     where  the    xα  denote  the  centers  of  the  single–nucleus
+interaction.                                                                  functions  and ρ  is  the  electron  density.   Note  that  the
+
+                                                                              electron–nucleus and nucleus–nucleus terms involve only
+            A.  Systems  of  electrons  and  nuclei                           the  Ewald  interaction  and  that  the  ﬁrst  two  terms  of
+                                                                              Eq.  15  correspond precisely  to  the  electron–electron in-
+  In  the  previous  sections  we  considered  the  electron–                 teraction of Eq. 12.  This result justiﬁes the use of Eq. 9
+electron   interaction   only,    and   did   not   discuss   the             for the electron–electron interactions while retaining the
+electron–nucleus and nucleus–nucleus interactions.  If the                    Ewald interaction for the electron–nucleus and nucleus–
+MPC interaction is physically reasonable we should, how-                      nucleus terms.
+ever,  be  able  to  apply  it  to  all  the  interactions  in  the
+problem,  not  just  the  electron–electron terms.   Here  we                       VI.  TESTS  OF  THE  MPC  INTERACTION
+apply the MPC interaction to a system of electrons and
+nuclei,  showing  that  under  certain  common  conditions                                 A.  Application  to  HF  calculations
+the expressions simplify so that the electron–nucleus and
+nucleus–nucleus terms reduce to the Ewald form.
+  Consider a simulation cell with periodic boundary con-                         We have tested the MPC interaction by performing a
+ditions containingN  electrons at positions ri andM  nu-                      series of calculations on diamond structure silicon using
+clei of charge Zα  at positions xα.  The  wave function of                    fcc simulation cells whose translation vectors aren times
+the  electrons  and  nuclei  is  Ψ({ri}, {xα}),  and  the  total              those of the primitive unit cell.  In a previous publication
+charge density (electrons and nuclei) isρT(r).  The inter-                    we  gave  a  few  results  from  such  tests  [16],  but  here  we
+action energy calculated with the MPC interaction is                          present  new  tests  and  subject  them  to  a  more  detailed
+            ∫                                                                 analysis.
+Eint =  1                                                                        In  our  ﬁrst  set  of  tests  we  compare  LDA  and  HF  re-
+          2   WSρT(r)ρT(r′)[vE(r − r′) −f(r − r′)] dr dr′                     sults.   These  tests  are  inexpensive,  which  allows  us  to
+                                                                              study  very  large  systems,  and  they  are  not  subject  to
+
+
+                                                                          6
+statistical errors because Monte Carlo techniques are not                    are very similar.  The correspondence of the IPFSE cor-
+involved.   We  consider  simulation  cells  with n  =  1,  2,               rected data for theL– and Γ–points demonstrates that to
+3,  4,  and  5,  which  contain 2,  16,  54,  128,  and 250  ions,           a very good approximation the IPFSE and CFSE are in-
+respectively.   The  Si4+  ions  were  represented  by  norm–                dependent.  Estimating the energy of the inﬁnite system
+conserving non–local LDA pseudopotentials and the cal-                       by averaging the energy over a set of ks  vectors removes
+culations  were  performed  using  a  plane–wave  basis  set                 the IPFSE but does not remove the CFSE.
+with  a  cutoﬀ  energy of  15  Ry.  To  facilitate  comparison                  We  have  ﬁtted  the  CFSE  errors  from  the  ﬁlled  data
+we evaluate the HF energy with the LDA orbitals, so that                     points in Figs. 1 and 2 to the formb/N x, where b and x
+the energy diﬀerences arise solely from the diﬀerence be-                    are parameters and N  = 8n3  is the number of electrons
+tween the LDA XC energy and the HF exchange energy.                          in  the  simulation  cell.   The  ﬁts  give  values  of x  in  the
+We  performed  calculations  using  ks  ≡ L  and  ks  ≡  Γ.                  region of unity for both the Ewald and MPC interactions.
+The HF energy evaluated with the MPC interaction is                          This extrapolation function is therefore suitable for both
+                   ∫                                                         interactions, although the size of the extrapolation term
+EHF = ∑− 12           φ∗i (r)∇2φi(r) dr                                      is smaller for the MPC interaction.
+           i∫                                                                   The Ewald and MPC interactions diﬀer by an amount
+      +  1     ρ(r)ρ(r′)vE(r − r′) dr dr′                                    inversely  proportional  to  the  volume  of  the  simulation
+         2                                                                   cell.  This means that although the energies per particle
+             N∑       ∫                                                      converge  to  the  same  value  as  the  volume  of  the  sim-
+      −  12      δsisj   φ∗i (r)φi(r′)f(r − r′)φ∗j (r′)φj(r) dr dr′          ulation  cell  increases,  the  diﬀerence  between  the  Ewald
+             i,j                                                             and MPC energies of the  whole simulation cell tends to
+         ∫                                                                   a  ﬁnite  constant  as  the  simulation  cell  volume  goes  to
+      +      Vext(r)ρ(r) dr +EI−I ,                                  (16)    inﬁnity.   We  have  evaluated  this  constant  value  for  the
+                                                                             ﬁxed–LDA–orbital HF calculations described in this sec-
+where EI−I  is  the  ion–ion  energy  calculated  with  the                  tion by  extrapolating the  energy  diﬀerence  between  the
+Ewald interaction.  Note that the Hartree energy is eval-                    Ewald and MPC energies.  This gives a value of approxi-
+uated with the Ewald interaction while the exchange en-                      mately 14 eV.
+ergy is evaluated with the cutoﬀ Coulomb interaction.
+  In Fig. 1 we  show the  deviations of the LDA and HF
+energies from the fully converged values as a function of                                        B.  Application  to  VMC
+system  size  for  ks  ≡  Γ  wave  functions.   The  LDA  en-
+ergy  converges smoothly  with  system  size  but  for  small                   In  the  VMC  method  [1,3]  the  energy  is  calculated  as
+system sizes the  IPFSE error is  large because of the  Γ–                   the expectation value of the Hamiltonian,  ˆH, with a trial
+point sampling.  We show HF energies calculated with the                     wave function,φT, yielding a rigorous upper bound to the
+Ewald  and  MPC  interactions,  with  and  without  incor-                   exact ground state energy.  The  Metropolis algorithm is
+porating the  IPFSE corrections obtained from the LDA                        used  to  generate  electron  conﬁgurations  distributed  ac-
+data.  The data incorporating the IPFSE (ﬁlled symbols)                      cording  to φ2T,  and  the  energy  calculation  is  performed
+show  the  residual  CFSE  errors.   The  IPFSE  is  positive                by averaging the local energy, φ−1T   ˆHφT, over this distri-
+while the CFSE is negative, in accord with the analysis of                   bution.
+the CFSE given in section V.  The IPFSE corrected data                          Our  trial  wave  functions  are  of  the  standard  Slater–
+show that the CFSE for the MPC interaction is roughly                        Jastrow type:                                         
+half that for the Ewald interaction.                                                                      N∑             N∑
+  In Fig. 2 we show similar data for ks  ≡ L.  The LDA                             φT =D↑D↓ exp              χ(ri) −        u(rij)  ,        (17)
+energy converges rapidly and smoothly with system size,                                                  i=1            i<j
+and therefore the IPFSE is small, which demonstrates the
+eﬃcacy  of  the  “special  k–points”  method.   The  IPFSE                   where  there  are N  electrons  in  the  simulation  cell, χ  is
+and CFSE errors tend to cancel and for ks ≡L sampling                        a one–body function, u is a two–body correlation factor
+the  HF  data  converge more  rapidly  without  the  IPFSE                   which depends on the relative spins of the two electrons,
+corrections.  For n = 3, corresponding to a 54 atom sim-                     andD↑ andD↓ are Slater determinants of up– and down–
+ulation  cell,  the  LDA  ﬁnite  size  error  (IPFSE  only)  is              spin single–particle orbitals.  Theu functions were of the
+0.011 eV per atom, which is very much smaller than the                       type described in [22], while for the χ functions we used
+HF (Ewald) ﬁnite size error of -0.211 eV per atom or the                     spherically  symmetric  functions  centered on  each  atom.
+equivalent  HF  (MPC)  error  of  -0.071  eV  per  atom.   As                These χ  functions  give  signiﬁcantly  better  results  than
+in the case of Γ–point sampling, the CFSE for the MPC                        the  truncated  Fourier  series  representation  used  in  our
+interaction is roughly half that for the Ewald interaction.                  earlier  work. [22,16]  The  trial  wave  functions  contained
+  After applying the IPFSE correction obtained from the                      32  variable  parameters,  whose  optimal  values  were  ob-
+LDA data the HF results for ks ≡ Γ and ks ≡L sampling                        tained  by  minimizing  the  variance  of  the  energy  using
+
+
+                                                                         7
+10,000–20,000 statistically independent electron conﬁgu-                     energy, depends on the charge density, and therefore we
+rations, which were regenerated several times during the                     must know the charge density before we can perform the
+minimization procedure. [22,23] We used the same pseu-                       DMC calculation.  Fortunately, however, the local energy
+dopotential as in our LDA and HF calculations, sampling                      is relatively insensitive to the charge density used in the
+the  non–local  potential  using  the  techniques  of  Fahy  et              Hamiltonian (Eq.  9) because vE(r) −f(r) is small when
+al. [24].                                                                    |r| is small.
+  We  have  optimized  wave  functions  using  both  the                        We have tested the sensitivity of the Green’s function
+Ewald and MPC interactions.  The wave functions gener-                       to  the  charge  density  used  in  the  Hamiltonian.    Two
+ated using the diﬀerent interactions are almost identical.                   candidate charge densities  are the  charge density  of the
+Properties other than the energy, such as pair correlation                   determinantal  part  of  the  QMC  wave  function  and  the
+functions,  are  therefore  hardly  aﬀected  by  the  choice of              charge density of the VMC guiding wave function.  Even
+interaction.  As the MPC interaction gives the correct in-                   for  a  small  system  (n  =  2)  we  ﬁnd  it  suﬃcient  to  use
+teraction between the electrons at short distances it may                    the  LDA  charge  density  during  the  calculation  of  the
+give a better account of, for example, the short distance                    Green’s  function  and  to  re–evaluate  the  charge  density
+behaviour of the pair correlation function, but more nu-                     dependent term in the interaction energy using the DMC
+merical work is required to investigate this point.                          density obtained at the end of the calculation.  The sen-
+  In Fig. 3 we show results for VMC calculations of the                      sitivity rapidly reduces with increasing system size, and
+energies of the  same systems as  in the previous section.                   this procedure gives errors of less than 0.03 eV per atom
+These results are similar to those given in Ref. [16], but                   forn = 2, and less than 0.01 eV per atom for larger sys-
+they have been recalculated for this work with more ac-                      tem  sizes.  Therefore,  the  requirement of  having a  good
+curate wave functions and better sampling, and the data                      approximation  to  the  charge  density  in  advance  of  the
+have  been  corrected  for  the  IPFSE.  The  total  energies                DMC calculation does not pose a signiﬁcant diﬃculty.  A
+were  calculated  to  a  statistical  accuracy  of  ±0.01  eV                successful DMC calculation requires a good quality VMC
+per atom.  The VMC data display a smaller CFSE than                          trial function and its charge density can be obtained dur-
+the  HF  data,  probably  because  the  HF  exchange  hole                   ing the process of wave function optimization.
+is  longer ranged than  the  screened  hole  obtained  in  the                  In Fig. 4 we show results for DMC calculations on the
+correlated calculations.  For n = 2, the MPC interaction                     same systems as for our VMC study, the largest of which
+reduces  the  VMC  ﬁnite  size  error  by  more  than  50%,                  contains 1000 electrons.  The results include a correction
+from −0.403 to −0.187 eV per atom.                                           for  the  IPFSE.  The  convergence  behaviour  is  very  sim-
+                                                                             ilar  to  the  VMC  data.   The  MPC  energies  are  always
+                                                                             above those for the Ewald interaction and the  MPC in-
+                   C.  Application  to  DMC                                  teraction  signiﬁcantly  reduces  the  CFSE.  These  results
+                                                                             demonstrate that the  ﬁnite size errors within VMC and
+  In  the  DMC  method  [2,3],  imaginary  time  evolution                   DMC  calculations  are  very  similar  and  that  the  MPC
+of the  Schr¨odinger equation is used to evolve an ensem-                    interaction is similarly eﬀective in both methods.
+ble of 3N–dimensional electronic conﬁgurations towards                          We  have  ﬁtted  the  residual  CFSE  errors  in  both  the
+the  ground  state.   The  calculations  are  made  tractable                VMC and DMC calculations to the formb/N x.  The ﬁt is
+by  using  the  ﬁxed  node  approximation and  by  incorpo-                  reasonable and gives a value of x close to unity for both
+rating importance sampling.  The  method generates the                       the  Ewald  and  MPC  data.   For  these  data  it  is  possi-
+distribution φTψ,  where ψ  is  the  best  (lowest  energy)                  ble to obtain more accurate approximations toEQMC∞      by
+wave function with the same nodes  as the guiding wave                       using  such  an  extrapolation  function,  although  the  cal-
+function,φT.  The accuracy of the ﬁxed node approxima-                       culations for the large system sizes are costly, especially
+tion  can be  tested  on  small systems  and  the  results  are              within DMC. The extrapolated energies should be more
+normally very satisfactory. [3]                                              accurate for the MPC interaction because the extrapola-
+  We evaluated the non–local pseudopotential energy us-                      tion term is signiﬁcantly smaller.
+ing the “locality approximation”. [25] The short–time ap-                       Many   interesting   applications   of   VMC   and   DMC
+proximation  for  the  Green’s  function  was  used  with  a                 methods  will  be  to  problems  in  which  the  quantity  of
+time  step  of  0.01  a.u.   Li  et  al.  [26]  found  that  using  a        physical interest is the diﬀerence in energy between two
+time step of 0.015 a.u.  gave a time–step error of less than                 large  systems.   Examples  of  such  problems  are  calcula-
+0.03 eV per atom in silicon, so our time step error should                   tions of excitation energies and defect energies in solids.
+be even smaller.  The total energies were calculated to a                    In such cases the energy of interest is approximately inde-
+statistical accuracy of ±0.02 eV per atom.                                   pendent of the size of the simulation cell, so that for each
+  Our MPC interaction is more complicated to apply in                        simulation cell size it is the energy of the whole simulation
+DMC  than  in  VMC  because  the  evaluation  of  the  im-                   cell  which  must  be  converged to  the  required tolerance,
+portance sampled Green’s function requires the local en-                     not the energy per atom as we plotted in Figs. 3 and 4.
+ergy.    The  modiﬁed  Hamiltonian,  and  hence  the  local                  In these cases extrapolation will be so costly that it can
+
+
+                                                                         8
+hardly  be  contemplated.   In  some  cases  the  CFSE  will                  particle  orbital by  a  conduction  band one.  We  call this
+largely cancel between the two systems, as occurs in our                      a  “promotion”  calculation,  and  such  calculations  have
+excitation  energy  calculations  (see  next  section).   This                been reported for a nitrogen solid [30], diamond [31,32],
+cancellation cannot always be relied upon, however, espe-                     and  silicon  [33].    Photoemission/inverse  photoemission
+cially when the simulation cells contain diﬀerent numbers                     gaps  may  be  obtained  by  using  QMC  to  calculate  the
+of particles, and the  use of the  MPC interaction should                     ground state energies  of  the N + 1, N − 1,  and N  elec-
+be particularly beneﬁcial in such cases.                                      tron systems.  Wave  functions  for  the N + 1  and N − 1
+                                                                              electron systems may  be  formed by  adding  or  subtract-
+                                                                              ing  an  orbital from  the  up–  or  down–spin  determinants
+              VII.  EXCITATION ENERGIES                                       of the N–electron wave function.  We call this an “addi-
+                                                                              tion/subtraction” calculation.  For calculations with pe-
+  The  quasiparticle  excitation  energies  are  the  energies                riodic  boundary  conditions  the  simulation  cell  is  made
+for adding  an electron to  the  system or subtracting one                    charge neutral by adding a compensating uniform back-
+from it.  A quasiparticle energy has both real and imag-                      ground  charge  density.   Calculations  of  this  type  have
+inary  parts,  the  latter  giving  the  quasiparticle  lifetime.             been  reported  for  one–  [34]  and  two–dimensional  [14]
+For  the  minimum  energy  electron  and  hole  quasiparti-                   model systems, while results for a three–dimensional sys-
+cle  excitations  the  imaginary  parts  of  the  quasiparticle               tem (silicon) are reported in this paper.
+energies are zero and the  quasiparticles have an inﬁnite                        QMC  calculations  of  excitation  energies  in  extended
+lifetime.  In this  case the exact quasiparticle energy gap                   systems  are  computationally  very  demanding  because
+can be written as                                                             they are ‘  1N ’ eﬀects, i.e., the fractional change in energy
+                                                                              is  inversely  proportional  to  the  number  of  electrons  in
+         Eg = (EN+1 −EN ) + (EN−1 −EN ),             (18)                     the  system.   This  means  that  high  statistical  accuracy
+where EN+1, EN−1,  and EN  are the  ground state total                        is  required  to  obtain  good  results.   The  largest  system
+energies  of  the N  + 1, N  − 1  and N  electron  systems.                   for which excitation energies have been calculated prior
+A general quasiparticle energy gap cannot be written in                       to  this  paper  is  16  atoms  (64  electrons).  [33]  The  total
+terms of diﬀerences between energies of exact eigenstates                     ﬁnite  size error in  the  ground state energy for  that sys-
+of  the  system,  but  such  an  approximation  is  often  ac-                tem was estimated to be about 16 eV per simulation cell,
+curate  for  low  energy  gaps.   The  quasiparticle  energies                while  the  energy  scale  of  interest  for  the  excitations  is
+are  measured  in  photoemission  and  inverse  photoemis-                    of order 0.1 eV. Like almost all methods  for calculating
+sion  experiments.   In  an  optical  absorption  experiment                  excitation  energies,  QMC  calculations  of  this  type  only
+a diﬀerent process occurs in which an electron is excited                     work because  of  a  strong cancellation of  errors between
+from the valence to the conduction band.  This introduces                     the ground and excited states.  It turns out that the ﬁnite
+two quasiparticles into the system, the electron and hole,                    size errors tend to reduce the energy gap, while the errors
+which  interact  and  can  form  an  exciton,  in  which  case                in the trial wave functions are usually larger for the  ex-
+the  lowest  excitation  energy  is  smaller  than Eg  by  the                cited states than for the ground state and so increase the
+exciton binding energy,Eb.                                                    energy gap.  Although good agreement with experimental
+  The  HF method gives approximations to  the energies                        excitation energies has been found using small simulation
+of quasiparticles and the interactions between them.  Ac-                     cells, [31–33] one is left with the  suspicion that if larger
+cording  to  Koopmans’  theorem,  if  orbital  relaxation  is                 simulation  cells  were  used  the  agreement  with  experi-
+neglected, the quasiparticle energies are equal to the HF                     ment might be signiﬁcantly worse because the ﬁnite size
+eigenvalues.    Koopmans’  theorem  can  be  extended  to                     eﬀects  would be  smaller.  Before  these  QMC techniques
+include  correlation  eﬀects.  [27,28]  The  extended  Koop-                  can be relied upon for calculating excitation energies it is
+mans’ theorem has been used in conjunction with VMC                           necessary that the issue of ﬁnite size eﬀects be properly
+methods to calculate quasiparticle energies in silicon. [29]                  explored.  In  the  next  sections  we  address  the  following
+In both of these methods the “quasiparticle energies” are                     questions:
+
+real as they are obtained as approximations to the energy                         1.  What  are  the  sizes  and  origins  of  the  ﬁnite  size
+diﬀerences between exact eigenstates of the system.                                   eﬀects in excitation energy calculations?
+  Recently there has been signiﬁcant progress in apply-
+ing QMC techniques to calculate approximate excitation                            2.  What  are  the  diﬀerences  in  ﬁnite  size  eﬀects  be-
+energies  from  eigenstates  using  “direct  methods”.    In                          tween  promotion  and  addition/subtraction  calcu-
+these approaches an excitation energy is obtained by per-                             lations?
+forming  separate  QMC  calculations  for  the  ground  and
+excited  states.   A  Slater–Jastrow wave  function  is  used
+for  the  ground  state,  and  for  the  optical  gap  the  ex-
+cited  state is  formed by  replacing  a  valence  band single
+
+
+                                                                           9
+           A.  HF  theory  of  excitation  energies                           standard Koopmans’ theorem has been modiﬁed and con-
+                                                                              tains two additional terms, which also occur in the pro-
+  First we  consider  excitation energies for  solids  within                 motion energy, ∆Eij.  We have evaluated these additional
+HF theory.  The HF equations with the MPC interaction                         terms using LDA orbitals and have found that even for a
+are obtained by minimizing the HF energy of Eq. 16 with                       small simulation cell (n  = 2) they  are very small, being
+respect to the single–particle orbitals, giving                               in  the  range  ±0.05  eV,  and  they  decrease  rapidly  with
+                         ∫                                                    system size.  We do not expect that the use of exact HF
+         − 1                ρ(r′)vE(r − r′) dr′φi                             orbitals or orbital relaxation will greatly aﬀect these re-
+             2 ∇2φi +                                                         sults.
+             N∑       ∫                                                          In  Fig.  5  we  show  the  addition/subtraction  energies
+         −       δsisj    φ∗j (r′)φj(r)φi(r′)f(r − r′) dr′                    calculated  using  Eq.  21  for  the  Γ25′  → Γ15  energy  gap
+             i,j                                                              and  the  valence  band  width,  calculated  with  both  the
+         +Vextφi =ǫiφi .                                               (19)   Ewald  and  MPC  interactions,  along  with  LDA  values.
+                                                                              (The results  for  other energies show similar behaviour.)
+If  we  neglect  the  relaxation  of  the  orbitals,  the  energy             We  do  not  show  the  promotion  energies  in  Fig.  5  be-
+required  to  excite  an  electron  from  the jth  (occupied)                 cause they diﬀer from the addition/subtraction energies
+orbital into the ith  (unoccupied) orbital is                                 only by the exciton binding energy, which decreases with
+                        ∫                                                     increasing  system  size  quite  rapidly.   Fig.  5  shows  that
+∆Eij  = (ǫi −ǫj) −          ρi(r)ρj(r′)vE(r − r′) dr dr′                      the HF results for the  Ewald and MPC interactions are
+                ∫                                                             very  similar.   The  band  width  converges  by  about n  =
+       +δsisj       φ∗i (r)φ∗j (r′)φj(r)φi(r′)f(r − r′) dr dr′                7, but the band gap is still slowly increasing at n = 12,
+             ∫                                                                and the Ewald and MPC values are not yet equal, which
+       +  1     ρi(r)ρi(r′) [vE(r − r′) −f(r − r′)] dr dr′                    they  must  be  at  convergence.    For  the  largest  system
+           2 ∫                                                                size  studied  (n  =  12)  the  MPC  gap  and  valence  band
+       +  1     ρj(r)ρj(r′) [vE(r − r′) −f(r − r′)] dr dr′ ,  (20)            width  are  7.4  eV  and  17.7  eV  respectively,  which  are
+           2                                                                  a  little  smaller  than  the  HF  values  of  8.0  eV  and  18.9
+                                                                              eV given in Ref. [35].  Presumably the major reasons for
+where ρk   =  |φk|2  is  the  charge  density  from  the kth                  these diﬀerences are that we use LDA wave functions and
+orbital.   The  ﬁrst  term  is  the  eigenvalue  diﬀerence  for               LDA–derived pseudopotentials, although as noted above
+the  excitation while  the  second and third terms  are the                   there  is  clear  evidence  that  in  our  calculations  the  HF
+Hartree and  exchange interactions between the  electron                      energy gap has still not fully converged at n = 12.  The
+and  hole.   Within  this  approximation  the  electron–hole                  LDA excitation energies converge very rapidly with sys-
+terms go to zero in the  limit of an inﬁnitely  large simu-                   tem size.  Note that this would not be true in either LDA
+lation cell.  The fourth and ﬁfth terms on the right hand                     or  HF  theory  if  we  studied  isolated  clusters  of  atoms.
+side are absent if one uses the Ewald interaction instead                     In  a  recent  study  of  silicon  clusters,   ¨Oˇg¨ut  et  al.  [36]
+of the MPC interaction, i.e., we replace f  by vE.  When                      found large diﬀerences between the band gap in the LDA
+the relaxation of the orbitals is neglected these terms also                  eigenvalues and the band gap calculated by electron addi-
+go to zero when the size of the simulation cell goes to in-                   tion/subtraction.  As  shown by Franceschetti et  al.  [37],
+ﬁnity becausevE tends to 1/r over most of the simulation                      these  diﬀerences  are  due  to  the  charging  of  the  cluster
+cell.                                                                         when an electron is added or subtracted, which does not
+  The addition/subtraction gap is given by                                    occur in our calculations because a uniform background
+                        ) − (EHF             )                                is added to preserve charge neutrality.  The slow conver-
+Eg = (EHF+i  −EHF0              0    −EHF−j                                   gence  of  the  HF  excitation  energies  apparent  in  Fig.  5
+    = (ǫi −ǫj)∫                                                               therefore arises from the exchange energy.  Moreover, be-
+                                                                              cause the results with the  Ewald and MPC interactions
+    +  12    ρi(r)ρi(r′) [vE(r − r′) −f(r − r′)] dr dr′                       are  almost  the  same,  the  source  of  the  error  is  not  the
+          ∫                                                                   interaction with the exchange hole, but the shape of the
+    +  12    ρj(r)ρj(r′) [vE(r − r′) −f(r − r′)] dr dr′ ,   (21)              exchange hole.  This is because the excitation energy de-
+                                                                              pends  on  the  change  in  the  exchange  hole  due  to  the
+where EHF                                                                     excitation, which is not strongly localised.
+           0     is  the  HF  ground  state  energy  of  the N–                  In a very interesting set of calculations Engel et al. [14]
+electron system, EHF+i   is the  energy of the state with an                  studied excited states of a model two–dimensional system
+electron added to theith (previously unoccupied) orbital,                     using LDA,GW , VMC and DMC techniques.  They per-
+along  with  the  uniform  background charge,  and EHF−j   is                 formed  a  number  of  VMC  calculations  with  increasing
+the energy of the state where an electron is removed from                     system size and found that the addition/subtraction gap
+the jth  orbital, along with  the  background charge.  The                    tended  to  increase  with  system  size,  which  is  the  same
+
+
+                                                                          10
+behaviour as we have found in our HF calculations.  En-                       energies are  smaller than  in  HF  theory.  It  is  important
+gel  et  al.   went  on  to  give  an  explanation  of  this  eﬀect.          to see whether this also applies to excitation energies.
+Their explanation was that in theN + 1 (N − 1) electron                          VMC is computationally cheaper than DMC and so we
+systems  there  is  an  additional  electrostatic  energy  due                are able to compute excitation energies using VMC over
+to  the  interaction  of  the  extra  electron  (hole)  with  the             a larger range of system sizes.  We expect that the ﬁnite
+additional  electron  (hole)  in  the  other  simulation  cells.              size eﬀects in DMC will follow those in VMC, as our VMC
+Taking  into  account  the  additional  compensating  uni-                    calculations retrieve about 90% of the ﬁxed–node correla-
+form background charge that was added to keep each cell                       tion energy.  We have computed the Γ25′ →Γ15 excitation
+neutral, this additional energy is negative and therefore                     energy  in  silicon  within  VMC  for  the  system  sizes n  =
+the energiesEN+1 andEN−1 are lower than they should                           1, 2, 3, 4 using both promotion and addition/subtraction
+be.  Engel et  al.  showed that the  observed ﬁnite  size ef-                 methods.  The calculations were performed with ks  ≡ Γ
+fect is much smaller than the Madelung energy for point                       and the other computational details were the same as for
+charges, and  to  explain  this  they  argued that  the  eﬀect                the  ground state  calculations.  We  used  Jastrow factors
+would be screened by the response of the other electrons.                     optimized for the ground state of each system which were
+This  argument  implies  that  the  ﬁnite  size  eﬀects  in  ad-              left unchanged for the excited state.  In tests on the n =
+dition/subtraction  calculations  are  larger  than  those  in                2  system  we  found  that  separately  optimizing  the  Jas-
+promotion calculations.                                                       trow factors for both  ground and excited states  did not
+  Our analysis of the situation is as follows.  For simplic-                  signiﬁcantly change the results.  The computational cost
+ity we consider our HF calculations, where the interaction                    of  the n  =  4  calculations  is  very  large;  an  error  bar  in
+energy can be divided into Hartree and exchange contri-                       the excitation energies of ±0.3 eV requires an error bar
+butions.  The signiﬁcant underestimation of the HF band                       of ±0.0006 eV per electron.  Although the computational
+gaps  of  small  systems  is  not  due  to  the  Hartree  terms,              eﬀort  is  large  we  believe  that  such  a  study  is  necessary
+which by construction are the same as for our LDA cal-                        to establish the accuracy of QMC excitation energy cal-
+culations and give very small ﬁnite size eﬀects in the band                   culations.
+gaps.  The ﬁnite size error in the HF gaps therefore arises                      In  Fig.  6  we  show  the  excitation  energies  obtained
+from the exchange energy.  By comparing band gaps cal-                        with  the  Ewald  interaction  via  the  promotion  and  ad-
+culated with the Ewald and MPC interactions we can see                        dition/subtraction  methods.   (Results  for  the  MPC  in-
+whether the problem lies with the interaction or with the                     teraction  are  very  similar.)    The  promotion  and  addi-
+shape  of  the  exchange  hole.   Because  we  ﬁnd  that  the                 tion/subtraction results are nearly the same, but the pro-
+band gaps calculated with the Ewald and MPC interac-                          motion energies are slightly smaller because they include
+tions  are  very  similar  we  conclude  that  the  form  of  the             an  exciton  binding  energy,  which  decreases  as  the  sys-
+interaction is not the important consideration.  Therefore                    tem size increases.  The results are consistent with a slow
+the  source  of  the  problem must  be  the  ﬁnite  size  errors              increase in the excitation energy with system size and in-
+present in the shape of the exchange hole.  This argument                     dicate that reasonable convergence is already obtained at
+implies that the ﬁnite size eﬀects in addition/subtraction                    n  =  2.  The  increase  in  excitation  energies  with  system
+calculations  are  similar  to  those  in  promotion  calcula-                size  is  the  same  trend  as  in  HF  calculations,  although
+tions.  Our viewpoint is supported by the HF results that                     the  ﬁnite  size  errors  are  smaller  in  the  correlated  cal-
+have been presented in this sub–section and also by the                       culations.   The  ﬁnite  size  errors  in  the  promotion  and
+VMC results to be discussed in the next sub–section.                          addition/subtraction  methods  are  not  signiﬁcantly  dif-
+  In  summary,   the  HF  excitation  energies  calculated                    ferent  at  this  level  of  statistical  accuracy.   On  general
+with  the  Ewald and  MPC  interactions  are  very  similar.                  grounds we expect the ﬁnite size eﬀect in the promotion
+Within  HF  theory the  largest ﬁnite  size error in excita-                  calculation  to  be  slightly  larger.   This  follows  because
+tion energies arises from the shape of the exchange hole,                     the  trend  for  both  promotion  and  addition/subtraction
+which  leads  to  slow  convergence  with  system  size.   The                calculations  is  that  the  excitation  energy  is  reduced  for
+ﬁnite  size  errors in  promotion and  addition/subtraction                   small system sizes and this eﬀect is enhanced in the pro-
+HF calculations are of similar size.                                          motion calculation by  the exciton binding  energy which
+                                                                              is  larger  for  small  systems.    The  calculated  excitation
+                                                                              energy is  roughly 4 eV, which is  larger than the  experi-
+          B.  QMC  theory  of  excitation  energies                           mental value of 3.40 eV [38], and also a little larger than
+                                                                              our DMC value for ann = 2 simulation cell of 3.7 eV [33].
+  We  now  apply  the  theory  developed  in  the  previous                   Our study demonstrates that the largest contribution to
+section  to  QMC  calculations  of  excitation  energies.  Al-                the error in the VMC band gap forn ≥ 2 arises from the
+though we have just demonstrated that the HF gaps con-                        approximate nature of the trial wave functions, and not
+verge  rather  slowly  with  system  size,  we  showed  earlier               from ﬁnite size eﬀects.
+that the ﬁnite size eﬀects in VMC and DMC ground state                           The    exciton    binding    energy    can    be    calculated
+                                                                              as   the   diﬀerence   between   the   promotion   and   addi-
+
+
+                                                                          11
+tion/subtraction  gaps.   The  exciton  binding  energy  for                   interaction.   With  our  MPC  interaction  the  replicas  in-
+the  Γ25′  → Γ15  excitation  is  small  and  we  can  only  re-               teract  only  via  the  Hartree  energy.   The  charge  density
+solve it from the statistical noise for the smallest (n = 1)                   on promotion or addition/subtraction of an electron can
+cell, which gives a value of 0.28±0.01 eV. In earlier QMC                      be  written  as  the  sum  of  the  ground  state  charge  den-
+calculations [30–32] the exciton binding energy was esti-                      sity and a small deviation, i.e.,  ˜ρ(r) = ρ(r) + ∆(r).  We
+mated using the Mott–Wannier formula                                           can modify the Hartree term so that this charge density
+                                                                               interacts  with  the  ground  state  density  in  the  replicas.
+                          Eb ∼   12ǫr ,                                    (22)This leads to the interaction energy
+                                                                                          ∫
+whereǫ is the relative permittivity andr is the radius of                       ˜Ee−e =      | ˜φ|2 ∑f(ri − rj) ∏        drk
+the localisation region.  Usingǫ = 11.7 and the appropri-                                 ∫        i>j                k
+ate radius forn = 1 ofr = 4.0 a.u.  gives an exciton bind-                            +      ˜ρ(r)ρ(r′) [vE(r − r′) −f(r − r′)] dr dr′
+ing energy of 0.29 eV. This is extremely close to the VMC                                   ∫
+value, but the excellent agreement is probably fortuitous                             −  1      ρ(r)ρ(r′) [vE(r − r′) −f(r − r′)] dr dr′ ,  (23)
+since the n  = 1 cell is so small that it is  appropriate to                              2
+use  a  value  of ǫ  at  ﬁnite  wave  vector,  which  would  be
+smaller.   The  exciton  binding  energy  may  also  be  eval-                 where | ˜φ|2 generates the charge density ˜ρ and the ground
+uated  within  HF  theory  as  the  sum  of  the  second  and                  state  charge  density, ρ,  is  ﬁxed.   A  HF  analysis  of  this
+third  terms  on  the  r.h.s.  of  Eq. 20.  This  gives  0.75  eV              interaction  shows  that  the  HF  equations  are  identical
+for  the n = 1  cell using  the  Ewald interaction, which  is                  to  Eq.  19,  so  that  the  orbitals  and  eigenvalues  are  un-
+considerably larger than the VMC value because the lat-                        altered.   However,  the  ground  and  excited  state  energy
+ter calculation includes screening of the electron–electron                    expressions  are  modiﬁed.   For  the  excited  states  we  ob-
+interaction.                                                                   tain analogues of Eqs. 20 and 21, but without the terms
+   Note   that  the   promotion  and   addition/subtraction                    involving (vE −f),  i.e.,  we  retrieve  the  standard Koop-
+methods  diﬀer  signiﬁcantly  in  the  required  computa-                      mans’ theorem.  We have already shown that these terms
+tional  eﬀort.    Suppose,  for  example,  that  we  wish  to                  are  small  for  silicon,  although  they  will  be  signiﬁcant
+calculate  an  energy  gap  by  either  the  promotion  or  ad-                in  cases  when  the  change  in  the  charge  density  due  to
+dition/subtraction methods.  Let us assume that the in-                        the  excitation  is  strongly  localized.   This  analysis  pro-
+trinsic  variance of  the  local  energy  is  the  same for  each              vides further evidence that the electrostatic interactions
+of  the  energies,  which  is  a  good  approximation  for  our                between the simulation cell and its replicas is not neces-
+silicon  calculations,  and  suppose  that  an  acceptable  er-                sarily an important  source of ﬁnite  size  error in  excited
+ror  bar  is  obtained  in  a  promotion  calculation  by  per-                state energy calculations.
+forming M  Monte Carlo moves for both the ground and
+excited states.  A simple calculation shows that the most
+eﬃcient  way  to  achieve  the  same  error  bar  in  an  addi-                                     VIII.  CONCLUSIONS
+tion/subtraction gap is to perform 2M  moves for each of
+the N  + 1  and N  − 1  systems  and  4M  for  the  ground                        Large Coulomb  ﬁnite  size  errors arise  in  total  energy
+state,  giving  a  total  cost  of  8M  moves.   It  is  therefore             calculations when using the Ewald form of the electron–
+four times more expensive to calculate an energy gap to                        electron  interaction.    These  ﬁnite  size  errors  may  be
+some given accuracy by the addition/subtraction method                         greatly reduced by using  our  MPC interaction in which
+than by the promotion method.                                                  the  inter–particle  interaction  is  exactly  equal  to  1/r  at
+                                                                               short  distances  and  the  long  range  interactions  are  re-
+    C.  Modiﬁed  interaction  for  excitation  energies                        placed  by  a  mean–ﬁeld–like  one–electron  potential.   It
+                                                                               is  consistent to  use the  MPC interaction in conjunction
+   In   this   section   we   introduce   a   modiﬁed   electron–              with “independent particle ﬁnite size corrections” derived
+electron interaction speciﬁcally designed to describe exci-                    from density functional calculations, as long as the latter
+tation energies within periodic boundary conditions sim-                       calculations are performed with the exchange–correlation
+ulations.     Two  problems  arise  when  trying  to  model                    functional  appropriate to  the  inﬁnite  system.  Although
+excitations  using  ﬁnite  simulation  cells  subject  to  peri-               the long range mean–ﬁeld–like contribution to the MPC
+odic boundary  conditions.  One  is  that  the  excitation is                  interaction involves the charge density of the system, to-
+“squeezed” into the simulation cell, and the other is that                     tal  energies  are  insensitive  to  its  form  and  only  an  ap-
+there are spurious interaction betweens the periodic repli-                    proximate charge density is required.
+                                                                                  The  MPC interaction can be  used consistently  for all
+cas of the simulation cell.  Here we address the problem                       Coulomb interactions in the system, although it normally
+of the  spurious interactions using the ideas of the MPC                       reduces  to  using  the  MPC  interaction  for  the  electron–
+
+
+                                                                           12
+electron interaction, retaining the standard Ewald inter-                      tions are performed on the CRAY–T3E at the Edinburgh
+action for the electron–ion and ion–ion terms.  The Ewald                      Parallel  Computing  Centre  and  the  Hitachi  SR2201  lo-
+and MPC interactions may be used in tandem as an ef-                           cated at the University of Cambridge High Performance
+ﬁcient  diagnostic  of  Coulomb  ﬁnite  size  errors.   If  the                Computing Facility.
+Ewald  and  MPC  results  agree  then  the  Coulomb  ﬁnite
+size error should be small.
+   If the simulation cell is too small then the conﬁnement
+of the XC hole makes the XC energy more negative.  This
+source of error is intrinsic to using a ﬁnite simulation cell.
+However, even when  the  XC hole  is  artiﬁcially  conﬁned                     ∗      Present  address:   National  Renewable  Energy  Labora-
+by a small simulation cell the MPC interaction still gives                           tory, Golden, Colorado 80401, USA.
+a  better  estimate  of  the  XC  energy  than  the  Ewald  in-                  [1]  W. L. McMillan, Phys. Rev. 138, A442 (1965); D. Ceper-
+teraction.                                                                           ley,  G.  V.  Chester,  and  M.  H.  Kalos,  Phys.  Rev.  B  16,
+   Excitation   energies   calculated   within   ﬁxed–LDA–                           3081 (1977).
+orbital  HF  theory  show  signiﬁcant  ﬁnite  size  eﬀects.                      [2]  D. M. Ceperley and M. H. Kalos, in Monte  Carlo Meth-
+However,  in  correlated  calculations  the  ﬁnite  size  ef-                        ods in Statistical Physics, edited by K. Binder (Springer,
+fects  are  smaller  and  accurate  excitation  energies  can                        Berlin  1979);  K. E. Schmidt and M. H. Kalos,  in Monte
+be  obtained  using  quite  small  simulation  cells.   In  sili-                    Carlo Methods in Statistical Physics II, edited K. Binder
+con we ﬁnd that the  ﬁnite size errors in VMC electron–                              (Springer, Berlin 1984).
+promotion   (“optical   absorption”)   and   electron   addi-                    [3]  B.  L. Hammond, W. A. Lester,  Jr.,  and P. J. Reynolds,
+tion/subtraction (“photoemission”) calculations are sim-                             Monte  Carlo  Methods  in  ab  initio  quantum  Chemistry,
+ilar,  and  that  the  optical  promotion  method  has  the                          (World Scientiﬁc, Singapore, 1994).
+greater statistical eﬃciency.  The ﬁnite size errors for low                     [4]  All  equations  are  given  in  Hartree  atomic  units  (¯h  =
+lying excitations in silicon are small, and quite accurate                           me = e = 4πǫ0 = 1).
+results may be obtained from 16 atom cells.                                      [5]  S.  W. de Leeuw,  J.  W. Perram,  and  E. R. Smith,  Proc.
+                                                                                     Roy. Soc. Lond. A 373, 27 (1980).
+   We  have  described  new  developments  aimed  at  un-                        [6]  P. P. Ewald, Ann. Phys. (Leipzig) 64, 253 (1921).
+derstanding  and  reducing  ﬁnite  size  errors  in  many–                       [7]  The reduction of the problem to one within the primitive
+body quantum simulations using periodic boundary con-                                unit cell is only possible within independent particle the-
+ditions.  Since  one  cannot get exact  answers for  an inﬁ-                         ories;  in a true many–body theory one has to solve over
+nite  system from a ﬁnite  simulation cell whatever inter-                           the entire simulation cell.
+action is used, there is no “exact interaction” for a ﬁnite                      [8]  J.  P.  Perdew  and  A.  Zunger,  Phys.  Rev.  B  23,  5048
+system  with  periodic  boundary  conditions.   The  Ewald                           (1981).
+and MPC interactions are alternative model interactions                          [9]  D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566
+compatible  with  periodic  boundary  conditions,  and  the                          (1980).
+relevant question is which model interaction gives results                     [10]  D. M. Ceperley, Phys. Rev. B 18, 3126 (1978).
+                                                                               [11]  D. M. Ceperley  and B. J. Alder, Phys. Rev. B 36,  2092
+which most closely approximate those for very large sim-                             (1987).
+ulation  cells.   The  Ewald  and  MPC  interactions  diﬀer                    [12]  B.  Tanatar  and  D.  M.  Ceperley,  Phys. Rev.  B  39,  5005
+by an amount which is inversely proportional to the size                             (1989).
+of  the  simulation  cell  and  therefore  they  give  the  same               [13]  Y.  Kwon,  D.  M.  Ceperley  and  R.  M.  Martin,  unpub-
+energy per particle in the limit of an inﬁnitely large simu-                         lished.
+lation cell.  However, for ﬁnite cells the Ewald and MPC                       [14]  G. E. Engel, Y. Kwon, and R. M. Martin, Phys. Rev. B
+interactions  can  give  signiﬁcantly  diﬀerent  energies.   In                      51, 13538 (1995).
+every test we have performed the energy calculated with                        [15]  L.   M.   Fraser,    W.   M.   C.   Foulkes,    G.   Rajagopal,
+the MPC interaction is closer than the Ewald energy to                               R.  J.  Needs,  S.  D.  Kenny,  and  A.  J.  Williamson,  Phys.
+the value for a very large system.  The MPC interaction                              Rev. B 53, 1814 (1996).
+is applicable to both metals and insulators and it is faster                   [16]  A.    J.    Williamson,     G.    Rajagopal,     R.    J.    Needs,
+to compute than the Ewald interaction.  Given these facts                            L.  M.  Fraser,  W.  M.  C.  Foulkes,  Y.  Wang,  and  M.–
+                                                                                     Y. Chou, Phys. Rev. B 55, R4851 (1997).
+we believe that the MPC interaction should be used for                         [17]  A. Baldereschi, Phys. Rev. B 7, 5212 (1973).
+all quantum many–body calculations of total energies in                        [18]  H. J. Monkhorst and J. D. Pack, Phys. Rev. B 13, 5188
+systems with periodic boundary conditions.                                           (1976).
+                                                                               [19]  G. Rajagopal, R. J. Needs, S. Kenny, W. M. C. Foulkes,
+                                                                                     and A. James, Phys. Rev. Lett. 73, 1959 (1994).
+                IX.  ACKNOWLEDGMENTS                                           [20]  G.  Rajagopal,  R.  J.  Needs,  A.  James,  S.  Kenny,  and
+                                                                                     W. M. C. Foulkes, Phys. Rev. B 51, 10591 (1995).
+   Financial support was provided by the Engineering and                       [21]  See,  for  example,  C.  Kittel,  Introduction  to  Solid  State
+Physical  Sciences  Research  Council  (UK).  Our  calcula-                          Physics, 7th edition (Wiley, New York, 1996).
+
+
+                                                                           13
+[22]  A.    J.    Williamson,     S.    D.    Kenny,    G.    Rajagopal,
+     A. J. James, R. J. Needs, L. M. Fraser, W. M. C. Foulkes,
+     and P. Maccallum, Phys. Rev. B 53, 9640 (1996).
+[23]  C.  J.  Umrigar,  K.  G.  Wilson,  and  J.  W.  Wilkins,  Phys.
+     Rev. Lett. 60, 1719, (1988).
+[24]  S. Fahy, X. W. Wang, and S. G. Louie, Phys. Rev. B 42,
+     3503 (1990).
+[25]  M.  M.  Hurley  and  P.  A.  Christiansen,  J.  Chem.  Phys.
+     86,  1069,  1987;  B.  L.  Hammond,  P.  J.  Reynolds,  and
+     W.   A.   Lester,   Jr.,   ibid.   87,   1130,   1987,   L.   Mit´aˇs,
+     E. L. Shirley, and D. M. Ceperley, ibid., 95, 3467, (1991).
+[26]  X.  P.  Li,  D.  Ceperley,  and  R.  M.  Martin,  Phys.  Rev.  B
+     44, 10929 (1991).
+[27]  O. W. Day, D. W. Smith, and C. Garrod, Int. J. Quantum
+     Chem. Symp. 8, 501 (1974).
+[28]  M. M. Morrell, R. G. Parr, and M. Levy, J. Chem. Phys.
+     62, 549 (1975).
+[29]  P.   R.   C.   Kent,   Randolph   Q.   Hood,   M.   D.   Towler,
+     R. J. Needs, and G. Rajagopal. Phys. Rev. B. 57, 15293
+     (1998).
+[30]  L.  Mit´aˇs  and  R.  M.  Martin,  Phys.  Rev.  Lett.  72,  2438,
+     (1994).
+[31]  L. Mit´aˇs, Comput. Phys. Commun. 96, 107, (1996).
+[32]  L.  Mit´aˇs,  Electronic  Properties  of  Solids  Using  Cluster
+     Methods, eds. T. A. Kaplan and S. D. Mahanti (Plenum,
+     New York, 1995), p151.
+[33]  A. J. Williamson,  R. Q. Hood, R. J. Needs, and  G. Ra-
+     jagopal. Phys. Rev. B. 57, 12140 (1998).
+[34]  W.  Knorr  and  R.  W.  Godby,  Phys.  Rev.  Lett.  68,  639,
+     (1992).
+[35]  W.  von  der  Linden  and  P.  Horsch,  quoted  in  W.  Bor-
+     rmann and P. Fulde, Phys. Rev. B 35, 9569, (1987).
+[36]  S.  ¨Oˇg¨ut, J. R. Chelikowsky and S. G. Louie, Phys. Rev.
+     Lett. 79, 1770, (1997).
+[37]  A.  Franceschetti,  L.–W.  Wang  and  A.  Zunger,  unpub-
+     lished.
+[38]  Numerical  Data  and  Functional   Relationships  in  Sci-
+     ence   and   Technology,   edited   by  K.–H.  Hellwege   and
+     O. Madelung, Landolt–B¨ornstein, New Series, Group III,
+     Vol. 17a (Springer, Berlin, 1982).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                 14
+  FIG. 1.  Convergence of the LDA and HF ground state en-
+ergies per atom of silicon as a function of simulation cell size,
+n, using Γ–point BZ sampling.
+
+
+  FIG. 2.  The LDA and HF ground state energies per atom
+of silicon as a function of simulation cell size, n, using L–point
+BZ sampling.
+
+
+  FIG. 3.  The VMC ground state energies per atom of silicon
+as  a  function  of  simulation  cell  size,  n.  A  correction  for  the
+IPFSE  is  included.   The  statistical  error  bars  are  ±0.01  eV
+per atom.
+
+
+  FIG. 4.  The DMC ground state energies per atom of silicon
+as  a  function  of  simulation  cell  size,  n.  A  correction  for  the
+IPFSE  is  included.   The  statistical  error  bars  are  ±0.02  eV
+per atom.
+
+
+  FIG. 5.   Convergence  of  the  Γ25′  → Γ15  excitation  energy
+and  valence  band  width  of  silicon.   The  data  correspond  to
+addition/subtraction energies calculated within HF theory as
+a function of simulation cell size, n, using both the MPC and
+Ewald interactions.  LDA results are also shown.
+
+
+  FIG. 6.  The  Γ25′ → Γ15  excitation  energy  of  silicon  calcu-
+lated within VMC theory as a function of simulation cell size,
+n.   Data  for  the  Ewald  interaction  are  shown  obtained  via
+both the promotion and addition/subtraction methods.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                15
+            8.0                                           LDA
+                                                          HF (Ewald)
+            6.0                                           HF (MC)
+                                                          IPFSE Corrected HF (Ewald)
+                                                          IPFSE Corrected HF (MPC)
+            4.0
+
+
+            2.0
+
+
+            0.0
+
+
+          −2.0
+
+
+          −4.0   1                       2                       3                       4                       5
+
+                                                     System size
+
+Figure 1 Kent et. al.
+            2.0
+
+
+
+
+            0.0
+
+
+
+                                                           LDA
+          −2.0                                             HF (Ewald)
+                                                           HF (MC)
+                                                           IPFSE Corrected HF (Ewald)
+                                                           IPFSE Corrected HF (MPC)
+          −4.0   1                       2                       3                       4                       5
+
+                                                      System size
+
+Figure 2 Kent et. al.
+             0.0
+
+
+
+
+           −1.0
+
+
+
+
+           −2.0
+
+
+
+
+           −3.0
+                                                                                                  Ewald
+                                                                                                  MPC
+
+           −4.0    1                       2                       3                       4                       5
+
+                                                          System size
+
+Figure 3 Kent et. al.
+             0.0
+
+
+
+
+           −1.0
+
+
+
+
+           −2.0
+
+
+
+
+           −3.0
+                                                                                                  Ewald
+                                                                                                  MPC
+
+           −4.0    1                       2                       3                       4                       5
+
+                                                           System size
+
+Figure 4 Kent et. al.
+             15
+
+
+
+
+
+             10
+
+
+
+
+
+               5                                                                   HF Direct Gap (Ewald)
+                                                                                   HF Band Width (Ewald)
+                                                                                   HF Direct Gap (MPC)
+                                                                                   HF Band Width (MPC)
+                                                                                   LDA Direct Gap
+                                                                                   LDA Band Width
+
+               0  1       2       3       4       5       6       7       8       9      10     11     12
+
+                                                         System size
+
+Figure 5 Kent et. al.
+             5.0
+
+
+
+             4.0
+
+
+
+             3.0
+
+
+
+             2.0                                                             Promotion (Ewald)
+
+                                                                             Add/Subtract (Ewald)
+
+             1.0
+
+
+
+             0.0   1                                2                                3                                4
+
+                                                          System size
+
+Figure 6 Kent et. al.

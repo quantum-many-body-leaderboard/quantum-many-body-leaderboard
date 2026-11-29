@@ -1,0 +1,575 @@
+              Static self energy and eﬀective mass of the homogeneous electron gas
+                                       from Quantum Monte Carlo calculations
+
+                Markus Holzmann,1  Francesco Calcavecchia,1  David M. Ceperley,2  and Valerio Olevano3
+                                 1Univ.   Grenoble  Alpes,  CNRS,  LPMMC,  38000  Grenoble,  France
+                               2University  of  Illinois  Urbana-Champaign,Urbana,  Illinois  61801,  USA
+                                             3CNRS,  Institut  N´eel,  38042  Grenoble,  France
+                                                             (Dated:  May 4, 2023)
+
+                  We discuss the methodology of quantum Monte Carlo calculations of the eﬀective mass based on
+               the static self energy, Σ(k, 0).  We then use variational Monte Carlo calculations of Σ(k, 0) of the
+               homogeneous  electron  gas  at  various  densities  to  obtain  results  very  close  to  perturbative G0W0
+               calculations for values of the density parameter 1≤rs≤ 10.  The obtained values for the eﬀective
+               mass  are  close  to  diagrammatic  Monte  Carlo  results  and  disagree  with  previous  quantum  Monte
+               Carlo calculations based on a heuristic mapping of excitation energies to those of an ideal gas.
+
+               PACS numbers:
+
+
+  Landau’s   Fermi   liquid   theory   [1]   has   provided   a             cally characterized the low energy excitation of a Fermi
+paradigmatic  frame  for  the  phenomenological  descrip-                   liquid by assuming a one-to-one correspondence of states
+tion  of  equilibrium  and  transport  properties  of  degen-               of the ideal Fermi gas and those of the interacting system,
+erate fermions in terms of a very few characteristic pa-                    such that elementary excitations of the interacting sys-
+rameters.   Silin  [2]  has  provided  the  path  to  generalize            tems are still described in terms of ideal gas occupation
+for  long-range  forces,  in  order  to  extend  it  to  normal             numbers  before  adiabatically  switching  on  the  interac-
+metals in condensed matter [3, 4].  Although the formal                     tion.  Changes of the total energy, δE, can then be con-
+structure of the underlying microscopic theory has been                     sidered  as  a  functional  of  changes  in  the  quasi-particle
+known for a long time [5–7], most explicit calculations of                  occupation  number δnpσ  of  the  momentum p  and  spin
+the Fermi liquid parameters rely on approximative, per-                     quantum number σ
+turbative schemes [8, 9].  As diagrammatic perturbation
+theory is not expected to converge for typical electronic                                                         ∑
+densities, basic Fermi liquid parameters of the 3D homo-                    δE =∑(εp +µ)δnpσ +   12V
+geneous electron gas (jellium), such as the eﬀective mass                           pσ                          pσ,p′σ′f(pσ,p′σ′)δnpσδnp′σ′
+m∗ and the renormalization factorZ, are sensitive to the                                                                                       (1)
+underlying approximation [10].                                              Here, µ is the chemical potential, εp  = (p−pF )pF/m∗
+  Recently, variational diagrammatic Monte Carlo calcu-                     is the quasiparticle energy which determines the eﬀective
+lations (VDiagMC) [11, 12] for 3D jellium have been per-                    mass for momenta in the vicinity of the Fermi momen-
+formed to include and control higher order terms of the                     tum,pF , andf(pσ,p′σ′) is the quasi-particle interaction,
+perturbation  series.   Those  calculations  found  an  over-               independent of volume, V ,  to leading order.  Here,  and
+all  reasonable  agreement  for Z  with  previous  quantum                  in the following, we assume a homogeneous system with
+Monte  Carlo  calculations  (QMC)  [13].   However,  VDi-                   isotropic Fermi surface.
+agMC  results  on m∗  have  been  strongly  questioned  by                     The  success  of  Landau’s  Fermi  liquid  theory  started
+QMC calculations of Ref. [14] yielding substantially dif-                   with its application to strongly interacting quantum liq-
+ferent values.                                                              uids [22].  Postulating an entropy functional in terms of
+  In this paper, we revisit the methodology of zero tem-                    quasi-particle occupations, non-trivial predictions could
+perature QMC calculations of the eﬀective mass, in or-                      be  made  using  only  a  few  parameters,  notably  the  ef-
+der  to  resolve  the  discrepancy  between  QMC  and  per-                 fective mass as a coeﬃcient of the quasi-particle energy
+turbative/VDiagMC results, show how such calculations                       εp.
+can be done and provide new results for 3D Jellium.  In                        Fermi liquid behavior results from the assumption of
+principle, the eﬀective mass can also be calculated from                    certain analytical properties of fundamental correlation
+the temperature dependence of thermodynamic quanti-                         functions [7], notably the existence of a Fermi surface [6]
+ties  [15,  16],  e.g.   from  ﬁnite-temperature  path-integral             deﬁned by the sharp discontinuity Z  of the momentum
+results  [17–19];  ﬁnite  temperature  methods  will  not  be               distribution at zero temperature, and the eﬀective mass
+discussed here.  In contrast to systems with short range                    m∗  obtained  from  the  dispersion  of  the  quasi-particle
+interaction [20], size corrections are expected to play an                  peak of the spectral function.
+important role for charged systems [21] as explained in
+detail below.                                                                  Both quantities, Z  and m∗, can thus be operationally
+  Landau energy functional.  Landau [1] phenomenologi-                      deﬁned from the single particle Greens function, conve-
+                                                                                                                                                 2
+
+niently expressed in Fourier space,                                         momentum distribution [13], whereas Σ(k, 0) can be ob-
+          G(k,z)  = G+(k,z) +G−(k,z)                    (2)                 tained from the static response to an external perturba-
+                                                                            tionξ(ak +a†k) as we will show below.  Together they can
+        G±(k,z)  = ∑               |⟨EN±1n |a†k|EN0⟩|2                      be used to calculate m∗ very near to the Fermi surface.
+                          n  z− (±(EN±1n  −EN0  )−µ)      (3)                  Landau’s  Fermi  liquid  theory  successfully  describes
+                                                                            thermal equilibrium or hydrodynamic transport observ-
+where|ENn⟩ denotes the nth  eigenstate with energy ENn                      ables [22], i.e.  bulk properties.  The form of Landau’s en-
+of the N-particle system.  The self energy Σ deﬁned as                      ergy functional, Eq. (1), assures that its energy changes
+            G−1(k,z) =z +µ−k2/2m− Σ(k,z)           (4)                      with respect to variation of the quasi-particle occupations
+                                                                            are to ﬁrst order additive, with corrections from a small,
+captures  all  eﬀects  of  interactions  where m  is  the  bare             ∼ 1/V , pairwise interaction.  Although these energy vari-
+mass.     The  Fermi  surface  is  then  determined  from                   ations can be mapped to variations of the unperturbed
+G−1(kF, 0)  =  0,  or µ  = k2F/2m + Σ(kF, 0).   Its  ana-                   ideal gas propagator within adiabatic perturbation the-
+lytic structure close to the singularity determines Fermi                   ory [7], they cannot, in general, be mapped to the exact
+liquid  behavior.   Under  quite  general  assumptions  the                 excited energy eigenstates of the interacting system.
+self-energy of the inﬁnite system allows an expansion [7]                      The microscopic theory maps them to the single parti-
+                                                                            cle quasi-particle spectrum, characterized by the emerg-
+Σ(k,z)− Σ(kF, 0) = (k−kF )∂kΣ(kF, 0) +z∂zΣ(kF, 0)                           ing  pole  in  the  exact  interacting  propagator,  Eq.  (6),
+                                                                   (5)      when  approaching  the  real  axis, z   = iω  + ηk  with
+up to corrections of order k2 and z2 logz.  The singular-                   ηk → ±0.   However,  for  any  ﬁnite  system,  the  exact
+ity  dominating  the  Green’s  function  close  to  the  Fermi              Green’s  function,  Eq.  (2)  is  a  highly  irregular  function
+surface is then                                                             on the real axis; a smooth function can only be expected
+                G(k,z)∼       Z                                             a ﬁnite distance from the real axis,|ηk| ’ kF 2π/(mL).
+                             z− (k−kF )kF/m∗                 (6)            Instead, the eﬀective mass formula, Eq. (8), involves only
+with                                                                        static quantities with z = 0 and are well deﬁned on the
+                                                                            real  axis,  even  before  the  thermodynamic  limit  is  per-
+               Z−1  =  1−∂zΣ(kF, 0)                         (7)             formed.  Their calculations may still suﬀer from impor-
+                 m          (                        )                      tant ﬁnite-size eﬀects [21], but numerical extrapolations
+                m∗   = Z       1 + mkF∂kΣ(kF, 0)                   (8)      will eventually converge to the inﬁnite system size values.
+                                                                            ∑Considering   the   generalized   Hamiltonian  ~H     =
+giving  rise  to  a  well  deﬁned  quasi-particle  behavior  of                N(HN−µN), an external perturbationξ(ak +a†k) cou-
+strength Z  and  energy  (k−kF )kF/m∗.   Since G(k, 0)                      ples the ground state of theN particle systems to excita-
+changes  sign  at k  = kF ,  the  singularity  of  the  Green’s             tions containingN± 1 particles.  From time-independent
+function close to the Fermi surface is entirely contained                   perturbation theory, restricting to states|E+⟩ within the
+in  either G+(k,z)  or G−(k,z).   The  real-time  spectral                  subspace ofN andN +1 particles, the perturbed ground
+function is obtained by approaching the real axis using                     state up to linear order in ξ can be written as
+z =iω +ηk where ηk = +0 (−0) for k>kF  (k<kF ).                                                               |EN+1n ⟩⟨EN+1n |a†
+  Landau’s energy functional may then be identiﬁed with                         |E+                                                k|EN0⟩
+the  quasi-particle  energies  of  the  single  particle  propa-                   k (ξ)⟩ =|EN0⟩−ξ∑               EN+1n  −EN0 −µ          (9)
+                                                                                                           n
+gator  [4,  6],  providing  a  microscopic  expression  for  the            yielding the energy to second order in ξ:
+quasi-particle  occupation  number  [4,  7].   As  knowledge
+of the quasi-particle energy is explicitly required and its                                                       |⟨EN+1n |a†
+deﬁnition involves oﬀ-diagonal matrix elements in the en-                        E+                                           k|EN0⟩|2
+                                                                                   k (ξ) =EN0  +µ−ξ2∑             EN+1n  −EN0 −µ.      (10)
+ergy  eigenstate  representation,  this  deﬁnition  is  purely                                                n
+formal  and  has  not  been  of  much  practical  use.   How-
+ever, it provides a strong indication that Landau’s quasi-                  SimilarlyE−k  is the ground state of the perturbed Hamil-
+particle  occupation  number  may  not  be  expressible  as                 tonian  restricted  to  the N  and N− 1  subspaces.   The
+a  simple  static  observable  whose  value  can  be  deter-                Green’s functions are determined by comparing with the
+mined from a single energy eigenstate.  Only in the limit                   Lehmann representation, Eq. (2),
+k→ kF , does the quasi-particle energy approximate an                             G±(k, 0) = limξ→0[±(E±
+exact  energy  eigenstate  up  to  corrections  of  the  order                                              k (ξ)−EN0  )−µ]/ξ2.        (11)
+of the inverse lifetime [7],  provided the thermodynamic
+limit is taken ﬁrst.                                                           Upper bounds to the ground state energies E±k  can be
+  Both, Z  and m∗, can be obtained from static observ-                      obtained  with  a  variational  ansatz  for|E±k⟩  and  mini-
+ables  at  zero  temperature.   The  value  of  the  renormal-              mizing the expectation value of the perturbed Hamilto-
+ization constant Z  can be read oﬀ from the jump in the                     nian with respected to variational parameters.  Although
+                                                                                                                                                   3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1: Static self-energy for various densities (rs) using back-            FIG.  2:  Static  self-energy  for rs  =  10  using  SJ-VMC  trial
+ﬂow (BF) trial wave functions and GC-TABC simulations for                    wave  functions  for  simulations  with  periodic  boundary  con-
+N  = 38 electrons.  They include size corrections.  The color                ditions (PBC) and GC-TABC for various sizes ranging from
+lines are from G0W0 calculations.                                            N  =  38  to N  =  162,  size  corrected  according  to  Eq.  (17),
+                                                                             the line is a ﬁt to the data.  The inset shows the uncorrected
+                                                                             values forN = 38 andN = 162 (PBC), the lines indicate the
+technically a little bit more involved, calculations of the                  size corrections of the ﬁt based on Eq. 17).
+static Green’s function is thereby reduced to a static re-
+sponse  function,  analogous  to  calculations  of  the  den-                function in the particle excitation sector
+sity response [23] previously employed using ground state
+Monte Carlo methods.                                                                 G+µ (k, 0)  = −ζ21ε22− 2ζ1ζ2ε12 +ζ22ε11
+  Quantum  Monte  Carlo  calculations.  Let us now turn                                                         ε11ε22−ε212                    (13)
+to  the  calculation  of  the  static  single-particle  Green’s                     with  εij  = ⟨ΨN+1i |HN+1−EN0 −µ|ΨN+1j ⟩  (14)
+function via quantum Monte Carlo methods, focusing on                                        ζi  = ⟨ΨN+1
+G+(k, 0).  For that, we minimize the energyE+T (ξ) of the                                                i |a†k|ΨN0⟩                            (15)
+generalized Hamiltonian ~H  using a trial wave function,                     where we have assumed normalized wave functions, e.g.
+|ΨT (ξ)⟩, in the Fock space ofN  andN + 1 particle wave                      ⟨ΨN±1
+functions providing an upper bound for E+                                       i |Ψ±i⟩ = 1, with overall phases such that all matrix
+                                                     k (ξ).                  elements are real.
+  Assuming  that ξ  is  suﬃciently  small,  the  trial  wave                    An  analogous  calculation  in  the  hole  sector  yields
+function can be expanded as                                                  G−µ (k, 0) from a variational calculation based on super-
+                                                                             position  of  the  lowest  energy  state  for  a  hole  excita-
+                                         M∑                                  tion  and ak|ΨN0⟩.    Thus,  the  static  Green’s  function
+              |ΨT (ξ)⟩ =|ΨN0⟩ +ξ            αi|ΨN+1i ⟩            (12)       Gµ(k, 0) =G+µ (k, 0) +G−µ (k, 0) is determined.
+                                        i=1                                     So  far,  the  chemical  potential, µ,  entering  as  a  pa-
+with M  the  number  of  states  in  the  basis.   It  couples               rameter in G±µ , has not been speciﬁed yet.  Since single
+the  ground  state  wave  function|ΨN0⟩  of  the N  particle                 particle  excitation  are  gapless  in  the  Fermi  liquid,  the
+system (or our best variational ground state wave func-                      chemical potential can be ﬁxed by the implicit equation
+tion) with diﬀerent wave functions|ΨN+1                                      limk→kF G−1µ  (k, 0) = 0.
+                                                i ⟩ of the N + 1                Finite  size  eﬀects.  Our Quantum Monte Carlo calcu-
+particle  states  of  total  momentum  corresponding  to k.                  lations are done for ﬁnite number of electronsN conﬁned
+The variational parameters are the set{αi}.  A minimal                       in a periodic cube of sideL and volumeV  =L3.  Calcula-
+choice  consists  in  choosing M  =  2,  with|ΨN+11 ⟩  as  a                 tions must be extrapolated to the thermodynamic limit.
+candidate for a pure excited state wave function,  mini-                     Shell  eﬀects in  the  single particle  energy spectrum  and
+mizing separately the excited state energy EN+1k      in the                 the Coulombic interaction represent the main source of
+N + 1 section of momentum k,  and|ΨN+12 ⟩∼ a†k|ΨN0⟩;                         ﬁnite size eﬀects [24].
+this should maximize the overlap matrix elements of the                         Shell eﬀects can be addressed by twisted boundary con-
+perturbation with the ground state.                                          ditions [25] corresponding to a shifted grid calculation in
+  Minimizing with respect toα1,α2 in the limit ofξ→ 0,                       momentum space.  Using grand-canonical twist averaging
+we  obtain  a  variational  approximation  for  the  Green’s                 (GC-TABC) [26] we obtain a sharp Fermi surface.  We
+                                                                                                                                                      4
+
+spherically average G±µ (k, 0) for any k  using 32 equally                       rs  method      Z       mk−1F ∂kΣ  m∗/m
+weighted  points  that  exactly  integrates  all  polynomials                     1  BF-VMC          0.86(1) [13]   0.170.180.15(1)     1.001.010.99(1)
+on the sphere up to the eighth order [27, 28].                                       SJ-VMC           0.894(9) [13]  0.170.180.15(1)     0.960.970.95(1)
+  Although GC-TABC allows us to obtain G±µ (k, 0) for                                G0W0 (RPA)   0.859 [31]      0.200             0.970 [10]
+arbitrary k, size eﬀects due to intrinsic two-body eﬀects                            VDiagMC [12]  0.8725(2)       0.200(1)        0.955(1)
+remain.  In charged systems, these are dominated by the                           2  BF-VMC          0.78(1)          0.3090.361
+                                                                                                                              0.280(6)  0.981.000.94(1)
+long-range  Coulomb  interaction  [29].   In  particular, zk                         SJ-VMC           0.82(1)          0.300.31
+andnk are expected to suﬀer from important size eﬀects                                                                       0.28(2)     0.940.950.93(2)
+[13]  of  order  1/L.   Instead  of  addressing  them  directly                      G0W0 (RPA)   0.768 [31]      0.313             0.992 [10]
+which necessitates a thorough investigation as a function                            VDiagMC [12]  0.7984(2)       0.328(4)        0.943(3)
+ofL andk, we will determine the exact leading order form                          4  BF-VMC          0.65(1)          0.5380.5490.530(7)  1.001.010.99(2)
+of the corrections from a diagrammatic analysis based on                             SJ-VMC           0.69(1)          0.550.45(2)     0.941.00(2)
+Fermi liquid theory [7].  Following Ref. [21],  within the                           G0W0 (RPA)   0.646 [31]      0.490             1.039 [10]
+RPA approximation, δΣ(k, 0) = Σ∞(k, 0)− ΣN(k, 0) is                                  VDiagMC [12]  0.6571(2)       0.528(5)        0.996(3)
+given by                                                                          5  BF-VMC          0.59(1)          0.560.65(1)     1.091.03(3)
+                 ∫ π/L           ∫ ∞                                                 SJ-VMC           0.61(1)          0.6100.6240.596(9)  1.021.031.01(2)
+δΣ(k, 0)≃−                 d3q           dν       vq            1                    G0W0 (RPA)   0.602 [31]      0.569             1.059 [10]
+                  −π/L    (2π)3    −∞   (2π)   ϵ(q,iν)  iν +µ−ε0k+q              10  BF-VMC          0.41(1)          0.900.980.88(2)     1.281.301.23(3)
+                                                                    (16)             SJ-VMC           0.45(1)          0.971.030.91(3)     1.131.161.09(3)
+where vq  =  4πe2/q2  is  the  Coulomb  interaction, ε0k  =                          G0W0 (RPA)   0.45 [31]        0.98               1.13
+ℏ2k2/2m,  and  the  integral  is  restricted  to  a  cube  with
+|qα|<π/L for any spatial component (α =x,y,z).  Due                           TABLE I: Our QMC results with backﬂow (BF) and Slater-
+to  this  restriction,  we  can  use  the  expression ϵ(q,ω)≃                 Jastrow  (SJ)  trial  functions  as  compared  to  those  of G0W0
+1− ω2p/ω  for  the  dielectric  function,  where ωp  is  the                  (RPA)  and  variational  diagrammatic  Monte  Carlo  (VDi-
+plasma  frequency.   Since,  the  dominant  contribution  to                  agMC) [12, 32, 33].  Upper and low indices indicate system-
+the integral stems from the ﬁnite values ofω =iν, substi-                     atic errors assuming diﬀerent ﬁtting functions/ranges to de-
+tuting this limiting form for the dielectric function cap-                    termine ∂kΣ(kF, 0).
+
+tures  the  exact  behavior  in  the  limit  of  small q.   The
+resulting integration then gives                                              mula above show that the bare curves for such small sys-
+                                                                              tems are still very far from reaching the thermodynamic
+                   δΣ(k, 0) =C  ε0k−µωp +|ε0k−µ|                  (17)        limit.  Due to the slow decay∼L of the corrections, we
+                                                                              have not attempted any numerical extrapolation of the
+withC≃ 1.22e2/L. One can show that Eq. (17) is indeed                         curves,.  Extrapolation is more diﬃcult for smaller values
+exact not only within RPA, if ε0k−µ is replaced by the                        ofrs since variations are masked by the larger stochastic
+exact single particle energies (k−kF )kF/m∗.  This occurs                     error.
+since irreducible vertex corrections approach 1/Z  in the                        In  Figure  (1)  we  compare  our  size  corrected  results
+limit of vanishing momentum transfer at ﬁxed frequency                        from BF-VMC calculations using grand-canonical twist
+[7] and exactly cancel against the quasiparticle weight of                    averaging  to  perturbative G0W0  results.   Even  though
+the exact propagator replacing the non-interacting prop-                      rs  = 10 is thought to be far outside the range of valid-
+agator in the RPA expression.                                                 ity of a perturbative approach our QMC results indicate
+  Results and discussion.  We have performed VMC cal-                         only small modiﬁcations in the whole range rs≤ 10; dif-
+culations for the 3D homogeneous electron gas based on                        ferences are hardly visible on the ﬁgures.
+analytical Slater-Jastrow (SJ) and Slater-Jastrow back-                          In   contrast   to Z,    perturbative   calculations   of
+ﬂow (BF) wave functions [30] as used in a previous study                      ∂kΣ(kF, 0) seem to be much less sensitive to the under-
+on  the  renormalization  factor  [13].    Its  density, n,  is               lying  approximation  scheme,  e.g.   self-consistency  and
+parametrized  by rs ≡ a/aB,  where aB  is  the  Bohr  ra-                     vertex corrections [34, 35].  We do not believe that the
+dius and a = (4πn/3)−1/3 is the mean electron distance.                       quantitative agreement of the static self energy between
+Details of the VMC procedure are given in the Supple-                         QMC and G0W0  is a result of fortuitous error cancella-
+mentary Material.                                                             tions.
+  In  Figure  2  we  illustrate  the  importance  of  size  ef-                  In  order  to  deduce  the  eﬀective  mass,  we  have  ﬁt-
+fects at rs  = 10,  comparing canonical simulations with                      ted  our  QMC  results  for  Σ(k, 0)  around kF  to  obtain
+periodic boundary conditions (PBC) from system sizes,                         ∂kΣ(kF, 0).   In  table  I  we  summarize  our  results  based
+N  = 38 to 114 using SJ wave functions.  Although, the                        on size corrected GC-TABC calculations for N  = 66 SJ
+bare curves seem to indicate only small variations with                       and N  =  54  BF  wave  functions.   We  see  that  the  de-
+size, the size corrected curves based on the analytical for-                  crease  of Z  competes  with  the  increase  of ∂kΣ(kF, 0),
+                                                                                                                                                5
+
+resulting in values of m∗/m very close to one.  However,                              Variational Monte Carlo Simulations
+since mk−1F ∂kΣ(kF, 0) remains smaller than one even at
+rs = 10, the lowering of Z  with increasing rs eventually                     We have performed variational quantum Monte Carlo
+dominates the eﬀective mass andm∗ clearly increases for                    simulations  using  both  Γ  point  and  grand-canonical
+rs & 4.                                                                    twist-averaged  boundary  conditions  (GC-TABC)  con-
+  Similarly to Z, the change from the SJ trial function                    ditions  for  systems  containing  between N   =  38  and
+to more accurate BF trial functions reduces ∂kΣ(kF, 0)                     N   =   162  electrons.     In  these  calculations  we  used
+by  a  small  amount,  slightly  larger  than  our  statistical            Slater-Jastrow  (SJ)  and  Slater-Jastrow-Backﬂow  (BF)
+resolution.   This  provides  a  rough  estimate  of  the  bias            trial  wave  functions  with  analytical  expressions  for  the
+due  to  the  trial  wave  function.   Since  our  approach  is            Jastrow and backﬂow potentials as detailed in Ref. [30]
+variational, we expect that the our results provide upper                  for the 3D jellium, and used in a previous calculation for
+bounds to ∂kΣ.  In addition, more correlated wave func-                    momentum distribution [13] and for the renormalization
+tions tend to lower the values of Z  [13, 36], so that our                 factor Z entering the eﬀective mass formula.
+results  for m∗  are  likely  lower  bounds.   Future  studies
+based  on  iterative  backﬂow  and  machine  learning  wave
+functions [36–38] can be used to further reduce the wave                                         Wave function structure
+function bias.
+  Our results are in rather good agreement with pertur-                       A SJ/BF wave function for the ground state is
+bative G0W0  calculations [10, 31] and more recent vari-
+ational digrammatic Monte Carlo calculations including                                               ΨN0  =DNk e−UN                       (S.18)
+higher order diagrams [12, 32].  They are at variance with
+previous QMC calculations [14] ofm∗ which are based on                     with
+a heuristic mapping of excitation energies to the ideal gas
+and not on the properties of the single particle Green’s                                            DN   =  detqn ϕq(rn)                  (S.19)
+function. As we have reviewed above, the use of Landau’s                                          ϕq(r)  = eiq·r                             (S.20)
+energy functional to determine Fermi liquid parameters
+from the excitation spectrum of ﬁnite systems is highly                    where q contains N  wave vectors of lowest|q| (here and
+problematic.  The comparison with those results is fur-                    in  the  following  we  do  not  explicitly  consider  the  spin-
+ther detailed in the Supplementary Material.                               structure  of  our  paramagnetic  system  where  the  deter-
+  The quantitative agreement between two methodologi-                      minant  can  be  further  reduced  to  the  product  of  two
+cally and numerically diﬀerent methods, real space QMC                     determinants,  one  for  each  spin),  and UN  denotes  the
+and VDiagMC, is highly encouraging.  Comparisons with                      symmetric pair correlation factor
+high  precision  measurements,  as  already  done  in  solid
+sodium [39] and lithium [40, 41] for the renormalization                                          UN =∑        u(ri−rj)                   (S.21)
+factor, Z, can now be extended to the band width and                                                      i<j
+eﬀective mass.
+  The authors acknowledge support from the Fondation                       In the case of SJ wave functions,  the arguments of the
+Nanosciences  de  Grenoble.   DMC  is  supported  by  the                  orbitals ϕq(·) are the bare electron coordinates, whereas
+U.S.  Dept.   of  Energy,  CMS  program  DE-SC0020177.                     in backﬂow wave functions they are shifted by a many-
+M.H.  thanks  Saverio  Moroni  for  many  valuable  discus-                body correlation factor [30].
+sions.  Computations were done using the GRICAD in-                           Our perturbed wave functions, Eq. (12), is then built
+frastructure  which  is  supported  by  Grenoble  research                 from  the  SJ  (BF)  ground  state  wave  function  of  the
+communities,  and  HPC  resources  from  GENCI-IDRIS                       N  particle  ground  state,  ΨN0 ,  and  from M  =  2  non-
+A0140914158.                                                               orthogonal states, ΨN±11      and ΨN±12     .  To describe a per-
+                                                                           turbation of momentumk, ΨN±11/2   describe wave functions
+                                                                           where essentially a plane wave orbital of wave vectork is
+                   Supplementary Material                                  added/removed from the N  particle ground state.  The
+                                                                           amount of correlation changes between ΨN±11      and ΨN±12     .
+                                                                           In the following, we describe both wave functions in de-
+  In this Supplementary Material we provide details of                     tail.
+the VMC calculations, how the self-energy is extracted,                       Let us ﬁrst discuss ΨN±11      which is chosen in order to
+and how errors are estimated.  Then we present data for                    represent a good trial wave function for anN±1 particle
+diﬀerent sizes of the simulation cell in table S.2.  Finally               energy state with momentum±k compared to the ground
+we compute an eﬀective band mass of excitation energies                    state.  For ΨN±11     , we used the simplest extension of the
+and compare with a recent calculation.                                     ground state state wave function to a correlated excited
+                                                                                                                                               6
+
+state which approximately describes an exact eigenstate                    Denoting ~ϕk(r)  = ϕk(r) exp[~u(r)]  for  the  orbital k,  we
+of momentum±k in the N± 1 particle sector                                  can  write  the  wave  function  in  form  of  a  determinant
+                     ΨN±1                                                  times a symmetric correlation function
+                       1      =DN±1k  e−UN±1                  (S.22)
+In the case of particle excitations (ΨN+1                                        ΨN+12     (RN+1) = detqn ~ϕq(rn)e−UN+1(RN+1)        (S.30)
+                                            1     ), the orbitals of
+the Slater determinant DN+1  now contain also k in ad-                     with ~ϕq(r)  = ϕq(r)  for q ⁄= k.   Derivatives  of  the  de-
+dition to all wave vectors occupied in the ground state,                   terminant needed for the local energy can be calculated
+whereas for hole excitations (ΨN−11     ), the orbital of wave             similarly as backﬂow [42, 43].
+vectork is removed.  Further,UN±1 denotes the symmet-                        In the case of BF, we have used Eq. (S.30) where the
+ric pair correlation potential                                             bare coordinates are replaced by the backﬂow coordinates
+
+                     UN±1 =∑        u(ri−rj)                  (S.23)       constructed  exactly  as  in  the N + 1  particle  case.   Al-
+                                i<j                                        though this wave function is not exactly proportional to
+which is built from the same Jastrow potential u(·) used                   a†k|ΨN0⟩, we don’t expect any signiﬁcant diﬀerences, e.g.
+in the ground state, and the summation is over allN(N±                     we  have  checked  that |⟨ΨN+12 |a†k|ΨN0⟩|2  coincides  with
+1)/2 pairs of particles.                                                   ⟨Ψ0|aa†k|ΨN0⟩ = 1−nk within our stochastic error.
+  In contrast to ΨN±11     , where we have used a straight-
+forward candidate for minimizing the total energy,                                                     GC-TABC
+
+                EN±1          1 |HN±1|ΨN±11 ⟩
+                  11 ≡⟨ΨN±1⟨ΨN±1                                             In the GC-TABC procedure [24, 26, 44] the volume of
+                                   1 |ΨN±11 ⟩                 (S.24)
+ΨN±1                                                                       the simulation box is ﬁxed by V  = N/n where n is the
+  2      is chosen to maximize the overlap with the pertur-                electronic density.  Each simulation is characterized by a
+bation acting on the ground state, a†k|ΨN0⟩.  The natural                  twist vector; the phase that the trial function picks up as
+candidate is then to directly use a state|ΨN+12 ⟩∝a†k|ΨN0⟩                 an electron exits the supercell on one side and re-enters
+in the case of particle excitations, and|ΨN−12 ⟩∝ak|ΨN0⟩                   the other side.  For a given twist vector,  the Slater de-
+for holes.                                                                 terminant of our wave function consists of all plane wave
+  In  the  coordinate  representation,  the  unnormalized                  states of wave vector k such that|k|≤kF .  The number
+hole state ΨN−12      can be written as                                    of  electrons  then  depends  on  the  twist  vector, Nθ,  but
+                           ∫                                               the  number  of  electrons  averaged  over  all  twists  equals
+      ΨN−12     (RN−1) =       drne−ik·rN ΨN0 (RN)         (S.25)          N.   Expectation  values  of  observables  and  matrix  ele-
+                                                                           ments are calculated independently for each twist angle
+with RN = (r1,..., rN).                                                    and then averaged over twists.  In all our simulations N
+  In practice, we perform a VMC calculation of weight                      has been chosen to be one that has a closed shell ground
+|ΨN−11     (RN−1)|2, and matrix elements/ expectation val-                 state at the Γ point.
+ues  containing  ΨN0 (RN)  and  ΨN−12     (RN−1)  can  be  ac-               Notice that all our trial wave functions have the prop-
+cessed via introducing additional integrals over rN  and                   erties that by space inversion they equal their complex
+reweighting.                                                               conjugate,  hence  the  overlap  integrals  and  matrix  ele-
+  In  the  particle  excitation  sector,  ΨN+12     ,  for  SJ  wave       ments are real.
+functions, we can explicitly write down|ΨN+12 ⟩∝a†k|ΨN0⟩                     For our study of the static self-energy, Σ(k, 0), for any
+in the coordinate representation                                           given k and twist angle, the observables and matrix ele-
+                            δDN+1                                          mentsεij,zk, andnk, given by Eq.(14),(15), and (16) as
+ ΨN+1                          k                  N(RN+1)   (S.26)         well as the ground state energy E0 have been calculated
+    2     (RN+1) =∑        δϕk(rn)ϕk(rn)e−Un
+                        n                                                  from a variational Monte Carlo run with weight|ΨN+11 |2
+where                                                                      using reweighting.  (The equivalent procedure in the hole
+                                                                           sector  with|ΨN−11 |2.)   Within  GC-TABC,  the  expecta-
+UnN(RN+1) ≡  ∑               u(ri−rj) =UN+1(RN+1)−~u(rn)(S.27)             tion values are twist averaged before inserting them into
+                   i<j,i,j⁄=n                                              the expression of the Greens function, Eq.(13).  Note that
+                   N+1∑                                                    Eq.(13) depends parametrically on  the chemical  poten-
+        ~u(r)  =        u(ri−r)−u(0)                     (S.28)            tial µ,  but  the  Monte  Carlo  expectation  values  depend
+                    i=1                                                    trivially  on µ.   For  canonical  VMC  calculations  at  the
+and we can write                                                           Γ point, values of k  are on a discrete grid given by the
+                           δDN+1                                           number of electrons N.  Continuous values of k are only
+ΨN+1                          k                                            reached in the limit of N→∞.
+   2     (RN+1) =∑        δϕk(rn)ϕk(rn)e~u(rn)e−UN+1(RN+1)                   For GC-TABC, anyk vector can be reached by impos-
+                       n
+                                                              (S.29)       ing  the  corresponding  twist  angle.   Spherical  averaging
+                                                                                                                                                   7
+
+over  all k  vectors  of  given  magnitude  then  corresponds
+to averaging twist over all twist angles yielding the same
+modulus  of k.   In  our  GC-TABC  calculations,  we  have
+used 32 equally weighted points that exactly integrates
+all polynomials on the sphere up to order eight [27, 28]
+for  any  given  value  of k.   Typically  we  have  performed
+simulations for around∼ 10 diﬀerent k values aroundkF
+in our runs for each N.  In the GC-TABC runs we have
+chosen  similar  values  of k  as  the  canonical  runs  where
+the k  values are ﬁxed by N.  We also chose some inter-
+mediate ones to interpolate better between them.  In our
+GC-TABC runs, we have avoided k vectors too close to
+kF ,  in  particular  the  region|k−kF| ≲ π/L  where  no
+excitation  would  be  possible  in  a  canonical  simulation,
+since inside that region twist averaging can produce arti-
+facts in the self-energy.  In any case, since the perturbed
+energies approaches E0±µ for k→ kF ,  the ﬁnite pre-
+cision of our Monte Carlo evaluations additionally limit                     FIG.  S.3:  Static  self-energy  for rs  =  1  using  SJ-VMC  trial
+calculations approaching too closely the Fermi surface.                      wave  functions  for  simulations  with  periodic  boundary  con-
+                                                                             ditions  (PBC)  and  GC-TABC  for N  =  38  and N  =  66  to-
+                                                                             gether  with  those  from  BF-VMC  trial  wave  functions  with
+                                                                             GC-TABC N = 38 and N = 54.  All curves in the main plot
+                   Estimation of Self-energy                                 are size corrected according to Eq. (17) of main text, the line
+                                                                             is theG0W0 self energy.  The inset shows the uncorrected val-
+  Given  the  value  of  the  chemical  potential, µ,  the                   ues (only SJ for clarity),  the lines show the size corrections
+Greens functions G±µ  can be expressed in terms of QMC                       based on Eq. (17) of the main text on the G0W0 curve.
+
+observables,  e.g.    Eq.(13-16)  in  the  main  text,  (and
+thereby  Σµ(k, 0))  by  subtracting  the  single  particle  en-              ﬁlling of the shells of states, and the fewer k values close
+ergies.  Its value at the Fermi surface, Σµ(kF, 0), as well                  to kF .
+as the slope of the self-energy have been obtained by lin-
+ear and quadratic ﬁts around kF .  The value of µ is then
+varied  so  that  Σµ(kF, 0)  = µ  .   In  table  S.2, µN  and                                         Finite Size Data
+∂kΣN  indicate  the  values  obtained  before  size  extrapo-
+lation.  This procedure has been performed for the bare                         In the table of the main text, we have reported SJ and
+values  at  given  system  size, N,  and,  equally,  using  the              BF values from size  extrapolated  GC-TABC  using sys-
+extrapolated self-energy Σ∞µ (k, 0) = Σµ(k, 0) +δΣ(k, 0),                    tems withN = 66, andN = 54, respectively.  Due to the
+using Eq. (18).  In the table (which one), µ∞ and ∂kΣ∞                       systematic uncertainty of results with diﬀerent sizes, we
+correspond  to  the  chemical  potential  and  the  slope  ob-               did not attempt further numerical extrapolation.  Table
+tained using extrapolated self-energies extrapolated.                        S.2 reports the data without size-corrections.
+                                                                                In Fig. S.3 we further illustrate the changes due to size
+                                                                             corrections for the self-energy at rs = 1.
+                      Estimation of Errors
+
+  Since all matrix elements needed for the Greens func-                                    Comparison with Reference [14]
+tion/  self-energy  are  calculated  within  the  same  QMC
+simulations, the errors are not independent.  Therefore,                        In Ref. [14] an apparent eﬀective mass was determined
+we have estimated the ﬁnal uncertainty of our self-energy,                   assuming a mapping between energy eigenstates and oc-
+by determining its spread over several independent cal-                      cupations of the orbitals used in SJ and BF wave func-
+culations and diﬀerent twist angles in GC-TABC.                              tions in the spirit of Landau’s energy functional.  As we
+  The systematic errors for all quantities given in the ta-                  have  outlined  in  the  main  text,  relating  quasi-particle
+bles are estimated by looking at how the χ2 value varies                     energies  to  exact  energy  eigenstates  of  a  ﬁnite  system,
+with respect to the ﬁtted value.  Fits of GC-TABC curves                     though highly intuitive, is problematic and without ﬁrm
+usually yield values of χ2 close to one per degree of free-                  theoretical justiﬁcation.  Diﬀerences our our values ofm∗
+dom.  The χ2  value of the ﬁts for canonical simulations                     compared to those given in Ref. [14] are therefore mainly
+at the Γ point are typically larger, in particular for the                   due to the diﬀerent methodology used here, and not to
+N  =  38  and N  =  66  systems,  because  of  the  irregular                diﬀerences in the VMC wave functions, nor to the use of
+                                                                                                                                                              8
+
+                         rs   Ψ        BC        N  µN           µ∞          mk−1F ∂kΣN  mk−1F ∂kΣ∞
+                         1   SJ         Γ        38   0.62240.6320.618(8)        0.6280.6370.626(3)          0.0950.1140.068(3)  0.180.200.16(1)
+                                                 66   0.6280.6320.623(1)          0.6290.6410.627(4)          0.1080.1120.091(4)  0.180.200.16(2)
+                                  GC-TABC        38   0.6320.6340.621(1)          0.6340.6390.623(1)          0.0890.1170.079(4)  0.1820.220.14(6)
+                                                 66   0.6340.6350.629(3)          0.6350.6400.632(2)          0.090.110.08(2)     0.170.180.16(1)
+                             BF   GC-TABC        38   0.6280.6290.623(1)          0.6330.6370.628(2)          0.0860.0970.077(8)  0.170.180.15(1)
+                                                 54   0.6280.6290.619(1)          0.6340.6370.622(4)          0.0970.1120.078(4)  0.1670.1790.157(4)
+                         2   SJ         Γ        38   0.20820.20900.2070(5)       0.21100.2088(5)       0.1900.2070.185(4)  0.3340.370(4)
+                                                 66   0.2350.2410.222(2)          0.2500.2510.230(2)          0.1730.2180.150(6)  0.2600.33(6)
+                                  GC-TABC        38   0.2300.2320.222(1)          0.2340.2400.221(1)          0.1680.1650.183(5)  0.3100.3360.300(5)
+                                                 66   0.2330.2340.226(2)          0.2370.2430.238(4)          0.1860.1900.167(5)  0.300.310.28(2)
+                             BF   GC-TABC        38   0.2260.2330.217(2)          0.2330.2350.226(2)          0.150.180.13(1)     0.280.29(1)
+                                                 54   0.2120.2150.206(1)          0.2190.209(2)          0.2010.2270.161(4)  0.3090.3610.280(6)
+                         4   SJ         Γ        38 −0.660−0.656(1) −0.655−0.654−0.656(1)     0.3120.279(3)  0.5110.5550.457(3)
+                                                 66 −0.638−0.631−0.650(7) −0.636−0.625−0.646(7)     0.320.370.28(3)     0.500.560.47(3)
+                                  GC-TABC        38 −0.633−0.629−0.644(2) −0.628−0.622−0.644(1)     0.320.300.34(1)     0.530.570.51(1)
+                                                 66 −0.633−0.628−0.646(3) −0.632−0.623−0.650(4)     0.350.370.31(1)     0.550.45(2)
+                             BF   GC-TABC        38 −0.653−0.652−0.661(2) −0.649−0.645−0.663(2)     0.2850.3010.278(8)  0.510.520.48(1)
+                                                 54 −0.668−0.661−0.672(3) −0.666−0.656−0.671(2)     0.340.360.31(1)     0.5380.5490.491(7)
+                         5   SJ         Γ        38 −1.1137−1.1110−1.1172(8)−1.1090−1.1067−1.1134(8)  0.3570.3700.309(2)  0.5920.6370.530(4)
+                                                 66 −1.105−1.100(2) −1.098−1.092(2)     0.400.38(1)     0.600.57(1)
+                                                 114−1.114−1.113−1.117(5) −1.113−1.108−1.115(5)     0.430.480.39(3)     0.620.660.58(3)
+                                  GC-TABC        38 −1.089−1.085−1.102(3) −1.083−1.080−1.102(3)     0.380.410.36(2)     0.620.670.61(2)
+                                                 66 −1.085−1.082−1.092(3) −1.079−1.078−1.097(4)     0.4150.4240.390(9)  0.6100.6240.596(9)
+                                                 114−1.088−1.091−1.072(4) −1.080−1.047−1.088(4)     0.480.43(2)     0.640.650.56(2)
+                             BF   GC-TABC        38 −1.114−1.111−1.127(2) −1.105−1.104−1.127(2)     0.350.360.33(1)     0.5730.6130.570(5)
+                                                 54 −1.118−1.114−1.137(3) −1.112−1.121(2)     0.350.44(1)     0.560.65(1)
+                         10  SJ         Γ        38 −3.510−3.532(1) −3.535−3.527−3.539(2)     0.6040.544(2)  0.8090.891(7)
+                                                 66 −3.541−3.540−3.555(2) −3.535−3.527−3.550(2)     0.610.70(1)     0.910.980.87(1)
+                                                 114−3.552−3.543−3.572(5) −3.540−3.535−3.560(5)     0.660.690.56(2)     0.880.920.81(2)
+                                                 162−3.563−3.533−3.575(10) −3.554−3.533−3.571(10)   0.700.750.62(5)     0.910.950.85(5)
+                                  GC-TABC        38 −3.514−3.507−3.524(5) −3.509−3.504−3.538(5)     0.710.740.65(3)     1.081.160.89(3)
+                                                 66 −3.502−3.491−3.535(6) −3.494−3.491−3.522(6)     0.680.730.65(2)     0.971.030.91(3)
+                             BF   GC-TABC        38 −3.536−3.534−3.555(5) −3.5260.518−3.553(7)     0.580.610.53(2)     0.930.960.86(2)
+                                                 54 −3.567−3.563−3.580(5) −3.558−3.553−3.576(5)     0.620.680.57(2)     0.900.980.88(2)
+
+TABLE S.2:   Summary of various QMC calculations using Slater-Jastrow (SJ) and Slater-Jastrow backﬂow (BF) wave functions
+(Ψ) for simulations using periodic (Γ) and grand-canonical twist averaged (GC-TABC) boundary conditions (BC). Here, µN  is
+the chemical potential in units of ℏ2k2F/2m, mk−1F ∂kΣN  the dimensionless slope of the self-energy at kF , both for calculations
+of ﬁnite volume∼N; µ∞ and ∂Σ∞ denote the corresponding values obtained adding the leading ﬁnite size corrections due to
+the Coulomb singularity.  The statistical uncertainty of the ﬁt in the least signiﬁcant digit is indicated in parentheses, whereas
+upper and lower indices indicate systematic shifts due to ﬁtting range and order of the polynomial ﬁt.  Results were obtained
+from ﬁtting with a linear function in a region|k−kF|/kF≥ 0.2, systematic errors by ﬁtting with up to a quadratic function
+
+
+DMC in Ref. [14] as we will shown in the following.                               dispersion
+
+                                                                                              E(k)  = θ(|k|−kF )[EN+1                           ]
+                                                                                                                              11    (k)−EN0
+   In our calculation of the static self energy, ΨN±1                                                      +θ(kF−|k|)[EN0 −EN−111    (k)]    (S.31)
+                                                                 1      was
+chosen to provide a reasonable approximation for an ex-                           with those given in Ref. [14].
+cited energy eigenstate of theN± 1 particle system with
+momentum±k.  We can therefore directly compare the                                    Fitting this energy dispersion by a Pad´e or polynomial
+energy expectation value,  and in particular the ”band”                           ﬁt, the eﬀective mass of Ref. [14] was determined by the
+                                                                                                                                                          9
+
+                                                                                slope at the Fermi surface
+
+                                                                                          E(k) = (|k|−kF )kF/meﬀ,  k→kF            (S.32)
+
+                                                                                where we denote meﬀ the thus obtained ”eﬀective mass”
+                                                                                to avoid confusion with m∗ characterizing quasi-particle
+                                                                                excitation energies.
+                                                                                   In Figs. S.4 and S.5, we show the SJ band dispersion
+                                                                                for rs = 1 and rs = 10.  In agreement with the results of
+                                                                                Ref. [14], the dispersion of the band is steeper than the
+                                                                                one  of  non-interacting  electrons.   Using  a  fourth  order
+                                                                                polynomial  ﬁt  for E(k)  of  our  largest  systems,  we  get
+                                                                                meﬀ/m ≃  0.93  for rs  =  1,  0.90  for rs  =  2,  0.88  for
+                                                                                rs  =  4,  0.86  for rs  =  5,  and  0.83  for rs  =  10.   Those
+                                                                                values are consistent and in quantitative agreement with
+                                                                                those of Ref. [14] at comparable sizes.  Optimization of
+                                                                                excited state wave functions as done in Ref.[14] as well
+FIG. S.4:  Dispersion of the energy expectation values E(k)                     as stochastic improvement via DMC make only a small
+based on ΨN±11      for SJ wave functions forrs = 1 usingN = 38                 change in meﬀ, as already noticed in Ref.[14].  Therefore
+and N = 66 electrons compared to the bare k2/2m behavior                        the qualitative and quantitative diﬀerence of our values
+of non-interacting electrons.  The line through our data points                 of m∗  in  table  I  compared  to meﬀ  calculations  [14]  are
+is based on a 4th order polynomial ﬁt to the N = 66 system.                     due to the diﬀerent methodology.  The interpretation of
+From the ﬁt atkF we obtain (k−kF )kF/meff withmeff/m≃                           meﬀ as eﬀective mass of quasi-particles invoking Landau’s
+0.93 close to the Fermi surface which is close to 0.915(1) given                energy functional is problematic.
+in Ref. [14] extrapolated to inﬁnite systems sizes.
+
+
+
+
+                                                                                  [1]L. D. Landau, Sov. Phys. JETP    30, 1058 (1956).
+                                                                                  [2]V. P. Silin, Sov. Phys. JETP    33, 495 (1957).
+                                                                                  [3]P.  Nozi´eres  and  J.  P.  Luttinger,  Phys.  Rev.     127,  1423
+                                                                                      (1962).
+                                                                                  [4]J. M. Luttinger and P. Nozi´eres,  Phys. Rev.     127,  1431
+                                                                                      (1962).
+                                                                                  [5]L. D. Landau, Sov. Phys. JETP    35, 97 (1958).
+                                                                                  [6]J. M. Luttinger, Phys. Rev.    119, 1153 (1960).
+                                                                                  [7]P. Nozi`eres,      Theory  of  interacting  Fermi  systems, W.A.
+                                                                                      Benjamin, Inc., New York, (1964).
+                                                                                  [8]G.  F.  Giuliani  and  G.  Vignale,  Quantum  Theory  of
+                                                                                      the Electron Liquid (Cambridge University Press, Cam-
+                                                                                      bridge, 2005).
+                                                                                  [9]R. M. Martin, L. Reining, and D. M. Ceperley, Interact-
+                                                                                      ing  Electrons,  Cambridge  University  Press,  Cambridge
+                                                                                      (2016).
+                                                                                [10]G. E. Simion and G. F. Giuliani, Phys. Rev. B      77, 035131
+                                                                                      (2008).
+                                                                                [11]K. Chen and K. Haule, Nat. Commun.      10, 3725 (2019).
+                                                                                [12]K.  Haule  and  K.  Chen,  Scientiﬁc  Reports       12,  2294
+FIG. S.5:  Dispersion of the energy expectation values E(k)                           (2022).
+based  on  ΨN±1                                                                 [13]M. Holzmann, B. Bernu, C. Pierleoni, J. McMinis, D. M.
+               1       for  SJ  wave  functions  for rs  =  10  using                 Ceperley, V. Olevano, and L. Delle Site, Phys. Rev. Lett.
+N  =  38, N  =  66,  and N  =  162  electrons  compared  to  the                      107, 110402 (2011).
+bare k2/2m  behavior  of  non-interacting  electrons.   The  line               [14]S. Azadi, N. D. Drummond, and W. M. C. Foulkes, Phys.
+through our data points is based on a 4th order polynomial                            Rev. Lett. 127, 086401 (2021).
+ﬁt  to  the N  =  162  system.   From  the  ﬁt  at kF  we  obtain               [15]F. G. Eich, M. Holzmann, and G. Vignale, Phys. Rev. B
+(k−kF )kF/meff  with meff/m≃  0.83  close  to  the  Fermi                             96, 035132 (2017).
+surface.   The  diﬀerence  to  0.75(1)  given  in  Ref.  [14]  for  the         [16]H. Xie, L. Zhang, and L. Wang, arXiv:2201.03156 (2022).
+inﬁnite system is compatible with the 1/N  ﬁnite size eﬀects                    [17]E.  W.  Brown,  B.  K.  Clark,  J.  L.  DuBois,  and  D.  M.
+shown there.                                                                          Ceperley, Phys. Rev. Lett. 110, 146405 (2013).
+                                                                                [18]E.  W.  Brown,  J.  L.  DuBois,  M.  Holzmann,  and  D.  M.
+                                                                                      Ceperley, Phys. Rev. B 88, 081102(R) (2013); idem 88,
+                                                                                                                                                          10
+
+     199901(E) (2013).                                                           [33]VDiagMC and   G0W0 values for∂kΣ∞ are obtained using
+[19]T. Dornheim, S. Groth, and M. Bonitz, Physics Reports                              those given for Z  and m∗/m, assuming that the respec-
+     744, 1 (2018).                                                                    tive error is statistically independent.
+[20]E. Vitali,  H. Shi,  M. Qin,  and S. Zhang,  Phys. Rev. B                    [34]K. Van Houcke, I. S. Tupitsyn, A. S. Mishchenko, and N.
+     94, 085140 (2016).                                                                V. Prokof’ev, Phys. Rev. B 95, 195131 (2017).
+[21]M. Holzmann, B. Bernu, and D. M. Ceperley, J. Phys.:                         [35]A. L. Kutepov and G. Kotliar, Phys. Rev. B      96, 035108
+     Conf. Ser. 321, 012020 (2011); arXiv:1105.2964.                                   (2017).
+[22]G. Baym and C. J. Pethick, Landau Fermi-Liquid The-                          [36]M.  Wilson,  S.  Moroni,  M.  Holzmann,  N.  Gao,  F.  Wu-
+     ory:  Concepts and Applications, Wiley (2008).                                    darski,  T.  Vegge,  and  A.  Bhowmik,  arXiv:2202.04622
+[23]S. Moroni, D. M. Ceperley, and G. Senatore, Phys. Rev.                             (2022).
+     Lett. 69, 1837 (1992).                                                      [37]M.  Holzmann  and  S.  Moroni,  Phys.  Rev.  Lett.       124,
+[24]M.  Holzmann,  R.  C.  Clay,  M.  A.  Morales,  N.  M.  Tub-                       206404 (2020).
+     man, D. M. Ceperley, and C. Pierleoni, Phys. Rev. B 94,                     [38]G. Cassella, H. Sutterud, S. Azadi, N. D. Drummond, D.
+     035126 (2016).                                                                    Pfau, J. S. Spencer, and W. M. C. Foulkes, Phys. Rev.
+[25]C. Lin,  F.-H. Zong,  and D. M. Ceperley,  Phys. Rev. E                            Lett. 130, 036401 (2023).
+     64, 016702 (2001).                                                          [39]S. Huotari, J. A. Soininen, T. Pylkk¨anen, K. H¨am¨al¨ainen,
+[26]M. Holzmann, B. Bernu, V. Olevano, R. M. Martin, and                               A. Issolah,  A. Titov,  J. McMinis,  J. Kim,  K. Esler,  D.
+     D. M. Ceperley, Phys. Rev. B 79, 041308(R) (2009).                                M. Ceperley, M. Holzmann, and V. Olevano, Phys. Rev.
+[27]R. Womersley, Eﬃcient Spherical Designs with Good Ge-                              Lett. 105, 086403 (2010).
+     ometric Properties                                                          [40]N. Hiraoka, Y. Yang, T. Hagiya, A. Niozu, K. Matsuda,
+[28]R. S. Womersley in       Contemporary Computational Mathe-                         S.  Huotari,  M.  Holzmann,  and  D.  M.  Ceperley,  Phys.
+     matics - A Celebration of the 80th Birthday of Ian Sloan,                         Rev. B 101, 165124 (2020).
+     J. Dick, F. Kuo, H. Wo´zniakowski, (eds), Spring, Cham                      [41]Y.  Yang,  N.  Hiraoka,  K.  Matsuda,  M.  Holzmann,  and
+     (2018).                                                                           D.M. Ceperley, Phys. Rev. B 101, 165125 (2020).
+[29]S. Chiesa, D. M. Ceperley, R. M. Martin, and M. Holz-                        [42]Y. Kwon, D. M. Ceperley and R. M. Martin, Phys. Rev.
+     mann, Phys. Rev. Lett. 97, 076404 (2006).                                         B 48, 12037 (1993).
+[30]M. Holzmann, D. M. Ceperley, C. Pierleoni and K. Esler,                      [43]M.  Taddei,  M.  Ruggeri,  S.  Moroni  and  M.  Holzmann,
+     Phys. Rev. E 68, 046707 (2003).                                                   Phys. Rev. B 91, 115106 (2015).
+[31]L. Hedin, Phys. Rev.      139, A796 (1965).                                  [44]Y. Yang, V. Gorelov, C. Pierleoni, D. M. Ceperley, and
+[32]Results given in [12] are obtained at ﬁnite electronic tem-                        M. Holzmann, Phys. Rev. B 101, 085115 (2020).
+     perature T  =TF/25 where TF  is the Fermi temperature
+     and may be modiﬁed by zero temperature extrapolation.

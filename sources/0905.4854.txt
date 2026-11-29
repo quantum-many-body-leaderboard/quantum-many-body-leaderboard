@@ -1,0 +1,1391 @@
+1
+Variational  wave  functions  for  frustrated
+magnetic  models
+
+
+Federico Becca,1 Luca Capriotti,2 Alberto Parola,3 and Sandro Sorella1
+
+1  CNR-INFM-Democritos National Simulation Centre and International School
+  for Advanced Studies (SISSA), Via Beirut 2-4, I-34014 Trieste, Italy
+2  Global Modelling and Analytics Group, Investment Banking Division, Credit
+  Suisse Group, Eleven Madison Avenue, NY-10010-3629 New York, United States
+3  Dipartimento di Fisica e Matematica, Universit`a dell’Insubria, Via Valleggio 11,
+  I-22100 Como, Italy
+
+Variational wave functions containing electronic pairing and suppressed charge
+ﬂuctuations (i.e., projected BCS states) have been proposed as the paradigm
+for disordered magnetic systems (including spin liquids). Here we discuss the
+general properties of these states in one and two dimensions, and show that
+diﬀerent quantum phases may be  described with high accuracy by the  same
+class of variational wave functions, including dimerized and magnetically or-
+dered states. In particular, phases with magnetic order may be obtained from
+a straightforward generalization containing both antiferromagnetic and super-
+conducting order parameters, as well as suitable spin Jastrow correlations. In
+summary,  projected  wave  functions  represent  an  extremely  ﬂexible  tool  for
+understanding the physics of low-dimensional magnetic systems.
+
+
+1.1  Introduction
+
+The  variational approach is a widely  used tool to investigate the  low-energy
+properties of quantum systems with several active degrees of freedom, includ-
+ing electrons and ions. The basic idea is to construct fully quantum many-body
+states by a physically motivated ansatz. The resulting wave function should be
+simple enough to allow eﬃcient calculations even for large sizes. Most of the
+variational  calculations  are  traditionally  based  upon  mean-ﬁeld  approxima-
+tions, where the many-body wave function is constructed by using independent
+single-particle states. In this respect, even the BCS theory of superconductiv-
+ity  belongs  in  this  category  [1].  Although  these  mean-ﬁeld  approaches  have
+been instrumental in understanding and describing weakly correlated systems,
+they have proved inadequate whenever the electron-electron interaction domi-
+nates the kinetic energy. The generalization of variational states in this regime
+is not straightforward, and represents an open problem in the modern theory
+2            Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+of Condensed Matter. Probably the most celebrated case is the wave function
+proposed  by  Laughlin  to  describe  the  fractional  quantum  Hall  eﬀect  as  an
+incompressible  quantum  ﬂuid  with  fractional excitations  [2].  One  important
+example  in which electron correlations prevent the use of simple, mean-ﬁeld
+approaches is provided by the so-called resonating valence-bond (RVB) state.
+This intriguing phase, which was conjectured many years ago by Fazekas and
+Anderson  [3],  has  no  magnetic  order,  no  broken  lattice  symmetries,  and  re-
+mains disordered even at zero temperature. It is now commonly accepted that
+these spin-liquid states may be stabilized in quantum antiferromagnets with
+competing (frustrating) interactions [4].
+    Here we present one possible approach to the deﬁnition of accurate varia-
+tional wave functions which take into account quite readily both strong elec-
+tron  correlations  and  the  frustrated  nature  of  the  lattice.  The  price  to  pay
+when  considering  these  eﬀects  is  that  calculations  cannot  be  performed  an-
+alytically,  and  more  sophisticated  numerical  methods,  such  as  the  quantum
+Monte Carlo technique, are required.
+    Let  us  begin  by  considering  a  simple,  frustrated  spin  model,  in  which
+the  combined  eﬀects  of  a  small  spin  value,  reduced  dimensionality,  and  the
+presence  of  competing  interactions  could  lead  to  non-magnetic  phases.  We
+consider what is known as the J1−J2 frustrated Heisenberg model on a chain
+or a square lattice,
+                                 ∑                       ∑
+                       H = J1         SR · SR′ + J2            SR · SR′,                         (1.1)
+                                 n.n.                   n.n.n.
+where J1  and J2  are the (positive) nearest-neighbor (n.n.) and next-nearest-
+neighbor  (n.n.n.)  couplings,  and  SR  =  (SxR, SyR, SzR)  are  S  = 1/2  operators;
+periodic boundary conditions are assumed. Besides the purely theoretical in-
+terest, this model is also known to describe the relevant antiferromagnetic in-
+teractions in a variety of quasi-one-dimensional [5] and quasi-two-dimensional
+systems [6, 7].
+    In one dimension, the phase diagram of the J1−J2 model has been well es-
+tablished by analytical studies and by Density Matrix Renormalization Group
+(DMRG) calculations [8]. For small values of the ratio J2/J1, the system is in a
+Luttinger spin-ﬂuid phase with a gapless spectrum, no broken symmetry, and
+power-law spin  correlations.  By  increasing  the  value  of  the  second-neighbor
+coupling, a gapped phase is stabilized [5,8]. The value of the critical point has
+been  determined  with  high  accuracy as  (J2/J1)c  = 0.241167 ± 0.000005 [9].
+The gapped ground state is two-fold degenerate and spontaneously dimerized,
+and  at  J2/J1  =  0.5  is  expressed  by  the  exact  Majumdar-Ghosh  wave  func-
+tion [10, 11].  Interestingly, for J2/J1  > 0.5, incommensurate but  short-range
+spin  correlations have been  found,  whereas the  dimer-dimer correlations are
+always commensurate [8].
+    By  contrast,  the  phase  diagram  of  the  two  dimensional  J1−J2  model  is
+the  subject of much debate. For J2/J1  ≪ 0.5, an antiferromagnetic N´eel or-
+der with magnetic wave vector Q = (π, π) is expected. In the opposite limit,
+                 1  Variational wave functions for frustrated magnetic models            3
+
+J2/J1  ≫  0.5,  the  ground  state  is  a  collinear  antiferromagnetic  phase  where
+the spins are aligned ferromagnetically in one direction and antiferromagnet-
+ically in the other [Q = (π, 0) or Q = (0, π)]. The nature of the ground state
+in  the  regime  of  strong  frustration,  i.e.,  for  J2/J1  ∼  0.5,  remains  an  open
+problem, and there is no general consensus on its characterization. Since the
+work of Chandra and Doucot [12], it has been suggested that a non-magnetic
+phase should be present around J2/J1 = 0.5. Unfortunately, exact diagonaliza-
+tion calculations are limited to small clusters which cannot provide deﬁnitive
+answers  to  this  very  delicate  problem  [13, 14, 15].  By  using  series-expansion
+methods  [16, 17, 18, 19]  and  ﬁeld-theoretical  approaches  [20],  it  has  been  ar-
+gued that a valence-bond solid, with columnar dimer order and spontaneous
+symmetry-breaking, could be stabilized. More recently, it has been shown that
+a clear enhancement of plaquette-plaquette correlations is found by introduc-
+ing a further, third-nearest-neighbor superexchange term J3, thus suggesting
+a possible plaquette valence-bond crystal [21].
+    The primary obstacle to the characterization of the phase diagram in two
+dimensions is that the lack of exact results is accompanied, in the frustrated
+case,  by  diﬃculties  in  applying  standard  stochastic  numerical  techniques.
+Quantum Monte Carlo methods can be applied straightforwardly only to spin-
+1/2 Hamiltonians of the form (1.1), with strong restrictions on the couplings
+(e.g., J1 ≥ 0 and J2 ≤ 0 or J1 ≤ 0 and J2 ≤ 0) in order to avoid a numerical
+instability  known  as  the  sign  problem.  This  is  because,  in  general, quantum
+Monte Carlo methods do not suﬀer from numerical instabilities only when it
+is  possible  to  work  with  a  basis  in  the  Hilbert  space  where  the  oﬀ-diagonal
+matrix elements of the Hamiltonian are all non-positive. As an example, in a
+quantum antiferromagnet with J1 ≥ 0 and J2 = 0 on a bipartite lattice, after
+the unitary transformation
+                                              [                 ]
+                                  U † = exp     − iπ ∑      SzR                              (1.2)
+                                                      R∈B
+(B  being  one of  the two  sublattices), the transformed Hamiltonian has non-
+positive oﬀ-diagonal matrix elements in the basis |x⟩ whose states are speci-
+ﬁed by the value of SzR  on each site, and ∑R SzR = S  [22]. This implies that
+the  ground state  of  UHU †,  | ˜Ψ0⟩ = ∑x  ˜Ψ0(x)|x⟩,  has  all-positive amplitudes,
+˜Ψ0(x) > 0,  meaning  that  there  exists  a  purely  bosonic  representation of  the
+ground  state.  This  property  leads  to  the  well-known  Marshall-Peierls  sign
+rule [22,23] for the phases of the ground state of H, sign{Ψ0(x)} = (−1)N↑(x),
+where  N↑(x)  is  the  number  of  up  spins  on  one  of  the  two  sublattices.  The
+Marshall-Peierls  sign  rule  holds  for  the  unfrustrated  Heisenberg  model  and
+even  for  the  J1−J2  chain  at  the  Majumdar-Ghosh  point.  However,  in  the
+regime of strong frustration, the Marshall-Peierls sign rule is violated dramat-
+ically [24], and, because no analogous sign rule appears to exist, the ground-
+state  wave  function  has  non-trivial  phases.  This  property  turns  out  to  be  a
+crucial ingredient of frustration.
+4            Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+    In this respect, a very useful way to investigate the highly frustrated regime
+is to consider variational wave functions, whose accuracy can be assessed by
+employing stable (but approximate) Monte Carlo techniques such as the ﬁxed-
+node approach [25]. Variational wave functions can be very ﬂexible, allowing
+the description of magnetically ordered, dimerized, and spin-liquid states. In
+particular, it is possible to construct variational states with non-trivial signs
+for the investigation of the strongly frustrated regime.
+    In the following, we will describe in detail the case in which the variational
+wave  function  is  constructed  by  projecting  fermionic  mean-ﬁeld  states  [26].
+Variational calculations can be treated easily by using standard Monte Carlo
+techniques.  This  is  in  contrast to  variational states  based  on  a  bosonic  rep-
+resentation, which are very diﬃcult to handle whenever the ground state has
+non-trivial phases [27]. Indeed, variational Monte Carlo calculations based on
+bosonic wave functions suﬀer from the sign problem in the presence of frustra-
+tion [28], and stable numerical simulations can be  performed only  in special
+cases, for example in bipartite lattices  when the valence bonds  only connect
+opposite sublattices [27]. Another advantage of the fermionic representation is
+that the mean-ﬁeld Hamiltonian allows one to have a simple and straightfor-
+ward representation also for the low-lying excited states (see the discussion in
+section 1.6.1, and also Ref. [29] for a frustrated model on a three-leg ladder).
+
+
+1.2  Symmetries  of  the wave  function:  general  properties
+
+We  deﬁne  the  class  of  projected-BCS  (pBCS)  wave  functions  on  an  N-site
+lattice, starting from the ground state of a  suitable  translationally invariant
+BCS Hamiltonian
+
+   HBCS  =   ∑       (tR−R′ − µ δR−R′) c†R,σcR′,σ − ∑                       R,↑c†R′,↓ + H.c.
+               R,R′σ                                        R,R′ ∆R−R′ c†
+            = ∑(ǫk − µ) c†k,σck,σ − ∑∆kc†k,↑c†−k,↓ + H.c.,                           (1.3)
+                kσ                           k
+
+where  c†R,σ  (cR,σ)  creates  (destroys)  an  electron  at  site  R  with  spin  σ,  the
+bare electron band ǫk  is a  real and even function of k, and ∆k  is also taken
+to  be  even  to  describe  singlet  electron  pairing. In  order  to  obtain  a  class  of
+non-magnetic, translationally  invariant, and  singlet  wave functions  for  spin-
+1/2  models,  the  ground  state  |BCS⟩  of  Hamiltonian  (1.3)  is  projected  onto
+the physical Hilbert space of singly-occupied sites by the Gutzwiller operator
+PG = ∏R(nR,↑ − nR,↓)2, nR,σ  being the local density. Thus
+                |pBCS⟩ = PG |BCS⟩ = PG             ∏(uk + vkc†
+                                                                   k,↑c†−k,↓)|0⟩,              (1.4)
+                                                    k
+where the  product is  over all the  N  wave vectors in the  Brillouin zone. The
+diagonalization of Hamiltonian (1.3) gives explicitly
+                  1  Variational wave functions for frustrated magnetic models            5
+         √Ek + ǫk                                √Ek − ǫk                           √
+  uk =         2Ek                    vk =   ∆k|∆k|    2Ek                    Ek =     ǫ2k + |∆k|2,
+
+while the BCS pairing function fk  is given by
+
+                                      fk =  vkuk  =      ∆kǫk + Ek .                                         (1.5)
+
+    The ﬁrst feature we wish to discuss is the redundancy  implied by the elec-
+tronic representation of a spin state, by which is meant the extra symmetries
+which  appear  when  we  write  a  spin  state  as  the  Gutzwiller  projection  of  a
+fermionic  state.  This  property  is  reﬂected  in  turn  in  the  presence  of  a  local
+gauge symmetry of the fermionic problem [30,31,32]. Indeed, the original spin
+Hamiltonian (1.1) is invariant under the local SU(2) gauge transformations
+                        ( c†  )             ( c†  )     ( eiφ    0    ) ( c†   )
+                 Σzφ :      ↑c↓  → eiφσz        ↑c↓  =      0   e−iφ         ↑c↓  ,                   (1.6)
+                        ( c†  )             ( c†  )     ( cos θ  i sin θ   ) ( c†   )
+                 Σxθ  :     ↑c↓  → eiθσx        ↑c↓  =     i sin θ  cos θ         ↑c↓  .            (1.7)
+
+
+A third transformation can be expressed in terms of the previous ones,
+                    ( c† )              ( c†  )                                       )
+             Σyψ :      ↑c↓  → eiψσy        ↑c↓  = e−iπσz/4eiψσxeiπσz/4 ( c†↑c↓          ,         (1.8)
+
+
+where σx, σy, and σz are the Pauli matrices. As a consequence, all the diﬀerent
+fermionic states connected by a local SU(2) transformation generated by (1.6)
+and (1.7) with site-dependent parameters give rise to the same spin state after
+Gutzwiller projection,
+                         PG   ∏   ΣzφRΣxθR |BCS⟩ = eiΦPG |BCS⟩,                         (1.9)
+
+
+                               R
+where Φ is an overall phase. Clearly, the local gauge transformations deﬁned
+previously change the BCS Hamiltonian, breaking in general the translational
+invariance.  In  the  following,  we  will  restrict  our  considerations  to  the  class
+of  transformations  which  preserve  the  translational  symmetry  of  the  lattice
+in the BCS Hamiltonian, i.e., the subgroup of global symmetries correspond-
+ing  to  site-independent  angles  (φ, θ).  By  applying  the  transformations  (1.6)
+and (1.7), the BCS Hamiltonian retains its form with modiﬁed couplings
+
+                                       tR−R′  → tR−R′                                               (1.10)
+                                     ∆R−R′  → ∆R−R′e2iφ                                       (1.11)
+
+for Σzφ, while the transformation Σxθ  gives
+6            Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+              tR−R′  → cos 2θ tR−R′ + i sin θ cos θ (∆R−R′ − ∆∗R−R′)
+                       =  cos 2θ tR−R′ − sin 2θ Im∆R−R′                                    (1.12)
+             ∆R−R′  → (cos2 θ ∆R−R′ + sin2 θ ∆∗R−R′) + i sin 2θ tR−R′
+                       =  Re∆R−R′ + i (cos 2θ Im∆R−R′ + sin 2θ tR−R′) .       (1.13)
+
+These  relations  are  linear  in  tR−R′  and  ∆R−R′,  and  therefore  hold  equally
+for the Fourier components ǫk  and ∆k. We note that, because ∆r  is an even
+function,  the  real  (imaginary)  part  of  its  Fourier  transform  ∆k  is  equal  to
+the  Fourier  transform  of  the  real  (imaginary)  part  of  ∆r.  It  is  easy  to  see
+that these two transformations generate the full rotation group on the vector
+whose components are (ǫk, Re∆k, Im∆k). As a consequence, the length Ek of
+this vector is conserved by the full group.
+    In  summary,  there  is  an  inﬁnite  number  of  diﬀerent  translationally  in-
+variant  BCS  Hamiltonians  that,  after  projection,  give  the  same  spin  state.
+Choosing  a  speciﬁc  representation  does  not  aﬀect  the  physics  of  the  state,
+but  changes  the  pairing  function  fk  of  Eq.  (1.5)  before  projection.  Within
+this  class  of  states,  the  only  scalar  under  rotations  is  the  BCS  energy  spec-
+trum Ek. Clearly, the projection operator will modify the excitation spectrum
+associated with the BCS wave function. Nevertheless, its invariance with re-
+spect to SU(2) transformations suggests that Ek may reﬂect the nature of the
+physical excitation spectrum.
+    Remarkably, in one dimension it is easy to prove that such a class of wave
+functions is able to represent faithfully both the physics of Luttinger liquids,
+appropriate for the nearest-neighbor Heisenberg model, and the gapped spin-
+Peierls state, which is stabilized for suﬃciently strong frustration. In fact, it is
+known [33] that the simple choice of nearest-neighbor hopping (ǫk = −2t cos k,
+µ  =  0)  and  vanishing  gap  function  ∆k  reproduces  the  exact  solution  of  the
+Haldane-Shastry  model  (with  a  gapless  Ek),  while  choosing  a  next-nearest
+neighbor  hopping  (ǫk  =  −2t cos 2k,  µ  =  0)  and  a  sizable  nearest-neighbor
+pairing (∆k = 4√2t cos k) recovers the Majumdar-Ghosh state (with a gapped
+Ek) [10, 11].
+
+
+1.3  Symmetries  in  the two-dimensional  case
+
+We  now  specialize  to  the  two-dimensional  square  lattice  and  investigate
+whether it is possible to exploit further the redundancy in the fermionic rep-
+resentation of a spin state in order to deﬁne a pairing function which breaks
+some spatial symmetry of the lattice but which, after projection, still gives a
+wave function  with  all  of  the  correct quantum  numbers.  We  will  show that,
+if  suitable  conditions  are  satisﬁed, a  fully  symmetric  projected BCS state  is
+obtained  from  a  BCS  Hamiltonian  with  fewer  symmetries  than  the  original
+spin problem. For this purpose, it is convenient to introduce a set of unitary
+operators related to the symmetries of the model.
+                 1  Variational wave functions for frustrated magnetic models            7
+
+•    Spatial  symmetries:  for  example,  Rx(x, y)  =  (x, −y)  and  Rxy(x, y)  =
+    (y, x). We deﬁne the transformation law of creation operators as Rc†X,σR−1 =
+    c†R(X),σ,  and  the  action  of  the  symmmetry  operator  on  the  vacuum  is
+    Rx|0⟩ = Rxy|0⟩ = |0⟩. Note that these operators map each sublattice onto
+    itself.
+•    Particle-hole symmetry: Phc†X,σP −1h    = i (−1)XcX,−σ, where the action of
+    the Ph  operator on the vacuum is Ph|0⟩ = ∏X c†X,↑c†X,↓|0⟩.
+•    Gauge transformation: G c†X,σG−1 = i c†X,σ  with G |0⟩ = |0⟩.
+    Clearly,  Rx  and  Rxy  are  symmetries  of  the  physical  problem  (e.g.,  the
+Heisenberg  model).  G  is  a  symmetry  because  the  physical  Hamiltonian  has
+a  deﬁnite  number  of  electrons,  while  Ph  leaves  invariant  every  conﬁgura-
+tion  where  each  site  is  singly  occupied  if  the  total  magnetization  vanishes
+(N↓ = N↑ = n). With the deﬁnition adopted, Ph  acts only to multiply every
+spin state by the phase factor (−1)N↓. Thus all of the operators deﬁned above
+commute  both  with the  Heisenberg Hamiltonian and, because  reﬂections do
+not interchange the two sublattices, with each other. The ground state of the
+Heisenberg  model  on a  ﬁnite  lattice,  if  it  is  unique,  must  be  a  simultaneous
+eigenstate of all the symmetry operators. We will establish the suﬃcient con-
+ditions which guarantee that the projected BCS state is indeed an eigenstate
+of all of these symmetries.
+    Let us consider a hopping term which only connects sites in opposite sub-
+lattices,  whence  ǫk+Q  =  −ǫk,  and  a  gap  function  with  contributions  from
+diﬀerent symmetries (s, dx2−y2, and dxy), ∆ = ∆s + ∆x2−y2 + ∆xy. Further,
+we consider a case in which ∆s and ∆x2−y2  couple opposite sublattices, while
+∆xy  is  restricted to  the  same  sublattice.  In  this  case,  the  BCS  Hamiltonian
+HBCS = H(t, ∆s, ∆x2−y2, ∆xy) transforms under the diﬀerent unitary opera-
+tors acording to
+
+           RxH(t, ∆s, ∆x2−y2, ∆xy)R−1x    = H(t, ∆s, ∆x2−y2, −∆xy),
+          RxyH(t, ∆s, ∆x2−y2, ∆xy)R−1xy  = H(t, ∆s, −∆x2−y2, ∆xy),
+            PhH(t, ∆s, ∆x2−y2, ∆xy)P −1h    = H(t, ∆s∗, ∆x2−y2 ∗, −∆xy∗),
+             GH(t, ∆s, ∆x2−y2, ∆xy)G−1 = H(t, −∆s, −∆x2−y2, −∆xy).
+
+From these transformations it is straightforward to deﬁne suitable composite
+symmetry operators which leave the BCS Hamiltonian invariant. For illustra-
+tion, in the case where ∆ is real, one may select RxPh and Rxy if ∆x2−y2 = 0
+or  RxPh  and  RxyPhG  if  ∆s  = 0.  It  is  not  possible  to  set  both  ∆x2−y2  and
+∆s  simultaneously  diﬀerent  from  zero  and  still  obtain  a  state  with  all  the
+symmetries of the original problem. The  eigenstates |BCS⟩ of Eq. (1.3) will
+in general be simultaneous eigenstates of these two composite symmetry op-
+erators with given quantum numbers, for example αx  and αxy. The eﬀect of
+projection over these states is
+8            Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+                 αx PG|BCS⟩ = PGRxPh|BCS⟩ = RxPhPG|BCS⟩
+                                  = (−1)nRxPG|BCS⟩,                                       (1.14)
+
+where we have used that both Rx and Ph commute with the projector. Anal-
+ogously, when a term ∆x2−y2  is present,
+
+             αxy PG|BCS⟩ = PGRxyPhG|BCS⟩ = RxyPhGPG|BCS⟩
+                               = RxyPG|BCS⟩.                                                    (1.15)
+
+These  equations  show  that  the  projected  BCS  state  with  both  s  and  dxy,
+or  dx2−y2  and  dxy,  contributions  to  the  gap  has  deﬁnite  symmetry  under
+reﬂections, in addition to  being translationally invariant. The  corresponding
+eigenvalues, for n = N/2 even, coincide with the eigenvalues of the modiﬁed
+symmetry operators RxPh  and RxyPhG on the pure BCS state.
+    In  the  previous  discussion of  quantum  numbers,  it  was  assumed  that  uk
+and  vk  are  well  deﬁned  for  every  wave  vector  k.  However,  this  condition  is
+in  general  violated:  singular  k-points  are  present  whenever  both  the  band
+structure  ǫk  and  the  gap  function  ∆k  vanish,  as  for  example  with  µ  =  0,
+nearest-neighbor hopping and dx2−y2  pairing at k = (±π2 , ±π2 ). However, on
+ﬁnite lattices, this occurrence can be avoided by the choice of suitable bound-
+ary  conditions.  In  fact  we  are  free  to  impose  either  periodic  or  antiperiodic
+boundary conditions on the fermionic BCS Hamiltonian (1.3), while maintain-
+ing all the symmetries of the original lattice. In our studies we have selected
+lattices and boundary conditions which do not result in singular k-points. We
+note that the  quantum numbers of the projected state do depend in general
+on the choice of boundary conditions in the fermionic BCS Hamiltonian.
+
+1.3.1  The  Marshall-Peierls sign rule
+
+Another  interesting  property  of  the  class  of  pBCS  wave  functions  is  related
+to  the  possibility  of  satisfying  the  Marshall-Peierls  sign  rule  by  means  of  a
+suitable  choice  of  the  gap  function.  In  particular,  we  will  restrict  our  con-
+siderations  to  the  class  of  projected  wave  functions  speciﬁed  in  Eq.  (1.4)
+when  both  tR−R′  and  ∆R−R′  are  real  and  couple  sites  in  opposing  sublat-
+tices. We begin with the BCS Hamiltonian (1.3) and perform a particle-hole
+transformation  on  the  down  spins  alone,  d†R,↑  =  c†R,↑  and  d†R,↓  =  eiQ·RcR,↓,
+with  Q  =  (π, π),  followed  by  the  canonical  transformation  (spin  rotation)
+a+(k) = (dk,↑ + idk,↓)/√2 and a−(k) = −i(dk,↑ − idk,↓)/√2. The BCS Hamil-
+tonian then acquires the form
+
+                              HBCS = ∑[h+(k) + h−(k)] ,                               (1.16)
+                                           k
+
+where  h±(k)  =  ǫka†±(k)a±(k) ± i∆ka†±(k)a±(k + Q),  and  we  have  used  the
+symmetry ∆k = −∆k+Q. Due to the anticommutation rules of the operators
+                  1  Variational wave functions for frustrated magnetic models            9
+
+a±(k), the  ground state of HBCS  can be  written as a tensor product of free
+states of ± fermions. Moreover, if ∑R Ψ(R1 · · · Rn)a†+(R1) · · · a†+(Rn)|0⟩ is the
+ground state of ∑k h+(k), then ∑R Ψ ∗(R1 · · · Rn)a†−(R1) · · · a†−(Rn)|0⟩ is the
+ground state of ∑k h−(k). Here we have chosen an arbitrary ordering of the
+lattice sites. The ground state of HBCS  is therefore
+     ∑
+                                               +(R1) · · · a†+(Rn)a†−(R′1) · · · a†−(R′n)|0⟩.
+    R,R′ Ψ(R1 · · · Rn)Ψ ∗(R′1 · · · R′n)a†
+                                                                                               (1.17)
+If this state is expressed in terms of the original electron operators we obtain,
+up to a factor of proportionality,
+               ∑                                        [                          ]
+                                                         c†R1,↑ − ieiQ·R1cR1,↓       · · ·
+              R,R′ Ψ(R1 · · · Rn)Ψ ∗(R′1 · · · R′n)
+              [                           ]
+                c†R′1,↑ + ieiQ·R′1cR′1,↓    · · · c†1,↓ · · · c†N,↓|0⟩.                                    (1.18)
+
+In projecting over the state of ﬁxed particle number  equal to  the  number of
+sites,  we  must  take the  same number  of creation and annihilation  operators
+in  the  N  factors  of  the  product.  The  suppression  of  doubly  occupied  sites
+mandated  by  the  Gutzwiller  projector  is  eﬀected  by  creating  an  up  spin  on
+sites where a down spin has already been annihilated. The only terms which
+survive are then those with {R} = {R′}, namely
+     ∑
+          |Ψ(R1 · · · Rn)|2ei ∑jQ·Rj c†R1,↑cR1,↓ · · · c†Rn,↑cRn,↓ · · · c†1,↓ · · · c†N,↓|0⟩.
+
+      R
+                                                                                               (1.19)
+Finally, by moving the down-spin creation operators to the left, one may order
+the  operators  according  to  the  speciﬁed  ordering  of  the  sites  in  the  lattice,
+independently of the spin, without introducing any further phase factors. On
+this basis, the resulting wave function has exactly the Marshall-Peierls sign.
+
+1.3.2  Spin correlations
+
+Finally,  we  would  like  to  calculate  the  form  of  the  long-range  decay  of  the
+spin correlations in a BCS state. Here, we will show only that the pure BCS
+state  before  projection  is  characterized  by  correlations  which  maintain  the
+symmetries of the lattice even when the BCS Hamiltonian breaks the reﬂection
+symmetries due to the presence of both ∆x2−y2  and ∆xy  couplings. Because
+the  BCS  state  (1.4)  is  a  translationally  invariant  singlet,  it  is  suﬃcient  to
+calculate the longitudinal correlations ⟨Szr Sz0⟩. A straightforward application
+of Wick’s theorem leads (for r ⁄= 0) to
+
+                                ⟨Szr Sz0⟩ ∝ − [g2(r) + h2(r)] ,                                 (1.20)∫
+
+                                    g(r) =       d2k  ǫkEk eik·r,                                      (1.21)
+10          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+                                            ∫
+                                  h(r) =        d2k ∆kEk  eik·r.                                     (1.22)
+
+Note  that  when  the  gap  function  ∆k  has  both  dx2−y2  and  dxy  contribu-
+tions, the correlation function apparently breaks rotational invariance. Equa-
+tion (1.20) can be written equivalently in Fourier space as
+                                   ∫
+          S(q) = ⟨Szq Sz−q⟩  ∝        d2k          ǫkǫk+q + ∆k∆k+q√[]  [       ] .              (1.23)
+                                                ǫ2k + ∆2k      ǫ2k+q + ∆2k+q
+
+Now the eﬀect of an x-reﬂection Rx  on the wave vector q can be deduced by
+setting ∆k = ∆x2−y2k        +∆xyk   and changing the dummy integration variable k →
+Rx (k + Q), whence ∆k+Q = −∆x2−y2k        + ∆xyk   and ∆Rxk = ∆x2−y2k        − ∆xyk  . The
+net  result of  these transformations is  simply  S(Rxq) = S(q),  demonstrating
+that the spin correlations of a BCS state are isotropic, even if the gap function
+breaks rotational invariance before Gutzwiller projection.
+    The  explicit  evaluation  of  the  long-range decay  of  g(r)  for  a  dx2−y2  gap
+shows that spin correlations in a BCS state (i.e., before projection) display a
+power-law decay due to the presence of gapless modes: ⟨Szr Sz0⟩ ∼ 1/r4 for sites
+on opposite sublattices, while ⟨Szr Sz0⟩ vanishes for sites on the same sublattice.
+A similar result is also expected in the presence of a ﬁnite ∆xyk  , because gapless
+modes are present also in this case.
+
+
+1.4  Connection  with the bosonic  representation
+
+We turn now to a detailed discussion of the relation between the fermionic [26]
+and bosonic [27] representations of the RVB wave function. Recently, bosonic
+RVB  wave  functions  have  been  reconsidered  by  Beach  and  Sandvik  [34, 35,
+36, 37].  In  particular,  it  has  been  possible  to  improve  the  earlier  results  of
+Ref.  [27],  either  by  assuming  some  asymptotic  form  of  the  bond  distribu-
+tion [37] or by unconstrained numerical methods [34]. This wave function has
+been demonstrated to be extremely accurate for the unfrustrated model with
+J2 = 0 [27, 34].
+    In the fermionic representation, we have
+                                [ ∑                                         ]
+         |pBCS⟩ = PG exp                          R,↑c†R′,↓ + c†R′,↑c†R,↓)    |0⟩,             (1.24)
+                                  R<R′ fR,R′(c†
+where PG  projects onto the physical subspace with one electron per site and
+fR,R′  is  the  pairing  function,  given  by  the  Fourier  transform  of  Eq.  (1.5).
+The  constraint  R  <  R′  implies  the  deﬁnition  of  an  (arbitrary)  ordering  of
+the lattice sites: here and in the following, we will refer to the lexicographical
+order. For simplicity, let us denote the singlet operator as ΘR,R′  = (c†R,↑c†R′,↓+
+c†R′,↑c†R,↓). Once the Gutzwiller projector is taken into account, we have that
+                 1  Variational wave functions for frustrated magnetic models          11
+                                 ∑
+    |pBCS⟩ =      ∑                    fR1,R′1 . . . fRn,R′nΘR1,R′1 . . . ΘRn,R′n|0⟩,       (1.25)
+                   R1<...<Rn    P (R′)
+
+where n = N/2 and P (R′) represents the permutations of the n sites R′k  not
+belonging to the set {R}, satisfying Rk < R′k  for every k. The sum deﬁnes all
+the (N − 1)!! partitions of the N  sites into pairs.
+    On the other hand, the bosonic RVB  wave function may be expressed in
+terms of the spin-lowering operator, S−R , as
+ |RV B⟩ =      ∑             ∑     fbosR1,R′1 . . . fbosRn,R′n(S−
+                                                            R′1 − S−R1) . . . (S−R′n − S−Rn)|F ⟩,
+               R1<...<Rn    P (R′)
+                                                                                              (1.26)
+where  the  sum  has  the  same  restrictions  as  before  and  |F ⟩  is  the  (fully  po-
+larized)  ferromagnetic  state.  In  the  bosonic  representation,  a  valence-bond
+singlet is antisymmetric on interchanging the two sites and, therefore, a direc-
+tion must be speciﬁed. The condition Rk < R′k  ﬁxes the phase (i.e., the sign)
+of the  RVB wave function. In order to make contact between the two repre-
+sentations,  we  express  |F ⟩  and  S−R  in  terms  of  fermionic  operators,  namely
+|F ⟩ = c†1,↑ . . . c†N,↑|0⟩ and S−R  = c†R,↓cR,↑. Then
+                               ∑
+    |RV B⟩ =      ∑                   ǫ{R,R′}fbosR1,R′1 . . . fbosRn,R′nΘR1,R′1 . . . ΘRn,R′n|0⟩,
+                 R1<...<Rn    P (R′)
+                                                                                              (1.27)
+where  ǫ{R,R′}  =  ±1  is  a  conﬁguration-dependent  sign  arising  from  the  re-
+ordering of the fermionic operators (1, . . . N) → (R1, R′1 . . . Rn, R′n). The two
+representations are therefore equivalent only if
+
+                      ǫ{R,R′} fR1,R′1 . . . fRn,R′n  = fbosR1,R′1 . . . fbosRn,R′n                   (1.28)
+
+for all the valence-bond conﬁgurations. In general, for a given fbosR,R′, this con-
+dition cannot be satisﬁed by any choice of fR,R′. Remarkably, this is however
+possible  for  the  short-range RVB  state  [38, 39],  where  only  nearest-neighbor
+sites are coupled by fbosRk,R′
+                                 k  = 1. Indeed, by using the Kasteleyn theorems [40],
+it is possible to prove that Eq. (1.28) can be fulﬁlled on all planar graphs (for
+example  in  short-range  RVB  states  on  lattices  with  open  boundary  condi-
+tions). In fact, the left-hand side of Eq. (1.28) is a generic term in the Pfaﬃan
+of the matrix                              {   fR,R′     for R < R′,
+                          M(R, R′) =          −fR′,R    for R > R′.                           (1.29)
+
+As a consequence, following the arguments of Kasteleyn, it is always possible
+to orient all the bonds in such a way that in all cycles of the transition graph
+the number of bonds oriented in  either directions is odd  [40]. Notice that the
+latter way to orient the bonds will in general be diﬀerent from the  one used
+in Eq. (1.26). Thus we deﬁne fR,R′  = 1 (with R < R′) if the bond is oriented
+from R to R′, and fR,R′  = −1 otherwise. In summary, in order to deﬁne the
+12          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+fermionic  pairing function  fR,R′  once  we  know the oriented planar graph, it
+is necessary to:
+
+•    label the sites according to their lexicographical order,
+•    orient the bonds in order to meet the Kasteleyn prescription, and
+•    take  fR,R′   =  1  for  the  bond  oriented  from  R  to  R′,  and  fR,R′   =  −1
+    otherwise.
+
+    This construction is strictly valid only for planar graphs, namely for graphs
+without  intersecting  singlets,  implying  that  open  boundary  conditions  must
+be  taken.  In  this  case  it  is  known  that  a  unique  short-range RVB  state  can
+be constructed. Periodic boundary conditions imply the existence of four de-
+generate states,  which  are obtained  by  inserting  a  cut  (changing the  sign  of
+the  pairing  function  on  all  bonds  intersected)  that  wraps  once  around  the
+system,  in  the  x,  y  or  both  directions  [39].  These  diﬀerent  states  have  the
+same bulk properties and, despite the fact that it would be possible to obtain
+a precise correspondence between bosonic and fermionic states, their physical
+properties can be obtained by considering a single (bosonic or fermionic) wave
+function.
+
+
+1.5  Antiferromagnetic order
+
+In the preceding sections we have considered the mean-ﬁeld Hamiltonian (1.3)
+containing only hopping and pairing terms. In this case, even by considering
+the  local SU(2)  symmetries  described above, it  is  not possible  to  generate a
+magnetic  order  parameter. The  most natural way to  introduce an antiferro-
+magnetic order is by adding to the BCS Hamiltonian of Eq. (1.3) a magnetic
+ﬁeld
+                                HBCS+AF  = HBCS + HAF .                                 (1.30)
+Usually, the antiferromagnetic mean-ﬁeld order parameter is chosen is chosen
+to lie along the z-direction [41],
+                                      ∑
+                     HAF  = ∆AF            eiQ·R(c†R,↑cR,↑ − c†R,↓cR,↓),                    (1.31)
+                                        R
+where  Q  is  the  antiferromagnetic  wave  vector  (e.g.,  Q  =  (π, π)  for  the  N´eel
+state). However, in this case, the Gutzwiller-projected wave function obtained
+from the ground state of Eq. (1.30) overestimates the correct magnetic order
+parameter (see section 1.6.2), because important quantum ﬂuctuations are ne-
+glected. A more appropriate description which serves to mitigate this problem
+is  obtained  by  the  introduction  of  a  spin  Jastrow  factor  J  which  generates
+ﬂuctuations  in  the  direction  orthogonal  to  that  of  the  mean-ﬁeld  order  pa-
+rameter [42,43]. Therefore, we take a staggered magnetic ﬁeld ∆AF  along the
+x axis,
+                 1  Variational wave functions for frustrated magnetic models          13
+                                      ∑
+                     HAF  = ∆AF            eiQ·R(c†R,↑cR,↓ + c†R,↓cR,↑),                    (1.32)
+                                        R
+and consider a long-range spin Jastrow factor J                   
+
+                            J  = exp1       ∑                      ,                             (1.33)
+                                           2 R,R′ vR−R′SzRSzR′
+
+vR−R′ being variational parameters to be optimized by minimizing the energy.
+The  Jastrow  term  is  very  simple  to  compute  by  employing  a  random  walk
+in  the  conﬁguration  space  |x⟩  =  c†R1,σ1 . . . c†RN,σN |0⟩  deﬁned  by  the  electron
+positions  and  their  spin  components  along  the  z  quantization  axis,  because
+it represents only a classical  weight acting on the conﬁguration. Finally, the
+variational ansatz  is given by
+                      |pBCS + AF ⟩ = J PSz=0PG|BCS + AF ⟩,                     (1.34)
+where  PSz=0  is  the  projector  onto  the  Sz  =  0  sector  and  |BCS + AF ⟩  is
+the ground state of the Hamiltonian (1.30). It should be emphasized that this
+wave function breaks the spin symmetry, and thus, like a magnetically ordered
+state, it is not a singlet. Nevertheless, after projection onto the subspace with
+Sztot  = 0, the  wave function  has  ⟨SxR⟩ = ⟨SyR⟩ = ⟨SzR⟩ = 0. Furthermore, the
+correlation functions ⟨SxRSxR′⟩ and ⟨SyRSyR′⟩ have the same behavior, and hence
+the staggered magnetization lies in the x−y plane [42].
+    The mean-ﬁeld Hamiltonian (1.30) is quadratic in the fermionic operators
+and can be diagonalized readily in real space. Its ground state has the general
+form                                                                       
+                                         1      ∑                           |0⟩,           (1.35)
+               |BCS + AF ⟩ = exp            2              R,R′c†R,σc†R′,σ′
+                                              R,R′,σ,σ′ fσ,σ′
+where  the  pairing  function  fσ,σ′R,R′  is  an  antisymmetric  2N  × 2N  matrix.  We
+note that in the case of the standard BCS Hamiltonian, with ∆AF  = 0 or even
+with ∆AF  along z, f ↑,↑R,R′  = f ↓,↓R,R′  = 0, whereas in the presence of a magnetic
+ﬁeld  in  the  x−y  plane  the  pairing  function  acquires  non-zero  contributions
+also in this triplet channel. The technical diﬃculty when dealing with such a
+state is that, given a generic conﬁguration with a deﬁnite z-component of the
+spin, |x⟩ = c†R1,σ1 . . . c†RN,σN |0⟩, one has
+                                 ⟨x|BCS + AF ⟩ = P f[F],                                   (1.36)
+where P f[F] is the Pfaﬃan of the pairing function[] [                  ]
+
+                    F  =     [f(↑, Rα; ↑, Rβ)] [f(↑, Rα; ↓, R′β)] ,                  (1.37)
+                                f(↓, R′α; ↑, Rβ)      f(↓, R′α; ↓, R′β)
+
+in which the matrix F has been written in terms of N × N  blocks and Rα and
+R′α are respectively the positions of the up and down spins in the conﬁguration
+|x⟩ [44].
+14          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig. 1.1. Left panels: comparison between exact (empty circles) and variational (full
+dots) results for the spin structure factor S(q) on a chain with 30 sites. Right panel:
+variational  results  for  the spin  structure factor  S(q)  for 122  sites  and  J2/J1  ≥ 0.5.
+Inset:  position  of  the  maximum  of  S(q),  indicated  by  θ,  as  a  function  of  the  ratio
+J2/J1  (full  dots).  For  comparison,  the  DMRG  results  of  Ref.  [8]  are  also  shown
+(empty triangles).
+
+1.6  Numerical  Results
+
+In this section, we report numerical results obtained by the variational Monte
+Carlo method for the one- and two-dimensional lattices. The variational pa-
+rameters  contained  in  the  BCS  and  BCS+AF  mean-ﬁeld  Hamiltonians  of
+Eqs.  (1.3)  and  (1.30),  as  well  as  the  ones  contained  in  the  spin  Jastrow
+factor,  (1.33),  can  be  obtained  by  the  optimization  technique  described  in
+Ref. [45].
+
+1.6.1  One-dimensional lattice
+
+We begin by considering the one-dimensional case, where the high level of ac-
+curacy of the pBCS wave function can be veriﬁed by comparison with Lanczos
+and  DMRG  results.  We  consider  the  Hamiltonian  (1.1)  on  a  chain  with  N
+sites  and  periodic  boundary  conditions,  and  ﬁrst  discuss  in  some  detail  the
+parametrization of the wave function. For J2 = 0, a very good variational state
+is  obtained simply  by  projecting the free-electron Slater  determinant, where
+ǫk  = −2t cos k  [46]. Then, in one dimension, the nearest-neighbor BCS pair-
+ing ∆1  is irrelevant, and, in order to improve the variational energy, a third-
+neighbor BCS pairing ∆3  must be considered in addition; a second-neighbor
+pairing term ∆2, like the chemical potential, violates the Marshall-Peierls sign
+rule,  which  must  hold  at  J2  =  0,  and  thus  is  not  considered.  To  give  some
+indication  of  the  accuracy  of  the  wave  function,  we  note  that  for  N  =  30,
+the energy per site of the projected Fermi sea is E/J1 = −0.443060(5), while
+                 1  Variational wave functions for frustrated magnetic models          15
+
+by optimizing ∆1 and ∆3 one obtains E/J1 = −0.443934(5), the exact result
+being E0/J1 = −0.444065.
+    When both the chemical potential and ∆2 vanish, the particle-hole trans-
+formation Ph  (section  1.3)  is  a  symmetry  of  the  BCS  Hamiltonian. In  ﬁnite
+chains, the BCS ground state is unique only if the appropriate boundary con-
+ditions  are  adopted  in  HBCS:  if,  for  example,  N  =  4l + 2  with  integer  l,
+periodic boundary conditions (PBC) should be used, while the imposition of
+antiperiodic boundary  conditions  (APBC) causes  four  zero-energy modes  to
+appear in the single-particle spectrum. By ﬁlling these energy levels, we can
+form six orthogonal BCS ground states in the Sz = 0 subspace, which, in the
+thermodynamic limit, are degenerate with the ground state of the BCS Hamil-
+tonian with PBC. However, two of these states have the wrong particle-hole
+quantum  number  and are  therefore  annihilated by  the  Gutzwiller  projector.
+If  the  remaining  four  BCS  states  (three  singlets  and  one  triplet)  are  still
+orthogonal  after  projection,  one  may  infer  either  the  presence  of  a  gapless
+excitation spectrum or of a ground-state degeneracy. We have built these ﬁve
+projected  states  (one  with  PBC  and  four  with  APBC)  for  a  N  =  30  chain
+and variational parameters appropriate for J2 = 0. Two of them belong to the
+symmetry subspace of the ground state and represent the same physical wave
+function (their overlap is |⟨Ψ1|Ψ2⟩| = 0.999), two of them are singlets with mo-
+mentum π relative to ground state and again show an extremely large overlap
+(|⟨Ψ3|Ψ4⟩|  =  0.921),  and  the  remaining  state  is  a  triplet  with  momentum  π
+relative to the ground state. Therefore only three independent states can be
+obtained by this procedure. It is remarkable that by optimizing the parame-
+ters for the ground state, and without any additional adjustable parameters,
+these three variational states have overlap higher than 98.7% with the exact
+eigenstates of the Heisenberg Hamiltonian in the lowest levels of the  confor-
+mal tower of states [47], thereby reproducing with high accuracy the ground
+state and the lowest singlet and triplet modes.
+    By increasing the frustrating interaction, the parameters ∆1 and ∆3 (both
+real) grow until a divergence at J2/J1 ∼ 0.15. For larger values of J2/J1, the
+band structure changes: here ǫk  = −2t′ cos 2k − µ and a  non-vanishing BCS
+pairing is found, leading to a ﬁnite gap in the BCS spectrum, Ek = √ǫ2k + ∆2k.
+In  this  regime,  although  the  variational  wave  function  is  translationally  in-
+variant, it shows a long-range order in the dimer-dimer correlations (see  be-
+low). Similar behavior has been also discussed in Ref. [48] for a complex wave
+function on ladders with an odd number of legs. The variational parameters
+appropriate for this regime correspond to a gapped BCS single-particle spec-
+trum for both PBC and APBC, and then only two states can be constructed.
+However, the symmetry subspace of the variational wave function depends on
+the  choice of boundary conditions, implying a ground-state degeneracy. In a
+chain  of  N  =  30  sites  and  for  J2/J1  =  0.4,  we  found  that  the  two  singlets
+which  collapse  in  the  thermodynamic  limit  (due  to  the  broken translational
+symmetry) have overlaps higher than 99% with the two pBCS wave functions
+corresponding to the same variational parameters and diﬀerent boundary con-
+16          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  1.2.  Left  panels:  dimer-dimer correlations  as  a  function  of  distance  for  exact
+(empty circles)  and variational (full dots) calculations on a chain of 30 sites. Right
+panel:  dimer  order  parameter  of  Eq.  (1.40)  as  a  function  of  the  ratio  J2/J1  for
+N  = 30, 50, and 150; the extrapolation to the N  → ∞ limit is also shown, together
+with the DMRG results of Ref. [8].
+
+
+ditions. This shows that the pBCS class of wave functions is able to describe
+valence-bond crystals and broken-symmetry states. By increasing further the
+ratio  J2/J1,  beyond  0.5  we  found  that,  while  the  bare  dispersion  is  again
+ǫk = −2t cos k, ∆2 acquires a ﬁnite value (together with ∆1 and ∆3), showing
+both dimerization and short-range incommensurate spin correlations.
+    The primary drawback of the variational scenario is that the critical point
+for  the  transition  from  the  gapless  ﬂuid  to  the  dimerized  state  is  predicted
+around  J2/J1  ∼  0.15  (where  the  best  singlet  variational  state  is  the  fully
+projected  Fermi  sea),  considerably  smaller  than  the  known  critical  point
+J2/J1  ∼  0.241.  This  estimate  does  not  change  appreciably  on  considering
+further parameters in the BCS Hamiltonian (1.3), probably because the vari-
+ational  wave  function  does  not  describe  adequately  the  backscattering  term
+which  is  responsible  for  the  transition  [49].  In  order  to  improve  this  aspect,
+it  is  necessary to  include  the  spin  Jastrow factor  of  Eq.  (1.33)  (without  the
+mean-ﬁeld  magnetic  parameter  ∆AF ).  In  this  way,  although  the  variational
+state is no longer a singlet, the value of the square of the total spin ⟨S2⟩ re-
+mains very small (less than 0.002 and 0.02 for 30 and 122 sites, respectively)
+and no long-range magnetic order is generated. The Jastrow factor is particu-
+larly important in the gapless regime: despite the fact that the gain in energy
+with respect to the singlet state is less than 10−4J1 (speciﬁcally, for J2 = 0 we
+obtain E/J1  = −0.444010(5)), this  correction is  able  to  shift  the  transition,
+always  marked  by  the  divergence  of  the  BCS  pairings,  to  J2/J1  ∼  0.21,  a
+value much closer to the exact result. A ﬁnite value of the chemical potential
+is generated for 0.22 < J2/J1 < 0.5.
+                 1  Variational wave functions for frustrated magnetic models          17
+
+    Let us now investigate the physical properties of the variational wave func-
+tion  by  evaluating  some  relevant  correlation  functions.  The  spin  structure
+factor is deﬁned as
+                            S(q) =  1     ∑
+                                      N   R,R′ eiq(R−R′)⟨SzRSzR′⟩.                            (1.38)
+
+While true long-range magnetic order cannot be established in one-dimensional
+systems, for J2/J1 ≪ 1 the ground state is quasi-ordered, by which is meant
+that it sustains zero-energy excitations and S(q) displays a logarithmic diver-
+gence at q = π. In Fig. 1.1, we show the comparison of the spin structure fac-
+tor for an exact calculation on N  = 30 and for the variational wave function.
+Remarkably,  the  variational  results  deliver  a  very  good  description  of  S(q)
+in  all  the  diﬀerent  regimes:  for  small  J2/J1,  where  the  spin  ﬂuctuations  are
+commensurate and there is a quasi-long-range order, for 0.21 < J2/J1 < 0.5,
+where  the  spin  ﬂuctuations  are  still  commensurate  but  short-range, and  for
+J2/J1 > 0.5, where they are incommensurate and the maximum of S(q) moves
+from q = π at J2/J1 = 0.5 to q = π/2 for J2/J1 → ∞. Indeed, it is known that
+the  quantum  case  is  rather  diﬀerent  from  its  classical counterpart [8]:  while
+the latter shows a spiral state for J2/J1 > 0.25, with a pitch angle θ given by
+cos θ = −J1/4J2, the former maintains commensurate ﬂuctuations at least up
+to the Majumdar-Ghosh point. The behavior of S(q) for a large lattice with
+122 sites and J2/J1 > 0.5 is shown in Fig. 1.1, where we ﬁnd good agreement
+with previous numerical results based upon the DMRG technique [8].
+    In the one-dimensional J1−J2 model, there is clear evidence for a Berezinskii-
+Kosterlitz-Thouless  transition  on  increasing  the  ratio  J2/J1  from  a  gapless
+Luttinger  liquid  to  a  dimerized  state  that  breaks  the  translational  symme-
+try. In order to  investigate the possible  occurrence of a dimerized phase, we
+analyze the dimer-dimer correlation functions of the ground state,
+        Θ(R − R′) = ⟨SzRSzR+xSzR′SzR′+x⟩ − ⟨SzRSzR+x⟩⟨SzR′SzR′+x⟩.            (1.39)
+While this deﬁnition considers only the z component of the spin operators, in
+the  presence  of  a  broken spatial  symmetry  the  transverse components  must
+also  remain  ﬁnite  at  large  distances,  displaying  also  a  characteristic  alter-
+nation.  By  contrast,  in  the  gapless  regime,  the  dimer  correlations  decay  to
+zero  at  large  distances.  The  diﬀering  behavior  of  these  correlations  is  easy
+to  recognize,  with  oscillatory  power-law  decay  in  the  Luttinger  regime  and
+constant-amplitude oscillations in the dimerized phase. Figure 1.2 illustrates
+the comparison of the dimer-dimer correlations (1.39) between the exact and
+the variational results on a chain with 30 sites. Also for this quantity we obtain
+very good agreement for all values of the frustrating superexchange J2, both
+in the  gapless and in the  dimerized regions. Following Ref. [8], it  is  possible
+by ﬁnite-size scaling to obtain an estimate of the dimer order parameter from
+the long-distance behavior of the dimer-dimer correlations,
+                   d2 = 9   lim
+                            |R|→∞ |(Θ(R − x) − 2Θ(R) + Θ(R + x)|,                (1.40)
+18          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  1.3.  Upper left panel: energy per site as a function of cluster size N, showing
+exact  results  (full  squares),  variational  results  obtained  by  considering  Eqs.  (1.30)
+and (1.32) with  the spin Jastrow  factor  (1.33)  (full circles),  and  variational  results
+obtained with Eqs. (1.30) and (1.31) (full triangles). The results obtained by optimiz-
+ing the pairing function f bosR,R′  of the bosonic representation, described in section 1.4,
+are also shown (empty circles) [53]. Lower left panel: staggered  magnetization with
+the same notation as in the upper panel.
+Right panel: static structure factor S(q) for a cluster with N  = 242 (tilted by 45◦):
+variational results for the state of Eqs. (1.30) and (1.32) with a long-range Jastrow
+factor (full dots) and for the wave function of Eqs. (1.30) and (1.31) with a nearest-
+neighbor  Jastrow  factor  (empty  triangles).  Lower  inset:  detail  at  small  momenta.
+Upper inset:  square of  total  spin  ⟨S2⟩  as  a  function  of  N  for  the  two  states,  using
+the same symbols.
+
+
+where the factor 9 is required to take into account the fact that in Eq. (1.39) we
+considered only the z component of the spin operators. In Fig. 1.2, we present
+the  values  of  the  dimer  order  parameter  as  a  function  of  J2/J1  for  three
+diﬀerent sizes of the chain, and also the extrapolation in the thermodynamic
+limit, where the agreement with the DMRG results of Ref. [8] is remarkable.
+
+1.6.2  Two-dimensional lattice
+
+We move now to consider the two-dimensional case, starting with the unfrus-
+trated  model  (J2  =  0),  for  which  exact  results  can  be  obtained  by  Monte
+Carlo  methods  [50, 51, 52].  In  the  thermodynamic  limit,  the  ground  state
+is  antiferromagnetically  ordered  with  a  staggered  magnetization  reduced  to
+approximately  60%  of  its  classical  value,  namely  M  ≃  0.307  [51, 52].  This
+quantity can be  obtained both from the spin-spin correlations at the  largest
+distances  and  from  the  spin  structure  factor  S(q)  at  q  =  (π, π).  In  the  fol-
+lowing, we will consider the former deﬁnition and will calculate the isotropic
+correlations ⟨SR · SR′⟩, because this quantity is known to have smaller ﬁnite-
+size  eﬀects  [50, 51].  For  the  unfrustrated  case,  the  best  wave  function  has
+                  1  Variational wave functions for frustrated magnetic models          19
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  1.4.  Left panel: spin-spin correlations at the largest distances as a function of
+the ratio J2/J1 for diﬀerent cluster sizes N. Inset: ﬁnite-size scaling for J2/J1 = 0.42
+(empty  triangles),  0.44  (full  triangles),  0.46  (empty  squares),  0.48  (full  squares),
+0.50  (empty  circles),  and  0.52  (full  circles).  Right  panel:  spin-spin  correlations  at
+the largest distances for J2/J1 > 0.7.
+
+
+ǫk   =  −2t(cos kx  + cos ky)  and  a  pairing  function  with  dx2−y2  symmetry,
+∆x2−y2k         = ∆1(cos kx −cos ky) (possibly also with higher harmonics connecting
+opposite sublattices). The quantity ∆AF  in Eq. (1.32) has a ﬁnite value and
+the spin Jastrow factor (1.33) has an important role.
+    Figure  1.3  shows the  comparison of  the  variational calculations  with  the
+exact  results,  which  are  available  for  rather  large  system  sizes.  In  the  un-
+frustrated  case,  the  bosonic  representation  is  considerably  better  than  the
+fermionic  one:  the  accuracy  in  the  energy  is  around  0.06%  and  the  sublat-
+tice magnetization is also very close to the exact value [34, 53]. However, the
+fermionic state deﬁned by Eqs. (1.30) and (1.32), in combination with the spin
+Jastrow factor, also provides a very good approximation to the exact results
+(energy per site and staggered magnetization), whereas the wave function de-
+ﬁned by Eqs. (1.30) and (1.31) is rather inaccurate. It should be emphasized
+that when the Jastrow factor is included, the slopes of the ﬁnite-size scaling
+functions  are also remarkably similar to  the exact ones, both for  the  energy
+per  site  e0  and  for  the  magnetization  M.  This  implies  that  the  pBCS  wave
+function provides an accurate estimate of the spin velocity c, of the transverse
+susceptibility  χ⊥,  and as  a  consequence of the  spin stiﬀness,  ρs  = c2χ⊥.  By
+contrast,  the  wave  function  without  the  Jastrow factor  leads  to  a  vanishing
+spin velocity. We note that in this case the staggered magnetization M  ≃ 0.365
+is also overestimated in the thermodynamic limit.
+    The  functional  form  of  the  Jastrow  factor  at  long  ranges,  which  can  be
+obtained  by  minimizing  the  energy,  is  necessary  to  reproduce  correctly  the
+small-q  behavior  of the  spin-structure  factor  S(q),  mimicking  the  Goldstone
+modes typical of a broken continuous symmetry [42]. Indeed, it is clear from
+20          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+Fig. 1.3 that only with a long-range spin Jastrow factor it is possible to obtain
+S(q)  ∼  |q|  for  small  momenta,  consistent  with  a  gapless  spin  spectrum.  By
+contrast, with a short-range spin Jastrow factor (for example with a nearest-
+neighbor  term),  S(q)  ∼  const  for  small  q,  which  is  clearly  not  correct  [42].
+Finally,  it  should  be  emphasized  that  the  combined  eﬀects  of  the  magnetic
+order  parameter  ∆AF   and  the  spin  Jastrow  factor  give  rise  to  an  almost
+singlet  wave  function,  strongly  reducing  the  value  of  ⟨S2⟩  compared  to  the
+case without a long-range Jastrow term (see Fig. 1.3).
+    On  increasing  the  value  of  the  frustrating  superexchange  J2,  the  Monte
+Carlo  method  is  no  longer  numerically  exact  because  of  the  sign  problem,
+whereas the variational approach remains easy to apply. In Fig. 1.4, we present
+the results for the spin-spin correlations at the maximum accessible distances
+for  J2/J1  ≤  0.52.  It  is  interesting  to  note  that  when  J2/J1  >  0.4,  a  sizable
+energy  gain may  be  obtained  by  adding  a  ﬁnite  pairing  connecting  pairs  on
+the same sublattice with dxy symmetry, namely ∆k = ∆x2−y2k        + ∆xyk   [54]. The
+mean-ﬁeld  order  parameter  ∆AF  remains  ﬁnite  up  to  J2/J1  ∼  0.5,  whereas
+for  J2/J1  >  0.5  it  goes  to  zero  in  the  thermodynamic  limit.  Because  the
+Jastrow factor is not expected to destroy the long-range magnetic order, the
+variational technique predicts that antiferromagnetism survives up to higher
+frustration ratios than expected [12], similar to the outcome of a Schwinger bo-
+son calculation [55]. The magnetization also remains ﬁnite, albeit very small,
+up to  J2/J1  = 0.5 (see  Fig. 1.4).  We  remark here  that by  using  the  bosonic
+RVB state, Beach argued that the Marshall-Peierls sign rule may hold over a
+rather large range of frustration, namely up to J2/J1 = 0.418, also implying
+a  ﬁnite  staggered magnetic  moment [37].  In  this  approach, if  one  assumes a
+continuous  transition  from  the  ordered  to  the  disordered  phase,  the  critical
+value is found to be J2/J1 = 0.447, larger than the value of Ref. [12] and much
+closer to our variational prediction. We note in this context that recent results
+obtained  by  coupled  cluster  methods  are  also  similar,  i.e.,  J2/J1  ∼  0.45  for
+a  continuous  phase  transition  between  a  N´eel  ordered  state  and  a  quantum
+paramagnet [56].
+    In the regime of large J2/J1 (i.e., J2/J1 > 0.65), collinear order with pitch
+vectors  Q  =  (0, π)  and  Q  =  (π, 0)  is  expected.  The  pBCS  wave  function
+is  also  able  to  describe  this  phase  through  a  diﬀerent  choice  for  the  bare
+electron dispersion, namely ǫk = −2t′[cos(kx + ky) + cos(kx − ky)] and ∆k =
+∆1 cos kx + ∆2[cos(kx + ky) − cos(kx − ky)],  with  ∆1  →  0  for  J1/J2  →  0.
+Further, the antiferromagnetic wave vector Q in Eq. (1.32) is Q = (π, 0). The
+variational wave  function  breaks  the  reﬂection  symmetry  of  the  lattice  and,
+in  ﬁnite  systems,  its  energy  can  be  lowered  by  projecting  the  state  onto  a
+subspace of deﬁnite  symmetry. The  results  for the spin-spin correlations are
+shown in Fig. 1.4. By decreasing the value of J2/J1, we ﬁnd clear evidence of
+a  ﬁrst-order phase  transition, in  agreement with  previous  calculations  using
+diﬀerent approaches [17, 19].
+    For  0.5  <  J2/J1  <  0.65, the  best  variational wave function  has  no  mag-
+netic order (∆AF  = 0 and no Jastrow factor) and the BCS Hamiltonian has
+                   1  Variational wave functions for frustrated magnetic models          21
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  1.5.  Comparison  between  exact  and  variational  results  on  a  6 × 6  lattice.
+The  pBCS  wave  function  has  ∆AF   =   0  and  no  Jastrow  factor.  Upper  panel:
+average  sign  ⟨s⟩  of  Eq.  (1.41)  (full  circles);  the  Marshall-Peierls  sign,  ⟨s⟩MA   =
+∑
+   x |⟨x|Ψ0⟩|2sign {⟨x|Ψ0⟩(−1)N↑(x)}, is also shown (full triangles). Middle panel: ac-
+curacy  of  the  ground-state  energy,  ∆E/E0  =  (E0  − EpBCS)/E0,  where  E0  and
+EpBCS  are the exact and the variational energies, respectively. Lower panel: overlap
+between  the  exact  |Ψ0⟩  and  variational  |pBCS⟩  states  (full  circles).  The  norm  of
+the projection of the variational state onto the subspace spanned by the two lowest-
+energy states in the same symmetry sector is also shown (full squares) close to the
+ﬁrst-order transition to the collinear state.
+
+
+ǫk  =  −2t(cos kx + cos ky)  and  ∆k  =  ∆x2−y2k         + ∆xyk  ,  where  ∆x2−y2k         connects
+pairs on opposite sublattices while ∆xyk   is for same sublattice. With this spe-
+ciﬁc  electron pairing, the signs of the wave function  are diﬀerent from those
+
+
+Table  1.1.  Energies  per  site  for  a  6 × 6  lattice.  EpBCS  obtained  from  the  pBCS
+wave  function  (with  ∆AF  =  0  and  no  Jastrow  factor),  ELR−RV B  from  the  long-
+range bosonic RVB state, optimizing just one parameter using the master-equation
+method  [58],  and  ESR−RV B  obtained  by  diagonalizing  the  J1−J2  model  in  the
+nearest-neighbor valence-bond basis [57]. The exact results E0  are also reported.
+
+                  J2/J1     ESR−RV B     ELR−RV B     EpBCS             E0
+                  0.30       -0.54982        -0.5629(5)     -0.55569(2)     -0.56246
+                  0.35       -0.53615        -0.5454(5)     -0.54134(1)     -0.54548
+                  0.40       -0.52261        -0.5289(5)     -0.52717(1)     -0.52974
+                  0.45       -0.50927                               -0.51365(1)     -0.51566
+                  0.50       -0.49622                               -0.50107(1)     -0.50381
+                  0.55       -0.48364                               -0.48991(1)     -0.49518
+                  0.60       -0.47191                               -0.47983(2)     -0.49324
+22          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  1.6.  Left  panels:  dimer-dimer  correlations  as  a  function  of  the  Manhattan
+distance for exact (empty circles) and variational (full dots) calculations on a 6 × 6
+cluster. Right panel: ﬁnite-size scaling of the dimer order parameter for J2/J1 = 0.55.
+
+
+predicted by the Marshall-Peierls rule and are much more similar to the exact
+ones. We deﬁne
+
+                    ⟨s⟩ = ∑     |⟨x|pBCS⟩|2sign {⟨x|pBCS⟩⟨x|Ψ0⟩} ,                 (1.41)
+                             x
+
+where |pBCS⟩ and |Ψ0⟩ are the variational and the exact states, respectively.
+This quantity is shown in Fig. 1.5, together with the Marshall-Peierls sign, for
+a 6 × 6 lattice. The variational energy, the very large overlap with the exact
+ground  state,  and  the  dimer-dimer  correlations  shown  in  Figs.  1.5  and  1.6,
+all reﬂect the extremely high accuracy of this state in the strongly frustrated
+regime. On small clusters, the overlap between the variational wave function
+and  the  ground  state  deteriorates  for  J2/J1  >  0.55.  This  may  be  a  conse-
+quence  of  the  proximity to  the  ﬁrst order  transition, which  marks the  onset
+of collinear magnetic order, and implies a mixing of the two ﬁnite-size ground
+states corresponding to the coexisting phases.
+    In Table 1.1, we  report the comparison between the energies of  the  non-
+magnetic  pBCS  wave  function  and  two  bosonic  RVB  states. The  ﬁrst  is  ob-
+tained  by  a  full  diagonalization of  the  J1−J2  model  in  the  nearest-neighbor
+valence-bond basis, namely by optimizing all the amplitudes of the indepen-
+dent valence-bond conﬁgurations without assuming the particular factorized
+form  of  Eq.  (1.26)  [57].  Although  this  wave  function  contains  a  very  large
+number  of  free  parameters,  its  energy  is  always  higher  than  that  obtained
+from  the  pBCS  state,  showing  the  importance  of  having  long-range  valence
+bonds. A further drawback of this approach is that it is not possible to perform
+calculations on large system sizes, the upper limit being N  ∼ 40. The second
+RVB  state  is  obtained  by  considering  long-range  valence  bonds,  with  their
+amplitudes  given by  Eq. (1.26)  and optimized  by  using  the master-equation
+                  1  Variational wave functions for frustrated magnetic models          23
+
+                                         VOMoO4                  Li2VOSiO4
+
+                              Q=(π,π)                    Q=(π,0),(0,π)
+                              AF Neel             SL       AF Coll.
+
+                            0.0                           ~0.5       ~0.7J  /J12
+
+                                            κ−(ET)2Cu2(CN)3
+                                       Cs2CuCl               Isotropic
+                            1D                                                Triangular4
+                                  SL              SL        AFLRO
+
+                            0.0                           ~0.65      ~0.8      1.0J’/J
+Fig.  1.7.  Upper  panel:  phase  diagram  of  the  J1−J2  model  on  the  square  lat-
+tice, as deduced from  the variational  approach. Lower panel: phase diagram  of the
+anisotropic  triangular  lattice  from  Ref.  [64].  The  approximate  locations  of  some
+relevant materials are indicated by the arrows.
+
+
+scheme [58]. While this wave function is almost exact in the weakly frustrated
+regime,  its  accuracy  deteriorates  on  raising  the  frustrating  interaction,  and
+for J2/J1 > 0.425 the minus-sign problem precludes the possibility of reliable
+results. On the other hand, the pBCS state (without antiferromagnetic order
+or  the  Jastrow  term)  becomes  more  and  more  accurate  on  approaching  the
+disordered  region.  Remarkably,  for  J2/J1  =  0.4,  the  energy  per  site  in  the
+thermodynamic  limit  obtained with  the  long-range bosonic  wave function  is
+E/J1 = −0.5208(2), which is very close to and only slightly higher than that
+obtained from the fermionic representation, E/J1 = −0.5219(1).
+    In the disordered phase, the pBCS wave function does not break any lattice
+symmetries  (section  1.3)  and  does  not  show any  tendency  towards a  dimer-
+ization. Indeed, the dimer order parameter d (calculated from the correlations
+at  the  longest  distances)  vanishes  in  the  thermodynamic  limit,  as  shown  in
+Fig. 1.6, implying a true spin-liquid phase in this regime of frustration. This
+fact  is  in  agreement with  DMRG  calculations  on  ladders  with  odd  numbers
+of legs, suggesting a vanishing  spin gap for all values of J2/J1  [59], in sharp
+contrast to the dimerized phase, which has a ﬁnite triplet gap.
+    Taking together  all of the  above results, it is  possible  to  draw the  (zero-
+temperature) phase diagram generated by the variational approach, and this
+is shown in Fig. 1.7.
+    We  conclude  by  considering  the  important  issue  of  the  low-energy  spec-
+trum. In two dimensions, it has been argued that the ground state of a spin-1/2
+system is either degenerate or it sustains gapless excitations [60], in analogy
+to the one-dimensional case [61]. In Ref. [62], it has been shown that the wave
+function with both dx2−y2 and dxy parameters could have topological order. In
+fact, by changing the boundary conditions of the BCS Hamiltonian, it should
+be  possible  to  obtain four  diﬀerent projected states  which in  the  thermody-
+namic  limit  are  degenerate  and  orthogonal  but,  however,  not  connected  by
+any local spin operator. In this respect, it has been argued more recently that
+24          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  1.8.  Nearest-neighbor pairing  function consistent  with  the sign  convention of
+the  short-range  RVB  state  in  the  triangular  lattice:  solid  (dashed)  lines  represent
+positive  (negative)  values.  Note  that  the  unit  cell  contains  two  sites,  indicated  by
+empty and full circles.
+
+
+a topological degeneracy may be related to the signs of the wave function and
+cannot be obtained for states satisfying the Marshall-Peierls rule [63].
+    In  the  spin-liquid  regime,  the  simultaneous  presence  of  ∆x2−y2k         and  ∆xyk
+could  shift  the  gapless  modes  of  the  unprojected  BCS  spectrum  Ek  from
+(±π/2, ±π/2) to incommensurate k-points along the Fermi surface determined
+by ǫk = 0. However, we have demonstrated recently that a particular ∆xyk   pair-
+ing,  ∆xyk    ∝  sin(2kx) sin(2ky),  may  be  imposed,  in  order  to  ﬁx  the  nodes  at
+the commensurate points (±π/2, ±π/2), without paying an additional energy
+penalty.  Once  Ek  is  connected  to  the  true  spin  excitations,  a  gapless  spec-
+trum  is  also  expected.  At  present,  within  a  pure  variational technique,  it  is
+not possible to assess the possibility of incommensurate, gapless spin excita-
+tions being present. An even more challenging problem is to understand if the
+topological states could survive at all in the presence of a gapless spectrum.
+
+
+1.7  Other frustrated  lattices
+
+In this last section, we provide a brief overview of related variational studies
+performed for other lattice structures. In particular, we discuss in some detail
+the  symmetries  of  the  variational  wave  function  on  the  anisotropic  triangu-
+lar  lattice, considered in  Ref.  [64].  In this  case, one-dimensional chains  with
+antiferromagnetic interaction J  are coupled together by a superexchange J ′,
+such that by varying the ratio J ′/J, the system interpolates between decou-
+pled chains (J ′ = 0) and the isotropic triangular lattice (J ′ = J); the square
+lattice can also be described in the limit of J = 0. The case with J ′ < J  may
+be  relevant  for  describing  the  low-temperature  behavior  of  Cs2CuCl4  [65],
+whereas  J ′  ∼  J  may  be  pertinent  to  the  insulating  regime  of  some  organic
+materials, such as κ − (ET)2Cu2(CN)3  [66].
+    In Ref. [64], it has been shown that very accurate variational wave func-
+tions  can  be  constructed,  providing  evidence  in  favor  of  two  diﬀerent  spin-
+liquid  phases,  a  gapped  one  close  to  the  isotropic  point  and  a  gapless  one
+                 1  Variational wave functions for frustrated magnetic models          25
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  1.9.  Left  panel: signs  of the real  hopping terms χR,R′  of  the U(1) Dirac  spin
+liquid on the kagome lattice [Eq. (1.43)] [69]. Solid (dashed) lines represent positive
+(negative) values. The unit cell contains six sites (three empty and three full circles
+inside the boxes). Right panel: nearest-neighbor pairing function consistent with the
+sign  convention of  the short-range RVB state in  the kagome lattice:  solid  (dashed)
+lines represent positive (negative) values. The unit cell also contains six sites in this
+case.
+
+
+close to the  one-dimensional regime, see Fig. 1.7. We  focus our attention on
+the  isotropic  point.  In  this  case,  a  natural  variational ansatz  is  the  bosonic
+short-range RVB state of Eq. (1.26) [28]. Exact numerical calculations for the
+6 × 6  isotropic  model  have  shown  that  the  overlap between  the  short-range
+RVB wave function and the ground state is very large, |⟨RV B|Ψ0⟩|2 = 0.891,
+and  also  that  the  average  sign  ⟨s⟩  =  ∑x |⟨x|Ψ0⟩|2sign {⟨x|Ψ0⟩⟨x|RV B⟩}  =
+0.971 [64] is very close to its maximal value, ⟨s⟩ = 1. We note that both the
+values of the overlap and of the average sign are much better than those ob-
+tained by a wave function that describes a magnetically ordered state, despite
+the smaller number of variational parameters [67]. Although the short-range
+RVB  state  is  a  very  good  variational  ansatz,  the  bosonic  representation  of
+this state is rather diﬃcult to handle in large clusters. Its systematic improve-
+ment by the inclusion of long-range valence bonds leads to a very severe sign
+problem, even at the variational level [28]. In this respect, following the rules
+discussed in section 1.4, it is possible to obtain a fermionic representation of
+the short-range RVB state. The signs of the pairing function fR,R′  are given
+in Fig. 1.8 for open boundary conditions. Remarkably, this particular pattern
+leads  to  a  2 × 1  unit  cell,  which  cannot  be  eliminated  by  using  local  SU(2)
+transformations  of  the  type  discussed  in  section  1.2.  The  variational  RVB
+wave function is obtained by projecting the ground state of the BCS Hamil-
+tonian, with a particular choice of the couplings: the only nonzero parameters
+are  the  chemical  potential  µ  and  the  nearest-neighbor singlet  gap  ∆R,R′,  in
+the  limit  −µ  ≫ |∆R,R′|  (so  that  the  pairing  function  is  proportional to  the
+superconducting  gap).  The  amplitude  of  the  gap  |∆R,R′|  =  ∆  is  uniform,
+while the appropriate phases are shown in Fig. 1.8. The BCS Hamiltonian is
+deﬁned  on  a  2 × 1  unit  cell  and,  therefore,  is  not  translationally  invariant.
+Despite the fact that it is invariant under an elementary translation T2 in the
+τ2 = (1/2, √3/2) direction, it is not invariant under an elementary translation
+T1  in the τ1 = (1, 0) direction. Nevertheless, this symmetry is recovered after
+26          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+the projection PG, making |pBCS⟩ translationally invariant. Indeed, one can
+combine the translation operation T1  with the SU(2) gauge transformation
+
+                                         c†R,σ → −c†R,σ                                             (1.42)
+
+for  R = m1τ1 + m2τ2  with  m2  odd.  Under  the  composite  application of  the
+transformations  T1  and  (1.42),  the  projected  BCS  wave  function  does  not
+change. Because the gauge transformation acts as an identity in the physical
+Hilbert space with singly occupied sites, |pBCS⟩ is translationally invariant.
+    Through this more convenient representation of the short-range RVB state
+by the pBCS wave function, it is possible to calculate various physical quan-
+tities  using  the  standard  variational  Monte  Carlo  method.  One  example  is
+the  very  accurate  estimate  of  the  variational energy  per  site  in  the  thermo-
+dynamic limit,  E/J  = −0.5123(1) [64]. Another  important advantage of the
+fermionic  representation  is  that  it  is  easy  to  improve  the  variational  ansatz
+in a systematic way. The variational energy can be improved signiﬁcantly by
+simply changing the chemical potential µ from a large negative value to zero,
+see Table 1.2. We note that in this case |pBCS⟩ is equivalent to a Gutzwiller-
+projected free fermion state with nearest-neighbor hoppings deﬁned in a 2 × 1
+unit  cell,  because,  through  the  SU(2)  transformation  of  Eq  (1.8),  the  oﬀ-
+diagonal pairing terms are transformed into kinetic terms. Further, the BCS
+Hamiltonian  may  be  extended  readily  to  include  long-range  valence  bonds
+by  the  simple  addition  of  nonzero  ∆R,R′  or  tR,R′  terms.  It  is  interesting  to
+note  that,  within this  approach, it  is  possible  to  obtain a  variational energy
+E/J  = −0.5357(1) lower than that obtained by starting from a magnetically
+ordered state and considered in Ref. [68], see Table 1.2.
+    Finally, projected states have been also used to describe the ground state
+of  the  Heisenberg  Hamiltonian  on  the  kagome  lattice  [69, 70].  In  this  case,
+diﬀerent  possibilities  for  the  mean-ﬁeld  Hamiltonian  have  been  considered,
+with no BCS pairing but with non-trivial ﬂuxes through the triangles and the
+hexagons of which the kagome structure is composed. In particular, the best
+variational state in this class can be found by taking
+
+                       HMF  = −    ∑           χR,R′c†R,σcR′,σ + H.c.,                      (1.43)
+                                     ⟨R,R′⟩,σ
+
+
+Table  1.2.  Variational  energy  estimated  in  the thermodynamic limit  for  the anti-
+ferromagnetic Heisenberg model on the isotropic triangular lattice (J ′ = J).
+
+                              wave function          E/J
+                              short-range RVB    −0.5123(1)
+                              RVB with µ = 0     −0.5291(1)
+                              best RVB [64]          −0.5357(1)
+                              BCS+N´eel [68]        −0.532(1)
+                 1  Variational wave functions for frustrated magnetic models          27
+
+with all the hoppings χR,R′  having the same magnitude and producing a zero
+ﬂux  through  the  triangles  and  π  ﬂux  through  the  hexagons.  One  may  ﬁx  a
+particular  gauge  in  which  all  χR,R′  are  real,  see  Fig.  1.9.  In  this  gauge, the
+mean-ﬁeld spectrum has Dirac nodes at k = (0, ±π/√3), and the variational
+state describes a U(1) Dirac spin liquid. Remarkably, this state should be sta-
+ble against dimerization (i.e., it has a lower energy than simple valence-bond
+solids),  in  contrast to  mean-ﬁeld results  [71].  Another  competing  mean-ﬁeld
+state [71], which is obtained by giving the fermions chiral masses and is char-
+acterized by a broken time-reversal symmetry (with θ  ﬂux through triangles
+and π − θ ﬂux through hexagons), is also found to have a higher energy than
+the  pure  spin-liquid  state.  In  this  context,  it  would  be  valuable  to  compare
+the  wave function proposed in Ref. [69] with the systematic improvement of
+the  short-range RVB  state  which  has  a  simple  fermionic  representation (see
+Fig. 1.9).
+
+
+1.8  Conclusions
+
+In  summary,  we  have  shown  that  projected  wave  functions  containing  both
+electronic pairing and magnetism provide an extremely powerful tool to study
+highly  frustrated  magnetic  materials.  In  particular,  these  pBCS  states  may
+describe  all  known  phases  in  one-dimensional  systems,  giving  very  accurate
+descriptions when compared to state-of-the-art DMRG calculations. Most im-
+portantly, variational wave functions may be easily generalized to treat higher
+dimensional  systems:  here  we  have  presented  in  detail  the  case  of  the  two-
+dimensional J1−J2 model, as well as some examples of other frustrated lattices
+which have been considered in the recent past.
+    The great advantage of this variational approach in comparison with other
+methods, such as DMRG, is that it can oﬀer a transparent description of the
+ground-state wave function. Furthermore, the possibility of giving a physical
+interpretation of the unprojected  BCS spectrum Ek, which is expected to be
+directly  related  to  the  true  spin  excitations,  is  very  appealing.  We  demon-
+strated that this  correspondence works very well in  one dimension,  both for
+gapless  and  for  dimerized  phases.  In  two  dimensions,  the  situation  is  more
+complicated  and  we  close  by  expressing  the  hope  that  future  investigations
+may shed further light one the fascinating world of the low-energy properties
+of disordered magnetic systems.
+
+
+Acknowledgments
+
+We have had the privilege of discussing with many people over the lifetime of
+this  project, and would like  to express our particular thanks  to  P. Carretta,
+D.  Ivanov, P.A.  Lee,  C.  Lhuillier,  F.  Mila,  G.  Misguich, D.  Poilblanc, A.W.
+Sandvik, and X.-G. Wen. We also thank M. Mambrini and K.S.D. Beach for
+28          Federico Becca, Luca Capriotti, Alberto Parola, and Sandro Sorella
+
+providing us with the energies of the bosonic RVB wave function in Table 1.1,
+A.W. Sandvik for the bosonic data shown in Fig. 1.3, and S.R. White for the
+DMRG  data  shown  in  Figs.  1.1  and    1.2.  We  acknowledge  partial  support
+from CNR-INFM.
+
+
+References
+
+  1.  J.R. Schrieﬀer, “Theory of Superconductivity”, Addison Wesley (1964).
+  2.  R.B. Laughlin, Phys. Rev. Lett. 50, 1395 (1983).
+  3.  P.W. Anderson, Mater. Res. Bull 8, 153 (1973); P. Fazekas and P.W. Anderson,
+     Philos. Mag. 30, 423 (1974).
+  4.  For  a  review  see  G.  Misguich  and  C.  Lhuillier,  in  “Frustrated  Spin  Models”,
+     Ed.  H.  T.  Diep,  World  Scientiﬁc,  New  Jersey  (2004);  see  also  G.  Misguich  in
+     this volume.
+  5.  G. Castilla, S. Chakravarty, and V.J. Emery, Phys. Rev. Lett. 75, 1823 (1995).
+  6.  R.  Melzi,  P.  Carretta,  A.  Lascialfari,  M.  Mambrini,  M.  Troyer,  P.  Millet,  and
+     F. Mila, Phys. Rev. Lett. 85, 1318 (2000).
+  7.  P.  Carretta,  N.  Papinutto,  C.  B.  Azzoni,  M.  C.  Mozzati,  E.  Pavarini,  S.
+     Gonthier, and P. Millet, Phys. Rev. B 66, 094420 (2002).
+  8.  S.R. White and I. Aﬄeck, Phys. Rev. B 54, 9862 (1996).
+  9.  S. Eggert, Phys. Rev. B 54, 9612 (1996).
+10.  C.K. Majumdar and D.K. Ghosh, J. Math. Phys. 10, 1388, (1969).
+11.  C.K. Majumdar and D.K. Ghosh, J. Math. Phys. 10, 1399 (1969).
+12.  P. Chandra and B. Doucot, Phys. Rev. B 38, 9335 (1988).
+13.  E. Dagotto and A. Moreo, Phys. Rev. Lett. 63, 2148 (1989).
+14.  R.R.P. Singh and R. Narayanan, Phys. Rev. Lett. 65, 1072 (1990).
+15.  J. Schulz, T.A. Ziman, and D. Poilblanc, J. Phys. I 6, 675 (1996).
+16.  M.P. Gelfand, R.R.P. Singh, and D.A. Huse, Phys. Rev. B 40, 10801 (1989).
+17.  R.R.P. Singh, Z. Weihong, C.J. Hamer, and J. Oitmaa, Phys. Rev. B 60, 7278
+     (1999).
+18.  V.N. Kotov, J. Oitmaa, O.P. Sushkov, and Z. Weihong, Phil. Mag. B 80, 1483
+     (2000).
+19.  O.P. Sushkov, J. Oitmaa, and Z. Weihong, Phys. Rev. B 63, 104420 (2001).
+20.  N. Read and S. Sachdev, Phys. Rev. Lett. 62, 1694 (1989).
+21.  M. Mambrini, A. Lauchli, D. Poilblanc, and F. Mila, Phys. Rev. B 74, 144422
+     (2006).
+22.  E. Lieb and D. Mattis, J. Math. Phys. 3, 749 (1962).
+23.  W. Marshall, Proc. R. Soc. London Ser. A  232, 48 (1955).
+24.  J. Richter, N.B. Ivanov, and K. Retzlaﬀ, Europhys. Lett. 25, 545 (1994).
+25.  D.F.B.  ten  Haaf,  H.J.M.  van  Bemmel,  J.M.J.  van  Leeuwen,  W.  van  Saarloos,
+     and D.M. Ceperley, Phys. Rev. B 51, 13039 (1995).
+26.  P.W. Anderson, Science 235, 1196 (1987).
+27.  S. Liang, B. Doucot, and P.W. Anderson, Phys. Rev. Lett. 61, 365 (1988).
+28.  P. Sindzingre, P. Lecheminant, and C. Lhuillier, Phys. Rev. B 50, 3108 (1994).
+29.  F.  Becca,  L.  Capriotti,  A.  Parola,  and  S.  Sorella,  Phys.  Rev.  B  76,  060401
+     (2007).
+30.  I. Aﬄeck, Z. Zou, T. Hsu, and P.W. Anderson, Phys. Rev. B 38, 745 (1988).
+                 1  Variational wave functions for frustrated magnetic models          29
+
+31.  F.-C.  Zhang, C.  Gros,  T.M.  Rice, and  H. Shiba, Supercond. Sci. Technol.  36,
+     1 (1988).
+32.  X.-G. Wen, Phys. Rev. B 65, 165113 (2002).
+33.  F.D.M. Haldane, Phys. Rev. Lett. 60, 635 (1988).
+34.  J. Lou and A.W. Sandvik, Phys. Rev. B 76, 104432 (2007).
+35.  K.S.D. Beach and A.W. Sandvik, Nucl. Phys. B 750, 142 (2006).
+36.  A.W. Sandvik and K.S.D. Beach, arXiv:0704.1469.
+37.  K.S.D. Beach, arXiv:0709.3297.
+38.  B. Sutherland, Phys. Rev. B 37, 3786 (1988).
+39.  N. Read and B. Chakraborty, Phys. Rev. B 40, 7133 (1989).
+40.  P.W. Kasteleyn, J. Math. Phys. 4, 287 (1963).
+41.  C. Gros, Phys. Rev. B 42, 6835 (1990).
+42.  E. Manousakis, Rev. Mod. Phys. 63, 1 (1991).
+43.  F. Franjic and S. Sorella, Prog. Theor. Phys. 97, 399 (1997).
+44.  J.P. Bouchaud, A. Georges, and C. Lhuillier, J. Phys. (Paris) 49, 553 (1988).
+45.  S. Sorella, Phys. Rev. B 71, 241103 (2005).
+46.  C. Gros, Ann. of Phys. 189, 53 (1989).
+47.  I. Aﬄeck, D. Gepner, H.J. Schulz, and T. Ziman, J. Phys. A 22, 511 (1989).
+48.  S. Sorella, L. Capriotti, F. Becca, and A. Parola,  Phys. Rev. Lett. 91, 257005
+     (2003).
+49.  A. Parola, S. Sorella, F. Becca, and L. Capriotti, condmat/0502170.
+50.  J.D. Reger and A.P. Young, Phys. Rev. B 37, 5978 (1988).
+51.  A.W. Sandvik, Phys. Rev. B 56, 11678 (1997).
+52.  M. Calandra Buonaura and S. Sorella, Phys. Rev. B 57, 11446 (1998).
+53.  A.W. Sandvik, private communication.
+54.  L. Capriotti,  F. Becca,  A. Parola,  and S. Sorella, Phys. Rev. Lett. 87, 097201
+     (2001).
+55.  F. Mila, D. Poilblanc, and C. Bruder, Phys. Rev. B 43, 7891 (1991).
+56.  R. Darradi, O. Derzhko, R. Zinke, J. Schulenburg, S.E. Krueger, and J. Richter,
+     arXiv:0806.3825.
+57.  M. Mambrini, private communication.
+58.  K.S.D. Beach, private communication.
+59.  L. Capriotti, unpublished.
+60.  M.B. Hastings, Phys. Rev. B 69, 104431 (2004).
+61.  E.H. Lieb, T.D. Schultz, and D.C. Mattis, Ann. Phys. (N.Y.) 16, 407 (1961).
+62.  D.A. Ivanov and T. Senthil, Phys. Rev. B 66, 115111 (2002).
+63.  T. Li and H.-Y. Yang, Phys. Rev. B 75, 172502 (2007).
+64.  S. Yunoki and S. Sorella, Phys. Rev. B 74, 014408 (2006).
+65.  R.  Coldea,  D.A.  Tennant,  A.M.  Tsvelik,  and  Z.  Tylczynski,  Phys.  Rev.  Lett.
+     86, 1335 (2001).
+66.  Y. Shimizu, K. Miyagawa,  K. Kanoda, M. Maesato,  and G. Saito,  Phys. Rev.
+     Lett. 91, 107001 (2003).
+67.  L. Capriotti, A.E. Trumper, and S. Sorella, Phys. Rev. Lett. 82, 3899 (1999).
+68.  C.  Weber,  A.  Laeuchli,  F.  Mila,  and  T.  Giamarchi,  Phys.  Rev.  B  73,  014519
+     (2006).
+69.  Y.  Ran,  M.  Hermele,  P.A.  Lee,  and  X.-G.  Wen,  Phys.  Rev.  Lett.  98,  117205
+     (2007).
+70.  M. Hermele, Y. Ran, P.A. Lee, and X.-G. Wen, Phys. Rev. B 77, 224413 (2008).
+71.  M.B. Hastings, Phys. Rev. B 63, 014413 (2000).

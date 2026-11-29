@@ -1,0 +1,353 @@
+                    Spin-1/2  J1 − J2  Heisenberg  antiferromagnet  on  a  square  lattice:
+                                   a  plaquette  renormalized  tensor network study
+
+                                                                     Ji-Feng  Yu
+                             Center  for  Quantum  Science  and  Engineering,  National  Taiwan  University,
+                                            No.    1,  Sec.    4,  Roosevelt  Rd.,  Taipei  106,  Taiwan
+
+                                                                    Ying-Jer  Kao
+                           Department  of  Physics,  and  Center  for  Advanced  Study  in  Theoretical  Science,
+                           National  Taiwan  University,  No.   1,  Sec.   4,  Roosevelt  Rd.,  Taipei  106,  Taiwan
+                                                             (Dated:  August 29, 2018)
+                   We  apply  the  plaquette  renormalization  scheme  of  tensor  network  states  [Phys.   Rev.   E  83,
+                056703 (2011)] to study the spin-1/2 frustrated Heisenberg J1-J2  model on an L × L square lattice
+                with L=8,16 and 32.  By treating tensor elements as variational parameters,  we obtain the ground
+                states  for  diﬀerent  J2/J1  values,  and  investigate  staggered  magnetizations,  nearest-neighbor  spin-
+                spin  correlations  and  plaquette  order  parameters.   In  addition  to  the  well-known  N´eel  order  and
+                collinear order at low and high J2/J1, we observe a plaquette-like order at J2/J1 ≈ 0.5.  A continuous
+                transition between the N´eel order and the plaquette-like order near J c12   ≈ 0.40J1  is observed.  The
+                collinear order emerges at J c22   ≈ 0.62J1  through a ﬁrst-order phase transition.
+
+                PACS numbers:  75.10.Jm, 75.40.Mg, 03.67.-a
+
+
+                     I.     INTRODUCTION                                        expansion,12,20–23  large-N  expansion,2  functional  renor-
+                                                                                malization   group,15   Green’s   function   method,11   pro-
+   The   search   for   exotic   states   in   quantum   magnets                jected entangled pair states,24 etc.  It is generally believed
+has  been  the  topic  of  intensive  research  for  the  past                  that in the region J2/J1 ≲ 0.4, the ground state (GS) of
+decades.   An  extremely  important  question  is  when  the                    the  model  is  the  N´eel  phase  with  magnetic  long-range
+conventional N´eel order is destroyed, what kind of states                      order  (LRO).  In  the  region  J2/J1  /greaterorsimilar  0.65,  spins  in  the
+can emerge.  Frustrated antiferromagnetic spin systems,                         GS  are  ordered  at  wave  vector  (π, 0)  or  (0, π),  showing
+where  the  frustration  from  either  the  lattice  geometry,                  so-called  collinear  magnetic  LRO.  The  GS  in  interme-
+or  the  presence  of  competing  interactions,  are  candi-                    diate  region  is  proposed  to  be  a  quantum  paramagnet
+date  systems  to  study  these  states.   It  is  proposed  that               without magnetic LRO, but the properties of this phase
+when  the  N´eel  order  is  destroyed  by  quantum  ﬂuctu-                     are  still  under  intensive  debate.   There  are  several  pro-
+ations,  only  short-range  correlations  will  survive,  and                   posals  for  the  GS,  such  as  a  columnar  dimer  state,21,24
+the  system  enters  a  quantum  paramagnetic state which                       a  plaquette  VBS  order,8,13,25  or  a  spin-liquid.3,4  In  the
+can  be  described  as  a  resonant  valence  bond  (RVB)                       mean time, precise determination of the phase transition
+state.1 The RVB state can either be a valence bond solid                        points  is  also  not  conclusive.    Earlier  series  expansion
+(VBS)  phase,  where  some  of  the  lattice  symmetries  are                   studies21  estimate  the  quantum  paramagnetic  region  is
+broken,2  or  a  featureless  spin  liquid  with  strong  short-                between 0.38 ≲ J2/J1 ≲ 0.62.  Recent ED study14  using
+range correlations without any broken spin symmetry.3,4                         results  of  up  to  N  =  40  to  perform  ﬁnite-size  extrap-
+One  archetypical  model  to  study  the  eﬀect  of  frustra-                   olation  estimates  the  transition  points  at  J c12    ≃  0.35J1
+tion from competing interactions is the antiferromagnetic                       and J c22   ≃ 0.66J1.  Meanwhile, studies by combination of
+(AF)  J1-J2  Heisenberg  model  on  a  square  lattice.3,5–15                   random  phase  approximation  and  functional  renormal-
+The Hamiltonian is given by,                                                    ization  group  ﬁnd  this  nonmagnetic  phase  begins  near
+                        ∑                    ∑                                  J2/J1 ≈ 0.4 ∼ 0.45 and ends around 0.66 ∼ 0.68.15
+              H = J1         Si · Sj + J2          Si · Sj,             (1)        Numerical studies of frustrated quantum spin systems
+                        ⟨ij⟩                 ⟨⟨ij⟩⟩                             present great challenges in dimensions greater than one.
+                                                                                The  ED  method  is  hampered  by  the  limitation  of  sys-
+where  J1   >   0  and  J2   >   0  are  the  nearest-neighbor                  tem  size  one  can  simulate.   At  present,  the  largest  sys-
+(NN)  and  next-nearest-neighbor  (NNN)  couplings,  and                        tem  size  on  the  square  lattice  that  can  be  simulated  is
+the  sums  ⟨ij⟩  and  ⟨⟨ij⟩⟩  run  over  NN  and  NNN  pairs,                   N  = 40.14,26 Due to the minus sign problem,27  the pow-
+respectively.   Recent  interests  of  this  model  have  been                  erful quantum Monte Carlo (QMC) method is not appli-
+revived  by  the  discovery  of  Fe-based  superconducting                      cable to highly frustrated systems.  In 1d, the density ma-
+materials16 where a weakened AF order can be described                          trix renormalization group (DMRG)28  algorithm, which
+by this model with S > 1/2.17–19                                                generates  matrix  product  states  (MPS),  can  reach  very
+   Properties of this  model for  S  = 1/2 in 2d have been                      high accuracy even for frustrated spin systems; however,
+studied  extensively  by  a  variety  of  methods,  such  as                    direct extension of the algorithm to higher dimensions re-
+spin wave theory,5 exact diagonalization(ED),6,7,14 series                      mains  diﬃcult.  One promising proposal is  to  generalize
+                                                                                                                                                        2
+
+the MPS to higher dimensions, the tensor network states
+(TNS),29–31  which  can serve as  potential  candidates  for
+studying  these  systems.   In  the  TNSs,  the  matrices  are
+replaced by tensors of rank corresponding to the coordi-
+nation number of the lattice.  On a 2d square lattice, the
+tensor T sijkl(σs) on site s has four indices, in addition to
+the physical index, which in the current case corresponds
+to the z-component σs  of a spin.
+   Here,  we  should  mention,  according  to  the  TNS  rep-
+resentation,  the  rank  of  tensors  is  chosen  according  to
+the  coordination number  instead of the interaction pat-
+tern.  In this  way, the area law of entanglement entropy
+can be satisﬁed well if bond dimension D is big enough,
+especially when J2  not very large.
+   Contracting over all bond indices gives the wave func-                      FIG. 1.  (a) Direct contraction of four connecting rank-4 ten-
+tion coeﬃcient for a given spin state σ1, . . . , σN .32–34  In                sors  T  with  bond  dimensions  D  results  in  a  new  tensor  T ′
+these tensor network based methods, one of the major ob-                       with  bond  dimensions  D2  ;  (b)  Plaquette  renormalized  ten-
+stacles  is  the  computational  complexity  involved  in  the                 sor contraction via additional auxiliary rank-3 tensors A with
+tensor  contraction,  then  usually  some  type  of  approxi-                  bond  dimensions  D.   The  resulting  tensor  T ′  has  the  same
+mation is required to make the computation manageable.                         bond dimension D as the original tensor T .
+Several schemes have been proposed to facilitate the con-
+traction of the tensor networks.32–36 In particular, a con-
+traction scheme  based on the  plaquette  renormalization                      (Fig. 1), each transforms and truncates a pair of indices.
+with  auxiliary  tensors  is  proposed  to  retain  the  varia-                A sequence of plaquette renormalizations, n = 1, 2, . . ., is
+tional nature of the method, and it is shown that for the                      carried out and the bond dimension of each rank is thus
+transverse  Ising  model,  even  with  the  smallest  possible                 kept constant after every plaquette contraction.34  In or-
+bond  dimension (D  = 2),  non-mean-ﬁeld results  can be                       der  to  compute  physical  expectation  values  based  on  a
+obtained.34                                                                    TNS,  one  has  to  contract  the  tensors  of  a  bra  and  ket
+   In this paper, we use the TNS with the plaquette renor-                     state  over  their  physical  (e.g.,  spin)  indices  in  addition
+malization scheme to study the J1 −J2 Heisenberg model                         to the bond indices of the tensors.  Normally, one would
+on a square lattice.  We ﬁnd that even with a small bond                       ﬁrst construct the double tensors by performing the sum
+dimension  D  =  2,  it  already  provides  a  useful  way  to                 over the physical indices,
+study the nature of the transition and estimate the value
+of  the  transition  points.   The  rest  of  this  paper  is  or-                       Tsabcd =     ∑        T s∗
+ganized  as  follows.   In  the  following  section,  we  review                                                 i2j2k2l2(σ′s)T si1j1k1l1(σs),        (3)
+the  plaquette  renormalization scheme  of  TNS,  and  how                                          σs,σ′s=↑,↓
+to apply the scheme to the current model.  Main results                        where  the  labels  a, b, c, d  is  a  suitable  combination  of
+will be presented in Sec. III, as well as some discussions.                    the  indices  of  the  bra  (T s∗)  and  ket  (T s)  tensors,  i.e.,
+Sec. IV will give a brief summary.                                             a  =  i1 + D(i2 − 1),  etc.   In  the  calculation  of  the  ma-
+                                                                               trix element ⟨Ψ| ˆO|Ψ⟩ of some operator involving one or
+                          II.     METHOD                                       several sites, similar tensors are constructed for the sites
+                                                                               at which operators act weighted with a local expectation
+                                                                               value ⟨σ′s| ˆOs|σs⟩.  In addition, the renormalization double
+   We  investigate  the  ground state  of frustrated  Heisen-                  tensors can be also formed
+berg J1-J2 model on a square lattice, using the plaquette                                             Anabc = An∗
+renormalized tensor network34.  The  trial wave function                                                          i2j2k2Ani1j1k1                          (4)
+is written as                                                                  The bond dimension of each rank in the resulting double
+           |Ψ⟩ = ∑      tT r(T σ11   ⊗ T σ22   · · · )|σ1σ2 · · · ⟩,          (2)tensor  becomes  D  =  D2.   This  renormalization  scheme
+                   {σ}                                                         reduces  the  maximum  computational  complexity34  to
+                                                                               D8 = D16  for a double tensor network.
+where  tT r  indicates  the  tensor  trace that  all the  tensor                  The ground state wave function can be obtained by op-
+indices  are  summed  over.  Ts  is  rank-4 tensor  on  site  s,               timizing the elements of tensors T, A for the ground state
+with bond dimension D  for each rank and σs =↑ or ↓ is                         energy.  Since the plaquette renormalization is introduced
+the physical spin state.                                                       at  the  wave  function  level,  instead  of  the  constructed
+   Explicit contraction of the tensor network is computa-                      double  tensor  network,  the  method  remains  variational
+tionally  intensive.  To  keep the  computational complex-                     and the ﬁnal energy will give a upper bound for the true
+ity  from growing exponentially, auxiliary rank-3 tensors                      ground state energy.  We optimize the wave function us-
+Anijk  are  added  to  each  level  of  the  contraction  process              ing  the  derivative-free  Brent’s  method.37  Compared  to
+                                                                                                                                                                    3
+
+                 (a)                                                                          0.9
+                                                                                                        (a)
+
+
+      -0.4                                                                                                                  m0
+                                                                                                                            m1
+                                                                                              0.6
+
+
+
+      -0.5
+                                       D=2                                                    0.3
+                                              L=32
+                                              L=16
+                                              L=8
+      -0.6
+
+           0.0              0.2              0.4              0.6              0.8              1.00.00.0              0.2              0.4              0.6              0.8              1.0
+                                         J2/J1                                                                                  J2/J1
+
+                 (b)                                                                        0.015         (b)
+
+      0.09
+                                                                                                                  J2/J1 = 0.50
+                                                                                            0.010                          (π, π)
+      0.06                                                                                                                 (π, 0)
+                (π, π)   D=2                               (π, 0)   D=2
+                        L=32                                       L=32
+                        L=16                                       L=16
+                        L=8                                        L=8                      0.005
+      0.03
+
+
+
+
+      0.00 0.0              0.2              0.4              0.6              0.8              1.00.0000.000                    0.005                    0.010                    0.015
+                                          J2/J1                                                                               1/N
+
+FIG. 2.  (Color online) (a) The ground state energy per site as                       FIG.  3.    (Color  online)  (a)  Extrapolated  order  parameters
+a function of J2/J1.  The curves for L = 8 and 16 are shifted                         m0  and  m1  as  a  function  of  J2/J1.   (b)  Finite-size  scaling
+up  by  0.05  and  0.10  for  clarity;  (b)  The  square  of  staggered               of  M 2(π, π)  and  M 2(π, 0)  at  J2/J1  = 0.5,  where  both  order
+magnetization as a function of J2/J1.                                                 parameters  m0  and  m1  scale  to  zero  in  the  thermodynamic
+                                                                                      limit.
+
+
+previous methods involving singular value decomposition                               describes  a  slightly  entangled  state  beyond  the  product
+(SVD),32,33  the  environment  of  a  given  tensor  is  fully                        (mean-ﬁeld) state (D = 1).  Figure 2(a) shows the ground
+taken into account in the current scheme.  However, the                               state  energy  with  system  sizes  L  =  8,  16,  and  32.   A
+introduction of the renormalization A tensors at the wave                             clear  cusp  near  J2/J1  =  0.62  is  observed,  signaling  a
+function  level  eﬀectively  reduces  the  maximum  support                           ﬁrst-order phase transition.  A continuous change of the
+of the entanglement entropy area law in this tensor net-                              slope  is  found  near  J2/J1  =  0.4,  probably  indicating  a
+work.  To reduce the number of free parameters, we im-                                continuous phase transition there.
+pose  symmetries  on  the  trial  wave  function.   We  use  a                           To  study  the  details  of  the  magnetic  orders  and  the
+single plaquette, i.e.  2×2 = 4 sites as a unit cell (Fig. 1),                        transition points, we compute the magnetic structure fac-
+wherein tensors T  on each site and auxilliary tensors A0                             tor,  or  the  square  of  staggered  magnetization  at  wave
+are  assumed  to  be  diﬀerent.   This  unit  is  translated  to                      vector q, deﬁned as
+generate a  4 × 4  unit  and  another  set  of  auxilliary  ten-                                    M 2(q) =   1       ∑eiq·(ri−rj) ⟨Si · Sj⟩ ,            (5)
+sors A1  are added.  This procedure is repeated until the                                                         N 2
+full  lattice  is  generated.  Finally,  the  periodic  boundary                                                         ij
+condition is applied.34                                                               where ri = (xi, yi), and q = (π, π) for the N´eel order, and
+                                                                                      (0, π)  or  (π, 0)  for  the  collinear  order.   M 2(q)  tends  to
+           III.     RESULTS  AND  DISCUSSIONS                                         the square of the order parameter in the thermodynamic
+                                                                                      limit if there is magnetic ordering at wave vector q, and
+                                                                                      scales like 1/N  in a magnetically disordered phase.
+   We obtain the ground state wave function by varying                                   Figure  2(b)  shows  the  results  of  the  square  of  stag-
+the elements in the tensors T  and A with D = 2, which                                gered magnetizations M 2(π, π) and M 2(π, 0).  From the
+                                                                                                                                                                4
+
+                                                                                       We   now   use   our   data   from   diﬀerent   sizes   to   ex-
+                                                                                   tract the order parameters in the  thermodynamic limit.
+                                                                                   This allows us to estimate the transition points between
+                                                                                   the  N´eel/collinear  state  and  the  non-magnetic  (disor-
+                                                                                   dered) phase.  The ﬁnite-size  extrapolation rules for the
+                                                                                   two-dimensional antiferromagnetic Heisenberg model are
+                                                                                   well-known39–41.   Following  Refs.  14  and  41,  we  deﬁne
+                                                                                   the  N´eel  order  parameter  as  m0  =  2 limN→∞ M(π, π).
+                                                                                   This normalization is chosen so that m0 = 1 in a perfect
+                                                                                   N´eel state.  The ﬁnite-size behavior of M 2(π, π) is given
+                                                                                   by,14,41
+                                                                                                                      (                            )
+                                                                                               M 2(π, π) =  m204        1 + 0.62075 cρL       + · · ·        (6)
+
+                                                                                   where c is the spin-wave velocity and ρ is the  spin stiﬀ-
+FIG. 4.   (Color online) The z(black) and xy(red) components                       ness.  The  order parameter for  the  collinear order is de-
+of the square of staggered  magnetization  and the sum of the                      ﬁned  as  m1  =  √8 limN→∞ M(π, 0).   The  ﬁnite-size  be-
+two  (green)  as  a  function  of  J2/J1.   (Inset)  Same  quantities              havior of M(π, 0) is given by,14,41
+in the regime of J2/J1 = 0.45 ∼ 0.65.
+                                                                                                     M 2(π, 0) =  18 m21 + const.L     + · · ·                 (7)
+
+
+     -0.41         -0.22         -0.42-0.19  -0.51         -0.07         -0.51-0.09The extra 1/2 factor comes from the fact that the ground
+    0.23     0.07        0.22               0.80        0.07        0.79           state has an extra two-fold degeneracy q = (π, 0), (0, π),
+     -0.36         -0.35         -0.35-0.30  -0.49         -0.04         -0.49-0.01and this symmetry is broken in the thermodynamic limit.
+                                                                                   Figure  3(a)  shows  the  extrapolated  results  for  m0  and
+    0.06     0.02       0.04                0.26     0.01        0.32              m1  as  a  function  of  J2/J1.   We  ﬁnd  that  the  GS  near
+
+     --0.370.37--0.340.34--0.370.37--0.170.17--0.490.49--0.040.04--0.490.49--0.010.01J2/J1  =  0.5  is  magnetically  disordered,  i.e.,  both  m0
+    0.23     0.06        0.23               0.79     0.07        0.79              and  m1  vanish.   Figure  3(b)  shows  the  ﬁnite-size  scal-
+     -0.41                           -0.41-0.23-0.18-0.51                          -0.51-0.06-0.01ing  of  M 2(π, π)  and  M 2(π, 0)  at  J2/J1   =  0.5,  which
+                                                                                   both  shows  a  1/N   scaling  with  the  zero  intercept  as
+                                                                                   N   →  ∞.    The  transition  points  are  estimated  to  be
+                                                                                   J c12    =  0.40J1  and  J c22    =  0.62J1,  consistent  with  esti-
+FIG. 5.  (Color online) The NN spin-spin correlations ⟨Si · Sj⟩                    mates from series expansion12,20–23,42 where J c12   ≈ 0.38J1
+(black numbers near bond) and the plaquette order parameter                        and  J c22    ≈  0.62J1,  and  slightly  diﬀerent  from  ED  re-
+(red numbers in italic) for J2/J1 = (a) 0.10 and (b) 0.50, with                    sults  J c12    ≈  0.35J1  and  J c22    ≈  0.66J1.14  Near  J c12  ,  we
+system  size  L = 32.  We show only  one corner  (4 × 4)  of  the                  ﬁt  the  N´eel  order  parameter  m0  to  a  power  law  m0  ∼
+entire lattice as the pattern is repeated periodically.                            (J2 − J c12  )β, and an asymptotic mean-ﬁeld behavior con-
+                                                                                   sistent with β = 1/2 is also observed.38 For J2 = 0, we ob-
+                                                                                   tain m0 = 0.592 which is slightly lower than the best es-
+small J2/J1  side, the  N´eel order is smoothly suppressed                         timate from the quantum Monte Carlo (m0 = 0.6140).43
+as  J2  increases,  until  J2/J1  ≃  0.40,  where  a  discontin-                   Although it is  also possible  to extract c and ρ from our
+uous  jump  of  the  N´eel  order  is  observed  for  L  =  8,                     data based on Eq. (6), it is argued that determination of
+and  the  jumps  become  less  pronounced  as  the  system                         these  quantities  by  ﬁtting  the  prefactors  of  the  leading
+size  increases.  This  strong size dependence  of the  jump                       ﬁnite-size  corrections  (O(1/L))  can  not  reach  the  same
+is  another  example  that  in  a  ﬁnite-size  tensor  network                     accuracy as the magnetic order parameters.14
+state  with  ﬁnite  bond  dimensions,  there  exists  two  en-                         Analogous    to    how    mean-ﬁeld    theory    produces
+ergy minima near the transition, rendering the transition                          symmetry-broken  states,  this  method  can  produce  so-
+ﬁrst-order  at  small  N.   For  a  putative  continuous  tran-                    lutions  which  break  spin-rotation  symmetry  on  a  ﬁnite
+sition, these two minima move closer to each other with                            lattice.38,43  We  examine  the  spin-rotation  symmetry  of
+increasing  N  and  the  transition  becomes  continuous  at                       the  ground  state,  with  the  focus  in  the  nonmagnetic
+N  → ∞.38                                                                          phase.  Figure 4 shows z and xy components of the square
+   From the large J2/J1 side, the collinear order also de-                         of staggered magnetization at q = (π, π) for L = 32, de-
+creases  smoothly,  until  J2/J1  ≃  0.6  where  a  clear  ﬁrst-                   ﬁned as
+order  transition  occurs.   Unlike  the  previous  case,  the                                                  ∑                                       ⟩ ,
+                                                                                          M 2z (π, π) =   1N 2        eiπ[(xi−xj)+(yi−yj)] ⟨Szi Szj
+jumps  in  M 2(π, 0)  remain  robust  upon  increasing  N,                                                        ij
+strongly suggesting against a continuous transition here.                           M 2xy(π, π) =   1      ∑    eiπ[(xi−xj)+(yi−yj)] ⟨Sxi Sxj  + Sy           ⟩ .
+This  transition  to  the  collinear  order  is  consistent  with                                     N 2                                                i Syj
+previous numerical calculations.12,14,20–23                                                                  ij
+                                                                                                                                                         5
+
+For  reference,  the  sum  of  the  two  is  also  included.   In               the amount of entanglement support between plaquettes
+the  N´eel  phase,  the  spin-rotational  symmetry  is  clearly                 by  a  factor  of  D  compared  with  the  exact  contraction.
+broken.43  Increasing  J2  through  a  phase  transition  to                    This may bias toward those correlations compatible with
+the  strongly  frustrated  regime  (i.e.,  0.45  ≲   J2/J1   ≲                  the plaquette structure.
+0.60), the spin-rotation symmetry is restored with M 2z  =
+1
+2M 2xy =  13M 2, as expected.
+   In order to clarify the possible new phase in the highly                                          IV.      CONCLUSION
+frustrated  region  around  J2/J1  =  0.5,  we  calculate  the
+nearest-neighbor spin-spin correlations for L = 32.  Fig-                          We use the plaquette renormalization scheme to study
+ure 5  shows  the  results  for  J2/J1  = 0.10,  which  is  deep                spin-1/2 frustrated Heisenberg J1-J2  model on a square
+inside the N´eel phase, and J2/J1 = 0.50, which is in the                       lattice with diﬀerent sizes of L = 8, 16, and 32.  Using the
+magnetically  disordered  phase.    The  numbers  in  black                     smallest possible bond dimension D = 2 for the underly-
+near the bond are the NN spin-spin correlation, and the                         ing tensors, we are already able to obtain results beyond
+thickness  of  the  bond  is  proportional  to  its  magnitude.                 the  mean-ﬁeld  theory.   Since  our  method  is  variational,
+For  J2/J1  =  0.50  [Fig.  5(b)],  the  NN  spin-spin  correla-                and  the  calculations  are  done  on  ﬁnite  lattices,  we  are
+tions  within  a  single  plaquette  are  much  stronger  than                  able to  perform ﬁnite-size  scaling to  extrapolate the  or-
+those  between  plaquettes.   On  the  other  hand,  deep  in-                  der parameters in the thermodynamic limit.  We observe
+side  the  N´eel  phase  J2/J1  =  0.10  [Fig.  5(a)],  the  NN                 signatures of a continuous transition at J c12   ≃ 0.40J1, and
+spin-spin correlations shows a more uniform pattern, al-                        a ﬁrst-order phase transition at J c22   ≃ 0.62J1, consistent
+though weaker correlations are present in some bonds be-                        with  previous  numerical  calculations.14,21  Our  calcula-
+tween plaquettes.  Overall, it is clear that the correlations                   tions  on  the  NN  spin-spin  correlation  and  the  plaque-
+inside a 2 × 2 plaquette become stronger upon increasing                        tte  order  parameter  indicates  a  possible  plaquette  VBS
+J2/J1, which indicates a possible plaquette  order in the                       order  for  J c12    <  J2  <  J c22  .   The  eﬀects  of  the  plaque-
+magnetically disordered phase.                                                  tte  renormalization  scheme  and  the  bond  dimension  D
+   We  also  investigate  the  plaquette  order  parameter,                     dependence  of  the  physical  observables  require  further
+which  distinguishes  clearly  a  N´eel  ordered  phase  from                   studies and will be presented in a future work.44,45
+a plaquette order, deﬁned as24
+
+    Qαβγδ =  12(Pαβγδ + P −1αβγδ) = 2[(Sα · Sβ)(Sγ · Sδ)
+             + (Sα · Sδ)(Sβ · Sγ) − (Sα · Sγ)(Sβ · Sδ)]                                       V.     ACKNOWLEDGEMENTS
+             +  12(Sα · Sβ + Sγ · Sδ + Sα · Sδ + Sβ · Sγ)
+             +  1                                                                  We thank A. Sandvik for useful conversation and col-
+                 2(Sα · Sγ + Sβ · Sδ +  14).                            (8)     laboration on related work.  We are grateful to National
+The  results of the  plaquette  order parameter are shown                       Center for High-Performance Computing Computer and
+also  in  Figs.  5  (numbers  in  red  italic)  for  J2/J1  =  0.10             Information  Networking  Center,  NTU  for  the  support
+and 0.50.  In the most frustrated region, we observe sig-                       of  high-performance  computing  facilities.     This  work
+nature  of  the  plaquette  order.   For  J2/J1  =  0.50,  the                  was  partly  supported  by  the  National  Science  Council
+plaquette order parameter is much stronger within a pla-                        in  Taiwan  through  Grants  No.   100-2112-M-002  -013  -
+quette,  consistent  with  observation  from  the  spin-spin                    MY3,  100-2120-M-002-00 (Y.J.K.),  and  by  NTU  Grant
+correlations.  This order parameter is small in N´eel phase                     numbers  99R0066-65  and  99R0066-68  (J.F.Y.,  Y.J.K.).
+(J2/J1  =  0.10),  although  some  traces  of  the  plaquette                   Travel support from National Center for Theoretical Sci-
+order  is  still  present.   This  might  be  due  to  the  inher-              ences is also acknowledged.
+ent  structure  of  the  renormalization  scheme,  which  ex-                      note  added.-  After  submitting this  manuscript, we re-
+plicitly  breaks  the  translational  invariance,  or  possibly                 cently learned of the DMRG work by Jiang et  al.46  and
+the  plaquette  correlations  already  start  to  build  up  in                 the  tensor  product  state  approach  by  Wang  et  al.47  on
+this  regime.   It  remains  to  further  explore  whether  this                the  same  model,  which  argue  that  the  ground  state  in
+plaquette  order  is  favored  due  to  our  renormalization                    the nonmagnetic regime near J2/J1 ∼ 0.5 could be a Z2
+scheme.   The  plaquette  renormalization scheme  reduces                       spin liquid.
+
+
+
+
+
+
+
+ 1  P. W. Anderson, Mater. Res. Bull. 8, 153 (1973).                               Rev. Lett. 87, 097201 (2001).
+ 2  N.                Read                and                S.                Sachdev,5  P. Chandra and B. Doucot, Phys. Rev. B 38, 9335 (1988).
+   Phys. Rev. Lett. 66, 1773 (1991).                                             6  E.  Dagotto  and  A.  Moreo,  Phys.  Rev.  Lett.  63,  2148
+ 3  F. Figueirido, A. Karlhede, S. Kivelson, S. Sondhi, M. Ro-                     (1989).
+   cek,   and D. S. Rokhsar, Phys. Rev. B 41, 4619 (1990).                       7  H. J. Schulz and T. A. L. Ziman, EPL 18, 355 (1992).
+ 4  L.  Capriotti,  F.  Becca,  A.  Parola,    and  S.  Sorella,  Phys.          8  M.  E.  Zhitomirsky  and  K.  Ueda,  Phys.  Rev.  B  54,  9007
+                                                                                                                                                                       6
+
+   (1996).                                                                                 Phys. Rev. B 41, 9301 (1990).
+ 9  A.  E.  Trumper,  L.  O.  Manuel,  C.  J.  Gazza,    and  H.  A.                   28  S. R. White, Phys. Rev. Lett. 69, 2863 (1992).
+   Ceccatto, Phys. Rev. Lett. 78, 2216 (1997).                                         29  F.      Verstraete      and      J.      I.      Cirac,              (2004),
+10  R. F. Bishop, D. J. J. Farnell,   and J. B. Parkinson, Phys.                           arXiv:0407066  [cond-mat].
+   Rev. B 58, 6394 (1998).                                                             30  T.  Nishino,  K.  Okunishi,  Y.  Hieida,  N.  Maeshima,    and
+11  L.  Siurakshina,  D.  Ihle,   and  R.  Hayn,  Phys.  Rev.  B  64,                      Y. Akutsu, Nuclear Physics B 575, 504   (2000).
+   104406 (2001).                                                                      31  G. Vidal, Phys. Rev. Lett. 99, 220405 (2007).
+12  R. R. P. Singh, W. Zheng, J. Oitmaa, O. P. Sushkov,  and                           32  Z.-C.      Gu,        M.      Levin,              and      X.-G.      Wen,
+   C. J. Hamer, Phys. Rev. Lett. 91, 017201 (2003).                                        Phys. Rev. B 78, 205116 (2008).
+13  M. Mambrini, A. Lauchli, D. Poilblanc,  and F. Mila, Phys.                         33  H.     C.     Jiang,      Z.     Y.     Weng,          and     T.     Xiang,
+   Rev. B 74, 144422 (2006).                                                               Phys. Rev. Lett. 101, 090603 (2008).
+14  J.  Richter  and  J.  Schulenburg,  Eur.  Phys.  J.  B  73,  117                   34  L.     Wang,      Y.-J.     Kao,          and     A.     W.     Sandvik,
+   (2010).                                                                                 Phys. Rev. E 83, 056703 (2011).
+15  J. Reuther and P. W¨olﬂe, Phys. Rev. B 81, 144410 (2010).                          35  Z.  Y.  Xie,  H.  C.  Jiang,  Q.  N.  Chen,  Z.  Y.  Weng,    and
+16  Y.  Kamihara,  T.  Watanabe,  M.  Hirano,   and  H.  Hosono,                           T. Xiang, Phys. Rev. Lett. 103, 160601 (2009).
+   J. Am. Chem. Soc. 130, 3296 (2008).                                                 36  H. H. Zhao, Z. Y. Xie, Q. N. Chen, Z. C. Wei, J. W. Cai,
+17  T. Yildirim, Phys. Rev. Lett. 101, 057010 (2008).                                      and T. Xiang, Phys. Rev. B 81, 174411 (2010).
+18  Q.  Si  and  E.  Abrahams,  Phys.  Rev.  Lett.  101,  076401                       37  R. Brent, Algorithms for Minimization without Derivatives
+   (2008).                                                                                 (Dover, 2002).
+19  F. Ma, Z.-Y. Lu,   and T. Xiang, Phys. Rev. B 78, 224517                           38  C. Liu, L. Wang, A. W. Sandvik, Y.-C. Su,  and Y.-J. Kao,
+   (2008).                                                                                 Phys. Rev. B 82, 060410 (2010).
+20  M.   P.   Gelfand,   R.   R.   P.   Singh,      and   D.   A.   Huse,              39  A. W. Sandvik, Phys. Rev. B 56, 11678 (1997).
+   Phys. Rev. B 40, 10801 (1989).                                                      40  P.            Hasenfratz            and            F.            Niedermayer,
+21  V. N. Kotov, J. Oitmaa, O. P. Sushkov,   and Z. Weihong,                               Zeitschrift f¨ur Physik B Condensed Matter 92, 91 (1993).
+   Phys. Rev. B 60, 14613 (1999).                                                      41  H. J. Schulz, T. A. L. Ziman,   and D. Poilblanc,  J. Phys.
+22  R. R. P. Singh, Z. Weihong, C. J. Hamer,   and J. Oitmaa,                              I 6, 675 (1996).
+   Phys. Rev. B 60, 7278 (1999).                                                       42  J.  Sirker,  Z.  Weihong,  O.  P.  Sushkov,    and  J.  Oitmaa,
+23  O.     P.     Sushkov,     J.     Oitmaa,          and     W.     Zheng,               Phys. Rev. B 73, 184420 (2006).
+   Phys. Rev. B 63, 104420 (2001).                                                     43  A.         W.         Sandvik         and         H.         G.         Evertz,
+24  V. Murg, F. Verstraete,   and J. I. Cirac, Phys. Rev. B 79,                            Phys. Rev. B 82, 024407 (2010).
+   195119 (2009).                                                                      44  J.       Yu,        H.-C.       Hsiao,               and       Y.-J.       Kao,
+25  L.               Capriotti               and               S.               Sorella,   Computers & Fluids 45, 55   (2011).
+   Phys. Rev. Lett. 84, 3173 (2000).                                                   45  J. F. Yu and Y.-J. Kao, Unpublished.
+26  A. L¨auchli, J. C. Domenge, C. Lhuillier, P. Sindzingre,  and                      46  H.-C.    Jiang,    H.    Yao,        and    L.    Balents,        (2011),
+   M. Troyer, Phys. Rev. Lett. 95, 137206 (2005).                                          arXiv:1112.2241.
+27  E.    Y.    Loh,     J.    E.    Gubernatis,     R.    T.    Scalettar,            47  L. Wang, Z.-C. Gu, X.-G. Wen,  and F. Verstraete,  (2011),
+   S.   R.   White,    D.   J.   Scalapino,       and   R.   L.   Sugar,                   arXiv:1112.3331.

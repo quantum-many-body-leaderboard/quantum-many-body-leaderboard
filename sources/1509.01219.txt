@@ -1,0 +1,912 @@
+      Imaginary  Time  Correlations  for a  High-Density  two-dimensional  Electron Gas
+
+                                                            M.  Motta,  D.E.  Galli
+                   Dipartimento di Fisica,  Universit`a degli  Studi di  Milano, via Celoria 16, 20133  Milano, Italy
+
+                                                                     S.  Moroni
+          IOM-CNR  DEMOCRITOS  National  Simulation  Center  and  SISSA,  via  Bonomea  265,  34136  Trieste,  Italy
+
+                                                                     E.  Vitali
+                 Department  of  Physics,  College  of  William  and  Mary,  Williamsburg,  Virginia  23187-8795,  USA
+                                                          (Dated:  September 5, 2018)
+                   We  evaluate  imaginary  time  density-density  correlation  functions  for  a  two-dimensional  homo-
+                geneous  electron  gas  using  the  phaseless  auxiliary  ﬁeld  quantum  Monte  Carlo  method.   We  show
+                that  such  methodology,  once  equipped  with  suitable  numerical  stabilization  techniques  necessary
+                to  deal  with  exponentials,  products  and  inversions  of  large  matrices,  gives  access  to  the  calcula-
+                tion of imaginary time correlation  functions for medium-sized systems; we present simulations of a
+                number  up  to  42  correlated  fermions  in  the  continuum,  using  up  to  300  plane  waves  as  basis  set
+                elements.  We  discuss  the  numerical  stabilization  techniques  and  the  computational  complexity  of
+                the methodology.  We perform the inverse Laplace transform of the obtained density-density corre-
+                lation functions, assessing the ability of the phaseless auxiliary ﬁeld quantum Monte Carlo method
+                to evaluate dynamical properties of many-fermion systems.
+
+
+                    I.     INTRODUCTION                                       ular, we focus on the high-density regime (rs ≤ 2), since
+                                                                              our previous study has revealed that the  computational
+  The  homogeneous  electron  gas  (HEG)  is  one  of  the                    cost of the algorithm increases severely with rs, making
+most widely studied systems in condensed matter physics                       a  study  at  high  rs  hardly  practicable.   This  is  due  to
+[1–6].   It  represents  a  model  of  recognized  importance,                the  fact  that,  increasing  rs,  the  number  of  plane  waves
+which oﬀers the opportunity to explore the quantum be-                        required  to  reach  convergence  in  the  basis  set  size  be-
+havior of many-body systems on a fundamental basis and                        comes larger, making cumbersome to perform the linear
+provides a ground test for several quantum chemistry [7],                     algebra  operations  required  by  the  methodology.   From
+many-body [8] and quantum Monte Carlo (QMC) [4, 9–                            a  more physical point of  view,  the  stronger correlations
+11]  methodologies.  Furthermore,  recent  years have wit-                    give  rise  to  a  more  pronounced  curvature  in  the  wave
+nessed  the  realization  of  increasingly  high-quality  two-                function, which is accurately reproduced by a large num-
+dimensional (2D) HEGs in devices of considerable exper-                       ber of Fourier coeﬃcients.  Nevertheless, the high-density
+imental interest such as quantum-well structures [12, 13]                     regime is extremely interesting as the presence of the in-
+and ﬁeld-eﬀect transistors [14].                                              teraction leads to the emergence of important correlation
+  The  accuracy  of  QMC  calculations  for  the  HEG  is                     eﬀects, enhanced by the low dimensionality.  We evaluate
+unavoidably  limited   by  the  well-known  sign  problem                     density-density  correlation  functions  in  imaginary  time
+[15, 16], arising from the antisymmetry of many-fermion                       F (q, τ)  and we perform their  inverse Laplace transform
+wavefunctions.   The  vast  majority  of  QMC  simulations                    to  extract information about  the  excitations  of  the  sys-
+of  many-fermion  systems  circumvent  the  sign  problem                     tem.  We introduce and describe a method for stabilizing
+relying on the Fixed-Node (FN) approximation [17, 18].                        the calculation of imaginary time correlation functions in
+Methodologies  based  on  the  FN  approximation  provide                     AFQMC, and present numerical tests demonstrating its
+very accurate estimations of ground state properties such                     accuracy.  We  ﬁnally  assess the  accuracy of the  calcula-
+as the kinetic and potential energy, and the static struc-                    tions comparing AFQMC results with predictions within
+ture  factor.  On the  other  hand,  as  the  extension of the                the  random  phase  approximation  (RPA)  for  ﬁnite  sys-
+FN approximation to the manifold of excited states is less                    tems  [8,  37].   We  also  compare  AFQMC  estimates  with
+understood and established [19, 20], the study of dynam-                      the results of Fixed-Node calculations [11, 38], performed
+ical properties of many-fermion systems is a very active                      with a nodal structure encompassing optimized rational
+and challenging research ﬁeld [19, 21–26].                                    backﬂow correlations [10, 39, 40].
+  In  a  recent  work  [19],  performing  an  extensive  study
+of  exactly  solvable  few-fermion  Hamiltonians,  we  have
+shown   that   the   phaseless   Auxiliary   Fields   Quantum
+Monte Carlo (AFQMC) [22, 27–36] method can become
+an important tool for  the  calculation of imaginary time                        The   paper   is   organized   as   follows:    the   phaseless
+correlation functions.                                                        AFQMC  method  is  brieﬂy  reviewed  in  Section                II,  the
+  Motivated by this result, in the present work we apply                      results of the study are discussed in Section            III, and con-
+the phaseless AFQMC method to the 2D HEG. In partic-                          clusions are drawn in the last Section            IV.
+                                                                                                                                                    2
+
+                    II.     METHODOLOGY                                      state |ΨT ⟩ has non-zero overlap with |Φ0⟩ the relation:
+
+                         A.     The  Model                                                      |Φ0⟩ ∝  limτ →∞ e−τ( ˆH−ǫ0)|ΨT ⟩                    (5)
+
+  The 2D HEG is a system of charged spin- 12 fermions in-                    holds, ǫ0 being the ground state energy, that can be esti-
+teracting with the Coulomb potential and immersed in a                       mated adaptively following a common procedure in Diﬀu-
+uniform positively-charged background.  For the purpose                      sion Monte Carlo (DMC) calculations [42].  QMC meth-
+of studying the 2D HEG we simulate a system of N  par-                       ods rely on the observation that the deterministic evolu-
+ticles moving inside a square region R of surface Ω = L2,                    tion (5) can be mapped onto suitable stochastic processes
+employing  periodic  boundary  conditions  (PBC)  at  the                    and solved by randomly sampling appropriate probabil-
+boundaries of the simulation domain, in conjunction with                     ity distributions.  Determinantal QMC methods, such as
+an Ewald summation procedure [41].  In the present work,                     the phaseless AFQMC, use a Slater determinant as trial
+energies are measured in Hartree units EHa, and lengths                      state |ΨT ⟩, typically the Hartree-Fock state, and map (5)
+in Bohr radii aB.  The Hamiltonian of the system reads,                      onto a stochastic process in the abstract manifold D(N)
+in such units:                                                               of  N-particle  Slater  determinants.    This  association  is
+                                  ∑        ∑                                 accomplished  by  a  discretization  of  the  imaginary  time
+ˆH =∑      |k|2                        2π       ˆa†                          propagator e−τ( ˆH−ǫ0):
+             2   ˆa†kσˆakσ +  12Ω      |q|        k+qσˆa†p−qςˆapς ˆakσ                              (
+       kσ                         q⁄=0      kσpς
+                                                                    (1)      e−τ( ˆH−ǫ0)|ΨT ⟩ =       e−δτ( ˆH−ǫ0))n |ΨT ⟩        n ∈ N, δτ  =  τn
+where spin-deﬁnite plane waves:                                                                                                                   (6)
+                                                                             and  by  a  combined  use  of  the  Trotter-Suzuki decompo-
+    ϕkσ(r, ω) =  eik·r√                                                      sition [43, 44], of the Hubbard-Stratonovich transforma-
+
+                               2 −σ      L2π k ∈ Z2,  σ = ± 12       (2)     tion [31, 45, 46] and of an importance sampling technique
+                        Ω δω, 1
+with  r  ∈ R,  ω  = 0, 1 are  used as  a  basis  for  the  single-           [19, 31] on the propagator e−δτ( ˆH−ǫ0).  The result is:
+particle Hilbert space.  The ground-state energy per par-                                             ∫
+ticle of the system is obtained adding, to the mean value                     e−δτ( ˆH−ǫ0)|ΨT ⟩ ≃         dg(η) W [η, ξ]       ˆG(η − ξ)|ΨT ⟩⟨ΨT | ˆG(η − ξ)|ΨT ⟩
+of  (1), the corrective constant term:
+                                                                           where dg(η) is a multidimensional standard normal prob-
+           2 ∑     erfc (√π|n|)          = −3.900265  1                ability distribution,  ˆG(η) is a product of exponentials of
+ ξ =   12L                  |n|         − 4                    2L   (3)      one-body operators and:
+
+               n∈Z2
+               n⁄=0                                                                      W [η, ξ] = e− ξ·ξ2  −η·ξ⟨ΨT | ˆG(η − ξ)|ΨT ⟩          (7)
+
+arising  from  the  Ewald summation  procedure employed                      is a weight function depending on a complex-valued pa-
+[41].  The Hamiltonian (1) can be parametrized in terms                      rameter  ξ,  which  is  chosen  to  minimize  ﬂuctuations  in
+of the dimensionless Seitz radius rs  deﬁned by:                             W [η, ξ]  to  ﬁrst  order  in  δτ.    Equation  (7)  illustrates
+                         Ω                                                   the mechanism responsible for the appearence of the sign
+                         N  =  1n  = πr2sa2B                              (4)problem in the framework of AFQMC: when the overlap
+                                                                             between  ˆG(η − ξ)|ΨT ⟩  and  the  trial  state  vanishes  mas-
+where  n  is  the  density  of  the  system  and  aB  the  Bohr              sive  ﬂuctuations  occur  in  (7).  In  the  method  conceived
+radius.  This parametrization shows that the matrix ele-                     by  S.  Zhang,  the  exact  complex-valued  weight  function
+ments of the kinetic energy roughly scale as |k|2 ≃ r−2s   ,                 appearing in (7) is replaced [19, 30] by the approximate
+and those of the potential energy as 1/Ω|q| ≃ r−1s   .  Thus,                form:
+for increasing Seitz radius, the interaction part of  ˆH plays                 W [η, ξ] ≃ e−δτ(ǫloc( ˆG(η−ξ)|ΨT ⟩)−ǫ0) × max(0, cos(∆θ))
+a more and more relevant role.                                                                                                                    (8)
+                                                                                                       [ ⟨ΨT | ˆH|Ψ⟩]
+                                                                             where  ǫloc(Ψ) = Re           ⟨ΨT |Ψ⟩     is  the  local  energy  func-
+                 B.     The  Phaseless  AFQMC                                tional, and:
+                                                                                                      [     [                         ]]
+  To  address  the  calculation  of  static  and  dynamical                               ∆θ = Im       log   ⟨ΨT | ˆG(η − ξ)|Ψ⟩⟩                 (9)
+properties   of   the   2DHEG,   we   rely   on   the   phaseless                                                    ⟨ΨT |Ψ⟩
+AFQMC  method  [22,  27–36],  that  moves  from  observa-
+tion that the imaginary time propagator e−τ  ˆH  acts as a                   The  ﬁrst  factor  corresponds to  the  real  local  energy  ap-
+projector onto the ground state |Φ0⟩ of the system in the                    proximation, which turns (7) into a real  quantity, avoid-
+limit of large imaginary time.  Therefore, as long as a trial                ing phase problems rising from complex weights; the real
+                                                                                                                                                        3
+
+local  energy  approximation  is  implemented  neglecting                                             e−δτ( ˆH−ǫ0)|ΨT ⟩
+some ﬂuctuations in the auxiliary ﬁelds [19].  The second
+factor, together with the introduction of the shift param-
+eters, has been argued in [30, 31] to keep the overlap be-
+tween the determinants involved in the random walk and                                                        |ΨT ⟩
+the trial determinant far from zero.  In fact, the angle ∆θ                                                                      ˆG(η(3)
+corresponds to the ﬂip in the phase of a determinant dur-                                                                            0   )|ΨT ⟩
+ing a step of the random walk:  the term max(0, cos(∆θ))                                         ˆG(η(1)0   )|ΨT ⟩      ˆG(η(2)
+                                                                                                                            0   )|ΨT ⟩
+is  meant  to  suppress  determinants  whose  phase  under-
+goes  an  abrupt  change,  under  the  assumption  [30,  31]
+that such behaviour indicates the vanishing of the over-
+lap with the trial state.                                                      Figure  1.     (color  online)  pictorial  representation  of  the ran-
+
+                                                                               dom  walk  in  the  manifold  of  N-particle  Slater  determinants
+  C.     Hubbard-Stratonovich  Transformation  in  the                         D(N) (lavender surface).  The ﬁgure points out that the imag-
+                      plane-wave Basis  Set                                    inary time propagator e−δτ( ˆH−ǫ0) drives a Slater determinant
+                                                                               |ΨT ⟩ away from D(N), while the one-body propagators  ˆG(η)
+   In general, the structure of  ˆG(η) is speciﬁed through a                   preserve  D(N).  This  permits  to  retrieve  the analytically  in-
+procedure that might result lengthy and computationally                        tractable  state  e−δτ( ˆH−ǫ0)|ΨT ⟩  as  a  stochastic  linear  combi-
+expensive  [19,  31].   When  spin-deﬁnite  plane  waves  are                  nation of Slater determinants  ˆG(η(w)0    )|ΨT ⟩ according to (15).
+used  as  a  basis  for  the  single-particle  Hilbert  space,  a
+remarkable simpliﬁcation derived in details in Appendix
+(A)  occurs  in  its  calculation  and  leads  to  the  following                               D.     Numeric  Implementation
+result:
+    ˆG(η) = e− δτ2   ˆH0e−i√δτ ∑q⁄=0 η1q  ˆA1(q)+η2q  ˆA2(q)e− δτ2   ˆH0          The observations outlined above give rise to a polyno-
+                                                                     (10)      mially  complex  algorithm  for  numerically  sampling  (5),
+with:                                                                          a  pictorial  representation  of  which  is  given  in  Fig.            1.
+                                                                             Several  Slater  determinants  {|Ψ(w)0   ⟩}Nww=1,  called  walk-
+    ˆH0 =∑      |k|2            ∑        2π     ˆa†                          ers,  are  initialized  to  the  Hartree-Fock  ground  state,  a
+                                                      kσˆakσ =                 ﬁlled Fermi sphere in the case of translationally invariant
+            kσ       2    −   12Ωp⁄=k  |p − k|                                 systems  such  as  the  2D  HEG,  and  given  initial  weights
+                                                                     (11)
+        =∑      (H0)k  ˆa†                                                     {W(w)0   }Nww=1 equal to 1.
+                           kσˆakσ                                                 Subsequently, each walker is let evolve under the action
+            kσ
+                                                                               of the operators (10) and its weight is  updated through
+and, denoting ˆρq the Fourier component of the local den-                      multiplication by (8).  An estimate for the ground state of
+sity:                                                                          the system is provided by the following stochastic linear
+            √                                    √                             combination of Slater determinants:
+ ˆA1(q) =       2π    ˆρq + ˆρ−q                     2π    iˆρq − iˆρ−q                                           Nw∑
+               Ω|q|        2            ˆA2(q) =    Ω|q|         2                     |Φ0⟩ ≃           1∑Nw           W(w)n       |Ψ(w)n   ⟩
+                                                                     (12)                           w=1 W(w)n     w=1          ⟨ΨT |Ψ(w)n   ⟩           (15)
+The operators (12) will be henceforth written as:                              Since numeric calculations can be carried out on ﬁnitely-
+
+                 ˆAs(q) =∑       (As(q))kp  ˆa†                                generated  Hilbert  spaces  only,  the  numeric  implemen-
+                                                 kσˆapσ                (13)    tation  of  the  phaseless  AFQMC  algorithm  requires  the
+                            kpσ
+                                                                               single-particle Hilbert space basis (2) of the system to be
+with:                                                                          truncated, i.e.  only the M  lowest-energy plane-waves to
+                               √                                               be retained.
+              (A1(q))kp =          2π    δk,p+q + δk,p−q
+                                  Ω|q|             2                 (14)
+                             √                                                            E.     Dynamical  Correlation  Functions
+           (A2(q))kp =           2π    iδk,p+q − iδk,p−q
+                                Ω|q|              2
+                                                                                  The formalism outlined in           II B, II D  enables the calcu-
+We remind that formulae (10),(11) and (12) result from                         lation of ground state properties, and also of the imagi-
+an exact calculation, immediately generalizable to all ra-                     nary time correlation  function  (ITCF):
+dial  two-body  interaction  potentials,  and  to  all  spatial
+dimensionalities.                                                                              F ˆA, ˆB(τ) = ⟨Φ0| ˆAe−τ( ˆH−ǫ0) ˆB|Φ0⟩             (16)
+                                                                                                                                                        4
+
+of two single-particle many-body operators  ˆA,  ˆB.  (16) is                  of F ˆA, ˆB(τ) reads:
+a purely mathematical function, related to the dynamical
+or energy-resolved structure factor:                                             F ˆA, ˆB(rδτ) ≃             1∑Nw
+                            ∫                                                                         w=1 W(w)m+n−r
+             S ˆA, ˆB(ω) =          2π  ⟨Φ0| ˆA(t) ˆB|Φ0⟩           (17)                           Nw∑  ∑                   ⟨Ψ(w)                 n   ⟩
+                             R dt eiωt                                                                       Bkl W(w)          BP,m| ˆAˆa†i ˆaj|Ψ(w)
+                                                                                                                     m+n
+                                                                                                   w=1  ijkl                    ⟨Ψ(w)BP,m|Ψ(w)n   ⟩
+of   ˆA,  ˆB,  a  quantity  appearing  in  linear  response  the-
+ory  and  providing  precious  information  on  the  time-                                        D(η(w)n−1 − ξ(w)n−1, . . . , η(w)n−r − ξ(w)n−r)ik
+dependent response of the system to external ﬁelds.  Dy-                                          D−1(η(w)
+namical structure factors and ITCFs are related to each                                                    n−1 − ξ(w)n−1, . . . , η(w)n−r − ξ(w)n−r)lj
+other, as revealed by their Lehmann representation, by a                                                                                            (22)
+Laplace transform [8].                                                         where:
+
+                                                                                |Ψ(w)BP,m⟩ =  ˆG†(ηn − ξn) . . .  ˆG†(ηn+m−1 − ξn+m−1)|ΨT ⟩
+                                                                                                                                                    (23)
+
+                                                                               and:
+   Within  the  AFQMC  formalism,  the  issue  of  comput-                                    D(η(w)
+ing  ITCFs  is  complicated  by  the  circumstance  that  the                                      n−1 − ξ(w)n−1, . . . , η(w)n−r − ξ(w)n−r) =
+one-body  operators   ˆA,  ˆB  do  not  map  Slater  determi-                              =D(η(w)n−1 − ξ(w)n−1) . . . D(η(w)n−r − ξ(w)n−r)          (24)
+nants  onto  Slater  determinants,  but  on  rather  compli-
+cated  states.    Nevertheless,  making  use  of  the  canoni-                 The  estimator  (22)  is  essentially  a  weighted  average  of
+cal anticommutation relations between fermionic creation                       suitably-constructed matrix elements; each walker w con-
+and destruction operators it is possible to show [19] that:                    structs  the  matrix  element  and  the  weights  W(w)m+n−r,
+                                   ∫                                           W(w)m+n  involved  in  the  weighted  average  (22)  from  two
+              e−δτ( ˆH−ǫ0) ˆB =       dg(η)  ˆB(η) ˆG(η)            (18)       Slater  determinants  |Ψ(w)n   ⟩,  |Ψ(w)
+                                                                                                                         BP,m⟩  and  two  matrices
+where   ˆB(η)  is  a  suitable  one-particle  operator.   In  the              D(η(w)n−1 − ξ(w)n−1, . . . , η(w)n−r − ξ(w)n−r) These objects are func-
+case of the 2D HEG, it reads:                                                  tions  of  the  auxiliary  ﬁelds  conﬁgurations  η(w)  deﬁning
+                                                                               the random path followed by the walker in the manifold
+                  ˆB(η) =∑(B(η))kp  ˆa†                                        of Slater determinants, and their calculation is pictorially
+                                                kσˆapσ                 (19)    illustrated in Fig.     2.
+                            kpσ                                                   In  the  present  work,  we  consider  the  imaginary  time
+where:                                                                         density-density correlation function:
+
+                      B(η) = D(η)BD(η)−1                       (20)                          F (q, τ) =  ⟨Φ0|ˆρ−qe−τ( ˆH−ǫ0) ˆρq|Φ0⟩
+is deﬁned through:                                                                                                        N                                (25)
+                                                                               which  is  the  Laplace  transform  of  the  dynamical  struc-
+
+                    2  (H0)k(        δτ ∑qs ηqsAs(q))            2  (H0)p      ture factor S(q, ω).  This quantity is notoriously related
+(D(η))kp = e− δτ               e−i√                                            to  the  diﬀerential  cross  section  of  electromagnetic  radi-
+                                                         kp e− δτ
+                                                                    (21)       ation  scattering,  and  provides  essential  information  for
+                                                                               the  quantitative  description  of  excitations  of  the  HEG,
+By application of  (18) and of the backpropagation tech-                       collective  charge density  ﬂutuations,  i.e.  plasmons,  end
+nique  [19,  32,  33],  it  is  possible  to  express  the  ITCF               electron-hole excitations [5, 8].
+F ˆA, ˆB(τ)  as  mean  value  of  a  random  variable  over  the
+random path followed by the walkers in the manifold of
+Slater determinants.                                                                              F.     Numeric  Stabilization
+
+
+                                                                                  In a previous work [19] we have pointed out that, due to
+                                                                               the presence of such matrix elements, the estimator (22)
+                                                                               is negatively-conditioned by a form of numeric instability.
+                                                                               The aim of the present section is to elucidate the origin
+   Further  details  of  this  calculation  procedure  are  re-                of such phenomenon and to propose a method for stabi-
+ported in [19].  For the purpose of the present work, it is                    lizing the calculation of ITCFs in AFQMC. The AFQMC
+suﬃcient to recall that the phaseless AFQMC estimator                          estimator (22) of the ITCF F ˆA, ˆB(τ) involves a weighted
+                                                                                                                                                        5
+
+                                                                                                                      |ΨT ⟩
+                                                                             |Ψ(w)BP,m⟩
+
+                                                                                         W(w)m+n−r                   n + m
+
+                                                                                 n       n + m − r                   W(w)
+                                                    n − r                                                               m+n
+                          |ΨT ⟩                                                           |Ψ(w)n   ⟩
+
+
+                                                                    D
+
+Figure  2.   (color  online)  pictorial  representation  of  the  phaseless  AFQMC  estimator  for  F ˆA, ˆB(τ),  equation  (22);  F ˆA, ˆB(τ)  is
+computed at  τ  = r δτ  with  r = 2,  with  n = 5 propagation  steps and  m = 3 backpropagation  steps.  The matrix  D  appearing
+in (24) is computed between the time steps n − r and n (at which |Ψ(w)n   ⟩ is computed); the determinant |Ψ(w)BP,m⟩ is computed
+between the time steps n and n + m, and the weights W(w)m+n−r  and W(w)m+n are computed at the time steps m + n − r and m + n.
+
+
+average, over the random paths followed by the Nw walk-                        I (D).  Practically, the SVD of D is computed:
+ers employed in the simulation, of a quantity in which the
+matrix elements of D(η(w)n−1 − ξ(w)n−1, . . . , η(w)n−r − ξ(w)n−r) and                              D = Udiag(σ1 . . . σM )V †                     (28)
+of its inverse appear.  In the reminder of the present sec-                    and I (D) is obtained as:
+tion, these matrices will be referred to as D and D−1 for
+brevity.  The matrices D  and D−1  need to be computed                                            I (D) = V diag(˜σ1 . . . ˜σM )U †                  (29)
+numerically,  respectively  as  product  of  r  matrices  and
+inverse of D.  It is well-known that the numerical compu-                      where  ˜σi  =       σi
+tation of D and D−1  introduces rounding-oﬀ errors [47],                                        λ2+σ2i   is  deﬁned by a  regularization param-
+which accumulate as r increases with detrimental impact                        eter  λ.    Large  singular  values  σi  ≫  λ  are  mapped  to
+on the results of the computation [16].                                        ˜σi ≃    1σi , while small singular values σi  ≲ λ are kept be-
+                                                                               low the  threshold    12λ.  Particular care  must  be  taken  in
+                                                                               choosing the regularization parameter λ,  since for small
+   Rounding-oﬀ  errors  are  particularly  severe  when  the                   λ the Tikhonov regularization is clearly ineﬀective, while
+∞-norm condition number:                                                       for  large  λ  it  provokes a  severe  alteration  in  I (D).  On
+                                                                               the other hand, an intermediate value of λ prevents small
+                      κ(D) = ‖D‖∞‖D−1‖∞                       (26)             errors in D, associated to small singular values σi, to be
+of  the  matrix  D,  in  which  ‖A‖∞  =  maxij |Aij|  denotes                  dramatically ampliﬁed by the numeric inversion.
+
+the ∞-norm on the space of M × M  complex-valued ma-
+trices, is large.  For the systems under study, we observe
+a condition number roughly increasing as κ(D) ≃ Cr1  for
+some constant C1.  The rapid increase of κ(D) indicates                           The  eﬀect  of  the  Tikhonov  regularization  has  been
+that the numeric matrix inversion I (D) used to estimate                       probed  considering  the  model  systems  of  2  particles  in-
+D−1  might  be  ill-conditioned,  an  intuition  that  can  be                 troduced in [19], for which exact numeric solution of the
+conﬁrmed by studying the f igure of merit:                                     Hamiltonian eigenvalue problem is feasible, and thus the
+                    ‖E‖∞ = ‖I − DI (D) ‖∞                     (27)             ITCFs  is  exactly  known.   In  ﬁgure  (3)  we  show  the  ef-
+                                                                               fect  of  the  Tikhonov  regularization  (29)  on  the  ITCFs.
+For small r,   ‖E‖∞                                                            The  results  show the  existence  of a  broad interval of  λ,
+                   M     is  comparable with the  machine pre-                 comprising  the  machine  precision  ǫ  =  10−16,  for  which
+cision  ǫ  =  10−16;  it  then  increases  as  Cr2  for  some  con-            the Tikhonov regularization mitigates the numeric insta-
+stant C2 and eventually saturates around 1.  In appendix                       bility aﬀecting the AFQMC estimator of ITCFs without
+(B)  a  qualitative  explanation  of  the  power-law  increase                 introducing any appreciable bias besides that introduced
+of   ‖E‖∞M     is provided.  The gradual corruption of data re-                by  the  real  local  energy  and  phaseless  approximations.
+vealed  by  the  increase  of  ‖E‖∞  reﬂects,  as  illustrated                 The ﬁgure displays, in the upper and lower panel respec-
+in  ﬁgure  (3),  on  the  quality  of  the  AFQMC  estimates                   tively,  the  statistical  errors  of  the  AFQMC  estimations
+of ITCFs, which combine the  matrix elements of D  and                         and the discrepancies with respect to the exact results for
+I (D) as prescribed by (22).  We propose to mitigate the                       three diﬀerent values of λ.  It is evident that, as the imag-
+numeric  instability  of  the  ITCF  estimator  by  perform-                   inary time becomes large, the eﬀect of the regularization
+ing a Tikhonov regularization [48] of the numeric inverse                      is very important.
+                                                                                                                                                         6
+
+     0.030                                                                      (32) is most conveniently expressed, introducing the deﬁ-
+                                                                                nition Gij  = ⟨ˆa†i ˆaj⟩w  and recalling canonical anticommu-
+                 λ = 10-10                                                      tation relations, as:
+     0.020       λ = 10-16λ = 0
+                                                                                            ⟨ˆa†rˆasˆa†i ˆaj⟩w = GrsGij + Grj (δis − Gis)         (33)
+
+                                                                                Combining (30) and (33) yields:
+
+     0.010                                                                                     Fw = ∑         Ars Bkl GrsGijDikD−1
+                                                                                                                                        lj
+                                                                                                       ijklrs
+                                                                                                    +∑       Ari Bkl GrjDikD−1lj                     (34)
+     0.000                                                                                             ijklr
+                                                                                                    − ∑       Ars Bkl GrjGisDikD−1lj
+                                                                                                       ijklrs
+     0.034                                                                      Despite  its  cumbersome  appearance,   (34)  can  be  ef-
+                                                                                ﬁciently  evaluated  computing  the  intermediate  tensors
+                                                                                DB, AGT  and D−1GT  at the cost of O(M 3) operations,
+     0.017                                                                      and subsequently computing Fw  as:
+                                                                                           (∑     (AGT)       )(∑                (D−1GT)        )
+                                                                                   Fw =                    rr           (DB)il                li
+     0.000                                                                                     r         (D−1GT)il
+           0.00         1.35         2.70         4.05         5.40                     +∑(DB)il                     lr Ari                          (35)
+                                   τ [Ha-1]                                                ilr           (D−1GT)       (AGT)
+                                                                                        −∑(DB)il                     li          ri
+Figure 3.  (color online) Eﬀect of the Tykhonoﬀ regularization                             ilr
+(29)  on  an  ITCFs  relative  to  a  system  of  N  =  2  electrons
+with  M  =  21  basis  set  elements.   Upper  panel:   statistical             at  the  cost  of  O(M 3)  more  operations.    The  calcula-
+uncertainty  aﬀecting  the  AFQMC  estimate  of  F (q, τ)  with                 tion of  Fw  further  simpliﬁes  for  operators  ˆA  whose  ma-
+λ  =  10−10  (lavender  solid  lines),  λ  =  10−16  (green  dashed             trix  elements  read  Aij   =  Aj δi,a(j)  for  some  function
+lines)  and  λ  =  0  (orange  dotted  lines).   Lower  panel:   bias           a : {1 . . . M} → {1 . . . M}.  The density ﬂuctuation oper-
+aﬀecting the AFQMC estimate of F (q, τ).                                        ator  ˆρq =∑
+                                                                                                 kσ ˆa†k+qσˆakσ  falls within such category.
+                                                                                   The  complexity  O(M 3)  is  the  best  allowed  by  the
+                                                                                phaseless AFQMC methodology:  in fact, the calculation
+                   G.     Computational  Cost                                   of  ITCFs  requires  at  least  O(M 3)  operations  to  accu-
+                                                                                mulate  the  matrix  D,  and  the  contractions  in  (34)  do
+   The AFQMC estimator of ITCFs should join numeric                             not  compromise  this  favorable  scaling  with  the  number
+stability  and  low  computational  cost.   The  aim  of  the                   of single-particle orbitals.
+present section is to show that the computational cost of
+(22)  is  O(M 3),  M  being  the  number  of  orbitals  consti-
+tuting  the  single-particle basis.  The  contribution Fw  to                                             III.     RESULTS
+(22) brought by a single walker of index w reads:
+           Fw = ∑         Ars Bkl ⟨ˆa†rˆasˆa†                                      In  the  present  work  we  have  simulated  paramagnetic
+                                             i ˆaj⟩wDikD−1lj          (30)      systems of N  = 18, 26, 42 electrons at rs = 0.1, 0.5, 1; we
+                   ijklrs                                                       show  also  results  for  N  =  18  particles  at  rs  =  2.   Our
+where the abbreviation:                                                         calculations qualify the phaseless AFQMC as a practical
+                                                                                and  useful  methodology  for  the  accurate  evaluation  of
+                                               n   ⟩                            F (q, τ),  for  systems  of  N  = O(102)  correlated fermions
+                     ⟨·⟩w =  ⟨Ψ(w)BP,m| · |Ψ(w)                                 in the continuum.  The complexity scales as M 3  (M  be-
+                                ⟨Ψ(w)BP,m|Ψ(w)n   ⟩                        (31) ing  the  number  of  basis  sets  elements),  and  the  abso-
+                                                                                lute  statistical  error  of  F (q, τ)  can  be  kept  at  the  level
+has been  inserted.  The  generalized Wick’s  theorem [19,                      10−3 − 2.5 10−3  with moderate computational resources
+49] implies that:                                                               even  at  values  of  τ   ≃  3/EF   for  rs   =  0.1, 0.5, 1  and
+                                                                                τ   ≃  2.5/EF   for  rs  =  2,  EF   =  1/r2s  being  the  Fermi
+  ⟨ˆa†rˆasˆa†i ˆaj⟩w = ⟨ˆa†rˆas⟩w⟨ˆa†i ˆaj⟩w + ⟨ˆa†rˆaj⟩w⟨ˆasˆa†i ⟩w    (32)    energy.
+                                                                                                                                                       7
+
+   The  number  N  of  electrons  constituting  the  system                    view, in connection with the  well-known collective plas-
+is  inferior  to  that  typically  involved  in  QMC  ground                   mon excitation of the HEG. Therefore, we do not attempt
+state  calculations  of  bulk  fermionic  systems,  but  com-                  to predict the full S(q, ω), but limit ourselves to extract
+parable to that used in the context of excited-states cal-                     the excitations energies and weights by ﬁtting the evalu-
+culations  through  imaginary  time  correlation  functions                    ated ITCF to a sum:
+evaluated via conﬁgurational QMC methods reported in                                                              Nw∑
+literature[24].                                                                                        F (τ) =         sie−τ ωi                          (36)
+   The imaginary time steps used in our calculations were                                                         i=1
+δτ  =  0.003, 0.004, 0.006, 0.008 E−1Ha  at  rs  =  0.1, 0.5, 1, 2
+respectively.  For  each  simulation,  the  number  of  plane-                 of exponential functions with positive frequencies ωi and
+waves  constituting  the  single-particle  Hilbert  space  has                 weights  si   relying  on  the  well-established  Levenberg-
+been  raised up to  M  = 300 according to  the  number of                      Marquardt  curve-ﬁtting  method   [52]  .     The  number
+particles  and  to  the  strength  of  the  interaction.  For  all             Nw  ≤  3  of  such  frequencies  and  weights  is  that  leading
+calculations, it was veriﬁed that decreasing the time step                     to the best ﬁt.
+and increasing the number of plane-waves had a negligi-                           In Figures    4, 5,  6 and   7 we show results relative to the
+ble eﬀect on the ground state energy.  To obtain correct                       simulation of paramagnetic systems  at rs  = 0.1, 0.5, 1, 2
+estimates  of  ITCFs,  it  is  necessary  to  perform  a  suﬃ-                 respectively.   Each  ﬁgure  contains  data  relative  to  the
+ciently large number m of backpropagation steps.  How-                         particle numbers N  = 18, 26, 42 and wave-vectors q1, q2.
+ever,  it  is  well-known  [33]  that  raising  m  can  result  in             In the upper panel we show the estimated F (q, τ), while
+an  increase  in  variance,  which  severely  limits  the  possi-              in  the  middle  and  lower  panels  we  show,  for  q1  and  q2
+bility  of  extracting  physical  information  from  the  long                 respectively,  the  obtained  frequencies  and  weights,  to-
+imaginary-time tails of the ITCFs.  We have used a num-                        gether  with  the RPA  results.  The  AFQMC  estimations
+ber of backpropagation steps in the range m = 200−600.                         of the quantities si, ωi  are displayed as points with both
+When  m = 600 has  proved insuﬃcient,  to  avoid the in-                       horizontal  and  vertical  statistical  errors:  the  horizontal
+creases in variance mentioned above, AFQMC estimates                           ones provide the uncertainties on the frequencies ωi of the
+have  been  extrapolated  to  the  m  →  ∞  limit  (data  ob-                  excitations,  while  the  vertical  ones  gives  the  error  bars
+tained by  extrapolation will  be  henceforth marked with                      on  the  weights  si.   The  coordinates  of  the  points  give,
+an asterisk).                                                                  naturally, the mean frequencies and weights.  The statis-
+                                                                               tical uncertainties on the quantities si, ωi are those yield
+    A.     Imaginary  time  correlation  functions  and                        by  the  ﬁt  procedure.   The  frequencies  predicted  by  the
+                       excitation  energies                                    RPA are represented as impulses with height equal to the
+                                                                               corresponding  weights.   We  see  that,  at  rs  =  0.1,  there
+   For  all  the  values  of  N  and  rs,  an  AFQMC  estimate                 is a close agreement between AFQMC and RPA predic-
+                                                                               tions  of  both  frequencies  and  spectral  weights.  Since  it
+of the ITCF (25) is produced according to the procedure                        is known that, for small rs, RPA predictions are very ac-
+sketched  in  section     II E.  The  obtained  F (q, τ)  is  shown            curate,  such  agreement  provides  a  robust  check  for  the
+in  the  upper  panel  of  Figures       4,  5,  6  and   7.   As  it  is      reliability of AFQMC methodology in providing informa-
+well-known [51], it is highly non-trivial to extract physi-                    tion about the manifold of excited states of the system.
+cal information from ITCFs.  In the case of the HEG, the                       It is well known [19] that, in the same situation, calcula-
+ﬁnite  size of the  systems under  study  induces  to  expect                  tions of F (q, τ) based on the Fixed-Node approximation
+contributions  to  F (q, τ)  coming  from  excited  states  of                 would give inaccurate results even if the nodal structure
+the system, which are obtained from the ground state by                        of the ground state wave function is known with very high
+creation of particle-hole pairs.  The dynamical structure                      accuracy.  As rs  increases, discrepancies appear between
+factor S(q, ω), the inverse Laplace transform of F (q, τ),                     the two approaches.  The presence of such discrepancies
+is  thus  expected  to  display  multiple  peaks  correspond-                  is  naturally  expected:   none  of  the  methodologies  used
+ing to the excitation energies.  This picture is conﬁrmed                      in  the  present  work  is  free  from  approximations.   The
+by  RPA  calculations for  ﬁnite  systems,  reported in  Ap-                   approximations  underlying  RPA  and  AFQMC,  in  par-
+pendix   C.                                                                    ticular,  are  quite  diﬀerent  in  nature  and  are  expected
+   The  presence  of  multiple  peaks  complicates  the  task                  to  agree only  in  the  limit  of  high density  (very  low rs).
+of  performing  the  analytic  continuation  providing  an                     Incidentally,  we  observe  that,  due  to  the  ﬁnite  size  of
+estimation   of  S(q, ω).     Therefore,   since  the   number                 the systems investigated, we cannot provide quantitative
+of  peaks  grows  rapidly  with  the  wave-vector  modulus                     predictions about the plasmonic mode, which becomes a
+|q|,  we  have  limited  our  attention  to  the  wave-vectors                 well  deﬁned  collective  excitation  in  the  thermodynamic
+q1  =  (2π/L) (1, 0)  and  q2  =  (2π/L) (1, 1).   Notice  that                limit.   What  we  expect  is  that,  as  the  system  size  be-
+|q1|/kF  =  0.707, 0.5, 0.447 and  |q2|/kF  =  1, 0.707, 0.632                 comes large enough, of the several peaks that are present
+for  N  =  18, 26, 42 respectively.   Naturally,  kF  =  √2/rs                 for the ﬁnite systems, one will acquire a dominant spec-
+is  the  Fermi wave-vector.  These  low-momentum excita-                       tral weight, eventually becoming a well deﬁned collective
+tions  are  very  interesting  also  from  a  physical  point  of              excitation.  In  order  to  further  assess  the  quality  of  our
+                                                                                                                                                          8
+
+results,  in Tables     I, II and   III  we  detail the comparison
+with  the  RPA  and  conﬁgurational  Monte  Carlo  results                                  N   rs    ǫ0N  (RPA)      ǫ0N  (AF)        ǫ0N  (FN)
+for the ground state energy per particle, the static struc-
+ture factor S(q) = F (q, 0) and the static density response                                 18  0.1     40.14       40.14(2)     40.13(1)
+function:                                                                                   26  0.1     45.84       45.82(1)     45.81(1)
+                                      ∫   +∞                                                42  0.1     42.18       42.18(1)     42.17(1)
+               ˜χ(q) = − χ(q)2n   =                                                         18  0.5    0.5065     0.5007(2)   0.5012(2)
+                                        0       dτ F (q, τ)             (37)                26  0.5    0.7520     0.7360(2)   0.7326(8)
+In the  AFQMC calculations,  ˜χ(q)  is  obtained using  the                                 42  0.5    0.6031     0.6002(1)   0.5922(9)
+parameters yield by the ﬁtting procedure of the density-                                    18  1.0    -0.2489    -0.2562(1) -0.2580(1)
+density  correlations F (q, τ).  As  far  as  ground state  en-                             26  1.0    -0.1847    -0.1921(1) -0.1961(1)
+ergies  per  particle  are  concerned,  as  shown  in  Table             I,                 42  1.0    -0.2215    -0.2283(1) -0.2309(2)
+at  rs  =  0.1  the  three  methods  give  compatible  results.                             18  2.0    -0.2661    -0.2695(1) -0.2717(1)
+As  rs  increases, AFQMC estimates  are  always closer  to                      Table I. RPA (column 3), AFQMC (column 4) and FN-DMC
+FN than RPA, lying between them.  The conﬁgurational                            (column  5)  estimates  of  the  ground  state  energy  for  various
+Quantum Monte Carlo evaluation of the ground state per                          systems  (parameters  are  listed  in  columns  1-3);  energies  are
+particle has been obtained via Diﬀusion Quantum Monte                           measured in EHa.  The RPA ground state energy is calculated
+Carlo (DMC) calculation, with a nodal structure encom-                          on the Gaskell trial wavefunction [50].
+passing backﬂow correlations, optimized by means of the
+Linear Method [39, 40].  It is well-known that FN calcu-
+lations  with  optimized  nodal structures yield  highly  ac-                       N   rs        |q|       S(q) (RPA)  S(q) (AF)  S(q) (FN)
+curate estimates of the ground state energy, as conﬁrmed
+by comparison with Full Conﬁguration Interaction QMC                                18  0.1  8.355427      0.3105        0.314(2)     0.319(4)
+calculations [53,  54]:  this  result,  therefore,  conﬁrms the                     18  0.1  11.81636      0.5150        0.525(4)     0.521(4)
+great accuracy of the phaseless approximation [55, 56].                             26  0.1  6.952136      0.3326        0.342(2)     0.343(4)
+
+                                                                                    26  0.1  9.831805      0.3623        0.367(6)     0.370(5)
+                                                                                    42  0.1  5.469911      0.2101        0.212(7)     0.217(4)
+   The   conﬁgurational   QMC   evaluation   of   the   static                      42  0.1  7.735622      0.3045        0.310(6)     0.306(5)
+structure  factor  S(q)  has  been  obtained  via  FN  DMC                          18  0.5  1.671085      0.2511        0.258(1)     0.266(4)
+calculations  with  the  nodal  structure  described  above.                        18  0.5  2.363271      0.4137        0.440(3)     0.448(5)
+DMC  estimates  have been extrapolated [42].  Moreover,                             26  0.5  1.390427      0.2225       0.254(3)∗     0.238(4)
+we have compared AFQMC estimations of the static den-                               26  0.5  1.966361      0.3009        0.313(2)     0.322(4)
+sity response function ˜χ(q) with RPA and Fixed-Node es-                            42  0.5  1.093982      0.1533        0.161(2)     0.146(5)
+timations.  In principle, the Fixed-Node evaluation of the                          42  0.5  1.547124      0.2366        0.247(2)     0.264(4)
+static density response function  ˜χ(q) is highly non triv-                         18  1.0  0.835543      0.2098        0.231(2)     0.218(5)
+ial,  involving  the  manifold  of  excited  states.   However,                     18  1.0  1.181636      0.3451        0.395(3)     0.386(4)
+it is well-known that this diﬃculty can be circumvented                             26  1.0  0.695214      0.1746       0.227(2)∗     0.192(5)
+[11] extracting  ˜χ(q) from the ground state energy E(vq)                           26  1.0  0.983181      0.2558        0.289(2)     0.281(4)
+of  a  system  subject  to  an  external periodic  potential  of                    42  1.0  0.546991      0.1219        0.141(1)     0.126(5)
+amplitude  vq  in the  vq  → 0 limit.  We  observe that,  in-                       42  1.0  0.773562      0.1938        0.219(2)     0.208(5)
+creasing  rs  above  0.1,  the  AFQMC  predictions  remain,                         18  2.0  0.417771      0.1657       0.172(2)∗     0.176(4)
+in general, closer to the conﬁgurational Monte Carlo ones                           18  2.0  0.590818      0.2732       0.304(3)∗     0.305(4)
+than to the RPA ones:  this is a strong indication about
+the  quality  of  AFQMC  results,  since  the  Monte  Carlo                     Table II. RPA (column 4), AFQMC (column 5) and FN-DMC
+calculations  include  correlations  beyond  the  RPA  level.                   (column  6)  estimates  of  the  static  structure  factor  S(q)  for
+This result is remarkable, since the AFQMC evaluation of                        various  systems  and  wave-vectors  (parameters  are  listed  in
+˜χ(q) is considerably inﬂuenced by the low-energy excita-                       columns  1-3);  wave-vectors  are  measured  in  a−1B  .   AFQMC
+tions  which,  if  predicted  unaccurately,  can  signiﬁcantly                  estimates marked with an asterisk are extrapolated.
+bias  the  result.    As  rs  further  increases,  however,  the
+agreement decreases.  We  have veriﬁed that the number                                                IV.     CONCLUSIONS
+of plane-waves and the number of backpropagation steps
+are suﬃciently large to extrapolate the results and to ﬁl-
+ter  the  excited  states  contributions  from  the  trial  wave                   We have shown the possibility to provide accurate ﬁrst
+function.  Hence, the origin of the discrepancies between                       principles calculations of imaginary time correlations for
+the estimations yield by the three methodologies used in                        medium-sized  fermionic  systems  in  the  continuum,  us-
+the present work has to be sought in the approximation                          ing the phaseless Auxiliary Fields Quantum Monte Carlo
+schemes underlying them.                                                        method.
+                                                                                                                                                      9
+                                                                 rs = 0.1
+
+      0.60
+
+      0.45                                  N=18                                        N=26                                         N=42
+
+      0.30
+
+      0.15
+
+           0
+             0           0.015           0.03             0           0.015          0.03             0           0.015           0.03          0.045
+                                                                            τ [Ha-1]
+      0.400.400.40
+
+      0.300.300.30
+
+      0.200.200.20
+
+      0.100.100.10
+
+           000000          505050        100100100         000          505050        100100100        000          505050        100100100      150150150
+
+                                                                             ω [Ha]ω [Ha]ω [Ha]
+      0.400.400.40
+
+      0.300.300.30
+
+      0.200.200.20
+
+      0.100.100.10
+
+           000
+            505050     100100100  150150150  200200200    000       505050    100100100  150150150    000        505050    100100100  150150150  200200200
+                                                                             ω [Ha]ω [Ha]ω [Ha]
+
+Figure  4.  (color  online)  Upper panel:  imaginary  time  correlation  functions  of  the  density  ﬂuctuation  operator  ˆρq  for  param-
+agnetic  systems  of  N  = 18, 26  and  42  particles  (left  to  right)  at  rs  = 0.1,  with  transferred  momenta  q1  (green  dashed  lines)
+and  q2  (lavender  solid  lines).   When  not  visible,  errors  are  below  the  symbol  size.   Lines  are  only  a  guide  for  eyes.   Central
+panel:  dynamical structure factor for N  = 18, 26 and 42 particles (left to right) with transferred momentum q1  (RPA: orange
+impulses,  AFQMC:  green  symbols).   Lower  panel:  dynamical  structure  factor  for  N  =  18, 26  and  42  particles  (left  to  right)
+with transferred momentum q2  (RPA: orange impulses, AFQMC: lavender symbols).
+
+
+  We have simulated a 2D homogeneous electron gas of                          tum Monte Carlo calculations.
+up to N  = 42 electrons using a plane-waves basis set of up
+to M  = 300 elements.  We have shown that the density-
+density correlation function in imaginary time can be cal-
+culated  via  a  polynomially  complex  algorithm  with  the                     At small rs the AFQMC correctly reproduces the RPA
+favorable scaling O(M 3).  In order to achieve a good ac-                     results.  At larger rs on the other hand, it provides quan-
+curacy level in the calculations, we propose stabilization                    titative  estimates  of  the  deviations  from  the  RPA,  as
+procedures  to  deal  with  matrix  inversion,  which  can  be                the  comparison  with  FN  calculations  reveals.    We  be-
+used  in  combination  with  well-established  stabilization                  lieve this is  a relevant result for QMC simulations:  it is
+procedures for matrix exponentiation and multiplication                       known, in fact, that the widely employed Fixed-Node ap-
+[57, 58]:  in particular, we suggest a Tikhonov regulariza-
+tion that allows to  maintain a  good accuracy level even                     proximation fails to properly sample the imaginary-time
+for imaginary time values of the order of 3/EF .  We have                     propagator,  due  to  the  imposition  of  the  ground-state
+yielded  also  comparisons  with  predictions  of  the  static                nodal structure to excited states.  AFQMC, on the other
+structure factor and the static density response obtained                     hand,  appears  to  provide  a  useful  tool  to  explore,  from
+via  the  RPA  approximation and  via  Fixed-Node  Quan-                      ﬁrst  principles,  the  manifold  of  the  excited  states  of  a
+                                                                              fermionic system.
+                                                                                                                                                         10
+
+                                                                                 and ˆρq =∑kσ ˆa†k−qσˆakσ is the density ﬂuctuation opera-
+   N   rs        |q|       ˜χ(q) (RPA)  ˜χ(q) (AF)  ˜χ(q) (FN)                   tor.  Recalling the parity of   2π|q|  and the anticommutation
+   18  0.1  8.355427     0.00276      0.0028(4)  0.00287(1)                      relation:
+
+   18  0.1  11.81636     0.00449      0.0046(1)  0.00469(1)                            [ˆρq, ˆρ−q]+ =  (ˆρq + ˆρ−q)2
+   26  0.1  6.952136     0.00598      0.0065(2)  0.00653(4)                                                     2           + (iˆρq − iˆρ−q)22                   (A3)
+   26  0.1  9.831805     0.00282      0.0028(1)  0.00287(4)                      one eventually ﬁnds:
+   42  0.1  5.469911     0.00311      0.0032(4)  0.00325(4)
+   42  0.1  7.735622     0.00330      0.0034(2)  0.00335(2)                                    ˆH =  ˆH0 + 1    ∑    ( ˆA1(q)2 +  ˆA2(q)2)
+   18  0.5  1.671085     0.04516       0.048(1)    0.0484(4)                                                 2                                        (A4)
+   18  0.5  2.363271     0.06992       0.081(2)    0.0788(4)                                                     q
+   26  0.5  1.390427     0.06298      0.085(6)∗     0.069(2)                     with:
+   26  0.5  1.966361     0.04827       0.051(1)    0.0504(4)                                                 (|k|2             )
+   42  0.5  1.093982     0.04074       0.043(5)     0.042(2)                                     ˆH0 =∑
+   42  0.5  1.547124     0.04903       0.051(3)     0.049(2)                                                      2    − µ(k)      ˆa†kσˆakσ             (A5)
+   18  1.0  0.835543     0.12612       0.152(3)     0.143(2)                                             kσ
+   18  1.0  1.181636     0.18979       0.301(6)     0.226(1)                     and:
+   26  1.0  0.695214     0.14601       0.22(2)∗      0.162(2)                                √                                     √
+   26  1.0  0.983181     0.13872       0.188(6)     0.161(2)                                      2π    ˆρq + ˆρ−q                     2π    iˆρq − iˆρ−q
+   42  1.0  0.546991     0.10212       0.158(7)      0.14(1)                      ˆA1(q) =      Ω|q|         2            ˆA2(q) =    Ω|q|         2
+   42  1.0  0.773562     0.13014       0.176(9)      0.16(1)
+   18  2.0  0.417771     0.31451       0.34(1)∗      0.374(4)                                                                                         (A6)
+   18  2.0  0.590818     0.46238       0.89(1)∗      0.590(2)                    which,  since  ˆρ−q  =  ˆρ†q,  are  hermitian  operators.   Ap-
+                                                                                 plying  the  Hubbard-Stratonovich transformation  to  the
+Table  III.  RPA  (column  4),  AFQMC  (column  5)  and  FN-                     propagator of the Hamiltonian (11) yields:
+DMC  (column  6)  estimates  of  the  compressibility   ˜χ(q)  for
+various  systems  and  wave-vectors  (parameters  are  listed  in                  ˆG(η) = e− δτ2   ˆH0e−i√δτ ∑q η1q  ˆA1(q)+η2q  ˆA2(q)e− δτ2   ˆH0   (A7)
+columns 1-3); wave-vectors are measured in a−1B  , and  ˜χ(q) in
+E−1Ha.  AFQMC estimates marked with an asterisk are extrap-
+olated.
+
+
+               V.     ACKNOWLEDGEMENTS                                           Appendix  B:  Numeric  Stability  of  Matrix  Inversion
+
+
+   We  acknowledge the  CINECA  and the  Regione  Lom-                              The distance:
+bardia  award,  under  the  LISA  initiative,  for  the  avail-                                           ‖I (Dr) − D−1
+ability of high-performance computing resources and sup-                                                                   r   ‖∞                          (B1)
+port.  M. M. also acknowledges funding  provided by the                          between  the  actual  inverse  D−1
+Dr.  Davide Colosimo Award, celebrating the memory of                            estimate I (Dr) (B1) is bounded [47] by:r     of  Dr  and  its  numeric
+physicist Davide Colosimo.
+
+                                                                                   ‖I (Dr) − D−1r   ‖∞ ≤ M‖I (Dr) ‖∞      ‖Er‖∞1 − M‖Er‖∞    (B2)
+
+Appendix  A:  Hubbard-Stratonovich  Transformation                               with:
+                          for  the  2DHEG
+                                                                                                    ‖Er‖∞ = ‖I − DrI (Dr) ‖∞                 (B3)
+   By  a  straightforward application of the  canonical an-                      Equation  (B2)  holds  for  ‖Er‖∞  <    1
+ticommutation relations, the Hamiltonian (1) can be ex-                          adequate to the description of ‖Er‖∞ for small r.  It canM ,  and  is  therefore
+actly rewritten as:                                                              be combined with the following estimate [59]:
+               (|k|2            )                     ∑     2π
+   ˆH =∑                            ˆa†kσˆakσ +   1                                            ‖I (Dr) − D−1
+          kσ       2    − µ(k)                   2Ω     q   |q| ˆρq ˆρ−q                                       r   ‖∞ ≃ ǫ‖D−1r   ‖2∞ M 33              (B4)
+                                                                     (A1)        to yield:
+where:
+                                     ∑        2π
+                      µ(k) =   12Ω         |p − k|                      (A2)             M‖Er‖∞ ≃              ǫ M 33  ‖D−1r   ‖2∞                    (B5)
+                                     p⁄=k                                                                 ‖I (Dr) ‖∞ + ǫ M 33  ‖D−1r   ‖2∞
+                                                                                                                                                    11
+
+In the case of AFQMC calculations, where Dr  and D−1r                         wave-vectors k such that |k| > kF , the second sum goes
+come from the product of r matrices:                                          over all wave-vectors k such that |k| ≤ kF  and the density
+                                                                              ﬂuctuation operator  ˆρq  is approximated [37] by:
+               ‖D−1r   ‖∞ = Cr3    ‖I(Dr)‖∞ = Cr4             (B6)
+where  C3  and  C4  are  suitable  constants,  close  to  each                                 ˆρq ≃∑     ˆc†k+qσˆb†kσ + ˆbk+qσˆckσ               (C3)
+other.  Merging (B4) and (B6) leads to:                                                               kσ
+                                                                              where  the  ﬁrst  sum,  describing  forward  scattering  pro-
+                                          3                                   cesses  in  which  a  particle  is  promoted  above  the  Fermi
+                    ‖Er‖∞ ≃          ǫ M 2( C4)r + ǫ M 3           (B7)       level, goes over all wave-vectors k such that |k| > kF  and
+
+                                    C23          3                            |k + q| ≤ kF , and the  second sum, describing backward
+which reduces to:                                                             scattering  processes in  which  a  particle  is  brought back
+                                         (C23  )r                             below the Fermi level, goes over all wave-vectors k such
+                                                                              that  |k|  ≤  kF  and  |k + q|  >  kF .   The  RPA  Ansatz  for
+                     ‖Er‖∞ ≃ ǫ M 23         C4                     (B8)       plasmonic wavefunctions is:
+
+in the limit of small r.  Since C4 < C23, C3  and C4  being                    |Φq⟩ =∑        Xkˆc†k+qσˆb†kσ|Φ0⟩+∑        Ykˆbk+qσˆckσ|Φ0⟩  (C4)
+close to each other, the estimate  (B8) leads to a power-                                kσ                           kσ
+law increase of ‖Er‖∞.                                                        (C4) is justiﬁed by the observation that the pair destruc-
+                                                                              tion operator ˆbk+qσˆckσ  annihilates the Hartree-Fock de-
+Appendix  C:  RPA  for  Finite  Homogeneous  Systems                          terminant but not the actual ground state of the interact-
+                                                                              ing system.  The eigenvalues ǫ such that  ˆH|Φq⟩ = ǫ|Φq⟩
+  The  aim  of  this  appendix  is  to  provide  a  brief  de-                are obtained recalling that the commutators between the
+scription  of  the  Random  Phase  Approximation  (RPA)                       Coulomb interaction and the  pair  creation and destruc-
+[5, 8, 37] for ﬁnite interacting systems and of the proce-                    tion operators can be approximated [37] as:
+dure leading to the excitation energies and weights, with                                          [ˆc†
+which AFQMC results have been compared.                                                              k+qσˆb†kσ, ˆV ] ≃ − φqΩ ˆρq                     (C5)
+  The  RPA  can  be  regarded  to  [8]  as  a  reﬁnement  of
+the well-known Tamm-Dancoﬀ approximation [8, 60, 61]                          and:
+(TDA),  which  has  long  been  supporting  the  study  of
+excitations  in  nuclear  systems.   The  TDA  relies  on  the                                      [ˆbk+qσˆckσ, ˆV ] ≃  φqΩ ˆρq                      (C6)
+assumptions  that  the  ground  state  of  the  system  is  the
+Hartree-Fock determinant, and that excited states can be                      respectively.  Now, since |Φ0⟩ and |Φq⟩ and eigenstates of
+represented  as  superpositions  of  determinants  obtained                    ˆH  with eigenvalues ǫ0  and ǫ = ǫ0 + ∆ǫ respectively, the
+promoting  a  single  particle  above  the  Fermi  surface.                   following identity holds:
+Within  RPA,  on  the  other  hand,  a  better  approxima-
+tion  |Φ0⟩  for  the  actual  ground  state  of  the  interacting                 0 =⟨Φq|(ǫ −  ˆH) ˆc†
+system is employed to build up an Ansatz for plasmonic                                                  k+qσˆb†kσ|Φ0⟩ =
+wavefunctions.  To this purpose, the distinction between                            =∆ǫ ⟨Φq|ˆc†k+qσˆb†kσ|Φ0⟩ − ⟨Φq|[ ˆH, ˆc†k+qσˆb†kσ]|Φ0⟩
+spin-orbitals  below  and  above  the  Fermi  level  is  made                                                                                    (C7)
+explicit by writing:
+                            { ˆc†                                             from which:
+                    ˆa†         kσ    if |k| > kF                 (C1)                                                 φq
+                     kσ =      ˆbkσ    if |k| ≤ kF                                        ⟨Φq|ˆc†                       Ω ⟨Φq|ˆρq|Φ0⟩
+                                                                                                 k+qσˆb†kσ|Φ0⟩ =      ∆ǫ + tk − tk+q          (C8)
+
+and the Hamiltonian (1) is consequently expressed as:                         follows.  Similarly:
+
+      ˆH =  ˆT +  ˆV  =                                                                                               φq
+                                         (              )                             ⟨Φq|ˆbk+qσˆckσ|Φ0⟩ = −          Ω ⟨Φq|ˆρq|Φ0⟩
+         =∑tk ˆc†kσˆckσ +∑tk              1 − ˆb†kσˆbkσ   +                                                         ∆ǫ + tk − tk+q            (C9)
+             kσ                  kσ                               (C2)
+                 ∑                                                            Equation (C8) and (C9) can be summed over k, σ to yield
+         +   12Ω      φq ˆρq ˆρ−q                                             the secular equation:
+                 q⁄=0
+
+where  tk  =   |k|22  ,  φq  =    2π|q|,  the  ﬁrst  sum  goes  over  all
+                                                                                                                                                      12
+                                                                                                                                 
+                    ⟨Φq|ˆρq|Φ0⟩ =  2φq                        ∑                 1                                   1                           (C10)
+                                        Ω  ⟨Φq|ˆρq|Φ0⟩         |k|≤kF     ∆ǫ + tk − tk+q  −  ∑|k|>kF          ∆ǫ + tk − tk+q
+                                                             |k+q|>kF                             |k+q|≤kF
+
+
+
+which, simplifying the matrix element ⟨Φq|ˆρq|Φ0⟩ in both                      of  the  secular  equation  (C11)  between  all  the  poles  of
+members, and applying the change of variables r = −k−                          f(∆ǫ)  and  another  root above  them.  The  excited  state
+q in the second sum, takes the form:                                           corresponding to this root has coeﬃcients Xk, Yk sharing
+                                                                             the same sign, and is therefore a coherent superposition
+          2  ∑                                                           of  particle-hole  excitations  describing  a  collective  high-
+1 =  φq                             1                                          energy oscillation being precursive of the  plasmon.  The
+      Ω         |k|≤kF     tk − tk+q + ∆ǫ +              1tk − tk+q − ∆ǫ       excited states orresponding to other roots of  (C11) have
+              |k+q|>kF                                                         coeﬃcients Xk, Yk with non-constant sign, and therefore
+                                                                  (C11)        take into account the persistence of non-interacting prop-
+where  the  term  between  square  brakets  is  immediately                    erties  in the  spectrum of the  electron gas, even in pres-
+identiﬁed  with  the  real  part  of  the  2D  Lindhard  func-                 ence of Coulomb interaction.
+tion χ0(q, ∆ǫ) [5].  The coeﬃcients Xk, Yk are determined
+substituting (C4) in (C8) and (C9), and read:                                     We  have  seen  that  the  RPA  approximation yields  an
+                     Xk =             N                                        Ansatz for the energies ǫq,n  and wavefunctions |Φq,n⟩ of
+                              tk − tk+q + ∆ǫ                                   excited  states  with  deﬁnite  momentum  q,  which  results
+                                                                  (C12)        in the following approximation for the image of the RPA
+                      Yk = −            Ntk − tk+q + ∆ǫ                        ground state through the density ﬂuctuation operator ˆρq:
+
+where N  is a normalization constant.  Notice that Xk  is                                      ˆρq|Φ0⟩ =∑        |Φq,n⟩⟨Φq,n|ˆρq|Φ0⟩           (C14)
+deﬁned for |k| ≤ kF , |k + q| > kF  while Yk  for |k| > kF                     with:                         n
+and  |k + q|  ≤  kF .   The  right-hand  side  of  (C11)  is  a
+function f(∆ǫ) =  φqΩ  χ0(q, ∆ǫ), illustrated in Fig.            8, with           ⟨Φq,n|ˆρq|Φ0⟩ =  ∑              Xk,n +  ∑             Yk,n     (C15)
+the following properties:                                                                                |k|≤kF                |k|>kF
+                                                                                                       |k+q|>kF              |k+q|≤kF
+                            lim
+                           ∆ǫ→0 f(∆ǫ) < 0                                      and for the dynamical structure factor:
+                           lim                                                                        ∑
+                        ∆ǫ→+∞ f(∆ǫ) = 0+                      (C13)
+                                                                                    S(q, ω) =  1N          δ(ω − ǫq,n)|⟨Φq,n|ˆρq|Φ0⟩|2       (C16)
+and diverging in  corrispondence to  the  particle-hole  en-                                           n
+ergies  tk+q − tk.   As  a  consequence,  there  exists  a  root
+
+
+
+ [1] E. P. Wigner, Phys.  Rev. 46, 1002 (1934)                                 [10]  Y. Kwon, D. M. Ceperley and R. M. Martin, Phys. Rev.
+ [2] F. Bloch Z. Phys. 57, 549 (1929)                                                B 48, 12037 (1993)
+ [3] A. W. Overhauser, Phys.  Rev.  Lett. 3, 414 (1959)                        [11]  S.  Moroni,  D.  M.  Ceperley  and  G.  Senatore  Phys.  Rev.
+ [4] D. Ceperley, Phys. Rev. B 18, 3126 (1978); D. M. Ceper-                         Lett. 75, 689 (1995)
+     ley and B. J. Alder, Phys.  Rev. Lett. 45, 566 (1980)                     [12]  M.  Padmanabhan,  T.  Gokmen,  N.  C.  Bishop,  and  M.
+ [5] G.  F.  Giuliani  and  G.  Vignale,  Quantum  Theory  of  the                   Shayegan, Phys.  Rev. Lett. 101, 026402 (2008)
+     Electon Liquid, Cambridge University Press (2005)                         [13]  T. Gokmen, M. Padmanabhan, K. Vakili, E. Tutuc, and
+ [6] S. Zhang and D. Ceperley, Phys.  Rev. Lett. 100, 236404                         M. Shayegan, Phys.  Rev.  B 79, 195311 (2009)
+     (2008)                                                                    [14]  Y.-W. Tan, J. Zhu, H. L. Stormer, L. N. Pfeiﬀer, K. W.
+ [7] For  a  comprehensive  review  of  the  existing  quantum                       Baldwin,  and  K.  W.  West,  Phys.  Rev.  Lett.  94,  016405
+     chemistry  methodologies  see  for  example  the  book:   A.                    (2005)
+     Szabo,  and  N.S.  Ostlund,  Modern  Quantum  Chemistry:                  [15]  R. P. Feynman and A. R. Hibbs Quantum Mechanics and
+     Introduction  to  Advanced  Electronic  Structure  Theory,                      Path  Integrals, McGraw-Hill (1965)
+     Dover Publications (1996)                                                 [16]  E. Y. Loh et al., Phys.  Rev.  B 41, 9301 (1990)
+ [8] A.  L.  Fetter  and  J.  D.  Walecka,  Quantum  Theory  of                [17]  J. Anderson,   J. Chem. Phys. 69, 1499 (1975)
+     Many-Particle Systems, Dover (2003)                                       [18]  P.  J.  Reynolds,  D.  M.  Ceperley,  B.  J.  Alder  and  W.  A.
+ [9] B.  Tanatar  and  D.  M.  Ceperley,  Phys.  Rev.  B  39,  5005                  Lester,   J.  Chem. Phys. 77, 5593 (1982)
+     (1989)                                                                    [19]  M. Motta, D. E. Galli, S. Moroni and E. Vitali, J. Chem.
+                                                                                                                                                          13
+
+     Phys. 140, 024107 (2014)                                                    [39]  J.  Toulouse  and  C.  J.  Umrigar,  J.  Chem.  Phys.  128,
+[20] D. M. Ceperley, J. Stat.  Phys. 63, 1237 (1991)                                   174101 (2008)
+[21] G. H. Booth, A. J. W. Thom and A. Alavi J.Chem. Phys                        [40]  M. Motta, G. Bertaina, D. E. Galli and E. Vitali, Comp.
+     131, 054106 (2009)                                                                Phys.  Comm. 190 62-71 (2015)
+[22] M. Feldbacher and F. F. Assaad Phys. Rev. B 63, 073105                      [41]  P. P. Ewald Ann. Phys. 369, 253 (1921)
+     (2001)                                                                      [42]  W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs  and  G.  Ra-
+[23] D. M.  Ceperley  and  B.  Bernu,  J.  Chem.  Phys. 89,  6316                      jagopal Rev.  Mod. Phys. 73, 33 (2001)
+     (1988); P.-M. Zimmerman, J. Toulouse, Z. Zhang, C.-B.                       [43]  H. F. Trotter Proc.  Amer. Math.  Soc. 10, 545 (1959)
+     Musgrave,  C.-J.  Umrigar  J.  Chem.  Phys.  131,  124103                   [44]  M. Suzuki Progr.  Theor.  Phys. 56, 1454 (1976)
+     (2009)                                                                      [45]  J. Hubbard, Phys.  Rev.  Lett. 3, 77 (1959)
+[24] M. Nava, A. Motta, D. E. Galli, E. Vitali and S. Moroni                     [46]  R. L. Stratonovich, Sov.  Phys.  Doklady 2, 416 (1957)
+     Phys. Rev.  B 85, 184401 (2012)                                             [47]  A. M. Turing, Q. J. Mech.  Appl. Math. 1, 287 (1948)
+[25] G.  H.  Booth  and  G.  Chan  J.  Chem.  Phys.  137,  191102                [48]  A. N. Tikhonov and V. Y. Arsenin, Solution of  Ill-posed
+     (2012)                                                                            Problems, Winston & Sons (1977)
+[26] G. H. Booth, G. Chan Phys.  Rev. B 91, 155107 (2015)                        [49]  R. Balian, E. Brezin, Il Nuovo Cimento B  64, 37 (1969)
+[27] R. Blankenbecler, D. J. Scalapino and R. L. Sugar Phys.                     [50]  T. Gaskell, Proc. Phys. Soc. 77, 1182 (1961); T. Gaskell,
+     Rev. D 24, 2278 (1981)                                                            Proc.  Phys.  Soc. 80, 1091 (1962)
+[28] G.Sugiyama and S. E. Koonin Ann. Phys. 168, 1 (1986)                        [51]  E. Vitali, M. Rossi, L. Reatto and D. E. Galli Phys. Rev.
+[29] S. Zhang and  H.  Krakauer,  Phys.  Rev.  Lett.  90,  136401                      B 82, 174510 (2010)
+     (2003)                                                                      [52]  K. Levenberg Quart. Appl. Math.   2 164 (1944); D. Mar-
+[30] S. Zhang,  H. Krakauer,  W. A. Al  Saidi and  M.  Suewet-                         quardt SIAM J. Appl. Math. 11 431 (1963)
+     tana Comp. Phys. Comm. 169, 394 (2005)                                      [53]  J.  J.  Shepherd, G. H.  Booth,  A. Gr¨uneis,  and  A. Alavi,
+[31] S. Zhang in Theoretical  Methods  for  Strongly  Correlated                       Phys.  Rev.  B 85, 081103(R) (2012)
+     Electron  Systems Springer Verlag (2003)                                    [54]  J. J. Shepherd, G. H. Booth and A. Alavi J. Chem. Phys.
+[32] S. Zhang, J. Carlson  and J. E. Gubernatis Phys.  Rev. B                          136, 244101 (2012)
+     55, 7464 (1997)                                                             [55]  H. Shi, S. Zhang Phys.  Rev. B 88, 125132 (2013)
+[33] W.  Purwanto  and  S.  Zhang,  Phys.  Rev.  E  70,  056702                  [56]  F. Ma, W. Purwanto, S. Zhang, H. Krakauer Phys. Rev.
+     (2004)                                                                            Lett. 114, 226401 (2015)
+[34] W. Purwanto, S. Zhang and H. Krakauer J. Chem. Phys.                        [57]  E.  Y.  Loh  Jr.,  J.  E.  Gubernatis,  R.  T.  Scalettar,  R.  L.
+     130, 094107 (2009)                                                                Sugar and S. R. White, Interacting Electrons in Reduced
+[35] W.  Purwanto,  H.  Krakauer,  Y.  Virgus  and  S.  Zhang  J.                      Dimensions,  NATO ASI Series 213 55-60 (1989)
+     Chem. Phys. 135, 164105 (2011)                                              [58]  C.  N.  Gilbreth  and  Y.  Alhassid,  Comp.  Phys.  Comm.
+[36] W.  Purwanto,  H.  Krakauer  and  S.  Zhang  Phys.  Rev.  B                       188 1-6 (2014).
+     80, 214116 (2009)                                                           [59]  L.  Fox, H. D. Huskey and  J. H. Wilkinson,  Q.  J.  Mech.
+[37] K. Sawada, Phys.  Rev. 106, 372 (1957)                                            Appl. Math. 1, 149 (1948)
+[38] S. Baroni and S. Moroni, Phys. Rev. Lett. 82, 4745 (1999)                   [60]  I. Tamm, J.  Phys.  (USSR) 9, 499 (1945)
+                                                                                 [61]  S. M. Dancoﬀ, Phys.  Rev 78, 382 (1950)
+                                                                                                                                                           14
+                                                                    rs = 0.5
+
+       0.48
+
+       0.36                                      N=18                                           N=26                                          N=42
+
+       0.24
+
+       0.12
+
+           0
+              0        0.24        0.48       0.72         0.0        0.34       0.68        1.02        0.0       0.375        0.75      1.125        1.50
+                                                                               τ [Ha-1]
+       0.300.300.30
+
+       0.200.200.20
+
+       0.100.100.10
+
+           000000        222         444         666         000        222        444         666          000       222         444         666        888
+
+                                                                                ω [Ha]ω [Ha]ω [Ha]
+       0.300.300.30
+
+       0.200.200.20
+
+       0.100.100.10
+
+           000
+              000            444             888            000         222        444         666         000        222         444         666        888
+                                                                                ω [Ha]ω [Ha]ω [Ha]
+
+Figure  5.  (color  online)  Upper panel:  imaginary  time  correlation  functions  of  the  density  ﬂuctuation  operator  ˆρq  for  param-
+agnetic  systems  of  N  = 18, 26  and  42  particles  (left  to  right)  at  rs  = 0.5,  with  transferred  momenta  q1  (green  dashed  lines)
+and  q2  (lavender  solid  lines).   When  not  visible,  errors  are  below  the  symbol  size.   Lines  are  only  a  guide  for  eyes.   Central
+panel:  dynamical structure factor for N  = 18, 26 and 42 particles (left to right) with transferred momentum q1  (RPA: orange
+impulses,  AFQMC:  green  symbols).   Lower  panel:  dynamical  structure  factor  for  N  =  18, 26  and  42  particles  (left  to  right)
+with transferred momentum q2  (RPA: orange impulses, AFQMC: lavender symbols).
+                                                                                                                                                          15
+                                                                      rs = 1
+
+       0.44
+
+       0.33                                      N=18                                          N=26                                          N=42
+
+       0.22
+
+       0.11
+
+           0
+            0.0         0.9        1.8         2.7        0.0         0.9         1.8        2.7         0.0        0.9         1.8        2.7         3.6
+                                                                               τ [Ha-1]
+       0.300.300.30
+
+       0.200.200.20
+
+       0.100.100.10
+
+           000000       0.50.50.5    111       1.51.51.5 000000       0.50.50.5    111       1.51.51.5 000000       0.50.50.5    111       1.51.51.5    222
+
+                                                                               ω [Ha]ω [Ha]ω [Ha]
+       0.300.300.30
+
+       0.200.200.20
+
+       0.100.100.10
+
+           000
+              000      0.750.750.751.51.51.5 2.152.152.15   000      0.750.750.75 1.51.51.52.152.152.15   000      0.750.750.75 1.51.51.52.152.152.15   333
+                                                                               ω [Ha]ω [Ha]ω [Ha]
+
+Figure  6.  (color  online)  Upper panel:  imaginary  time  correlation  functions  of  the  density  ﬂuctuation  operator  ˆρq  for  param-
+agnetic  systems  of  N  =  18, 26  and  42  particles  (left  to  right)  at  rs  =  1,  with  transferred  momenta  q1  (green  dashed  lines)
+and  q2  (lavender  solid  lines).   When  not  visible,  errors  are  below  the  symbol  size.   Lines  are  only  a  guide  for  eyes.   Central
+panel:  dynamical structure factor for N  = 18, 26 and 42 particles (left to right) with transferred momentum q1  (RPA: orange
+impulses,  AFQMC:  green  symbols).   Lower  panel:  dynamical  structure  factor  for  N  =  18, 26  and  42  particles  (left  to  right)
+with transferred momentum q2  (RPA: orange impulses, AFQMC: lavender symbols).
+                                                                                                                                                   16
+                            rs = 2
+
+         0.44
+
+         0.33                           N=18
+
+         0.22
+
+         0.11
+
+
+               0.0         2.5         5.0         7.5        10.0
+
+         0.300.300.30
+
+         0.200.200.20
+
+         0.100.100.10
+
+              000
+               0.00.00.0      0.250.250.25     0.50.50.5      0.750.750.75
+
+         0.300.300.30
+
+         0.200.200.20
+
+         0.100.100.10
+
+              000
+               0.00.00.0      0.250.250.25     0.50.50.5      0.750.750.75
+
+
+
+Figure 7.  (color online) Upper panel:  imaginary time correla-
+tion functions of the density ﬂuctuation operator  ˆρq  for para-
+magnetic systems of N  = 18, 26 and 42 particles (left to right)
+at rs = 2,  with transferred  momenta q1  (green  dashed lines)
+and  q2  (lavender  solid  lines).   When  not  visible,  errors  are
+below the symbol size.  Lines are only a guide for eyes.  Cen-
+tral panel:  dynamical structure factor for N  = 18, 26 and 42
+particles (left to right) with transferred momentum q1 (RPA:
+orange impulses, AFQMC: green symbols).  Lower panel:  dy-
+namical structure factor for N  = 18, 26 and 42 particles (left
+to  right)  with  transferred  momentum  q2  (RPA:  orange  im-
+pulses, AFQMC: lavender symbols).
+                                                                                                                                                            17
+
+
+        3.0
+
+
+        1.5
+
+
+        0.0
+
+
+       -1.5
+
+
+       -3.00.0                  1.0                 2.0                 3.0
+
+                                       ∆ε [Ha]
+
+Figure 8.  (color online) RPA secular equation for a paramag-
+netic system of N  = 18 particles at rs = 1, and q2.  The blue
+solid line is the right member f(∆ǫ) of  (C11), and the orange
+dashed line  is the constant  function  g(∆ǫ) = 1;  intersections
+between the two graphs are marked with  red dots.  the RPA
+eigenvalues are the abscissae of such intersections.

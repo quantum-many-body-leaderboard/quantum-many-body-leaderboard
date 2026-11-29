@@ -1,0 +1,4593 @@
+                             Determining  eigenstates  and  thermal  states  on  a  quantum  computer
+                                                      using  quantum  imaginary  time  evolution
+
+                                 Mario   Motta,1,      ∗  Chong   Sun,1   Adrian   T.   K.   Tan,2   Matthew   J.   O’Rourke,1   Erika
+                              Ye,2   Austin   J.   Minnich,2   Fernando  G.   S.   L.   Brand ˜ao,3   and   Garnet  Kin-Lic   Chan1,†
+
+                 1Division  of  Chemistry  and   Chemical  Engineering,   California  Institute  of  Technology,   Pasadena,   CA  91125,   USA
+                    2Division  of  Engineering   and   Applied  Science,   California  Institute  of  Technology,   Pasadena,   CA  91125,   USA
+                   3Institute  for  Quantum   Information   and  Matter,   California  Institute  of  Technology,   Pasadena,   CA  91125,   USA
+
+                       The  accurate  computation  of  Hamiltonian  ground,  excited,  and  thermal  states  on  quantum  computers  stands
+                    to  impact  many  problems  in  the  physical  and  computer  sciences,  from  quantum  simulation  to  machine  learning.
+                    Given  the  challenges  posed  in  constructing  large-scale  quantum  computers,  these  tasks  should  be  carried  out  in
+                    a  resource-efﬁcient  way.   In  this  regard,  existing  techniques  based  on  phase  estimation  or  variational  algorithms
+                    display  potential  disadvantages;   phase  estimation  requires  deep   circuits  with  ancillae,  that  are  hard  to  execute
+                    reliably  without  error  correction,  while  variational  algorithms,  while  ﬂexible  with  respect  to  circuit  depth,  entail
+                    additional  high-dimensional   classical  optimization.    Here,  we  introduce  the  quantum   imaginary  time  evolution
+                    and   quantum   Lanczos   algorithms,   which   are  analogues   of  classical   algorithms  for  ﬁnding   ground   and   excited
+                    states.    Compared   to   their   classical   counterparts,   they   require   exponentially   less   space   and   time   per   iteration,
+                    and  can  be  implemented  without  deep  circuits  and  ancillae,  or  high-dimensional  optimization.   We  furthermore
+                    discuss   quantum   imaginary   time   evolution   as   a   subroutine   to   generate   Gibbs   averages   through   an   analog   of
+                    minimally   entangled   typical   thermal   states.     Finally,   we   demonstrate   the   potential   of   these   algorithms   via   an
+                    implementation   using   exact   classical   emulation   as   well   as   through   prototype   circuits   on   the   Rigetti   quantum
+                    virtual  machine  and  Aspen-1  quantum  processing  unit.
+
+
+   An    important   application    for    a    quantum    computer    is    to                nian,  the  classical  complexity of  imaginary time  evolution and
+compute  the  ground-state Ψ  of  a  Hamiltonian  ˆH   [1,                   2].   This        Lanczos algorithm scales  as ∼ exp (O(N))  in  space  and  time.
+arises  in  simulations,  for  example,  of  the  electronic  structure                        Exponential  space   comes   from   storing Φ(β)   or   the   Lanczos
+of  molecules  and  materials,  [3–6]  as  well  as  in  more  general                         vector,  while  exponential  time  comes  from  the  cost  of  Hamil-
+optimization  problems.   While  efﬁcient  ground-state  determi-                              tonian   multiplication  ˆH|Φ⟩,   as   well   as,   in   principle,   though
+nation  cannot  be  guaranteed  for  all  Hamiltonians,  as  this  is  a                       not  in  practice,  theN -dependence  of  the  number  of  propaga-
+QMA-hard  problem  [7],  several  heuristic  quantum  algorithms                               tion  steps  or  Lanczos  iterations.   Thus  it  is  natural  to  consider
+have been proposed, including adiabatic state  preparation with                                quantum  versions  of   these   algorithms  that   can   overcome  the
+quantum  phase  estimation  [8,            9]  (QPE)  and  quantum-classical                   exponential  bottlenecks.
+variational  algorithms,  such  as  the  quantum  approximate  op-                                 Here   we   describe   the   quantum   imaginary   time   evolution
+timization  algorithm  [10–12]  and  variational  quantum  eigen-                              (QITE),    the    quantum    Lanczos    (QLanczos)    and    the    quan-
+solver  [13–15].  Despite  many  advances,  these  algorithms  also                            tum  analog  of  the  minimally  entangled  typical  thermal  states
+have  potential disadvantages, especially in  the  context of near-                            (QMETTS)    algorithm,    to    determine    ground-states,    ground
+term  quantum  computing  architectures  with  limited  quantum                                and  excited  states  and  thermal  states  on  a  quantum  computer.
+resources.    For   example,   phase   estimation   produces  a   nearly                       Under  the  assumption  of  ﬁnite  correlation  length,  these  meth-
+exact  eigenstate,  but  appears  impractical  without  error  correc-                         ods  rigorously  use  exponentially  reduced  space  and  time  per
+tion,  while  variational  algorithms,  though  somewhat  robust  to                           propagation   step   or   iteration,   compared   to   their   direct   clas-
+coherent  errors,  are  limited  in  accuracy  by  a  ﬁxed  Ansatz,  and                       sical  counterparts.   Even  when  such  assumptions  do  not  hold,
+involve  high-dimensional  noisy  classical  optimizations  [16].                              the  inexact  versions  of  the  QITE  and  QLanczos  algorithms  re-
+   In  classical  simulations,  different strategies  are  employed to                         main  valid  heuristics  that  can  be  applied  within  a  limited  com-
+numerically  determine  nearly  exact  ground-states.    One  pop-                             putational  budget,  and  offer  advantages  over  existing  ground-
+ular   approach   is   imaginary-time   evolution,   which   expresses                         state  quantum  algorithms,  as  they  do  not  use  deep  circuits  and
+the    ground-state    as    the    long-time    limit    of    the    imaginary-              converge   to   their   solutions   without   non-linear   optimization.
+time   Schr ¨odinger   equation −∂β|Φ(β)⟩  =   ˆH|Φ(β)⟩,  |Ψ⟩  =                               A   crucial   common   component   is   the   efﬁcient   implementa-
+limβ→∞   |Φ(β)⟩‖Φ(β)‖    (for ⟨Φ(0)|Ψ⟩  ⁄=  0).     Unlike   variational   al-                 tion  of  the  non-Hermitian operation  of  an  imaginary-time step
+gorithms   with   a   ﬁxed   Ansatz,   imaginary-time   evolution   al-                        e−∆τ  ˆH    (for   small  ∆τ )   assuming   a   ﬁnite   correlation   length
+ways    converges   to    the    ground-state,    as    distinguished   from                   in   the   state.     Non-Hermitian   operations   are   not   natural   on   a
+imaginary-time  Ansatz  optimization  [17].    Another  family  of                             quantum   computer   and   are   usually   achieved   using   ancillae
+approaches  are  variants  of  the  iterative  Lanczos  method  [18].                          and   postselection,   but   we   describe   how   to   implement   imag-
+The  Lanczos  iteration  constructs  the  Hamiltonian  matrix H  in                            inary  time  evolution  on  a  given  state  without  these  resources.
+a  Krylov  subspace {|Φ⟩,  ˆH|Φ⟩,  ˆH2|Φ⟩...};  diagonalizing H                                The  lack  of  ancillae  and  complex circuits  make  our  algorithms
+yields  a  variational estimate  of  the  ground-state which  tends  to                        potentially  suitable  for  near-term  quantum  architectures.    We
+|Ψ⟩  for  a  large  number  of  iterations.  For  anN -qubit  Hamilto-                         demonstrate  the  algorithms  on  spin  and  fermionic  Hamiltoni-
+                                                                                                                                                                                      2
+
+ans  using exact classical  emulation, and demonstrate proof-of-                               can  then  be  determined by  measurements and  solving  the  least
+concept  implementations  on  the   Rigetti  quantum  virtual  ma-                             squares  problem  in   this   domain  (Fig.            1).    For   example,   for  a
+chine  (QVM)  and  Aspen-1  quantum  processing  units  (QPUs).                                nearest-neighbor   local   Hamiltonian   on   a d-dimension   cubic
+Quantum   Imaginary   Time   Evolution.     Deﬁne   a   geometric                              lattice,   the   domain   size D   is   bounded   by O(Cd).     In   many
+k-local  Hamiltonian  ˆH  =  ∑m ˆh[m]   (where  each  term ˆh[m]                               physical  systems,  we  expect  the  maximum  correlation  length
+acts  on  at  mostk  neighboring  qubits  on  an  underlying  graph)                           throughout  the   Trotter   steps   to   increase   with β   and   saturate
+and  a  Trotter  decomposition  of  the  corresponding  imaginary-                             forCmax ≪N   [20].   Fig.            1  shows  the  mutual  information  be-
+time  evolution,                                                                               tween   qubits i   and j   as   a   function   of   imaginary   time   in   the
+                                                                                               1D  and  2D  ferromagnetic  transverse  ﬁeld  Ising  models  com-
+  e−β ˆH = (e−∆τ ˆh[1]e−∆τ ˆh[2]...)n + O (∆τ) ; n = β∆τ       (1)                             puted  by  tensor  network  simulation  (see  SI),  demonstrating  a
+                                                                                               monotonic  increase  and  clear  saturation.
+applied  to  a  state |Ψ⟩.  After  a  single  Trotter  step,  we  have                            The   above   replacement  of   imaginary   time   evolution   steps
+                                                                                               by  unitary  updates  can  be  extended  to  more  general  Hamilto-
+                          |Ψ′⟩ =e−∆τ ˆh[m]|Ψ⟩.                                                           (2)nians,  such  as  ones  with  long-range interactions  and fermionic
+                                                                                               Hamiltonians.    For  fermions,  in  particular,  the  locality  of  the
+The  basic  idea  is  that  the  normalized  state | ¯Ψ′⟩ = |Ψ′⟩/‖Ψ′‖                          corresponding  qubit  Hamiltonian  depends  on  the   qubit  map-
+is  generated  from |Ψ⟩  by  a  unitary  operatore−i∆τ  ˆA[m]  acting                          ping.        In    principle,    a    geometric k-local    fermionic    Hamil-
+on a neighborhood of the  qubits acted on by ˆh[m],  where  ˆA[m]                              tonian   can   be   mapped   to   a   geometric   local   qubit   Hamilto-
+can  be  determined  from  tomography  of |Ψ⟩  in  this  neighbor-                             nian   [21,    22],    allowing   above   techniques   to   be   applied   di-
+hood  up  to  controllable  errors.   This  is  illustrated  by  the  sim-                     rectly.         Alternatively,     we    conjecture    that    by    constructing
+ple  example  where |Ψ⟩  is  a  product  state.    The  squared  norm                          Eq.   (4)   with   a   local   fermionic   basis,   the   unitary   update   can
+c = ⟨Ψ|e−2∆τ ˆh[m]|Ψ⟩  can  be  calculated  from  the  expectation                             be  constructed  over  a  domain  sizeD  ∼ O(Cd),C   being  the
+value  of ˆh[m],  requiring  measurements  overk  qubits,                                      fermionic  correlation  length  (see  SI).
+                                                                                               Cost   of   QITE.   The   number   of   measurements   and   classical
+                c = 1 − 2∆τ⟨Ψ|ˆh[m]|Ψ⟩ + O(∆τ 2).                           (3)                storage  at  a  given  time  step  (starting  propagation  from  a  prod-
+                                                                                               uct  state)  is  bounded  by exp(O(Cd))  (withC   the  correlation
+Because |Ψ⟩  is  a  product  state, |Ψ′⟩  is  obtained  applying  the                          length   at   that   time   step),   since   each   unitary   at   that   step   acts
+unitary   operator e−i∆τ  ˆA[m]   also   on k   qubits.    ˆA[m]   can   be                    on  at  mostO(Cd)  sites;  classical  solution  of  the  least  squares
+expanded  in   terms   of   an   operator   basis,   e.g.     the   Pauli   basis              problem  has  a   similar   scaling exp(O(Cd)),   as  does  the   syn-
+{ˆσi}  onk  qubits,                                                                            thesis  and  application  as  a  quantum  circuit  (composed  of  two-
+     ˆA[m] =  ∑                                                                                qubit  gates)  of  the  unitarye−i∆τ  ˆA[m].    Thus,   space   and  time
+                         a[m]i1...ik ˆσi1... ˆσik  ≡ ∑a[m]I ˆσI.           (4)                 requirements are  bounded by  exponentials inCd,  but  are  poly-
+                 i1...ik                                      I                                nomial  inN   when  one  is  interested  in  a  local  approximation
+Up   to O(∆τ ),   the   coefﬁcientsa[m]I    are   deﬁned   by   the   lin-                     of  the  state  (or  quasi-polynomial  for  a  global  approximation);
+ear   system Sa[m]  =  b   where   the   elements   of S   and b   are                         the   polynomial  in N    comes  from   the   number  of   terms   inH
+expectation  values  overk  qubits,                                                            (see  SI  for  details).
+                                                                                                  The  exponential  dependence  onCd   can  be  greatly  reduced
+      SI,I′ = ⟨Ψ|ˆσ†                             √                                             in   many   cases,   for   example   if  ˆA[m]   has   a   locality   structure,
+                         I ˆσI′|Ψ⟩ , bI  =  −ic ⟨Ψ|ˆσ†Iˆh[m]|Ψ⟩ .             (5)              e.g.      if   it   is   (approximately)   a p-local   Hamiltonian   (i.e.      all
+In   general,  S   has   a   null   space;    to   ensure  a[m]   is   real,    we             a[m]i1...ik   in  Eq.  (4)  are  zero  except  for  those  where  at  mostp
+minimize ‖ ¯Ψ′ − (1 −i∆τ ˆA[m])Ψ‖2   w.r.t.   real  variations  in                             of  the ˆσi  operators  differ  from  the  identity)  then  the  cost  of  to-
+a[m]  (see  SI).  Because  the  solution  is  determined  from  a  lin-                        mography becomes  onlyCO(dp),  while  the  cost  of  ﬁnding  and
+ear  problem,  there  are  no  local  minima.                                                  implementing  the  unitary  isO(pCdTe), Te   being  the  cost  of
+                                                                                               computing  one  entry  of  ˆA[m]  [23].   If  we  assume  further  that
+   In  this  simple  case,  the  normalized  result  of  the  imaginary                         ˆA[m]   is   geometric   local,   the   cost   of   tomography  is   reduced
+time  evolution  step   could  be  represented  by  a  unitary  update                         further  toO(pCd).   However,  it  is  important  to  note  that  even
+overk  qubits,  because |Ψ⟩  had  correlation  length  zero.   After                           ifC   is  too  large  to  construct  the  unitaries  exactly,  we  can  still
+the  initial  step,  this  is  no  longer  the  case.  However,  for  a  more                  run  the  algorithm  as  a  heuristic,  truncating  the  unitary  updates
+general |Ψ⟩  with  ﬁnite  correlations  over  at  mostC   qubits  (i.e.                        to  domain  sizes  that  ﬁt  the  computational  budget.   This  gives
+correlations  between  observables  separated  by  distanceL  are                              the   inexact   QITE   algorithm,   described   and   studied   in   detail
+bounded  by exp(−L/C)), | ¯Ψ′⟩  can  be  generated  by  a  unitary                             below.
+acting  on  a  domain  of  width  at  mostO(C)  qubits  surrounding                               Compared to  a  direct  classical  implementation of imaginary
+the   qubits   acted   on   by ˆh[m].     This   follows   from   Uhlmann’s                    time  evolution,  the  cost  of  a  QITE  time-step  (for  bounded cor-
+theorem  [19],  which  states  that  two  pure  states  with  marginals                        relation  lengthC )   is   linear   inN   in   space   and   polynomial  in
+close  to  each  other  must  be  related  by  a  unitary  transformation                      N   in  time,  thus  giving  an  exponential  reduction  in  space  and
+on   the   purifying  subsystem   (see   SI).   The   unitary e−i∆τ  ˆA[m]                     time.    Note   that   a   ﬁnite   correlation  lengthC0   in   the   ground-
+                                                                                                                                                                                        3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  1:     Physical  foundations  of  the  quantum imaginary  time  evolution  algorithm.     (a)  Schematic  of  the  QITE  algorithm.  Top:  imaginary-
+time   evolution   under   a   geometric k-local   operator ˆh[m]   can   be   reproduced   by   a   unitary   operation   acting   on D  >  k   qubits.    Bottom:    exact
+imaginary-time  evolution  starting  from  a  product  state  requires  unitaries  acting  on  a  domain D  that  grows  with  correlations.  (b,c)  Left:  mutual
+information I(i, j)  between  qubits i, j   as  a  function  of  distance d(i, j)  and  imaginary  time β,  for  a  1D  (b)  and  a  2D  (c)  FM  transverse-ﬁeld
+Ising  model,  with h = 1.25,  50  qubits  and h = 3.5, 21 × 31  qubits  respectively.  I(i, j)  saturates  at  longer  times.   Right:   relative  error  in  the
+energy ∆E  and  ﬁdelity F  = |⟨Φ(β)|Ψ⟩|2   between  the  ﬁnite-time  state Φ(β)  and  inﬁnite-time  state Ψ  as  a  function  of β.  The  noise  in  the  2D
+ﬁdelity  error  at  large β  arises  from  the  approximate  nature  of  the  algorithm  used  (see  SI  for  details).
+
+
+state   does   not   generally   imply   an   efﬁcient   classical   strategy.                  ical  simulation  using  the  Rigetti  Aspen-1  QPUs,  for  a  single-
+In the  SI,  we  analyze multiple classical  heuristics under the  as-                          qubit ﬁeld  model ( ˆX+ ˆZ)/√2  [29]  and  a  1D  AFM  transverse-
+sumption  of  ﬁnite   ground-state  correlations,  including:   trun-                           ﬁeld  Ising  model.   We  also  carried  out  measurement  resource
+cating  the  problem  size  at  the  ground-state  correlation  length                          estimates   for   QITE   on   the   short-range   1D   Heisenberg   (with
+C0,  classical  simulation  in  the  Heisenberg  representation,  and                           ﬁeld)  model  studied  in  Ref.  [5]  with  VQE,  and  the  1D  AFM
+tensor  network  calculations  [24–27].                                                         transverse-ﬁeld  Ising   model;   we   compared  with   resource  es-
+Inexact  QITE.  Given  limited  resources,  for  example  on  near-                             timates   using   the   publicly   available   VQE   implementation   in
+term  devices,  we  can  choose  to  measure  and  construct  the  uni-                         IBM’s  Qiskit.    We  carried  out  QITE  using  different  ﬁxed  do-
+tary  over  a  domainD  smaller  than  induced  by  correlations,  to                           main  sizesD   for  the  unitary  or  fermionic  unitary  (see  SI  for
+ﬁt   the   computational   budget.     For   example,   if D  =  1,   this                      descriptions  of  simulations  and  models).
+gives  a  mean-ﬁeld  approximation  of  the  imaginary  time  evo-                                 Fig.    2a-2f   and    3  show   the   energy   obtained   by   QITE   as   a
+lution,  and  largerD  gives  successively  better  approximations                              function  ofβ   andD   for  the  various  models.    As  we  increase
+to  the  ground-state.  Importantly, while  the  unitary is  no  longer                         D,  the  asymptotic  (β → ∞)  energies  rapidly  converge  to  the
+an  exact  representation  of  the  imaginary  time  evolution,  there                          exact  ground-state.   For  smallD,  the  inexact  QITE  tracks  the
+is   no   issue   of   a   local   minimum   in   its   construction,   although                exact  QITE  for  a  time  until  the  correlation  length  exceedsD.
+the  energy  is  no  longer  guaranteed  to  decrease  at  every  step.                         Afterwards,  it  may  go  down or  up.  The  non-monotonic behav-
+In  this   case,   one  can  apply  inexact  imaginary  time  evolution                         ior  is  strongest  for  small  domains;  in  the  MAXCUT  example,
+until   the   energy   stops   decreasing;   the   energy   will   still   be   a               the   smallest   domainD  =  2   gives   an   oscillating   energy;   the
+variational  upper  bound.  One  can  also  use  the  quantum  Lanc-                            ﬁrst   point   at   which   the   energy   stops   decreasing   is   a   reason-
+zos  algorithm,  described  later.                                                              able   estimate   of   the   ground-state   energy.     In   all   models,   in-
+Illustrative  QITE  calculations.   To  illustrate  the  QITE  algo-                            creasing D   past   a   maximum   value   (less   than N )   no   longer
+rithm,  we  have  carried  out  exact  classical  emulations  (assum-                           affects   the   asymptotic   energy,   showing   that   the   correlations
+ing   perfect   expectation   values   and   gates)   for   several   Hamil-                    have   saturated   (this   is   true   even   in   the   MAXCUT   instance).
+tonians  (see   SI):   short-range  1D   Heisenberg  (with   and   with-                        Figs.   2g,  2h  show  an  estimate  from  classical  emulation  of  the
+out   a   ﬁeld);   1D   AFM   transverse-ﬁeld   Ising;   long-range   1D                        number  of   Pauli  string   expectation  values  to   be   measured   in
+Heisenberg  with  spin-spin  couplingJij = (|i −j| + 1)−1;  1D                                  the   QITE   algorithm   as   well   as   the   hardware-efﬁcient   VQE
+Hubbard at  half-ﬁlling;  a  6-qubit MAXCUT  [10–12]  instance,                                 ansatz  (using  the  optimization  protocol  in  Ref.  [5])  to  obtain
+and   a   minimal  basis   2-qubit  dihydrogen  molecular   Hamilto-                            an   energy  accuracy  of   1%   in   the   1D   Heisenberg  model  with
+nian  [28].  To  assess  the  feasibility  of  implementation  on  near-                        ﬁeld J  = B  =  1   (Fig.            2g)   and   1%   or   2%   in   the   1D   AFM
+term  quantum devices,  we  have  carried  out  noisy  classical  em-                           transverse-ﬁeld  Ising  model  (Fig.             2h,  the  looser  threshold  was
+ulation  (sampling  expectation  values  and  with  an  error  model)                           chosen   to   enable   convergence   of   VQE).   QITE   is    competi-
+using  the  Rigetti  quantum virtual  machine (QVM)  and  a  phys-                              tive  with  VQE  for  the  4-site  model  and  requires  signiﬁcantly
+                                                                                                                                                                                                       4
+
+
+             -10                                                                                        0.25               QPUs, QITE
+                                                           -20             D = 2                                           QPUs, QLanczos              4.0        VQE
+                                                                           D = 2, QLanczos              0.00
+             -12                              (a)                          exact             (c)                           exact           (e)                    QITE                   (g)
+                                                           -25                                         -0.25
+
+             -14                                                                                       -0.50
+                                                           -30                                         -0.75
+             -16
+                                                           -35                                         -1.00                                          0.50
+             -18                                                                                       -1.25                                          0.25
+             1.0                                           -20             D = 4                                           QVM, QITE                   7.5
+
+                                                                           D = 4, QLanczos              0.50               QPUs, QITE                             VQE
+                                              (b)                          exact             (d)                           QVM, QLanczos   (f)                    QITE                   (h)
+                                                           -24                                          0.00               QPUs, QLanczos
+                                                                                                                           exact
+             0.5                                           -28                                         -0.50
+
+                          D = 2             D = 8                                                      -1.00                                           2.5
+                          D = 4             exact          -32
+                          D = 6                                                                        -1.50                                           1.0
+             0.0                                           -36                                         -2.00
+                 0           2           4           6           80           1           2           3           40.0    0.5    1.0    1.5    2.0    2.5    3.0 4                                 6
+                                 β                                              β                                             β                                           n-site
+FIG.  2:      Classical  simulation  and  experimental  implementation  of  QITE  and  QLanczos  algorithms.   Column  1:   (a)  QITE  energy E(β)
+and   (b)   ﬁdelity F    between   ﬁnite-time   state Φ(β)   and   exact   ground   state Ψ   as   function   of β,   for   a   1D   10-site   Heisenberg   model,   showing
+convergence   with  increasing D.    Column  2:   QITE  (dashed  lines)  and  QLanczos  (solid  lines)  energies  as  function  of β,  for  a  1D  Heisenberg
+model  with N  = 20  qubits,  using  domains  of D = 2  (c)  and 4  qubits  (d),  showing  improved  convergence  of  QLanczos  over  QITE.  Column
+3:   QITE  and  QLanczos  energy  as  a  function  of β  for  (e)  a  1-qubit  model  and  (f)  a  2-qubit  AFM  transverse  ﬁeld  Ising  model  using  QVMs  and
+QPUs.   Black  lines  denote  the  exact  ground-state  energy  or  maximum  ﬁdelity.   Column  4:   Estimate  of  the  number  of  Pauli  string  expectation
+values  (Ptotal)  needed   for  QITE  and  VQE  to  converge   within  (g)  1%  of  the  exact  energy  for  a  4-site  (left)  and   6-site  (right)  1D  Heisenberg
+model  with  magnetic  ﬁeld,  and  (h)  1%  (2%)  of  the  exact  energy  for  a  4-site  (6-site)  1D  AFM  transverse-ﬁeld  Ising  model.   Error  bars  represent
+standard  deviations  computed  from  multiple  runs.
+
+fewer  measurements  in  the  6-site  model.  While  the  number  of                                          -1                                                                                 -1
+                                                                                                                                    D = 2           (a)                                      (b)
+measurements  could  potentially  be  reduced  in  VQE  by  differ-                                           -2                    D = 4                                   D = 2                -2
+ent  optimizers  and  Ans¨atze,   the  data  suggests  that  QITE  is  a                                                            D = 6                                   D = 4
+                                                                                                              -3                    exact                                   exact                -3
+promising  alternative  to  VQE  on  near-term  devices.
+   Figs.     2e   and    2f   show   the   results   of   running   the   QITE   al-                          -4                                                                                 -4
+gorithm  on  Rigetti’s   QVM   and  Aspen-1  QPUs   for   1-   and  2-                                        -5                                                                                 -5
+qubits,   respectively.    The   error  bars  are   due   to   gate,   readout,                                  0            1            2            3            40            2            4            6            8
+                                                                                                                                    β                                       β                     0.3
+incoherent and  cross-talk  errors.  Sufﬁcient  samples  were  used                                         1.00
+                                                                                                                                                    (c)                   β = 0              (d)  0.0
+to  ensure  that  sampling  error  is  negligible.  Encouragingly  for                                      0.75                                                          β = 1
+                                                                                                                                                                          β = 2
+near-term   simulations,   despite   these   errors   it   is   possible   to                                                                                             β = 3                  -0.3
+converge to  a  ground-state energy close  to  the  exact  energy for                                       0.50                                                          exact
+                                                                                                                                            D = 2                                                -0.6
+the  1-qubit  case.  This  result  reﬂects  a  robustness  that  is  some-                                  0.25                            D = 4
+                                                                                                                                            D = 6                                                -0.9
+times  informally  observed  in   imaginary  time   evolution  algo-                                                                        exact
+                                                                                                            0.00                                                                                 -1.2
+rithms   in   which   the   ground   state   energy   is   approached  even                                      0            4            8            12           160.0              1.0              2.0              3.0
+if   the   imaginary   time   step   is   not   perfectly   implemented.     In                                                     β                                     R [˚A]
+the   2-qubit  case,   although  the   QITE  energy  converges,  there                                  FIG.   3:    Application   of   QITE   to   long-range   spin   and   fermionic
+is   a   systematic  shift  which  is   reproduced  on  the   QVM  using                                models,  and  a  combinatorial  optimization  problem.  (a)  QITE  en-
+available   noise   parameters  for   readout,   decoherence  and   de-                                 ergy  as  a  function  of β  for  a  6-site  1D  long-range  Heisenberg  model,
+polarizing  noise   [30].    Remaining  discrepancies  between   the                                    for  unitary  domains D = 2 − 6;  (b)  a  4-site  1D  Hubbard  model  with
+emulator  and  hardware  are  likely  attributable  to  cross-talk  be-                                 U/t  =  1,   for  unitary   domains D  =  2, 4.    (c)  Probability  of   MAX-
+tween  parallel  gates  not  included  in  the  noise  model  (see  SI).                                CUT  detection, P (C  =  Cmax)  as   a  function   of   imaginary   time β,
+However,  reducing decoherence and  depolarizing errors  in  the                                        for  the 6-site  graph  in the  panel.  (d)  QITE  energy  for  the  H2  molecule
+QVM   or   using   different   sets   of   qubits   with   improved   noise                             in  the  STO-6G  basis  as  a  function  of  bond-length R  and β.  Black  line
+                                                                                                        is  the  exact  ground-state  energy/probability  of  detection.
+characteristics   (see   SI)   all   lead   to   improved   convergence   to
+the  exact  ground-state  energy.
+Quantum  Lanczos   algorithm.    Given  the   QITE   subroutine,                                        much  more  quickly  than  imaginary  time  evolution,  and  often
+we   now   consider   how   to   formulate   a   quantum   Lanczos   al-                                in   physical   simulations   only   tens   of   iterations   are   needed   to
+gorithm,   which   is   an   especially   economical   realization   of   a                             converge  to   good  precision.    In   addition,  Lanczos  provides  a
+quantum   subspace   method   [31,                 32].     An   important   practical                  natural  way  to  compute  excited  states.   Consider  the  sequence
+motivation  is   that  the   Lanczos  algorithm  typically  converges                                   of  imaginary  time  vectors |Φl⟩ =e−l∆τ  ˆH|Φ⟩,l = 0, 1,...n,
+                                                                                                                                                                                           5
+
+
+              0.00                                                        (a)-0.70                                                        (b)QVM, noiseless-1.00                                                        (c)
+                                  D = 2       D = 5                                            QVM, with noise                                            Emulator, noise
+             -0.45                D = 3       exact                     -0.80                  QPUs                                -1.20                  Emulator, noise
+                                  D = 4                                                        exact                                                      exact
+             -0.90                                                      -0.90                                                      -1.40
+
+             -1.35                                                      -1.00                                                      -1.60
+
+             -1.80                                                      -1.10                                                      -1.80
+                   0.0          1.0          2.0          3.0          4.0   1.0               2.0               3.0               4.0  1.0               2.0               3.0               4.0
+                                       β                                                          β                                                          β
+FIG.   4:     Classical   simulation   and   experimental   implementation   of   the   QMETTS   algorithm.      Left:     Thermal   (Gibbs)   average  ⟨ ˆH⟩   at
+temperature β   from  QMETTS  for  a  1D  6-site  Heisenberg  model  (exact  emulation).   Black  line  is  the  exact  thermal  average  without  sampling
+error.   Middle,  Right:   Thermal  average ⟨ ˆH⟩  at  temperature β   from  QMETTS  for  (b)  a  1  qubit  ﬁeld  model  using  QVMs  and  QPUs,  and  (c)  2
+qubit  AFM  transverse  ﬁeld  Ising  model  using  QVM.  Error  bars  represent  (block)  standard  deviations  computed  from  multiple  samples/runs.
+
+
+wherecl  =  ‖Φl‖.    In  QLanczos,  we   consider  the  vectors  af-                             device  for  1  and  2  qubits.
+ter   even   numbers   of   time   steps |Φ0⟩, |Φ2⟩...   to   form   a   ba-                     Quantum   thermal   averages.     The   QITE   subroutine   can   be
+sis   for   the   ground-state.      (SI   describes   the   equivalent   treat-                 used  in  a  range  of  other  algorithms.   For  example,  we  discuss
+ment  in  terms  of  normalized  imaginary  time  vectors).    These                             how  to  compute thermal  averages Tr[ ˆOe−β ˆH]/Tr[e−β ˆH]  us-
+vectors  deﬁne  an  overlap  matrix  whose  elements  can  be  com-                              ing  imaginary  time   evolution.    Several  procedures  have  been
+puted  entirely  from  norms,Sll′  = ⟨Φl|Φl′⟩ =c2(l+l′)/2,  where                                proposed  for   quantum  thermal  averaging,   ranging  from   gen-
+c(l+l′)/2   is   the  norm  of  another  integer  time  step   vector,  and                      erating  the  ﬁnite-temperature  state  explicitly  by  equilibration
+the   overlap  matrix  elements  forn/2  vectors  can  be  accumu-                               with   a   bath   [33],    to   a   quantum   analog   of   Metropolis   sam-
+lated   for   free   after n   steps   of   time   evolution.     The   Hamilto-                 pling   [34]   that   relies   on   phase   estimation,   as   well   as   meth-
+nian matrix  elements satisfy  the  identityHll′  = ⟨Φl| ˆH|Φl′⟩ =                               ods  based  on  ancilla  based  Hamiltonian  simulation  with  post-
+⟨Φ(l+l′)/2| ˆH|Φ(l+l′)/2⟩.   Although  the  Hamiltonian  has ∼n2                                 selection   [35]   and   approaches  based   on   recovery  maps   [36].
+matrix   elements   in   the   basis   of   the Φl   states,   there   are   only                However,   given   a   method   for   imaginary  time   evolution,   one
+∼n  unique elements,  and  importantly, each  is  a  simple  expec-                              can    generate    thermal    averages    of    observables    without    any
+tation value  of the  energy during the  imaginary time  evolution.                              ancillae   or   deep   circuits.      This   can   be   done   by   adapting   to
+This   economy   of   matrix   elements   is   a   property   shared   with                      the  quantum  setting  the  classical  minimally  entangled  typical
+the  classical  Lanczos  algorithm.   Whereas  the  classical  Lanc-                             thermal   state   (METTS)   algorithm   [37,                38],   which   generates
+zos  iteration  builds  a  Krylov  space  in  powers  of  ˆH ,  QLanczos                         a  Markov  chain  from  which  the  thermal  average  can  be  sam-
+builds   a   Krylov   space   in   powers   of e−2∆τ  ˆH ;   in   the   limit   of               pled.  The QMETTS algorithm can  be carried out as  follows (i)
+small ∆τ   these  Krylov  spaces  are  identical.    Diagonalization                             start  from  a  product  state,  carry  out  imaginary-time  evolution
+of   the   QLanczos  Hamiltonian  matrix   is   guaranteed  to   give  a                         (using  QITE)  up  to  timeβ   (ii)  measure  the  expectation  value
+ground-state  energy  lower  than  that  of  the  last  imaginary  time                          of  ˆO  to  produce its  thermal average (iii)  measure a  product op-
+vector Φn  (while  higher  roots  approximate  excited  states).                                 erator  such   as  ˆZ1 ˆZ2... ˆZN ,   to   collapse   back  onto   a   random
+   With   a   limited   computational   budget,   we   can   use   inexact                       product state  (iv) repeat  (i).  Note  that  in  step  (iii)  one can  mea-
+QITE   to   generate Φl,  Φ′l.      However,   in   this   case   the   above                    sure  in  any  product  basis,  and  randomizing  the  product  basis
+expressions  forSll′   andHll′   in  terms  of  expectation  values  no                          can   be   used   to   reduce  the   autocorrelation  time   and   avoid   er-
+longer   exactly   hold,   which   can   create   numerical  issues   (e.g.                      godicity  problems  in  sampling.   In  Fig.                4  we  show  the  results
+the  overlap  may  no  longer  be  positive).  To  handle  this,  as  well                       of  quantum  METTS  (using  exact  classical  emulation)  for  the
+as   errors  due   to   noise   and   sampling   in   real   experiments,   the                  thermal  average ⟨ ˆH⟩   as   a   function  of   temperatureβ,   for   the
+QLanczos   algorithm   needs   to   be   stabilized   by   ensuring   that                       6-site  Heisenberg  model  for  several  temperatures  and  domain
+successive  vectors  are  not  nearly  linearly  dependent  (see  SI).                           sizes;  sufﬁciently  largeD  converges to  the  exact  thermal  aver-
+   We    demonstrate   the   QLanczos   algorithm   using    classical                           age  at  eachβ;  error  bars  reﬂect  only  ﬁnite  QMETTS  samples.
+emulation  on  the  1D  Heisenberg  Hamiltonian,  as  used  for  the                             We  also  show  an  implementation  of  quantum  METTS  on  the
+QITE   algorithm  in   Fig.          2  (see   SI).   Using   exact  QITE  (large                Aspen-1  QPU  and  QVM  with  a  1-qubit  ﬁeld  model  (Fig.                          4b),
+domains) to  generate matrix elements,  exact quantum Lanczos                                    and  using  the  QVM  for  a  2-qubit  AFM  transverse  ﬁeld  Ising
+converges  much  more  rapidly  than  imaginary  time  evolution.                                model  (Fig.       4c).
+Convergence  of  inexact  QITE  (small  domains),  however,  can                                 Conclusions  In  summary,  the  quantum  analogs  of  imaginary-
+both  be  faster  and  reach  lower  energies  than  inexact  quantum                            time  evolution,  Lanczos  and  METTS  algorithms  we  have  pre-
+Lanczos.   We  also  assess  the  feasibility  of  QLanczos  in  pres-                           sented enable a  new  class  of eigenstate and  thermal state  quan-
+ence   of   noise,   using   emulated   noise   on   the   Rigetti   QVM   as                    tum   simulations,   that   can   be   carried   out   without   ancillae   or
+well  as  on  the  Rigetti  Aspen-1  QPUs.    In  Fig.                2,   we  see  that         deep  circuits  and  that,  for  bounded  correlation  length,  achieve
+QLanczos   also   provides  more   rapid   convergence  than   QITE                              exponential  reductions  in  space  and  time  per  iteration  relative
+with  both  noisy  classical  emulation  as  well  as  on  the  physical                         to   known   classical   counterparts.     Encouragingly,   these   algo-
+                                                                                                                                                                                        6
+
+rithms  appear   useful  in   conjunction  with   near-term  quantum                            (related  to  the  correlation  length  of |Ψ⟩,  see  Section  )  then  this
+architectures,  and  serve  to  demonstrate  the  power  of  quantum                            error  minimizes  at ∼ 0,  for  small ∆τ .   Minimizing for  reala[l]
+elevations  of   classical   simulation  techniques,   in   the   continu-                      corresponds  to  minimizing  the  quadratic  functionf(a[l])
+ing  search  for  quantum  supremacy.
+   Acknowledgments.        MM,    GKC,    FGSLB,    ATKT,    AJM                                          f(a[l]) =f0 + ∑              bIa[l]I + ∑a[l]ISIJa[l]J              (9)
+were     supported    by    the     US     NSF     via     RAISE-TAQS     CCF                                                      I                  IJ
+1839204.   MJO’R  was  supported  by  an  NSF  graduate  fellow-                                where
+ship   via   grant   No.     DEG-1745301;   the   tensor   network   algo-
+rithms   were   developed  with   the   support  of   the   US   DOD   via                                         f0 = ⟨∆0|∆0⟩  ,                                                                                    (10)
+MURI   FA9550-18-1-0095.     EY   was   supported   by   a   Google
+fellowship.        CS    was    supported    by    the    US    DOE    via    DE-                                SIJ  = ⟨Ψ|ˆσ†I ˆσJ|Ψ⟩  ,                                                                        (11)
+SC0019374.     GKC   is   a   Simons   Investigator   in   Physics   and                                           bI  =i ⟨Ψ|ˆσ†
+a  member  of  the  Simons  Collaboration  on  the  Many-Electron                                                                    I|∆0⟩ −i ⟨∆0|ˆσI|Ψ⟩  ,                        (12)
+Problem.   The  Rigetti  computations  were  made  possible  by  a                              whose  minimum  obtains  at  the  solution  of  the  linear  equation
+generous  grant  through  Rigetti  Quantum  Cloud  services  sup-                                                            (S + ST ) a[l] = −b                                                   (13)
+ported   by   the   CQIA-Rigetti   Partnership  Program.    We   thank
+GH   Low,   JR   McClean,   R   Babbush   for   discussions,   and   the
+Rigetti  team  for  help  with  the  QVM  and  QPU  simulations.                                In  general, S + ST   may  have  a  non-zero  null-space.  Thus,  we
+   Author  contributions  and  data  availability.                                              solve   Eq.   (13)   either   by   applying   the   generalized   inverse   of
+   MM,   CS,   GKC   designed   the   algorithms.      FGSLB   estab-                           S+ST   or  by  an  iterative  algorithm such  as  conjugate gradient.
+lished   the   mathematical   proofs  and   error   estimates.     EY   and                        Note  that  the  above  results  for  geometric  local  Hamiltoni-
+MJO’R  performed  classical  tensor  network  simulations.  MM,                                 ans  can   be   extended  to   Hamiltonians  with   long-range  terms.
+CS,  ATKT  carried  out  classical  exact  emulations.   ATKT  and                              The  primary  difference  is   a   modiﬁcation  of  the   domain  over
+AJM  designed  and  carried  out  the  Rigetti  QVM  and  QPU  ex-                              which  the  unitary  acts.    For  example,  for  a   spin  Hamiltonian
+periments.  All  authors  contributed  to  the  discussion  of  results                         with  long-range  pairwise  terms,  the  scaled  action  ofe−∆τ ˆh[l]
+and   writing   of   the   manuscript.      The   code   used   to   generate                   (if ˆh[l]  acts  on  qubitsi  andj)  can  be  emulated,  to  within  accu-
+the   data   presented   in   this   study   can   be   publicly   accessed   on                racyε,  by  a  unitary  constructed  in  the  neighborhoods  ofi  and
+GitHub  at https ://github.com/mariomotta/QITE.git                                              j,  with  the  domain size  given by  the  result  in  Eq.  (34), see  also
+                                                                                                discussion  below).       For  fermionic  Hamiltonians,  we  replace
+                   SUPPLEMENTAL  INFORMATION                                                    the  Pauli  operators  in  Eq.  (7)  by  fermionic  ﬁeld  operators,  i.e.
+                                                                                                σ  ∈ {1,f,f †,f †f},  and  conjecture  that  the  analogous  result
+     Representing  imaginary-time  evolution  by  unitary  maps                                 holds  for  the  domains  for  the  fermionic  operators  as  for  spin
+                                                                                                operators.   For  a  number  conserving  Hamiltonian,  such  as  the
+   In  this  section,  we  discuss  how  to  emulate  imaginary  time                           fermionic  Hubbard  Hamiltonian  treated  in  Fig.   3  in  the  main
+evolution  by  measurement-assisted  unitary  circuits  acting  on                              text,  we  retain  only  those  terms  with  an  equal  number  of  cre-
+suitable  domains.     As  discussed  in  the  main  text,  we  map  the                        ation  and  annihilation  operators,  to  conserve  particle  number.
+scaled  non-unitary  action  ofe−∆τ ˆh[l]  on  a  state Ψ  to  that  of  a
+unitarye−i∆τ  ˆA[l],  i.e.                                                                                              Real  Hamiltonians  and  states
+
+           | ¯Ψ′⟩ ≡c−1/2e−∆τ ˆh[l]|Ψ⟩ =e−i∆τ  ˆA[l]|Ψ⟩  .                (6)                       As  the  cost  to  construct  the  quantities S, b  and  to  solve  the
+wherec = ⟨Ψ|e−2∆τ ˆh[l]|Ψ⟩.  ˆh[l]  acts  onk   qubits;  ˆA  is  Her-                           linear  system  (13)  increases  exponentially withD,  it  is  natural
+mitian  and  acts   on  a   domain  ofD   qubits  around  the  support                          to   seek   out   simpliﬁcations  that   can   be   made   rigorously.    For
+of ˆh[l],  and  is  expanded  as  a  sum  of  Pauli  strings  acting  on  the                   example,   as   described  above,   to   emulate   the   non-unitary  ac-
+D  qubits,                                                                                      tion   of   a   number-conserving  fermionic  Hamiltonian,   we   can
+                                                                                                consider  ˆA[l]   to   contain   only   fermionic  operator   strings   that
+    ˆA[l] =    ∑         a[l]i1i2...iD ˆσi1 ˆσi2... ˆσiD  = ∑            a[l]I ˆσI ,            also  conserve  particle  number.   In  the  main  text,  we  also  con-
+              i1i2...iD                                              I                          sidered   the   case   where   ˆA[l]   is   itself   approximately p-local,
+                                                                                     (7)        which  removes  the  exponential  dependence  onD.
+whereI   denotes  the  indexi1i2...iD .  Deﬁne                                                     Another     common     scenario     concerns     Hamiltonians     and
+                                                                                                states  that  only  have  real  matrix  elements  and  coefﬁcients  in
+              |∆0⟩ =  | ¯Ψ′⟩ − |Ψ⟩∆τ   ,  |∆⟩ = −i ˆA[l]|Ψ⟩.                       (8)          theZ   computational  basis.   Then,  since ⟨Ψ|  and |∆0⟩  are  real
+                                                                                                in  the  computational  basis  and
+Our  goal  is  to  minimize  the  difference ||∆0 − ∆||.   If  the  uni-                                                                   [                 ]
+tary e−i∆τ  ˆA[l]   is   deﬁned   over   a   sufﬁciently   large   domainD                                               bI  = −2 Im         ⟨Ψ|ˆσ†I|∆0⟩       ,                                          (14)
+                                                                                                                                                                                                7
+
+bI  ≡ 0  unless  the  matrix  elements  of ˆσ†I   have  non-zero  imagi-                            acting  on  ad-dimensional  lattice  with ‖hi‖ ≤ 1,  where ‖ ∗ ‖
+nary  part.  When  the  Pauli  basis  is  used,  this  means  thatbI  ≡ 0                           is   the   operator   norm.            Note   that,   if   a   quantum   chemistry
+unless ˆσ†I   contains  an  odd  number  of  ˆY    operators.                                       system   is   studied   with   an   orthonormal   basis   of   spatially   lo-
+   The  number  of  such  operators  for  a  domain  sizeD,y(D),                                    calized   states,    such   states   can   be   approximately   positioned
+is 2D 2D−12     ≃   4D2   .    This  can  be   shown  by  induction  overD.                         on   a   lattice,   and   the   results   of   this   section   apply   on   length
+ForD = 1,  one  has                                                                                 scales  larger  than  the  size  of  the  employed  basis  functions.  In
+                                                                                                    imaginary-time  evolution  one  typically  applies  Trotter  formu-
+                                   y(D = 1) = 1                                                              (15)lae  to  approximate
+Pauli   strings   with   an   odd   number   of  ˆY  ’s   (i.e.     just  ˆY  ).     For                                           (
+D = 2,  one  has                                                                                         e−β ˆH|Ψ0⟩                  e−∆τˆh[1]...e−∆τ ˆh[m])n |Ψ0⟩
+                                                                                                       ‖e−β ˆH|Ψ0⟩‖  ≃              (                                                  .      (23)
+                                   y(D = 2) = 6                                                              (16)                ‖    e−∆τˆh[1]...e−∆τ ˆh[m])n |Ψ0⟩‖
+
+such  strings,  namely                                                                              for   an   initial   state  |Ψ0⟩   (which   we   assume   to   be   a   product
+                       ˆI ˆY,  ˆX ˆY, ˆZ ˆY, ˆY ˆI, ˆY  ˆX, ˆY  ˆZ  .                                  (17)state).      This   approximation   leads   to   an   error   which   can   be
+                                                                                                    made  as  small  as  one  wishes  by  increasing  the  number  of  time
+ForD = 3,  the  number  grows  to                                                                   stepsn.  Let |Ψs⟩  be  the  state  (after  renormalization)  obtained
+                                                                                                    by  applyings  termse−∆τ ˆh[i]  from (e−∆τ ˆh[1]...e−∆τˆh[m])n;
+                                  y(D = 3) = 28                                                            (18)with   this   notation |Ψmn⟩   is   the   state   given   by   Eq.     (23).     In
+                                                                                                    the  QITE  algorithm,  instead  of  applying  each  of  the  operators
+with  strings                                                                                       e−∆τˆh[i]  to |Ψ0⟩  (and  renormalizing the  state),  one  applies  lo-
+                                ˆI ˆI ˆY,  ...,   ˆI ˆY  ˆZ                                         cal   unitaries  ˆUs   which   should   approximate  the   action   of   the
+                                 ˆX ˆI ˆY, ...,    ˆX ˆY  ˆZ                                        original  operator.    Let |Φs⟩  be  the  state  afters  unitaries  have
+                                ˆY ˆI ˆI,  ...,   ˆY  ˆZ ˆZ                            (19)         been  applied.
+                                ˆZ ˆI ˆY, ...,   ˆZ ˆY  ˆZ                                              LetC   be  an  upper  bound  on  the  correlation  length  of |Ψs⟩
+                                                                                                    for  everys:   we  assume  that  for  everys,  and  every  pair  of  ob-
+and   so   on.    Pauli   strings   of   lengthD + 1   containing  an   odd                         servables  ˆA  and  ˆB  acting  on  domains  separated  by  dist(A,B)
+number  of  ˆY    operators  are   obtained   either   by   attaching   a  ˆY                       sites,
+operator  to  a  length-D  string  containing  an  even  number  of  ˆY                                  Cs( ˆA,  ˆB) = ⟨Ψs| ˆA ⊗  ˆB|Ψs⟩ − ⟨Ψs| ˆA|Ψs⟩⟨Ψs| ˆB|Ψs⟩
+operators,   or   by   attaching   a  ˆI ,   ˆX ,  ˆZ   operator   to   a   length-D                                     ≤ ‖ ˆA‖‖ ˆB‖e−dist(A,B)/C.
+string   containing  an   odd  number  of  ˆY    operators.    Therefore,
+O(D)  obeys  the  recursion  relation                                                                                                                                                      (24)
+
+                y(D + 1) = 3y(D) + (4D −y(D))  .                      (20)                          Theorem   1.         For   every ε >  0,   there   are   unitaries  ˆUs   each
+This   recursion   relation   is   solved,    with   the   initial   condition                      acting  on
+
+y(D = 1) = 1,  by                                                                                                       Nq =k (2C)d  lnd (2√2nmε−1)                                        (25)
+
+                             y(D) = 2D 2D − 12    .                                                (21)qubits,  such  that
+
+   This  result  means  that  both b  and S + ST   can  be  assembled                                                           ‖|Ψmn⟩ − |Φmn⟩‖ ≤ε.                                             (26)
+from y(D)   Pauli   string   expectation   values,   roughly   half   the                           Proof.     We  have
+number   of   measurements   needed   if   one   did   not   assume   real                                                                        ‖‖‖|Ψs⟩ −  ˆUs|Φs−1⟩‖‖‖
+Hamiltonians  and  states.   Further,  the  dimension  of b  and S +                                                   ‖|Ψs⟩ − |Φs⟩‖ =
+ST    isy(D)   andy(D) ×y(D)   respectively.    Asymptotically,                                                   ‖‖‖|Ψs⟩ −  ˆUs|Ψs−1⟩‖‖‖ + ‖|Ψs−1⟩ − |Φs−1⟩‖.
+this  reduces  the  cost  of  solving  the  linear  system  Eq.   (13)  by                                   ≤                                                                             (27)
+a  factor  of 1/8,  assuming  dense  matrix  techniques.
+                                                                                                    To  bound  the  ﬁrst  term  we  use  our  assumption  that  the  corre-
+                                                                                                    lation  length  of |Ψs−1⟩  is  smaller  thanC .    Consider  a  region
+                           Rigorous  run  time  bounds                                              Rv   of   all   sites   that   are   a   distance   at   most v   (in   the   Manhat-
+                                                                                                    tan  distance  on  the  lattice)  of  the  sites  in  whichhis   acts.   Let
+   Here   we   present   a   more   detailed   analysis   of   the   running                        tr\Rv(|Ψs⟩⟨Ψs|)  be  the  reduced  state  onRv ,  obtained  by  par-
+time  of  the  algorithm.  Consider  ak-local  Hamiltonian                                          tial  tracing  over  the  complement  ofRv   in  the  lattice.  Since
+
+                                             m∑
+                                   H =            ˆh[l],                                                              (22)   |Ψs⟩ = e−∆τ ˆh[is]|Ψs−1⟩
+                                            l=1                                                                                           ‖e−∆τˆh[is]|Ψs−1⟩‖,                                       (28)
+                                                                                                                                                                                       8
+
+it  follows  from  Eq.  (24)  and  Lemma  9  of  [39]  that                                    Total  Run  Time:  Theorem            1  gives  an  upper  bound  on  the  max-
+         ‖‖tr\Rv(|Ψs⟩⟨Ψs|) −  tr\Rv(|Ψs−1⟩⟨Ψs−1|)‖‖1                                           imum   support   of   the   unitaries   needed   for   a   Trotter   update,
+                                                                                               while   tomography   of   local   reduced   density   matrices   gives   a
+
+                                    C  ≤ 2e− vC,                                                                (29)way  to  ﬁnd  the  unitaries.  The  cost  for  tomography is  quadratic
+         ≤ ‖e∆τ ˆh[is]‖−1e−  v                                                                 in   the   dimension   of   the   region,   so   it   scales   as exp(O(Nq)).
+where  we  used  that  forn ≥ 2β,                                                              This   is    also    the   cost   to    solve   classically    the   linear   system
+                                                                                               which   gives   the   associated   Hamiltonian  ˆA[s]   and   of   ﬁnding
+     ‖e−∆τˆh[is]‖ ≥ ‖I − ∆τ ˆh[is]‖ ≥ 1 − ∆τ  ≥ 1/2.            (30)                           a  circuit  decomposition  of  ˆUs  = ei  ˆA[s]n       in  terms  of  two-qubit
+Above, ‖ ∗ ‖1  is  the  trace  norm.  The  key  result  in  our  analysis                      gates.  As  this  is  repeatedmn  times,  for  each  of  themn  terms
+is  Uhlmann’s  theorem  (see  e.g.    Lemmas  11  and  12  of  [39]).                          of  the  Trotter  decomposition,  the  total  running  time   (of  both
+It   states   that   two   pure   states   with   nearby   marginals   must   be               quantum  and  classical  parts)  is
+related  by  a  unitary  on  the  purifying  system.      In  more  detail,                        T  =mneO(Nq) =mneO(k (2C)d lnd(2√2 nm ε−1)).        (36)
+if |η⟩AB   and |ν⟩AB   are  two  states  with  partial  traces |η⟩A  and                       This  is  exponential  inCd,  withC   the  correlation  length,  and
+|ν⟩A  over the  complement ofA,  such that ‖|η⟩A−|ν⟩A‖1 ≤δ,                                    quasi-polynomial   in n   (the   number   of   Trotter   steps)   and m
+then  there  exists  a  unitary  ˆV    acting  onB  such  that                                 (the  number  of  local  terms  in  the  Hamiltonian.   Note  that  typ-
+
+                   ‖|η⟩AB − (I ⊗  ˆV )|ν⟩AB‖ ≤ 2√δ.                             (31)           icallym =O(N),  withN   the  number  of  sites).   While  this  an
+                                                                                               exponential   improvement  over   the exp(O(N))   scaling   clas-
+Applying  Uhlmann’s  theorem  to |Ψs⟩  and |Ψs−1⟩,  withB  =                                   sically,   the   quasi-polynomial   dependence   on m   can   still   be
+Rv ,  and  using  Eq.   (29),  we  ﬁnd  that  there  exists  a  unitary  ˆUs                   prohibitive   in   practice.     Below   we   show   how   to   improve   on
+acting  onRv   s.t.                                                                            that.
+                   ‖‖‖|Ψs⟩ −  ˆUs|Ψs−1⟩‖‖‖ ≤ 2√
+                                                          2e−   v2C,                            (32)Local  Approximation:   If  one  is  only  interested  in  a   local  ap-
+                                                                                               proximation  of  the  state  (meaning  that  all  the  local  marginals
+which  by  Eq.  (27)  implies                                                                  of |Φnm⟩   are   close   to   the   ones  of e−β ˆH|Ψ0⟩,   but   not  neces-
+                                                                                               sarily  the  global  states),   then  the  support  of  the  unitaries  be-
+                 ‖|Ψnm⟩ − |Φnm⟩‖ ≤ 2√2mne−   v2C,                        (33)                  comes  independent of  the  number of  terms  of  the  Hamiltonian
+   Choosingν = 2C ln(2√2nmε−1)  as  the  width  of  the  sup-                                  m  (while  for  global  approximation we  have  a  polylogarithmic
+port  of  the  approximating  unitaries,  the  error  term  above  isε.                        dependence  onm):
+The  support  of  the  local  unitaries  iskνd   qubits  (as  this  is  an                     Theorem   2.        For   every ε >  0,   there   are   unitaries  ˆUs   each
+upper  bound  on  the  number  of  qubits  inRν ).   Therefore  each                           acting  on
+unitary  ˆUs  acts  on  at  most                                                                                                     (
+                   Nq =k (2C)d lnd (2√2nmε−1)                                      (34)        Nq =k(2C)d lnd (2√2n                    |S| +C lnd (8nC(2C)d+1ε−1)))
+                                                                                                                                                                                  (37)
+qubits.                                                                                        qubits  such  that,  for  every  connected  regionS   of  size  at  most
+                                                                                               |S|,
+                                                                                                   ‖‖tr\S(|Ψmn⟩⟨Ψmn|) − tr\S(|Φmn⟩⟨Φmn|)‖‖1 ≤ε.       (38)
+Finding  ˆUs:    In   the   algorithm   we   claim   that   we   can   ﬁnd   the
+unitaries  ˆUs  by  solving  a  least-square  problem.  This  is  indeed                       Proof.     Consider  the  unitaries  ˆUs  obtained  in  the  proof  of  The-
+the   case   if   we   can   write   them   as  ˆUs  = ei  ˆA[s]n        with   ˆA[s]   a      orem     1 satisfying  Eq.  (32).
+Hamiltonian  of  constant  norm.   Then  for  sufﬁciently  largen,                                 Consider   the   replacement   of   the   local   term   of   the   Trotter
+ˆUs =I +i  ˆA[s]n   +O (  1n2 )  and  we  can  ﬁnd  ˆA[s]  by  performing                      expansion   by   the   unitary  ˆUs    for   all   local   terms   which    are
+tomography of  the  reduced state  over the  region where ˆUs  acts                            more   than  2C log(1/δ)   sites   away   from   the   region S.      Be-
+and  solving the  linear  problem given in  the  main  text.  Because                          cause  the  correlation  length  is  always  smaller  thanC ,  we  ﬁnd
+we  apply  Uhlmann’s  Theorem  to                                                              by  Lemma  9  of  [39]  that  the  total  errorη  on  the  reduced  den-
+                                                                                               sity  matrix  in  regionS  can  be  bounded  as
+                                                                                                               ∫   ∞
+                  |Ψs−1⟩    and  e−∆τ ˆh[is]|Ψs−1⟩‖e−∆τˆh[is]|Ψs−1⟩‖ ,                            (35)η =n
+                                                                                                                 2C ln(1/δ)e−l/2Clddl ≤ 4nC(2C)d+1δ.               (39)
+usinge−∆τ ˆh[is]  = I − ∆τˆh[is] +O (  1                                                       For  the  local  terms  which  are  at  most  a  distance 2C log(1/δ)
+                                                         n2 )  and  following  the             from   the   regionS,   in   turn,   the   total   error   is   bounded  by   the
+proof  of  the  Uhlmann’s  Theorem,  we  ﬁnd  that  the  unitary  can                          sum  of  each  individual  term,  giving
+indeed   be   taken   to   be   close   to   the   identity,   i.e.    ˆUs    can   be
+written  asei  ˆA[s]n     .                                                                                     η = (|S| +C log(1/δ))dn2√2e−   ν2C .                        (40)
+                                                                                                                                                                                      9
+
+   Choosing                                                                                    where  we  deﬁne  the  gap  of  the  matrix-product-state  as ∆ :=
+    δ =     ε                                                                                  1 −λ,  withλ  the  second  largest  eigenvalue  of  the  transfer  ma-
+           (8nC(2C)d+1)                                                                        trix  of  the  matrix  product  state  (normalized  so  that  the  largest
+                    (          (                                                               eigenvalue is  one).  In  the  GHZ  example  above, the  gap ∆ = 0
+    ν = 2C ln         2√2n       |S| +C ln (8nC(2C)d+1ε−1)d))                                  and  that  is  the  reason  for  the  fast  build  up  of  correlations.  Typ-
+                                                                                  (41)         ically   we   expect  the   gap   to   be   independent  ofn   or   decrease
+gives  the  result.                                                                            mildly  as 1/poly(n).
+                                                                                                  From  the  above,  we  can  replace  a  non-unitary  local  Trotter
+                                                                                               term  applied  to |ψn⟩  by  an  unitary  acting  onO(n/∆)  qubits.
+Non-local   Terms:    Suppose   the   Hamiltonian   has   a   term ˆh[q]                       Taking n  = O(β)   to   reach   temperature β   in   the   imaginary
+acting  on  qubits  which  are  not  nearby,  e.g.   on  two  sitesi  and                      time   evolution,   the   support   of   the   unitaries   would   scale   as
+j.      Then e−∆τˆh[q]   can   still   be   replaced   by   a   unitary,   which               O(β/∆).   Assuming ∆  is  a  constant,  we  ﬁnd  a  linear  increase
+only  acts  on  sitesi  andj   and  qubits  in  the  neighborhoods  of                         in  temperature.
+the  two  sites.   This  is  the  case  if  we  assume  that  the  state  has  a                  We    also    expect   the    linear    growth   of    correlations/unitary
+ﬁnite  correlation  length  and  the  proof  is  again  an  application                        support   with   inverse   temperature   also   to   hold   generically   in
+of   Uhlmann’s   theorem   (we   follow   the   same   argument   from                         two  dimensions,  although  there  the  analysis  is  more  subtle  as
+the  proof  of  Theorem        1  but  deﬁneRv  in  that  case  as  the  union                 rigorous  results  for  the  expected  behavior  of  the  transfer  oper-
+of   the   neighborhoods  ofi   andj).    Note  however  that   the   as-                      ator  (which  becomes  a  one-dimensional  tensor  product  oper-
+sumption   of   a   ﬁnite   correlation   length   might   be   less   natural                 ator)  and  its  gap  are  not  available.
+for  models  with  long  range  interactions.
+Scaling  with  temperature  and  increase  of  correlation  length:                                                       Spreading  of  correlations
+Our  discussion  has  been  based  on  the  assumption  that  the  cor-
+relation  lengthC   is  small  on  all  intermediate  states.   Here  we                          In  the  main  text,  we  argued that  the  correlation volumeV   of
+discuss  the  range  of  validity  of  the  assumption.                                        the statee−βH|Ψ⟩  is  bounded for many physical Hamiltonians
+   Let  us  begin  with  an  example  where  the  correlation  length                          and  saturates  at  the  ground-state  withV  ≪N   whereN   is  the
+can  increase  very  quickly  with  number  of  local  terms  applied                          system  size.   To  numerically  measure  correlations,  we  use  the
+(this   was   communicated   to   us   by   Guang   Hao   Low).      Con-                      mutual  information  between  two  sites,  deﬁned  as
+sider   a   projection  on   two   qubits  ˆPi,i+1  =  |0, 0⟩⟨0, 0|i,i+1 +
+|1, 1⟩⟨1, 1|i,i+1.   Then                                                                                           I(i,j) =S(i) +S(j) −S(i,j)                                  (45)
+
+                         ˆP1,2 ˆP2,3...  ˆPn−1,n|+⟩⊗n,                                          (42)whereS(i)  is  the  von  Neumann  entropy  of  the  density  matrix
+                                                                                               of   site i   (ρ(i))   and   similarly  forS(j),   andS(i,j)  is   the   von
+with |+⟩  =  (|0⟩ + |1⟩)/√(2),   is   the   GHZ   state (|0... 0⟩ +                            Neumann  entropy of  the  two-site  density  matrix  for  sitesi  and
+|1... 1⟩)/√2,   which   has   correlation   length C  = n.     While                           j  (ρ(i,j)).
+the  projector  ˆPi,i+1   cannot  appear  as  a  local  terme−∆τ ˆh[i]   in                       To   compute  the   mutual   information  in   Fig.    1   in   the   main
+the  Trotter  decomposition,  this  example  show  that  we  cannot                            text,  we  used  matrix  product  state  (MPS)  and  ﬁnite  projected
+expect  a   speed-of-sound  bound  on  the  spread  of  correlations                           entangled  pair  state  (PEPS)  imaginary  time  evolution  for  the
+for  a  circuit  with  non-unitary gates;  indeed  the  example  shows                         spin-1/2  1D  and  2D  FM  transverse  ﬁeld  Ising  model  (TFI)
+a  depth  two  circuit  can  already  create  long  range  correlations.                                            ˆHT F I  = − ∑         ˆZi ˆZj −h ∑         ˆXi                                 (46)
+   However,    we    expect   that   generically   the   correlations   do
+grow  ballistically.  Consider  the  state                                                                                           ⟨ij⟩                  i
+                           (                                                                   where   the   sum   over ⟨i,j⟩   pairs   are   over   nearest   neighbors.
+                             e−∆τ ˆh[1]...e−∆τ ˆh[m])n |Ψ0⟩                                    We   use   the   parameterh  =  1.25   for   the   1-D   calculation   and
+            |ψn⟩ :=        (                                               .             (43)
+                         ‖   e−∆τ ˆh[1]...e−∆τ ˆh[m])n |Ψ0⟩‖                                   h = 3.5  for  the  2-D  calculations  as  the  ground-state  is  gapped
+                                                                                               in   both   cases.     It   is   known   that   the   ground-state   correlation
+aftern   rounds  have  been  applied.    Let  us  assume  the  Hamil-                          length  is  ﬁnite.
+tonian  acts  on  a  line,  is  translation  invariant  and  has  nearest-                     MPS.  We  performed  MPS  imaginary  time  evolution  (ITE)  on
+neighbor  interactions.   Then  the  state  is  a  matrix  product  state                      a  1-D  spin  chin  withL = 50  sites  with  open  boundary  condi-
+of  bond  dimension  at  most 2n.    For  matrix  product  states  we                          tions.    We   start  from  an  initial  state   that  is  a   random  product
+can  bound  the  correlations  as  follows  (see  e.g.   Lemma  22  of                         state,  and  perform  ITE  using  time  evolution  block  decimation
+[39])                                                                                          (TEBD)  [40,       41]  with  a  ﬁrst  order  Trotter  decomposition.   In
+    Cs( ˆA,  ˆB) = ⟨Ψs| ˆA ⊗  ˆB|Ψs⟩ − ⟨Ψs| ˆA|Ψs⟩⟨Ψs| ˆB|Ψs⟩                                  this  algorithm,  the  Hamiltonian  is  separated  into  terms  oper-
+                                                                                               ating  on  even  and  odd  bonds.  The  operators  acting  on  a  single
+                   ≤ ‖ ˆA‖‖ ˆB‖22ne−∆dist(A,B).                                                bond   are   exponentiated   exactly.      One   time   step   is   given   by
+                                                                                  (44)         time  evolution  of  odd  and  even  bonds  sequentially,  giving  rise
+                                                                                                                                                                                    10
+
+to   a   Trotter   error   on   the   order   of   the   time   step ∆τ .      In   our        Using  the 21 × 31  lattice  andχ =  60,  we   were  able  to  con-
+calculation,  a  time  step  of ∆τ  = 0.001  was  used.                                        verge  entries  of  single-site  density  matricesρ(i)  to  a  precision
+   We  carry  out  ITE  simulations  with  maximum  bond  dimen-                               of ±10−6   (two   site   density   matrices ρ(i,j)   had   higher   pre-
+sion  ofD = 80,  but  truncate  singular  values  less  than  1.0e-8                           cision).    For β  =  0.001 − 0.012,   the   smallest   eigenvalue  of
+of  the  maximum  singular  value.   In  the  main  text,  the  ITE  re-                       ρ(i)  fell  below  this  precision  threshold,  leading  to  signiﬁcant
+sults   are   compared  against  the   ground  state   obtained   via   the                    noise  inI(i,j).   Thus,  these  values  ofβ  are  omitted  from  Fig.
+density  matrix  renormalization  group  (DMRG)).  This  should                                1  (main  text)  and  the  smallest  reported  values  ofI   are 10−6,
+be   equivalent  to   comparing  to   a   long-time  ITE  ground  state.                       although  with  more  precision  we  expectI → 0  asr → ∞.
+The  long-time  ITE  (β = 38.352)  ground  state  reached  an  en-                                Finally,  the  energy  and  ﬁdelity  errors  were  computed  with
+ergy  per  site  of  -1.455071,  while  the  DMRG  ground-state  en-                           respect  to  the  PEPS  ground  state  of  the  same  bond  dimension
+ergy   per   site   is   -1.455076.     The   relative   error   of   the   nearest            atβ = 10.0  (10000  time  steps).  The  convergence of  the  quan-
+neighbor   correlations   is   on   the   order   of  10−4   to  10−3,   and                   tities  shown  in  Fig.  1  (main  text)  thus  isolates  the  convergence
+about 10−2   for   correlations  between   the   middle   site   and   the                     of  the  imaginary  time  evolution,  and  does  not  include  effects
+end  sites  (a  distance  of  25  sites).  The  error  in  ﬁdelity  between                    of  other  errors  that  may  result  from  deﬁciencies  in  the  wave-
+the  two  ground  states  was  about 5 × 10−4.                                                 function  Ansatz.
+PEPS.   We   carried   out   ﬁnite   PEPS   [42–45]   imaginary   time
+evolution for  the  two-dimensional transverse  ﬁeld  Ising  model
+on  a  lattice  size  of 21 × 31.   The  size  was  chosen  to  be  large
+enough   to   see   the   spread   of   mutual   information   in   the   bulk                                     Comparison  to  classical  algorithms
+without  signiﬁcant  effects  from  the  boundary.  The  mutual  in-
+formation   was   calculated   along   the   long   (horizontal)   axis   in                      In  the  main  text,  we  noted  that  QITE  provided  an  exponen-
+the   center   of   the   lattice.    The   standard  Trotterized  imaginary                   tial  speedup  per  iteration  over  the  direct  classical  implemen-
+time   evolution   scheme   for   PEPS   [46]   was   used   with   a   time                   tation  of  imaginary  time  evolution  algorithm,  given  bounded
+step  ∆τ   =  0.001,   up   to   imaginary   time β  =  6.0,   starting                        correlation  lengthC   during  the   evolution.    We   now  compare
+from   a   random   product  state.     To   reduce   computational  cost                      to  some  other  possible  classical  algorithms.
+from  the  large  lattice  size,  the  PEPS  was  deﬁned  in  a  transla-                         We    ﬁrst    note    that    a    ﬁnite    correlation    length C0    in    the
+tionally invariant manner with  only 2  independent tensors  [47]                              ground-state  does  not  itself   imply  an  efﬁcient  classical   strat-
+updated via  the  so-called  “simple  update” procedure [48].  The                             egy.  For example, a  simple heuristic is  to  solve the problem lo-
+simple  update  has  been  shown  to   be  sufﬁciently  accurate  for                          cally,  e.g.  to  truncate  the  problem size  at  correlation lengthC0
+capturing   correlation   functions   (and   thus I(i,j))   for   ground                       of  the  ground-state  and  solve  by  exact  diagonalization,  which
+states   with   relatively   short   correlation   lengths   (compared   to                    can be  done in  time exp(O(C0d))  ind  spatial  dimensions.  But
+criticality)  [49,    50].   We  chose  a  magnetic  ﬁeld  valueh = 3.5                        this  will  not  generally  converge  to  the  correct  ground-state  in
+which  is  detuned  from  the  critical  ﬁeld  (h  ≈  3.044)  but  still                       a   frustrated  Hamiltonian,   as  this   would  efﬁciently  solve  NP-
+maintains  a  correlation  length  long  enough  to  see  interesting                          hard  classical   satisﬁability   problems  even   though  these   have
+behavior.                                                                                      C0 = 0;  physical  examples  include  glassy  models.
+Accuracy:  Even  though the  simple  update  procedure was  used                                  Similarly,  as  QITE  deﬁnes  a  quantum  circuit  for  the  imag-
+for  the  tensor  update,  we  still  needed  to  contract  the 21 × 31                        inary   time   evolution,   we   might   attempt   to   use   it   for   a   faster
+PEPS  at  at  every  imaginary  time  stepβ   for  a  range  of  corre-                        classical  simulation.  If  we  are  only  interested  in  local  observ-
+lation  functions,  amounting  to  a  large  number  of  contractions.                         ables,  we  can  apply  the  circuit  in  the  Heisenberg  picture  in  a
+To   control   the   computational   cost,   we   limited   our   bond   di-                   classical   emulation.     However,   this   gives   an   extra   exponen-
+mension  toD = 5  and  used  an  optimized  contraction  scheme                                tial   dependence   on   the   number   of   previous   time-steps:     af-
+[51],  with  maximum  allowed  bond  dimension  ofχ = 60  dur-                                 ter   the   unitaries   associated   to  (e−∆τ ˆh[1]e−∆τ ˆh[2]... )l    have
+ing   the   contraction.    Based   on   converged  PEPS   ground  state                       been   applied,   the   cost   of   applying  the   next   unitary   scales   as
+correlation  functions  with  a  larger  bond  dimension  ofD = 8,                             exp(O(lD)),  withD  the  domain  size  of  the  unitaries,  instead
+our D  =  5   PEPS   yields I(i,i +r)   (where r   denotes   hori-                             of exp(O(D))  in  QITE.
+zontal  separation)  at  largeβ  with  a  relative  error  of ≈ 1%  for
+r = 1 − 4, 5%  or  less  forr = 5 − 8,  and 10%  or  greater  for                                 Alternatively,  if |Ψ⟩  is   represented  by  a   tensor   network  in
+r > 8.   At  smaller  values  ofβ   (< 0.5)  the  errors  up  tor = 8                          a   classical   simulation,   then e−∆τ ˆh[l]|Ψ⟩   can   be   represented
+are  much  smaller  because  the  bond  dimension  of  5  is  able  to                         as    a    classical    tensor    network    with    increased    bond    dimen-
+completely  support  the  smaller  correlations  (see  Fig.   1,  main                         sion   [24,   25].      However,   the   bond   dimension   will   scale   as
+text).   While  error  analysis  on  the  2D  Heisenberg  model  [49]                          exp(O(lD)).   Further,  apart  from  the  extra  exponential depen-
+suggests   that   errors   with   respect   to D  =  ∞   may   be   larger,                    dence  onl,  another  potential  drawback  in  the  tensor  network
+such  analysis  also  conﬁrms  that  aD  =  5  PEPS  captures  the                             approach   is   that   we   cannot   guarantee   contracting   the   result-
+qualitative   behavior   of   correlation   in   the   range r  =  5 − 10                      ing   classical   tensor   network   for   an   observable  is   efﬁcient;   it
+(and  beyond).   Aside  from  the  bond  dimension  error,  the  pre-                          is  a  #P-hard  problem  in  the  worst  case  in  2D  (and  even  in  the
+cision  of  the  calculations  is  governed byχ  and  the  lattice  size.                      average  case  for  Gaussian  distributed  tensors)  [24–27].
+                                                                                                                                                                                  11
+
+                               Simulation  models                                             withp  =  0... 2n − 2  andq < p,   the  Hamiltonian  takes  the
+                                                                                              form
+   We  here  deﬁne,  and  give  some  background  on,  the  models                                                ˆXp ˆXp+2 ˆZp+1     (                    )
+used  in  the  QITE  and  QLanczos  simulations.                                                 ˆH = − ∑                                1 −  ˆZp ˆZp+2
+
+                                                                                                             p                        2
+                                                                                                                                                                                (54)
+                               1  qubit  ﬁeld  model                                                +U  ∑          (1 −  ˆZ2i)(1 −  ˆZ2i+1)                      (1 −  ˆZp)
+
+                                                                                                           p even                 4                  +µ ∑p            2
+
+                                 ˆH =α ˆX +β ˆZ                                                            (47)
+                                                                                                                    H2  molecule  minimal  basis  model
+This   Hamiltonian   has   previously   been   used   as   a   model   for
+quantum simulations  on  physical  devices  in  Ref.  [29].We  used                              We  use  the  hydrogen  molecule  minimal  basis  model  at  the
+α =     1√2   andβ  =     1√2 .   In  simulations  with  this  Hamiltonian,                   STO-6G   level   of   theory.     This   is   a   common   minimal   model
+the  qubit  is  assumed  to  be  initialized  in  theZ   basis.                               of   hydrogen   chains   [52,        53]   and   has   previously   been   stud-
+                                                                                              ied   in   quantum   simulations,   for   example   in   [28].      Given   a
+             1D  Heisenberg  and  transverse  ﬁeld  Ising  model                              molecular  geometry  (H-H  distanceR)  we  perform  a  restricted
+                                                                                              Hartree-Fock   calculation    and    express   the    second-quantized
+                                                                                              Hamiltonian   in   the   orthonormal  basis   of   RHF   molecular   or-
+   The  1D  short-range  Heisenberg  Hamiltonian  is  deﬁned  as                              bitals  as  [54]
+                              ˆH = ∑       ˆSi · ˆSj  ,                                                     (48)ˆH =H0 + ∑                     ∑
+                                      ⟨ij⟩                                                                                 hpqˆa†pˆaq + 12           vprqsˆa†pˆa†qˆasˆar              (55)
+                                                                                                                      pq                      prqs
+the  1D  short-range Heisenberg  Hamiltonian  in  the  presence  of                           wherea†,a  are  fermionic  creation  and  annihilation  operators
+a  ﬁeld  as                                                                                   for  the   molecular  orbitals.    The  Hamiltonian  (55)  is   then  en-
+                    ˆH =J ∑         ˆSi · ˆSj +B ∑         Zi  ,                               (49)coded  by  a  Bravyi-Kitaev  transformation  into  the  2-qubit  op-
+
+                               ⟨ij⟩                     i                                     erator
+the  1D  long-range  Heisenberg  Hamiltonian  as                                                 ˆH =g0+g1 ˆZ1+g2 ˆZ2+g3 ˆZ1 ˆZ2+g4 ˆX1 ˆX2+g5 ˆY1 ˆY2,    (56)
+                      ˆH = ∑              1
+                                   |i −j| + 1 ˆSi · ˆSj  ,                                   (50)with  coefﬁcientsgi  given  in  Table  I  of  [28].
+                             i⁄=j
+and  the  1D  AFM  transverse-ﬁeld  Ising  Hamiltonian  as                                                                 MAXCUT  Hamiltonian
+                      ˆH =J ∑         ˆZi ˆZj +h ∑         ˆXi  .                                  (51)
+
+                                ⟨ij⟩                  i                                          The   MAXCUT   Hamiltonian   encodes   the   solution   of   the
+                                                                                              MAXCUT   problem.     Given   a   graph Γ  =  (V,E),   where V
+                               1D  Hubbard  model                                             is  a  set  of  vertices  andE  ⊆ V  ×V    is  a  set  of  links  between
+                                                                                              vertices  inV  ,  a  cut  of Γ  is  a  subsetS ⊆ V    ofV  .   The  MAX-
+                                                                                              CUT   problem  consists  in  ﬁnding  a  cutS   that  maximizes  the
+   The  1D  Hubbard  Hamiltonian  is  deﬁned  as                                              number  of   edges  between S   andSc   (the   complement  of S).
+                   ˆH = − ∑         ˆa†                     ˆni↑ˆni↓                            (52)We  denote  the  number  of  links  in  a  given  cutS  asC(S).
+                                      iσˆajσ +U ∑                                                In   Figure   3   of   the   main   text,   we   consider   a   graph Γ   with
+                             ⟨ij⟩σ                      i
+                                                                                              vertices  and  links
+where ˆniσ  = a†iσaiσ ,σ ∈ {↑, ↓},  and ⟨·⟩  denotes  summation                                      V  = {0, 1, 2, 3, 4, 5},
+over  nearest-neighbors,  here  with  open-boundary  conditions.                                     E = {(0, 3), (1, 4), (2, 3), (2, 4), (2, 5), (4, 5)},               (57)
+We   label   the n   lattice   sites   with   an   index i  =  0...n − 1,
+and  the 2n − 1  basis  functions  as |ϕ0⟩ = |0 ↑⟩, |ϕ1⟩ = |0 ↓                               respectively.   It  is  easy  to  verify  thatS  = {0, 2, 4}, {0, 1, 2},
+⟩,  |ϕ2⟩  =  |1  ↑⟩,  |ϕ3⟩  =  |1  ↓⟩ ... .     Under   Jordan-Wigner                         {3, 4}  and  their   complementsSc   are   solutions  of   the   MAX-
+transformation,  recalling  that                                                              CUT  problem,  with  weightCmax = 5.
+   ˆnp =  1 −  ˆZp                                                                               The   MAXCUT   problem   can   be   formulated   as   a   Hamilto-
+                2    ,                                (                )                      nian  ground-state  problem,  by  (i)  associating  a  qubit  to  every
+                            ˆXp ˆXq ∏p−1                1 −  ˆZp ˆZq              (53)        vertex  inV  ,  (ii)  associating  to  every  partitionS =  an  element
+                                        k=q+1  ˆZk                                            of  the  computational  basis  (here  assumed  to  be  in  thez  direc-
+   ˆa†pˆaq + ˆa†qˆap =                           2           ,                                tion)   of   the   form |z0...zn−1⟩,   where zi  =  1   if i  ∈ S   and
+                                                                                                                                                                                     12
+
+zi  =  0   if i  ∈ Sc,   and   ﬁnding   the   minimal   (most   negative)                      The  quantitiesnr   can  be  evaluated  recursively,  since
+eigenvalue  of  the 2-local  Hamiltonian                                                                  1
+                         ˆC = −   ∑          1 −  ˆZi ˆZj                                              n2r+1  = ⟨ΨT |e−(r+1)∆τ ˆHe−(r+1)∆τ ˆH|ΨT ⟩ =                              (63)
+                                   (ij)∈E          2    .                                         (58)
+                                                                                                                =  ⟨Φr|e−2∆τ  ˆH|Φr⟩n2r      ,
+The  spectrum  of  ˆC   is  a  subset  of  numbersC ∈ {0, 1... |E|}.
+   In   the   present   work,   we   initialize   the   qubits   in   the   state              For  inexact  time  evolution,  the  quantitiesnr   and ⟨Φr| ˆH|Φr⟩
+|Φ⟩  =  |+⟩⊗n,   where |+⟩  =   |0⟩+|1⟩√2       ,   and  evolve Φ   in   imag-                 can  still  be  used  to  approximateSl,l′ ,Hl,l′ .
+inary  time.   Measuring  the  evolved  state  at  timeβ |Φ(β)⟩  will                              Given  these  matrices,  we  then  solve  the  generalized  eigen-
+collapse  it  onto  an  element |z0...zn−1⟩  of  the  computational                            value   equation Hx  = ESx   to   ﬁnd   an   approximation  to   the
+basis,   which   is   also   an   eigenfunction   of  ˆC    with   eigenvalue                  ground-state |Φ′⟩ = ∑lxl|Φl⟩  for  the ground state  of  ˆH .  This
+C .     In   Figure   3   in   the   main   text,   we   illustrate   the   probabil-          eigenvalue  equation  can  be  numerically  ill-conditioned,  asS
+ity P (|C|  = Cmax)   that   such   measurements   yield   a   MAX-                            can  contain  small  and  negative  eigenvalues for  several  reasons
+CUT  solution.   Note  that,  even  in  the  presence  of  oscillations                        (i)  asm  increases  the  vectors |Φl⟩  become  linearly  dependent;
+(with   the   smallest   domain   size D  =  2)   this   probability   re-                     (ii)  simulations  have  ﬁnite  precision  and  noise;  (iii)S,H   are
+mains  above 60%.                                                                              computed  approximately  when  inexact  time  evolution  is  per-
+                                                                                               formed.
+                                                                                                   To   regularize   the   problem,   out   of   the   set   of   time-evolved
+                        Numerical  simulation  details                                         states  we  extract  a  better-behaved sequence  as  follows  (i)  start
+                                                                                               from |Φlast⟩  =  |Φ0⟩   (ii)  add   the  next |Φl⟩  in   the   set  of   time-
+                                QITE  stabilization                                            evolved  states  s.t. |⟨Φl|Φlast⟩|<s,  wheres  is  a  regularization
+                                                                                               parameter 0 < s <  1   (iii)   repeat,   setting   the |Φlast⟩  =  Φl
+   Sampling  noise  in  the  expectation  values  of  the  Pauli  oper-                        (obtained   from   (ii)),   until   the   desired   number   of   vectors   is
+ators   can   affect  the   solution   to   Eq.   (13)   that   sometimes   lead               reached.    We   then   solve   the   generalized  eigenvalue  equation˜Hx  = E ˜Sx   spanned   by   this   regularized   sequence,   remov-
+to  numerical  instabilities.   We  regularize S + ST   against  such
+statistical  errors  by  adding  a  smallδ  to  its  diagonal.  To  gener-                     ing   any   eigenvalues   of  ˜S   less   than   a   threshold ǫ.      The   ex-
+ate  the  data  presented  in  Figures  2  and  4  of  the  main  text,  we                    act  emulated  QLanczos  calculations  reported  in  the  main  text
+usedδ = 0.01  for  1-qubit  calculations  andδ = 0.1  for  2-qubit                             were   stabilized   with   this   algorithm   (the   source   of   error   here
+calculations.                                                                                  is  primarily  (iii))  using  stabilization  parameters  =  0.95  and
+                                                                                               ǫ  =  10−14.     The   stabilization   parameters   used   in   the   QVM
+                                                                                               and  QPU  QLanczos  calculations  weres = 0.75  andǫ = 10−2
+                             QLanczos  stabilization                                           (the   main   source   of   error   in   the   simulations   was   (ii)).     Note
+                                                                                               that  the   stabilization   procedure  is   unlikely  to   ﬁx   all   possible
+   In   quantum   Lanczos,   we   generate   a   set   of   wavefunctions                      numerical  instabilities,   but   was   sufﬁcient   for   all   models   and
+for  different  imaginary-time  projections  of  an  initial  state |Ψ⟩,                       calculations  performed  in  this  work.
+using  QITE  as  a  subroutine.  The  normalized  states  are
+
+|Φl⟩ = e−l∆τ  ˆH|ΨT ⟩                                                                                                          METTS  algorithm
+            ‖e−l∆τ ˆHΨT ‖  ≡nle−l∆τ  ˆH|ΨT ⟩    0 ≤l<Lmax  .
+                                                                                   (59)            The  METTS  (minimally entangled typical  thermal  state)  al-
+where nl     is     the     normalization     constant.           For     the     exact        gorithm   [55,      56]   is   a   sampling   method   to   calculate   thermal
+imaginary-time  evolution  andl,l′  both  even  (or  odd)  the  ma-                            properties   based   on   imaginary   time   evolution.     Consider   the
+trix  elements                                                                                 thermal  average  of  an  observable  ˆO
+              Sl,l′  = ⟨Φl|Φl′⟩  ,  Hl,l′  = ⟨Φl| ˆH|Φl′⟩                  (60)                                                           ∑
+                                                                                                  ⟨ ˆO⟩ =  1Z Tr[e−β ˆH ˆO] =  1Z               ⟨i|e− β2  ˆH  ˆOe− β2  ˆH|i⟩,       (64)
+can   be   computed   in   terms   of   expectation   values   (i.e.     exper-                                                              i
+imentally  accessible   quantities)  only.    Indeed,   deﬁning 2r  =                          where {|i⟩}   is   an   orthonormal  basis   set,   and Z    is   the   parti-
+l +l′,  we  have
+                                                                                               tion   function.      Deﬁning |φi⟩  = P −1/2i   e− β2  ˆH|i⟩   with Pi  =
+   Sl,l′  =nlnl′ ⟨ΨT |e−l∆τ  ˆHe−l′∆τ  ˆH|ΨT ⟩ = nlnl′n2r   ,        (61)                      ⟨i|e−β ˆH|i⟩,  we  obtain
+and  similarly                                                                                                         ⟨ ˆO⟩ =  1     ∑     Pi⟨φi| ˆO|φi⟩.                                        (65)
+                                                                                                                                  Z     i
+      Hl,l′  =nlnl′ ⟨ΨT |e−l∆τ  ˆH ˆHe−l′∆τ  ˆH|ΨT ⟩ =
+              = nlnl′                                                                          The  summation  in  Eq.  (65)  can  be  estimated  by  sampling |φi⟩
+                    n2r    ⟨Φr| ˆH|Φr⟩ =Sl,l′ ⟨Φr| ˆH|Φr⟩  .              (62)                 with  probabilityPi/Z ,  and  summing  the  sampled ⟨φi| ˆO|φi⟩.
+                                                                                                                                                                                 13
+
+   In    standard    Metropolis   sampling    for    thermal   states,    one                the  relevant  probabilities  and  correcting  the  estimated  expec-
+starts    from  |φi⟩    and    obtains    the    next    state  |φj⟩    from    ran-         tation  values.    We   do  so  by  using  a  high  level  API  present  in
+domly   proposing   and   accepting   based   an   acceptance   proba-                       pyQuil.  A  general  noise  model  can  also  be  applied  to  a  gate  in
+bility.  However,  rejecting  and  resetting  in  the  quantum  analog                       the  circuit  by  applying  the  appropriate  Kraus  maps.   Included
+of  Metropolis  [57]  is  complicated  to  implement  on  a  quantum                         in  the  package  is  a  high  level  API  that  applies  the  same  deco-
+computer, requiring deep circuits.  The  METTS algorithm pro-                                herence  error  attributed  to  energy  relaxation  and  dephasing  to
+vides  an  alternative  way  to  sample |φi⟩  distributed  with  prob-                       every  gate   in   the   circuit.    This   error  channel  is   characterized
+ability Pi/Z   without   this   complicated   procedure.    The   algo-                      by   the   relaxation   time T1   and   coherence   time T2.      We   also
+rithm  is  as  follows:                                                                      include  in  our  emulation  our  own  high-level  API  that  applies
+                                                                                             the   same   depolarizing  noise   channel   to   every   single   gate   by
+    1.  Choose  a  classical  product  state  (PS) |i⟩.                                      using  the  appropriate  Kraus  maps.    The  depolarizing  noise  is
+                                                                                             characterized   by p1,   the   depolarizing   probability   for   single-
+    2.  Compute |φi⟩ = P −1/2i   e− β2  ˆH|i⟩  and  calculate  observ-                       qubit  gates  andp2,  the  depolarizing  probability  for  two-qubit
+        ables  of  interest.                                                                 gates.     We   do   not   include   all   sources   of   error   in   our   emula-
+    3.  Collapse  the  state |φi⟩  to  a  new  PS |i′⟩  with  probability                    tion.    We  applied  the  same  depolarizing  and  dephasing  chan-
+        p(i →i′) = |⟨i′|φi⟩|2  and  repeat  Step  2.                                         nels  to  each  gate  operation  for  all  qubits,  when  in  reality,  they
+                                                                                             can  vary  from  qubit  to  qubit.   In  addition,  noise  due  to  cross-
+In  the  above  algorithm, |φi⟩  is  named  a  minimally  entangled                          talk   between   qubits   cannot   be   modeled   using   the   QVM   and
+typical  thermal  state  (METTS).  One  can  easily  show  that  the                         is  another  source  of  discrepancy  between  the  QVM  and  QPU
+set   of   METTS   sampled   following   the   above   procedure   has                       results.
+the   correct   Gibbs   distribution   [55].     Generally, {|i⟩}   can   be                     We  investigate  the  inﬂuence  of  noise  on  the  2-qubit  results
+any  orthonormal  basis.    For  convenience  when  implementing                             obtained  via  the  QVM  using  different  noise  parameters;
+METTS  on  a  quantum  computer, {|i⟩}  are  chosen  to  be  prod-                                 •  Noise  model  1:
+uct  states.  On  a  quantum emulator  or  a  quantum computer, the                                    p00 = 0.95   p11 = 0.95
+METTS  algorithm  is  carried  out  as  following:                                                     T1 = 10.5µs T2 = 14.0µs
+                                                                                                       p1 = 0.001  p2 = 0.01
+    1.  Prepare  a  product  state |i⟩.                                                            •  Noise  model  2:
+
+    2.  Imaginary  time   evolve |i⟩   with   the   QITE   algorithm   to                              p00 = 0.99   p11 = 0.99
+        |φi⟩  = P −1/2i   e− β2  ˆH|i⟩,   and   measure   the   desired   ob-                          T1 = 10.5µs T2 = 14.0µs
+        servables.                                                                                     p1 = 0.001  p2 = 0.01
+    3.  Collapse |φi⟩  to  another  product  state  by  measurement.                               •  Noise  model  3:
+                                                                                                       p00 = 0.99   p11 = 0.99
+In  practice,  to  avoid  long  statistical  correlations  between  sam-                               T1 = 20.0µs T2 = 40.0µs
+ples,  we  used  the  strategy  of  collapsing  METTS  onto  alternat-                                 p1 = 0.0001  p2 = 0.001
+ing   basis   sets   [55].    For   instance,   for   the   odd   METTS   steps,             Noise   model   1   reﬂects   realistic   parameters   that   characterize
+|φi⟩   is   collapsed   onto   the X -basis   (assuming   a Z    computa-                    the   Aspen-1  QPUs   we   run  our  calculations  on; p00, p11, T1,
+tional  basis,  tensor  products  of |+⟩  and |−⟩),  and  for  the  even                     andT2  are  reported  values  whereasp1  andp2  are  values  typi-
+METTS  steps, |φi⟩  is  collapsed  onto  theZ -basis  (tensor  prod-                         cally  used  to  benchmark  error  mitigation  algorithms  [59].   We
+ucts  of |0⟩  and |1⟩).   The  statistical  error  is  then  estimated  by                   repeated  10  calculations  for  each  noise  model  and  note  there
+block  analysis  [58].                                                                       is   practically   no   variation   from   run   to   run.     Fig.    5(a)   shows
+                                                                                             that  reducing  the  readout  error  does  not  greatly  affect  the  con-
+       Implementation  on  emulator  and  quantum  processor                                 verged  ground  state  energy  after  readout  error  mitigation  has
+                                                                                             been  performed.  However,  reducing  the  other  sources  of  error
+   We  used  pyQuil,  an  open  source  Python  library,  to  express                        does  improve  the  converged  energy.  Note  that  sufﬁcient  mea-
+quantum   circuits   that   interface   with   both   Rigetti’s   quantum                    surement  samples  are  used  such  that  the  sampling  variance  is
+virtual  machine  (QVM)  and  the  Aspen-1  quantum  processing                              smaller  than  that  due  to  noise.
+units  (QPUs).                                                                                   We  also  ran  2-qubit  simulations  on  different  pairs  of  qubits
+   pyQuil  provides  a  way  to  include  noise  models  in  the  QVM                        on  Aspen-1,  with  Q1  consisting  of  qubits  14,  15  and  Q2  con-
+simulations.      Readout   error   can   be   included   in   a   high-level                sisting   of   qubits   0,1.      These   two   pairs   are   reported   to   have
+API  provided  in  the  package  and  is  characterized  byp00   (the                        different  noise  characteristics,
+probability  of  reading |0⟩  given  that  the   qubit  is   in  state |0⟩)                        •  Q1:
+andp11   (the  probability  of  reading |1⟩  given  that  the  qubit  is                               p00 = 0.95   p11 = 0.95
+in   state |1⟩).     Readout   errors   can   be   mitigated   by   estimating                         T1 = 10.5µs T2 = 14.0µs
+                                                                                                                                                                                    14
+
+     •   Q2:                                                                                                TABLE  II:  QPUs:  2-qubit  QITE  and  QLanczos.
+         p00 = 0.90  p11 = 0.90                                                                               Trotter  stepsize      nSamples         δ     s          ǫ
+         T1 = 6.5µs T2 = 8.0µs                                                                                0.5                      100000       0.1   0.75   10−2
+Based  on  this,  we  expect  simulations  on  Q2  to  be  worse.  Note
+that  in  contrast  to  our  QVM  calculations,  the  results  from  the
+actual   devices   varied   from   run   to   run.    Thus,   we   present   the
+mean   and   standard   deviation   for   10   different   runs   on   each
+pair.      (Similarly,   sufﬁcient   samples   are   taken   when   running
+the  QVM  such  that  the  sampling  variance  is  smaller  than  that
+due  to  noise).   Fig.    5(b)  indeed  demonstrates  that  Q2  provides                                           TABLE  III:  QPUs:  1-qubit  METTS.
+a  less  faithful  implementation  of  the  quantum  algorithm.                                             β    Trotter  stepsize      nSamples       nMETTs             δ
+
+    1.0                                                (a)0.8                                               1.5          0.15               1500            70       0.01
+    0.6                                                                            (c)                      2.0          0.20               1500            70       0.01
+                                                  0.4                                                       3.0          0.30               1500            70       0.01
+    0.2                                           0.0                                                       4.0          0.40               1500            70       0.01
+   -0.2                                          -0.4
+   -0.6
+   -1.0                                          -0.8
+   -1.4                                           1.2
+   -1.8                                          -1.62.5                                                (d)
+   -0.2                        NM1    (b)
+                               NM2                0.5
+   -0.6                        NM3
+                               exact             -1.5
+   -1.0                                          -3.5                                                       TABLE  IV:  QVM:  2-qubit  QITE  and  QLanczos.
+
+                                                                    Q1                                        Trotter  stepsize      nSamples         δ     s          ǫ
+   -1.4                                          -5.5               Q2                                        0.5                      100000       0.1   0.75   10−2
+                                                 -7.5               exact
+   -1.8                                           9.5
+       0.0     0.5     1.0     1.5     2.0     2.5   0.0     0.5     1.0     1.5     2.0     2.5
+                        β                                             β
+
+FIG.  5:   Comparison  of  energies  obtained  using  different  noise  mod-
+els(NM)   for   (a)   QITE   and   (b)   QLanczos.     Comparison   of   energies
+obtained  using  different  pair  of  qubits  for  (c)  QITE  and  (d)  QLanc-
+zos.    The  performance   of   QITE  and  QLanczos   improves   as  noise   is                                     TABLE  V:  QVM:  1-qubit  METTS.
+reduced,  indicating  the  potential  of  the  algorithms.                                                  β    Trotter  stepsize      nSamples       nMETTs             δ
+                                                                                                            1.0          0.10               1500            70       0.01
+                                                                                                            1.5          0.15               1500            70       0.01
+                                                                                                            2.0          0.20               1500            70       0.01
+            Parameters  used  in  QVM  and  QPUs  simulations                                               3.0          0.30               1500            70       0.01
+                                                                                                            4.0          0.40               1500            70       0.01
+   In  this  section,  we  include  the  parameters  used  in  our  QPU
+and  QVM  simulations.   Note  that  all  noisy  QVM  simulations
+(unless stated  otherwise in the  text) were  performed with noise
+parameters  from  noise  model  1.   We  also  indicate  the  number
+of  samples  used  during  measurements  for  each  Pauli  operator.
+
+
+             TABLE  I:  QPUs:  1-qubit  QITE  and  QLanczos.                                                        TABLE  VI:  QVM:  2-qubit  METTS.
+              Trotter  stepsize      nSamples         δ       s         ǫ                                   β     Trotter  stepsize      nSamples       nMETTs           δ
+              0.2                      100000       0.01   0.75    10−2                                     1.0           0.10              30000           100       0.1
+                                                                                                            1.5           0.15              30000           100       0.1
+                                                                                                            2.0           0.20              30000           100       0.1
+                                                                                                            3.0           0.30              30000           100       0.1
+                                                                                                            4.0           0.40              30000           100       0.1
+                                                                                                                                                                                      15
+
+                      Comparison  of  QITE  and  VQE                                            age   (1%  or   2%)   of   the   exact  ground  state   energy.    Examples
+                                                                                                of  converged  VQE  calculations  for  the  1D  Heisenberg  model
+   To   address   the   feasibility   of   running   QITE   for   larger   sys-                 are  given  in  Fig.     7(a)  and  (b).   In  each  iteration,  the  objective
+tems  on  near-term  devices,  we  compared  the  total  number  of                             function  was  evaluated  twice,  and  the  evaluation  of  the  objec-
+Pauli   string   measurements   needed   for   both   VQE   and   QITE                          tive  function  required  measuring  the  expectation  value  of  the
+to  obtain  the  ground  state  of  two  different  spin  models;  (a)  a                       M   Pauli  strings  that  appear  in  the  Hamiltonian.  Therefore, the
+1D  Heisenberg  chain  in  a  magnetic  ﬁeld  with  the  parameters                             total  number  of  Pauli  stringsPtotal  is  given  as
+J  = B  =  1;   the   4-site   instance   of   this   model   was   studied                                                  Ptotal = 2 ×N ×M                                                   (66)
+in   Ref.   [60],   and   (b)   1D   AFM   transverse-ﬁeld   Ising   model
+(J  = h  = 1/√2).    Speciﬁcally,  we  estimated  how  many  ex-                                We   note   that   the   results   from   one   VQE   trajectory   can   differ
+pectation  values  of   Pauli  strings   would  need   to   be   measured                       slightly  from  the  next.   For  our  VQE  calculations,  we  always
+to  obtain  the  ground  state  of  a  4-site  and  6-site  instance.   The                     performed  10  trajectories  and  analyzed  our  data  using  the  av-
+state   under  the   evolution  of   QITE   or   in   VQE   was   said   to   be                erage  trajectory.   We  summarize  the  VQE  parameters  that  we
+converged  to  the  ground  state  if  its  energy  was  within  1%  of                         found  gave  the  lowest  number  of  total  Pauli  measurements  to
+the  exact  ground  state  energy  for  the  Heisenberg  model,  and                            converge  to  the  ground  state   in  Table             VII.  For  the  6-site  1D
+1%   or   2%   for   the   Ising   model   (the   relaxed   criterion   for   the               AFM   transverse   ﬁeld   Ising   model,   VQE   could   not   converge
+Ising  model  was  chosen  so   that  the  VQE   optimization  could                            to  within  1%  and  we  instead  used  the  2%  convergence  crite-
+complete in  a  reasonable number of  steps).  The  following sec-                              rion.    We   found  that  forα  =  0.602,γ  =  0.101,   our  simula-
+tion  describes  how  we  counted the  total  number of  Pauli  string                          tion  results  for  the  6-site  1D  Heisenberg  model  indicates  that
+measurements  in  VQE  and  QITE.                                                               using   a   circuit   depth   of   20   requires   the   least   number   of   to-
+                                                                                                tal  Pauli  measurements.   We  also  ran  some  tests  to  determine
+                                                                                                what  values  ofα  andγ   gave  the  best  result  for  the  6-site  1D
+                        Counting  Pauli  strings  in  VQE                                       Heisenberg  model;   the  VQE   calculation  for  the  6-site   model
+                                                                                                conducted  usingα  =  0.602, γ  =  0.101   and   a   circuit   depth
+   To   perform   the   VQE   calculations,   we   used   the   hardware-                       of  20  converged within  8400  optimization  steps.  We  ran  VQE
+efﬁcient  variational  Ansatz  as  described  in   [60].  This  consists                        calculations  for  differentα  andγ  using  the  same  circuit  depth
+of   ﬁrst  applying  rotation  unitaries  represented  byU q,i(θ)  =                            of  20  and  a  total  of  9000  optimization  steps.  The  data  in  table
+Rzθq,i                                                                                          VIII   clearly  shows  thatα  =  0.602  andγ  =  0.101  produced
+
+     1 Rxθq,i2 Rzθq,i3        to   all   qubits   before   applying   layers   of   a           the  best  result  for  us.
+certain    depth d;     each    layer    begins    by    applying CZ    gates
+between   nearest-neighbors  followed   by   applying U q,i(θ)  =
+Rzθq,i                                                                                                                  Counting  Pauli  strings  in  QITE
+     1 Rxθq,i2 Rzθq,i3       to  all  qubits  again.    Details  of  the  circuit
+can  be  seen  in  Fig.     6.
+   As   in       [60],    we   also   used   the   simultaneous   perturbation                     To  implement  QITE,  we  used  the  second-order  Trotter  de-
+stochastic   approximation  (SPSA)   algorithm  as   the   optimiza-                            composition  given  by
+tion  protocol.  The  SPSA  algorithm is  commonly used  because
+(i)  it   performs  well  in   the   presence  of  stochastic   ﬂuctuations                     e−β ˆH  = (e−∆τ/2ˆh[1]...e−∆τ/2ˆh[K−1]e−∆τ ˆh[K]                           (67)
+and  (ii)  it  requires  only  evaluating the  objective  function  twice
+to  update  the  variational  parameters  regardless  of  the  number                                       e−∆τ/2ˆh[K−1]...e−∆τ ˆh[1])n + O (∆τ 2) ; n = β∆τ
+of  parameters  involved.  The  performance  of  the  optimizer  de-                            to    carry    out    the    real    time    evolution.         We    initialized    our
+pends  on   the   hyperparametersα   andγ   as   described   in     [60]                        state   as:    (a) |0101...⟩   for  the   1D  Heisenberg  model  and  (b)
+and   we   found   that   their   reported   values   of α  =  0.602   and                      maximally-mixed  state  for  the  1D  AFM  transverse-ﬁeld  Ising
+γ  =  0.101   also   gave  the   best   results   for   us.    Numerical  evi-                  model.     We   converged  to   the   ground   state   using   a   time   step
+dence  of  this  is  provided  later  on.                                                       of ∆τ  = 0.1  and  a  domain  sizeD   of  4,  as  seen  in  Figs.                   7(c)
+   Evaluating   the   objective   function   involves   estimating   the                        and  (d).   To  count  the  number  of  Pauli  strings,  we  note  that  a
+expectation value  of  the  Pauli  strings  that  appear  in  the  Hamil-                       domain  size  of  4  implies  that  to  evaluatee−∆τ/2ˆh[i]   involves
+tonian.   To  prevent  sampling  errors  from  inﬂuencing  the  com-                            measuring  44  =  256   Pauli   strings   (without   using   the   real-
+parison,  we  evaluated  the  expectation  values  exactly.  We  con-
+ducted  the  VQE  calculations  using  Qiskit,  a  quantum  emula-                              valued   nature   of   the   Hamiltonian).      Therefore,   with   a   total
+tor  Python  package  provided  by  IBM.  The  package  provides                                number  of   Trotter   steps T ,   the   total   number   of   Pauli   strings
+both  the   SPSA   algorithm  and  a   variational  Ansatz  which  we                           Ptotal  is  given  as
+modiﬁed  to  reproduce  the  exact  Ansatz  used  in  [60].                                                           Ptotal = (2K − 1) ×T × 256                                    (68)
+   To   count   the   number   of   Pauli   strings   needed   for   conver-
+gence,   we   ran   VQE   using   different   layer   depths   and   deter-                     We   summarize   the   parameters  that  we   used   for   QITE   to   ob-
+mined  the  number  of  iterationsN   needed  for  the  algorithm  to                           tain  the  ground  state  in  table        IX.  We  had  no  trouble  converg-
+converge   to   a   state   with   an   energy   within   a   certain   percent-                ing  our  ground  state  to  arbitrary  accuracy  using  QITE  but  we
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                16
+
+
+
+                                                                                                            |0⟩
+
+
+                                                                                                            |0⟩
+
+
+                                                                                                            |0⟩
+
+
+                                                                                                            |0⟩
+
+
+
+FIG.   6:    (i)   VQE   Ansatz   that   is   composed   of   a   sequence   of   interleaved   single-qubit   rotations U q,i(θ)   and   entangling   operations.     (ii)   The
+entangling  operations  consist  of  applying CZ   gates  between  nearest  neighbours.
+
+
+
+                 -5.0                                                                                                                                                                                                                                                                                                             -4.0                                                      QITE  suggest  that  it  will  be  practical  to  implement  the  QITE
+                                                                                                       d = 8                                                      (a)                                                                                                                                             (c)
+                 -5.5                                                                                  d = 10                                                                                                                                                                                                                     -5.0                                                      protocol  for  intermediate  system  sizes  on  near-term  devices.
+                 -6.0                                                                                  d = 12                                                                                                                                   D = 4
+                 -6.5                                                                                  convergence                                                                                                                              convergence                                                                       -6.0
+                                                                                                       exact                                                                                                                                    exact
+                 -7.0                                                                                                                                                                                                                                                                                                             -7.0                                                      TABLE  VII:  VQE  simulation  parameters  for  (a)  1D  Heisenberg  with
+                 -7.5                                                                                                                                                                                                                                                                                                                                                                       applied  ﬁeld  and  (b)  1D  AFM  transverse  ﬁeld  Ising.   Conv.   refers  to
+                    8.0                                                                                                                                                                                                                                                                                                           -8.0                                                      the  convergence   criterion  used.    We  note   for  the   last  case,   the   VQE
+                               0.0     0.5     1.0     1.5     2.0     2.5     3.0                                                                                                0.0          4.0          8.0         12.0        16.0
+                                                                                             k(103)                                                                                                                                                   β                                                                                                                                     optimization   could   not  reach   within  1%   of  the  ground   state  energy,
+                 -1.5                                                                                                                                                                                                                                                                                                             -5.5                                                      so  we  set  the  convergence  criterion  to  2 %
+                                                                                                       d = 16                                                     (b)                                                                                                                                             (d)
+                 -3.5                                                                                  d = 20                                                                                                                                                                                                                                                                                                                        model                                  n-site                             conv.                                       α                                   γ                          d                       N                                  Ptotal
+                 -5.5                                                                                  d = 24                                                                                                                                   D = 4                                                                             -7.5                                                                                                            a                                    4                            1%                          0.602                               0.101                                  8                  800                                25,600
+                                                                                                       convergence                                                                                                                              convergence
+                 -7.5                                                                                  exact                                                                                                                                    exact                                                                                                                                                                                             a                                    6                            1%                          0.602                               0.101                              20                  8400                            403,200
+                                                                                                                                                                                                                                                                                                                                  -9.5                                                                                                            b                                    4                            1%                          0.602                               0.101                              12                     800                                12,800
+                 -9.5                                                                                                                                                                                                                                                                                                                                                                                                                             b                                    6                            2%                          0.602                               0.101                              12                  2890                                  69,360
+
+             -11.5                  0.0      0.3      0.6      0.9      1.2      1.5                                                                                              0.0          4.0          8.0         12.0        16.0-11.5
+
+                                                                                             k(104)                                                                                                                                                   β
+
+FIG.  7:   VQE  calculations  for  (a)  4-site  and  (b)  6-site  1D  Heisenberg                                                                                                                                                                                                                                                                                                            TABLE    VIII:    Hyperparameters    sweep    for    6-site    1D    Heisenberg
+model.  k   is  the   number   of   optimization   steps,   and d   is  the   number                                                                                                                                                                                                                                                                                                        model   using   a   circuit   depth   of   20   for   a   total   of   9000   optimization
+of  layers.  QITE  calculations  for  (c)  4-site  and  (d)  6-site  for  the  same                                                                                                                                                                                                                                                                                                         steps.   The  step  at  which  the  calculation  converged  is  recorded  under
+model. D  is  the  domain  size.                                                                                                                                                                                                                                                                                                                                                            column T .  ’-’  indicates  that  VQE  failed  to  converge.
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             α                                             γ                                        T
+used  the  same   convergence  criterion  as  for  VQE  to   facilitate                                                                                                                                                                                                                                                                                                                                                                                                                                                      0.400                              0.066                                                    -
+comparison.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  0.400                              0.101                                                    -
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             0.400                              0.133                                                    -
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             0.602                              0.066                                                    -
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             0.602                              0.101                               8400
+                                                                                                                                         VQE  and  QITE                                                                                                                                                                                                                                                                                                                                                                      0.602                              0.133                               8800
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             0.800                              0.066                                                    -
+              Data  from  Table                                                                                    X              suggests  that  QITE  is  competitive  with                                                                                                                                                                                                                                                                                                                                                0.800                              0.101                                                    -
+VQE    with    respect    to    the    number   of    Pauli   string    measure-                                                                                                                                                                                                                                                                                                                                                                                                                                             0.800                              0.133                                                    -
+ments.  In  fact,  for  the  6  qubit  system,  the  number  of  measure-
+ments   needed   in   QITE   was   signiﬁcantly   less   than   in   VQE,
+due   largely   to   the   SPSA   iterations   needed   to   reach   conver-
+gence   when   optimizing   the   VQE   energy.     While   it   is   likely
+that   the   VQE   costs   could   be   lowered   by   using   a   better   opti-
+mizer,   or   a   better   VQE   Ansatz,   we   also   note   that   the   counts
+for  QITE  can  also  be  reduced  by  using  the  methods  outlined
+in   the   main   text   and   earlier   sections   that   discussed   how   one
+can  economize  measurements  in  QITE.  The  widespread  cur-
+rent  implementation of  VQE  and  the  observed  performance of
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                         ❯                     ✦                                                                                                            ❯                    ✦
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                                  ✹                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ✁✹                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ✶
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                          ❯                    ✦                                                                                                            ❯                    ✦
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                                  ✸                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ✁✸                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ✶
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                         ❯                     ✦                                                                                                            ❯                    ✦
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                                  ✷                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ✁✷                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ✶
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                                                                                                                                                           ❯                    ✦
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                         ❯                    ✦
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                                                                                                                                                                   ✶                  ✶
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                                 ✶                  ✁
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                  ❛                                                                                                                                                                                                                                                                                                                         ❜
+                                                                                                                                                                                                      17
+
+TABLE  IX:  QITE  simulation  parameters  for  (a)  1D  Heisenberg  with                                        J.   Smolin,   I.   Tavernelli,      and   K.   Temme,       Quant.   Sci.   Tech.   3,
+applied  ﬁeld  and  (b)  1D  AFM  transverse  ﬁeld  Ising.   Conv.   indicates                                  030503  (2018).
+the  convergence  criterion  used.   We  used  2%  for  the  ﬁnal  calculation                          [13]    A.  Peruzzo,  J.  McClean,  P.  Shadbolt,  M.-H.  Yung,  X.-Q.  Zhou,
+to  facilitate  comparison  with  VQE  which  failed  to  converge  to  within                                  P.  J.  Love,  A.  Aspuru-Guzik,    and  J.  L.  O’Brien,            Nat.  Commun.
+1%.                                                                                                             5,  4213  (2014),  article.
+                  model      n-site   conv.    ∆τ     D     T    K    Ptotal                            [14]    J.  R.  McClean,  J.  Romero,  R.  Babbush,    and  A.  Aspuru-Guzik,
+                      a         4       1%      0.1    4    7    4   12,544                                     New  J.  Phys.  18,  023023  (2016).
+                      a         6       1%      0.1    4   17    6   47,872                             [15]    H.  R.  Grimsley,  S.  E.  Economou,  E.  Barnes,    and  N.  J.  Mayhall,
+                      b         4       1%      0.2    4    7    4   12,544                                     Nat.  Commun.  10,  3007  (2019).
+                      b         6       2%      0.2    4    8    6   22,528                             [16]    J.  R.  McClean,  S.  Boixo,  V.  N.  Smelyanskiy,  R.  Babbush,    and
+                                                                                                                H.  Neven,     Nat.  Commun.  9,  4812  (2018).
+                                                                                                        [17]    S.    McArdle,     T.    Jones,     S.    Endo,     Y.    Li,    S.    Benjamin,        and
+                                                                                                                X.   Yuan,   “Variational   quantum   simulation   of   imaginary   time
+                                                                                                                evolution,”    (2018),      arXiv:1804.03023           .
+TABLE  X:  Total  Pauli   string   expectation   values   in   VQE   and   QITE                         [18]    C.  Lanczos,      J.  Res.  Natl.  Bur.  Stand.  B  45,  255  (1950).
+for  (a)  1D  Heisenberg  with  applied  ﬁeld  and  (b)  1D  AFM  transverse                            [19]    A.  Uhlmann,       Rep.  Math.  Phys.  9,  273    (1976).
+ﬁeld  Ising.  The  total  number  of  Pauli  strings  to  be  measured  in  QITE                        [20]    M.   B.   Hastings   and   T.   Koma,         Comm.   Math.   Phys.   265,   781
+can  be  further  reduced  by  using  only  Pauli  strings  with  only  an  odd                                 (2006).
+number  of  ˆY    operators  due  to  the  real  nature  of  the  Hamiltonian.  We                      [21]    S.  B.  Bravyi  and  A.  Y.  Kitaev,        Ann.  Phys.  298,  210    (2002).
+show  this  reduced  number  in  brackets.                                                              [22]    F.  Verstraete  and   J.  I.  Cirac,     J.  Stat.  Mech.:   Theor.  Exp.  2005,
+                    model      n-site        VQE                    QITE                                        P09012  (2005).
+                        a         4        25,600       12,544(5,880)                                   [23]    D.       W.       Berry,        A.       M.       Childs,                and       R.       Kothari,       in
+                        a         6      403,200      47,872(22,440)                                            IEEE  56th  Annual  FOCS  Symposium                    (2015)  pp.  792–809.
+                        b         4        12,800       12,544(5,880)                                   [24]    G.  Vidal,    Phys.  Rev.  Lett.  93,  040502  (2004).
+                        b         6        69,360     22,528(10,560)                                    [25]    U.  Schollw ¨ock,      Ann.  Phys.  326,  96    (2011).
+                                                                                                        [26]    N.   Schuch,   M.   M.   Wolf,   F.   Verstraete,      and   J.   I.   Cirac,     Phys.
+                                                                                                                Rev.  Lett.  98,  140506  (2007).
+                                                                                                        [27]    J.   Haferkamp,   D.   Hangleiter,   J.   Eisert,      and   M.   Gluza,   “Con-
+                                                                                                                tracting   projected   entangled   pair   states   is   average-case   hard,”
+                                                                                                                (2018),    arXiv:1810.00738           .
+                                                                                                        [28]    P.  J.  J.  O’Malley,  R.  Babbush,  I.  D.  Kivlichan,  J.  Romero,  J.  R.
+                                                                                                                McClean,  R.  Barends,  J.  Kelly,  P.  Roushan,  A.  Tranter,  N.  Ding,
+    ∗  Corresponding   author.  ORCID  0000-0003-1647-9864.   E-mail:                                           B.  Campbell,  Y.  Chen,  Z.  Chen,  B.  Chiaro,  A.  Dunsworth,  A.  G.
+       mariomotta31416@gmail.com                                                                                Fowler,  E.  Jeffrey,  E.  Lucero,  A.  Megrant,  J.  Y.  Mutus,  M.  Nee-
+    †  Corresponding   author.  ORCID  0000-0001-8009-6038.   E-mail:                                           ley,  C.  Neill,  C.  Quintana,  D.  Sank,  A.  Vainsencher,  J.  Wenner,
+       gkc1000@gmail.com                                                                                        T.   C.   White,   P.  V.   Coveney,   P.  J.   Love,   H.  Neven,   A.  Aspuru-
+ [1]   R.  P.  Feynman,       Int.  J.  Theor.  Phys.  21,  467  (1982).                                        Guzik,    and  J.  M.  Martinis,       Phys.  Rev.  X  6,  031007  (2016).
+ [2]   D.  S.  Abrams  and  S.  Lloyd,         Phys.  Rev.  Lett.  79,  2586  (1997).                   [29]    H.    Lamm    and    S.    Lawrence,         Phys.    Rev.    Lett.    121,    170501
+ [3]   S.  Lloyd,    Science  273,  1073  (1996).                                                               (2018).
+ [4]   A.    Aspuru-Guzik,    A.    D.    Dutoi,    P.    J.    Love,        and    M.    Head-         [30]    “Rigetti    computing:      quantum    cloud    services,”    https://    qcs    .
+       Gordon,      Science  309,  1704  (2005).                                                                rigetti  .  com  /  dashboard,  accessed:   2019-01-21.
+ [5]   A.   Kandala,   A.   Mezzacapo,   K.   Temme,   M.   Takita,   M.   Brink,                       [31]    J.   R.   McClean,   M.   E.  Kimchi-Schwartz,   J.  Carter,     and   W.  A.
+       J.  M.  Chow,    and  J.  M.  Gambetta,          Nature  549,  242  (2017).                              de  Jong,    Phys.  Rev.  A  95,  042308  (2017).
+ [6]   A.  Kandala,   K.  Temme,   A.  D.  C ´orcoles,   A.  Mezzacapo,   J.  M.                        [32]    J.   I.   Colless,   V.   V.   Ramasesh,   D.   Dahlen,   M.   S.   Blok,   M.   E.
+       Chow,    and  J.  M.  Gambetta,          Nature  567,  491  (2019).                                      Kimchi-Schwartz,  J.  R.  McClean,  J.  Carter,  W.  A.  de  Jong,    and
+ [7]   J.  Kempe,  A.  Kitaev,    and  O.  Regev,          SIAM  J.  Comput.  35,  1070                         I.  Siddiqi,   Phys.  Rev.  X  8,  011021  (2018).
+       (2006).                                                                                          [33]    B.   M.   Terhal   and   D.  P.  DiVincenzo,         Phys.   Rev.   A   61,   022301
+ [8]   E.  Farhi,  J.  Goldstone,  S.  Gutmann,     and  M.  Sipser,  “Quantum                                  (2000).
+       computation  by  adiabatic  evolution,”  MIT-CTP-2936  (2000).                                   [34]    K.   Temme,   T.   J.   Osborne,   K.   G.   Vollbrecht,   D.   Poulin,      and
+ [9]   A.   Y.   Kitaev,   “Quantum   measurements   and   the   Abelian   stabi-                               F.  Verstraete,    Nature  471,  87  (2011).
+       lizer  problem,”    (1995),        arXiv:quant-ph/9511026              .                         [35]    A.  N.  Chowdhury  and  R.  D.  Somma,              Quantum  Inf.  Comput.  17,
+[10]   E.  Farhi,  J.  Goldstone,  S.  Gutmann,   and  M.  Sipser,  “A  quantum                                 41  (2017).
+       approximate  optimization  algorithm,”  MIT-CTP-4610  (2014).                                    [36]    F.  G.  Brand˜ao  and  M.  J.  Kastoryano,            Comm.  Math.  Phys.  365,
+[11]   J.     S.     Otterbach,      R.     Manenti,      N.     Alidoust,      A.     Bestwick,                1  (2019).
+       M.    Block,    B.    Bloom,     S.    Caldwell,    N.    Didier,    E.    S.    Fried,          [37]    S.  R.  White,    Phys.  Rev.  Lett.  102,  190601  (2009).
+       S.   Hong,    P.   Karalekas,    C.   B.   Osborn,    A.   Papageorge,    E.   C.                [38]    E.  M.  Stoudenmire  and   S.  R.  White,             New  J.  Phys.  12,  055026
+       Peterson,  G.  Prawiroatmodjo,  N.  Rubin,  C.  A.  Ryan,  D.  Scara-                                    (2010).
+       belli,  M.  Scheer,  E.  A.  Sete,  P.  Sivarajah,  R.  S.  Smith,  A.  Staley,                  [39]    F.   G.   Brand˜ao   and   M.   Horodecki,        Communications   in   mathe-
+       N.   Tezak,   W.   J.   Zeng,   A.   Hudson,   B.  R.   Johnson,   M.   Reagor,                          matical  physics  333,  761  (2015).
+       M.  P.  da  Silva,    and  C.  Rigetti,  “Unsupervised  machine  learning                        [40]    G.  Vidal,    Phys.  Rev.  Lett.  93,  040502  (2004).
+       on  a  hybrid  quantum  computer,”    (2017),              arXiv:1712.05771           .          [41]    U.  Schollw ¨ock,      Rev.  Mod.  Phys.  77,  259  (2005).
+[12]   N.   Moll,   P.   Barkoutsos,   L.   S.   Bishop,   J.   M.   Chow,   A.   Cross,                [42]    T.  Nishino  and  K.  Okunishi,          J.  Phys.  Soc.  Jpn  65,  891  (1996).
+       D.  J.  Egger,  S.  lipp,  A.  Fuhrer,  J.  M.  Gambetta,  M.  Ganzhorn,                         [43]    F.   Verstraete   and   J.   I.   Cirac,   “Renormalization   algorithms   for
+       A.    Kandala,     A.    Mezzacapo,     P.    M ¨oller,    W.    Riess,    G.    Salis,                  quantum-many   body   systems   in   two   and   higher   dimensions,”
+                                                                                                                                                                                                           18
+
+       (2004),     arXiv:cond-mat/0407066                .                                                         S.   Guo,   C.   A.   Jim´enez-Hoyos,   T.   N.   Lan,   J.   Li,   F.   Ma,   A.   J.
+[44]   F.   Verstraete,   M.   M.   Wolf,   D.   Perez-Garcia,      and   J.   I.   Cirac,                         Millis,  N.  V.  Prokof’ev,  U.  Ray,  G.  E.  Scuseria,  S.  Sorella,  E.  M.
+       Phys.  Rev.  Lett.  96,  220601  (2006).                                                                    Stoudenmire,  Q.  Sun,  I.  S.  Tupitsyn,  S.  R.  White,  D.  Zgid,    and
+[45]   R.  Or ´us,  Annals  of  Physics  349,  117    (2014).                                                      S.  Zhang,     Phys.  Rev.  X  7,  031059  (2017).
+[46]   F.  Verstraete,  V.  Murg,    and  J.  Cirac,         Adv.  Phys.  57,  143  (2008).                [54]    A.  Szabo  and  N.  Ostlund,           Modern  Quantum  Chemistry,  Dover
+[47]   J.  Jordan,  R.  Or ´us,  G.  Vidal,  F.  Verstraete,    and  J.  I.  Cirac,         Phys.                  Books  on  Chemistry  (Dover  Publications,  1996).
+       Rev.  Lett.  101,  250602  (2008).                                                                  [55]    E.  M.  Stoudenmire  and   S.  R.  White,              New  J.  Phys.  12,  055026
+[48]   H.  C.   Jiang,   Z.  Y.   Weng,     and   T.   Xiang,       Phys.  Rev.   Lett.  101,                      (2010).
+       090603  (2008).                                                                                     [56]    S.  R.  White,     Phys.  Rev.  Lett.  102,  190601  (2009).
+[49]   M.   Lubasch,   J.   I.   Cirac,     and   M.-C.   Ba ˜nuls,       Phys.   Rev.   B   90,           [57]    K.   Temme,   T.   J.   Osborne,   K.   G.   Vollbrecht,   D.   Poulin,      and
+       064425  (2014).                                                                                             F.  Verstraete,     Nature  471,  87  (2011).
+[50]   M.   Lubasch,   J.   I.   Cirac,      and   M.-C.   Banuls,   New   Journal   of                    [58]    H.  Flyvbjerg  and  H.  G.  Petersen,          J.  Chem.  Phys.  91,  461  (1989).
+       Physics  16,  033014  (2014).                                                                       [59]    K.   Temme,   S.   Bravyi,      and   J.   M.   Gambetta,           Phys.   Rev.   Lett.
+[51]   Z.   Y.   Xie,   H.   J.   Liao,   R.   Z.   Huang,   H.   D.   Xie,   J.   Chen,   Z.   Y.                 119,  180509  (2017).
+       Liu,    and  T.  Xiang,      Phys.  Rev.  B  96,  045128  (2017).                                   [60]    A.   Kandala,   A.   Mezzacapo,   K.   Temme,   M.   Takita,   M.   Brink,
+[52]   J.  Hachmann,  W.  Cardoen,    and  G.  K.-L.  Chan,                   J.  Chem.  Phys.                     J.  M.  Chow,    and  J.  M.  Gambetta,           Nature  549,  031007  (2017).
+       125,  144101  (2006).
+[53]   M.  Motta,  D.  M.  Ceperley,  G.  K.-L.  Chan,  J.  A.  Gomez,  E.  Gull,

@@ -1,0 +1,890 @@
+Density-matrix-renormalization-group-based downfolding of the three-band Hubbard
+model: the importance of density-assisted hopping
+Shengtao Jiang (蒋晟韬),1, ∗ Douglas J. Scalapino,2 and Steven R. White1
+1Department of Physics and Astronomy, University of California, Irvine, California 92697, USA
+2Department of Physics, University of California, Santa Barbara, California 93106, USA
+(Dated: July 20, 2023)
+Typical Wannier-function downfolding starts with a mean-field or density functional set of bands
+to construct the Wannier functions. Here we carry out a controlled approach, using DMRG-
+computed natural orbital bands, to downfold the three-band Hubbard model to an effective single
+band model. A sharp drop-off in the natural orbital occupancy at the edge of the first band provides
+a clear justification for a single-band model. Constructing Wannier functions from the first band, we
+compute all possible two-particle terms and retain those with significant magnitude. The resulting
+single-band model includes two-site density-assisted hopping terms with tn ∼ 0.6t. These terms lead
+to a reduction of the ratio U/teff , and are important in capturing the doping-asymmetric carrier
+mobility, as well as in enhancing the pairing in a single-band model for the hole-doped cuprates.
+Introduction.— What is the minimal model that cap-
+tures the important physics of the high-temperature
+cuprate superconductors? This has been a central ques-
+tion ever since the discovery of the cuprates. It has been
+argued that the single-band Hubbard and t-J models, in
+their simplest forms, are sufficient to describe the physics
+of high Tc superconductivity. Unexpectedly, recent nu-
+merical simulations find that superconductivity in the
+ground state of these single-band models appears to be
+quite delicate. For example, in the pure Hubbard and
+t-J models (t′, t′′ = 0), superconductivity is found to
+be absent [1, 2]. While the presence of a t′ > 0 can
+induce superconductivity [2–7], this corresponds to elec-
+tron doping and the question regarding the presence of
+hole-doped superconductivity (t′ < 0) is not completely
+resolved [2, 4, 6–8]. The greatest delicacy appears to be
+associated with the superconductivity; other aspects of
+the models, including antiferromagnetism(AFM) as well
+as intertwined spin and charge order, appear to be in
+qualitative agreement with the cuprates [2, 9–15].
+This subtleness of pairing in the single-band models
+calls for a re-examination of the downfolding process
+used to derive them, since modest errors could have
+significant effects. This downfolding is a two-step pro-
+cess, where first one constructs from density functional
+methods the intermediate-level three-band Hubbard (or
+Emery) model [16], which includes Cu dx2 −y2 , O px and
+O py orbitals. Since the three-band model is closer to an
+all-electron Hamiltonian of the cuprates, one expects it to
+be more reliable than a one-band model—but also more
+difficult to simulate. There is evidence that the three-
+band model captures various aspects of the cuprates,
+particularly magnetic and charge density wave properties
+[17–24], with greater uncertainty about the pairing prop-
+erties. To downfold to a single band model, Zhang and
+Rice argued that holes on oxygen sites bind to holes on
+copper sites to form local singlets [25]. The Zhang-Rice
+singlet picture has gained support from experiments [26–
+28] as well as calculations [18, 19, 29, 30], and motivated
+studies of various single-band Hubbard [7, 31–50] and t-J
+models [3, 5, 11, 51–58].
+Here we demonstrate an alternative way to downfold
+the three-band Hubbard model based on a density-matrix
+renormalization group (DMRG) [59] construction of Cu-
+centered Wannier functions. The general idea of con-
+structing effective models using ab initio calculations has
+been explored in various contexts [60–64]. Our approach
+uses DMRG to compute the natural orbitals of the three-
+band model, and from those construct Wannier functions,
+similar to a recent work that downfolds hydrogen chains
+into Hubbard-like models [65]. The resulting single-band
+model includes additional two-site density-assisted hop-
+ping terms tn whose magnitude is comparable to t. On a
+mean-field level, these new terms simply reduce the ratio
+U/teff , with teff = t + tn⟨n⟩, where ⟨n⟩ is the average
+number of holes per CuO2 unit cell. However, beyond
+mean-field, the tn terms capture the doping-asymmetric
+carrier mobility, and, as revealed by a measurement of
+the superconducting phase stiffness, further enhance the
+pairing in the hole-doped single-band model.
+The three-band model.—We present the lattice struc-
+ture and the terms in the three-band Hubbard model in
+Fig. 1(a). Each CuO2 unit cell consists of three orbitals:
+Cu dx2 −y2 , O px and O py . We study clusters with cylin-
+drical boundary conditions. For an Lx by Ly cylinder,
+there are NCu=LxLy Cu sites and NO=(2Lx + 1)Ly O
+sites. In the undoped insulator at half-filling, there is
+one hole per unit cell, and the model is written in the
+hole picture with d† iσ or p† jσ creating a hole with spin σ
+on a Cu site i or O site j. Hole doping corresponds to
+⟨n⟩ > 1 while electron doping corresponds to ⟨n⟩ < 1.
+The three-band Hamiltonian is:
+H T B = −tpd ∑
+⟨ij⟩σ
+(d† iσ pjσ + h.c.) − tpp ∑
+⟨⟨ij⟩⟩σ
+(p† iσ pjσ + h.c.)
++ Ud
+∑
+i
+nd i↑nd i↓ + Up ∑
+i
+np i↑np i↓ + ∆pd ∑
+iσ
+p† iσ piσ
+(1)
+arXiv:2303.00756v4  [cond-mat.str-el]  19 Jul 2023
+2
+𝑝𝑜
+𝑝𝐶𝑢
+𝑝𝑡𝑜𝑡(right axis)
+(a)
+(b)
+(c)
+(e)(d)
++-++
+-
+-
++ +
+--
++
+- + +
+-- + - ++ -
+-+
+-
+−𝑡𝑝𝑑
+−𝑡𝑝𝑝
+𝑈𝑑 Δ𝑝𝑑, 𝑈𝑝
+0.2
+0.1
+O 𝑝𝑥
+O
+𝑝𝑦
+Cu 𝑑𝑥2−𝑦2
+⟨Δ𝑖,𝑖+𝑥/𝑦 + ⟩
+𝑝
+0.03 −0.03 𝑙𝑥
+FIG. 1. (a): The three-band Hubbard model and our phase
+convention for the orbital basis. (b): Charge and spin struc-
+ture on a 12×5 cylinder at a hole doping ∼ 0.15. The length of
+the arrows and the diameter of the circles represent ⟨Sz ⟩ and
+local doping, respectively. The spins are colored to indicate
+different AFM domains. There are weak magnetic pinning
+fields applied on the boundary sites in the dotted boxes. (c):
+Average orbital-resolved local doping pCu/O along the length
+of the cylinder with ptot=pCu + 2pO (d) and (e): Pairing order
+⟨∆† ij + ∆ij ⟩ between neighboring Cu sites i and j. The thick-
+ness/color of the bond indicates the magnitude/sign of the
+pairing. The pairing orders away from the edges are similar
+for (d) which has pairfields applied on the shaded left edge
+and (e) which spontaneously breaks symmetry.
+where tpd/tpp hops a hole between nearest-neighbor Cu-
+O/O-O sites, and the summation ⟨ij⟩/⟨⟨ij⟩⟩ runs over all
+relevant pairs of sites. We have chosen a gauge for the
+orbitals as shown in Fig. 1(a) so that all hoppings are neg-
+ative; Ud and Up are the on-site repulsion term on the Cu
+and O sites; ∆pd=ϵp − ϵd is the energy difference for oc-
+cupying an O site compared to occupying a Cu site. We
+set the energy scale with tpd = 1.0, and take tpp = 0.5,
+Ud = 6.0, Up = 3.0, and ∆pd = 3.5, unless otherwise
+noted, which appropriately describes a charge-transfer
+system where Ud > ∆pd and ∆pd > 2tpd. Estimates
+for tpd range from 1.1eV [66] to 1.5eV [67]. Comparing
+with previously used parameters [21, 67], here we increase
+∆pd to incorporate the effect of Vpd, and choose a some-
+what smaller Ud for a stronger pairing response [68]. Sys-
+tems h1 and e1 have hole and electron dopings of 0.15.
+Another hole-doped case h2 with Ud=3.5 and ∆pd=5.0
+describes a Mott-Hubbard rather than charge-transfer
+system [69]. The calculations are carried out using the
+ITensor library [70]. We typically perform around 20
+sweeps and keep a maximum bond dimension of 7000 to
+ensure convergence with a maximum truncation error of
+O(10−5).
+Previous studies of the three-band model have identi-
+fied features consistent with the cuprates, including dop-
+ing asymmetry, formation of stripes on the hole doped
+side and commensurate AFM on the electron-doped
+(b) (c)
+Wannier functions
+(d)
+Δ𝑥
+sharp drop 
+at 2nd band
+12 x 5 CuO2 cluster
+60 Cu sites, 125 O sites
+𝑥 ≈ 0.15
+n(i)
+natural orbital index i
+(a)
+⟨𝜙𝑅0+Δ𝑅( Ԧ𝑟 − Δ𝑅)|𝜙𝑅0( Ԧ𝑟)⟩
+n(i)
+i
+FIG. 2. At a hole doping of 0.15 (a): occupancies of the natu-
+ral orbitals obtained by diagonalizing the single-particle cor-
+relation matrix Mαβ = ∑ σ ⟨C † ασ Cβσ ⟩ , with C † = {d†, p† x, p† y }.
+The natural orbital states/occupancies correspond to the
+eigenvectors/eigenvalues of Mαβ . The inset is a zoom-in
+of the region that shows a sharp drop at the second band
+beyond which occupancies are limited (< 2%). (b) and
+(c): Cu-centered Wannier functions at two different loca-
+tions constructed from the natural orbitals of the first band.
+Color/area of the circles indicate the sign/magnitude of the
+local orbital component. (e): overlap of Wannier functions
+(truncated to a 5×5 CuO2 unit cell) with their centers shifted
+to the same site, showing they are almost translational invari-
+ant.
+side [20, 21]. There is evidence for d-wave pairing for both
+electron and hole doping, with the dominant component
+between nearest neighbor Cu sites [18, 19, 23, 71, 72].
+Of particular concern for finite size effects is the quan-
+tization of stripe filling around a short cylinder [21]; here
+we choose a width-5 cylinder so that one stripe can form
+lengthwise; see Fig. 1(b). The Cu-Cu pairing is shown in
+Fig. 1(e). Along the stripe an additional pairing modu-
+lation reflects an edge-induced charge density oscillation,
+as shown in Fig. 1(c). Similar pairing occurs whether
+it is pinned by edge pair fields [Fig. 1(d)] or allowed to
+arise spontaneously as a finite bond dimension broken
+symmetry [2] [Fig. 1(e)]. The existance of pairing for a
+hole-doped three-band model has also been reported in a
+recent infinite projected entangled-pair states study [73].
+Downfolding into a Wannier single-band model.—The
+occupied bands in the DMRG wavefunctions are identi-
+fied by measuring the single-particle correlation matrix
+Mαβ = ∑ σ ⟨C † ασ Cβσ ⟩, with {C †} = {d†, p† x, p† y }, whose
+eigenvectors and eigenvalues define the natural orbitals
+(NOs) and their occupancies, respectively. In a non-
+interacting system, the NO occupancies make a step func-
+tion at the Fermi level. Here, this step near i ∼ 35 is
+completely smeared out [Fig. 2(a)], reflecting the strong
+correlation in the system. However, there is a sharp drop
+in occupancies at i = 60, the total number of Cu sites,
+indicating the end of the first band. Beyond the first
+3
+band, the total occupancy is < 2%, and for the electron
+doped case, < 0.4%. This provides a strong justifica-
+tion for downfolding into a single-band, which would be
+exact if the higher-band occupancies were zero. We ob-
+serve similar sharp drop-offs for narrower width 2 and
+4 systems. This indicates that the drop-off is due to
+short-range physics involving the Cu and surrounding O
+orbitals, which can be seen clearly on small systems. We
+observe a similar sharp drop-off for a range of three-band
+parameters, including in the Mott-Hubbard regime.
+Given the accuracy of the truncation to a single band,
+we can derive an effective single-band model through
+the standard Wannier construction with a simple single-
+particle transformation. We first localize the functions
+of this band into Cu-centered Wannier functions (WFs),
+see Ref. [68] for details. We show two representative WFs
+in Fig. 2(b) and (c), which are evidently highly localized.
+Functions on different sites are almost identical; evidence
+for this translational invariance is shown in Fig. 2(d).
+To construct the effective Hamiltonian in the WF
+space, we first organize the WFs into a NCu-by-(NCu +
+NO) real isometric matrix A (AA†=1) , with entry Aij
+being the weight of the three-band orbital j in the Wan-
+nier function centered at Cu site i [74]. The matrix A
+defines a single-particle transformation from the three-
+band basis {C †} = {d†, p† x, p† y } to the WF basis {c†}:
+c† i = ∑
+j
+Aij C † j (2)
+We invert this relationship, taking:
+C † j = ∑
+i
+Aij c† i + higher bands (3)
+where we omit the higher bands. The Wannier Hamil-
+tonian is obtained by inserting Eq. 3 into the three-
+band Hamiltonian [Eq. 1]. The single-particle terms kαβ ,
+which include the tpd, tpp and ∆pd terms, become
+kαβ C † ασ Cβσ → kαβ ∑
+ij
+AiαAjβ c† iσ cjσ . (4)
+The two-particle terms Uα, which include the Ud and Up
+terms, become
+Uαnα↑nα↓ → Uα
+∑
+ijkl
+AiαAjαAkαAlα c† i↑cj↑ c† k↓cl↓. (5)
+Although the Wannier Hamiltonian has O(N 2) sin-
+gle particle and O(N 4) two particle terms, both the
+single-particle and two-particle terms decay quickly with
+the distance between sites. Magnitudes of the single-
+particle hoppings beyond third-nearest neighbors are
+smaller than 0.01t and are truncated. The largest two-
+particle term is the onsite repulsion U . The second
+largest is the nearest-neighbor density-assisted hopping
+tnc† j,σ ci,σ ni¯σ . We also keep the second and third nearest-
+neighbor density-assisted hoppings (t′ n and t′′ n). All other
+two-particle terms are less than 0.05t and are truncated.
+After these simplifications, we obtain a truncated Wan-
+nier model:
+H =
+∑
+i,δ,σ
+−tδ c† i+δ,σ ci,σ + ∑
+i
+U ni,↑ni,↓
++
+∑
+i,δi ,σ
+−tδ n(c† i+δ,σ ci,σ + c† i,σ ci+δ,σ )ni¯σ . (6)
+Here i + δ is the first, second, or third nearest neighbor
+of site i, with conventional hopping amplitudes t, t′, and
+t′′, and with density-assisted hopping amplitudes tn, t′ n,
+t′′ n. The resulting model parameters are summarized in
+Table. I for downfolding based on three different three-
+band systems [75].
+TABLE I. Parameters for the Wannier single-band model
+from downfolding the three-band model. h and e correspond
+to hole and electron doping of 0.15. tpd is nominally 1.5eV.
+case (Ud, ∆pd) t/tpd tn/t t′/t t′ n/t t′′/t t′′ n/t U/t
+h1 (6.0, 3.5) 0.27 0.60 0.07 0.05 -0.04 -0.09 12.6
+e1 (6.0, 3.5) 0.28 0.52 0.08 0.08 -0.05 -0.04 13.7
+h2 (3.5, 5.0) 0.21 0.33 0.08 0.05 -0.03 -0.04 11.8
+Note that the nearest-neighbor tn coefficients are al-
+most twice the size of an effective exchange coupling
+J ∼ 4t2/U ∼ 0.32. Given their substantial magnitude,
+it is surprising how rarely these terms have been consid-
+ered [76–79]. The existance of the tn term is guaranteed
+by a finite component of the nearest-neighbor Cu orbitals
+in the Wannier function, which is robust since regular
+Wannier functions must have those components to sat-
+isfy orthogonality. Its magnitude is substantial mainly
+because of the large value of Ud. The tn term is much
+larger for the cuprate-relevant charge-transfer case h1,
+compared with the Mott-Hubbard case h2 that has a
+similar U/t ratio. This is directly tied to the higher O-
+occupancy in the charge-transfer case, which makes the
+WFs more extended.
+We also note that the WFs and thus the model param-
+eters are similar for the hole and electron doped cases,
+even if their parental three-band states are quite different
+in spin and charge order, indicating that the downfold-
+ing is determined by the local physics. Just as the sharp
+drop in occupancy after the first band shows little depen-
+dence on system size, we find the Wannier Hamiltonian
+also exhibits little dependence on cluster size.
+Two key questions now arise: (1) does the Wannier
+model Hamiltonian give the same properties as the three
+band model? Given the straightforward and robust na-
+ture of our downfolding, we expect this to be so, and
+comparisons detailed in the Supplementary Material [68]
+for moderate system sizes support this. (2) Does a mean-
+field treatment of the tn terms, reducing the system to
+4
+𝑖 𝑗 𝑖 𝑗 𝑖 𝑗
+Ƹ𝑡𝑛 𝑖𝑗~2𝑡𝑛𝐶𝑗↑ +𝐶𝑖↑
+Ƹ𝑡𝑛↑ 𝑖𝑗 = 𝑡𝑛𝐶𝑗↑ +𝐶𝑖↑ 𝑛𝑖↓ + 𝑛𝑗↓ + h. c.
+Ƹ𝑡𝑛 𝑖𝑗~𝑡𝑛𝐶𝑗↑ +𝐶𝑖↑ Ƹ𝑡𝑛 𝑖𝑗~0
+(b)(a) (c)
+𝐸pair 𝐿eff − 𝐸pair(∞)
+1/ 𝐿eff + 1 2
+2e, 𝑡 − 𝑡𝑛 − 𝑈
+mobility= 1.49
+𝑡eff − 𝑈
+similar for 2h & 2e
+mobility= 2.27
+(d) 2h, 𝑡 − 𝑡𝑛 − 𝑈
+mobility= 2.75
+width-4
+FIG. 3. (a),(b) and (c): action of the tn term, and resulting
+hopping strengths, depending on the occupations of the sites
+involved. (d) On a width-4 cylinder, mobility of a pair of
+holes/electrons (in unit of t) measured by the slope of pair
+energy versus 1/(Leff + 1)2, for the t-tn-U model and the teff -
+U model.
+a standard Hubbard model, also match the properties of
+the three-band model? Although this may be largely true
+for the spin and charge degrees of freedom, we will ar-
+gue that the delicate nature of the pairing is not correctly
+captured by the mean field/standard Hubbard treatment.
+In any case, the large magnitude of tn poses a potential
+difficulty for a mean-field treatment since any deviations
+could be significant.
+Effects of tn—We find that the tn terms have two
+primary effects: first, they reduce the effective interac-
+tion strength U/teff ; and second, they enhance hole hop-
+ping, reducing the effective mass of pairs on the hole-
+doped side and promoting phase coherence. The reduc-
+tion of U/teff can be understood from a mean-field treat-
+ment of tn where one replaces tnc† jσ ciσ (ni¯σ + nj ¯σ ) by
+tnc† jσ ciσ ⟨n⟩, with ⟨n⟩ being the average density of holes
+per Cu site, adding to the conventional hopping. This
+changes U/t ∼ 13 to U/teff ∼ 7.5 (for tn=0.6, n=1.15),
+close to U/t = 8, which is often used for the cuprates.
+Beyond mean-field, we consider specific hopping pro-
+cesses in Fig. 3(a-c), written in the hole-picture. For a
+doped hole (i.e. a doublon) we expect process (a) to
+be relevant, where the tn acts with magnitude 2tn. For
+undoped regions with AF particle-hole virtual hoppings,
+process (b) acts with magnitude tn. On the electron
+doped side, process (c), tn has no effect. It does not
+seem possible to capture these various properties cor-
+rectly with a mean field treatment.
+We find that the resulting hole-pair mobility is en-
+hanced with the tnc† j,σ ci,σ ni¯σ term versus its mean-field
+tnc† j,σ ci,σ ⟨ni¯σ ⟩, 2.75t versus 2.27t. In contrast, the mobil-
+ity of a pair of electrons with tn is much smaller, 1.49t,
+and reduced comparing to its mean-field 2.27t. Thus, the
+𝑥 = 0.11
+𝑡 = 1,
+𝑡𝑛 = 0.6,
+𝑈 = 12.6
+Δ𝐸 = 0.016(5) Δ𝐸 = 0.003(4)
+𝑡 = 1.68, 𝑡𝑛 = 0,
+𝑈 = 12.6
+Energy
+same pairing phase 𝜋-shifted pairing phase
+(b)(a)
+(d)(c)
+Energy
+𝑡 = 1, 𝑡𝑛 = 0.6,
+𝑈 = 12.6
+truncation error (10-5) truncation error (10-5)
+⟨Δ𝑖,𝑖+𝑥/𝑦 + ⟩
+FIG. 4. Pairing response for the t-tn-U model in a 10 × 4
+cylinder at a hole doping ∼ 0.11(n ≈ 1.11). Pair-fields have
+been applied to regions near both edges, denoted by the black
+boxes, with the phases on the two ends (a) being the same and
+(b) having a π shift. (c): extrapolation of the energies with
+the truncation errors for the two different pairfield boundary
+conditions in (a) and (b). The energy difference is a measure-
+ment of the superconducting phase stiffness. (d) Same as (c)
+for the teff -U model that incorporates the effect of the tn term
+only in mean-field.
+increased mobility of a single pair hints at the possibility
+of enhanced pairing due to tn on the hole doped side.
+To probe for superconductivity, we apply edge pair-
+fields to a 10×4 cylinder with and without a π phase shift
+between the two edges, to measure the superconducting
+phase stiffness α. The results are shown in Fig. 4. Note
+that α = 0 indicates the absence of superconductivity.
+The applied fields make α proportional to an energy dif-
+ference, α ∝ Lx Ly ∆E, where ∆E can be extrapolated using
+DMRG. At a hole doping of 0.11 (⟨n⟩ ≈ 1.11), the t-tn-
+U model gives a stiffness α that is five times larger than
+the teff -U model [80]. The pure Hubbard model (without
+t′ terms) is thought to be non-superconducting [1]; our
+results hint that the tn terms, even without t′, might tip
+the balance towards superconductivity. In a more realis-
+tic model where t′ and t′ n from Table. I are included, we
+also find a larger phase stiffness, ∆E = 0.012(4) with tn
+versus 0.002(4) with teff , for a system at a hole doping of
+0.11.
+Summary and discussion.— We have revisited the
+Zhang-Rice downfolding of the three-band Hubbard
+model to a single-band model, basing the downfolding
+on a DMRG simulation of the three band model. Our
+results give strong support to the applicability of the one
+band approach, where the small occupancy of higher nat-
+ural orbital bands shows their irrelevance. However, our
+Wannier function downfolding also shows that a density-
+assisted hopping term which is usually neglected has a
+large coefficient. This term renormalizes the hopping in
+mean field, but mean field treatments are inadequate to
+capture the effects of this term on pairing. The density-
+assisted hopping enhances hole mobility and hole-pair
+5
+mobility. This leads to enhanced superconducting pair-
+ing on the hole-doped side on width-4 cylinders.
+Acknowledgments.— We acknowledge helpful discus-
+sion with A. Georges, H.-C. Jiang, S. Sondhi and S. A.
+Kivelson. SJ and SRW are supported by the NSF under
+DMR-2110041.
+∗ shengtaj@uci.edu
+[1] M. Qin, C.-M. Chung, H. Shi, E. Vitali, C. Hubig,
+U. Schollw¨ock, S. R. White, and S. Zhang (Simons Col-
+laboration on the Many-Electron Problem), Absence of
+superconductivity in the pure two-dimensional Hubbard
+model, Phys. Rev. X 10, 031016 (2020).
+[2] S. Jiang, D. J. Scalapino, and S. R. White, Ground-state
+phase diagram of the t-t′-J model, Proc. Natl. Acad. Sci.
+U.S.A. 118 (2021).
+[3] S. Gong, W. Zhu, and D. N. Sheng, Robust d-wave super-
+conductivity in the square-lattice t-J model, Phys. Rev.
+Lett. 127, 097003 (2021).
+[4] H.-C. Jiang and S. A. Kivelson, High temperature su-
+perconductivity in a lightly doped quantum spin liquid,
+Phys. Rev. Lett. 127, 097002 (2021).
+[5] H.-C. Jiang, S. A. Kivelson, and D.-H. Lee, Supercon-
+ducting valence bond fluid in lightly doped 8-leg t-J
+cylinders, arXiv:2302.11633 (2023).
+[6] X. Lu, F. Chen, W. Zhu, D. N. Sheng, and S.-
+S. Gong, Emergent Superconductivity and Competing
+Charge Orders in Hole-Doped Square-Lattice t-J Model,
+arXiv:2304.03963 (2023).
+[7] Y.-F. Jiang, T. P. Devereaux, and H.-C. Jiang, Ground
+state phase diagram and superconductivity of the
+doped Hubbard model on six-leg square cylinders,
+arXiv:2303.15541 (2023).
+[8] H. Xu, C.-M. Chung, M. Qin, U. Schollw¨ock, S. R.
+White, and S. Zhang, Coexistance of superconductiv-
+ity with partially filled stripes in the Hubbard model,
+arXiv:2303.08376 (2023).
+[9] E. W. Huang, T. Liu, W. O. Wang, H.-C. Jiang, P. Mai,
+T. A. Maier, S. Johnston, B. Moritz, and T. P. Dev-
+ereaux, Fluctuating intertwined stripes in the strange
+metal regime of the Hubbard model, arXiv:2202.08845
+(2022).
+[10] P. Mai, S. Karakuzu, G. Balduzzi, S. Johnston, and
+T. A. Maier, Intertwined spin, charge, and pair corre-
+lations in the two-dimensional Hubbard model in the
+thermodynamic limit, Proc. Natl. Acad. Sci. U.S.A. 119,
+e2112806119 (2022).
+[11] S. Jiang, D. J. Scalapino, and S. R. White, Pairing prop-
+erties of the t-t′-t′′-J model, Phys. Rev. B 106, 174507
+(2022).
+[12] M. Qin, T. Sch¨afer, S. Andergassen, P. Corboz, and
+E. Gull, The Hubbard model: A Computational Perspec-
+tive, Annu. Rev. Condens. Matter Phys. 13, 275 (2022).
+[13] W. He, J. Wen, H.-C. Jiang, G. Xu, W. Tian,
+T. Taniguchi, Y. Ikeda, M. Fujita, and Y. S. Lee, Preva-
+lence of tilted stripes in La1.88Sr0.12Cuo4 and the impor-
+tance of t′ in the Hamiltonian, arXiv:2107.10264 (2021).
+[14] E. W. Huang, C. B. Mendl, H.-C. Jiang, B. Moritz, and
+T. P. Devereaux, Stripe order from the perspective of the
+Hubbard model, npj Quantum Mater. 3, 1 (2018).
+[15] S. Karakuzu, A. Tanjaroon Ly, P. Mai, J. Neuhaus, T. A.
+Maier, and S. Johnston, Stripe correlations in the two-
+dimensional Hubbard-Holstein model, Commun. Phys. 5,
+1 (2022).
+[16] V. J. Emery, Theory of high-Tc superconductivity in ox-
+ides, Phys. Rev. Lett. 58, 2794 (1987).
+[17] E. W. Huang, C. B. Mendl, S. Liu, S. Johnston, H.-C.
+Jiang, B. Moritz, and T. P. Devereaux, Numerical evi-
+dence of fluctuating stripes in the normal state of high-Tc
+cuprate superconductors, Science 358, 1161 (2017).
+[18] P. Mai, G. Balduzzi, S. Johnston, and T. A. Maier, Or-
+bital structure of the effective pairing interaction in the
+high-temperature superconducting cuprates, npj Quan-
+tum Mater. 6, 1 (2021).
+[19] Z.-H. Cui, C. Sun, U. Ray, B.-X. Zheng, Q. Sun, and
+G. K.-L. Chan, Ground-state phase diagram of the three-
+band hubbard model from density matrix embedding the-
+ory, Phys. Rev. Res. 2, 043259 (2020).
+[20] A. Chiciak, E. Vitali, and S. Zhang, Magnetic and charge
+orders in the ground state of the Emery model: Accurate
+numerical results, Phys. Rev. B 102, 214512 (2020).
+[21] S. R. White and D. J. Scalapino, Doping asymmetry and
+striping in a three-orbital CuO2 Hubbard model, Phys.
+Rev. B 92, 205112 (2015).
+[22] N. Kowalski, S. S. Dash, P. S´emon, D. S´en´echal, and A.-
+M. Tremblay, Oxygen hole content, charge-transfer gap,
+covalency, and cuprate superconductivity, Proc. Natl.
+Acad. Sci. U.S.A. 118, e2106476118 (2021).
+[23] A. Biborski, M. Zegrodnik, and J. Spa/suppresslek, Superconduct-
+ing properties of the hole-doped three-band d − p model
+studied with minimal-size real-space d-wave pairing op-
+erators, Phys. Rev. B 101, 214504 (2020).
+[24] S. Li, A. Nocera, U. Kumar, and S. Johnston, Particle-
+hole asymmetry in the dynamical spin and charge re-
+sponses of corner-shared 1d cuprates, Commun. Phys. 4,
+217 (2021).
+[25] F. C. Zhang and T. M. Rice, Effective Hamiltonian for
+the superconducting Cu oxides, Phys. Rev. B 37, 3759
+(1988).
+[26] N. B. Brookes, G. Ghiringhelli, O. Tjernberg, L. H.
+Tjeng, T. Mizokawa, T. W. Li, and A. A. Menovsky,
+Detection of Zhang-Rice Singlets Using Spin-Polarized
+Photoemission, Phys. Rev. Lett. 87, 237003 (2001).
+[27] L. H. Tjeng, B. Sinkovic, N. B. Brookes, J. B. Goed-
+koop, R. Hesper, E. Pellegrin, F. M. F. de Groot, S. Al-
+tieri, S. L. Hulbert, E. Shekel, and G. A. Sawatzky, Spin-
+Resolved Photoemission on Anti-Ferromagnets: Direct
+Observation of Zhang-Rice Singlets in CuO, Phys. Rev.
+Lett. 78, 1126 (1997).
+[28] Y. Harada, K. Okada, R. Eguchi, A. Kotani, H. Takagi,
+T. Takeuchi, and S. Shin, Unique identification of Zhang-
+Rice singlet excitation in Sr2CuO2Cl2 mediated by the
+O 1s core hole: Symmetry-selective resonant soft x-ray
+Raman scattering study, Phys. Rev. B 66, 165104 (2002).
+[29] E. Arrigoni, M. Aichhorn, M. Daghofer, and W. Hanke,
+Phase diagram and single-particle spectrum of CuO2
+high-Tc layers: variational cluster approach to the three-
+band Hubbard model, New J. Phys. 11, 055066 (2009).
+[30] I. J. Hamad, L. O. Manuel, and A. A. Aligia, General-
+ized One-Band Model Based on Zhang-Rice Singlets for
+Tetragonal CuO, Phys. Rev. Lett. 120, 177001 (2018).
+[31] V. Marino, F. Becca, and L. F. Tocchio, Stripes in the
+extended t − t′ Hubbard model: A Variational Monte
+Carlo analysis, SciPost Phys. 12, 180 (2022).
+6
+[32] Y.-F. Jiang, J. Zaanen, T. P. Devereaux, and H.-C. Jiang,
+Ground state phase diagram of the doped Hubbard model
+on the four-leg cylinder, Phys. Rev. Research 2, 033073
+(2020).
+[33] K. Ido, T. Ohgoe, and M. Imada, Competition among
+various charge-inhomogeneous states and d-wave super-
+conducting state in Hubbard models on square lattices,
+Phys. Rev. B 97, 045138 (2018).
+[34] L. F. Tocchio, F. Becca, and S. Sorella, Hidden Mott
+transition and large-U superconductivity in the two-
+dimensional Hubbard model, Phys. Rev. B 94, 195126
+(2016).
+[35] S. Sorella, The phase diagram of the Hubbard model by
+variational auxiliary field quantum monte carlo (2021),
+arXiv:2101.07045.
+[36] K. Ido, T. Ohgoe, and M. Imada, Competition among
+various charge-inhomogeneous states and d-wave super-
+conducting state in Hubbard models on square lattices,
+Phys. Rev. B 97, 045138 (2018).
+[37] L. F. Tocchio, A. Montorsi, and F. Becca, Metallic and
+insulating stripes and their relation with superconduc-
+tivity in the doped Hubbard model, SciPost Phys. 7, 21
+(2019).
+[38] D. S´en´echal, P.-L. Lavertu, M.-A. Marois, and A.-M. S.
+Tremblay, Competition between antiferromagnetism and
+superconductivity in high-Tc cuprates, Phys. Rev. Lett.
+94, 156404 (2005).
+[39] K. Machida, Magnetism in La2CuO4 based compounds,
+Physica C Supercond. 158, 192 (1989).
+[40] X. Y. Xu and T. Grover, Competing nodal d-wave super-
+conductivity and antiferromagnetism, Phys. Rev. Lett.
+126, 217002 (2021).
+[41] A. Himeda, T. Kato, and M. Ogata, Stripe states with
+spatially oscillating d-wave superconductivity in the two-
+dimensional t −t ′ −J model, Phys. Rev. Lett. 88, 117001
+(2002).
+[42] H.-C. Jiang and S. A. Kivelson, Stripe order enhanced su-
+perconductivity in the hubbard model, Proc. Natl. Acad.
+Sci. U.S.A. 119, e2109406119 (2022).
+[43] H. Xu, H. Shi, E. Vitali, M. Qin, and S. Zhang, Stripes
+and spin-density waves in the doped two-dimensional
+hubbard model: Ground state phase diagram, Phys. Rev.
+Res. 4, 013239 (2022).
+[44] J. P. F. LeBlanc, A. E. Antipov, F. Becca, I. W. Bulik,
+G. K.-L. Chan, C.-M. Chung, Y. Deng, M. Ferrero, T. M.
+Henderson, C. A. Jim´enez-Hoyos, E. Kozik, X.-W. Liu,
+A. J. Millis, N. V. Prokof’ev, M. Qin, G. E. Scuseria,
+H. Shi, B. V. Svistunov, L. F. Tocchio, I. S. Tupitsyn,
+S. R. White, S. Zhang, B.-X. Zheng, Z. Zhu, and E. Gull
+(Simons Collaboration on the Many-Electron Problem),
+Solutions of the two-dimensional Hubbard model: Bench-
+marks and results from a wide range of numerical algo-
+rithms, Phys. Rev. X 5, 041041 (2015).
+[45] B.-X. Zheng, C.-M. Chung, P. Corboz, G. Ehlers, M.-P.
+Qin, R. M. Noack, H. Shi, S. R. White, S. Zhang, and
+G. K.-L. Chan, Stripe order in the underdoped region of
+the two-dimensional hubbard model, Science 358, 1155
+(2017).
+[46] C. Peng, Y. Wang, J. Wen, Y. Lee, T. Devereaux,
+and H.-C. Jiang, Enhanced superconductivity by near-
+neighbor attraction in the doped Hubbard model,
+arXiv:2206.03486 (2022).
+[47] A. Wietek, Y.-Y. He, S. R. White, A. Georges, and E. M.
+Stoudenmire, Stripes, antiferromagnetism, and the pseu-
+dogap in the doped Hubbard model at finite temperature,
+Phys. Rev. X 11, 031007 (2021).
+[48] S. Raghu, S. A. Kivelson, and D. J. Scalapino, Supercon-
+ductivity in the repulsive Hubbard model: An asymp-
+totically exact weak-coupling solution, Phys. Rev. B 81,
+224505 (2010).
+[49] B. Xiao, Y.-Y. He, A. Georges, and S. Zhang, Tem-
+perature Dependence of Spin and Charge Orders in the
+Doped Two-Dimensional Hubbard Model, Phys. Rev. X
+13, 011007 (2023).
+[50] M. Danilov, E. G. van Loon, S. Brener, S. Iskakov, M. I.
+Katsnelson, and A. I. Lichtenstein, Degenerate plaquette
+physics as key ingredient of high-temperature supercon-
+ductivity in cuprates, npj Quantum Mater. 7, 50 (2022).
+[51] P. Corboz, T. M. Rice, and M. Troyer, Competing states
+in the t − J model: Uniform d-wave state versus stripe
+state, Phys. Rev. Lett. 113, 046402 (2014).
+[52] H.-C. Jiang, Z.-Y. Weng, and S. A. Kivelson, Supercon-
+ductivity in the doped t − J model: Results for four-leg
+cylinders, Phys. Rev. B 98, 140505(R) (2018).
+[53] J. F. Dodaro, H.-C. Jiang, and S. A. Kivelson, Inter-
+twined order in a frustrated four-leg t − J cylinder, Phys.
+Rev. B 95, 155116 (2017).
+[54] P. Corboz, S. R. White, G. Vidal, and M. Troyer, Stripes
+in the two-dimensional t-J model with infinite pro-
+jected entangled-pair states, Phys. Rev. B 84, 041108(R)
+(2011).
+[55] C.-P. Chou and T.-K. Lee, Mechanism of formation of
+half-doped stripes in underdoped cuprates, Phys. Rev. B
+81, 060503(R) (2010).
+[56] W.-C. Chen, Y. Wang, and C.-C. Chen, Superconducting
+Phases of the Square-Lattice Extended Hubbard Model,
+arXiv:2206.01119 (2022).
+[57] D.-W. Qu, B.-B. Chen, X. Lu, Q. Li, Y. Qi, S.-S. Gong,
+W. Li, and G. Su, d-wave superconductivity, pseudogap,
+and the phase diagram of t-t′-J model at finite tempera-
+ture (2022).
+[58] X. Lu, D.-W. Qu, Y. Qi, W. Li, and S.-S. Gong, Ground-
+state phase diagram of the extended two-leg t−J ladder,
+Phys. Rev. B 107, 125114 (2023).
+[59] S. R. White, Density matrix formulation for quantum
+renormalization groups, Phys. Rev. Lett. 69, 2863 (1992).
+[60] Y. Chang and L. K. Wagner, Learning emergent models
+from ab initio many-body calculations, arXiv:2302.02899
+(2023).
+[61] H. J. Changlani, H. Zheng, and L. K. Wagner, Density-
+matrix based determination of low-energy model hamilto-
+nians from ab initio wavefunctions, J. Chem. Phys. 143,
+102814 (2015).
+[62] Z.-H. Cui, H. Zhai, X. Zhang, and G. K.-L. Chan, Sys-
+tematic electronic structure in the cuprate parent state
+from quantum many-body simulations, Science 377, 1192
+(2022).
+[63] H. Zheng, H. J. Changlani, K. T. Williams, B. Buse-
+meyer, and L. K. Wagner, From real materials to model
+hamiltonians with density matrix downfolding, Front.
+Phys. 6, 10.3389/fphy.2018.00043 (2018).
+[64] M. Hirayama, Y. Nomura, and R. Arita, Ab Initio Down-
+folding Based on the GW Approximation for Infinite-
+Layer Nickelates, Front. Phys. , 49 (2022).
+[65] R. C. Sawaya and S. R. White, Constructing Hubbard
+models for the hydrogen chain using sliced-basis density
+matrix renormalization group, Phys. Rev. B 105, 045145
+(2022).
+7
+[66] Y. F. Kung, C.-C. Chen, Y. Wang, E. W. Huang, E. A.
+Nowadnick, B. Moritz, R. T. Scalettar, S. Johnston, and
+T. P. Devereaux, Characterizing the three-orbital Hub-
+bard model with determinant quantum Monte Carlo,
+Phys. Rev. B 93, 155166 (2016).
+[67] W. Hanke, M. L. Kiesel, M. Aichhorn, S. Brehm, and
+E. Arrigoni, The 3-band Hubbard-model versus the 1-
+band model for the high-Tc cuprates: Pairing dynamics,
+superconductivity and the ground-state phase diagram,
+Eur. Phys. J.: Spec. Top. 188, 15 (2010).
+[68] See Supplemental Material at [], which includes Refs. [19,
+65, 67, 81],for the parameters choice for the three-band
+Hubbard model, details of constructing Wannier func-
+tions and further calculations of the Wannier single-band
+model.
+[69] See Ref.[82] for detailed definitions of a charge-transfer
+insulator and Mott-Hubbard insulator.
+[70] M. Fishman, S. R. White, and E. M. Stoudenmire, The
+ITensor Software Library for Tensor Network Calcula-
+tions, SciPost Phys. Codebases , 4 (2022).
+[71] H.-C. Jiang, Pair density wave in doped three-band Hub-
+bard model on square lattice, arXiv:2209.11381 (2022).
+[72] J.-P. Song, S. Mazumdar, and R. T. Clay, Absence of
+Luther-Emery superconducting phase in the three-band
+model for cuprate ladders, Phys. Rev. B 104, 104504
+(2021).
+[73] B. Ponsioen, S. S. Chung, and P. Corboz, Superconduct-
+ing stripes in the hole-doped three-band Hubbard model,
+arXiv:2306.12910 (2023).
+[74] The matrix elements of A are listed in Ref. [68] Sec.II.
+[75] The hopping coefficients are averaged over horizontal and
+vertical directions, which typically differ by ∼ 10%, but
+somewhat more (-0.07 and -0.11) in the case of t′′ n in
+system h1.
+[76] F. Werner, O. Parcollet, A. Georges, and S. R. Hassan,
+Interaction-induced adiabatic cooling and antiferromag-
+netism of cold fermions in optical lattices, Phys. Rev.
+Lett. 95, 056401 (2005).
+[77] J. Hirsch, Bond-charge repulsion and hole superconduc-
+tivity, Phys. C: Supercond. Appl. 158, 326 (1989).
+[78] R. B. Laughlin, Fermi-liquid computation of the phase
+diagram of high-Tc cuprate superconductors with an or-
+bital antiferromagnetic pseudogap, Phys. Rev. Lett. 112,
+017004 (2014).
+[79] S. L. Sondhi, M. P. Gelfand, H. Q. Lin, and D. K. Camp-
+bell, Off-diagonal interactions, Hund’s rules, and pair
+binding in c60, Phys. Rev. B 51, 5943 (1995).
+[80] In the supplementary material [68], we vary tn from 0 to
+1.6 and find that the superconducting phase stiffness gets
+bigger as tn increases, and the phase stiffness is greater
+compared to using a mean-field teff .
+[81] P.-O. L¨owdin, On the non-orthogonality problem con-
+nected with the use of atomic wave functions in the the-
+ory of molecules and crystals, J. Chem. Phys. 18, 365
+(1950).
+[82] J. Zaanen, G. A. Sawatzky, and J. W. Allen, Band gaps
+and electronic structure of transition-metal compounds,
+Phys. Rev. Lett. 55, 418 (1985).
+Density-matrix-renormalization-group-based downfolding of the three-band Hubbard
+model: the importance of density-assisted hopping: supplemental Materials
+Shengtao Jiang (蒋晟韬),1, ∗ Douglas J. Scalapino,2 and Steven R. White1
+1Department of Physics and Astronomy, University of California, Irvine, California 92697, USA
+2Department of Physics, University of California, Santa Barbara, California 93106, USA
+(Dated: July 20, 2023)
+I. THE PARAMETERS CHOICE FOR THE THREE-BAND HUBBARD MODEL
+A common choice of the parameters for the three-band Hubbard model is: tpd = 1.0, tpp = 0.5, ∆pd = 3.0,
+Ud = 8.0, Up = 3.0, Vpd = 0.5 [1]. In a recent density-matrix embedding theory study [2], the appropriate range of Ud
+is estimated to be 4.5-9.3 when fixing other parameters as in the common choice. While the common choice Ud = 8.0
+falls in the upper half of this range, we also consider another Ud = 6.0 in the lower half of this range. In addition, we
+omit Vpd but increase ∆pd to 3.5 to incorporate its effect. A comparison of the pairing responses of these two choices
+of Ud are shown in Fig. S1, and Ud = 6.0 exhibits a stronger pairing response, so we choose it for a clearer signal.
+⟨Δ𝑙𝑥,𝑙𝑥+Δ𝑦 + ⟩
+𝑙𝑥
+𝑈𝑑 = 8.0, Δ𝑝𝑑 = 3.5
+𝑈𝑑 = 6.0, Δ𝑝𝑑 = 3.5
+FIG. S1. Pairing response of two different Udd with pairfields applied on two columns (lx = 1, 2) on the left edge of a 12 ×
+5 cylinder, at a hole doping of 0.15 (n = 1.15). Both the applied pairfields and the pairing responses are on nearest-neighbor
+vertical Cu-Cu bonds.
+II. DETAILS OF CONSTRUCTING WANNIER FUNCTIONS
+Our construction of the Wannier functions and subsequent downfolding is patterned after Ref. [3], with the key
+difference being that in our study we start with a three band model rather than a continuum all electron calculation
+described by sliced basis functions. The goal is to form Wannier functions centered at Cu site j {ϕj (⃗r)} by linearly
+combining the natural orbitals of the first-band {ψi(⃗r)}, with both i and j ranging from 1 to the total number of Cu
+sites. We would like the Wannier functions to be: (1) orthonormal, (2) translationally invariant, and (3) localized
+around Cu sites. These properties ensure the downfolded Wannier Hamiltonian has short-ranged interactions with
+site-independent magnitudes. While the translational invariance cannot be completely achieved because we are dealing
+with cylindrical systems with open edges, we expect the Wannier functions in the bulk to almost satisfy the above
+properties.
+∗ shengtaj@uci.edu
+arXiv:2303.00756v4  [cond-mat.str-el]  19 Jul 2023
+2
+First we construct functions {δj (⃗r)} localized around each Cu site j by superposing the natural orbitals {ψi} with
+coefficients being their respective weight on Cu site j:
+δj (⃗r) =
+∑
+i
+ψi(⃗r = ⃗rj )ψi(⃗r) (1)
+where ⃗rj is the position vector corresponding to Cu site j. The functions {δj (⃗r)} are localized, but not orthonormal. We
+orthonormalize them while preserving their locality using L¨owdin symmetric orthogonalization [4], which minimally
+rotates these functions (note O is a matrix):
+ϕj (⃗r) =
+∑
+j
+[O− 1 2 ]jj′ δj′ (⃗r),
+with Ojj′ = ⟨δj (⃗r) | δj′ (⃗r)⟩.
+(2)
+The resulting Wannier functions {ϕj (⃗r)} are guaranteed to be orthonormal and are almost translational invariant,
+as we show in Fig. 2(e) in the main text. We plot the structure of the resulting Wannier function in Fig. S2. It is
+localized around one Cu site with its tail decaying rapidly with the distance away from the center Cu site. Due to the
+width-5 cylinder used, there are differences between the coefficient of orbitals in vertical and horizontal directions at
+long distance. While we do not further modify the Wannier functions, so as to preserve orthonormality, we do later
+average the terms over the two directions in the downfolded Hamiltonian.
+0.0 0.5 1.0 1.5 2.0
+0.0 0.8634 0.2470 -0.0402 -0.0092 0.0061
+0.5 0.2470 0.0093 -0.0039
+1.0 -0.0402 0.0093 -0.0042 -0.0078 0.0027
+1.5 -0.0092 -0.0078 0.0031
+2.0 0.0061 -0.0039 0.0027 0.0031 -0.0034
+Δ𝑙𝑥Δ𝑙𝑦
+FIG. S2. A Cu-centered Wannier function with the color/area of the circles denoting the sign/magnitude of the local orbital
+components. The coefficients of the orbitals in the lower-right quadrant are shown in the table, which have been averaged over
+the vertical and horizontal directions. The Wannier function here is from downfolding the case h1 in the main text.
+III. FURTHER CALCULATIONS OF THE WANNIER SINGLE-BAND MODEL
+After constructing of Wannier functions, we derive the downfolded single-band model by projecting the three-band
+Hamiltonian on the Wannier basis and truncate terms with small magnitude, as described in the main text.
+Simulations of the Wannier model (with parameters from the case h1) on a width-6 cylinder for both hole and elec-
+tron doping are presented in Fig. S3. The occurrence of stripes (hole doping) and commensurate antiferromagnetism
+(electron doping) is consistent with the three-band model as well as the cuprates.
+(b)(a)
+0.2
+0.1
+hole doping 0.11 electron doping 0.09
+FIG. S3. Simulations of the Wannier model on width-6 cylinders for (a) hole doping of 0.11 and (b) electron doping of 0.09,
+respectively.
+3
+The validity of the Wannier model is verified by the consistency with the three-band model in the local spin and
+charge order, the d-wave pairing order, as well as the single-particle correlations, as shown in Fig. S4. The minor
+differences in modulations of the hole density and the pairing order along the y direction could be related to different
+finite size effects or virtual processes involving higher bands, which appear to be unimportant.
+Wannier single-bandthree-band projected
+⟨𝑐𝑗 +𝑐𝑖0⟩
+𝑖0
+(b)(a)
+𝑖0
+(d)(c)
+⟨Δ𝑖,𝑖+𝑥/𝑦 + ⟩
+0.2
+0.1
+0.03
+−0.03
+(f)(e)
+FIG. S4. For the case h1, comparisons of physical properties for the three-band wavefunction projected onto the single-band
+space defined by the Wannier functions (left), and a direct simulation the truncated Wannier model (right). (a) and (b): The
+local charge and spin structure. The length of the arrows and the diameter of the circles represent ⟨Sz ⟩ and local doping,
+respectively. (c) and (d): The d-wave pairing order ⟨∆† ij + ∆ij ⟩ between neighboring sites i and j, with the color and thickness
+of the bond representing the sign and amplitude of the pairing order. (e) and (f): Single-particle correlation functions with the
+area and color of the circle on site j indicating the magnitude and sign of ∑ σ ⟨C † jσ Ci0 σ ⟩, with i0 being the center reference site.
+The biggest difference between the Wannier single-band model with the conventional model is the nearest-neighbor
+additional density-assisted hopping term tnc† jσ ciσ (ni¯σ +nj ¯σ ) with tn ∼ 0.6t, which further enhances pairing comparing
+to its mean-field tnc† jσ ciσ ⟨n⟩. In Fig. S5, we vary the magnitude of tn and find that it always produces a bigger
+superconducting phase stiffness, compared with the mean-field treatment where the tn term is incorporated into an
+ordinary effective hopping teff .
+Δ𝐸
+𝑡𝑛
+12.6        7.56         5.67         4.54        3.94
+𝑡eff − 𝑈
+𝑡 − 𝑡𝑛 − 𝑈
+𝑈/𝑡eff
+FIG. S5. Superconducting phase stiffness measured by the energy difference for different pairfield boundary conditions (see the
+main text) as a function of tn and the corresponding mean-field teff . t = 1 is the energy unit and U = 12.6 for both models.
+System is at a hole doping ∼ 0.11.
+4
+[1] W. Hanke, M. L. Kiesel, M. Aichhorn, S. Brehm, and E. Arrigoni, The 3-band hubbard-model versus the 1-band model for
+the high-t c cuprates: Pairing dynamics, superconductivity and the ground-state phase diagram, Eur. Phys. J.: Spec. Top.
+188, 15 (2010).
+[2] Z.-H. Cui, C. Sun, U. Ray, B.-X. Zheng, Q. Sun, and G. K.-L. Chan, Ground-state phase diagram of the three-band hubbard
+model from density matrix embedding theory, Phys. Rev. Res. 2, 043259 (2020).
+[3] R. C. Sawaya and S. R. White, Constructing hubbard models for the hydrogen chain using sliced-basis density matrix
+renormalization group, Phys. Rev. B 105, 045145 (2022).
+[4] P.-O. L¨owdin, On the non-orthogonality problem connected with the use of atomic wave functions in the theory of molecules
+and crystals, J. Chem. Phys. 18, 365 (1950).

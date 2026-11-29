@@ -1,0 +1,915 @@
+       Signatures of Dirac cones in a DMRG study of the Kagome Heisenberg model
+
+                   Yin-Chen He,1, 2, 3  Michael P. Zaletel,4, 3  Masaki Oshikawa,5, 3  and Frank Pollmann1, 3
+                1Max-Planck-Institut  f¨ur  Physik  komplexer  Systeme,  N¨othnitzer  Str.  38,  01187  Dresden,  Germany
+                               2Department  of  Physics,  Harvard  University,  Cambridge,  MA  02138,  USA
+                3Kavli  Institute  for  Theoretical  Physics,  University  of  California,  Santa  Barbara,  CA  93106,  USA
+                                     4Station  Q,  Microsoft  Research,  Santa  Barbara,  CA  93106,  USA
+                          5Institute  for  Solid  State  Physics,  University  of  Tokyo,  Kashiwa  277-8581,  Japan
+
+                   The antiferromagnetic spin-1/2 Heisenberg model on a kagome lattice is one of the most paradig-
+                 matic models in the context of spin liquids,  yet the precise nature of its ground state is not un-
+                 derstood.  We use large scale density matrix normalization group simulations (DMRG) on inﬁnitely
+                 long cylinders and ﬁnd indications for the formation of a gapless Dirac spin liquid.  First, we use
+                 adiabatic ﬂux insertion to demonstrate that the spin gap is much smaller than estimated from pre-
+                 vious DMRG simulation.  Second, we ﬁnd that the momentum dependent excitation spectrum, as
+                 extracted from the DMRG transfer matrix, exhibits Dirac cones that match those of a π-ﬂux free
+                 fermion model (the parton mean-ﬁeld ansatz of a U(1) Dirac spin liquid).
+
+
+                            CONTENTS                                                    2.  Spontaneous mass generation of Dirac
+                                                                                            fermions in 1+1 dimension               14
+  I.  Introduction                                                 1                   References                                             14
+
+ II.  Brief Review:  kagome spin liquids                2
+     A.  Previous DMRG studies                          2                                               I.    INTRODUCTION
+     B.  Parton constructions for kagome spin liquids2
+          1.  Gapped Z2 spin-liquid                  3
+          2. U(1)-Dirac spin-liquid                   3                              Understanding  the  ground  state  of  the  antiferromag-
+          3.  Chiral spin-liquid                          3                       netic  spin-1/2  Heisenberg  model  on  a  kagome  lattice
+                                                                                  (KAH)  has  proved  to  be  one  of  the  most  vexed  issues
+III.  Spin liquids on a cylinder                           3                      in quantum magnetism [1–23].  The KAH is one of the
+     A.  Kagome cylinder geometries              3                                simplest  models  with  strong  frustration,  and  is  a  rea-
+     B.  Gapped SL on a cylinder                       4                          sonable starting point for understanding various layered
+     C.  Dirac spin liquid on a cylinder              4                           magnets such as Herbertsmithite [24,25].  The possibil-
+                                                                                  ity of a quantum spin liquid (QSL) [26] on the KAH was
+IV.  Numerical results                                          5                 proposed more than two decades ago [1], and was more
+     A.  Spin gap                                                       5         recently  conﬁrmed  numerically  through  density  matrix
+     B.  Transfer matrix spectrum                       6                         renormalization  group  (DMRG)  simulations  [8].   How-
+          1.  Interpretation as DSL                             7                 ever, there is a multitude of possible QSLs [27,28], and
+     C. Sz = 0 spectrum and scalar chirality               8                      despite tremendous eﬀorts, the precise nature of the QSL
+                                                                                  for KAH remains unknown.  Thus we will refer to it sim-
+ V.  Conclusion and discussion                       8                            ply as the kagome  spin  liquid.
+                                                                                     Currently   the   most   promising   candidates   are   the
+     Acknowledgement                                                  9           gappedZ2 spin liquid [1,29–31] (      Z2 SL) and the gapless
+                                                                                  U(1) Dirac spin liquid (DSL) [3].  Recent DMRG studies
+ A.  Numerical algorithm                                9                         appear to support a gapped Z2  SL scenario [8,11,12].
+      1.  Transfer matrix and its spectrum           9                            However, characteristic properties of the gapped Z2 SL,
+      2.  Algorithm of calculating the spin gap        10                         e.g.  four-fold topological degeneracy on a torus and frac-
+                                                                                  tional statistics of spinons, have not been observed.  On
+ B.  Additional numerical data                              10                    the other hand,  there are several indications favoring a
+      1.  Benchmark for free fermions               10                            DSL  over  a Z2  SL.  First,  extensive  variational  Monte
+      2.  The kagome Heisenberg model                    11                       Carlo  studies  suggest  a  DSL  [5, 14–17].    Second,  the
+          a.  Spin-stiﬀness                           11                          kagome spin liquid was found to be proximate to a chi-
+          b.  Transfer matrix                                 11                  ral spin liquid stabilized by the addition of longer ranged
+          c.  YC2n-(4k+2) cylinder                     11                         spin exchange interactions [32,33], with indications the
+          d.  YC2n-4k cylinder                            13                      transition between them is continuous [19].  While there
+                                                                                  is no known theory that could describe a continuous tran-
+ C.  Instability of a Dirac spin liquid in the quasi-one                          sition between aZ2 SL and the chiral spin liquid [34,35],
+     dimensional limit                                            13              such a transition occurs naturally if the kagome spin liq-
+      1.  Instability on the YC2n-(4k+2) cylinder13                               uid is a DSL. Third, a recent theoretical work [36] sug-
+                                                                                                                                                    2
+
+gests  a  DSL  is  a  natural  possibility  by  investigating  a             scaling  analysis  on  diﬀerent  geometries,  an  energy  per
+lattice gauge theory formulation[37,38] of the easy-axis                     site of E0 =−0.4379(3) was estimated.  Several observa-
+(XXZ) kagome model [19,20].                                                  tions were made regarding the nature of the spin liquid
+  Most  of  the  early  experimental  studies  on  candidate                 state:  (i)  The  ground  state  is  a  spin  singlet  protected
+materials,  such as Herbertsmithite,  suggested a gapless                    by a small spin gap to the lowest lying spin-1 state.  A
+spin liquid scenario based on spin susceptibility and spe-                   spin gap ∆S=1  = 0.125(9)J,  with J  being the strength
+ciﬁc  heat  measurements  [24].    However,  the  eﬀective                   of  the  exchange  interaction,  was  found  for  the Ly  =  6
+model  for  those  materials  is  thought  to  be  more  com-                (unit cells) cylinder (XC12-2).  This gap is smaller than
+plicated than the KAH, and it was diﬃcult to determine                       the gap of ∆S=1  = 0.164J  extracted from earlier exact
+if these gapless signatures were intrinsic properties of the                 diagonalization studies of a 36 site cluster [44].  (ii) The
+kagome spin liquid or were due to magnetic impurities.                       singlet  gap,  separating  the  ground-state  from  the  low-
+A recent NMR study of Herbertsmithite found evidence                         est spin-0 excited state, is estimated to be much smaller,
+for a ﬁnite spin gap (0.03J∼ 0.07J) by using the Knight                      ∆S=0  =  0.054(9)  for  the Ly  =  6  (unit  cells)  cylinder
+shift to ﬁlter out impurity contributions [39].                              (XC12-2).  This diﬀers strongly from the exact diagonal-
+  In this paper, we revisit the kagome spin liquid prob-                     ization  results  that  estimate  the  singlet  gap  to  be  less
+lem using the DMRG [40–42] method, which remains one                         than  0.01J  [44].   The  diﬀerence  is  attributed  to  strong
+of  the  most  unbiased  and  powerful  numerical  methods                   ﬁnite size eﬀects for the small clusters used for the exact
+to deal with this problem.We systematically investigate                      diagonalization studies.  (iii) The ground state is found to
+the  energy  gap  and  excitation  spectrum  of  the  kagome                 have a very short correlation length.  The ﬁndings of Yan
+spin liquid phase using extensions to the previously used                    et al.  were further corroborated by the SU(2)-invariant
+algorithms:   (i)  We  provide  new  insight  into  the  heav-               DMRG study of Depenbrock, et al.  [11].  It was further
+ily debated spin gap issue of the KAH by computing its                       argued  based  on  the  entanglement  properties  that  the
+dependence on boundary conditions, and show that the                         spin liquid is likely a Z2 spin liquid [11,12].
+spin gap from our DMRG simulations is consistent with
+a gapless QSL (e.g.  DSL). (ii) We obtain the momentum-
+resolved  spectrum  of  correlation  lengths  of  the  KAH,                     B.    Parton constructions for kagome spin liquids
+which is closely related to the excitation spectrum [43].
+In  particular,  this  spectrum  shows  signatures  of  Dirac                   For the discussion that follows, it will prove very useful
+cones at the locations expected for a U(1) gapless DSL                       to  have  a  picture  of  the  competing  phases  within  the
+[3].  The method we use here can also be directly applied                    language of the fermionic parton construction.  Here, we
+to explore QSL phases in other lattice models.                               brieﬂy review the parton construction for a 2D plane [27,
+  The paper is organized as follows.  We begin by review-                    28,45]; in Sec.III, we discuss the novel phenomena which
+ing some promising spin liquid candidates and previous                       arise when a QSL is wrapped onto a cylinder.
+DMRG studies in Sec.II. We then discuss the expected                            In  the  parton  construction,  the  physical  spin  opera-
+behavior  of  various  QSLs  when  placed  on  the  cylinder                 tor  is  expressed  as  a  bilinear  of  a  ﬁctitious S  =  1/2
+geometry in Sec.III. We present our numerical DMRG                           fermion, ˆSi =∑
+data in Sec.IV. First we show that the spin gap drops sig-                                         σ,σ′f†i,σSσ,σ′fi,σ′.  In order to reproduce
+niﬁcantly compared to previously reported values as we                       the correct properties for ˆSi, one enforces the constraint
+twist the boundary conditions.  Then we extract the mo-                      1  = ∑σf†i,σfi,σ.   This  introduces  an  extensive  redun-
+mentum dependent excitation spectrum from the DMRG                           dancy:  for  example,  the  spin  operator  is  left  invariant
+transfer  matrix.   The  triplet  excitations  reveal  a  Dirac              under  U(1)  ‘gauge  transformations’ fi,σ → eiφifi,σ  (in
+cone  structure,  with  the  Dirac  point  located  at  the  M               fact, there is actually a larger SU(2) redundancy).  In the
+point of the Brillouin zone, as expected for aπ-ﬂux DSL.                     resulting eﬀective ﬁeld theory, the fermionic partons are
+We  ﬁnally  conclude  with  a  summary  and  discussion  in                  coupled to an emergent gauge ﬁeld which both enforces
+Sec.V.                                                                       the  constraint  and  implements  the  microscopic  redun-
+                                                                             dancy as a gauge invariance.
+                                                                                Rather  than  elaborating  on  the  ﬁeld  theory,  we  use
+ II.    BRIEF REVIEW: KAGOME SPIN LIQUIDS                                    the  parton  construction  as  a  variational  ansatz  for  the
+                                                                             ground state and its low-lying excitations.  Letting|MF⟩
+                A.    Previous DMRG studies                                  be an ansatz free-fermion wavefunction for thef, we can
+                                                                             obtain a spin-1/2 wavefunction by projecting onto single
+  Yan et al.  [8] performed an extensive DMRG study of                       occupancy,
+
+the kagome Heisenberg model on cylinders with circum-                                    |Ψ⟩ =∏       ni(2−ni)|MF⟩ =PG|MF⟩.          (1)
+ference  sizes  from Ly  =  2  (e.g.   YC4)  to Ly  =  6  (e.g.                                    i
+YC12)  unit  cells.   Most  importantly,  it  was  found  that
+the  ground  state  is  a  symmetric  spin  liquid  state  that              Various non-trivial spin-liquid phases result by choosing
+has a much lower energy than competing valence bond                          |MF⟩ to be the ground state of certain free-fermion Hf,
+crystal states [4,7].  By performing a careful ﬁnite size                    as will be discussed below.
+                                                                                                                                                    3
+
+  The parton picture simultaneously suggests an ansatz                       hexagons.   This π-ﬂux  ansatz  results  in  a  halved  mag-
+for the excitations.  If γσ  is a low-lying excitation of Hf,                netic  Brillouin  zone  with  two  Dirac  cones  at  momenta
+with σ =↑/↓, we can obtain a corresponding ansatz for                        Q  =  (π/2,π/2),Q′  =  (−π/2,−π/2).   Combined  with
+a low-lying excitation of the spin-system,                                   spin, there are Nf  = 4 gapless Dirac cones, and hence a
+                        |γσ⟩ =PGγ†σ|MF⟩.                         (2)         vanishing spin gap.  Since the emergent gauge ﬁeld is not
+                                                                             ‘Higgsed’,  there are also low energy gauge ﬂuctuations,
+This excitation is called a fermionic ‘spinon’ excitation,                   and  the  resulting  eﬀective  theory  is  essentially Nf  =  4
+since  it  carries  a  S=1/2  moment.    Consequently  the                   QED3.
+spinon  is  a  topological  excitation,  e.g.,  it  cannot  be
+made  by  acting  with  the  local Si  operators  in  some                                           3.    Chiral spin-liquid
+patch.   Triplet  excitations  are  obtained  from  the  two-
+spinon  states.   If  the  mean-ﬁeld  description  is  well  be-
+haved,  the  energy  of  the  ansatz  excitation|γσ⟩  should                    The  chiral  spin-liquid  is  also  a  hopping-only  ansatz
+have some qualitative relation to the energy ofγ inHf; for                   [3],  but we choose the  tij  to have phases such that the
+example, the location of band minima or gapless points.                      occupied  bands  have  a  total  Chern  number  of C  =  1
+  We now turn to the free-fermion ansatz Hf thought to                       per  spin  species.   From  the  point  of  view  of  the  DSL,
+be relevant for the kagome spin liquid.                                      it  is  obtained  by  turning  on  the  same-sign  mass  term,¯ψQ,σψQ,σ, on allNf = 4 Dirac cones. By choosingC = 1,
+
+                                                                             the ansatz breaks both time-reversal T  and reﬂection P ,
+                    1.    Gapped Z2  spin-liquid                             though their combination PT  is preserved.  Generically
+                                                                             this  leads  to  a  non-vanishing  expectation  value  for  the
+  We obtain a gapped Z2 spin-liquid [1,29,30] by sup-                        chiral order parameter Si·Sj×Sk, wherei,j,k are three
+posing  that  the  partons  form  a  BCS  superconductor:                    nearby sites.  Since the Chern band is gapped,  there is
+Hf =−∑⟨i,j⟩,σti,jf†iσfjσ + ∆ijfi↑fi↓ +h.c.−µN.  Var-                         a ﬁnite energy cost for spinon excitations, and the emer-
+ious  choices  of  sign-structures  for  the t, ∆  (correspond-              gent gauge ﬁeld is gapped by the eﬀective Chern-Simons
+ing,  for  example,  to  patterns  of π-ﬂux  through  plaque-                term.  The Chern-Simons term leads to a spin-Hall coef-
+ttes) in fact lead to eight known gapped Z2-SLs, which                       ﬁcient of σ(s)H   =  12.
+diﬀer  in  how  the  crystal  symmetries  act  on  the  spinon                  Note that the Dirac-SL can be considered the ‘parent
+excitations  [1, 46–49].   In  all  eight  cases  the  BdG  par-             state’ for many of these spin-liquids: the Z2 gapped states
+ticles γσ  are  gapped,  leading  to  a  spin  gap.   There  is              are obtained by turning on some superconducting terms,
+also  a  second  type  of  excitation  in  a Z2  spin-liquid:  a             while the CSL arises if a staggeredB-ﬁeld spontaneously
+π-ﬂux  of  the  emergent  gauge  ﬁeld  which  is  coupled  to                forms in addition to theπ-ﬂux.  This picture gives a nat-
+the partons (the other gauge excitations are at very high                    ural scenario for continuous phase transitions into these
+energy due to the Higgs mechanism).  An ansatz for this                      neighboring phases.
+π-ﬂux (alias ‘vison’) excitation is given by appropriately
+modifying  the  pairing tij →−tij, ∆ij →−∆ij  along  a
+semi-inﬁnite  line  to  mimic π-ﬂux  piercing  the  plane  at                        III.    SPIN LIQUIDS ON A CYLINDER
+the  endpoint,  ﬁnding  the  resulting  free-fermion  ground
+state,  and  Gutzwiller  projecting.   The π-ﬂux  is  also  a                   Before  providing  numerical  DMRG  results  for  the
+topological  excitation,  but  it  does  not  carry  spin.   The             kagome spin liquid, it is worthwhile to pause and consider
+existence of theπ-ﬂux leads to important phenomena on                        what one should expect for a spin liquid in the DMRG
+the cylinder we will return to.                                              simulation, which compactiﬁes the kagome lattice into a
+                                                                             cylinder.  Since spin liquids are topological phases, they
+                    2.  U(1)-Dirac spin-liquid                               display a number subtle features on a cylinder.
+
+
+  In  the  U(1)-Dirac  spin-liquid,  we  choose  a  hopping-                               A.    Kagome cylinder geometries
+only ansatz [3,5,14–17]:
+             Hf =− ∑          ti,jf†iσfjσ +h.c.−µN.            (3)              A cylinder is deﬁned by identifying sites that diﬀer by
+                       ⟨i,j⟩,σ                                               some⃗r, which deﬁnes the diﬀerent compactiﬁcations.  We
+                                                                             work with the YC2n-2m cylinders, where ⃗x is identiﬁed
+The  uniform  nearest-neighbor  ansatz tij  =  1  is  a  poor                with ⃗x +n⃗a1−m⃗a2  and ⃗a1,⃗a2  are the kagome Bravais
+choice for the kagome model, since it leads to a ﬂat va-                     vectors deﬁned in Fig.1(a).  We will have    n>m, so we
+lence  band:   with  an  odd  number  of  sites  in  the  unit               call Ly =n the ‘circumference’ of the cylinder, while m
+cell  at  a  density  of n  =  1  per  site,  this  band  would              amounts to a shift of the most naive identiﬁcationm = 0.
+be  half  full.    Instead,  one  considers  the  hopping  pat-              We note that YC2n-0, YC2n-n are actually the YC2n and
+tern  shown  in  Fig.1(b),  which  has    π-ﬂux  piercing  the               XC2n geometries introduced in Ref.  [8].
+                                                                                                                                                    4
+
+                                                                             – one can picture the ends of the cylinder as identiﬁed
+                                                                             into  a  torus  at  inﬁnity.   The  energy  splitting  between
+                                                                             these  ‘topological  sectors’  is  exponentially  small  in  the
+                                                                             circumference.
+                                                                                In  the  Z2-SL,  the  topological  degeneracy  can  be  un-
+                                                                             derstood  in  terms  of  the  boundary  conditions  of  the
+                                                                             fermionic partons.  While the boundary conditions of the
+                                                                             spins are set byθ, the fermionic spinons are coupled to an
+                                                                             emergent gauge ﬁeld, and the ﬂux ‘φ’ of this gauge ﬁeld
+                                                                             through the cylinder eﬀectively changes their boundary
+                                                                             conditions.  In a superconductor,π-ﬂux is invisible to the
+                                                                             condensate, so periodic (PBC) and anti-periodic (APBC)
+                                                                             will give nearly degenerate energies - the splitting should
+                                                                             decay exponentially in the cylinder circumference vs.  co-
+                                                                             herence length.
+                                                                                There is an interesting interplay between the topolog-
+                                                                             ical  degeneracy  and  spin-ﬂux θ.   Spin  rotations S±i →
+                                                                             e±iΩS±i    are  implemented  on  the  partons  as fi,σ →
+                                                                             eiΩσ/2fi,σ,  where σ  = ±1  corresponds  to  spin-up  and
+FIG. 1.   (a) Illustration of the kagome lattice with the width              spin-down  components  (the  eigenvalue  of  2Sz).    As  a
+ofLy = 4 unit cells.  The diﬀerent geometries, YC8-0, YC8-2,                 consequence,  the  spin  ﬂux θ  will  change  the  boundary
+YC8-4, YC8-6, correspond to identifying the site x with the                  conditions of the up/down partons by±θ/2.  A supercon-
+sitea,b,c ord respectively.  (b) Theπ-ﬂux state, where each                  ductor has no spin-stiﬀness, so the change in the energy
+hexagon has π-ﬂux.  We chose a speciﬁc gauge, in which the                   will again be exponentially small in the circumference of
+red bond has sij =−1, and the black bond has sij = 1.  The                   the  cylinder.   However,  at θ  =  2π, Hf  (in  Eq.(3))  does
+diﬀerent geometries (here (c) YC8-0 and (d) YC8-2) actually                  not return to itself:  because they carry half-integer spin,
+correspond  to  diﬀerent  ways  of  cutting  the  Brillouin  zone.           the  boundary  conditions  for  the fσ  have  been  changed
+The M  points are (labeled by (k1,k2)), M1  = (π, 0), M2  =                  by±2π/2≡π.  Equivalently, threading 2π-spin ﬂux adi-
+(0,π) and M3 = (π,π).  The two Dirac points of the DSL are                   abatically exchanges between the PBC and APBC topo-
+at±Q.  The DSL has a halved magnetic BZ (dashed), since                      logical sectors, as shown in Fig.2(b).  Note that the lo-
+it is a π-ﬂux ansatz.
+                                                                             cation of the crossing is pinned toθ =π by time-reversal,
+                                                                             where it acts by exchanging the two topological sectors.
+  Since one direction of the system is compactiﬁed, the                         In summary, there is a striking signature of a gapped
+momentum along that direction is discretized, speciﬁcally                    Z2 spin liquid: as spin-ﬂux is inserted, there should be an
+                 nk1 +mk2 = 0,        mod 2π.                 (4)            exponentially small change (LxO[e−Lcyl/ξ]) in the ground
+                                                                             state energy, and at θ = 2π the ground state should  not
+Note that the other direction is inﬁnite, sok1 andk2 can                     return to itself, but instead should thread the emergent
+take continuous values so long as they satisfy the above                     π-ﬂux that corresponds to the other topological degener-
+relation.   The  diﬀerent  geometries  (diﬀerent n  and m)                   ate groundstate [51,52].
+thus provide diﬀerent cuts through the Brillouin zone, as
+shown in Fig.1(c)-(d).
+  A  second  parameter  one  can  tune  is  the  boundary                                C.    Dirac spin liquid on a cylinder
+condition θ  of  the  spins  around  the  circumference,  the
+same way one would measure spin-stiﬀness.  We obtain a                          Like the Z2-SL, the DSL has an emergent gauge ﬁeld
+twist boundary condition by modifying Heisenberg cou-                        which can dynamically change the boundary conditions
+pling according to S+x,yS−x′,y+1→ eiθ/LyS+x,yS−x′,y+1.  By                   of  spinons  (including  either  PBC  or  APBC).  However,
+analogy to ﬂux threading, we call θ the spin-ﬂux in the                      because of  the semi-metallic  parton band  structure the
+cylinder , as shown in Fig.2(a).                                             response is quite diﬀerent: any twist of the parton bound-
+                                                                             ary conditions will shift the energy by vFLx/L2y, where
+                                                                             vF  is the spinon velocity, due to the energy of the ﬁlled
+               B.    Gapped SL on a cylinder                                 parton  bands  below  the  Dirac  point.   In  particular,  a
+                                                                             boundary condition in which the allowed k-modes avoid
+  Gapped  spin  liquids  have  fractionalized  quasiparti-                   the  Dirac  point  will  be  the  lowest  in  energy,  since  this
+cles  that  have  non-trivial  statistics  (e.g.,  the  fermionic            eﬀectively opens up a gap of order vF/Ly.  Thus when a
+spinon).  A direct consequence of such fractionalization                     Dirac spin liquid is placed on a narrow cylinder, the gauge
+is  the  topological  degeneracy  on  a  torus;  there  is  one              ﬁeld will generically adjust to open up a gap. Therefore, a
+ground  state  per  quasiparticle  type  [29, 50].   Precisely               numerical observation of a non-vanishing gap on a single
+the same degeneracy arises for a long (inﬁnite) cylinder                     long cylinder generally does not rule out the possibility
+                                                                                                                                                   5
+
+                                                                                 • Type  II  cylinder:  YC2n-(4k+2).   In  contrast,  the
+                                                                                    YC2n-(4k+2)  cylinder  becomes  gapless  at θ  = π.
+                                                                                    Here, for φ = 0 the↑ Q and↓ Q′  components are
+                                                                                    gapless, while for φ =π the↓Q and↑Q′ are.  All
+                                                                                    other values of spin-ﬂux have a gap which should
+                                                                                    decrease as|π−θ|/Lx.  Thus at θ = π  two of the
+                                                                                    four  Dirac  fermions  are  present  regardless  of  the
+                                                                                    emergent ﬂux, and hence we can force the system
+                                                                                    to go gapless.
+
+
+                                                                                           IV.    NUMERICAL RESULTS
+
+                                                                               In  the  following,  we  will  discuss  the  numerical  re-
+                                                                             sults  for  the  KAH  obtained  using  DMRG  simulations
+FIG. 2.   The cartoon picture for a spin liquid under the twist.             on inﬁnite cylinders (iDMRG) [42].  Besides the nearest-
+(a) Spinon feels half twist boundary/ﬂux due to the fraction-                neighbor Heisenberg interactions, we also include a small-
+alization.  (b) The response of the energy under the twist.  (c)             second neighbor interaction for some simulations,
+Two topological sectors of a DSL, with one gapped sector and                                        ∑                   ∑
+one gapless sector.  (d) The collapse of the twist simulation                             H =J1          ⃗Si·⃗Sj +J2          ⃗Si·⃗Sj.            (6)
+will have quasiparticle emerging as the domain wall.                                                ⟨ij⟩                ⟨⟨ij⟩⟩
+
+of a gapless DSL.                                                            We  will  study  the  behavior  of  the  spin  gap  and  trans-
+  Here, ﬂux threading can be used to ﬁnd ﬁngerprints of                      fer matrix spectrum (an analog of excitation spectrum)
+a DSL on a cylinder.  As before, adiabatically threading                     as we adiabatically twist the boundary conditions (spin-
+spin-ﬂuxθ through the cylinder twists the up/down par-                       ﬂux θ).  We implement the adiabatic twist by using the
+ton boundary conditions by±θ/2 as shown in Fig.2(a).                         previous DMRG wavefunction as the initial step for the
+This  twist  is  in  addition  to  the  (shared)  emergent  ﬂux              next θ  value  [53].   The  ground  state  energy  during  the
+φ.   For  symmetry  reasons,  the  internal  gauge  ﬂux  will                insertion is provided in the Appendix.  Note that while
+either be φ = 0,π.  As we thread spin ﬂux,  the energy                       DMRG generally ﬁnds the absolute ground state, when
+spectrum will again generically look like Fig.2(b), but in                   passing adiabatically through a level crossing there may
+contrast to a gapped SL the splitting is only algebraically                  be a small regime in which the DMRG follows the higher,
+small. Beyond the crossing, it will become diﬃcult to adi-                   metastable level until ‘tunneling’ into the lower state, a
+abatically track the state due to the large splitting and                    phenomena  we  encounter  below.   We  ﬁnd  that  the  be-
+small  gap  (since  the  allowed k-modes  becomes  close  to                 havior of all the geometries can be grouped into the two
+the Dirac point); at some point π-emergent ﬂux will en-                      types  discussed  in  Sec.III C.  For  the  Type  I  cylinders
+ter to partially cancel the spin-ﬂux, at which point there                   (YC8-0 and YC8-4), the adiabaticity fails at θ≈ 4π/3,
+will be a discontinuous jump in the ground state energy                      and the simulation collapses to the other topological sec-
+of the DMRG simulation [53].                                                 tor  with  lower  energy;  [53]  note  for   π < θ ≲  4π/3  we
+  The expected behavior of the gap depends on the ge-                        are tracking the higher, metastable state, not the abso-
+ometry,  which we consider in more detail at the mean-                       lute ground state.  For Type II (YC6-2, YC8-2, YC10-2,
+ﬁeld level in order to interpret our numerical results.  At                  YC12-2, YC8-6), the adiabaticity fails around θ≈π, at
+spin-ﬂuxθ, the momenta of the partonsf↑/↓ on a YC2n-                         which  point  we  ﬁnd  an  instability  of  the  kagome  spin
+2m cylinder are restricted to                                                liquid towards an ordered state.  For a DSL, this insta-
+                                                                             bility  corresponds  to  a  spontaneous  generation  of  mass
+               nk1 +mk2 =φ±θ/2    mod 2π               (5)                   i ¯Ψσ3µ3Ψ (see the Appendix Sec.Cfor more details).
+
+where φ = 0,π  is the emergent gauge ﬂux.  The± cor-
+respond  to  spinons f↑,f↓  respectively.   There  are  two                                            A.    Spin gap
+classes  of  cylinders  which  behave  very  diﬀerently  with
+θ:                                                                             The spin (triplet) gap ∆S=1 is obtained by creating a
+    • Type I cylinder:  YC2n-4k.  For YC2n-4k cylinders,                     Sz  = 1 excitation in the bulk of the cylinder and then
+       whenθ = 0 the ﬂuxφ =π avoids both Dirac points,                       calculating  the  energy  diﬀerence  to  the Sz  =  0  sector
+       while  both  are  present  for φ  =  0.   In  this  case,             [32, 54]  (see  Appendix  Sec.Afor  details).   We  stress
+       we would (naively) expect the gap to decrease like                    here  that the  spin  gap  is diﬀerent from  the  (extensive)
+       (2π−θ)/Lx  until  adiabaticity  is  lost  after θ > π                 energy splitting between the diﬀerent topological sectors.
+       and the emergentπ-ﬂux tunnels in.  Hence we can’t                       Fig.3(a) provides raw data for the spin gap as func-
+       force the system to go gapless.                                       tion  of  the  twist  angle θ  for  DMRG  bond  dimension
+                                                                                                                                                   6
+
+                                                                             ous section, the spin gap for a gapped spin liquid should
+                                                                             have an exponentially small (O(e−Ly/ξ) dependence on
+                                                                             the twist angle θ, though of course ξ can be large.
+                                                                                We emphasize that, based on our data alone, we can-
+                                                                             not conclude whether the gap will vanish in the thermo-
+                                                                             dynamic limit.  For large enough Ly,  the spin gap of a
+                                                                             DSL  at θ  =  0  should  decrease  with  the  circumference
+                                                                             size Ly  as ∆S=1∼ vF/Ly.  This behavior has not been
+                                                                             observed  in  previous  studies  [8, 11],  nor  in  our  current
+                                                                             simulations.  On the one hand, this could be an artifact
+                                                                             of  the  ﬁnite  bond  dimension m  of  DMRG  simulations;
+                                                                             ﬁnite m tends to overestimate the spin gap (Fig.3(b)),
+                                                                             necessitating  a  careful  extrapolation  in  1/mα,  where α
+                                                                             is an unknown power.  Since m must increase exponen-
+                                                                             tially with circumference to achieve the same accuracy, it
+                                                                             becomes very challenging to accurately extract the spin
+                                                                             gap for large circumferences.  Alternatively, for small cir-
+                                                                             cumferences it is unclear whether the gap will follow the
+                                                                             naive mean ﬁeld expectation ∆S=1∼ vF/Ly; a possible
+                                                                             reason is discussed in Sec.IV B 1.
+
+
+                                                                                            B.    Transfer matrix spectrum
+
+                                                                                We examine the transfer matrix spectrum on the inﬁ-
+                                                                             nite cylinder (i.e., the correlation-length spectrum) and
+                                                                             compare the KAH with a free fermion π-ﬂux model.  In
+                                                                             the ansatz wavefunction of the DMRG (matrix product
+                                                                             states),  the  correlation  functions  of  charge-q  operators
+                                                                             (e.g.,  the  spin-spin  correlations CS=1(r)  =⟨S+0S−r⟩con)
+                                                                             can be expanded as a sum of exponentials,
+
+                                                                                                               mq∑
+FIG.  3.       (a)  Upper  bound  on  the  spin  gap  ∆S=1  under                                   Cq(r) =        αq,jλrq,j.                        (7)
+the  twist  boundary  condition θ  for J2  =  0;  the  estimate  is
+obtained using DMRG bond dimension m = 4000 and using                                                          j=1
+the lowest-energy topological sector.  Data ends at the failure              Here r  is  the  distance  along  the  long  direction  of  the
+of adiabaticity.  The qualitative behavior depends on the type               cylinder,q is a quantum number,mq is a bond dimension,
+of  cylinder  (I  or  II),  which  in  a  DSL  would  be  gapless  at        and λq,j  are eigenvalues of the DMRG ‘transfer matrix’
+θ = 2π,π respectively.  (b) Dependence of the spin gap ∆S=1                  [55].  Using the quantum numbers   q, we can distinguish,
+(solid line) and Sz = 1 correlation length ξ (dashed line) on
+the spin ﬂuxθ and DMRG bond dimensionm.  Data is taken                       for example, a triplet excitation from a singlet excitation
+with J2  =  0.05  on  the  Type  II  YC8-2  cylinder.   Generally            (or  more  precisely,  a Sz  =  1  excitation  from  a Sz  =  0
+the estimated gap decreases with the bond dimension m; the                   excitation).  The eigenvaluesλq,j =eikq,j−ξ−1q,j  have a real
+larger the system size is, the more likely we will overestimate              part, corresponding to a correlation length ξq,j, and an
+on the spin gap.                                                             imaginary part, corresponding to a momentumkq,j.  The
+                                                                             largest, ξq = max(ξq,j), bounds the correlation length of
+                                                                             all charge-q operators.
+m  =  4000.   Generally  the  spin  gap  decreases  with  in-                   A recent work by Zauner et al.  [43] pointed out a re-
+creasing  bond  dimension,  as  seen  in  Fig.3b,  and  thus                 lation between the energy spectrum of the physical exci-
+the data shown provides only an upper bound for the spin                     tations and the spectrum of the transfer matrix.  A more
+gap.  Whenθ = 0, the spin gap is rather large, for exam-                     familiar statement is that the largest correlation lengths
+ple YC8-0 and YC8-4 have a spin gap of ∆S=1≈ 0.15J,                          ξq set an upper bound for the lowest excitation gaps ∆q
+completely consistent with previous DMRG simulations                         (up to a factor), and for a Lorentz invariant systems it
+[8,11].  Strikingly,  the spin gap shows a signiﬁcant de-                    holds that ∆q∝ 1/ξq.  The corresponding kq  gives the
+crease when θ  is increased,  and right before the failure                   momentum of the excitation along the length of the cylin-
+of adiabaticity, the spin gap drops to a very small value                    der.  These relations actually hold nicely for the KAH at
+∆S=1 ≈  0.02J− 0.04J.   The  approximately  linear  de-                      diﬀerent twist angles, as demonstrated in Fig.3b.
+crease of the gap for larger twist angles θ  is suggestive                      Figures4a-b show the      Sz = 1 transfer matrix spectrum
+of a DSL gapless spin liquid.  As discussed in the previ-                    of the KAH and theπ-ﬂux free fermion model Eq. (3) as
+                                                                                                                                                   7
+
+                                                                             Figures4c-f.
+
+
+                                                                                                 1.    Interpretation as DSL
+
+                                                                                The KAH and free fermion spectra are remarkably sim-
+                                                                             ilar.  The excitation spectrum can be understood based
+                                                                             on  the  free  fermion π-ﬂux  model. Sz  =  1  excitations
+                                                                             arise from particle-hole excitations near the Dirac points;
+                                                                             a momentum p−q spin ﬂip takes the form S+(p−q) =
+                                                                             f†↑(p)f↓(q).   The π-ﬂux  state  has  two  Dirac  points  at
+                                                                             Q = (π/2,π/2) and−Q = (−π/2,−π/2).  We group the
+                                                                             particle-hole excitations into intra-valley forward (blue);
+                                                                             intra-valley backward (yellow);  and inter-valley forward
+                                                                             (red), as illustrated in the cartoon4(g) (inter-valley back-
+                                                                             ward scattering is higher in energy). The Dirac points are
+                                                                             avoided on the θ = 0 YC8-2 cylinder, as shown in Fig.
+                                                                             1(d), but as θ increases, the allowed momenta shift and
+                                                                             eventually pass through the Dirac point;  the f↑  and f↓
+                                                                             feel opposite ﬂux, hence move oppositely.  As can be seen
+                                                                             in  the  cartoon,  this  shift  aﬀects  the  three  modes  in  a
+                                                                             qualitatively diﬀerent fashion.  The dispersion of the red
+                                                                             mode  follows  a  Dirac  behavior  and  becomes  gapless  at
+                                                                             the twist angle θ =±π.  In terms of momenta, the gap-
+                                                                             less point occurs at (2k1,k2) = (0,π) as expected from
+                                                                             the displacement between Q and Q′.  The yellow mode
+                                                                             has a constant energy under the twist angle θ.  The blue
+                                                                             mode has similar response as the red mode, but remains
+                                                                             gapped when the system hits the Dirac points (θ =π).
+                                                                                The spectrum of the KAH and the π-ﬂux free fermion
+                                                                             model  show  surprisingly  good  agreement:   (i)  the  red
+FIG. 4.     The transfer matrix spectrum in the Sz  = 1 sec-                 mode  has  a  linear  sharp  Dirac  cone  structure;  (ii)  the
+tor (roughly the triplet channel) for the kagome Heisenberg                  yellow mode is almost ﬂat; (iii) the modes occur with the
+model (a), (c), (e) and free fermion model (b), (d), (f).  The               predicted momenta.  The qualitative diﬀerence between
+vertical  axis  is  the  inverse  of  correlation  length  1/ξ,  which       two models is that the yellow and blue modes in the KAH
+can  be  considered  as  the  gap  ∆  of  the  excitations,  up  to  a       are lower compared with the free fermion model.  It may
+pre-factor ∆ =vs/ξ.  The horizontal axis denotes (a), (b) the                that even though the DSL theory should have an emer-
+twist angleθ; (c), (d) momentum 2k1; (e), (f) momentumk2.                    gent  SU(4)  symmetry  in  2D,  in  the  quasi-1D  geometry
+The cylinder we show here is the YC8-2 cylinder for both case,               intra-valley interactions are stronger.
+and the truncation error of DMRG is around 2× 10−6, which                       The existence of the renormalized ﬂat yellow band also
+corresponds  to  bond  dimension m  =  6000  for  the  kagome                explains the ‘kink’ in theθ-dependence of the triplet gap
+Heisenberg model and m = 250 for the free fermion model.                     ∆S=1:  for  small θ  it  drops  below  the  linear  red  band,
+For  the  kagome  Heisenberg  model,  we  also  include  a  small            which  then  cross.   This  implies  that  gaps  obtained  in
+J2  = 0.05.  (g) Three diﬀerent types of particle-hole excita-               previous DMRG studies, which all worked atθ = 0, were
+tions.  The arrows represent the direction of the movement of                probing the yellow intra-valley excitation.  Since the yel-
+the discretized momentum under the twist boundary condi-                     low band is subject to strong interaction eﬀects, this may
+tions.                                                                       relate to the non-observation ofvF/Ly gap scaling on ac-
+                                                                             cessible cylinders.
+                                                                                We  want  to  remark  that  within  our  DMRG  simula-
+function of the twist angle θ.  We consider the Type II                      tions  the  correlation  spectrum  of  the  KAH  still  has  a
+YC8-2 geometry, and included a smallJ2 to stabilize the                      ﬁnite “gap” even at the Dirac point.  This is a necessary
+adiabatic twist up to θ =π (the Appendix shows results                       consequence of DMRG, since the ﬁnite bond dimension
+for  other  geometries).   The  three  diﬀerent  colors  label               m induces a ﬁnite correlation length.  We ﬁnd the ξ  in-
+three ‘bands:’  we observe that the momenta kS=1,j clus-                     crease with m, as expected for a DMRG simulation of a
+ter  into  three  distinct  groups,  and  we  plot  the  largest             critical system. In fact, a similar behavior is found also in
+several ξS=1,j  from each momenta group.  The momen-                         the free fermion model.  The correlation length estimated
+tum  can  be  resolved  into  its  lattice  components k1,k2,                from DMRG (with m = 250 in Fig.4) is ﬁnite even for
+providing an alternative way to plot the data shown in                       the gapless free fermion model with an inﬁnite correlation
+                                                                                                                                                  8
+
+                                                                            critical theory would give a larger correlation length in
+                                                                            DMRG calculation with a ﬁnite bond dimension,  in an
+                                                                            apparent contradiction with our result.  However, our re-
+                                                                            sult does not necessarily indicate the scalar chirality has
+                                                                            the lowest scaling dimension in the critical theory, since
+                                                                            the  magnitude  of  the  correlation  length  is  not  directly
+                                                                            equivalent to the scaling dimension of an operator.  An-
+                                                                            other possible explanation is that the cylinder geometry
+                                                                            drastically changes the scaling analysis,  since (if it was
+                                                                            stable) QED3  dimensionally reduces to Nf− 1 coupled
+                                                                            Tomonaga-Luttinger  liquids  [58],  for  which  the  scaling
+                                                                            analysis may diﬀer substantially from the 2D limit.  In
+FIG.  5.      (a)  The  transfer-matrix  spectrum  of  the  kagome          addition, we note that the SU(4)-invariant mass  ¯ψψ gen-
+Heisenberg model in the Sz = 0 sector versus the twist angle                erates the CSL ( it gives the bands a net Chern-number),
+θ.  Here we have YC8-2 cylinder, J2 = 0.05, bond dimension                  and  we  know  that  the  KAH  is  proximate  to  the  CSL
+m  =  6000.   (b)  Correlation  function  of  the  scalar  chirality        [19,32,33,59].  It was also suggested that the scalar chi-
+⟨χ(0)χ(r)⟩  at θ  = π  and  17π/18.   The  correlation  lengths             rality contains a monopole operator, which might have a
+from ﬁtting⟨χ(0)χ(r)⟩ areξ = 119 (θ =π) andξ = 38.5 (θ =                    lower scaling dimension than the fermion bilinears [6].
+17π/18),  which  are  virtually  identical  with  the  correlation
+lengths obtained from the transfer matrixξ = 121 andξ = 39.
+                                                                                    V.    CONCLUSION AND DISCUSSION
+
+length.  For a very large bond dimension (m = 3000, see                        We used large scale DMRG simulations to study the
+Appendix Fig.8),  the correlation length becomes very                       quantum spin liquid phase in the S = 1/2 kagome anti-
+large (ξ∼ 1000 sites),  supporting that the ﬁnite corre-                    ferromagnetic Heisenberg model.  DMRG studies of the
+lation length at the Dirac point (in Fig.4) is purely an                    KAH are most natural on a cylinder.  We point out that,
+artifact of small bond dimension.                                           even  if  a  gapless  QSL  such  as  the  Dirac  spin  liquid  is
+                                                                            realized  in  the  two-dimensional  bulk  limit,  the  system
+        C.  Sz = 0 spectrum and scalar chirality                            generally acquires a non-vanishing gap on the cylinder.
+                                                                            The predicted size of this gap depends sensitively on the
+                                                                            geometry and boundary conditions of the cylinder, com-
+  We  now  turn  to  the Sz  =  0  transfer  matrix  spec-                  plicating  the  ﬁnite  size  scaling  analysis.   Thus  the  ob-
+trum shown in  Fig.5(a),  which  includes singlet  excita-                  servation of a gap in the previous DMRG studies of the
+tions for which the interactions have a more drastic ef-                    KAH, which is also reproduced in our study, might not
+fect.   Note  that  because  our  numerics  do  not  explicitly             rule out a gapless QSL until the gap can be accurately
+preserve SO(3) symmetry, the Sz = 0 spectrum contains                       measured for a sequence of ‘equivalent’ geometries (e.g.,
+both  SO(3)  singlets  and  elements  of  SO(3)  multiplets.                YC8, YC12, YC16··· ), which is extremely challenging
+The correlation length in theSz = 0 sector shows a criti-                   due to the exponential blow-up in DMRG bond dimen-
+cal feature:  at the the twist angle θ =π, theSz = 0 cor-                   sion.
+relation length ξ∼ 100 unit cells,  which (holding ﬁxed                        To better identify the nature of the QSL in the KAH
+the bond dimension m = 6000) is much larger than the                        using  DMRG,  we  insert  spin-ﬂux  through  the  cylinder,
+correlation lengthξ∼ 5 in theSz = 1 sector.  This eﬀect                     changing the boundary condition around the circumfer-
+is beyond a mean-ﬁeld analysis, since for a free fermion,                   ence.  Using adiabatic ﬂux insertion we ﬁnd that the spin
+there will be no diﬀerence between Sz  = 0 and Sz  = 1                      gap  on  the  cylinder  geometry  is  much  smaller  than  es-
+sectors.                                                                    timated from previous DMRG simulations.  Second,  we
+  The  large  correlation  length  in  the Sz   =  0  sector                found  that  the  momentum  dependent  excitation  spec-
+arises  from  long-range  correlations  of  the  scalar  chiral-            trum as estimated from the DMRG transfer matrix ex-
+ity χ = ⃗Si· (⃗Sj× ⃗Sk).  To conﬁrm this, in Fig.5(b), we                   hibits Dirac cones that agree well with the ones found for
+show a ﬁt for the correlation function of the scalar chi-                   aπ-ﬂux free fermion model (the parton mean-ﬁeld ansatz
+rality,⟨χ(0)χ(r)⟩∼e−r/ξ.  Indeed, the correlation length                    of aU(1) Dirac spin liquid).  These ﬁndings suggest that
+ξ is almost identical to the largest correlation length ob-                 the ground state of the KAH is a gapless DSL, instead
+tained from the transfer matrix in theSz = 0 sector.  The                   of a gapped QSL such as the Z2 topological phase.  This
+large correlation length of the scalar chirality is somewhat                is more in line with several recent numerical [5,10,14–
+surprising given our knowledge of Nf  = 4 QED3  (U(1)                       17] and analytical [36] results obtained by methods other
+DSL). The scalar chirality corresponds to the SU(4) sin-                    than DMRG.
+glet  ¯ψψ, which was suggested to have higher scaling di-                      However, we also have to make some cautious remarks.
+mension than the SU(4) adjoint fermion bilinears [56,57].                   While we found indications of gapless features in the sys-
+Naively, an operator with a lower scaling dimension in a                    tem sizes that we can access, we cannot draw a deﬁnite
+                                                                                                                                               9
+
+conclusion for the thermodynamic limit.  Diverging cor-
+relation lengths require extremely large bond dimensions
+for proper convergence of the gap, making it impossible
+to rule out the existence of a small but ﬁnite gap with a
+large correlation length. In addition, ﬁxingθ = 0 the spin
+gap should eventually decrease as vF/Ly, which has not
+yet been observed.  Within a DSL scenario, this could be
+a ﬁnite-size eﬀect due to observed strong renormalization
+of the intra-valley backward scattering, or it could be a
+numerical artifact of ﬁnite-bond dimension.  Finally, the
+present analysis does not reveal the nature of the gauge
+ﬁeld, which could be eitherU(1) or Z2.  Our result there-
+fore is certainly not the ﬁnal answer to the long-standing
+question on the KAH. Nevertheless, our results strongly
+suggest that the ground state of the KAH is a DSL, which
+has many theoretical and experimental implications.
+
+
+                 ACKNOWLEDGEMENT
+
+  We  thank  M.  Barkeshli,  Y.M  Lu,  M.  Metlitski,  A.
+Vishwanath  and  C.  Wang  for  useful  discussions.    MZ
+thanks  D.  Huse  and  S.  White  for  collaboration  on  re-
+lated work.  YCH thanks for the hospitality of Institute
+for the Solid State Physics,  University of Tokyo,  where
+this project was initiated.  YCH is supported by a post-
+doctoral  fellowship  from  the  Gordon  and  Betty  Moore                 FIG. 6.  The graphical representation of (a) the MPS (b) the
+Foundation,  under  the  EPiQS  initiative,  GBMF4306,                     transfer  matrix.   The  quantum  number  of  the  eigenvalue  is
+at  Harvard  University.    This  work  was  supported  in                 determined by q =Qr−Qr′.  (c) The mixed transfer matrix
+part by JSPS Strategic International Networks Program                      to calculate the momentumk1 of each Schmidt basis.  (d) The
+No.  R2604 “TopoNet” (YCH and MO), JSPS Grant-in-                          -2 geometry for the square lattice,  the periodic condition is
+Aid for Scientiﬁc Research (KAKENHI) No.  16K05469                         taken  by  identifying  the  sites  labeled  by  the  same  number.
+(MO), and DFG via SFB 1143. This work of MZ was per-                       (e) The mixed transfer matrix for the fermionic excitation.
+formed in part at the Aspen Center for Physics, which is
+supported by National Science Foundation grant PHY-
+1066293.  YCH, MZ, MO and FP thank the hospitality of                      a correlation length ξq,j,  and an imaginary part,  corre-
+the Kavli Institute for Theoretical Physics, which is sup-                 sponding to a momentum kq,j. q  is the quantum num-
+ported in part by the National Science Foundation under                    bers, from which we can distinguish for example triplet
+Grant No.  NSF PHY-1125915                                                 excitation from singlet excitation.
+                                                                              Due  to  the  snake  covering,  the  MPS  does  not  have
+           Appendix A: Numerical algorithm                                 translational invariance along the compactiﬁed direction
+                                                                           (a1).   However,  the  Hamiltonian  still  has  translational
+                                                                           invariance along a1, hence the momentum k1 along that
+          1.    Transfer matrix and its spectrum                           direction  can  still  be  extracted.   The  way  to  calculate
+                                                                           k1  is similar as calculating a global quantum number q,
+  Numerically, we wrap a 2D lattice on a cylinder with                     for which one needs to obtain the momentum k1 of each
+one direction compactiﬁed with a small number of sites,                    Schmidt  basis.   Technically,  we  implement  the  transla-
+and the other direction inﬁnite.  We use the MPS to cover                  tional operation T1 along the direction a1, and then ob-
+the cylinder in the fashion of a snake chain,  as graphi-                  tains a mixed TM–TT1, as shown in Fig.6(c).  The dom-
+cally shown in Fig.6(a). Along the compactiﬁed direction                   inant eigenvector of TT1 will be Vα,β =δα,βeikα, andkα
+(a1),  the snake covering does not maintain the transla-                   gives the momentum k1 of each Schmidt basis.
+tional symmetry explicitly, thus one needs distinct MPS                       We want to remark that for certain special geometries,
+for each site.  On the other hand, the MPS is translation                  for instance the YC2n-2, the momentum along the com-
+invariant and repeating along the directiona2.  Then one                   pactiﬁed direction cannot be extracted using the method
+can use the MPS (of the smallest repeating unit cell) to                   discussed above.  The reason is because for those geome-
+deﬁne the transfer matrix (TM), as shown in Fig.6(b).                      tries, the momentumk1 andk2 are intertwined together.
+With the TM, one can further calculate its eigenvalues                     A consequence is that one cannot deﬁne the mixed TM
+λq,j =eikq,j−ξ−1q,j, which has a real part, corresponding to               for the translation T1.  For example we can consider the
+                                                                                                                                                 10
+
+
+
+
+
+
+
+
+
+FIG. 7.    (a) iDMRG–ﬁnite DMRG combined algorithm (b)
+Finite DMRG algorithm.
+
+
+-2  geometry  for  the  square  lattice  Fig.6(d).   One  can
+see that under the T1  translation,  the sites on one col-
+umn doesn’t go back to itself, instead some of the sites
+will go to the neighboring column.  This is diﬀerent from
+the  normal  geometry  (see  the  left  panel  of  Fig.6(a)),
+for  which T1  translation  maps  the  sites  on  one  column
+back to itself, hence the mixed TM–TT1  can be well de-
+ﬁned.  A beneﬁt of the -2 geometry, however, is that the
+snake-fashion MPS is actually translational invariant un-
+der 2 sites, no matter how large the circumference of the
+cylinder  is.   Then  one  can  actually  use  a  MPS  with  2-
+site structure (for the kagome lattice, it is 6 sites) to do
+the iDMRG simulation.  With the momentumk from the
+TM’s eigenvalue, one can then obtain the momentum
+
+              2k1 =k + 2θ/Ly,   k2 =kLy/2           (A1)
+                                                                             FIG.  8.      Transfer  matrix  spectrum  for  free  fermions  (Eq.
+HereLy is the width of the cylinder,θ is the twist bound-                    3)  on  the  YC8-2  cylinder  with  bond  dimension m  =  3000.
+ary  condition.   Therefore,  for  the  -2  geometry,  one  can              Here we compare the free Dirac fermion model and a Chern
+still get k1 and k2, but k1 has a π ambiguity.                               insulator:  the inverse of correlation lengths 1/ξ versus (a),(b)
+  Before closing this section, it is worth to make a few                     twist angle, (c), (d) momentum 2k1  and (e), (f) momentum
+remarks  on  fermionic  systems.    Usually  to  simulate  a                 k2.  The Chern insulator we show here is obtained by assign-
+fermionic system, we ﬁrst do a Jordan-Wigner transfor-                       ing π/25 ﬂux in the up and down triangles (of kagome), and
+mation to obtain the corresponding bosonic model, and                        23π/25 ﬂux in the hexagon.
+then simulate the bosonic model directly.  Therefore, to
+calculate the spectrum of the fermionic (e.g.  single parti-
+cle) excitations, one should consider the mixed TM–Tf,
+with a Jordan-Wigner string inserted, Fig.6(e).
+                                                                                     Appendix B: Additional numerical data
+
+       2.    Algorithm of calculating the spin gap
+
+  We use an algorithm that combines iDMRG and ﬁnite                                       1.    Benchmark for free fermions
+DMRG to calculate the spin gap.  Firstly, we use iDMRG
+to obtain a converged wave-function of an inﬁnite cylin-
+der,  then  we  cut  the  inﬁnite  cylinder  into  two  halves,                We begin with the transfer matrix spectrum of the free
+insert a 3×Ly×Ly  sites into the system.  The left (L)                       fermion model, theπ-ﬂux state on the kagome lattice Eq.
+and right (R) semi-inﬁnite cylinder can be considered as                     (3).  Here we show the data with a larger bond dimension
+environment (boundary conditions), and we calculate the                      m = 3000 (Fig.8), meanwhile we also compare the case
+energy of ground stateE0(Sz = 0), spin-1 sectorE0(Sz =                       that  the  groundstate  is  a  Chern  insulator.   It  is  clear
+1) within the inserted 3×Ly×Ly  cylinder.  Finally, we                       that compared with the small bond dimension data (m =
+obtain the spin gap ∆S=1 =E0(Sz = 1)−E0(Sz = 0).                             250 in the Fig.4(b),(d),(f)), the spectrum of free Dirac
+  This  algorithm  is  similar  as  the  one  used  in  ﬁnite                fermions (Fig.8(a), (c), (e)) is almost critical at the Dirac
+DMRG, where one obtains the spin (triplet) and singlet                       point.   This  supports  that  the  ﬁnite  correlation  length
+gap by sweeping in the middle of a ﬁnite cylinder to mini-                   of  the  kagome  Heisenberg  model  at  the  Dirac  point,  is
+mize the boundary eﬀect.  The only diﬀerence is that the                     simply an artifact of ﬁnite bond dimension in the DMRG
+boundary  environment  we  use  comes  from  the  iDMRG                      simulations.   On  the  other  hand,  we  also  calculate  the
+simulation,  while  ﬁnite  DMRG  uses  environment  from                     case of a Chern insulator, which clearly shows a parabola
+ﬁnite cylinder simulation.                                                   shape in the spectrum (Fig.8(b), (d), (f)).
+                                                                                                                                                11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9.    The energy and entanglement entropy of the KSL
+under ﬂux insertion.  Here the bond dimension is m = 6000.
+
+
+            2.    The kagome Heisenberg model
+
+                         a.    Spin-stiﬀness
+
+  Fig.9shows  the  response  of  the  ground  state  en-
+ergy and entanglement entropy under the twist bound-
+ary conditions before the failure of adiabaticity.  Practi-
+cally, the adiabaticity can be checked by looking at the
+wave-function  overlap(≈  0.99)  between  each  two  adja-
+cent twist angles.  During the (adiabatic) twist process,
+the system remains in a spin liquid phase that preserves
+all the lattice symmetries.  Both the energy and entan-
+glement  entropy  increase  under  the  twist;  the  increase
+in entanglement entropy is very signiﬁcant, and may be                      FIG. 10.   The Sz = 1 transfer matrix spectrum of J2 = 0.05
+underestimated by ﬁnite m.  This behavior is consistent                     for the YC6-2, YC8-6, YC10-2, YC12-2 cylinders.  Here the
+with  the  DSL.  It  is  worth  noting  that,  for  YC8-0,  the             bond dimension is m = 6000.
+twist trajectory is not symmetric aboutθ =π, which is a
+clear signature of fractionalization; the state at θ =π is                     We  plot  the Sz   =   1  transfer  matrix  spectrum  of
+not time-reversal-invariant as well (also true for YC8-2).                  J2  =  0.05  Fig.10,     J2  =  0.1  Fig.11and     J2  =  0  Fig.
+                                                                            12for the YC6-2, YC8-2, YC10-2, YC12-2, YC8-6 cylin-
+                        b.    Transfer matrix                               ders.   Clearly,  the  Dirac  cone  is  independent  of  the J2
+                                                                            interaction or system sizes.  For J2  = 0 in Fig.12,  we
+  We provide more data for the transfer matrix spectrum                     ﬁnd that it is more diﬃcult to main the adiabaticity of
+of the KSL. We will show that by changing the system                        the twist around θ = π.  Speciﬁcally, for the YC6-2 and
+sizes and parameter point (J2 interaction), the feature of                  YC8-2 cylinder, we can only adiabatically twist the sys-
+a Dirac cone structure always exists.  For example,  the                    tem  to θ  =  5π/6;  for θ  = π,  we  always  end  up  with
+Sz = 1 excitation shows a clear Dirac cone structure.  As                   an ordered state with a sudden jump.  As we argued in
+before, the Sz = 0 excitation is always much lower than                     the following section, once a Dirac spin liquid is put on
+the Sz = 1 excitation.                                                      a small cylinder,  it might have the instability by spon-
+  As we described in the main text, the behavior of the                     taneously generating a mass gap.  Such ﬁnite size eﬀect
+system  can  be  grouped  into  two  types,  YC2n-(4k+2)                    will be gone in the pure 2+1D limit.  This is consistent
+cylinder and YC2n-4k cylinder.  In the following, we will                   with our observation that,  for a larger system size (i.e.
+look at the two diﬀerent classes separately.                                YC10-2, YC12-2), the adiabatic twist can be maintained
+                                                                            even for J2 = 0.
+                                                                               Comparing the excitation spectrum of diﬀerent system
+                    c.    YC2n-(4k+2) cylinder                              sizes,  it seems that the larger the system is,  the higher
+                                                                            the Dirac mode (red circles) is.  However, this is probably
+                                                                            an artifact of the ﬁnite entanglement eﬀect (truncation
+  Let us ﬁrst focus on the YC2n-(4k+2) cylinder.  As we                     error) in our DMRG simulation.  Since the Dirac mode
+showed in the main text, this class shows a clear Dirac                     is  gapless,  it  suﬀers  stronger  ﬁnite  entanglement  eﬀect
+cone structure in the Sz = 1 sector.                                        than a gapped mode.  That is to say, the larger the trun-
+                                                                                                                                                      12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 11.   TheSz = 1 transfer matrix spectrum ofJ2 = 0.1 for                   FIG. 12.   TheSz = 1 transfer matrix spectrum ofJ2 = 0 for
+the YC6-2, YC8-2, YC8-6, YC10-2, YC12-2 cylinders.  Here                       the YC6-2, YC8-2, YC8-6, YC10-2, YC12-2 cylinders.  Here
+the bond dimension is m = 6000.                                                the bond dimension is m = 6000.
+
+
+cation error is, the more we will underestimate the Dirac
+mode.  This artifact can be seen in Fig.13, where clearly
+the  Dirac  mode  becomes  lower  as  the  bond  dimension
+increases.  On the other hand, to achieve same accuracy
+(truncation error), the required bond dimension increases
+exponentially with the circumference of the cylinder.  Ta-
+bleIshows the truncation error for diﬀerent bond dimen-
+sions, system sizes and twist angles.  For the large system
+size (YC10-2, YC12-2), m = 6000 roughly gives compa-
+rable accuracy as m = 1000 for YC8-2.  Therefore, more
+care should be taken if one wants to compare the results
+between diﬀerent system sizes.                                                 FIG.  13.      The  dependence  of  the  triplet  spectrum  on  the
+   Besides  the Sz  =  1  transfer  matrix  spectrum,  it  is                  bond dimension m.  Here we show YC10-2, J2  = 0.05.  The
+also  interesting  to  look  at  the Sz  =  0  transfer  matrix                red  mode  (red  circle)  is  the  Dirac  mode,  and  as  the  bond
+spectrum,  Fig.14.   As  we  discussed  in  the  main  text,                   dimension  increases,  it  becomes  much  lower  than  the  other
+thoseSz = 0 excitations are more critical than theSz = 1                       mode (yellow triangles).
+excitations.  For a large system size, the singlet excitation
+                                                                                                                                                  13
+
+
+TABLE I. The truncation error forJ2 = 0.05.  The truncation
+error increases as the system sizes.  It is also worth noting that
+the θ  = π  has much larger truncation error than the θ  = 0
+due to the fact that θ =π is likely to be gapless.
+
+                    m = 1000  m = 2000  m = 4000  m = 6000
+ YC6-2, θ = 0    2.5× 10−7   3.1× 10−8   3.0× 10−9   5.5× 10−10
+ YC6-2, θ =π    4.1× 10−6   1.3× 10−6   3.4× 10−7    1.6× 10−7
+ YC8-2, θ = 0    1.2× 10−5   3.7× 10−6   1.0× 10−6    4.6× 10−7              FIG. 15.     The Sz  = 1 transfer matrix spectrum of YC8-0,
+ YC8-2, θ =π    2.3× 10−5   1.0× 10−5   4.4× 10−6    2.8× 10−6               here J2 = 0 and the bond dimension is m = 6000.
+
+ YC10-2, θ = 0   6.0× 10−5   2.5× 10−5   1.1× 10−5    6.2× 10−6
+YC10-2, θ =π   7.0× 10−5   3.4× 10−5   1.6× 10−5    1.1× 10−5                This is again sharply distinct from YC2n-(4k+2) cylin-
+ YC12-2, θ = 0   1.1× 10−4   7.3× 10−5   4.0× 10−5    2.7× 10−5              der, where only two Dirac fermions are gapless when the
+YC12-2, θ =π   1.2× 10−4   7.7× 10−5   4.5× 10−5    3.1× 10−5                system hits the Dirac points (at θ  = π).  Therefore for
+                                                                             theπ-ﬂux DSL, we expect that gapless triplet excitation
+                                                                             at all the three M points will be gapless on the YC2n-4k
+                                                                             cylinder.  However,  we are working at a small cylinder,
+                                                                             such that some lattice symmetry (e.g. C3) is explicitly
+                                                                             broken.  Therefore, it is possible that the gapless triplet
+                                                                             excitation at certain M point will be pushed to a higher
+                                                                             energy level.
+                                                                                Fig.15shows  the     Sz  =  1  transfer  matrix  spectrum
+                                                                             of  the  cylinder  YC8-0  with J2  =  0.   We  ﬁnd  the  low-
+                                                                             est modes behaves like the Dirac modes.  Similar as the
+                                                                             YC2n-(4k+2)  cylinder,  the  lowest  modes  show  a  linear
+FIG. 14.     (a) The singlet excitation spectrum for the (a)-i               dependence with the twist angleθ.  These “Dirac modes”
+YC10-2  and  (a)-ii  YC12-2  cylinders,  here J2  =  0.05,  bond             are actually two-fold degenerate, and they have the same
+dimension m = 6000.  (b) The dependence on the bond di-                      k1 but distinct k2.  Since our simulation cannot adiabat-
+mension m of the lowest singlet excitation spectrum for the                  ically  twist  to  the  Dirac  points,  we  cannot  unambigu-
+(b)-i YC10-2 and (b)-ii YC12-2 cylinders.  The singlet excita-               ously determine the momentum of the Dirac points.  But
+tion keeps on going down as the bond dimensionm increases.                   there are several indications that, the two Dirac modes
+                                                                             correspond to the M1  = (π, 0) and M3  = (π,π) points
+is not gapless at the Dirac point θ  = π.  We think this                     (labeled  by  (k1,k2)).   First,  the  YC8-0  cylinder  has  a
+is again the artifact of ﬁnite bond dimension, as one can                    reﬂection symmetry (with the reﬂection axis perpendic-
+see that the singlet excitation keeps on going down as the                   ular to⃗a1), under which M1 transforms to M3.  Second,
+bond dimension m increases, as shown in Fig.14(b).                           by doing a simple linear extrapolation for momentum k1
+                                                                             (Fig.15(b)) and     k2 (Fig.15(c)), the momentum is con-
+                                                                             sistent withM1 andM3.  We note that the extrapolation
+                       d.    YC2n-4k cylinder                                for k2  gives k2≈±0.1π  and k2≈ π± 0.1π,  which has
+                                                                             considerable discrepancy from k2 = 0 and k2 = π.  This
+  At last, let’s look at the YC2n-4k cylinder.  As we dis-                   discrepancy might come from the ﬁnite size eﬀect, for ex-
+cussed  in  the  main  text,  this  class  of  cylinder  behaves             ample there is scattering (momentum transfer) between
+very diﬀerent for YC2n-(4k+2) that is discussed above.                       two modes.
+
+For theπ-ﬂux Dirac spin liquid, the YC2n-(4k+2) cylin-
+der will hit the gapless Dirac point atθ =π, while YC2n-                     Appendix C: Instability of a Dirac spin liquid in the
+4k  cylinder  will  hit  the  gapless  Dirac  point  at θ  =  2π.                            quasi-one dimensional limit
+Our simulation on the YC2n-4k cylinder is also consis-
+tent  with  this  scenario,  namely  the  adiabaticity  of  the                   1.    Instability on the YC2n-(4k+2) cylinder
+twist can be maintained after θ = π until θ≈ 4π/3, af-
+ter  which  the  system  collapses  to  the  other  topological
+sector.                                                                         For the YC8-2 cylinder, once we tune the ﬂux toθ =π
+  When the π-ﬂux DSL hits the Dirac points at θ = 2π                         in order to exactly hit the Dirac points, the kagome spin
+on  the  YC2n-4k  cylinder,  the  four  Dirac  fermions  will                liquid is unstable to an ordered state.  Such ordered state
+be  simultaneously  gapless.    Those  four  gapless  Dirac                  breaks  spin  ﬂip  symmetry Px  = ∏(2Sx)  and  the  lat-
+fermions  could  then  form  diﬀerent  gapless  fermion  bi-                 tice  symmetry  (e.g. Ta1  and C6),  its  order  pattern  is
+linears giving rise to gapless triplet (singlet excitations).                shown in Fig.16.  Interestingly,  such ordered state ac-
+                                                                                                                                                   14
+
+                                                                              an instability toward an ordered state by spontaneously
+                                                                              generating  a  mass  term i ¯Ψσ3µ3Ψ.    This  immediately
+                                                                              raises the question that, whether this results imply that
+                                                                              the U(1) DSL (Nf  = 4 QED3) is unstable to the spon-
+                                                                              taneously chiral symmetry breaking (CSB). The CSB of
+                                                                              QED3  is  still  an  open  issue,  and  it  is  unclear  whether
+                                                                              Nf = 4 QED3 will eventually ﬂow to an interacting con-
+                                                                              formal ﬁxed point or not [60].  Our numerical simulation,
+FIG. 16.    The kagome spin liquid on the YC8-2 cylinder is                   on the other hand, was carried on a quasi-1D cylindrical
+unstable to an ordered state when θ =π.  The ordered state                    geometry, for which the issue of spontaneous mass gen-
+spontaneously  breaks  the  spin  ﬂip  symmetry Px  = ∏(2Sx)                  eration is diﬀerent from the 2+1D limit.  The diﬀerences
+(hence the time-reversal symmetry) with forming a staggered                   are  two-fold:  i)  The  U(1)  gauge  ﬁeld  is  more  gentle  in
+Ising magnetization (⟨Szi⟩≈±0.03) as represented by arrows;                   quasi-1D, it simply reduces the Nf  ﬂavors of 1D Dirac
+and breaks lattice symmetry, with bond correlations⟨⃗Si·⃗Sj⟩                  fermions to Nf− 1 coupled Tomonaga-Luttinger liquids
+to be−0.26 (green solid bonds),−0.22 (red hollow bonds),                      (TLL)   [58].   ii)  The  eﬀect  of  four-fermion  interactions
+and−0.17 (black thin bonds).                                                  on  Dirac  fermions  are  more  drastic  in  1D  than  that  in
+                                                                              2D, namely in 2D all four-fermion interactions are irrele-
+                                                                              vant for (free) Dirac fermions; while in 1D, four-fermion
+tually preserves certain symmetries, which are i) the re-                     interactions might be relevant or marginally relevant.
+ﬂection symmetryRy, ii) translational symmetryTa2, iii)                          For the U(1) DSL on the YC2n-(4k+2) cylinder with
+the combination of spin ﬂip and translational symmetry                        θ  = π-ﬂux,  two  Dirac  fermions  are  gapless.   Then  the
+PxTa1, iv) XY  spin rotation symmetry.                                        dynamicalU(1) gauge ﬁeld reduces the system to a TLL
+  One  can  work  out  the  transformations  for  the  Dirac                  with central charge c = 1, described by
+fermions Ψ [6],                                                                                        ( 1
+                         Ta1 : Ψ→ (iµ2)Ψ                   (C1)                              H = v2      K (∂tφ)2 +K(∂xφ)2)           .            (C5)
+                         Ta2 : Ψ→ (iµ3)Ψ                   (C2)
+                          Px : Ψ→ (σ1)Ψ                    (C3)               K  is  the  Luttinger  parameter.    Generically,  there  are
+                     Ry : Ψ→ (τ 12)(iµ12)Ψ               (C4)                 perturbations  to  that  can  potentially  gap  out  the  sys-
+where τ 12  = (cos π                                                          tem.   Assuming  that  the  U(1)  symmetry  is  preserved,
+                       6τ 1− sin π6τ 2) and µ12  = (cos π4µ1−                 the most relevant perturbation is λ cos 2φ, which is irrel-
+sin π4µ2),  ¯Ψ  = iΨ†τ 3. τ  represents  the  spinor  index  of               evant when K > 1/2 [61].  For   K < 1/2, the perturba-
+Dirac fermions,σ represents the spin index,µ represents                       tion  is  relevant,  and  will  gap  out  the  Luttinger  liquid,
+the valley index.  With the above symmetry transforma-                        which  corresponds  to  the  mass  generation  of  the  Dirac
+tion  rules,  one  can  straightforwardly  ﬁnd  out  the  mass                fermions.  For K  = 1/2,  the perturbation is marginally
+term (of the Dirac fermions) that gives the order pattern                     relevant or marginally irrelevant, depending on the sign
+(Fig.16) is     i ¯Ψσ3µ3Ψ.                                                    of λ.   Microscopically,  it  is  diﬃcult  to  extract  the  Lut-
+                                                                              tinger parameter K.  However,  for the c = 1 Luttinger
+                                                                              liquid with SU(2) symmetry, the K is ﬁxed to K = 1/2.
+2.    Spontaneous mass generation of Dirac fermions                           Our system is very close to this limit (the twist bound-
+                        in 1+1 dimension                                      ary condition slightly breaksSU(2) symmetry), hence we
+                                                                              expect K≈ 1/2.  Consequently, it is reasonable that in
+  As we discussed in Sec.IV, when the kagome spin liq-                        our numerical simulation on a small YC2n-(4k+2) (e.g.
+uid is tuned to exactly hit the Dirac points on a small                       YC8-2) cylinder, the DSL is unstable to an ordered state
+cylinder  (YC2n-(4k+2)  geometry),  we  numerically  ﬁnd                      with a mass term spontaneously generated.
+
+
+
+
+
+ [1]S. Sachdev,Phys. Rev. B            45, 12377 (1992).                       [7]G. Evenbly and G. Vidal,Phys. Rev. Lett.             104, 187203
+ [2]J. T. Chalker and J. F. G. Eastmond,Phys. Rev. B                   46,         (2010).
+     14201 (1992).                                                             [8]S. Yan, D. A. Huse,  and S. R. White,Science (New York,
+ [3]M. B. Hastings,Phys. Rev. B               63, 014413 (2000).                   N.Y.) 332, 1173 (2011).
+ [4]R. R. P. Singh and D. A. Huse,Phys. Rev. B            76, 180407           [9]A. M. L¨auchli, J. Sudan,  and E. S. Sørensen,Phys. Rev.
+     (2007).                                                                       B 83, 212401 (2011).
+ [5]Y. Ran, M. Hermele, P. A. Lee,   and X.-G. Wen,Phys.                      [10]H. Nakano and T. Sakai,J. Phys. Soc. Jpn.          80, 053704
+     Rev. Lett. 98, 117205 (2007).                                                 (2011),arXiv:1103.5829 [cond-mat.mtrl-sci].
+ [6]M. Hermele, Y. Ran, P. A. Lee,   and X.-G. Wen,Phys.                      [11]S.  Depenbrock,  I.  P.  McCulloch,    and  U.  Schollw¨ock,
+     Rev. B 77, 224413 (2008).                                                     Phys. Rev. Lett. 109, 067201 (2012).
+                                                                                                                                                                  15
+
+[12]H.-C. Jiang,  Z. Wang,   and L. Balents, Nature Physics                                077201 (2015).
+     8, 902 (2012).                                                                  [36]Y.-C. He, Y. Fuji,  and S. Bhattacharjee, ArXiv e-prints
+[13]L. Messio, B. Bernu,   and C. Lhuillier,Phys. Rev. Lett.                               (2015),arXiv:1512.05381 [cond-mat.str-el].
+     108, 207204 (2012).                                                             [37]P.  Nikoli´c  and  T.  Senthil,Phys.  Rev.  B             71,  024401
+[14]Y. Iqbal, F. Becca,   and D. Poilblanc,Phys. Rev. B                  84,               (2005).
+     020407 (2011).                                                                  [38]Y.-C. He, S. Bhattacharjee, F. Pollmann,  and R. Moess-
+[15]Y. Iqbal, F. Becca, S. Sorella,   and D. Poilblanc,Phys.                               ner,Phys. Rev. Lett.      115, 267209 (2015).
+     Rev. B 87, 060405 (2013).                                                       [39]M. Fu, T. Imai, T.-H. Han,  and Y. S. Lee, Science      350,
+[16]Y. Iqbal, D. Poilblanc,   and F. Becca,Phys. Rev. B               89,                  655 (2015).
+     020407 (2014).                                                                  [40]S. R. White,Phys. Rev. Lett.               69, 2863 (1992).
+[17]Y. Iqbal, D. Poilblanc,   and F. Becca,Phys. Rev. B               91,            [41]S. R. White,Phys. Rev. B               48, 10345 (1993).
+     020402 (2015).                                                                  [42]I. P. McCulloch, ArXiv e-prints  (2008),arXiv:0804.2509
+[18]S. Nishimoto, N. Shibata,   and C. Hotta, Nature Com-                                  [cond-mat.str-el].
+     munications 4 (2013).                                                           [43]V. Zauner, D. Draxler, L. Vanderstraeten, M. Degroote,
+[19]Y.-C.  He  and  Y.  Chen,Phys.  Rev.  Lett.               114,  037201                 J. Haegeman, M. M. Rams, V. Stojevic, N. Schuch,  and
+     (2015).                                                                               F.  Verstraete,New  Journal  of  Physics               17,  27  (2014),
+[20]A. M. L¨auchli and R. Moessner, ArXiv e-prints   (2015),                               arXiv:1408.5140.
+     arXiv:1504.04380 [cond-mat.quant-gas].                                          [44]C.  Waldtmann,  H.-U.  Everts,  B.  Bernu,  C.  Lhuillier,
+[21]J.-W. Mei,  J.-Y. Chen,  H. He,   and X.-G. Wen, ArXiv                                 P. Sindzingre, P. Lecheminant,   and L. Pierre, The Eu-
+     e-prints  (2016),arXiv:1606.09639 [cond-mat.str-el].                                  ropean Physical Journal B-Condensed Matter and Com-
+[22]S. Jiang, P. Kim, J. H. Han,  and Y. Ran, ArXiv e-prints                               plex Systems 2, 501 (1998).
+     (2016),arXiv:1610.02024 [cond-mat.str-el].                                      [45]X.-G. Wen,Phys. Rev. B          65, 165113 (2002).
+[23]H.  J.  Liao,  Z.  Y.  Xie,  J.  Chen,  Z.  Y.  Liu,  H.  D.  Xie,               [46]F. Wang and A. Vishwanath,Phys. Rev. B               74, 174423
+     R. Z. Huang, B. Normand,  and T. Xiang, ArXiv e-prints                                (2006).
+     (2016),arXiv:1610.04727 [cond-mat.str-el].                                      [47]Y.-M.  Lu,  Y.  Ran,   and  P.  A.  Lee,Phys.  Rev.  B            83,
+[24]J. S. Helton, K. Matan, M. P. Shores, E. A. Nytko, B. M.                               224413 (2011).
+     Bartlett, Y. Yoshida, Y. Takano, A. Suslov, Y. Qiu, J.-H.                       [48]Y.   Qi   and   M.   Cheng,   ArXiv   e-prints       (2016),
+     Chung, D. G. Nocera,   and Y. S. Lee,Phys. Rev. Lett.                                 arXiv:1606.04544 [cond-mat.str-el].
+     98, 107204 (2007).                                                              [49]Y.-M.  Lu,  ArXiv  e-prints     (2016),arXiv:1606.05652
+[25]T.-H.  Han,  J.  S.  Helton,  S.  Chu,  D.  G.  Nocera,  J.  A.                        [cond-mat.str-el].
+     Rodriguez-Rivera,  C.  Broholm,   and  Y.  S.  Lee,  Nature                     [50]X. G. Wen and Q. Niu,Phys. Rev. B            41, 9377 (1990).
+     492, 406 (2012).                                                                [51]R. B. Laughlin,Phys. Rev. B              23, 5632 (1981).
+[26]P.  W.  Anderson,  Materials  Research  Bulletin       8,  153                   [52]M. Oshikawa,Phys. Rev. Lett.         84, 1535 (2000).
+     (1973).                                                                         [53]Y.-C. He, D. N. Sheng,  and Y. Chen,Phys. Rev. B              89,
+[27]L.   Savary   and   L.   Balents,   ArXiv   e-prints     (2016),                       075110 (2014).
+     arXiv:1601.03742.                                                               [54]M. P. Zaletel, R. S. K. Mong,   and F. Pollmann,Phys.
+[28]Y.  Zhou,  K.  Kanoda,    and  T.-K.  Ng,  ArXiv  e-prints                             Rev. Lett. 110, 236801 (2013).
+     (2016),arXiv:1607.03228 [cond-mat.str-el].                                      [55]U. Schollw¨ock, Annals of Physics      326, 96 (2011).
+[29]N.  Read  and  B.  Chakraborty, Phys.  Rev.  B       40,  7133                   [56]M. Hermele, T. Senthil,  and M. P. A. Fisher,Phys. Rev.
+     (1989).                                                                               B 76, 149906 (2007).
+[30]X. G. Wen,Phys. Rev. B          44, 2664 (1991).                                 [57]M. Hermele, T. Senthil,  and M. P. A. Fisher,Phys. Rev.
+[31]R. Moessner and S. L. Sondhi,Phys. Rev. Lett.                86, 1881                  B 76, 149906 (2007).
+     (2001).                                                                         [58]D. N. Sheng, O. I. Motrunich,  and M. P. A. Fisher,Phys.
+[32]Y.-C. He, D. N. Sheng,   and Y. Chen,Phys. Rev. Lett.                                  Rev. B 79, 205112 (2009).
+     112, 137202 (2014).                                                             [59]B.  Bauer,  L.  Cincio,  B.  P.  Keller,  M.  Dolﬁ,  G.  Vidal,
+[33]S.-S. Gong, W. Zhu,   and D. Sheng, Scientiﬁc reports      4                           S. Trebst,   and A. W. Ludwig, Nature communications
+     (2014).                                                                               5 (2014).
+[34]M.  Barkeshli,  ArXiv  e-prints    (2013),arXiv:1307.8194                        [60]T. Grover,Phys. Rev. Lett.          112, 151601 (2014).
+     [cond-mat.str-el].                                                              [61]T. Giamarchi,       Quantum physics in one dimension, Inter-
+[35]M. P. Zaletel and A. Vishwanath,Phys. Rev. Lett.               114,                    nat. Ser. Mono. Phys. (Clarendon Press, Oxford, 2004).

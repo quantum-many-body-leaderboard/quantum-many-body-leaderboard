@@ -1,0 +1,419 @@
+ Diﬀusion  quantum  Monte Carlo  calculation  of the  quasiparticle  eﬀective mass  of  the
+                                     two-dimensional  homogeneous  electron gas
+
+                                                               N.  D.  Drummond
+                       Department  of  Physics,  Lancaster  University,  Lancaster  LA1  4YB,  United  Kingdom
+
+                                                                   R.  J.  Needs
+                                     TCM  Group,  Cavendish  Laboratory,  University  of  Cambridge,
+                                    J.  J.  Thomson  Avenue,  Cambridge  CB3  0HE,  United  Kingdom
+                                                           (Dated:  January 14, 2021)
+                  The quasiparticle eﬀective mass is a key quantity in the physics of electron gases, describing the
+                renormalization of the electron mass due to electron-electron interactions.  Two-dimensional electron
+                gases  are  of  fundamental  importance  in  semiconductor  physics,  and  there  have  been  numerous
+                experimental and theoretical attempts to determine the quasiparticle eﬀective mass in these systems.
+                In this  work  we  report  quantum Monte  Carlo  results  for  the quasiparticle  eﬀective mass  of  a two-
+                dimensional homogeneous electron gas.  Our calculations diﬀer from previous quantum Monte Carlo
+                work  in  that  much  smaller  statistical  error  bars  have  been  achieved,  allowing  for  an  improved
+                treatment of ﬁnite-size eﬀects.  In some cases we have also been able to use larger system sizes than
+                previous calculations.
+
+                PACS numbers:  73.20.-r, 71.10.Ay, 02.70.Ss
+
+
+                    I.     INTRODUCTION                                      the many-electron Hamiltonian with respect to a Slater-
+                                                                             Jastrow-backﬂow trial wave function,11–13  which is opti-
+  Two-dimensional  (2D)  electron  gases  are  ubiquitous                    mized by minimizing ﬁrst the variance of the energy,14,15
+in  modern  semiconductor  devices.    Surprisingly,  how-                   then the energy expectation value16  with respect to free
+ever,  there  remain  signiﬁcant  gaps  in  our  knowledge  of               parameters in the wave function.  In DMC17 we simulate
+the  properties  exhibited  by  these  fascinating  systems.                 a population of “walkers” whose dynamics are governed
+In  recent  years  experimentalists  have  realized  increas-                by  the Schr¨odinger equation in imaginary time in  order
+ingly  high-quality  (low-disorder)  2D  homogeneous  elec-                  to  project out  the  ground-state  component of  an  initial
+tron  gases  (HEGs)  at  low  densities  in  quantum-well                    wave  function.   The  ﬁxed-node  approximation18  is  used
+structures1,2  and ﬁeld-eﬀect transistors.3  As the density                  to impose fermionic antisymmetry.  All our QMC calcu-
+is  lowered,  correlation eﬀects  play  an  ever  more  impor-               lations were performed using the casino code.19
+tant  role,  and  it  is  hoped  that  the  resulting  exotic  be-              In Ref. 20 we presented a DMC calculation of the 2D
+havior  could  be  exploited  in  a  new  generation  of  elec-              HEG single-particle energy band, enabling us to predict
+tronic and spintronic devices.  At very low densities  the                   the quasiparticle eﬀective mass.  In the present work we
+Coulomb repulsion between the electrons dominates, and                       have  had  access  to  the  Jaguar  machine  at  Oak  Ridge
+the HEG forms a Wigner crystal.4–7  At higher densities                      Leadership  Computing  Facility,  enabling  us  to  achieve
+the  kinetic  energy  dominates  and  the  electrons  form  a                higher accuracy in our DMC calculations, and leading to
+Fermi  ﬂuid,  in  which  most  properties  are  qualitatively                a reﬁnement of our earlier work.
+(and  at  high  densities,  quantitatively)  similar  to  those                 The rest of this paper is structured as follows.  In Sec.
+of a free-electron gas.  Fermi  liquid  theory8,9  is the phe-               II  we  give  an  overview  of  the  relevant  aspects  of  Fermi
+nomenological  framework  within  which  the  normal  be-                    liquid theory.  In Sec. III we describe our computational
+havior of Fermi ﬂuids is understood.                                         approach.  Our results are presented in Sec. IV. Finally,
+  According to Fermi liquid theory, low-lying excitation                     we draw our conclusions in Sec. V. We use Hartree atomic
+energies  in  HEGs  are  free-electron-like,  and  the  eﬀects               units, in which the Dirac constant, the electronic charge
+of interactions are encapsulated in (i) a renormalization                    and mass, and 4π times the permittivity of free space are
+of  the  electron  mass  (the  quasiparticle  eﬀective  mass)                unity (ℏ = |e| = me = 4πǫ0 = 1), throughout.
+and  (ii)  a  set  of  parameters  describing  the  interaction
+of  pairs  of  excited  quasiparticles.   In  this  work  we  use
+quantum Monte Carlo (QMC) methods to determine the
+quasiparticle eﬀective mass by calculating single-particle                          II.     LANDAU  ENERGY  FUNCTIONAL
+excitation energies as diﬀerences in the total energy when
+electrons are either added to or removed from the ground                            A.     Parameterization  of  excitation  energies
+state.
+  In   our   calculations   we   have   used   the   variational
+Monte Carlo (VMC)  and diﬀusion Monte  Carlo (DMC)                              According to Fermi liquid theory the total energy of a
+methods.10  In  VMC  we  take  the  expectation  value  of                   HEG in a particular excited state is given by the Landau
+                                                                                                                                                     2
+
+energy functional9                                                               Fermi  liquid  theory  is  only  valid  for  excitations  near
+                                                                              the Fermi surface:  in this region the quasiparticle lifetime
+      E   =  E0 + ∑       Eσ(k)δNk,σ                                          becomes large and hence the quasiparticle momentum oc-
+                     k,σ                                                      cupancies are good quantum numbers.9 The energy band
+                         ∑                                                    is deﬁned by the Landau energy functional at all k, but
+              + 12                 fσ,σ′(k, k′)δNk,σδNk′,σ′,   (1)            does not correspond to the quasiparticle band except in
+                    (k,σ)⁄=(k′,σ′)                                            the  vicinity  of  the  Fermi surface.  In  the  inﬁnite-system
+where δNk,σ  is the change to the ground-state quasipar-                      limit, the exact energy band is smooth in general and, if
+ticle occupation number for wavevector k and spin σ, and                      the quasiparticle eﬀective mass is well-deﬁned, the band
+E0 is the ground-state energy.  The energy band Eσ(k) is                      must be at least diﬀerentiable at the Fermi surface.
+the  energy  of  an  isolated  quasiparticle.  Near  the  Fermi
+surface,  the  energy  band  may  be  assumed  to  be  linear                                III.     QMC  CALCULATIONS
+and hence we may write
+                                                                                              A.     Choice  of  simulation cell
+                  Eσ(k) = EF +  kFm∗ (k − kF ),                     (2)
+                                                                                 In  all  our  calculations  the  simulation  cell  was  square
+where EF  is the Fermi energy, kF  is the Fermi wavevector,                   and  the  simulation-cell  Bloch  vector25,26  was  ks  =  0.
+and m∗  is the  quasiparticle eﬀective mass.  The Landau                      The  number  of  electrons  in  the  ground  state  was  cho-
+interaction  function  fσ,σ′(k, k′)  describes  energy  contri-               sen to give a closed-shell conﬁguration in each case.  For
+butions arising from pairs of quasiparticles, and will not                    ferromagnetic  HEGs,  our  calculations  were  performed
+be considered further in this paper.                                          with N  = 29, 57, and 101 electrons in the ground state.
+  The  goal of this  work is  to  obtain accurate values for                  For paramagnetic HEGs our calculations were performed
+the 2D HEG quasiparticle eﬀective mass m∗ in the ther-                        with  N  =  26,  50,  74,  and  114  electrons  in  the  ground
+modynamic  limit  at  diﬀerent  densities  and  for  diﬀerent                 state.
+spin polarizations, giving us  the  most important contri-                       The simulation cell was identical for all excitations of
+bution to the Landau energy functional.                                       a given HEG; hence the electron density increased when
+                                                                              electrons were added and decreased when electrons were
+                                                                              removed from the ground-state conﬁguration.  This pro-
+                B.     Spin-polarization  eﬀects                              cedure results  in zero ﬁnite-size  error for  a  free-electron
+                                                                              gas.
+  Both theoretical work20,21 and experimental studies1,2
+have shown that the quasiparticle eﬀective mass has a sig-
+niﬁcant dependence on the spin polarization of the HEG.                                          B.     Trial  wave functions
+We  have  calculated  the  eﬀective  mass  for  both  param-
+agnetic  and  ferromagnetic  (fully  spin-polarized)  HEGs.                      We use real, single-determinant trial wave functions for
+Fully  spin-polarized  HEGs  are  experimentally  relevant                    the closed-shell ground states, which is a computationally
+because  they  may  be  created  by  applying  an  in-plane                   eﬃcient approach that facilitates the optimization of the
+magnetic  ﬁeld  to  a  2D  electron  system.   Diﬀerences  in                 wave function.  In our QMC calculations we used Slater-
+the  quasiparticle  eﬀective  masses  of  ferromagnetic  and                  Jastrow-backﬂow trial wave functions.  The Jastrow fac-
+paramagnetic  HEGs  result  in  diﬀerences  in  the  trans-                   tors consisted of polynomial and plane-wave expansions
+port  properties,  which  could  be  exploited  in  electronic                in the interelectron distances,11 while the backﬂow func-
+or  spintronic  applications,  e.g.,  in  devices  that  use  the             tions consisted of polynomial expansions in the interelec-
+spin-Coulomb-drag eﬀect.22                                                    tron distances.13 The polynomial expansions were cut oﬀ
+                                                                              smoothly  at  the  radius  of  the  largest  circle  that  could
+                                                                              be  inscribed  in  the  simulation  cell.   The  Jastrow  factor
+                     C.     Finite-size  errors                               and backﬂow function contained a total of 35 and 17 free
+                                                                              parameters,  respectively,  for  paramagnetic  HEGs,  and
+  The  2D  HEGs  encountered  in  real  devices  are  suﬃ-                    27 and 8 free parameters, respectively, for ferromagnetic
+ciently large that they can be regarded as being of essen-                    HEGs.  Extrapolation of the VMC energy with diﬀerent
+tially  inﬁnite  extent.   In  QMC  simulations  we  can  only                trial  wave  functions  to  zero  energy  variance20  suggests
+study  small  numbers  of  electrons,  however.  For  a  HEG                  that  our  DMC  calculations  retrieved  more  than  99%  of
+in  a  ﬁnite  simulation  cell  subject  to  periodic  boundary               the correlation energy.
+conditions,  momentum quantization limits  the  available                        For each density, system size, and spin polarization the
+wavevectors {k} to a discrete lattice.  Furthermore, long-                    wave function was optimized in the ground state and the
+range Coulomb and correlation eﬀects cannot be treated                        resulting Jastrow factor and backﬂow function were used
+exactly in a ﬁnite cell,23,24 giving rise to ﬁnite-size errors                in  all  the  excited  states,  with  the  exception  of  a  couple
+in the energy band and hence eﬀective mass.                                   of test cases, as discussed in Sec. IV A 2.
+                                                                                                                                                         3
+
+                  C.     DMC  time  steps,  etc.                                                      (a) rs = 1
+   The  DMC  time  steps  used  in  our  calculations  were                                    0.5
+
+0.04, 0.2, and 0.4 a.u. at rs = 1, 5, and 10, respectively,                                       0
+for  paramagnetic  HEGs,  and  0.01,  0.2,  and  0.4  a.u.  at
+rs = 1, 5, and 10, respectively, for ferromagnetic HEGs.                                      -0.5
+It was veriﬁed that halving the time step had a negligible                                  ε                                  -1
+eﬀect on the energy band:  leading-order time-step errors
+cancel out  of  the  total-energy diﬀerences  involved.  The                                     -1                         ε-1.05
+target  population  exceeded  1200  conﬁgurations  in  each                                                                          0
+case, ensuring that population-control bias is negligible.                                    -1.5                                    k / kF
+   The number of equilibration steps discarded from the                                                     Free electron
+start of each DMC calculation was suﬃciently large that                                     -0.18           Hartree-Fock
+the  root-mean-square distance diﬀused by  each electron                                                     N = 26
+                                                                                                             N = 50
+in the equilibration period exceeded the linear size of the                                                  N = 74
+simulation cell.                                                                            -0.20            N = 114
+                                                                                                             N = 162
+                                                                                                             N = 26 (reopt)
+                                                                                                             N = 74 (reopt)
+                         IV.     RESULTS                                                   ε-0.22
+
+
+                        A.     Energy  band                                                 -0.24                                 (b) rs = 5
+
+              1.    DMC results  for the energy  band
+
+   The DMC energy band of the paramagnetic 2D HEG,                                        -0.120
+obtained with a Slater-Jastrow-backﬂow trial wave func-
+tion,  is  shown  in  Fig.  1.   Analogous  results  for  a  fully
+ferromagnetic HEG are shown in Fig. 2.                                                    -0.125
+   The energy bands calculated in this work at any given                                 ε
+system size are in agreement with those calculated in Ref.
+20, but the statistical error bars in the present work are                                -0.130                                  (c) rs = 10
+very  much  smaller  due  to  the  considerably  larger  com-
+putational resource available.  Furthermore, the random                                            0             0.5             1             1.5
+noise  in  the  trial  wave  function  due  to  optimization  by                                                       k / kF
+energy  minimization  with  a  ﬁnite  sampling  of  conﬁgu-
+ration space is greatly reduced because of the enormous                         FIG.  1:  (Color  online)  Energy  bands  E(k) for  paramagnetic
+numbers  of  conﬁgurations  that  were  used  in  the  opti-                    2D  HEGs  of  density  parameter  (a)  rs  =  1,  (b)  rs  =  5,  and
+mizations.   As  a  result  it  is  now  possible  to  discern  a               (c)  rs  =  10  at  diﬀerent  system  sizes  N.   For  the  curves  la-
+systematic  trend  in  the  energy  band  with  system  size,                   beled “reopt,” the wave function was optimized separately in
+with the bandwidth tending to increase with system size                         the  ground  state  and  excited  states.   The  free-electron  and
+N.   This  in  turn  leads  to  a  reduction  in  the  predicted                Hartree-Fock  bands  have  been  oﬀset  so  that  they  coincide
+quasiparticle eﬀective mass in the thermodynamic limit,                         with the DMC bands at kF .  The inset to panel (a) shows the
+as discussed in Sec. IV B.                                                      energy band around k = 0 in greater detail.
+
+
+
+2.    Eﬀect of reoptimizing the wave function in excited states
+
+   The excitation of a single electron or pair of electrons
+has  no  eﬀect  on  the  optimal Jastrow factor  or  backﬂow
+function in the thermodynamic limit; hence the fact that
+the  Jastrow  factor  and  backﬂow  function  can  be  reop-
+timized  in  an  excited  state  in  a  ﬁnite  cell  is  simply  a
+manifestation of ﬁnite-size error.  Reoptimizing the wave
+function when an electron was subtracted from k = 0 in                          N  = 26 in the inset of Fig. 1(a).  In our calculations we
+a  26-electron  HEG  at  rs  =  1  lowered  the  DMC  energy                    therefore optimized the trial wave function in the ground
+by  0.000854(4) a.u.,  reducing  the  DMC  bandwidth  and                       state and then continued to use the same Jastrow factor
+hence  increasing the  ﬁnite-size  error, as  can be  seen for                  and backﬂow function in our excited-state calculations.
+                                                                                                                                                    4
+
+             1.5          Free-electron band                                 tive mass as a function of the range ∆k about the Fermi
+                          Hartree-Fock band                                  wave vector  over  which  we  perform the  ﬁt.  The  ﬁgures
+                1         N = 29                                             also show the eﬀective mass when energy-band data from
+             0.5          N = 57                                             within ±10% of kF  are excluded from the ﬁt.  It is clear
+                          N = 101                                            that  the  eﬀective  mass  becomes  pathological  when  ∆k
+                0                                                            becomes small (i.e., only excitations in the vicinity of kF
+            -0.5                                                             are considered), for the  reasons discussed brieﬂy in Sec.
+           ε                                                                 IV B 2 and at length in Ref. 20.  As the width of the re-
+               -1                                                            gion over which the ﬁt is performed becomes larger, the
+            -1.5                                                             eﬀective  mass estimates  settle  down to  well-deﬁned val-
+                                                  (a) rs = 1                 ues that behave in a systematic fashion with system size.
+          -0.15-2                                                            There  is  no  evidence  of  any  need  to  exclude  data  from
+                                                                             around kF  however:  eﬀectively, the  ﬁtting process aver-
+                                                                             ages out the pathological behavior in the  vicinity of the
+          -0.20                                                              Fermi surface.
+          -0.25
+                                                                                      2.    Extrapolation  to the thermodynamic  limit
+         ε-0.30
+                                                                                The  quasiparticle eﬀective  masses  are plotted  against
+          -0.35                                                              system size in Fig. 5.  A systematic trend in the eﬀective
+                                                  (b) rs = 5                 mass  as  a  function  of  system  size  can  be  seen.   Hence
+          -0.40                                                              we are able to extrapolate the eﬀective mass to the ther-
+            -0.1                                                             modynamic limit, signiﬁcantly reducing ﬁnite-size errors.
+                                                                             The eﬀective-mass values that we report in this work are
+          -0.11                                                              expected to be more accurate than those reported in Ref.
+          -0.12                                                              20.
+                                                                                The ﬁnite-size error does not show the N −1/4 behavior
+          -0.13                                                              predicted  by  Holzmann  et  al.23  for  excitations  near  the
+          -0.14                                                              Fermi surface, presumably because we have ﬁtted to the
+         ε                                                                   entire band.  (Any N −1/4  behavior in the band near the
+          -0.15                                                              Fermi surface is masked by the pathological behavior that
+          -0.16                                                              is seen in Hartree-Fock theory and hence QMC.20) To in-
+                                                (c) rs = 10                  vestigate the behavior of the eﬀective mass as a function
+          -0.17                                                              of system size, we have ﬁtted the function
+                 0      0.25    0.5    0.75      1k / kF                                        m∗(N) = m∗(∞) + bN −γ,                     (4)
+
+                                                                             where m∗(∞), b, and γ are ﬁtting parameters, to the raw
+FIG. 2:  (Color online) As Fig. 1, but for ferromagnetic HEGs.               data shown in Fig. 6 and we have performed repeated ﬁts
+                                                                             to the data with Monte Carlo sampling of the error bars.
+                                                                             We ﬁnd that γ = 1.8(4), 1.4(4), and 1.4(3) at rs = 1, 5,
+                                                                             and 10, respectively.  This indicates that the optimal ex-
+             B.     Quasiparticle  eﬀective mass                             ponent γ is between 1 and 2.  This conclusion is reinforced
+                                                                             by  the  results  shown  in  Table  I,  where  we  examine  the
+              1.    Quartic  ﬁts to the  energy  bands                       χ2 values of the ﬁts and the extrapolated eﬀective masses
+                                                                             when diﬀerent exponents are used in Eq. (4).  The extrap-
+  At  each  density,  spin  polarization,  and  system  size  a              olation shown in Fig. 5 assumes an exponent of γ = 3/2.
+quartic function E(k) = α0+α2k2+α4k4 was ﬁtted to the
+DMC energy-band values.  The eﬀective mass [deﬁned in                           3.    Quasiparticle eﬀective  mass as a function of density
+Eq. (2)] was then calculated as
+
+                        m∗ =        kF                                          Results  for  the  2D  HEG  quasiparticle  eﬀective  mass
+                                (dE/dk)kF .                             (3)  obtained by diﬀerent authors, including the present work,
+                                                                             are  shown  in  Figs.  6  and  7  for  paramagnetic  and  fully
+  We  have  investigated  the  dependence  of  the  estimate                 ferromagnetic  HEGs,  respectively.   The  present  results
+of  the  eﬀective  mass  on  the  range  of  energy-band  data               are  also  given  in   Table  II.  For  ferromagnetic  HEGs
+used to perform the ﬁt.  Figures 3 and 4 show the eﬀec-                      our revised eﬀective masses are in reasonable agreement
+                                                                                                                                                                  5
+
+           1.05            N = 26                     (a) rs = 1                                1.1                                            N = 29
+                           N = 50                                                                                                              N = 57
+                           N = 74                                                                                                              N = 101
+                           N = 114                                                                 1
+                1          N = 162
+                                                                                                0.9
+
+           0.95                                                                                 0.8
+                                                                                                0.7                                       (a) rs = 1
+
+            1.4                                        (b) rs = 5
+                                                                                                1.2
+
+            1.2                                                                                    1
+
+                1                                                                               0.8
+
+                                                                                                                                           (b) rs = 5
+                                                    (c) rs = 10
+
+               2                                                                                   1
+
+
+             1.5                                                                                0.8
+
+
+                10       0.2      0.4      0.6      0.8       1                                 0.6                                       (c) rs = 10
+                                       ∆k / kF                                                      0       0.2      0.4      0.6      0.8       1∆k / kF
+
+
+FIG. 3:  (Color online) Quasiparticle eﬀective mass m∗ against
+range  of  wavevectors  included  in  the  quartic  ﬁt  of  the  en-                FIG. 4:  (Color online) As Fig. 3, but for ferromagnetic HEGs.
+ergy  band.     Speciﬁcally,   only  wavevectors  in  the  interval                 For  N  =  57  electrons,  excluding  wavevectors  within  10%  of
+[kF  − ∆k, kF  + ∆k] are used in the ﬁt.  For the dashed lines,                     kF  eliminates all the wavevectors above kF  at which energy-
+wavevectors within 10% of kF  are excluded from the ﬁt.                             band data are available.
+
+
+
+TABLE  I:  Extrapolated  quasiparticle  eﬀective  mass  m∗(∞)                       with  our  previously  published  results.20  For  paramag-
+and χ2 value for ﬁts to the eﬀective-mass data as a function of                     netic HEGs, however, the ﬁnite-size errors are relatively
+system size for paramagnetic HEGs with diﬀerent exponents                           large  at  low  density,  and  hence  ﬁnite-size  extrapolation
+γ  in the ﬁnite-size ﬁtting formula [Eq. (4)].                                      reduces  the  eﬀective  masses  at  rs  =  5  and  10  by  a  sig-
+
+         γ    rs = 1  rs = 5  rs = 10  rs = 1  rs = 5  rs = 10m∗(∞) (a.u.)                     χ2  (a.u.)niﬁcant  amount.   For  paramagnetic  HEGs  we  now  ﬁnd
+                                                                                    that the eﬀective mass remains close to 1 (i.e., electron-
+       1/4   0.88       0.3      −0.7       21.5       9.6        12.4              electron interactions result in almost no renormalization
+       1/2   0.924     0.74       0.3       16.8       5.8          7.7             of the electron mass) at all the rs values we have consid-
+         1     0.947     0.97       0.85       9.1       1.11        1.52           ered.
+       3/2   0.955     1.04       1.03       5.2       0.28        0.32                 Once  again  we  emphasize  that  there  is  no  signiﬁcant
+         2     0.959     1.08       1.13       5.3       2.03        3.1            disagreement  between  the  data  reported  in  the  present
+                                                                                    article  and  Ref.  20.   The  revision  of  the  eﬀective  mass
+                                                                                    simply results from the fact that the random noise in our
+                                                                                                                                                             6
+
+     2.5                                                                                 1.8
+                 rs = 1; para.                                                                         DMC (pres. work)
+                 rs = 5; para.                                                                         DMC [20]
+                 rs = 10; para.                                                                        VMC [29]
+        2        rs = 1; ferro.                                                                        VMC [23]
+                 rs = 5; ferro.                                                                        GW, RPA [9]
+                 rs = 10; ferro.                                                         1.6           GW, KO, OSA [28]
+     1.5                                                                                               GW, KO, SC [28]
+                                                                                                       Exp. [27]
+                                                                                                       Exp. [3]
+                                                                                                       Exp. [1]
+        1                                                                                1.4
+
+
+         0              0.002           0.004           0.006           0.008
+                                     N -3/2
+FIG. 5:  (Color online) Quasiparticle eﬀective mass m∗ against                           1.2
+
+N −3/2, where N  is the system size, for 2D HEGs.
+
+                                                                                         1.0
+TABLE  II:  Quasiparticle  eﬀective  masses  for  paramagnetic
+and  fully  ferromagnetic  2D  HEGs,  extrapolated  to  the  ther-
+modynamic limit.
+                       Mag. state  rs  m∗  (a.u.)                                        0.8
+                          Para.        1  0.955(2)                                            0        2        4        6        8       10
+                          Para.        5  1.04(2)                                                                           rs
+
+                          Para.       10  1.03(4)                                 FIG. 6:  (Color online) Quasiparticle eﬀective mass m∗ against
+                          Ferro.        1  0.851(5)                               density   parameter   rs   for   paramagnetic   or   partially   spin-
+                          Ferro.        5  0.74(1)                                polarized  2D  HEGs,  as  calculated  or  measured  by  diﬀerent
+                          Ferro.      10  0.70(3)                                 authors.    The  experimental  results  are  due  to  Smith  and
+                                                                                  Stiles27,  Tan  et  al.,3  and  Padmanabhan  et  al.1  The  GW  re-
+                                                                                  sults  were  obtained  using  the  random-phase-approximation
+                                                                                  (RPA)  eﬀective  interaction9  and  the  Kukkonen-Overhauser
+                                                                                  (KO)  eﬀective  interaction28  by  solving  the  Dyson  equation
+current data is much smaller, allowing a systematic trend                         self-consistently  (SC)  or  within  the  on-shell  approximation
+with  system size  to  be  discerned and hence  removed by                        (OSA).   We  show  the  VMC  results  of  Kwon  et  al.29  (which
+extrapolation.                                                                    were later conﬁrmed at the same system size at rs = 1 a.u. us-
+                                                                                  ing transient-estimate DMC calculations30), the VMC results
+   For the paramagnetic HEG, GW calculations9,28 indi-                            of  Holzmann  et  al.,23  and  the  DMC  results  reported  in  our
+cate a steep increase in the eﬀective mass as the density                         previous  work,20  as  well  as  the  results  of  the  present  work.
+is  lowered,  similar  to  that  seen  in  early  experiments.27                  All  the  results  shown  are  for  paramagnetic  HEGs  with  the
+However, the GW results depend strongly on the choice                             exception of the experimental results of Ref. 1, which are for
+of  eﬀective  interaction  and  whether  or  not  the  calcula-                   a partially spin-polarized HEG.
+tions are performed self-consistently.  The QMC calcula-
+tions of Holzmann et al.23 give quite diﬀerent results from
+those of either Kwon et al.,29 our previous work,20 or the
+present work.  The  experimental data1,3  show some evi-                                                V.     CONCLUSIONS
+dence for enhancement of the eﬀective mass at low den-
+sity, although we do not see this in our present results.
+   For the ferromagnetic case, our eﬀective-mass data are                            We have used DMC to calculate the single-particle en-
+in  agreement with  the  experimental  results  of  Padman-                       ergy  band  and  hence  quasiparticle eﬀective  mass  of  the
+abhan  et  al.,1  showing  a  decrease  in  the  eﬀective  mass                   2D HEG.  We have achieved suﬃciently high precision in
+as  the  density  is  lowered.   GW  theory31  also  predicts  a                  our  calculations  that  systematic  ﬁnite-size  errors in  the
+suppression  of  the  eﬀective  mass  in  the  range  of  den-                    quasiparticle eﬀective mass can be observed and removed
+sities  considered.   However,  the  diﬀerence  between  the                      by extrapolation.  This leads to a revision of the eﬀective
+GW results obtained self-consistently and in the on-shell                         masses for paramagnetic HEGs at low density compared
+approximation is signiﬁcant, as is the diﬀerence with the                         to our earlier work:20  in particular we ﬁnd that there is
+present results.                                                                  no enhancement of the eﬀective mass at low density.
+                                                                                                                                                             7
+
+       1.0                                                                                                 Acknowledgments
+                                                   DMC (Pres. work)
+                                                   DMC [20]
+       0.9                                         Exp. [1]
+                                                   GW, KO, OSA [31]
+                                                   GW, KO, SC [31]
+       0.8
+
+       0.7
+
+       0.6
+
+       0.50            2            4            6            8           10
+                                         rs                                          Financial  support  was  received  from  Lancaster  Uni-
+                                                                                  versity under the Early Career Small Grant Scheme, and
+FIG. 7:  (Color online) Quasiparticle eﬀective mass m∗ against                    the Engineering and Physical Sciences Research Council.
+density   parameter   rs   for   ferromagnetic   2D   HEGs.     The               This  research  used  resources  of  the  Oak  Ridge  Leader-
+GW  results  were  obtained  using  the  Kukkonen-Overhauser                      ship Computing Facility at the Oak Ridge National Lab-
+(KO)  eﬀective  interaction  by  solving  the  Dyson  equation                    oratory,  which  is  supported  by  the  Oﬃce  of  Science  of
+self-consistently  (SC)  or  within  the  on-shell  approximation                 the U.S. Department of Energy under Contract No. DE-
+(OSA).31  The  experimental  results  are  due  to  Padmanab-                     AC05-00OR22725. Additional computing resources were
+han et  al.1  We show the DMC results reported in our earlier
+work20  in addition to our current results.                                       provided by the Cambridge High Performance Comput-
+                                                                                  ing Service.
+
+
+
+
+
+
+
+ 1  M.  Padmanabhan,  T.  Gokmen,  N.  C.  Bishop,   and  M.                      16  C.  J.  Umrigar,  J.  Toulouse,  C.  Filippi,  S.  Sorella,  and  R.
+   Shayegan, Phys. Rev. Lett. 101, 026402 (2008).                                     G. Hennig, Phys. Rev. Lett. 98, 110201 (2007).
+ 2  T.  Gokmen,  M.  Padmanabhan,  K.  Vakili,  E.  Tutuc,  and                   17  D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566
+   M. Shayegan, Phys. Rev. B 79, 195311 (2009).                                       (1980).
+ 3  Y.-W.  Tan,  J.  Zhu,  H.  L.  Stormer,  L.  N.  Pfeiﬀer,  K.  W.             18  J. B. Anderson, J. Chem. Phys. 65, 4121 (1976).
+   Baldwin,  and  K.  W.  West,  Phys.  Rev.  Lett.  94,  016405                  19  R. J. Needs, M. D. Towler, N. D. Drummond, and P. L´opez
+   (2005).                                                                            R´ıos, J. Phys.: Condens. Matter 22, 023201 (2010).
+ 4  E.  P.  Wigner,  Phys.  Rev. 46,  1002  (1934);  E.  P.  Wigner,              20  N.  D.  Drummond  and  R.  J.  Needs,  Phys.  Rev.  B  80,
+   Trans. Faraday. Soc. 34, 678 (1938).                                               245104 (2009).
+ 5  B.  Tanatar  and  D.  M.  Ceperley,  Phys.  Rev.  B  39,  5005                21  Y. Zhang and S. Das Sarma, Phys. Rev. Lett. 95, 256603
+   (1989).                                                                            (2005).
+ 6  F.  Rapisarda  and  G.  Senatore,  Aust.  J.  Phys.  49,  161                 22  C.  P.  Weber,  N.  Gedik,  J.  E.  Moore,  J.  Orenstein,  J.
+   (1996).                                                                            Stephens, and D. D. Awschalom, Nature 437, 1330 (2005).
+ 7  N. D. Drummond and R. J. Needs, Phys. Rev. Lett. 102,                         23  M.  Holzmann,  B.  Bernu,  V.  Olevano,  R.  M.  Martin,  and
+   126402 (2009).                                                                     D. M. Ceperley, Phys. Rev. B 79, 041308(R) (2009).
+ 8  L.  D. Landau, JETP  3,  920  (1957);  L. D. Landau,  JETP                    24  M.  Holzmann,  B.  Bernu,  and  D.  M.  Ceperley,  J.  Phys.:
+   5, 101 (1957); L. D. Landau, JETP 8, 70 (1959).                                    Conf. Ser. 321, 012020 (2011).
+ 9  G.  F.  Giuliani  and  G.  Vignale,  Quantum  Theory  of  the                 25  G.  Rajagopal,  R.  J.  Needs,  S.  Kenny,  W.  M.  C.  Foulkes,
+   Electron  Liquid, CUP, Cambridge (2005).                                           and A. James, Phys. Rev. Lett. 73, 1959 (1994).
+10  W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal,                    26  G. Rajagopal, R. J. Needs, A. James, S. D. Kenny, and W.
+   Rev. Mod. Phys. 73, 33 (2001).                                                     M. C. Foulkes, Phys. Rev. B 51, 10591 (1995).
+11  N.  D.  Drummond,  M.  D.  Towler,  and  R.  J.  Needs,  Phys.                27  J.  L.  Smith  and  P.  J.  Stiles,  Phys.  Rev.  Lett.  29,  102
+   Rev. B 70, 235119 (2004).                                                          (1972).
+12  Y. Kwon,  D. M.  Ceperley,  and  R. M.  Martin,  Phys. Rev.                   28  R. Asgari and B. Tanatar, Phys. Rev. B 74, 075301 (2006).
+   B 48, 12037 (1993).                                                            29  Y. Kwon,  D.  M. Ceperley,  and  R. M.  Martin,  Phys.  Rev.
+13  P.  L´opez  R´ıos,  A.  Ma,  N.  D.  Drummond,  M.  D.  Towler,                   B 50, 1684 (1994).
+   and R. J. Needs, Phys. Rev. E 74, 066701 (2006).                               30  Y. Kwon,  D.  M. Ceperley,  and  R. M.  Martin,  Phys.  Rev.
+14  C.  J.  Umrigar,  K.  G.  Wilson,  and  J.  W.  Wilkins,  Phys.                   B 53, 7376 (1996).
+   Rev. Lett. 60, 1719 (1988).                                                    31  R. Asgari, T. Gokmen, B. Tanatar, M. Padmanabhan, and
+15  N.  D.  Drummond  and  R.  J.  Needs,  Phys.  Rev.  B  72,                        M. Shayegan, Phys. Rev. B 79, 235324 (2009).
+   085124 (2005).

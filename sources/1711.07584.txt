@@ -1,0 +1,656 @@
+       U(1)-symmetric inﬁnite projected entangled-pair state study of the spin-1/2 square J1− J2
+                                                                 Heisenberg model
+
+                                                         R.  Haghshenas1  and  D.  N.  Sheng1
+                    1Department of Physics and Astronomy, California State University, Northridge, California 91330, USA
+                                                                   (Dated: June 1, 2018)
+                    We develop an improved variant of U(1)-symmetric inﬁnite projected entangled-pair state (iPEPS) ansatz
+                 to investigate the ground state phase diagram of the spin-1/2 squareJ1−J2  Heisenberg model.  In order to
+                 improve the accuracy of the ansatz,  we discuss a simple strategy to select automatically relevant symmetric
+                 sectors and also introduce an optimization method to treat second-neighbor interactions more efﬁciently.  We
+                 show that variational ground-state energies of the model obtained by the U(1)-symmetric iPEPS ansatz (for
+                 a ﬁxed bond dimension D) set a better upper bound,  improving previous tensor-network-based results.   By
+                 studying the ﬁnite-D scaling of the magnetically order parameter, we ﬁnd a N´eel phase forJ2/J1 < 0.53. For
+                 0.53<J2/J1 < 0.61, a non-magnetic columnar valence bond solid (VBS) state is established as observed by
+                 the pattern of local bond energy.  The divergent behavior of correlation lengthξ∼ D1.2 and vanishing order
+                 parameters are consistent with a deconﬁned N´eel-to-VBS transition atJc12 /J1  = 0.530(5), where estimated
+                 critical anomalous exponents areηs∼ 0.6 andηd∼ 1.9 for spin and dimer correlations respectively. We show
+                 that the associated VBS order parameter monotonically increases withJ2/J1 and ﬁnally a ﬁrst-order quantum
+                 phase transition takes place atJc22 /J1  = 0.610(2) to the conventional Stripe phase.  We compare our results
+                 with earlier DMRG and PEPS studies and suggest future directions for resolving remaining issues.
+
+                 PACS numbers: 75.40.Mg, 75.10.Jm, 75.10.Kt, 02.70.-c
+
+
+                         I.    INTRODUCTION                                        lence bond20,21     spin liquid states.
+                                                                                      The recent SU(2)-symmetric density matrix renormaliza-
+   Understanding of quantum many-body systems is of funda-                         tion group (DMRG) study has demonstrated an intermediate
+mental importance. These systems, even in the simplest form,                       plaquette VBS phase between a N´eel and Stripe magnetically
+reveal fascinating quantum collective behavior distinctly dif-                     ordered phases,32 which does not support the previous DMRG
+ferent from noninteracting particles.  For instance, frustrated                    results of gappedZ2 spin liquid as the intermediate phase.33
+quantum spin systems,  deﬁned by a simple spin model,  are                         However,  in  a  small  window  of 0.44 < J2/J1 ≤  0.5,  the
+considered one of the most important playgrounds to observe                        SU(2)  DMRG  results  cannot  distinguish  between  two  pos-
+exotic  phenomena.   Quantum  spin  liquid1,2    with  a  topolog-                 sible  scenarios,  between  a  true  deconﬁned  quantum-critical
+ically  order,3,4    valence  bond  solid  (VBS)  order5–7     and  de-            point or a gapless spin-liquid phase.   A very recent DMRG
+conﬁned  quantum  criticality8  are  some  of  well-known  ex-                     study34 further supports the possibility of a gapless spin liq-
+amples  manifested  in  such  systems.   Speciﬁcally,  searching                   uid between the N´eel and the VBS phases by following the
+for the quantum spin-liquid states has received much atten-                        energy level crossings between different low energy excited
+tion  due  to  their  distinct  characteristics,  such  as  long-range             states.   On  the  other  hand,  variational  Monte  Carlo  (VMC)
+entanglement9  and nontrivial anyon statistics.3,10    A compre-                   results35 predict a gaplessZ2 spin liquid in the whole region
+hensive  characterization  of  them  might  lead  to  new  under-                  0.45≤J2/J1≤ 0.6, while a very recent VMC study36 chal-
+standing in physics of frustrated quantum magnetism and pro-                       lenged  this  result  by  predicting  a  columnar  VBS  order  for
+viding ‘a new theoretical framework’11 for characterizing ex-                      0.5≤ J2/J1≤ 0.6.  The critical exponents reported in this
+otic phases of matter.                                                             study show small deviation from those of theJ -Q models.
+   J2∼ J1  The frustrated spin-1/2 J1−J2  square Heisen-                           However,  understanding  the  true  nature  of  quantum  critical
+berg  model  (SHM)  is  one  of  the  candidate  models  fea-                      points and the corresponding universality classes turn out to
+turing  aforementioned  exotic  phases.    The J1− J2  SHM                         be even more challenging using unbiased methods.32,33,37
+has  stimulated  extensive  theoretical  studies  over  the  last                     Recently, tensor-network-based methods have also been ap-
+two  decades,  due  to  its  simplicity  and  its  experimental  re-               plied to study the J1−J2  SHM. An early plaquette renor-
+alization  in  several  materials,12–14      such  as  vanadium  Lay-              malized tensor-network study38 has predicted a possible pla-
+ered  oxides  Li2VO(Si,Ge)O4  and  polycrystalline  samples                        quette VBS order for the intermediate phase.  They estimated
+BaCdVO(PO4)2. In particular, these studies have established                        the second-order phase transition between N´eel and plaque-
+that the second-neighbor J2  coupling controlling frustration                      tte VBS phase to occur aroundJc12 /J1≈ 0.40.  On the other
+induces  non-magnetic  phases  around  the  highly  frustrated                     hand, ﬁnite-size projected entangled pair states (PEPS) ansatz
+point J2/J1  =  0.5.15–31      Despite that,  depending on numer-                  with the cluster-update scheme39 ﬁnds a direct N´eel-to-VBS
+ical approaches, several scenarios have been proposed around                       transition occurring atJc12 /J1≈ 0.57.40 The ﬁnite-size PEPS
+this  point:  the  earlier  studies  based  on  small-size  exact  di-             results did not identify the true nature of VBS order, speciﬁ-
+agonalization,  spin-wave  theory,  series  expansion  and  cou-                   cally between plaquette and columnar.  They also ﬁnd corre-
+pled cluster methods ﬁnd different candidate states,  such as                      sponding critical exponents are consistent with theJ -Q mod-
+columnar,20,27–29         plaquette VBS states16–19     and resonating va-         els.  A very recent SU(2)-symmetric inﬁnite PEPS (iPEPS)
+                                                                                                                                                             2
+
+ansatz  suggests  a  quantum  critical  point  at Jc12 /J1 ≃  0.5,
+where  in  contrast  to  the  ﬁnite-size  PEPS  results,40  the  ex-
+tracted critical exponents seem to deviate from those of the
+J -Q models.41
+   In this paper,  we aim to develop a fully U(1)-symmetric
+iPEPS ansatz with an ‘improved’ update scheme to reexamine
+the phase diagram of theJ1−J2 SHM. So far, the iPEPS up-
+date algorithms42,43     have been able to treat the ﬁrst-neighbor
+interactions with high efﬁciency.   They have been shown in
+practice to be quite accurate and stable providing reliable re-
+sults.  However, in the case of longer-range interactions (e.g.
+second-neighbor interactions) a similarly efﬁcient scheme is                      FIG. 1.     (Color online) Phase diagram of the J1−J2  SHM as a
+still  highly  desired.    To  this  end,  we  present  a  new  up-               function of couplingJ2. The arrows show pattern of magnetic order
+date method based on the so-called positive approximant and                       appeared in AFM N´eel and Stripe phases. The eclipses in intermedi-
+reduced-tensor application39,44     to treat second-nearest neigh-                ate phase (columnar VBS) stand for entangled spins (singlet states).
+bor interactions more accurately and efﬁciently.  We ﬁnd that
+the new update scheme signiﬁcantly improves efﬁciency and
+provides more accurate results in comparison with previous
+schemes.43,45     In addition, we also investigate the implementa-                tions are presented in Appendix.A. Using different initial ten-
+tion ofU(1) symmetry into the iPEPS ansatz by introducing                         sors representing different symmetry breaking states, we de-
+a general scheme to pick up relevant symmetry sectors.  We                        termine the boundary of columnar VBS and the conventional
+show  that  it  solves  the  loss  of  accuracy  observed  when  ap-              Stripe  phase  in  Sec.IV F.  Finally,  we  summarize  our  work
+plying continuous symmetry groups46 and provides the same                         with some discussions in Sec.V.
+accuracy as non-symmetric iPEPS.
+   By using theU(1)-symmetric iPEPS ansatz, we clarify the
+quantum  phase  diagram  and  the  nature  of  phase  transitions
+for  the J1-J2  SHM  with  substantially  improved  variational
+wave function (of the ground state),  and bridge the gap be-                                                    II.    MODEL
+tween the previous tensor-network and DMRG studies.   We
+show  that  the  non-magnetic  phase  appears  in  the  range  of                    TheJ1−J2 SHM is deﬁned by the Hamiltonian
+0.53 < J2/J1 ≤  0.61.   The critical point Jc12 /J1 ≃  0.53
+is of the deconﬁned type conﬁrmed by continuously vanish-                                                  ∑                     ∑
+ing the N´eel order parameter and the divergence of the cor-                                    H =J1           Si· Sj +J2             Si· Sj,
+relation  length ξ ∼ D1.2.    By  extrapolating  dimer-dimer
+and  spin-spin  correlation  functions  in  the D → ∞  limit,                                              ⟨i,j⟩               ⟨⟨i,j⟩⟩
+we estimate the critical anomalous exponents ηs ∼  0.6 and
+ηd∼ 1.9.  The pattern of the local nearest neighboring bond                       where  Si ≡  (Sxi, Sy
+energies shows that a columnar VBS phase is established up                        plingsJ1 andJ2 stand for the ﬁrst- and second-neighbor anti-i, Szi )  are  spin-1/2  operators.   The  cou-
+toJc22 /J1≃ 0.61.  However, the observed (variational) ener-                      ferromagnetic (AFM) interactions. We setJ1 = 1 throughout
+gies from different approaches32 indicate both columnar and                       the paper and consider the frustrated interactionJ2 > 0.
+plaquette VBS phases are competitive candidates for the in-                          In the extreme casesJ2≈ 0 orJ2≫ 1, the ground states
+termediate phase. With further increasingJ2/J1, a ﬁrst-order                      are respectively deﬁned by two magnetically ordered phases,
+phase transition takes place from VBS phase to the conven-                        i.e., AFM N´eel and Stripe. The patterns of magnetic orders for
+tional Stripe phase.                                                              these phases have been shown in Fig.1. All the earlier studies
+   The paper is organized as follows.  We ﬁrst introduce the                      suggest that these two phases are separated by an (or several)
+model and brieﬂy summarize different types of the phases and                      intermediate phase(s).  Our goal is to locate and characterize
+the resulting phase diagram obtained by our iPEPS studies in                      the intermediate phase.
+Sec.II. In Sec.III, we brieﬂy introduce the        U(1)-symmetric
+iPEPS ansatz and discuss a general scheme to select automat-                         The obtained phase diagram has been illustrated in Fig.1.
+ically relevant symmetric sectors (Sec.III B). We then present                    We ﬁnd that the intermediate phase is a paramagnetic phase
+a new iterative scheme in detail and compare it with previous                     that breaks lattice symmetry, i.e., a columnar VBS. As seen
+schemes (Sec.III C). Sec.IVprovides the main simulation re-                       in  Fig.1,  columnar  VBS  order  (in  which  vertical  spins  are
+sults.  The variational ground-state energy and N´eel order pa-                   strongly  entangled)  only  breaks  lattice  symmetry  in  the y-
+rameter are presented in Secs.IV C. We show that the interme-                     direction.   The  columnar  VBS  phase  is  separated  from  the
+diate phase is a columnar VBS represented in Sec.IV D. The                        N´eel one by a continuous phase transition occurred atJc12   =
+critical  properties  of  the  deconﬁned  quantum-critical  point                 0.530(5).  In addition, the quantum phase transition between
+are  discussed  by  studying  correlation  function  and  correla-                VBS and AFM Stripe phases takes place atJc22   = 0.610(3),
+tion length in Sec.IV E—further plots of the correlation func-                    which is of the ﬁrst-order type.
+                                                                                                                                                                 3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  (Color online) Tensor-network representation of the iPEPS
+ansatz.  (a)U(1)-invariant ﬁve-rank tensor (particle numbers asso-
+ciated to incoming and outgoing arrows are equal).   Virtual bonds                  FIG. 3. (Color online) Relative error ∆E in the ground-state energy
+are labeled by{left, down, right, up}.  (b) A virtual bond is labeled               of Heisenberg model on square lattice (J2 = 0) for (a) simple- and
+by vectors (−→n,−→tn) = (··· , (n(i),t(i)n  ),··· ), whereith components            (b) full-update schemes. The data shown by blue circles are obtained
+n(i)  and t(i)n   represent a particle number and its associated dimen-             by homogeneousU(1)-symmetric iPEPS (all virtual bond have the
+sion. (c)U(1)-symmetric 2× 2 unit cell iPEPS.                                       same symmetry sector) reported in Ref.46.  The green square sym-
+                                                                                    bols show our results (a non-homogeneous structure, see for example
+                                                                                    Tab.I) obtained by the scheme explained in the main text.
+
+
+                             III.    METHOD
+                                                                                    sions 2, 3 respectively.  Each tensor is U(1) invariant as the
+                 A. U(1)-symmetric iPEPS ansatz                                     sum of incoming particle numbers equals to the sum of out-
+                                                                                    going ones. In this case, when each individual tensor isU(1)
+   An iPEPS is constructed by building-block tensors that are                       invariant, the iPEPS automatically respectsU(1) symmetry.
+sitting on sites of the physical lattice.47 The tensors are con-
+nected  to  each  other  by  the  so-called  virtual  bonds  (graph-
+ically  drawn  by  arrows)  constructing  a  speciﬁc  geometrical                                B.    Selection of relevant symmetric sectors
+pattern (usually similar to physical lattice).  For instance, as
+depicted in Fig.2-(a-c), we have constructed a         2× 2 unit cell                  For inﬁnite symmetric groups, likeU(1), it is not possible
+iPEPS  on  the  inﬁnite  two-dimensional  square  lattice  by  re-                  to uniquely specify symmetric sectors−→n . In addition, number
+peating  periodically  ﬁve-rank  tensors{a,b,c,d}.   The  geo-                      of states in each sector−→tn  should be manually chosen.  Fur-
+metrical structure produced by the connections of tensors has                       thermore, the virtual bonds could possess non-homogeneous
+an  important  feature:  the  iPEPS  could  reproduce  entangle-                    structures:  each virtual bond takes different symmetric sec-
+ment area law.47,48     The amount of this entanglement is con-                     tors  from  another  one.   These  possibilities  in  selecting  the
+trolled by the so-called bond dimension (number of elements)                        symmetric sectors impede theU(1)-symmetric iPEPS ansatz
+of virtual bonds, denoted byD.  By increasingD, the iPEPS                           from providing accurate results as reported in Ref.46—note,
+is able to represent highly entangled stats.                                        this loss of accuracy is not observed in the case of ﬁnite sym-
+   We aim to use the iPEPS as a variational ansatz to obtain                        metric groups (even for homogeneous-bond structure) due to
+the  approximate  ground  state  of  the  model.   The  accuracy                    the ﬁnite number of the symmetric sectors.
+of this variational method is controlled by the bond dimen-                            We   introduce   a   simple   strategy   to   select   automati-
+sionD (variational parameters are of orderO(D4)).  To cap-                          cally  relevant  symmetric  sectors  (−→n,−→tn)  by  using  simple-
+ture the physics of highly entangled states, one needs to con-                      update  simulation.42,51,52         In  this  scheme,  we  assume  a  non-
+sider larger D  and does the ﬁnite-D  analysis (extrapolating                       homogeneous  structure  for  the  virtual  bonds  (each  of  them
+D → ∞  ).   By  exploiting U(1)  symmetry,  one  can  study                         could  take  different  symmetric  sectors).   We  then  perform
+the iPEPS with a larger D.  In the presence of this symme-                          simple-update  simulation:    (i)  randomly  initialize  iPEPS
+try, each tensor takes a block diagonalized form (each block                        (picking  up  a  random  set  of  symmetric  sectors),  (ii)  apply
+is corresponding to a speciﬁc symmetric sector) which cor-                          the  local  imaginary  time-evolution  operator43  to  the  virtual
+respondingly reduces computational costs.49  The symmetric                          bonds and (iii) use high-order singular value decomposition53
+sectors in the case ofU(1) symmetry are labeled by the con-                         to keep the largest singular values, which also determines the
+served particle numbers−→n . To implement this symmetry into                        symmetric sectors.  In addition, to obtain the expectation val-
+the  iPEPS,  we  label  each  arrow  by  some  particle  numbers                    ues,  we  similarly  assume  a  non-homogeneous  structure  for
+(−→n,−→tn) = (··· , (n(i),t(i)n  ),··· ), as depicted in Fig.2-(b), so              the so-called environment tensors44,54,55        and pick up the sym-
+that their sign (±) being speciﬁed by outgoing and incoming                         metric sectors by using the singular values decomposition ap-
+arrows.50 For example, a virtual bond with the associated label                     peared in the corner transfer matrix (CTM) approach.56 Fur-
+(−→n,−→tn) = ((−1, 2), (1, 3)) would have the bond dimension                        thermore, to do the full-update simulation,44  we ﬁrst ﬁx the
+D  =  5  with particle numbers−1, 1 and associated dimen-                           symmetric sectors for all virtual bonds (obtained by the afore-
+                                                                                                                                                              4
+
+      tensor        left        down           right          up
+          a     (−2, 0, 2)   (−3,−1, 1)     (−1, 1, 3)  (−3,−1, 1)
+          b     (−1, 1, 3)    (−1, 1, 3)    (−2, 0, 2)   (−1, 1, 3)
+          c     (−1, 1, 3)   (−3,−1, 1)     (−2, 0, 2)  (−3,−1, 1)
+          d     (−2, 0, 2)    (−1, 1, 3)    (−1, 1, 3)   (−1, 1, 3)
+
+TABLE I. The resulting particle numbers−→n  for the virtual bonds of
+tensors{a,b,c,d} for the Heisenberg modelJ2 = 0. The associated
+degeneracy is always−→tn = (2, 3, 2) for all virtual bonds. The labels
+{left, down, right, up} show four virtual bonds of each tensor.  The
+particle numbers have obtained by the scheme explained in the main
+text.
+
+
+mentioned scheme), then randomly initialize tensors, and ﬁ-
+nally  apply  the  optimization  schemes  (e.g.,  as  explained  in
+Sec.III C).
+   We  apply  this  scheme  to  the  Heisenberg  model  on  the                   FIG. 4.   (Color online)  Tensor-network diagram  of reduced-tensor
+square  lattice  (J2  =  0)  to  compare  its  accuracy  with  that               application.   Tensors{b′,c′}  are  decomposed  to  low-rank  tensors
+of  previous  ones  presented  in  Ref.46.    We  use  the  rela-                 {l,r,Q, ¯Q} by the means of LQ and QR decomposition. For exam-
+tive error ∆E  in the ground-state energy to provide bench-                       ple in (a), tensorsL andQ are obtained by fusing{left, up, down}
+marks:  ∆E  = ED−EMC                                                              indices and{right, physical} indices of tensorb′ (to make a matrix)
+                       EMC    ,  where ED  and EMC  are respec-                   and performing LQ decomposition of that matrix.
+tively  the  iPEPS  energy  with  ﬁnite  bond-dimension D  and
+the precise Monte-Carlo energy from Ref.57.  As shown in
+Fig.3-(a,  b),  a  proper  choice  of  symmetric  sectors  makes
+the U(1)  iPEPS  highly  accurate.   We  observe  that  a U(1)-                   cal imaginary-time operators acting on, e.g., tensors{a,b,c}
+symmetric iPEPS ansatz produces the same accuracy as the                                            U =e−δ(J1Sc·Sa+J2Sc·Sb+J1Sa·Sb),
+non-symmetric ones in both full- and simple-update methods
+for the same bond dimensionD. The resulting symmetry sec-                         whereδ stand for small time steps and Sa is acting on tensora
+tors for virtual bonds (withD = 7) are shown in Tab.I, where                      (analogous for other operators). After applyingU, the result-
+we have started from a homogeneous structure.  The particle                       ing wave function should be approximated by a new iPEPS
+numbers−→n  dynamically vary during the simulation and (ﬁ-                        with the bond dimensionD
+nally) take a non-homogeneous structure—as−→n  is different                                       |ψ′(a′,b′,c′,d′)⟩≈U|ψ(a,b,c,d)⟩,
+for each virtual bond.  Speciﬁcally, our results imply that the
+non-homogeneous structures are crucial in the case of U(1)                        where tensors{a′,b′,c′,d′} are determined by minimizing the
+symmetry.                                                                         square distance.  We consider tensors{a′,b′,c′,d′} as varia-
+                                                                                  tional parameters and accordingly ﬁnd them by minimizing
+                                                                                  the square distance
+                      C.    Optimization method                                              min{a′,b′,c′,d′} f(|ψ′((a′,b′,c′,d′))⟩,U|ψ(a,b,c,d)⟩),
+
+   In order to do a full-update simulation for the models in-                     where
+cluding second-neighbor interactions, we introduce a new it-                           f =⟨ψ|U†U|ψ⟩ +⟨ψ′|ψ′⟩−⟨ψ′|U|ψ⟩−⟨ψ|U†|ψ′⟩.
+erative scheme to optimize the tensors.  We use both applica-                     To minimize the cost functionf, we use positive approximant
+tions of positive approximant39,44     and reduced tensors42 in an
+iterative way to improve accuracy and convergence rate of the                     and reduced-tensor schemes:
+optimization  algorithm.   We  discuss  the  general  ideas  here,                   (a)  reduced-tensor application:          We  use  QR  and  LQ  de-
+but  for  computational  implementation  and  more  details  see                          composition  to  split  tensors {b′,c′}  to  sub-tensors
+Refs.47,48, and58.                                                                        {l,r,Q, ¯Q} as depicted in Fig.4-(a).  We aim to mini-
+   To   perform   a   full-update   simulation,    we   need   to                         mize the cost function with respect to tensors{l,a′,r},
+study   imaginary-time   evolution   of   an   initial   (random)                         thus we rewrite the cost function as following
+iPEPS |ψ(a,b,c,d)⟩.      We  use  ﬁrst-order  Suzuki-Trotter
+decomposition59  to split the imaginary time-evolution oper-                          min{a′,r,l} f =const +r†a′†l†Nla′r−r†a′†l† ¯N−  ¯N†ra′l,
+ator into a sequence of local terms.  Such local operators are
+acting on speciﬁc bonds, increasing the corresponding bond                                whereN  is called norm tensor.  Tensor-network repre-
+dimensionD→ D′.  In order to have a tractable algorithm,                                  sentations of the norm tensor and the termr†a′†l†Nla′r
+we need to reduce the bond dimension (approximating the re-                               are shown in Fig.5-(a, b).  Note that the ﬁrst term does
+sulting iPEPS). We explain this procedure by considering lo-                              not play any role in the optimization procedure.
+                                                                                                                                                              5
+
+                                                                                   also  notice  in the  case  that χ > D2,  that  is  suppressed  by
+                                                                                   O(D6χ3) (as occurs in our calculations).
+
+                                                                                      Although,  in  practice,  the  steps-(a-d)  provide  proper  ac-
+                                                                                   curacy and approximates the iPEPS wave function well, but
+                                                                                   there is still room to improve it.  Speciﬁcally, we did not take
+                                                                                   into account tensord′ in the optimization procedure (left un-
+                                                                                   touched). In addition, sub-tensor application might reduce the
+                                                                                   accuracy.   The main idea is to use sub-tensor application in
+                                                                                   a  different  way  (see  Fig.4-(b))  to  design  an  efﬁcient  strat-
+                                                                                   egy to include tensor d′  in the optimization procedure.  The
+                                                                                   steps are as follows: (i) we decompose tensors{b′,c′} to sub-
+                                                                                   tensors{l,r,Q, ¯Q} as shown in Fig.4-(b) and rewrite the cost
+                                                                                   function f  = const +r†d′†l†Nld′r−r†d′†l† ¯N−   ¯N†rd′l,
+                                                                                   (ii)  use  positive  approximationN → N+,  (iii)  optimize
+                                                                                   the  cost  function  by  ﬁnding  the  optimum  tensors{l,d′,r}
+                                                                                   and (iv) after ﬁnding optimum tensors{l,d′,r},  we absorb
+                                                                                   tensor{l,r} to{Q, ¯Q} to recover the ﬁnal optimum tensors
+                                                                                   {b′,d′,c′}.   The computational costs for the steps-(i-iv) are
+                                                                                   similarlyO(D6χ3) andO(D12).
+FIG. 5.  (Color online) . (a) Tensor-network representation of norm                   The optimization procedure is completed by iteratively re-
+tensorN .  Tensors{A1,··· ,A4,B1,··· ,B4,T1,··· ,T4} are the
+environment  tensors  (with  bond  dimenstion χ)  obtained  by  CTM                peating steps-(a-d) and -(i-iv) until the cost function does not
+renormalization  group  approch.60,61    (b)  tensor-network  representa-          change up to the desired threshold.  In Fig.6-(a, b) we have
+tion of the termr†a′†l†Nla′r appeared in cost functionf. Note that                 plotted the typical behavior of the cost functionf and its mean
+by taking conjugate transpose the direction of arrows changes.  (c)                value of the relative change39,44     ¯f =|fu+1−fu
+Tensor-network representation of transfer matrix.  For instance, ten-                                                                finit | versus consec-
+sorA is obtained by contracting physical index of tensorsa† anda,                  utive iteration number u for different optimization schemes.
+and then fusing (combining) corresponding virtual bonds—so,  the                   It is seen that our scheme signiﬁcantly improves convergence
+bond dimension of each virtual bond isD2.                                          rate and provides better accuracy than previous schemes.43,45
+                                                                                   In the full CG method, all tensors{a′,b′,c′,d′} are entirely
+                                                                                   optimized which makes its ﬁnal result highly accurate.   We
+  (b)  positive approximant:        In principle, the norm tensorN                 empirically observe that CG method eventually provides bet-
+       should be positive and Hermitian. But mainly due to the                     ter accuracy than our scheme after∼ 100 iterations. In Fig.6-
+       CTM approximation, it has some small negative parts.                        (c), we have plotted the effect of these optimization schemes
+       We explicitly eliminate that part by enforcingN  to be                      on the ground-state energy. The ground-state energy is calcu-
+       positive.  We also replaceN  by its Hermitian positive√                     lated atJ2 = 0.5 by usingU(1)-symmetric iPEPS with bond
+       counterpart (N+) in the cost function: N+  =                     N 2,       dimension D  =  6.  Similarly, it shows that our scheme im-
+       where    N  = (N +N†)/2.                                                    proves the ground-state energy as expected.
+
+   (c)  alternating-least-squares (ALS) sweep:            We  then  itera-
+       tively optimize the cost function by ﬁnding the optimum
+       tensors{l,a′,r}:  e.g.,  we minimize the cost function
+       with respect to a′  by solving equation ∂a′†f  =  0  by
+       holding ﬁxed tensors l,r.  Then we repeat this proce-
+       dure for another tensor with holding rest ﬁxed until cost
+       function converges.
+
+  (d)  recovering:     After ﬁnding optimum tensors{l,a′,r}, we
+       absorb tensor{l,r} to{Q, ¯Q} to recover the ﬁnal opti-
+       mum tensors{b′,a′,c′}.
+   The positive approximant in our scheme is crucial in mak-                       FIG. 6.   (Color online) (a,b) Log-linear plots of the cost function
+                                                                                   f  and its mean value of the relative change  ¯f  as a function of con-
+ing  the  algorithm  highly  stable  and  accelerating  its  conver-               secutive iterations u for different optimization schemes with bond
+gence.  The computational cost of the norm tensor and ALS                          dimensionD = 6 atJ2 = 0.5.  The data were generated for a ﬁxed
+sweep are respectivelyO(D6χ3) andO(D12), whereχ is the                             time stepδ = 0.02.  (c) The ground-state energy versus loop itera-
+bond dimension of the environment tensors.   Since we only                         tions for the optimization schemes. The data shown by red triangular
+need to calculate the norm tensor once, the dominant compu-                        are obtained by the optimization method introduced in Ref.45.
+tational cost belongs to ALS sweep, i.e.,O(D12). We should
+                                                                                                                                                          6
+
+                            IV.    RESULTS                                      (Cst ) and dimer-dimer (Cdt ) correlation functions.  The corre-
+                                                                                lation function could determine universality class of a critical
+                       A.    Simulation remarks                                 phase,  revealed  in  the  power-law  behavior.   It  algebraically
+                                                                                falls off at critical point as
+   In  our  simulation,  we  run  several  full-update  simulations                                         Cst∼r−(1+ηs),
+initialized  by  random  and/or  ordered  states  (such  as  N´eel,
+VBS and Stripe) to ﬁnd the lowest variational ground-state en-                                              Cdt ∼r−(1+ηd),
+ergy.  We ﬁrst pick up the symmetric sectors with the scheme                    where{ηs,ηd} are anomalous spin and dimer exponents, re-
+explained in Sec.IIIand then start the optimization procedure                   spectively.  A ﬁnite bond dimensionD (usually) induces ex-
+by performing the iterative scheme.  At the end, a few steps                                                   −r
+of  the  full  CG  method  is  used  to  improve  the  results  even            ponential decay (Ct∼e           ξ  ) for large distancesr≫ 1. Thus,
+more.   All data points reported here correspond to the low-                    we ﬁnd the correlation lengthξ by obtaining the slopes of the
+est variational ground-state energy that we have been able to                   following function
+obtain.  The largest bond dimensions that we could afford are
+(D,χ) ={(8, 150), (9, 100)}.                                                                  log(Ct(r)) = (−1ξ  )r +const  r≫ 1.
+   We always check the behavior of the ground-state energy
+with respect to χ to make sure that the error due to the en-                    and obtain the critical behavior through scaling to large bond
+vironment approximation is negligible.  The expectation val-                    dimension  limit.   Note  that in  this  method,  there  is one  as-
+ues are calculated by a modiﬁed CTM renormalization group                       sociated correlation length for each correlation function.  We
+approach.60,61     We ﬁnd that this approach produces much bet-                 could also deﬁne characteristic correlation lengthξ by using
+ter convergence rate and more accurate results in comparison                    the eigenvalues of the transfer matrix as shown in Fig.5-(c).
+with other variants of CTM ones.43,54,55                                        It is given byξ =  −1log(|λ2
+                                                                                                            λ1|) whereλ1 andλ2 (|λ1|>|λ2|) are
+                                                                                respectively the largest eigenvalues of the transfer matrix.
+                        B.    Order parameters                                     In some cases, when the system reveals different correlation
+                                                                                lengths inx- andy-directions, we also need to deﬁne longitu-
+   We need to deﬁne some order parameters to establish dif-                     dinal correlation functions given by
+ferent ordered phases appeared in the J1−J2  SHM. Mag-                                  Cl(r) =⟨ ˆO(x,y) ˆO(x,y+r)⟩−⟨ ˆO(x,y)⟩⟨ ˆO(x,y+r)⟩.
+netically ordered phases could be addressed by magnetization∑
+parameterm =          i|⟨Szi⟩|                                                  where subindexl stand for word ‘longitudinal’.
+                        4      , where the indexi runs over the sites
+corresponding to the building-block tensors{a,b,c,d}. In ad-
+dition, we use the local the nearest neighboring bond energy                                                 C.    N´eel phase
+to detect the translational lattice symmetry breaking.  To this
+end, we deﬁne the following order parameters
+                                                                                   In Fig.7-(a), we have compared the ground-state energy ob-
+∆Tx = max(Ex)− min(Ex), ∆Ty = max(Ey)− min(Ey),                                 tained byU(1)-symmetric iPEPS with the extrapolated value
+                                                                                (N → ∞)  of  the  ﬁnite-size  PEPS40  at J2  =  0.45.   Our
+where Ex  and Ey  stand for local nearest neighboring bond                      ground-state energies for bond dimensionsD≥ 6 are lower
+energy  in  the x-  and y-directions.    The  order  parameters                 than that of the ﬁnite-size PEPS with a larger bond dimension
+∆Tx  and ∆Ty  stand  for  different  type  of  lattice  symmetry                D = 9.  The PEPS results are obtained by the cluster-update
+breaking.   The  lattice  order  parameters  plus  the  magnetiza-              scheme39  which  is  considered  as  an  intermediate  optimiza-
+tion  are  capable  of  distinguishing  between  the  phases  ap-               tion approach between simple and full update—it is computa-
+peared  in  the J1−J2  SHM.  In  the  N´eel  phase,  we  expect                 tionally cheaper than full update.  Our best variational energy
+{m⁄= 0, ∆Tx  = 0, ∆Ty  = 0} as the local bond energy re-                        ED=8iPEPS  =−0.5088 sets an upper bound to the true ground-
+mains the same in different directions.  In the columnar VBS                    state energy atJ2 = 0.45.
+phase orientated in y-direction (analogous to one in Fig.1),                       We have also compared the result of theSU(2)-symmetric
+we  expect{m  =  0, ∆Tx  =  0, ∆Ty ⁄=  0},  while  in  AFM                      iPEPS ansatz41 applied recently to theJ1−J2 SHM atJ2 =
+Stripe phase it becomes{m⁄= 0, ∆Tx  = 0, ∆Ty  = 0} (see                         0.5. As seen in Fig.7-(b),    U(1) iPEPS with bond dimensions
+Fig.1).  Thus, by studying    m and ∆Ty, we are able to detect                  (D,χ)  =  (5, 40) provides the same ground-state energy as
+N´eel-to-VBS and VBS-to-Stripe quantum phase transitions.                       SU(2) iPEPS with bond dimensions (D,χ) = (7,χ→∞).
+   In  order  to  study  quantum  critical  points,  we  use  (con-             The reason might be due to the effect of ﬁnite bond dimension;
+nected) transverse correlation function deﬁned by                               as the SU(2) iPEPS provides an efﬁcient representation for
+                                                                                only symmetric phases. We argue that the system atJ2 = 0.5
+       Ct(r) =⟨ ˆO(x,y) ˆO(x+r,y)⟩−⟨ ˆO(x,y)⟩⟨ ˆO(x+r,y)⟩,                      is still magnetically ordered, thus, theSU(2) iPEPS probably
+where indices (x,y) show spatial coordinate and subindex t                      picks up a superposition of the states requiring larger bond di-
+                                                                                mensions. Our best variational energy at the highly frustrated
+stand for word ‘transverse’.  The operators ˆO(x,y) are chosen                  pointJ2 = 0.5 isED=9iPEPS =−0.4964, which is quite close to
+to be S(x,y) and S(x,y)·S(x,y+1), respectively, for the spin-spin               the DMRG extrapolated value,EDMRG =−0.4968.32
+                                                                                                                                                               7
+
+                                                                                   magnetic  phase.   We  plot  ∆Tx  and  ∆Ty  for  points J2  =
+                                                                                   {0.54, 0.55, 0.6} as depicted in Fig.8-(a). It suggests a colum-
+                                                                                   nar VBS order for no-magnetic phase:  in the large-D limit,
+                                                                                   ∆Ty  remains  ﬁnite,  while  ∆Tx  is  one  order  of  magnitude
+                                                                                   smaller  than  ∆Ty.   By  increasing J2,  the  order  parameter
+                                                                                   ∆Ty monotonically increases and reaches its maximum value
+                                                                                   aroundJ2≈ 0.61—we will show later that a ﬁrst-order phase
+                                                                                   transition takes place at this point.  To check the validity of
+                                                                                   the result, we compare the ground-state energy with previous
+                                                                                   studies atJ2  = 0.6, as depicted in Fig.8-(b).  At this point,
+                                                                                   DMRG32 and ﬁnite-size PEPS40 study respectively predicted
+                                                                                   a plaquette VBS order and a critical behavior (algebraic fall-
+                                                                                   off of the correlation function up toN = 24× 24). We expect
+                                                                                   that this critical behavior, in the PEPS calculation, eventually
+                                                                                   disappears in the thermodynamic limit. We notice that the es-
+                                                                                   sential difference between the iPEPS and PEPS anstaz lies in
+                                                                                   the ﬁnite-size boundary effects, as both are using the same un-
+                                                                                   derlying tensor-network wave function.  Since our variational
+                                                                                   energy is quite compatible with that of ﬁnite-size PEPS and
+                                                                                   our result predicts a VBS order,  we might conclude that as
+                                                                                   the system size increases, algebraic fall-off of the correlation
+                                                                                   function get eventually dominated by an exponential behavior.
+FIG.  7.    (Color  online)  (a,b)  A  comparison  between  the U(1)-                 In order to gain more insight,  we investigate the correla-
+symmetric   iPEPS   variational   energy   with   that   of   the   ﬁnite-         tion functions at the point J2  =  0.6.  In Fig.8-(c), we have
+size  PEPS,40  DMRG32  and SU(2)-symmetric  iPEPS41  at J2   =                     plotted the the transverse and longitudinal correlation func-
+{0.45, 0.5},  respectively.    The  blue  (purple)  dashed  line  repre-           tions.   The longitudinal and transverse correlation functions
+sent polynomial (linear) ﬁt up to the fourth order.  (c) The U(1)-
+symmetric  iPEPS  variational  energy  at  the  deconﬁned  quantum-
+critical point Jc12    =  0.53.  (d) The N´eel order parameter m as a
+function of 1/D.  A linear ﬁt in large-D limit revealsm vanishes at
+pointJ2 = 0.53.
+
+
+   We study the N´eel order parameterm as a function of the
+bond dimension D to ﬁnd the critical point, where the N´eel
+phase  disappears.   At  point J2  =  0,  we  ﬁnd  that  a  linear
+extrapolation with the large bond dimensions (D≥  4) pro-
+vides  a  proper  estimation  of m.   The  relative  error  of  our
+estmation  with  that  of  the  Monte-Carlo  result57  is  of  order
+∆m = mD→∞−mMCmMC   < 3× 10−2. In Fig.7-(d), we have plot-
+ted the N´eel order parameterm versus 1/D for different val-
+ues ofJ2.  A linear extrapolation (dashed lines) for the larger
+bond dimensions (D≥ 4) reveals thatm remains ﬁnite in the
+range of 0≤ J2≤ 0.53.  In this interval, the order parame-
+ters ∆Tx < 0.03 and ∆Ty < 0.03 are both small consistent
+with that the N´eel phase persists up to pointJ2  =  0.53.  At
+this point,m is almost zero (< 10−4), thus, we conclude the
+quantum critical point occurs atJc12   = 0.530(5). The ground-
+state energy at this point has been shown in Fig.7-(c):  the
+best upper bond on the ground-state energy and the extrapo-
+lated value are ED=8iPEPS  =−0.4894 and ED→∞iPEPS    =−0.4902                      FIG. 8.  (Color online) (a) Order parameters ∆Ty  and ∆Tx (inset)
+(from polynomial ﬁt), respectively.                                                as a function of bond dimension 1/D.  (b) The variational ground-
+                                                                                   state energies atJ2 = 0.6. The DMRG and the ﬁnite-size PEPS data
+                                                                                   are respectively obtained on the tilted cylinder with width Ly  and
+                      D.    Columnar VBS phase                                     Ly×Ly torus. (c) Log-log plot of the spin-spin and dimer-dimer cor-
+                                                                                   relation functions versus distancer in thex- andy-directions.  The
+                                                                                   date has been plotted for bond dimensionD = 8, (d) The correlation
+   We study the order parameters ∆Tx, ∆Ty  and correlation                         length versus bond dimensionD. The dashed lines are power-law ﬁts
+functions for J2 >  0.53 to ﬁnd the true nature of the non-                        ξ∼Dα.
+                                                                                                                                                              8
+
+                                                                                  regime. They follow an empirical power-law relationξ∼Dα
+                                                                                  as  shown  in  Fig.9-(d).   The  spin  correlation  length    ξs  and
+                                                                                  characteristic correlation length ξ  (extracted from the trans-
+                                                                                  fer matrix) diverges similarly asξs,ξ∼D1.2. Instead, dimer
+                                                                                  correlation length is governed by different scaling exponent as
+                                                                                  ξd∼D0.5.62 This divergent behaviors suggest thatJ2≈ 0.53
+                                                                                  is a critical point which is consistant with vanishing the order
+                                                                                  parameters.63
+                                                                                     The divergent behavior of correlation lengthξ(D) implies
+                                                                                  an algebraic fall-off of the correlation function in the range
+                                                                                  of 1 < r < ξ(D).   An  accurate  estimation  of  the  critical
+                                                                                  anomalous exponents requiresξ(D) to be large enough.  Par-
+                                                                                  ticularly, in our case, ξ(D) is still small even for the largest
+                                                                                  bond dimension.  Thus, we need to rely on the extrapolated
+                                                                                  data in theD→∞ limit, which correspondingly represent a
+                                                                                  large correlation lengthξ(D→∞) >> 1.  We use a linear
+                                                                                  extrapolationD > 4 to obtain the extrapolated data of corre-
+                                                                                  lation function up tor∼ 12, where error-bars are still small
+                                                                                  (see Appendix.A). As shown in in Fig.9-(a, b), we have ﬁt-
+                                                                                  ted the data (inD→∞) to a power-law functionr−(1+η) to
+                                                                                  estimate the exponents.  The critical exponents for spin-spin
+FIG. 9.  (Color online) Behavior of the correlation functions at de-              and dimer-dime correlations are, respectively, ηs∼  0.6 and
+conﬁned quantum-critical point . (a,b) Log-log plot of the spin-spin              ηd∼ 1.9, which are in agreement with Ref.41.  Our results
+and dimer-dimer correlation functions versus distance r.  (c) Log-                show that dimer-dimer correlation falls off more rapidly than
+linear plots of the spin-spin correlation function versus distance r,             predicted  byJ -Q  models  (0.26 < ηJ -Q <  0.6).37,64     This
+where slopes show inverse of the correlation length ξ−1s   .  (d) The             may indicate different universality classes of the deconﬁned
+correlation lengths as a function of bond dimensionD; dashed lines                criticality for different models.
+are power-law ﬁtsξ∼Dα.                                                               Therefore,  our  results  predict  a  continuous  N´eel-to-VBS
+                                                                                  transition, which is forbidden in Landau-Ginzburg theory due
+                                                                                  to the different types of broken symmetry—unless it would
+show  different  correlation  lengths  as  expected  from  the  na-               be of the ﬁrst-order type.  So, we conclude that this quantum
+ture of the columnar VBS ordered state. We observe that they                      phase transition ﬁts well in the paradigm of ‘deconﬁned quan-
+exponentially  fall  off,  as  conﬁrmed  by  the  behavior  of  cor-              tum criticality’.8 However, the ﬁeld-theory description of this
+relation lengths, shown in Fig.8-(d).  The characteristic cor-                    deconﬁned quantum critical point might be different from that
+relation lengthsξx,y increase slowly with bond dimensionD                         of theJ -Q models, as seen by different scaling behavior of
+and  seem  to  saturate  in  the  large-D  limit.   A  power-law  ﬁt              correlation functions.
+ξ∼Dα to the largest bond dimensionsD ={6, 7, 8} reveals
+α< 0.07.
+                                                                                                F.    First-order quantum phase transition
+
+                 E.    Deconﬁned quantum criticality                                 We  expect  a  quantum  phase  transition  to  occur  between
+                                                                                  columnar VBS and AFM Stripe phases as J2  increases.  To
+   In this section, we investigate critical properties of the de-                 locate  the  quantum  phase  transition  point,  we  sketch  dia-
+conﬁned  quantum-critical  point  by  studying  the  correlation                  grammatically local nearest neighboring (J1) bond energy at
+functions  and  the  associated  correlation  lengths.   We  study                J2  ={0.60, 0.62},  see Fig.10-(a,  b).  The pattern of bond
+correlation functions at the critical pointJ2 = 0.53 and com-                     energy shows the lattice symmetry breaking in they-direction
+pare  the  results  with  the  previous  studies.   In  Fig.9-(a,  b),            (∆Ty∼ 0.2 and ∆Tx∼ 0.01) disappears atJ2 = 0.62, where
+we have plotted correlation functions Cst  and Cdt  as a func-                    the AFM Stripe phase emerges.  Since order parameter ∆Ty
+tion of distancer.  The data for each bond dimensionD are                         has been monotonically increased from the pointJ2 = 0.54,
+obtained  by  the  largest  environment  bond  dimension χ,  al-                  we expect the quantum phase transition to be the ﬁrst-order
+though in contrast to Ref.41we do not observe any strong                          type rather than continuous one.
+dependency  on χ.   In  order  to  understand  the  true  behav-                     We use hysteresis analysis as explained in Ref.45to ﬁnd
+ior  of  the  correlation  functions,  we  need  to  study  the  asso-            whether the quantum phase transition is the ﬁrst-order type:
+ciated correlation lengths as a function ofD. In Fig.9-(c), we                    (i)  we  initialize  the  iPEPS  ansatz  by  competitive  ordered
+show the log-linear plot of the spin-spin correlation function                    states in the vicinity of the critical point, (ii) ﬁnd where the
+versus large distance r ≫  1.   The slopes reveal the inverse                     energies become equal for different values of bond dimension
+of the spin correlation lengthξ−1s   . ξs increases signiﬁcantly                  D and (iii) check whether the order parameters remain non-
+by increasing the bond-dimensionD as expected in a critical                       zero. As shown in Fig.10-(c, d, e), we have compared the en-
+                                                                                                                                                           9
+
+ergies internalized by columnar VBS and AFM Stripe states
+atJ2 ={0.60, 0.61, 0.62}. We observe that energies of states
+with different initializations at the point J2  =  0.61 become
+almost equal, but forJ2  ={0.60, 0.62}, the columnar VBS
+and the AFM Stripe respectively provide lower energy. Thus,
+we conclude that they cross aroundJ2 = 0.61.  At this point,
+the order parameters for both states remain ﬁnite, as shown in
+in Fig.10-(f). For columnar VBS and AFM Stripe, we respec-
+tively obtain in the large-D limit (∆Ty, ∆Tx)≈ (0.24, 0.01)
+and m ≈  0.21.   Therefore,  the  transition  occurring Jc22    =
+0.610(3) is of the ﬁrst order.
+
+
+
+             V.    DISCUSSION AND CONCLUSION
+
+   In  this  paper,  we  have  addressed  two  main  obstacles  re-
+garding the iPEPS ansatz:  (i) how to improve iPEPS update
+schemes  in  the  presence  of  second-neighbor  interactions43
+and (ii) how to automatically select relevant symmetry sec-
+tors  (in  the  case  of  continuous  symmetry)  without  losing
+accuracy.46  We  considered  the  ﬁrst  issue  by  introducing  an
+‘improved’ update scheme based on positive approximant and
+reduced-tensor application.  The update scheme signiﬁcantly
+accelerates the convergence rate and also improves the accu-
+racy/stability in comparison with previous schemes.42,45     For
+the second issue,  a simple strategy is introduced to pick up
+relevant  symmetry  sectors  so  that  the  accuracy  remains  the
+same as non-symmetric cases.  We also showed that taking a
+non-homogeneous structure for all virtual bonds is crucial in
+the  case  of  the U(1)-symmetric  iPEPS  ansatz—which  does
+not seem to be the case for ﬁnite symmetry groups.
+   We utilize ourU(1)-symmetric iPEPS ansatz to investigate
+the ground-state phase diagram of the J1−J2  SHM on the
+square lattice.  A N´eel phase is found for J2 <  0.53 by ob-                    FIG. 10.  (Color online) (a,b) Schematic pattern ofJ1 bond-energy
+serving a non-zero value of the magnetically order parame-                       atJ2 = 0.6 andJ2 = 0.62 for bond dimensionD = 8. (c,d,e) The
+ter  in  the  large-D  limit.   In  the  range 0.53 < J2 <  0.61,                U(1)-symmetric iPEPS ground-state energy initialized by N´eel and
+by studying the lattice symmetry breaking order parameters,                      Stripe states atJ2 ={0.60, 0.61, 0.62}, respectively. (d) The order
+we ﬁnd that a columnar VBS phase is established.  The point                      parameters ∆Ty andm at the pointJ2 = 0.61.  It shows both N´eel
+Jc12   = 0.53 represents a deconﬁned N´eel-VBS quantum criti-                    and AFM Stripe states exists at this point.
+cal point, as conﬁrmed by vanishing the order parameters and
+divergent behavior of the characteristic correlation length and
+spin correlation length, i.e.,ξ∼ D1.2.  This result is consis-                   and ξd ∼ D0.5,  respectively.   A  very  recent SU(2)-iPEPS
+tent with that of DMRG studies:  accurateSU(2)-symmetric                         study41 has suggested that spin correlation length diverges lin-
+DMRG32 estimates the transition point≈> 0.50, while a very                       early with environment bond dimensionχ,ξs∼χ (although,
+recent U(1)-symmetric DMRG study34  based on level spec-                         in contrast, we do not observe any strong dependency onχ in
+troscopy has predicted the transition to be≈ 0.52, although a                    our calculations).
+small window of possible gapless spin-liquid is suggested in
+this work. Our ﬁndings improve the result of ﬁnite-size PEPS                        The  pattern  of  local  nearest  neighboring  bond  energy  re-
+study40  which obtained a critical point around≈  0.57.  The                     veals that the nature of the VBS order is of the columnar type.
+main reason for such difference may come from the lack of                        The associated VBS order parameter increases monotonically
+the ﬁnite-D extrapolation in Ref.40.                                             up to the pointJ2≈ 0.61, where a ﬁrst-order phase transition
+   We  have  studied  dimer-dimer  and  spin-spin  correlation                   occurs. In comparison with the plaquette VBS order predicted
+functions  to  compare  the  associated  critical  exponents  with               by DMRG simulations, both phases seem to be quite compet-
+that  of  theJ -Q  model,  i.e. ηJ -Q ∼  0.26.   Our  estimated                  itive.   We have estimated transition point at J2  =  0.610(3)
+dimer and spin anomalous exponents,ηs∼ 0.6 andηd∼ 1.9,                           based on hysteresis analysis. At this point both associated or-
+show deviation from that value. That observation is also man-                    der parameters of the columnar VBS and the AFM Stripe are
+ifested  in  the  divergent  behavior  of  the  correlation  lengths:            non-zero.
+the spin and dimer correlation lengths diverge asξs∼ D1.2                           Our study clearly shows that the iPEPS ansatz ﬁnds a non-
+                                                                                                                                                                            10
+
+zero N´eel order parameter in the range of 0.45< J2 <  0.5,                                direction of further studies.
+where DMRG studies predict a possible gapless phase.  It is
+an interesting direction to improve both methods further to ob-
+tain more accurate estimation of the relevant order parameters
+and reach a rigorous conclusion for that phase. A natural next                                                      ACKNOWLEDGMENTS
+step is to apply the method, determining relevant symmetric
+sectors, to theSU(2)-symmetric iPEPS ansatz, which might
+improve the accuracy similar to the U(1) case.  In addition,                                  We thank Shou-Shu Gong for stimulating discussions.  We
+for models with long-range interactions, such asJ1−J2−J3                                   also acknowledge Mac Lee for reading the manuscript.  This
+Heisenberg models, an efﬁcient generalization of the update                                research is supported by National Science Foundation Grants
+scheme is needed.   Furthermore,  using the U(1)-symmetric                                 PREM  DMR-1205734  and  DMR-1408560.   We  use  Uni10
+iPEPS ansatz for larger-spin systems (deﬁned on different ge-                              library,58  an  open-source  library,  to  build  and  perform  the
+ometries) to characterize different quantum phases is another                              iPEPS algorithms introduced in this paper.
+
+
+
+
+
+
+
+ 1  L. Balents,Nature              464, 199 (2010).                                        26  L. Wang, D. Poilblanc, Z.-C. Gu, X.-G. Wen,  and F. Verstraete,
+ 2  L.  Savary  and  L.  Balents,Reports  on  Progress  in  Physics               80,         Phys. Rev. Lett. 111, 037202 (2013).
+   016502 (2016).                                                                          27  S. Sachdev and R. N. Bhatt,Phys. Rev. B           41, 9323 (1990).
+ 3  X. G. Wen and Q. Niu,Phys. Rev. B        41, 9377 (1990).                              28  R. R. P. Singh, Z. Weihong, C. J. Hamer,   and J. Oitmaa,Phys.
+ 4  N. Read and S. Sachdev,Phys. Rev. Lett.  66, 1773 (1991).                                 Rev. B 60, 7278 (1999).
+ 5  I. Afﬂeck, T. Kennedy, E. H. Lieb,  and H. Tasaki,Phys. Rev. Lett.                     29  A. V. Chubukov and T. Jolicoeur,Phys. Rev. B  44, 12050 (1991).
+   59, 799 (1987).                                                                         30  V. Murg, F. Verstraete,  and J. I. Cirac,Phys. Rev. B           79, 195119
+ 6  N. Read and S. Sachdev,Phys. Rev. Lett.  62, 1694 (1989).                                 (2009).
+ 7  N. Read and S. Sachdev,Phys. Rev. B  42, 4568 (1990).                                  31  M. Sadrzadeh,  R. Haghshenas,  S. S. Jahromi,   and A. Langari,
+ 8  T.    Senthil,     A.    Vishwanath,     L.    Balents,     S.    Sachdev,                Phys. Rev. B 94, 214419 (2016).
+   and     M.     P.     A.     Fisher,    Science      303,     1490     (2004),          32  S.-S. Gong, W. Zhu, D. N. Sheng, O. I. Motrunich,  and M. P. A.
+   http://science.sciencemag.org/content/303/5663/1490.full.pdf.                              Fisher,Phys. Rev. Lett.  113, 027201 (2014).
+ 9  X.  Chen,  Z.-C.  Gu,   and  X.-G.  Wen,Phys.  Rev.  B      82,  155138                33  H.-C. Jiang,  H. Yao,   and L. Balents,Phys. Rev. B              86, 024424
+   (2010).                                                                                    (2012).
+10  X.-G.  Wen,  Quantum  ﬁeld  theory  of  many-body  systems:  from                      34  L.  Wang  and  A.  W.  Sandvik,arXiv  preprint  arXiv:1702.08197
+   the  origin  of  sound  to  an  origin  of  light  and  electrons  (Oxford                 (2017).
+   University Press, Oxford, 2007).                                                        35  W.-J. Hu, F. Becca, A. Parola,   and S. Sorella,Phys. Rev. B              88,
+11  X.  Chen,  Z.-C.  Gu,   and  X.-G.  Wen,Phys.  Rev.  B      83,  035107                   060402 (2013).
+   (2011).                                                                                 36  S.    Morita,     R.    Kaneko,        and    M.    Imada,Journal    of
+12  R.  Melzi,  P.  Carretta,  A.  Lascialfari,  M.  Mambrini,  M.  Troyer,                   the     Physical     Society     of     Japan     84,     024720     (2015),
+   P. Millet,  and F. Mila,Phys. Rev. Lett.          85, 1318 (2000).                         http://dx.doi.org/10.7566/JPSJ.84.024720.
+13  R. Nath, A. A. Tsirlin, H. Rosner,   and C. Geibel,Phys. Rev. B                        37  A. W. Sandvik,Phys. Rev. B               85, 134407 (2012).
+   78, 064422 (2008).                                                                      38  L. Wang, Y.-J. Kao,  and A. W. Sandvik,Phys. Rev. E               83, 056703
+14  T.  Koga,  N.  Kurita,  M.  Avdeev,  S.  Danilkin,  T.  J.  Sato,    and                  (2011).
+   H. Tanaka,Phys. Rev. B           93, 054426 (2016).                                     39  M. Lubasch, J. I. Cirac,  and M.-C. Bauls,New Journal of Physics
+15  L.     B.     IOFFE     and     A.     I.     LARKIN,International                        16, 033014 (2014).
+   Journal      of      Modern      Physics      B      02,      203      (1988),          40  L. Wang, Z.-C. Gu, F. Verstraete,   and X.-G. Wen,Phys. Rev. B
+   http://www.worldscientiﬁc.com/doi/pdf/10.1142/S0217979288000160.                           94, 075143 (2016).
+16  M. E. Zhitomirsky and K. Ueda,Phys. Rev. B          54, 9007 (1996).                   41  D. Poilblanc and M. Mambrini,Phys. Rev. B                  96, 014414 (2017).
+17  L. Capriotti and S. Sorella,Phys. Rev. Lett.             84, 3173 (2000).              42  P. Corboz,  R. Or´us,  B. Bauer,   and G. Vidal,Phys. Rev. B        81,
+18  K. Takano, Y. Kito, Y.  ¯Ono,   and K. Sano,Phys. Rev. Lett.          91,                 165104 (2010).
+   197202 (2003).                                                                          43  P.  Corboz,  J.  Jordan,   and  G.  Vidal,Phys.  Rev.  B         82,  245119
+19  M. Mambrini, A. L¨auchli, D. Poilblanc,  and F. Mila,Phys. Rev.                           (2010).
+   B 74, 144422 (2006).                                                                    44  H. N. Phien, J. A. Bengua, H. D. Tuan, P. Corboz,  and R. Or´us,
+20  L. Capriotti, F. Becca, A. Parola,  and S. Sorella,Phys. Rev. Lett.                       Phys. Rev. B 92, 035142 (2015).
+   87, 097201 (2001).                                                                      45  P. Corboz and F. Mila,Phys. Rev. B          87, 115144 (2013).
+21  G.-M.  Zhang,  H.  Hu,   and  L.  Yu,Phys.  Rev.  Lett.     91,  067201                46  B. Bauer, P. Corboz, R. Or´us,   and M. Troyer,Phys. Rev. B  83,
+   (2003).                                                                                    125106 (2011).
+22  J. Sirker, Z. Weihong, O. P. Sushkov,  and J. Oitmaa,Phys. Rev. B                      47  F. Verstraete, V. Murg,  and J. Cirac,Advances in Physics           57, 143
+   73, 184420 (2006).                                                                         (2008),http://dx.doi.org/10.1080/14789940801912366.
+23  R. Darradi, O. Derzhko, R. Zinke, J. Schulenburg, S. E. Kr¨uger,                       48  R. Ors,Annals of Physics        349, 117  (2014).
+   and J. Richter,Phys. Rev. B  78, 214415 (2008).                                         49  S. Singh, R. N. C. Pfeifer,  and G. Vidal,Phys. Rev. A        82, 050301
+24  K. S. D. Beach,Phys. Rev. B            79, 224431 (2009).                                 (2010).
+25  J. Richter and J. Schulenburg,The European Physical Journal B                          50  S. Singh, R. N. C. Pfeifer,  and G. Vidal,Phys. Rev. B        83, 115125
+   73, 117 (2010).                                                                            (2011).
+                                                                                                                                                                         11
+
+
+                                                                                         61  Y.-K. Huang, P. Chen,   and Y.-J. Kao,Phys. Rev. B         86, 235102
+                                                                                             (2012).
+                                                                                         62  Our results support a divergent behavior for the dimer correlation
+                                                                                             length at the critical pointJ2∼ 0.53. However, in order to obtain
+                                                                                             a more rigorous conclusion, to show that it does not tend to a ﬁnite
+                                                                                             value in theD→∞ limit, the larger bond dimension is required,
+                                                                                             which is beyond our current capability.
+                                                                                         63  The  typical  behavior  of  correlation  function,  critical  exponents
+                                                                                             and  correlation  length  are  almost  the  same  in  the  range J2 ∼
+                                                                                             0.5−0.53. So, we mainly rely on vanishing N´eel order parameter
+                                                                                             to estimate the critical point.
+                                                                                         64  J.  Lou,  A.  W.  Sandvik,   and  N.  Kawashima,Phys.  Rev.  B              80,
+                                                                                             180414 (2009).
+
+FIG. 11.  (Color online) The extrapolated data points for the corre-
+lation function.  (a) The spin-spin correlation function versus bond
+dimension 1/D for different value of r.  A linear ﬁt is used to es-
+timate the extrapolate data in the D→∞.  (b) Log-linear plot of                             Appendix A: Extrapolated data for the correlation functions
+the dimer-dimer correlation function versus distancer, where slopes
+show inverse of the correlation lengthξ−1d   .
+                                                                                             In this section, we provide further data points of the corre-
+                                                                                         lation functions and discuss the extrapolation procedure used
+51  H.  C.  Jiang,  Z.  Y.  Weng,   and  T.  Xiang,                                      in the estimation of the critical exponents.   In order to esti-
+                                                Phys.  Rev.  Lett.            101,       mate, e.g., the spin critical exponent, we ﬁrst obtain the spin-
+   090603 (2008).                                                                        spin correlation functionCst (r) for the large bond dimensions
+52  Z.-C. Gu, M. Levin,   and X.-G. Wen,Phys. Rev. B      78, 205116
+   (2008).                                                                               D∼ 5− 8.  Then, we use a linear ﬁt (in 1/D) to extrapolate
+53  Z. Y. Xie, J. Chen, M. P. Qin, J. W. Zhu, L. P. Yang,  and T. Xiang,                 Cst (r) in the D→∞ limit;  As depicted in Fig.11-(a), we
+   Phys. Rev. B 86, 045139 (2012).                                                       have plottedCst (r) as a function of 1/D and have shown the
+54  R. Or´us,Phys. Rev. B      85, 205117 (2012).                                        linear ﬁts for different values of distancer∼ 6− 12.  A lin-
+55  R. Or´us and G. Vidal,Phys. Rev. B        80, 094403 (2009).                         ear ﬁt seems to provide reliable estimation of the extrapolated
+56  T. Nishino and K. Okunishi,Journal of the Physical Society of                        data points.  We ﬁnally use the these data points to estimate
+   Japan 66, 3040 (1997),https://doi.org/10.1143/JPSJ.66.3040.                           the exponents as shown in Fig.9-(a).
+57  A. W. Sandvik,Phys. Rev. B               56, 11678 (1997).
+58  Y.-J. Kao, Y.-D. Hsieh,  and P. Chen,Journal of Physics: Confer-                         We  also  report  in  Fig.11-(b),  the  log-linear  plot  of  the
+   ence Series 640, 012040 (2015).                                                       dimer-dimer correlation function versus large distancer≫ 1.
+59  M. Suzuki,Physics Letters A             146, 319  (1990).                            The  slopes  reveal  the  inverse  of  the  spin  correlation  length
+60  P.  Corboz,  T.  M.  Rice,    and  M.  Troyer, Phys.  Rev.  Lett.   113,             ξ−1d   , which seems to weakly depend onD. We use the slopes
+   046402 (2014).                                                                        in Fig.9-(d) to study D-dependence behavior of    ξd.

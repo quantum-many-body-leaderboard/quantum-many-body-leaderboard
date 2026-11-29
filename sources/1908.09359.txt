@@ -1,0 +1,866 @@
+     Accurate simulation for ﬁnite projected entangled pair states in two dimensions
+
+                         Wen-Yuan  Liu,1  Yi-Zhen  Huang,2  Shou-Shu  Gong,3  and  Zheng-Cheng  Gu1
+         1Department  of  Physics,  The  Chinese  University  of  Hong  Kong,  Shatin,  New  Territories,  Hong  Kong,  China
+                  2Wilczek  Quantum  Center  and  Key  Laboratory  of  Artiﬁcial  Structures  and  Quantum  Control,
+                   School  of  Physics  and  Astronomy,  Shanghai  Jiao  Tong  University,  Shanghai  200240,  China
+                                 3Department  of  Physics,  Beihang  University,  Beijing  100191,  China
+
+                   Based on the scheme of variational Monte Carlo sampling, we develop an accurate and eﬃcient
+                two-dimensional tensor-network algorithm to simulate quantum lattice models.  We ﬁnd that Monte
+                Carlo sampling shows huge advantages in dealing with ﬁnite projected entangled pair states, which
+                allows signiﬁcantly enlarged system size and improves the accuracy of tensor network simulation.
+                We demonstrate our method on the square-lattice antiferromagnetic Heisenberg model up to 32×32
+                sites, as well as a highly frustratedJ1−J2 model up to 24× 24 sites.  The results, including ground
+                state energy and spin correlations, are in excellent agreement with those of the available quantum
+                Monte Carlo or density matrix renormalization group methods.  Therefore, our method substantially
+                advances the calculation of 2D tensor networks for ﬁnite systems, and potentially opens a new door
+                towards resolving many challenging strongly correlated quantum many-body problems.
+
+                PACS numbers:
+
+
+                     I.    INTRODUCTION                                       fer  from  small  system  size,  a  breakthrough  in  PEPS
+                                                                              methodology  is  urgently  desired  for  understanding  2D
+  Tensor network states (TNSs) are fundamentally im-                          correlated systems as well as relevant applications such as
+portant  in  modern  physics.    They  provide  us  a  very                   in machine learning [39–45]. Among various optimization
+powerful  and  eﬃcient  way  to  encode  the  low-energy                      algorithms,  variational  Monte  Carlo  (VMC)  sampling
+physics  of  complex  quantum  systems  based  on  their                      may  provide  an  elegant  framework  to  overcome  the
+local  entanglement  structure  [1–10],  and  have  led  to                   above  major  diﬃculties.     In  the  VMC  scheme,   the
+great  success  in  condensed  matter  physics  and  classi-                  computational  cost  is  reduced  to O(D6)  and  memory
+cal  statistic  physics  [11–13],   for  instance,   simulating               cost  is  reduced  to O(D4),  because  one  only  needs  to
+quantum  many-body  systems  [14–17]  and  classifying                        deal  with  single-layer  tensor  networks.   It  also  allows  a
+topological  phases  of  quantum  matter  [18–22].    TNSs                    gradient-based method for accurate optimization, and all
+have also been extensively applied in many other physical                     kinds  of  physical  observables  can  be  evaluated  by  MC
+areas including quantum ﬁeld theories [23–26], quantum                        sampling with the aid of massive parallelization [75,76].
+circuits  [27–31],   quantum  error  corrections  [32, 33],                   The proof-of-principle combination of VMC and TNS has
+holography duality [34,35], ab-initial calculations [36–38]                   been demonstrated in one and two dimensions [75,76].
+and others.  More recently they have even been expanded                       However, in the last decade this scheme has received little
+to  the  ﬁelds  of  artiﬁcial  intelligence  such  as  machine                attention [77–80].  Recent studies show one can deal with
+learning [39–45] and language models [46,47].                                 systems up to 16× 16 [78,79], but it is very challenging
+  Unfortunately, the power of the 2D TNSs, speciﬁcally,                       to compute larger systems because of the heavy cost of
+the projected entangled pair states (PEPS), is seriously                      MC sampling.  The potential power of this approach is
+hindered due to their complexity, unlike the huge success                     far from clear.
+of one-dimensional matrix product states (MPS) [1,11,                            In this paper, we show that the optimized VMC-PEPS
+48].  The ﬁrst challenge is the extremely expensive com-                      method can be very powerful and provides an excellent
+putational  cost  for  accurate  simulation,  whose  scaling                  solution to the above issues.  By exploiting the intrinsic
+is  at  least  as  high  as O(D10)  on  the  square  lattices  in             advantages  of  MC  sampling,  we  dramatically  speed  up
+conventional  double-layer  contraction  schemes  [5, 49–                     the  MC  sampling  eﬃciency  and  naturally  incorporate
+57],  where  D  is  the  bond  dimension  determining  the                    it  with  spin  symmetry,  resulting  in  huge  improvements
+representation  ability  of  PEPS.  There  are  two  more                     for the tensor network calculations.  Based on the spin-
+diﬃculties in the practical application of PEPS: general                      1/2 J1-J2  Heisenberg model on square lattices,  we ﬁrst
+setting of the optimization scheme and evaluation of the                      demonstrate our method in two cases:  the unfrustrated
+expectation values of physical observables such as long-                      case up to 32× 32,  which can be unbiasedly simulated
+distance correlations [49].  Furthermore, the memory cost                     by  the  quantum  Monte  Carlo  (QMC)  method  [81, 82],
+is a potential bottleneck because it scales as O(D8).                         and  the  frustrated  case  up  to  8× 28  where  QMC  fails
+  To  overcome  these  challenges,  various  concepts  and                    but the density matrix renormalization group (DMRG)
+algorithms  have  been  developed  [50–74].   However,  the                   method  works  well  [83].   The  obtained  results  for  both
+computational cost for accurate PEPS simulation of 2D                         frustrated and unfrustrated cases agree excellently with
+systems  still  severely  limits  the  application  of  PEPS.                 available  QMC  and  DMRG  results.   Finally,  to  further
+In  particular,  as  the  MPS-based  methods  strongly  suf-                  demonstrate the power of our method,  we simulate the
+                                                                                                                                                 2
+
+frustrated  case  up  to  24× 24,  where  both  DMRG  and                   The energy gradients with respect to tensor elements read
+QMC fail.  Therefore, our VMC-PEPS method provides                            ∂Etot
+a  powerful  way  to  resolve  many  long-standing  hard                      ∂Asklrud  =⟨Gsklrud(S)Eloc(S)⟩−⟨Gsklrud(S)⟩⟨Eloc(S)⟩,  (5)
+2D  quantum  many-body  problems  as  well  as  machine                     where⟨···⟩ denotes the MC average. Gsklrud is deﬁned as
+learning-related problems [39].
+  The rest of this paper is organized as follows.  In Sec.II,                      Gsklrud(S) =     1     ∂Ψ(S)
+we  ﬁrst  review  the  scheme  of  VMC-PEPS  method  and                                          Ψ(S)    ∂Asklrud  =     1Ψ(S)∆sklrud(S) ,     (6)
+introduce  the  sequetially  ﬂipping  approach  to  generate                where ∆sklrud(S) is the element of
+sampling  conﬁgurations.   Next  we  show  an  example  to                                ∆sk(S) = Tr(···Ask−1
+compute the ground state of Heisenberg model with 32×                                                            k−1Ask+1k+1··· ),              (7)
+32 sites by gradient optimization method, and compare                       which  is  a  four-index  tensor  obtained  by  contracting  a
+the Heisenberg model results with QMC and analyze the                       single-layer  tensor  network,  which  excludes  the  tensor
+ﬁnite  size  scaling  with  open  boundary  conditions.    In               Askk    located  on  site k  on  the  ﬁxed  conﬁguration |S⟩.
+Sec.III, we apply our algorithm to frustrated models.  We                   Therefore,  the energy and its gradients with respect to
+ﬁrst  consider  the  square-lattice  frustrated J1-J2  model                tensor elements can be evaluated by MC sampling, which
+up  to  24×  24  sites,   and  compare  the  results  with                  can be used to optimize PEPS.
+DMRG or other available results.  Then we present some                         In the MC sampling, we can enforce∑kszk = 0 for the
+examples  to  demonstrate  the  generality  of  our  method                 spin conﬁgurations if the ground state of a given spin-1/2
+on  the  furstrated  models  on  triangular  and  kgaome                    system lives in the Sztot  = 0 sector.  Generating conﬁg-
+lattices.   In  Sec.IV,  we  dicuss  the  advantages  of  ﬁnite             urations  plays  a  crucial  role  in  the  eﬃciency  of  VMC
+PEPS algorithms and potential applications to machine-                      methods.  A popular way to perform the MC sampling
+learning problems.                                                          is randomly choosing a nearest-neighbor antiparallel spin
+                                                                            pair (NNASP) ﬂipping the chosen spin pair to generate
+                                                                            trial conﬁgurations [84]. Assuming the trial conﬁguration
+                  II.    THE ALGORITHM                                      |Sβ⟩ is obtained by ﬂipping an NNASP which is randomly
+                                                                            chosen  from  the  given  conﬁguration |Sα⟩,  we  can  get
+                 A.    Monte Carlo Sampling                                 the number of all NNASPs for|Sα⟩ and|Sβ⟩, supposing
+                                                                            they areKα andKβ, respectively.  Because each NNASP
+                                                                            of|Sα⟩  will  be  randomly  chosen  with  the  same  chance
+  For a quantum spin model on a square lattice with size                    1/Kα, the trial conﬁguration|Sβ⟩ will be accepted with
+N =Ly×Lx, the wave function in the form of PEPS with                        Metropolis’ probability
+a bond dimension D is given as follows [5]:                                                             [                     ]
+                P∑                                                                           Pr = min     1,|Ψ(Sβ)|2/Kβ          .                 (8)
+    |Ψ⟩ =              Tr(As11 As22 ···AsNN  )|s1s2···sN⟩,      (1)                                          |Ψ(Sα)|2/Kα
+
+            s1···sN=1                                                       The next necessary step is to pick a random number r
+where Askk   = Ak(sk,l,r,u,d) is a rank-5 tensor residing                   from  a  uniform  distribution  on  the  interval  [0, 1)  and
+on  site k,  with  one  physical  index sk  whose  degree  of               compare it with Pr.  If r < Pr,|Sβ⟩ will be accepted as
+freedom  is P  and  four  virtual  indices l,r,u  and d  con-               a new conﬁguration; otherwise|Sβ⟩ will be rejected and
+necting to four nearest-neighbor sites.  The dimensions of                  the original conﬁguration|Sα⟩ will be kept.  Normally we
+the virtual indices are D.  Without loss of generality, we                  deﬁne a MC sweep as N  such ﬂip attempts where N  is
+assume all elements of Askk   are real numbers throughout                   system size, so that all spins are ﬂipped on average, which
+this paper.                                                                 can  dramatically  reduce  autocorrelation  lengths  [84].
+  For a given TNS, the physical quantities can be com-                      The physical quantities such as energy will be measured
+puted by using MC sampling over the spin conﬁgurations,                     after  each  MC  sweep.    It  is  easy  to  verify  that  the
+which was ﬁrst introduced in Ref. [75,76], based on MPS                     leading cost for generating MC sampling conﬁgurations
+or string-bond states.  Then this scheme was applied to                     isO(N2D4D2c) in each MC sweep, whereN is the system
+PEPS[77,78].  The total energy reads:                                       size  and Dc  is  the  cutoﬀ  bond  dimension  during  the
+        Etot =⟨Ψ|H|Ψ⟩               ∑|Ψ(S)|2Eloc(S) ,      (2)              contraction process.
+                   ⟨Ψ|Ψ⟩    =  1Z                                              To  accelerate  the  MC  sampling,  here  we  introduce  a
+                                     S                                      fast conﬁguration-generating method with cost scaling as
+where the local energy term Eloc(S) is deﬁned as                            O(ND4D2c).  Instead of randomly choosing spin pairs to
+                Eloc(S) =∑        Ψ(S′)                                     ﬂip,  we  successively  generate  conﬁgurations  by  visiting
+                                   Ψ(S)⟨S′|H|S⟩.                (3)         the  spin  pairs  in  the  order  of  lattice  bonds.    In  this
+                              S′                                            case, the trial conﬁguration|Sb⟩ obtained by ﬂipping an
+Here  Ψ(S)  is  the  coeﬃcient  of  the  conﬁguration|S⟩  =                 antiparallel spin pair from the current conﬁguration|Sa⟩
+|s1s2···sN⟩ with the form of                                                is accepted with a Metropolis probability
+           Ψ(S) =⟨S|Ψ⟩ = Tr(As11 As22 ···AsNN  ) ,          (4)                                            [               ]
+and Z is the normalization factor with Z =∑                                                     Ps = min     1,|Ψ(Sb)|2|Ψ(Sa)|2.                    (9)
+                                                          S|Ψ(S)|2.
+                                                                                                                                                  3
+
+Similar  to  the  random  ﬂipping  case,  we  need  pick  a                 the number of variables in a D=8 PEPS wave function
+random  number r  from  a  uniform  distribution  on  the                   is as large as about 7.5× 106, which is a great challenge
+interval [0, 1) and compare it withPs.  Ifr<Ps,|Sb⟩ will                    for  optimization.   Not  only  the  cost  is  huge,  but  also
+be accepted as a new conﬁguration; otherwise|Sb⟩ will be                    it  may  be  trapped  into  local  minima.    To  overcome
+rejected and the original conﬁguration|Sa⟩ will be kept.                    this  problem,   we  ﬁrst  use  the  simple  update  (SU)
+We  can  visit  all  of  the  bonds  sequentially  and  attempt             imaginary time evolution method to get a rough ground
+to ﬂip all encountered antiparallel spin pairs residing on                  state  for  initialization  [58],   and  then  use  stochastic
+lattice bonds according to the probability Eq. (9).  Such a                 gradient descent method for further optimization to get
+procedure can also be deﬁned as an MC sweep, in which                       an accurate ground state [75,78].
+all spins are ﬂipped on average.  Then we can measure                          In the stochasitic gradient optimization method, each
+the  observables  after  each  MC  sweep  to  reduce  the                   tensor  is  evolved  by  a  random  amount  in  the  opposite
+autocorrelation lengths. Compared with the random visit                     direction of the corresponding energy gradient [75,78],
+scheme, the cost of an MC sweep for sequential visiting                                                                       ( ∂Etot    )
+can be reduced to O(ND4D2c) by storing some auxiliary                          Asklrud(i + 1) =Asklrud(i)−r·δ(i)· sgn                      .    (10)
+tensors, which dramatically improves the eﬃciency.  We                                                                          ∂Asklrud
+would like to stress that all kinds of lattice bonds must be
+swept including both horizontal and vertical bonds, and                     Herei is the number of evolution step, andr is a random
+only sweeping one or the other will not produce correct                     number  in  the  interval  [0, 1)  for  each  tensor  element
+results.  The underlying reason is most likely related to                   Asklrud.   The  parameter δ(i)  is  the  step  length,  setting
+the violation of ergodicity.                                                the variation range for an element.
+  As  a  direct  comparison,  we  show  the  energy  conver-                   Assuming  the  optimization  step  number  is I   and
+gence  versus  MC  sweeps  of  the  two  diﬀerent  visiting                 MC  sweep  number  is M,  the  algorithm  structure  of
+schemes  for  8×  8  Heisenberg  model  with D   =   8,                     the  gradient  optimization  method  can  be  described  as
+shown  in  Fig.1.   Here  we  use    Dc  =  24  to  ensure  the             follows:
+cutoﬀ  convergence  for  contraction.    It  shows  that  in
+both  cases  the  energies  converge  very  fast,  and  after               Algorithm 1 VMC-PEPS
+about 20000 MC sweeps they converge with errors about                        1:  procedure VMC-PEPS(A)       ⊿ Input tensors A
+10−5  even  smaller,  and  the  two  schemes  give  the  same                2:      while i≤I do    ⊿ I is optimization step number
+converged  values −0.619019  after  120000  MC  sweeps.                      3:           while m≤M do    ⊿ M  is MC sweep number
+This  demonstrates  the  correctness  of  the  sequentially                  4:                  generateConﬁguration(Sm)    ⊿ Metropolis’
+visiting scheme.                                                                 algorithm
+  On  the  other  hand,  we  ﬁnd  a  not  very  large Dc  can                5:                  Ψ(Sm)=contractNetwork(Sm) ⊿  contracting a
+be good enough to produce correct probability distribu-                          single-layer tensor network with the conﬁguration Sm
+tions  when  generating  coﬁgurations,  which  can  further                  6:                while ⟨S′n|H|Sm⟩⁄= 0 do ⊿ sum over possible
+signiﬁcantly  speed  up  the  MC  sampling.   Our  method                        S′n
+                                                                             7:                       Ψ(S′n)=contractNetwork(S′n)
+involves  two  steps  when  evaluating  observables  such  as                8:          Eloc(Sm) =Eloc(Sm) +  Ψ(S′n)
+energies:  Generating  conﬁgurations  and  computing  the                                                                    Ψ(Sm)⟨S′n|H|Sm⟩ ⊿
+local energy Eloc(S).  The costs of both are dominated                           Compute energy terms
+by contracting a single-layer tensor network to get Ψ(S)                     9:                end while
+                                                                            10:        Gsklrud(Sm)=contractDefectNetwork(Sm, k)  ⊿
+scaling asO(D4D2c), andDc = 3D always works very well                            Compute gradient terms
+in practical calculations for a spin-1/2J1−J2 model.  We                    11:        Etot =Etot +Eloc(Sm)
+observe  that  the  extremely  accurate  value  of  the  ratio              12:        P1 =P1 +Gsklrud(Sm)∗Eloc(Sm)
+R  = |Ψ(Sb)|2|Ψ(Sa)|2   in  Eq.  (9)  is  not  very  necessary  in  the     13:        P2 =P2 +Gsklrud(Sm)
+process  of  generating  conﬁgurations,  since  it  is  merely              14:           end while
+used to compare with a random number.  This exhibits                        15:     Etot =Etot/M; P1 =P1/M; P2 =P2/M
+the intrinsic advantage of MC sampling.  Generally,  we                     16:     P2 =P2∗Etot; ∂Etot∂Asklrud  =P1−P2  ⊿  get gradient
+always  set Dc1  =  2D  to  generate  conﬁgurations  and                         for site k                                          (         )
+                                                                            17:     Asklrud(i + 1) =Asklrud(i)−r∗δ(i)∗ sgn              ∂Etot     ⊿
+Dc2  =  3D  to  compute Eloc(S)  for  both  unfrustrated                                                                               ∂Asklrud
+and frustrated cases.  The convergence of Dc1 andDc2 is                          update tensors
+shown in the Appendices.                                                    18:      end while
+                                                                            19:  end procedure
+
+
+                  B.    Optimization method                                    Figure2shows the optimization process for a 32    × 32
+                                                                            square  AFM  Heisenberg  model  with D=8.    We  start
+  Now  we  turn  to  the  optimization  of  the  PEPS.  Op-                 from the PEPS obtained by the simple update method.
+timizing the PEPS wave functions is a very intractable                      The  number  of  MC  sweeps  is  ﬁxed  at  45000  for  each
+problem.   For  example,  considering  a  spin-1/2  32× 32                  gradient  optimization  step.    In  the  ﬁrst  25  steps,  the
+square system on the open boundary condition (OBC),                         step length δ(i) is set as 0.005.  We can see the energy
+                                                                                                                                                     4
+
+                                                                              spin  symmetries  of  a  given  spin-1/2  system  can  be
+                                                                              incorporated  into  MC  sampling  [75, 85].   For  example,
+                                                                              the spin inversion symmetry (SIS) can be used to get a
+                                                                              symmetrized  wave  function|Φ⟩  when  the  optimization
+                                                                              is ﬁnished by Φ(S) = Ψ(S) + Ψ( ¯S) where S,  ¯S  denote
+                                                                              the  conﬁgurations |S⟩  = |s1s2···sN⟩  and | ¯S⟩  = |−
+                                                                              s1,−s2,··· ,−sN⟩,  respectively.   In  general,  the  results
+                                                                              obtained by|Φ⟩ are slightly more accurate than those of
+                                                                              |Ψ⟩.   When  not  otherwise  speciﬁed,  all  observables  are
+                                                                              evaluated with the new weight|Φ(S)|2  throughout this
+                                                                              paper.
+
+
+
+                                                                                      C.    Heisenberg model on square lattices
+
+FIG.   1:    The   comparison   of   energy   convergence   versus
+MC   sweeps   between   randomly   visiting   (black   line)   and
+sequentially  visiting  (red  line)  scheme  for  8× 8  Heisenberg
+model with D=8.  The blue dash line denotes the reference
+energy−0.619019.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                              FIG.  3:  Errors  of  ground  state  energy  per  site  and  square
+                                                                              magnetization  for  Heisenberg  model  for L  =  8− 32.   The
+                                                                              red symbols denote the energy without (open dots) and with
+                                                                              (solid  squares)  spin  inversion  symmetry.   The  blue  symbols
+                                                                              denote corresponding magnetization.  QMC and PEPS results
+                                                                              are listed in Table.  IV.
+FIG.   2:    The   energy   per   site   varies   with   the   gradient          The  Heisenberg  model  on  an L× L  square  lattice
+optimization  steps  for  32×32  AFM  Heisenberg  model  using
+PEPS D  = 8.  (a)  In the ﬁrst 25 steps,  set the step length                 provides  an  excellent  test  bed  for  benchmark,  which  is
+δ(i)=0.005;  In  the  next  65  steps,  set δ(i)=0.002;  From  the            unfrustrated  and  can  be  unbiasedly  simulated  by  the
+91-th step to the 150-th step, set δ(i)=0.001;  In the last 20                QMC  method  [81, 82].   We  compute  the  ground  state
+steps,  set δ(i)=0.0005.  (b) The energy variation in the last                energy E = Etot/N  and square magnetization m2(k) =
+20 steps.                                                                      1
+                                                                              N2∑ij⟨Si· Sj⟩eik·(ri−rj)  with D=8  for L  =  8− 32.
+                                                                              Fig.3shows the absolute errors of energy and N´eel AFM
+                                                                              order M2  = m2(π,π).   We  can  see  that  the  energies
+decreases  rapidly  at  the  very  beginning,  then  shows                    obtained with SIS. are slightly more accurate than those
+ﬂuctuation. To further decrease the energy, we reduce the                     without  SIS,  but  there  is  almost  no  diﬀerence  for  the
+step length and keepδ(i)=0.002 until the energy changes                       magnetization.  When SIS is used,  the largest errors of
+slowly.  We can continue to reduce δ(i) to smaller ones                       energy and magnetization up to 32× 32 are about 8.0×
+such  as  0.001  or  0.0005  for  further  optimization  until                10−5 and 1.0×10−3 those of the QMC results, indicating
+the  step  length  has  no  eﬀects  on  the  energy  decrease.                that our results are highly accurate.  We note that the
+Fig.2(b)  shows  the  energy  variation  for  the  last  20                   errors of energy and magnetization vary randomly with
+steps  with δ(i)=0.0005.   The  optimization  process  will                   respect toL, possibly because of incomplete optimization
+be  stopped  when  the  energy  decreases  very  slowly.   It                 of  the  PEPS,  which  contains  millions  of  variational
+takes about 4 days with 500 Intel E5-2620 cores for the                       parameters.   It  takes  about  5  days  with  500  Intel  E5-
+whole optimization process.                                                   2620 cores to compute the magnetization for the 32× 32
+  Once the optimization process is ﬁnished, if one wants                      lattice with total 50000 MC sweeps.
+to further improve the obtained results, the lattice and                         With OBC, boundary eﬀects may play an important
+                                                                                                                                                       5
+
+                                                                               when using  ˜L = L− 2.  When smaller central bulks are
+                                                                               used, we ﬁnd that both for the energy and magnetization,
+                                                                               the values for diﬀerent ˜L choices become closer and closer
+                                                                               and eventually converge, indicating that boundary eﬀects
+                                                                               are gradually eliminated. This is very natural because for
+                                                                               a  large  enough  system  all  bulk  choices  should  give  the
+                                                                               same value, and speciﬁcally for an inﬁnite system there
+                                                                               will be no diﬀerence among all choices.  Additionally, the
+                                                                               bulk  energy  per  site  for  smaller  bulk  choices,  including˜L = L− 6, is approximately−0.6692 and changes very
+
+                                                                               little with respect to system size,  providing an eﬃcient
+                                                                               way to estimate the energy in the thermodynamic limit.
+
+
+                                                                               TABLE I: Ground state energy E(∞) and square staggered
+                                                                               magnetization M2(∞)  in  the  thermodynamic  limit  using
+                                                                               diﬀerent centall bulk choices  ˜L× ˜L for extrapolations.  The
+                                                                               numbers in the brackets are ﬁtting errors. M(∞) is directly
+                                                                               given as the squre root ofM2(∞) without considering ﬁtting
+                                                                               errors.    The  exact  results  denote  QMC  results  based  on
+                                                                               periodic boundary conditions [81,86].
+                                                                                  ˜L       E(∞)       M2(∞)     M(∞)
+                                                                               L               -0.66940(2)           0.0924(11)          0.304
+                                                                               L− 2         -0.66933(6)           0.0926(10)          0.304
+                                                                               L− 4         -0.66929(5)           0.0944(06)          0.307
+                                                                               L− 6         -0.66928(3)           0.0947(08)          0.308
+FIG.  4:   The  ﬁnite  size  scaling  of  ground  state  energy  and           L− 8         -0.66926(6)           0.0940(13)          0.306
+magnetization using diﬀerent choices of central bulk size ˜L× ˜L               L− 10       -0.66928(6)           0.0937(13)          0.306
+on  square  Heisenberg  model  with  system  size L  =  8− 32.                 L− 12       -0.66927(8)           0.0933(12)          0.305
+(a) The extrapolations of ground state energy with diﬀerent                    exact         -0.669437 [81]       0.09451 [86]       0.30743(1) [86]
+central  bulk  choices  through  a  second  order  polynomial
+ﬁtting. (b) The extrapolations of magnetization with diﬀerent
+central bulk choices. For ˜L =L and ˜L =L−2 we use a second
+order ﬁtting, and for the others a third order ﬁtting is used.                       III.    APPLICATIONS TO FRUSTRATED
+Here we use SIS, although one can get similar results without
+SIS.                                                                                                         MODELS
+
+                                                                                       A.    Frustrated model on square lattices
+role  in  ﬁnite-size  scaling  (FSS).  To  reduce  boundary
+eﬀects, one can use the central bulk ˜L× ˜L of a givenL×L                         Now we consider the frustrated spin-1/2 J1-J2 square
+system [78], similar to the standard practice for DMRG                         Heisenberg  AFM  model  with  size Ly× Lx.    In  this
+calculations  when  dealing  with  cylindrical  boundary                       case,  QMC  methods  suﬀer  the  notorious  sign  problem
+conditions  [83].    Various  choices  are  available  for  the                and  we  use  the  DMRG  results  by  keeping  6000  SU(2)
+central bulk size  ˜L such as  ˜L =L− 2,  ˜L =L− 4 and so                      states  as  references  [87].   We  compute  an  8  × 28  stripe
+on.  To systematically investigate the inﬂuence of  ˜L on                      at J2/J1   =  0.5  and  0.55  with  PEPS D=8,  and  the
+FSS, we perform the FSS of energy and magnetization for                        energies are−0.488958(1) and−0.478997(1), which are
+diﬀerent  ˜L choices, as shown in Fig.4.  We ﬁrst use the                      very  close  to  the  DMRG  energies  of  -0.489036  and  -
+whole system size  ˜L =L to perform FSS, in which case                         0.479085,  respectively;  both  have  an  absolute  error  as
+the extrapolated energy and staggered magnetization are                        small as 8.0×10−5.  Fig.5compares the spin correlations
+E0 =−0.66940(2) and M0 = 0.304.  Then we choose the                            with those of DMRG atJ2/J1=0.5 and 0.55.  We can see
+central bulk size as  ˜L =L− 2 and use the corresponding                       that  the  PEPS  results  are  in  excellent  agreement  with
+bulk energy and bulk spin order for extrapolation versus                       DMRG.  This  suggests  that  our  method  can  also  work
+the inverse of bulk size 1/˜L.  Similarly, we can also use                     very  well  for  frustrated  models.   Here  we  use  3500000
+other  choices  such  as  ˜L  = L− 4.    The  extrapolated                     MC sweeps to obtain long-distance correlation functions
+values  with  diﬀerent  bulk  choices  are  listed  in  Table                  with an accuracy of order of 10−4.
+S1  in  Supplemental  Material.   We  can  see  that  all  of                     To  further  demonstrate  the  power  of  our  method,
+them  excellently  agree  with  the  standard  QMC  results                    we  consider  large  frustrated  systems  up  to  24×  24
+using  periodic  boundary  conditions  (PBC)  with Eex  =                      at J2/J1=0.5,  on  which  neither  QMC  nor  DMRG  can
+−0.669437 [81] and  Mex = 0.3074 [86].  It is notable that                     work.     We  compare  extrapolated  ground  state  ener-
+the boundary eﬀects on energy are signiﬁcantly reduced                         gies  in  the  2D  limit  with  available  results  obtained  by
+                                                                                                                                                      6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5:  Comparison of PEPS spin correlations with DMRG                       FIG.  6:   (a)  Ground  state  energies  in  the  thermodynamic
+for Ly×Lx systems at J2/J1 = 0.5 and 0.55 with Ly=8 and                       limit at J2/J1=0.5.  Diﬀerent central bulk choices  ˜L× ˜L are
+Lx=28.  The correlations are measured along the central line                  used for extrapolation.  The solid lines denote a second order
+y=4 and the distance of the reference site away from the left                 polynomial ﬁtting for  ˜L = L or a linear ﬁtting for the other
+edge is 3 lattice spacings.                                                   cases,  with  extrapolated  values  lying  in  a  small  window  [-
+                                                                              0.4964, -0.4962].  Here the error bars from MC sampling and
+                                                                              ﬁttings are about 10−5  or smaller.  The DMRG energies on
+                                                                              cylinders with circumferenceLc = 6− 12 taken from Ref.[87],
+DMRG [87] and variational QMC (vQMC) methods [88].                            and vQMC energies on torus up to 18× 18 with one step of
+In  Fig.6(a),  diﬀerent  central  bulk          ˜L×  ˜L  choices  are         Lanczos  projection  from  Ref.[88],  are  also  shown.   (b)  The
+used for extrapolation, and they all produce almost the                       results on a more detailed scale.  The solid cyan line denotes
+same  extrapolated  energies.   Speciﬁcally,  the  choice  of                 the DMRG energy ofLc = 12, and the solid violet line denotes
+˜L = L gives extrapolated energy -0.49635(5), very close                      the vQMC energy of 18× 18 sites; both are directly used as
+to  the  extrapolated  DMRG  energy  of  -0.4968  and  the                    extrapolated  energies  in  2D  limit  according  to  Ref.[87]  and
+vQMC plus one Lanczos step energy of -0.4961, as well                         Ref.[88], respectively.  The orange line denotes iPEPS     D = 8
+as an iPEPS D  = 8 energy of -0.4964.  The details are                        energy -0.4964 taken from Ref.[90].
+shown in Fig.6(b).  We would like to point out that the
+extrapolated DMRG energy and vQMC energy are both                             spin  orders  including M2α=m2α(π,π)  and m2(k).   With
+taken  from  ﬁnite  systems,  so  they  should  be  regarded                  increasing D  from 4 to 8,  we can see the energy persit
+as  the  corresponding  lower  bounds  of  the  ground  state                 E  and  spin  order  converge  gradually.   Notable M2α  are
+energies  in  the  2D  limit.   In  addition,  comparing  with                getting  closer  to   13M2,  indicating  the  SU(2)  symmetry
+the  energies  of  diﬀerent  sizes  from  DMRG  and  vQMC,                    is  gradually  recovered.    At  the  same  time,  we  have
+bulk  energies  from  OBC  show  much  smaller  ﬁnite  size                   m2(π, 0)  = m2(0,π)  for  large D,  implying  the  isotropy
+eﬀects. The above results not only verify that our method                     of x−  and y−  axes  is  also  recovered.    These  results
+can  work  well  on  large  frustrated  systems,  but  also                   means our method indeed ﬁnds the correct ground state
+demonstrate  the  validity  of  FSS  for  both  unfrustrated                  subspace.
+and  frustrated  systems  with  OBC.  It  is  notable  that
+previous studies can deal with systems size up to 16× 16
+and obtain close extrapolated energies [78,79], but larger                       B.    Frustrated models on triangular and kagome
+sizes calculations up to 24×24 are of great importance to                                                     lattices
+conﬁrm the correctness of those based on smaller systems
+because they have smaller FSS errors.  More results for                          To demonstrate the generality of our method on other
+J1-J2 model are reported elsewhere [89].                                      frustrated models, we present some results on triangular
+  To check the convergence with respect to bond dimen-                        lattice  and  kagome  lattice.    For  triangular  lattice,  we
+sion D,  we  calculate  the  system  24× 24  at  a  highly                    can  still  deﬁne  the  PEPS  on  the  square  lattice.   Thus
+frustrated  point J2/J1  =  0.55  with D  increasing  from                    one kinds of the next-nearest neighbor interaction terms
+4  to  8.    For  each D,  we  ﬁrst  use  simple  update  to                  along a certain direction in the triangular lattice will be
+get  an  initial  state,  and  then  use  gradient  method  for               seen as nearest neighbor terms for square-lattice PEPS.
+further optimization until the energy varies little.  Once                    Then we can directly apply our method to the triangular
+optimization is ﬁnished, physical observable will be eval-                    models.    We  compute  the  fully  open  spin-1/2 J1-J2
+uated via MC sampling.  Spin orders are computed with                         triangular  Heisenberg  model  on  a  4× 4  square  lattice
+single  component m2α(k)  =     1N2∑ij⟨Sαi · Sαj⟩eik·(ri−rj)                  withD = 8, shown in Fig.7.  The results for diﬀerent    J2
+where α  = x,y,z,  as  well  as  the  full  component  one                    are listed in the left part of Tab.III(we set   J1 = 1).  We
+m2(k).  In Table.II, we list the ground state eneries and                     can see all the energies are in excellent agreement with
+                                                                                                                                                     7
+
+
+TABLE  II:  The  ground  state  energies  and  spin  orders  for  24×24  at J2/J1=0.55  with  diﬀerent  bond  dimension D.   Here
+M2=m2(π,π) and M2α=m2α(π,π) for α =x,y,z, and kx = (π, 0) and ky = (0,π).
+             D    E        M2       M2x        M2y        M2z      m2(kx)     m2(ky)
+              4  -0.479656(3)  7.46(4)×10−3  2.12(1)×10−3  1.96(1)×10−3  3.38(2)×10−3  1.07(1)×10−3  0.96(1)×10−3
+              5  -0.481498(6)  6.15(3)×10−3  2.09(1)×10−3  1.97(1)×10−3  2.09(1)×10−3  0.99(1)×10−3  1.04(1)×10−3
+              6  -0.481860(1)  6.18(8)×10−3  2.03(4)×10−3  2.04(2)×10−3  2.11(2)×10−3  0.99(3)×10−3  1.08(2)×10−3
+              7  -0.481976(3)  6.24(7)×10−3  2.06(2)×10−3  2.06(2)×10−3  2.12(3)×10−3  1.03(3)×10−3  1.07(2)×10−3
+              8  -0.481989(1)  6.26(8)×10−3  2.07(4)×10−3  2.09(2)×10−3  2.10(2)×10−3  1.02(3)×10−3  1.04(4)×10−3
+
+
+
+                                                                                     IV.    CONCLUSION AND DISCUSSION
+
+                                                                                 In  summary,  we  developed  an  accurate  and  eﬃcient
+                                                                              ﬁnite PEPS method based on the scheme of VMC. Our
+                                                                              method  provides  a  powerful  approach  to  overcome  the
+                                                                              core diﬃculties of tensor network simulation encountered
+                                                                              in  practical  applications,  and  makes  it  possible  to  deal
+                                                                              with large quantum systems up to 32×32 sites with high
+FIG.  7:    (a)  The  square-lattice  PEPS  representation  of                precision.  For both unfrustrated and frustrated systems,
+triangular-lattice  models.   (b)  The  PEPS  representation  on              the obtained results are in excellent agreement with QMC
+a kagome torus with 12 sites.                                                 and DMRG. In principle, we can handle larger systems
+                                                                              and larger bond dimensions by using more computational
+                                                                              resources with massive parallelization, which is the built-
+those from exact diagonalization (ED).                                        in  advantage  of  our  method.    Our  method  can  also
+  For  Kag´ome  lattice,  here  we  consider  a  small  torus                 be  generalized  into  fermion  systems  straightforwardly
+with 12 sites, and the PEPS are deﬁned on the lattice.                        to  deal  with  Hubbard/t-J  model  by  using  Grassmann
+Then  we  can  still  use  the  gradient  method  to  optimize                number TNSs.
+the  energy  function.    Since  the  system  is  small,  we                     We would like to stress that the algorithmic develop-
+can  use  exact  summation  ro  replace  the  MC  sampling.                   ment  of  ﬁnite  PEPS  ansatz  is  very  necessary.   Current
+We  compute  the  Kag´ome  antiferromagnetic  Heisenberg                      progress is mainly focused on inﬁnite systems based on
+model  with  nearest  neighbor  interactions  (set  coupling                  the inﬁnite PEPS (iPEPS) ansatz, with a few tensors in
+constantJ1 = 1).  Results of diﬀerent bond dimension D                        a small unit cell, whereas the ﬁnite PEPS ansatz allows
+are listed in the right part of Tab.III. The initialization                   a  diﬀerent  approach  without  pre-deﬁning  a  unit  cell,
+for  diﬀerent D  is  always  from  random  tensors.   Except                  providing the complementary part to the tensor network
+the  case  of D  =  2,  all  other  cases  of D ≥  3  are  the                community.  In particular, based on ﬁnite 2D systems, it
+same  with  ED  results.   The  above  results  demonstrate                   can be directly compared with available DMRG results,
+that  our  method  can  also  work  well  on  triangular  and                 which  would  be  very  crucial  to  clarify  the  nature  of
+Kag´ome lattices.  We leave the large-size calculations for                   some  controversial  quantum  many-body  problems  [89].
+further studies.                                                              Furthermore, it can also simulate translation-invariance
+                                                                              broken  systems,  including  the  phases  involving  short-
+TABLE  III:  The  left  part  is  comparison  between  PEPS                   range  or  long-range  incommensurate  orders,  as  well  as
+and  ED  for  the  ground  state  energies  of  spin-1/2 J1-J2                trapped  cold  atoms.   It  should  even  allows  us  to  study
+antiferromagnetic  Heisenberg  model  on  triangular  lattices.               the real time evolution in the t-VMC scheme [91].
+The  right  part  is  the  ground  state  energies  of  a  12-site               On the other hand, the ﬁnite PEPS algorithm can also
+Kag´ome  antiferromagnetic  Heisenberg  model  with  diﬀerent                 beneﬁt  machine  learning  ﬁeld.   Current  tensor  network
+bond dimension D.                                                             studies  on  machine  learning  is  mainly  focused  on  one-
+              triangular                           kagome                     dimensional MPS and quasi-one-dimensional tree tensor
+         J2      PEPS          ED         D         energy                    networks,  the  related  algorithms  to  which  have  been
+         0    -0.481851  -0.4818527        2   -0.4519551985                  well  established.   Intutively,  PEPS  seems  to  be  a  more
+        0.02  -0.479451  -0.4794522        3   -0.4537396014                  natural  approach  because  in  physics  it  has  the  same
+        0.04  -0.477199  -0.4772004        4   -0.4537396014                  geomertic  structure  as  the  natural  image  [92].   Due  to
+        0.06  -0.475097  -0.4750979        5   -0.4537396014                  its  complexity,  only  until  last  year  did  a  work  using
+        0.08  -0.473144  -0.4731453        6   -0.4537396014                  PEPS  for  supervised  learning  come  up  [92].   However,
+        0.10  -0.471341  -0.4713428        7   -0.4537396014                  the optimization of PEPS in that work might be still an
+        0.12  -0.469690  -0.4696908        8   -0.4537396014                  issue  that  aﬀects  the  accuracy  [92].   We  expect  our  al-
+        0.14  -0.468188  -0.4681894      ED  -0.4537396014                    gorithm would improve the performance of future PEPS
+                                                                              application  in  machine  learning  models,  not  limited  to
+                                                                                                                                                         8
+
+
+TABLE IV: The ground state energies and square staggered magnetizations for Heisenberg model on L×L square systems for
+L = 8−32 on open boundary conditions.  QMC results are obtained by the loop stochasitic series expansion (SSE) method with
+inverse temperature up toβ = 120 [82].   Ew(PEPS) andM2w(PEPS) denote PEPSD = 8 results with spin inversion symmetry,
+and Eo(PEPS) and Mo(PEPS) denote PEPS D = 8 results without spin inversion symmetry.
+L       E(QMC)       Ew(PEPS)       Eo(PEPS)       M2(QMC)      M2w(PEPS)      M2o (PEPS)
+8               -0.619040(1)              -0.619019(1)              -0.619013(1)              0.13565(6)              0.13503(9)               0.13499(0)
+10              -0.628667(2)              -0.628600(2)              -0.628572(4)              0.12062(6)              0.11910(0)               0.11928(0)
+12              -0.635203(1)              -0.635143(4)              -0.635136(6)              0.1115(2)                0.10974(7)               0.10970(9)
+14              -0.639925(3)              -0.639882(3)              -0.639758(4)              0.1058(3)                0.10364(8)               0.10337(9)
+16              -0.643528(8)              -0.643489(1)              -0.643398(9)              0.1014(4)                0.10065(9)               0.10062(3)
+18              -0.646335(2)              -0.646259(2)              -0.646200(0)              0.0985(2)                0.09830(5)               0.09822(6)
+20              -0.648607(9)              -0.648531(5)              -0.648481(0)              0.0976(5)                0.09621(4)               0.09644(2)
+22              -0.650463(4)              -0.650387(3)              -0.650336(0)              0.0957(9)                0.09578(8)               0.09573(2)
+24              -0.652023(8)              -0.651938(1)              -0.651918(0)              0.0940(8)                0.0948(2)                 0.0950(0)
+28              -0.654472(8)              -0.654391(4)              -0.654373(5)              0.092(2)                  0.0940(1)                 0.0938(1)
+32              -0.65633(1)                -0.656251(2)              -0.656216(6)              0.095(3)                  0.0940(2)                 0.0940(0)
+
+
+supervised learning mentioned above.                                            is the total number of diagonal matrices. We can decrease
+                                                                                the  time  step  to dt  =  0.001  even  smaller  for  further
+                                                                                optimization.  In order to speed up the convergence, the
+               V.    ACKNOWLEDGMENTS                                            large-D states are always initialized by a converged PEPS
+                                                                                with small D such as D=2 rather than random tensors,
+   We thank F. Yang,  D. Poilblanc and A. W. Sandvik                            and what we need to do is just truncating the increased
+for  helpful  discussion.     W.-Y.  Liu  is  also  indebted                    bond  dimension  to  the  desired  large D  when  evolution
+to  L.  He,   Y.-J.  Han,   S.-J.  Dong  and  C.  Wang  for                     operators act on theD=2 state.  Once we get the optimal
+correlated  work.     The  method  is  developed  with  a                       tensors  with  SU  method,  we  absorb  the  environment
+Fortran library TNSpackage [93].  Z.-C. Gu is supported                         tensors λ1/2i     equally  into  each  local  tensor Bi,  used  as
+by  Direct  Grant  No.     4053346  and  Group  Research                        the initial state for gradient optimization.
+Scheme(GRS) No.  3110113 from The Chinese University
+of  Hong  Kong;   funding  from  Hong  Kong’s  Research
+Grants Council (NSFC/RGC Joint Research Scheme No.                                 Appendix B: Boundary-MPS contraction scheme
+N-CUHK427/18).    S.-S.  Gong  is  supported  by  NSFC
+grants  No.   11874078,  11834014  and  the  Fundamental                           In  our  method,   we  need  to  contract  a Ly × Lx
+Research Funds for the Central Universities.  Numerical                         single-layer  tensor  network  to  get  the  coeﬃcient  Ψ(S)
+calculations were carried out on HPC clusters of CUHK                           for  a  given  conﬁguration |S⟩.     Here  we  adopt  the
+and National Supercomputing Centre in Shenzhen.                                 boundary-MPS  contraction  scheme  by  contracting  the
+                                                                                tensor  network  row  by  row  with  treating  the  ﬁrst  and
+                 Appendix A: Simple update                                      last row of the tensor network as MPSs and middle rows
+                                                                                as MPOs [49].  Shown in Fig.9(a), the ﬁrst row is deﬁned
+                                                                                as an MPS|U1⟩ and thekth row as an MPOMk.  In the
+   In  the  scheme  of  simple  update,  the  environment  of                   contraction process, when the MPOMk+1 acts on a given
+a  local  tensor  is  approximated  by  a  series  of  diagonal                 MPS|Uk⟩ with a bond dimension Dc, we will get a new
+matrices,  leading  to  a  cheap  cost  for  updating  tensors.                 MPS| ˜Uk+1⟩ =Mk+1|Uk⟩ whose bond dimension isDDc.
+When dealing with the terms of nearest neighbor (NN)                               In order to avoid the bond dimension increases expo-
+and next-nearest neighbor (NNN) interactions, the cost                          nentially  during  the  contraction  process,  the  resulting
+can  be  reduced  to O(D5)  with  the  help  of  QR  (LQ)                       MPS | ˜Uk+1⟩  will  be  approximated  by |Uk+1⟩  with  a
+decomposition.  Fig.8shows how to update tensors for                            smaller  bond  dimension Dc   by  minimizing  the  cost
+NNN  interactions.   When  an  NNN  evolution  operator                         function f(T1,T2,··· ,TLx)  = ||Mk+1|Uk⟩−|Uk+1⟩||2,
+acts on the given PEPS, what we need to do is updating                          where Ti  is  a  rank-3  tensor  related  to |Uk+1⟩  with
+several  involved  tensors,  shown  in  Fig.8(a).    Fig.8                      dimension Dc×D×Dc  in  the  middle  sites  and Dc×
+(b)-(i)  depicts  how  to  update  tensors  using  QR  (LQ)                     D× 1  on  edges,  shown  in  Fig.9(b).   The  solution  to
+decomposition.  For detailed explanations please see the                        f(T1,T2,··· ,TLx)  can  be  eﬃciently  found  by  using  an
+caption of Fig.8.                                                               iterative  sweep  algorithm  with  cost  O(LxD4D2c)  [11].
+   When using SU method to update tensors, given the                            Therefore we can contract from up to down and we have
+bond  dimension D,  we  usually  start  with  a  imaginary                      |Uk⟩  = MkMk−1···M2|U1⟩  = MkMk−1···M3|U2⟩  =
+time stepdt = 0.01 until the environmental tensorsλi are∑P                      Mk|Uk−1⟩.   Similarly,  we  can  also  contract  from  down
+converged, i.e.,  1            ||λi(t+dt)−λi(t)||                               to up.  Deﬁne the last row as⟨DLy|, then we have⟨Dk| =
+                    P     i=1        ||λi(t)||   < 10−11 whereP
+                                                                                                                                                    9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 8: How to update tensors in the scheme of the SU method with NNN iteraction.  (a)The NNN evolution operator only acts
+on several local tensors.  In the SU method, PEPS are comprised of tensors Bi living on site i and diagonal matrices λi living
+on the link between nearest-neighbor sites .  (b) Contract B1 (B3) with corresponding λs, then do QR (LQ) decomposition on
+the resulting tensor to get Q1 (Q3)and R1 (L3).  (c) Contract the NNN evolution operator with R1, L3, B2 and corresponding
+λs, getting a new tensor Ta.  (d) Perform SVD on Ta  with truncations to get  ˜R1,  ˜λ4  and Tb.  (e) Contract Tb  and  ˜λ4, then
+perform SVD with truncations to get  ˜L3, ˜λ7 and Tc.  (f) Contract Q1 with  ˜R1 and the inverse of corresponding λs to get  ˜B1.
+(g) Contract Tc with the inverse of corresponding λs to get  ˜B2.  (h) Contract Q3 with  ˜L3 and the inverse of corresponding λs
+to get  ˜B3.  (i) A new tensor network state with structure invariance is obtained.
+
+
+⟨DLy|MLy−1···Mk+1Mk  = ⟨Dk+1|Mk.    It  is  obvious                          where Ψ(S′) is the coeﬃcient of the conﬁguration|S′⟩ =
+that Ψ(S) =⟨Dk+1|Uk⟩ for anyk = 1, 2,··· ,Ly− 1.  We                         |s1s2···si−1s′isi+1···sj−1s′jsj+1···sN⟩,   and  “{}”  de-
+can see the cost of contracting the whole tensor network                     notes  all  NN  and  NNN  spin  pairs.    The  Hamiltonian
+is O(ND4D2c) where N =Ly×Lx is the systems size.                             elementsHij are easily obtained and only nonzero matrix
+                                                                             elements  contribute  to Eloc(S).   The  main  problem  for
+                                                                             calculating the energy is owing to calculations of Ψ(S′)
+   Appendix C: Calculations of physical quantities                           for diﬀerent spin pairs.
+                                                                                It  is  notable  there  are  at  most  1  spin  pair  in  each
+  Now we turn to how to calculate the energy for a given                     conﬁgurations|S′⟩  diﬀerent from the conﬁguration|S⟩.
+state.   In  the  MC  sampling,  we  need  to  compute  the                  This leads to an eﬃcient evaluation for all diﬀerent Ψ(S′)
+local  energy Eloc(S)  = ∑S′  Ψ(S′)Ψ(S)⟨S′|H|S⟩  for  a  given               by storing some auxiliary tensors.  Taking the calculation
+conﬁguration|S⟩ =|s1s2···sN⟩.  Since the Hamiltonian                         of NN horizontal bond energy terms in thek-th row as an
+is  comprised  of  a  series  of  NN  and  NNN  two-body                     example, which contains (Lx−1) NN spin pairs.  We note
+interaction  terms,   i.e., H   = ∑                                          Ψ(S) =⟨Dk+1|Mk|Uk−1⟩ and Ψ(S′) =⟨Dk+1|M′k|Uk−1⟩,
+∑      ∑                                     {ij}Hij   and Hij   =           shown in Fig.10(a) and (b).  There are only at most two
+   s′is′j  sisj(Hij)s′is′j,sisj|s′is′j⟩⟨sisj|, we have                       diﬀerent  tensors  between  the  two  MPOs M′k  and Mk,
+                              ∑    Ψ(S′)                                     denoted by red balls in Fig.10(b).
+            Eloc(S) =∑             Ψ(S) (Hij)s′is′j,sisj,        (C1)           To  get  auxiliary  tensors,  we  contract  from  the  ﬁrst
+                         {ij} s′is′j                                         column to the m-th column to get a tensor L0k(m), then
+                                                                                                                                                    10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9:  The boundary-MPS scheme for contracting a tensor network.  (a) Treat the ﬁrst row as an MPS|U1⟩ and the middle
+rows as MPOs Mk, and contract the tensor network row by row from up to down.  (b) During the contraction process, when
+the MPO Mk+1  acts on an MPS|Uk⟩,  the resulting MPS will be approximated by|Uk+1⟩ with a bond dimension Dc.  The
+approximation is performed with a cost O(LxD4D2c), where Lx is the length of the MPS.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  10:  Use  auxiliary  tensors  to  eﬃciently  compute  energy  terms  in  the k-th  row.   (a)  Three-line  contraction  used  to  get
+auxiliary tensors.  (b) Replace the m-th and (m + 1)-th tensors of Mk by the other component tensors correspondingly to get
+another MPOM′k.  And use auxiliary tensorsL1k(m−1) andR1k(m+1) to get the coeﬃcient Ψ(S′) for computing the horizontal
+bond energy term between the sitem andm+1.  (c) Contract from the ﬁrst column to them-th column to get the left auxiliary
+tensors L0k(m), and contract L0k(m) with the (m + 1)-th tensor in⟨Dk+1| to get another auxiliary tensor L1k(m).  (d) Contract
+from the last column to the m-th column to get the right auxiliary tensors R0k(m), and contract R0k(m) with the (m− 1)-th
+tensor in⟨Dk+1| to get another auxiliary tensor R1k(m).
+
+
+take L0k(m)  to  contract  with  the  (m + 1)-th  tensor  in                  including vertical bond and NNN terms can be similarly
+⟨Dk+1|  to  get L1k(m),  shown  in  Fig.10(c).   Similarly,                   computed.
+we  contract  from  the  last  column  to  the m-th  column
+and  get  a  tensor R0k(m),  then  use R0k(m)  to  contract
+with  the  (m− 1)-th  tensor  in ⟨Dk+1|  to  get R1k(m),
+shown  in  Fig.10(d).   It  is  easy  to  verify  that  Ψ(    S)  =                     Appendix D: Convergence of cutoﬀ Dc
+Tr[L0k(m)R0k(m + 1)] for m = 1, 2,··· ,Lx− 1.  With the
+help of auxiliary tensors includingL0k(m),L1k(m),R0k(m)
+and R1k(m), a series of Ψ(S′) respectively corresponding                         Here we consider the eﬀects caused by cutoﬀDc. When
+to the (Lx−1) NN spin pairs can be eﬃciently computed                         generating conﬁgurations, the Metropolis’ probability Ps
+from  left  to  right  scaling  as O(LxD4D2c)  ,  shown  in                   is  used  to  compare  with  a  random  number r ∈  [0, 1),
+Fig.10(b),  then  NN  horizontal  bond  energy  terms  of                     indicating that it is not necessary to compute the ratio
+Eloc(S)  in  the k-th  row  for  the  given  conﬁguration|S⟩                  R = |Ψ(Sb)|2
+are directly obtained.  At the same time, using the above                            |Ψ(Sa)|2  in a high precision.  That means a relative
+auxiliary  tensors,  we  can  easily  get  energy  gradients                  small Dc1  which  controls  the  precision  of R  is  good
+with  a  leading  cost O(ND4D2c),  the  same  with  that  of                  enough  to  generate  conﬁgurations.   In  order  to  analyse
+all  horizontal  bond  energy  terms.   Other  energy  terms                  the inﬂuence of Dc1  on the probability distribution, we
+                                                                              deﬁne the relative error of Ψ(Si) for a given conﬁguration
+                                                                                                                                                  11
+
+|Si⟩
+
+                  εi =|Ψ(Si)Dc1− Ψ(Si)ex||Ψ(Si)ex|     ,               (D1)
+
+where  Ψ(Si)Dc1   is  the  value  using Dc1  and  Ψ(Si)ex
+denotes  the  exact  value  for|Si⟩.   According  to  Eq.(9),
+we can estimate the error relative to the exact ratio Rex
+as       ⏐⏐⏐∆R
+                         ⏐⏐⏐ = 2(εa +εb)≈ 4ε0 ,                (D2)
+                    Rex
+where εa(εb) is the relative error of Ψ(Sb) (Ψ(Sb)), and
+we assume εa≈εb≈ε0.  Then we have
+                 Ps = min[1, (1± 4ε0)·Rex] .              (D3)
+Fig.11(a)  depicts  the  relative  error     εi  of  Ψ(Si)  for
+a  32× 32  Heisenberg  model,  where  the  conﬁgurations
+|Si⟩  are  generated  randomly.   We  can  see  the  relative
+errors  for  diﬀerent|Si⟩  are  roughly  in  the  same  order.
+For Dc1=8,  the  relative  error  of  Ψ(Si)  is  about  10%,
+correspondingly  the  relative  error  of R  is  about  40%.
+When Dc1  gets larger such as Dc1=12,  the error Ψ(Si)
+is  reduced  to  1%  with  the  relative  error  of R  being
+4%,  which  makes  it  possible  to  produce  the  correct
+probability distribution.  The relative error ofεi of Ψ(Si)
+for  24× 24  at J2/J1=0.5  shows  a  similar  behaviour,
+shown in Fig.12(a).  We note the z-component antifer-                        FIG. 11:  Convergence of the cutoﬀ Dc1  used for generating
+romagnetic spin order M2z  =    1N2∑ij(−1)i+j⟨SziSzj⟩ can                    conﬁgurations on 32× 32 Heisenberg model with D = 8.  (a)
+be  used  to  detect  whether  the  probability  distribution                The relatives error εi  of coeﬃcients Ψ(Si) versus the cutoﬀ
+is  correctly  generated,  because M2z  only  dependens  on                  Dc1 for given spin conﬁgurations|Si⟩. Here the conﬁgurations
+spin  conﬁgurations.    Conﬁgurations  are  generated  by                    |Si⟩ are generated randomly and the value Ψ(Si) ofDc1=200
+diﬀerent Dc1  and  the  corresponding  relative  error  of                   is used as the reference.  (b) The relative error of z-component
+Mz2  is  computed  and  depicted  as  a  function  of Dc1  in                spin orders M2z  versus the cutoﬀ Dc1. M2z (ref) denotes the
+                                                                             results ofDc1 = 32. M2z  is only determined by conﬁgurations,
+Fig.11(b) and Fig.12(b).  We can see the relative error                      therefor measures the correctness of probability distributions
+of M2z  is almost zero for Dc1≥ 16, indicating Dc1=16 is                     of conﬁgurations generated with Dc1.
+enough to produce a correct probability distribution for
+32×32 atJ2/J1=0 and 24×24 atJ2/J1=0.5.  Therefore,
+without  loss  of  generality,  we  can  use Dc1  =  2D  to                           Appendix E: MC sampling convergence
+generate conﬁgurations in practical calculations.
+  We know the precision of physical observables includ-
+ing  energy  and  spin  correlations  depends  on  the  value                   We  compare  the  energy  convergence  with  respect  to
+of   Ψ(S′)Ψ(S)   according  to  Eq.(C1).    That  means  diﬀerent            MC  sampling  on  diﬀerent  systems  in  the  scheme  of
+from  generating  conﬁgurations  where  a  relatively  small                 sequentially  visiting  spin  pairs  using D  =  8.   Here  we
+cutoﬀ Dc1  can  work  well,  a  large  cutoﬀ Dc2  is  needed                 use Dc1 = 2D to generate conﬁgurations and Dc2 = 3D
+to  compute  observables  if  a  high  precision  is  required.              to compute energy Eloc(S) for a given conﬁguration|S⟩.
+Taking the energy calculation as an example, Fig.13(a)                       Fig.14depicts how the energy per site     E changes versus
+shows the energy convergence with respect toDc2 on the                       the number of MC sweeps for unfrustrated and frustrated
+32× 32 Heisenberg model and 24× 24 atJ2/J1=0.5.  We                          models.    To  directly  compare  the  energy  convergence
+can see in both cases when increasing Dc2  from 8 to 20                      of  diﬀerent  sizes,  we  subtract  their  corresponding  ﬁnal
+the energy converges very fast, while changes very little                    energy E0  which  is  just  the  energy  with  maximal  MC
+forDc2≥ 20.  Compared with the result ofDc2 = 32, the                        sweeps.   At J2/J1=0,  20000  MC  sweeps  can  converge
+energy errors of Dc2  = 24 is as small as 7.1× 10−6  for                     the  energy  within  errors  1.0× 10−5,  and  at J2/J1=0.5
+32× 32 and 9.2× 10−6 for 24× 24 lattice, which are the                       about  50000  MC  sweeps  are  needed  to  get  the  same
+same order of MC sampling errros,  show in Fig.13(b).                        precision.   We  note  in  either  unfrustrated  or  frustrated
+That  means Dc2  =  3D  works  quite  well  to  compute                      case, all diﬀerent systems show the similar convergence
+physical quantities in the range of allowed MC sampling                      behavior,  namely,  the  convergence  with  respect  to  MC
+errors.  One can also use larger Dc1 and Dc2, but we do                      sweeps  is  almost  size  independent.    That  means  our
+not ﬁnd improvements in our calculations.                                    method can be directly applied to larger systems by using
+                                                                                                                                                        12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 12:  Convergence of the cutoﬀ Dc1  used for generating
+conﬁgurations on 24× 24 at J2/J1=0.5 with D = 8.  (a) The                       FIG.  14:   The  energy  convergence  versus  MC  sweeps  for
+relatives  error εi  of  coeﬃcients  Ψ(Si)  versus  the  cutoﬀ Dc1              diﬀerent systems L×L (a) on Heisenberg model and (b) at
+for  given  spin  conﬁgurations|Si⟩.   Here  the  conﬁgurations                 J2/J1=0.5.  Here E0  denotes the ﬁnal energy with maximal
+|Si⟩ are generated randomly and the value Ψ(Si) ofDc1=200                       MC sweeps.
+is used as the reference.  (b) The relative error of z-component
+spin orders M2z  versus the cutoﬀ Dc1. M2z (ref) denotes the
+results of Dc1 = 32.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 13:  (a) The convergence of energy versus the cutoﬀDc2
+on a 32× 32 Heisenberg model and 24× 24J2/J1=0.5 model.
+(b) The absolute error of energy versusDc2. Eref denotes the
+energy using Dc2 = 32.                                                          more computational resources.
+
+
+
+
+
+ [1]S. R. White, Phys. Rev. Lett.    69, 2863 (1992).             [2]G. Vidal, Phys. Rev. Lett.              93, 040502 (2004).
+                                                                                                                                                               13
+
+ [3]F. Verstraete, D. Porras, and J. I. Cirac, Phys. Rev. Lett.                           (2012).
+     93, 227205 (2004).                                                             [37]N. Nakatani and G. K.-L. Chan, The Journal of Chemical
+ [4]F.  Verstraete,  M.  M.  Wolf,  D.  Perez-Garcia,  and  J.  I.                        Physics 138, 134113 (2013).
+     Cirac, Phys. Rev. Lett. 96, 220601 (2006).                                     [38]S. Szalay, M. Pfeﬀer, V. Murg, G. Barcza, F. Verstraete,
+ [5]F. Verstraete and J. I. Cirac, arXiv:0407066 (2004).                                  R.  Schneider,  and  O.  Legeza,  International  Journal  of
+ [6]G. Vidal, Phys. Rev. Lett.    99, 220405 (2007).                                      Quantum Chemistry 115, 1342–1391 (2015).
+ [7]Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand, and                          [39]E. Stoudenmire and D. J. Schwab, in       Advances in Neural
+     T. Xiang, Phys. Rev. X 4, 011025 (2014).                                             Information Processing Systems 29, edited by D. D. Lee,
+ [8]S.  Yang,  L.  Lehman,  D.  Poilblanc,  K.  Van  Acoleyen,                            M. Sugiyama, U. V. Luxburg, I. Guyon, and R. Garnett
+     F. Verstraete, J. Cirac, and N. Schuch, Physical Review                              (Curran Associates, Inc., 2016), pp. 4799–4807.
+     Letters 112 (2014).                                                            [40]E. M. Stoudenmire, Quantum Science and Technology      3,
+ [9]C. V. Kraus, N. Schuch, F. Verstraete, and J. I. Cirac,                               034003 (2018).
+     Phys. Rev. A 81, 052338 (2010).                                                [41]Z.-Y.  Han,  J.  Wang,  H.  Fan,  L.  Wang,  and  P.  Zhang,
+[10]R. Or´us, Nat. Rev. Phys.      1, 538 (2019).                                         Phys. Rev. X 8, 031012 (2018).
+[11]U. Schollw¨ock, Annals of Physics      326, 96  (2011).                         [42]Y.   Liu,   X.   Zhang,   M.   Lewenstein,   and   S.-J.   Ran,
+[12]R. Or´us, Annals of Physics      349, 117  (2014).                                    arxiv:1803.09111 (2018).
+[13]J.  Haegeman  and  F.  Verstraete,   Annual  Review  of                         [43]S. Cheng, L. Wang, T. Xiang, and P. Zhang, Phys. Rev.
+     Condensed Matter Physics 8, 355–406 (2017).                                          B 99, 155131 (2019).
+[14]S. R. White and I. Aﬄeck, Phys. Rev. B      54, 9862 (1996).                    [44]Z.-F. Gao,  S. Cheng,  R.-Q. He,  Z. Y. Xie,  H.-H. Zhao,
+[15]S.  R.  White  and  D.  J.  Scalapino,  Phys.  Rev.  Lett.      91,                   Z.-Y. Lu, and T. Xiang, arxiv:1904.06194 (2019).
+     136403 (2003).                                                                 [45]J. Stokes and J. Terilla, arxiv:1902.06888 (2019).
+[16]M. Levin and C. P. Nave,  Phys. Rev. Lett.      99,  120601                     [46]A. J. Gallego and R. Or´us, arxiv:1708.01525 (2017).
+     (2007).                                                                        [47]V. Pestun and Y. Vlassopoulos (2017), arxiv:1710.10248.
+[17]H.  J.  Liao,  Z.  Y.  Xie,  J.  Chen,  Z.  Y.  Liu,  H.  D.  Xie,              [48]S. R. White, Phys. Rev. B      48, 10345 (1993).
+     R.  Z.  Huang,  B.  Normand,  and  T.  Xiang,  Phys.  Rev.                     [49]F.  Verstraete,   V.  Murg,   and  J.  Cirac,   Advances  in
+     Lett. 118, 137202 (2017).                                                            Physics 57, 143 (2008).
+[18]Z.-C. Gu,  M. Levin,  and X.-G. Wen,  Phys. Rev. B      78,                     [50]J.  Jordan,  R.  Or´us,  G.  Vidal,  F.  Verstraete,  and  J.  I.
+     205116 (2008).                                                                       Cirac, Phys. Rev. Lett. 101, 250602 (2008).
+[19]Z.-C.  Gu  and  X.-G.  Wen,  Phys.  Rev.  B       80,  155131                   [51]R. Or´us and G. Vidal, Phys. Rev. B      80, 094403 (2009).
+     (2009).                                                                        [52]Z.  Y.  Xie,  H.  C.  Jiang,  Q.  N.  Chen,  Z.  Y.  Weng,  and
+[20]X.  Chen,  Z.-C.  Gu,  and  X.-G.  Wen,  Phys.  Rev.  B      83,                      T. Xiang, Phys. Rev. Lett. 103, 160601 (2009).
+     035107 (2011).                                                                 [53]Z. Y. Xie,  J. Chen,  M. P. Qin,  J. W. Zhu,  L. P. Yang,
+[21]N.  Schuch,  I.  Cirac,  and  D.  P´erez-Garc´ıa,  Annals  of                         and T. Xiang, Phys. Rev. B 86, 045139 (2012).
+     Physics 325, 2153–2192 (2010).                                                 [54]M. Lubasch, J. I. Cirac, and M.-C. Ba˜nuls, Phys. Rev. B
+[22]N. Schuch, D. P´erez-Garc´ıa, and J. I. Cirac, Phys. Rev.                             90, 064425 (2014).
+     B 84, 165139 (2011).                                                           [55]M. Lubasch, J. I. Cirac, and M.-C. Ba˜nuls, New Journal
+[23]F.  Verstraete  and  J.  I.  Cirac,  Phys.  Rev.  Lett.       104,                    of Physics 16, 033014 (2014).
+     190405 (2010).                                                                 [56]L.   Vanderstraeten,   M.   Mari¨en,   F.   Verstraete,   and
+[24]J.   Haegeman,   T.   J.   Osborne,   H.   Verschelde,   and                          J. Haegeman, Phys. Rev. B 92, 201111 (2015).
+     F. Verstraete, Phys. Rev. Lett. 110, 100402 (2013).                            [57]S. Yang, Z.-C. Gu, and X.-G. Wen, Phys. Rev. Lett.      118,
+[25]L. Tagliacozzo, A. Celi, and M. Lewenstein, Phys. Rev.                                110504 (2017).
+     X 4, 041024 (2014).                                                            [58]H. C. Jiang, Z. Y. Weng, and T. Xiang, Phys. Rev. Lett.
+[26]Q. Hu, A. Franco-Rubio, and G. Vidal, arxiv:1809.05176                                101, 090603 (2008).
+     (2018).                                                                        [59]P. Corboz, R. Or´us, B. Bauer, and G. Vidal, Phys. Rev.
+[27]I. L. Markov and Y. Shi,  SIAM Journal on Computing                                   B 81, 165104 (2010).
+     38, 963 (2008).                                                                [60]L. Wang and F. Verstraete, arxiv:11104362 (2011).
+[28]I. Arad and Z. Landau, SIAM Journal on Computing      39,                       [61]I. Piˇzorn, L. Wang, and F. Verstraete, Phys. Rev. A      83,
+     3089 (2010).                                                                         052321 (2011).
+[29]I. H. Kim and B. Swingle, arXiv:1711.07500 (2017).                              [62]P.  Corboz,  A.  M.  L¨auchli,  K.  Penc,  M.  Troyer,  and
+[30]W.  Huggins,  P.  Patil,  B.  Mitchell,  K.  B.  Whaley,  and                         F. Mila, Phys. Rev. Lett. 107, 215301 (2011).
+     E. M. Stoudenmire, Quantum Science and Technology 4,                           [63]H. N. Phien, J. A. Bengua, H. D. Tuan, P. Corboz, and
+     024001 (2019).                                                                       R. Or´us, Phys. Rev. B 92, 035142 (2015).
+[31]F. Pan, P. Zhou, S. Li, and P. Zhang, arxiv:1912.03014                          [64]R.-Z. Huang, H.-J. Liao, Z.-Y. Liu, H.-D. Xie, Z.-Y. Xie,
+     (2019).                                                                              H.-H.  Zhao,  J.  Chen,  and  T.  Xiang,  arXiv:1611.09574
+[32]A. J. Ferris and D. Poulin, Phys. Rev. Lett.      113, 030501                         (2016).
+     (2014).                                                                        [65]H.-H. Zhao,  Z.-Y. Xie,  T. Xiang,  and M. Imada,  Phys.
+[33]S. Bravyi, M. Suchara, and A. Vargo, Phys. Rev. A      90,                            Rev. B 93, 125115 (2016).
+     032326 (2014).                                                                 [66]P. Corboz, Phys. Rev. B      94, 035133 (2016).
+[34]B. Swingle, Phys. Rev. D      86, 065007 (2012).                                [67]L.   Vanderstraeten,   J.   Haegeman,   P.   Corboz,   and
+[35]P. Hayden, S. Nezami, X.-L. Qi, N. Thomas, M. Walter,                                 F. Verstraete, Phys. Rev. B 94, 155123 (2016).
+     and  Z.  Yang,  Journal  of  High  Energy  Physics 2016,  9                    [68]Z. Y. Xie, H. J. Liao, R. Z. Huang, H. D. Xie, J. Chen,
+     (2016).                                                                              Z. Y. Liu, and T. Xiang, Phy. Rev. B 96, 045128 (2017).
+[36]K. Boguslawski, K. H. Marti, O. Legeza, and M. Reiher,                          [69]M. T. Fishman,  L. Vanderstraeten,  V. Zauner-Stauber,
+     Journal  of  Chemical  Theory  and  Computation 8,  1970                             J. Haegeman, and F. Verstraete, Phys. Rev. B 98, 235148
+                                                                                                                                                                 14
+
+     (2018).                                                                         [83]S. R. White and A. L. Chernyshev, Phys. Rev. Lett.      99,
+[70]P. Corboz, P. Czarnik, G. Kapteijns, and L. Tagliacozzo,                               127004 (2007).
+     Phys. Rev. X 8, 031031 (2018).                                                  [84]A. W. Sandvik, AIP Conference Proceedings      1297, 135
+[71]M.  Rader  and  A.  M.  L¨auchli,  Phys.  Rev.  X      8,  031030                      (2010).
+     (2018).                                                                         [85]A. W. Sandvik, Phys. Rev. Lett.      101, 140603 (2008).
+[72]L.  Vanderstraeten,   J.  Haegeman,   and  F.  Verstraete,                       [86]A.  W.  Sandvik  and  H.  G.  Evertz,  Phys.  Rev.  B       82,
+     Phys. Rev. B 99, 165121 (2019).                                                       024407 (2010).
+[73]H.-J. Liao, J.-G. Liu, L. Wang, and T. Xiang, Physical                           [87]S.-S. Gong, W. Zhu, D. N. Sheng, O. I. Motrunich, and
+     Review X 9 (2019).                                                                    M. P. A. Fisher, Phys. Rev. Lett. 113, 027201 (2014).
+[74]K.  Hyatt  and  E.  M.  Stoudenmire,   arXiv:1908.08833                          [88]W.-J. Hu, F. Becca, A. Parola, and S. Sorella, Phys. Rev.
+     (2019).                                                                               B 88, 060402 (2013).
+[75]A. W. Sandvik and G. Vidal, Phys. Rev. Lett.      99, 220602                     [89]W.-Y.   Liu,    S.-S.   Gong,    Y.-B.   Li,    D.   Poilblanc,
+     (2007).                                                                               W.-Q.   Chen,   and   Z.-C.   Gu,   Gapless   quantum   spin
+[76]N.  Schuch,  M.  M.  Wolf,  F.  Verstraete,  and  J.  I.  Cirac,                       liquid   and   global   phase   diagram   of   the   spin-1/2 j1-
+     Phys. Rev. Lett. 100, 040501 (2008).                                                  j2   square   antiferromagnetic   heisenberg   model   (2020),
+[77]L. Wang, I. Piˇzorn, and F. Verstraete, Phys. Rev. B      83,                          arXiv:2009.01821.
+     134421 (2011).                                                                  [90]R. Haghshenas and D. N. Sheng, Phys. Rev. B      97, 174408
+[78]W.-Y. Liu, S.-J. Dong, Y.-J. Han, G.-C. Guo, and L. He,                                (2018).
+     Physical Review B 95, 195154 (2017).                                            [91]G.  Carleo,  F.  Becca,  M.  Schir´o,  and  M.  Fabrizio,  Sci.
+[79]W.-Y. Liu, S.-J. Dong, C. Wang, Y.-J. Han, H. An, G.-C.                                Rep. 2, 243 (2012).
+     Guo, and L. He, Phys. Rev. B 98, 241109 (2018).                                 [92]S.  Cheng,  L.  Wang,  and  P.  Zhang,  Phys.  Rev.  B      103,
+[80]S.-J.  Dong,  C.  Wang,  Y.  Han,  G.-C.  Guo,  and  L.  He,                           125117 (2021).
+     Phys. Rev. B 99, 195153 (2019).                                                 [93]S.-J.  Dong,  W.-Y.  Liu,  C.  Wang,  Y.  Han,  G.-C.  Guo,
+[81]A. W. Sandvik, Phys. Rev. B      56, 11678 (1997).                                     and L. He, Computer Physics Communications 228, 163
+[82]O.  F.  Sylju˚asen  and  A.  W.  Sandvik,  Phys.  Rev.  E      66,                     (2018).
+     046701 (2002).

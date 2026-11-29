@@ -1,0 +1,1040 @@
+                      Reduced-density-matrix-based ab initio cavity quantum electrodynamics
+
+                                                Joel  D.  Mallory1  and  A.  Eugene  DePrince  III1,∗
+                      1Department of Chemistry and Biochemistry, Florida State University, Tallahassee, FL 32306-4390
+
+                    A reduced-density-matrix (RDM)-based approach to ab initio cavity quantum electrodynamics (QED) is de-
+                 veloped.   The expectation value of the Pauli-Fierz Hamiltonian is expressed in terms of one- and two-body
+                 electronic and photonic RDMs, and the elements of these RDMs are optimized directly in polynomial time by
+                 semideﬁnite programming techniques, without knowledge of the full wave function.  QED generalizations of
+                 important ensemble N-representability conditions are derived and enforced in this procedure. The resulting ap-
+                 proach is applied to the description of classic ground-state strong electron correlation problems, augmented by
+                 the presence of ultrastrong light-matter coupling.  First, we assess cavity-induced changes to the singlet-triplet
+                 energy gap of the linear oligoacene series; for a heptacene molecule, this gap can change by as much as 1.9
+                 kcal mol−1 (or 15%) when the molecule is aligned along the cavity mode polarization axis.  We also explore
+                 the metal-insulator transition in linear hydrogen chains and demonstrate that strong electron-photon interactions
+                 increase the insulating character of these systems under all coupling strengths considered.
+
+
+                         I.    INTRODUCTION                                        or stochastic[77] conﬁguration interaction (CI) have also been
+                                                                                   realized. While this ﬁeld has experienced rapid and signiﬁcant
+   Strong   coupling   of   light   and   matter   within   optical                progress in recent years,  it is notable that no ab initio cav-
+micro/nano/picocavities[1–5]  can  lead  to  the  creation  of                     ity QED theories developed to date have speciﬁcally targeted
+hybrid  light-matter  states  that  exhibit  interesting  physic-                  the case of simultaneous strong electron–photon and strong
+ochemical  properties  that  are  often  substantially  different                  electron–electron correlations.  The purpose of this contribu-
+from  those  of  the  isolated  states.[6–21]  The  unique  prop-                  tion is to address this gap and to develop a method that can
+erties  of  these  polariton  states  can  be  leveraged  in  a  vari-             describe both of these strong correlation effects in a computa-
+ety of chemical and physical contexts.  For example,  strong                       tionally efﬁcient way.
+light-matter  coupling  can  inﬂuence  rates  and  selectivity  of                    Strong correlations among electrons are notoriously difﬁ-
+chemical[22–24] and photophysical[25] processes,  or it can                        cult to describe, with the principal challenge being the steep
+be  exploited  to  monitor[26]  or  suppress[27]  photochemi-                      computational cost of standard approaches for modeling these
+cal  reactions.    Polariton  formation  is  also  often  associated               effects, such as the complete active space self-consistent ﬁeld
+with exotic physical states and processes, including exciton-                      (CASSCF)  method.[78–81]  An  exact  treatment  of  the  elec-
+polariton  condensates,[28–30]  polariton  lasing,[31,  32]  dy-                   tronic structure of an active space increases exponentially with
+namical phase transitions,[33] and even superﬂuidity at room                       the size of this space, and, as a result, a method like CASSCF
+temperature.[34]  Not  surprisingly,  such  examples  have  in-                    can only be applied to active spaces composed of at most 20
+spired the development of a variety of theoretical and com-                        electrons  distributed  among  20  orbitals  [a  (20e,20o)  active
+putational tools with the hope that they can offer predictive                      space].[82] A QED-based extension of such an active space
+insight  into  the  fundamental  principles  that  govern  cavity-                 method would be similarly limited.  In this work, we circum-
+mediated processes.                                                                vent this exponential complexity with a reduced density ma-
+   Theoretical cavity QED studies have largely adopted sim-                        trix (RDM) based approach to ab initio cavity QED, which,
+ple model Hamiltonians[35–40] that can describe qualitative                        by  design,  does  not  require  the  storage  or  manipulation  of
+changes  to  optical  properties  or  rates of  reaction  that  result             the full polaritonic wave function.  The method is a general-
+from strong interactions between cavity modes and few-level                        ization of variational two-electron RDM (2RDM) theory,[83–
+quantum  emitters.[41–45]  On  the  other  hand,  ab  initio  ap-                  108] which has been applied[109–113] to active-space-based
+proaches potentially possess greater predictive power, particu-                    calculations  of  many-electron  systems  that  are  substantially
+larly in the context of cavity-mediated changes to ground-state                    larger than the practical limit of CASSCF mentioned above.
+properties.[46–49]  Consequently,  a  number  of  recent  stud-                    In the conventional (non-QED) variational 2RDM (v2RDM)
+ies  have  used  a  ﬁrst-principles  description  of  the  molecular               approach, the 2RDM is determined by minimizing the elec-
+system (via the Pauli-Fierz Hamiltonian[50, 51]) in order to                       tronic energy, which is a functional of the 2RDM, with respect
+model interactions between electronic and photonic degrees of                      to variations in its elements.   Throughout this optimization,
+freedom in a rigorous and unbiased way. Most of these efforts                      the  2RDM  is  constrained  such  that  it  satisﬁes  approximate
+have been based on a quantum electrodynamical extension of                         ensemble N-representability conditions,[114–119] which are
+density functional theory (QEDFT),[52–67] while others[46–                         constraints meant to ensure that the 2RDM is derivable from
+49, 68–71] have taken a more sophisticated many-body ap-                           an  ensemble  of  N-electron  density  matrices.   In  the  cavity
+proach rooted in coupled-cluster (CC)[72–75] theory.  Addi-                        QED  generalization  of  v2RDM  theory,  additional  photonic
+tional ab initio cavity QED methods based on truncated[76]                         and  mixed  photon-electron  RDMs  appear  in  the  energy  ex-
+                                                                                   pression,  and  the  elements  of  these  RDMs  can  also  be  ob-
+                                                                                   tained  via  a  constrained  optimization  procedure.   This  pro-
+                                                                                   cedure should enforce additional polaritonic representability
+∗ adeprince@fsu.edu
+                                                                                   conditions, and we derive an important subset of these condi-
+                                                                                                                                                                2
+
+tions below.                                                                        photon in the cavity mode, respectively.  The third term de-
+   The remainder of this work is organized as follows.   The                        scribes dipolar coupling between the molecule and the cavity.
+theoretical  underpinnings  of  the  RDM-based  ab  initio  cav-                    Here, µ represents the total molecular dipole operator (nuclear
+ity QED approach, including important representability con-                         plus electronic), and λ is a coupling vector that parametrizes
+ditions that should be satisﬁed by polaritonic RDMs, are dis-                       the strength of the photon-electron interactions (and is related
+cussed in Sec. II. Section III then outlines the details of the                     to the cavity mode volume; see Eq. 27). Finally, the last term
+QED-v2RDM calculations, the results of which are presented                          in Eq. 1 represents the dipole self-energy, which arises when
+in  Sec.  IV.  QED-v2RDM  is  benchmarked  for  simple  cases                       the Pauli-Fierz Hamiltonian is represented within the length
+for  which  the  theory  should  provide  exact  results,  and  it  is              gauge.[121] As a matter of convenience,  we also choose to
+then applied to elucidate cavity effects on ground states of two                    transform   ˆHPF  to the coherent-state basis,[46] after which it
+classic strong electron correlation problems.  Speciﬁcally, we                      takes the form                    √
+assess the effect that strong electron-photon coupling has on                             ˆHPF =  ˆHe + ωcav ˆb† ˆb−      ωcav
+the singlet-triplet energy gap in the linear oligoacene series                                                              2   (λ·[µ−⟨µ⟩])(ˆb† + ˆb)
+and the metal-insulator transition in linear hydrogen chains.
+Some concluding remarks can be found in Sec. V.                                                + 12(λ·[µ−⟨µ⟩])2                                                (3)
+
+                                                                                    Here, the symbol⟨µ⟩ represents the expectation value of the
+                              II.    THEORY                                         total dipole operator with respect to a reference state, which
+                                                                                    we take to be the direct product of a Slater determinant of elec-
+   In this section, we describe the Pauli-Fierz Hamiltonian for                     tronic orbitals,|0e⟩ and a zero-photon photon-number state,
+ab initio cavity QED and provide an overview of the QED-                            |0p⟩ (i.e., the QED Hartree-Fock [QED-HF] state).
+v2RDM approach for determining the ground-state energy as-
+sociated with this operator. Throughout, the lower-case labels                            B.    Electronic and photonic reduced density matrices
+p,  q,  r,  and  s  refer  to  orthonormal  electronic  spin  orbitals,
+capital labels A and B refer to photon-number states, and non-
+italicized superscripts “e” and “p” refer to electronic and pho-                       The most general correlated polaritonic wave function de-
+tonic degrees of freedom, respectively.                                             scribing  the  state  of  a  many-electron  system  coupled  to  a
+                                                                                    single-mode cavity is the full conﬁguration interaction wave
+                                                                                    function of the form
+                  A.    The Pauli-Fierz Hamiltonian                                                          |Ψ⟩ =∑cµA|µe⟩|Ap⟩                           (4)
+
+                                                                                                                      µA
+   Consider  a  single  molecule  or  molecular  ensemble  con-                     Here,|µe⟩  represents  a  Slater  determinant  of  electronic  or-
+ﬁned to an optical cavity that supports a single photon mode.                       bitals,|Ap⟩ is a photon-number state representing A photons
+A ﬁrst-principles description of the interactions between the                       in the cavity mode, and cµA is an expansion coefﬁcient.  This
+electronic  and  the  photonic  degrees  of  freedom  can  be  ob-                  wave function contains far more information than is necessary
+tained from the Pauli-Fierz Hamiltonian,  ˆHPF,[50, 120] which                      to deﬁne the ground-state energy of the Pauli-Fierz Hamilto-
+we express in the length gauge and under the dipole and cavity                      nian.  This is because   ˆHPF  involves only one- and two-body
+Born-Oppenheimer approximations:                                                    interactions,  and its expectation value is exactly expressible
+                                       √ωcav                                        with knowledge of only one- and two-body reduced density
+           ˆHPF =  ˆHe + ωcav ˆb† ˆb−        2   (λ·µ)(ˆb† + ˆb)                    matrices  (RDMs).   For  example,  consider  the  one-electron
+                                                                                    RDM (1De) and the two-electron RDM (2Dee), the elements
+                + 12(λ·µ)2                                                      (1) of which are deﬁned as
+The ﬁrst term in Eq. 1 is purely electronic and has the familiar                                               1Dpq =⟨Ψ| ˆa†p ˆaq|Ψ⟩                             (5)
+form                                                                                and
+         ˆHe =∑                                                                                            2Dpqrs  =⟨Ψ| ˆa†p ˆa†q ˆas ˆar|Ψ⟩                         (6)
+               pq(Tpq +Vpq) ˆa†p ˆaq + 12 ∑pqrs⟨pq|rs⟩ ˆa†p ˆa†q ˆas ˆar      (2)
+                                                                                    respectively.   With  these  deﬁnitions,  it  can  be  seen  that  the
+where Tpq  and Vpq  are electron kinetic energy and electron-                       expectation value of the electronic Hamiltonian,   ˆHe, reduces
+nuclear attraction integrals, respectively, and⟨pq|rs⟩ denotes                      to a functional of these quantities:
+a two-electron repulsion integral in physicists’ notation.  The                         ⟨Ψ| ˆHe|Ψ⟩ =∑
+symbols  ˆa†p  and  ˆap  represent fermionic creation and annihi-                                        pq(Tpq +Vpq)1Dpq + 12 ∑pqrs⟨pq|rs⟩2Dpqrs       (7)
+lation operators, respectively, which act within the electronic
+space.  The second term in Eq. 1 is purely photonic and de-                         Similarly, because the dipole self-energy terms include up to
+scribes the energy levels of a cavity mode with fundamental                         two-electron interactions, the expectation value of that quan-
+frequency, ωcav. The symbols ˆb† and ˆb represent bosonic cre-                      tity  is  also  expressible  in  terms  of  the  elements  of  these
+ation and annihilation operators that create and destroy one                        RDMs.
+                                                                                                                                                                3
+
+   The expectation values of the remaining terms in Eq. 3 are                                   C.    Polaritonic representability conditions
+expressible  in  terms  of  photon  and  photon-electron  RDMs.
+We arrive at the relevant expressions by ﬁrst deﬁning a photon                         An  electronic  RDM  that  is  derivable  from  an  ensemble
+density operator that connects photon-number states                                 of  N-electron  density  matrices  is  said  to  be  ensemble  N-
+                             ˆDAB =|Ap⟩⟨Bp|                                (8)      representable,[114]  and  a  large  body  of  work[86–99,  101–
+                                                                                    107, 109, 111] describes the direct variational determination
+and a photon RDM (1Dp) that has elements equal to the ex-                           of  the  two-electron  RDM,  subject  to  known,  necessary  N-
+pectation value of this operator                                                    representability constraints.[115–119] In this section, we gen-
+                                                                                    eralize  the  concept  of N-representability  to  the  cavity  QED
+                           1DAB =⟨Ψ| ˆDAB|Ψ⟩                              (9)       case and develop polaritonic representability conditions that
+                                                                                    resemble  the  two-particle  (PQG)  constraints  of  Garrod  and
+If we express the boson creation and annihilation operators as                      Percus.[115] It should be noted that, as in standard electronic
+                              √                                                     structure  theory,  the  polaritonic  generalizations  of  the  PQG
+                   ˆb† =∑       A+ 1|(A+ 1)p⟩⟨Ap|,                  (10)            constraints are, in general, necessary yet insufﬁcient for guar-
+                           A                                                        anteeing  the  ensemble  N-representability  of  the  optimized
+and                                                                                 RDMs.
+                                √                                                      We  begin  by  discussing  basic  statistical  conditions  that
+                       ˆb =∑      A|(A− 1)p⟩⟨Ap|                      (11)          should be satisﬁed by electronic and photonic RDMs.  First,
+                             A                                                      consider that|Ψ⟩ should be an eigenfunction of the electronic
+                                                                                    number operator,  ˆN,
+respectively, it becomes clear that the expectation value of the                                         ˆN|Ψ⟩ =∑
+bare cavity Hamiltonian (the second term in Eq. 3) is express-
+ible in terms of the diagonal elements of the photon RDM as                                                          p  ˆa†p ˆap|Ψ⟩ = N|Ψ⟩                    (15)
+
+                   ωcav⟨Ψ|ˆb† ˆb|Ψ⟩ = ωcav∑A1DAA                  (12)              This  relationship  implies  multiple  constraints  on  the  two-
+                                                 A                                  electron RDM, including a constraint on its trace
+   The  expectation  value  of  the  bilinear  coupling  term  (the                                           ∑2Dpqpq = N(N− 1)                          (16)
+third term in Eq. 3) involves the off-diagonal elements of the                                                pq
+photon RDM as well as an additional electron-photon RDM
+(2Dep), the elements of which are deﬁned as                                         and contraction constraints that relate the two-electron RDM
+                                                                                    to the one-electron RDM
+                       2DpAqB =⟨Ψ| ˆa†p ˆaq ˆDAB|Ψ⟩                       (13)
+                                                                                                            (N− 1)1Dpq =∑2Dprqr ,                        (17)
+Speciﬁcally, we have                                                                                                            r
+
+       ⟨Ψ|(λ·[µ−⟨µ⟩])(ˆb† + ˆb)|Ψ⟩ =                                                and the electron-photon RDM to the photon RDM
+            (              [√                                          ]
+     ∑λξ      ∑                 A+ 1 2Dp(A+1)qA      +√A 2Dp(A−1)qA                                             N1DAB =∑2DrArB                             (18)
+      ξ        pq µξpq ∑A                                                                                                    r
+                           [√                                    ])
+             −⟨µe⟩ξ ∑A          A+ 1 1DA+1A    +√A 1DA−1A                (14)       We can devise additional constraints from spin considerations.
+                                                                                    First, an eigenfunction of the square of the spin angular mo-
+where λξ represents a component of the coupling vector (with                        mentum operator,  ˆS2, should satisfy
+ξ∈{x,y,z}),⟨µe⟩ξ represents the ξ -component of the expec-                                                    ˆS2|Ψ⟩ = S(S + 1)|Ψ⟩                          (19)
+tation value of the electronic dipole operator (with respect to
+the QED-HF reference conﬁguration), and µξpq represents an                          which  implies  an  additional  constraint  on  the  two-electron
+integral over the ξ -component of the electronic dipole opera-                      RDM.[122]  Second,   the  Pauli-Fierz  Hamiltonian  is  non-
+tor. Note that the nuclear contributions to the molecular dipole                    relativistic,  so|Ψ⟩  could  also  be  an  eigenfunction  of  the z-
+vanish after taking the expectation value with respect to|Ψ⟩.                       component  of  the  spin  operator,   ˆSz.   Enforcing  ˆSz  symme-
+   Now, because we have shown that the expectation value of                         try leads to trace and contraction constraints that are similar
+the  Pauli-Fierz  Hamiltonian  is  expressible  in  terms  of  one-                 to those above, except that they apply to the individual spin-
+and two-body RDMs, our goal is to determine the elements of                         blocks of the two-electron and electron-photon RDMs. Lastly,
+these RDMs directly by minimizing the total energy with re-                         the photon-number states form a complete set within the pho-
+spect to their elements. However, we must impose a variety of                       tonic space, which implies the identity ∑A|A⟩⟨A| = 1, and a
+conditions on these RDMs in order to guarantee that they cor-                       constraint on the trace of the photon RDM follows:
+respond to a physically meaningful polaritonic wave function.
+Necessary conditions enforced in this optimization procedure                                                        ∑  1DAA = 1                                 (20)
+are outlined below.                                                                                                  A
+                                                                                                                                                                     4
+
+   More complex polaritonic representability constraints can                                           III.    COMPUTATIONAL DETAILS
+be derived following the strategy outlined in Ref. 118.  Con-
+sider|Ψ⟩, as parametrized in Eq. 4. A set of operators,  ˆC†I , can                      We  determine  the  elements  of  the  RDMs  deﬁned  in  Ta-
+be used to generate a basis of functions out of this state as                         ble I by minimizing the expectation value of the Pauli-Fierz
+                               |φI⟩ =  ˆC†                                            Hamiltonian with respect to the elements of the RDMs, while
+                                          I|Ψ⟩                                (21)    also constraining the RDMs to be positive semideﬁnite and to
+and the Gram matrix associated with this basis must be non-                           satisfy the linear mappings and expectation value constraints
+negative.   Put  another  way,  for  a  matrix  M  with  elements                     outlined in the previous section.  This constrained energy op-
+MIJ =⟨φI|φJ⟩, we have                                                                 timization can be cast as a semideﬁnite program (SDP), the
+                                                                                      primal form of which is
+                                    M≽ 0                                     (22)                             minimize    Eprimal = cT x                      (24)
+
+Different choices for  ˆC†I  imply the non-negativity of the eigen-                                           such that        Ax = b                           (25)
+values of various RDMs.  For example, for  ˆC†I  =  ˆaq, we ﬁnd                                                      and       M(x)≽ 0                       (26)
+that the one-electron RDM (1De≽ 0) should be non-negative,
+and the choice  ˆC†I  =⟨Bp| implies the same property for the                         Here x represents the primal solution vector, and c represents
+photon RDM (1Dp≽ 0).   Table I details the choices for  ˆC†                           a  vector  containing  the  one-  and  two-electron  integrals  that
+                                                                               I      deﬁne  the  system.   The  elements  of x  map  onto  the  RDMs
+that  lead  to  the  polaritonic  generalization  of  the  PQG  con-                  deﬁned  in  Table  I  via  the  mapping  M(x),  and  the  notation
+straints that are familiar in electronic structure theory.  Note                      M(x)≽ 0 indicates that the RDMs are all positive semidef-
+                                                                                      inite.   The  elements  of c  are  arranged  such  that  the  primal
+TABLE I. Generators for polaritonic representability conditions in-                   energy, Eprimal, is equal to the expectation value of the Pauli-
+volving one-, two-, and three-body RDMs.                                              Fierz  Hamiltonian.   Lastly,  the  symbols A  and b  represent
+                                                                                      the constraint matrix and vector, respectively, which encode
+ ˆC†I             RDM type                        RDM deﬁnition                       the linear mappings between RDMs and the expectation value
+ ˆaq             one-electron                           1Dpq =⟨Ψ| ˆa†p ˆaq|Ψ⟩         constraints.  We implemented the QED-v2RDM model as an
+ ˆa†q             one-hole                                   1Qpq =⟨Ψ| ˆap ˆa†q|Ψ⟩    SDP in a locally modiﬁed version of hilbert,[123] which
+ ˆas ˆar          two-electron                           2Dpqrs  =⟨Ψ| ˆa†p ˆa†q ˆas ˆar|Ψ⟩is  a  plugin  to  the  PSI4  electronic  structure  package.[124]
+ ˆa†s ˆa†r         two-hole                                   2Qpqrs  =⟨Ψ| ˆap ˆaq ˆa†s ˆa†r|Ψ⟩This plugin contains an interface to a library of SDP solvers,
+ ˆa†s ˆar         electron-hole                          2Gpqrs  =⟨Ψ| ˆa†p ˆaq ˆa†s ˆar|Ψ⟩libsdp, which includes algorithms for the solving the SDP
+ ⟨Bp|         photon                                       1DAB =⟨Ψ| ˆDAB|Ψ⟩          problem that are similar to those described in Refs. 125 and
+ ⟨Bp| ˆaq      electron-photon                     2DqA                               126.
+                                               pB =⟨Ψ| ˆa†p ˆDAB ˆaq|Ψ⟩                  QED-v2RDM calculations considered two photon-number
+ ⟨Bp| ˆas ˆar   electron-electron-photon  3DpqArsB  =⟨Ψ| ˆa†p ˆa†q ˆDAB ˆas ˆar|Ψ⟩    states, corresponding to zero or one photon in the cavity.  As
+ ⟨Bp| ˆa†s ˆa†r  hole-hole-photon                  3QpqArsB  =⟨Ψ| ˆap ˆaq ˆDAB ˆa†s ˆa†r|Ψ⟩such,  for two-electron and two-hole systems,  QED-v2RDM
+ ⟨Bp| ˆa†s ˆar  electron-hole-photon          3GpqArsB  =⟨Ψ| ˆa†p ˆaq ˆDAB ˆa†s ˆar|Ψ⟩performed under the cavity QED generalization of the PQG
+                                                                                      conditions should be numerically equivalent to a QED gen-
+                                                                                      eralization of CC (QED-CC) that considers single and dou-
+that,  in  their  conventional  form  (which  was  derived  for  the                  ble electron excitations plus single photon transitions (QED-
+electronic problem), the PQG constraints involve at most two-                         CCSD-1,  see Ref. 46).   To verify the correctness of our al-
+body quantities, but here, we consider  ˆC†                                           gorithm,  we  performed  benchmark  calculations  on  cavity-
+                                                    I  involving up to two            embedded molecular hydrogen and hydrogen ﬂuoride using
+fermionic operators and one bosonic operator, which leads to                          the  cc-pVDZ  and  STO-3G  basis  sets,  respectively,  at  the
+constraints  on  three-body  RDMs.   These  three-body  RDMs                          QED-v2RDM and QED-CCSD-1 levels of theory. The QED-
+can be related to lower-order RDMs through symmetries that                            CCSD-1 calculations were carried out using the implementa-
+should be preserved by the wave function from which they de-                          tion available in hilbert.  All calculations used the density-
+rive.  For example, Eq. 15 implies that the electron-electron-                        ﬁtting (DF) approximation to the electron repulsion integrals
+photon RDM deﬁned in Table I should contract to the two-                              (ERIs),[127,  128]  with  the  cc-pVDZ-JKFIT  auxiliary  basis
+body electron-photon RDM according to                                                 set.  QED-v2RDM calculations on H2 and hydrogen ﬂuoride
+                        (N− 1)2DpA              3DprA                                 were considered converged when the primal-dual energy gap
+                                     qB =∑r         qrB                       (23)    fell below 1× 10−6 Eh and the primal and dual representabil-
+                                                                                      ity errors fell below 1× 10−6.  For additional details on how
+Enforcing   ˆSz  symmetry  again  leads  to  additional  contrac-                     these quantities are deﬁned, the reader is referred to Ref. 112.
+tion  constraints  connecting  the  spin-blocks  of  the  electron-                      The  QED-v2RDM  approach  was  applied  to  two  classic
+electron-photon and electron-photon RDMs, and Eq. 19 im-                              strong correlation problems. First, we performed active-space
+plies  additional  constraints  that  relate  the  electron-electron-                 QED-v2RDM calculations on the linear oligoacene series (or
+photon RDM and the photon RDM. Additional details regard-                             k-acene,  C4k+2H2k+4,  with  k=3–7),  with  all  molecules  de-
+ing spin-related constraints are provided in Appendix A.                              scribed by the cc-pVDZ basis set.  All calculations used the
+                                                                                                                                                           5
+
+DF approximation to the ERIs, with the cc-pVDZ-JKFIT aux-                        with the number of modes owing to the need to consider mul-
+iliary  basis  set.   Geometries  for  the  oligoacene  molecules,               tiple fermion-photon RDMs.
+which  were  taken  from  Ref.  112,  were  optimized  at  the
+v2RDM-CASSCF  level  of  theory.    The  oligoacene  active
+spaces were composed of the valence π-network with 4k + 2                                        IV.    RESULTS AND DISCUSSION
+electrons  distributed  among  4k + 2  orbitals  [i.e.,  ([4k + 2]e,
+[4k + 2]o) active spaces; see Ref. 112 for additional details].                     In this Section, we benchmark QED-v2RDM against QED-
+Active-space QED-v2RDM calculations were performed us-                           CCSD-1 for two cases for which both theories should provide
+ing  the  same  ([4k + 2]e,  [4k + 2]o)  active  spaces,  but  the               equivalent  results:  two-electron  and  two-hole  systems  cou-
+present computations do not take advantage of spatial sym-                       pled to a single-mode optical cavity. QED-v2RDM is then ap-
+metry,  while  those  in  Ref.  112  did.   We  also  note  that  we             plied to the singlet-triplet energy gap in the oligoacene series,
+do not optimize the orbitals as part of the active-space QED-                    as well as to the metal-insulator transition in linear hydrogen
+v2RDM procedure; the orbitals are taken from QED-HF cal-                         chains.
+culations.  With the exception of 7-acene, active-space QED-
+v2RDM calculations for the oligoacene molecules were con-
+sidered converged when the primal-dual energy gap fell below                                      A.    Benchmarking QED-v2RDM
+1×10−5 Eh and the primal and dual representability errors fell
+below 1× 10−4.  The reported singlet and triplet energies for                       For two-electron and two-hole systems,  QED-CCSD-1 is
+7-acene were obtained from calculations in which the primal-                     equivalent to a full CI performed using the expansion given in
+dual  energy  gap  and  the  representability  errors  were  con-                Eq. 4, if that expansion is limited to consider at most single-
+verged to 5×10−4 Eh and 5×10−5, respectively. The reported                       photon transitions.   In other words,  QED-CCSD-1 provides
+natural orbital occupation numbers for 7-acene were obtained                     an exact description of the polaritonic structure for such sys-
+from  calculations  where  these  quantities  were  converged  to                tems,  under  the  assumption  that  higher-than-single  photon
+1×10−2 Eh and 5×10−4, respectively. Second, we performed                         transitions can be ignored.  Under the two-particle (PQG) N-
+QED-v2RDM calculations on linear hydrogen chains within                          representability conditions detailed in Table I, QED-v2RDM
+the STO-3G basis set.   All calculations on hydrogen chains                      should also recover full CI results for these cases, so compar-
+used Cholesky-decomposed ERIs with a tight decomposition                         isons to QED-CCSD-1 provide a useful measure of the cor-
+threshold of 1× 10−12 Eh, and the QED-v2RDM calculations                         rectness of our implementation. Such comparisons also high-
+were considered converged when the primal-dual energy gap                        light the necessity of three-body N-representability conditions
+and primal and dual representability errors fell below 1×10−5                    for an exact QED-v2RDM-based description of cavity-bound
+Eh and 1× 10−5, respectively.                                                    two-electron and two-hole systems.
+   Lastly, in all QED-v2RDM and QED-CCSD-1 calculations                             Figure 1 illustrates potential energy curves for the lowest-
+performed in this work, we consider cavity modes polarized                       energy singlet state of a two-electron system, H2, evaluated at
+along a single Cartesian direction [e.g., λ = (0,0,λ)].  In the                  the QED-CCSD-1 and QED-v2RDM levels of theory, using
+limit of single-molecule coupling, λ  can be related to an ef-                   the cc-pVDZ basis set.  The molecule is coupled to a single-
+fective cavity mode volume by[129]                                               mode cavity with the cavity mode polarization axis parallel
+                                   √     1                                       to the molecular axis.  Panel (a) of Fig. 1 depicts the energy
+                             λ =      ε0Veff                                (27) as  a  function  of  the  H–H  distance,  with  cavity  parameters
+                                                                                 ωcav  and λ  ﬁxed at 2.214 eV (or a wavelength of 560 nm)
+where ε0 represents the permittivity of free-space. The largest                  and 0.05 atomic units, respectively.  Panel (b) depicts a scan
+coupling strength that we consider is λ = 0.05 atomic units,                     over ωcav, with ﬁxed H–H distance (0.74 Å) and ﬁxed cou-
+which corresponds to an effective mode volume of approxi-                        pling strength (λ = 0.05 atomic units).  Lastly, panel (c) pro-
+mately 0.74 nm3. This small effective volume can be achieved                     vides energies computed at various coupling strengths, with
+experimentally  in  so-called  picocavity  setups.[4,  130]  We                  ﬁxed H–H distance (0.74 Å) and ﬁxed cavity mode frequency
+note, however, that such a small effective mode volume may                       (2.214  eV).  Two  curves  in  each  panel  are  labeled  v2RDM,
+result in signiﬁcant inhomogeneity of optical ﬁelds[131] and                     and these curves differ in the N-representability conditions ap-
+that the present model does not account for such effects. One                    plied within the computations.  The label “v2RDM (2D)” in-
+could,  in principle,  replace the single cavity mode for such                   dicates that the calculations were carried out under conditions
+cases  with  a  collection  of  quantized  ﬁeld  modes  character-               that depend upon up to two-body RDMs (speciﬁcally, the one-
+ized  by  different  coupling  strengths  that  account  for  spatial            electron, one-hole, two-electron, photon, and electron-photon
+information  (i.e.,  the  polarization  of  the  mode  plus  its  po-            RDMs), while the label “v2RDM (2D,  3D)” indicates the ap-
+sition relative to the molecular orbitals).   Model Hamiltoni-                   plication  of  the  same  conditions  plus  those  that  depend  on
+ans incorporating such spatial information have been consid-                     the  electron-electron-photon  RDM.  The  deﬁnitions  of  these
+ered elsewhere in the context of mean-ﬁeld[132] and coupled-                     RDMs can be found in Table I.
+cluster[133]  approaches,  and  the  present  QED-v2RDM  ap-                        Given  that  cavity-bound  H2  is  a  three-body  system  (two
+proach could also be generalized in this way.  Assuming the                      electrons plus a photon degree of freedom), we expect QED-
+quantized  ﬁeld  modes  are  non-interacting,  the  cost  of  such               v2RDM calculations that consider the non-negativity of the
+a QED-v2RDM calculation would increase roughly linearly                          electron-electron-photon RDM to be the exact ones.  Indeed,
+                                                                                                                                                             6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  Potential energy curves (units of Eh) as a function of (a) interatomic distance, (b) cavity mode frequency, and (c) cavity coupling
+strength for the lowest-energy singlet state of molecular hydrogen described by the cc-pVDZ basis set.
+
+
+curves  derived  from  QED-v2RDM  calculations  carried  out                      upon  all  two-body  RDMs  given  in  Table  I,  except  for  the
+with  these  three-body  conditions  are  numerically  indistin-                  particle-hole RDM (2G), plus conditions that depend upon the
+guishable from those obtained at the QED-CCSD-1 level of                          electron-electron-photon RDM. The label “v2RDM (2Q, 3Q)”
+theory. On the other hand, calculations that consider only two-                   indicates  the  application  of  the  same  conditions  plus  those
+body constraints result in signiﬁcantly lower energies; for ex-                   that  depend  on  the  hole-hole-photon  RDM.  Essentially  the
+ample, as can be seen in Fig. 1(a), v2RDM (2D) yields an en-                      same  conclusions  can  be  drawn  here  as  were  drawn  above.
+ergy 0.022 Eh lower than the exact energy at an H–H distance                      QED-v2RDM can be numerically equivalent to QED-CCSD-
+of 2.5 Å. Moreover, the v2RDM (2D) energies in Fig. 1(c) dis-                     1 for two-hole cavity-bound systems, provided that one con-
+play qualitatively incorrect behavior with increasing coupling                    siders N-representability conditions associated with the hole-
+strength.  These observations are consistent with the behavior                    hole-photon RDM. When such conditions are ignored, QED-
+of conventional (non-QED) v2RDM theory; the v2RDM en-                             v2RDM-derived  energies  are  signiﬁcantly  lower  than  exact
+ergy is a lower-bound to the full CI one, and over-correlation                    ones; the largest deviation between the exact energy and that
+such as that exhibited by the v2RDM (2D) curves here indi-                        from QED-v2RDM (2Q) is -0.020 Eh  at an H–F distance of
+cates that the RDMs violate important N-representability con-                     2.5 Å [Fig. 2(a)].
+ditions.  In this case, v2RDM (2D) performs poorly because                           In light of these results for cavity-bound two-electron and
+the resulting two-electron and electron-photon RDMs are not                       two-hole  systems,  it  is  apparent  that  a  QED  generalization
+derivable from a non-negative electron-electron-photon RDM.                       of the two-body N-representability conditions for electronic
+A similar analysis has conﬁrmed the numerical equivalence of                      structure theory should consider three-body RDMs associated
+QED-v2RDM and QED-CCSD-1 for the lowest-energy triplet                            with electron-electron, hole-hole, and electron-hole pairs plus
+state of H2, provided that QED-v2RDM calculations consider                        a photon degree of freedom.  For the remainder of this work,
+the non-negativity of the electron-electron-photon RDM; the                       N-representability conditions associated with all of the one-,
+results of this study can be found in Appendix B.                                 two-, and three-body RDMs tabulated in Table I are applied
+   Figure 2 illustrates potential energy curves for the lowest-                   in all calculations.
+energy singlet state of a two-hole system, hydrogen ﬂuoride
+represented by the STO-3G basis set, evaluated at the QED-                             B.    Singlet-triplet energy gaps of oligoacene molecules
+CCSD-1 and QED-v2RDM levels of theory.  As above, this
+molecule is coupled to a single-mode cavity with the cavity
+mode  polarized  along  the  molecular  axis.   Panels  (a)-(c)  of                  We   now   use   QED-v2RDM   to   explore   cavity-induced
+Fig. 2 are structured similarly to the same panels in Fig. 1,                     changes to the electronic structure of the linear oligoacene (or
+except  that  the  H–F  distance  in  panels  (b)  and  (c)  is  ﬁxed             k-acene)  series.   These  molecules  are  known  to  have  desir-
+at  0.917  Å.  In  analogy  to  Fig.  1,  two  curves  in  each  panel            able optoelectronic properties, including the ability of some
+are labeled QED-v2RDM, and these curves differ in the N-                          members  of  the  series  to  undergo  singlet  ﬁssion,[134–138]
+representability conditions applied within the computations.                      and  theoretical  studies  suggest  that  singlet  ﬁssion  rates  or
+For a two-hole-plus-one-photon system such as this one, N-                        yields can be inﬂuenced by coupling the molecules to optical
+representability conditions involving the two-hole RDM (2Q)                       cavity modes.[139, 140] However, obtaining a reliable ﬁrst-
+and the hole-hole-photon RDM (3Q) are expected to play en-                        principles description of the electronic structure of oligoacene
+ergetically important roles (see Table I for the deﬁnitions of                    molecules can be challenging, especially for the longer mem-
+these  RDMs).   The  label  “v2RDM  (2Q)”  indicates  that  the                   bers  of  the  series  whose  ground-states  are  characterized  by
+calculations  were  carried  out  under  conditions  that  depend                 strong electron correlations and complex singlet polyradical
+                                                                                                                                                                  7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  Potential energy curves (units of Eh) as a function of (a) interatomic distance, (b) cavity mode frequency, and (c) cavity coupling
+strength for hydrogen ﬂuoride described by the STO-3G basis set.
+
+
+character.[141] As a result,  these molecules have become a
+standard test for benchmarking the performance of methods
+designed for the strong correlation problem.[109, 111, 142–
+148] Here, we apply QED-v2RDM to the lowest-energy sin-
+glet  and  triplet  states  of  cavity-coupled  k-acene  molecules
+composed of up to seven fused six-membered rings.
+   Figure  3  depicts  singlet-triplet  energy  gaps  in  k-acene
+molecules as a function of k, with cavity parameters ωcav =
+2.214  eV  and  λ  = 0.05  atomic  units.    All  data  presented
+here  were  obtained  using  an  active-space-based  representa-
+tion of the electronic structure of the oligoacene molecules;
+details regarding the active space speciﬁcation can be found
+in Sec. III. We consider isolated molecules (labeled “vacuum”
+in Fig. 3) and cavity-coupled molecules in three orientations
+relative  to  the  cavity  mode  polarization  axis,  where  (i)  the
+plane of the molecule is perpendicular to the polarization di-                      FIG. 3. Singlet-triplet energy gaps (units of kcal mol−1) for k-acene
+rection (“perpendicular”), (ii) the short axis of the molecule                      molecules as a function of k.
+is parallel to the polarization direction (“short axis parallel”),
+or (iii) the long axis of the molecule is parallel to the polar-
+ization  direction  (“long  axis  parallel”).   First,  we  note  that,             serve  different  behavior  in ∆EST  depending  on  the  orienta-
+for all four cases, the singlet-triplet gap decreases monotoni-                     tion. First, the molecules are least sensitive to the presence of
+cally with increasing k, as expected.[109, 111, 141] Second,                        the cavity when the plane of the molecule is oriented perpen-
+for two orientations of cavity-bound molecules (perpendicular                       dicular to the cavity mode polarization; the largest observed
+and short axis parallel), the singlet-triplet gaps are difﬁcult to                  change in this orientation is a 0.1 kcal mol−1 increase in the
+distinguish from those for the isolated species, at least on the                    gap for 3-acene, at a coupling strength of 0.05 atomic units.
+scale of Fig. 3.  On the other hand, when the long axis of the                      The molecules are slightly more sensitive to cavity interac-
+molecule is parallel to the mode polarization axis, the singlet-                    tions  when  the  short  axis  of  the  molecule  is  parallel  to  the
+triplet gap widens noticeably, which indicates that the cavity                      mode polarization direction.  In this case, we observe a gen-
+destabilizes the triplet states, relative to the singlet states. For                eral decrease in the singlet-triplet energy gap with increasing
+5-, 6-, and 7-acene in this orientation, the singlet-triplet en-                    coupling  strength;  the  largest  observed ∆EST  value  for  this
+ergy gaps increase by 1.3,  1.1,  and 1.9 kcal mol−1,  respec-                      orientation  was  -0.2  kcal  mol−1  for  5-acene,  at  a  coupling
+tively, relative to the values obtained in the isolated-molecule                    strength  of  0.05  atomic  units.   Note  that  the  magnitudes  of
+limit; this increase is roughly 15% in the case of 7-acene.                         these changes are not much larger than the convergence crite-
+   We  explore  the  orientational  dependence  of  the  singlet-                   rion used for the primal-dual energy gap in these calculations
+triplet  energy  gaps  further  in  Fig.  4,  which  depicts  cavity-               (10−4 Eh≈ 0.06 kcal mol−1), so we can only conﬁdently state
+induced changes to these gaps (denoted ∆EST) for 3-, 4-, and                        that cavity effects are small in these orientations. On the other
+5-acene as a function of cavity coupling strength.  Here, the                       hand, as was observed in Fig. 3, the molecules are much more
+cavity mode frequency is ﬁxed at 2.214 eV. As in Fig. 3, we                         sensitive to the presence of the cavity when their long axis is
+consider  three  different  molecular  orientations,  and  we  ob-                  oriented along the cavity mode polarization axis.  In this ori-
+                                                                                                                                                              8
+
+entation, ∆EST monotonically increases with increasing cou-                        both  the  singlet  and  triplet  states,  although  the  changes  as-
+pling strength, for all three molecules.  The largest change in                    sociated  with  the  triplet  state  when  oriented  with  the  long
+the  singlet-triplet  energy  gap  we  observe  here  is  a  1.3  kcal             axis of the molecules parallel to the cavity mode are slightly
+mol−1  increase  for  5-acene,  at  a  coupling  strength  of  0.05                larger.  Because the von Neumann entropy can be interpreted
+atomic units.                                                                      as a measure of electron correlation, these results suggest that
+   For  ground  states  of  non-polar  cavity-bound  molecules                     strong light-matter coupling enhances electron-electron cor-
+(e.g., the oligoacene molecules) described by the Hamiltonian                      relations  in  oligoacene  molecules,  and  this  enhancement  is
+given in Eq. 3, the dominant cavity-induced effect stems from                      greater in the case of the triplet state.  We note that this ob-
+the dipole self-energy term.  As such, the orientational trends                    served cavity-induced increase in von Neumann entropy is a
+depicted in Fig. 4 can be understood in terms of the expec-                        general phenomenon, not limited to the oligoacene molecules.
+tation value of the operator [ ˆµe−⟨µe⟩]2ξ , for ξ∈ x,y,z.  We                     Indeed, we have also evaluated the von Neumann entropy for
+have evaluated this expectation value at the v2RDM level of                        the model systems considered in Figs. 1 and 2, and we ﬁnd
+theory,  in the absence of any cavity interactions,  for 3-,  4-,                  that the cavity-molecule interactions lead to a slight increase
+and 5-acene (see Table II). Here, the short and long axes of                       of the von Neumann entropy, in general (i.e., for all frequen-
+the molecules are taken to be along the y- and z-directions, re-                   cies, bond lengths, and coupling strengths).  For example, for
+spectively, and we remind the reader that⟨µe⟩ represents the                       H2 (described by the cc-pVDZ basis and at an H–H distance
+average electric dipole moment evaluated at the Hartree-Fock                       of 0.74 Å), the von Neumann entropy increases from a cavity-
+level of theory. We make the following observations. First, we                     free value of 0.210 to 0.214 when λ = 0.05.   Similarly,  for
+ﬁnd that the expectation value of [ ˆµe−⟨µe⟩]2ξ  has its maximal                   hydrogen ﬂuoride (described by the STO-3G basis and at an
+value for ξ = z and its minimal value for ξ = x, for both the                      H–F distance of 0.917 Å) respectively, the von Neumann en-
+singlet and triplet states.  This result suggests that the ground                  tropy  increases  from  a  cavity-free  value  of  0.153  to  0.156
+states of the oligoacene molecules should be most sensitive to                     when λ = 0.05.  Again, for ground states of the Pauli-Fierz
+the presence of an optical cavity when their long axis is par-                     Hamiltonian, the dominant cavity effects stem from the dipole
+allel to the cavity mode axis and least sensitive when they are                    self-energy contribution; we can view this term as a repulsive
+oriented perpendicular to this axis.  Second, the difference in                    interaction that, in general, leads to slightly stronger correla-
+the expectation value of [ ˆµe−⟨µe⟩]2ξ  for the singlet and triplet                tions among electrons.
+states is largest for the ξ = z orientation, which is consistent
+with the observation that the singlet-triplet gap is most sensi-                                        C.    Linear hydrogen chains
+tive to the cavity when the long axis is oriented parallel to the
+cavity mode axis (see Figs. 3 and 4).  Third, the sign of the
+difference in the expectation value of [ ˆµe−⟨µe⟩]2ξ  for the sin-                    Lastly,  we apply QED-v2RDM to the symmetric dissoci-
+glet and triplet states differs for the ξ = y and ξ = z directions,                ation  of  linear  chains  of  hydrogen  atoms,  which  is  another
+which is consistent with the observation that the singlet-triplet                  popular  strong-correlation  benchmark  problem  in  quantum
+gap opens when the long axis is parallel to the cavity mode                        chemistry.[153–162] Speciﬁcally, we consider the effect that
+axis and closes (slightly) when the short axis is parallel to the                  ultra-strong coupling has on the onset of the insulating phase
+cavity mode axis (see Fig. 4).                                                     of these systems with increasing H–H separation. As a proxy
+   We   also   evaluated   cavity-induced   changes   to   QED-                    for this transition, we consider the decay in off-diagonal ele-
+v2RDM-derived  natural  orbital  occupation  numbers,  which                       ments of the one-electron RDM. Previous work has demon-
+carry information regarding the onset of polyradical charac-                       strated that methods designed to model strong electron cor-
+ter in the longer members of the oligoacene series. Generally                      relations correctly capture the decay in these elements, while
+speaking, cavity interactions result in only minor changes to                      mean-ﬁeld  methods  or  dynamical  correlation  models  incor-
+the the natural orbital occupation numbers in both the lowest-                     rectly  predict  that  the  electrons  remain  delocalized,  even  at
+energy  singlet  or  triplet  states  of  these  molecules.    How-                large H–H distances.[155, 156] Speciﬁcally, we consider the
+ever, subtle changes can be elucidated with the von Neumann                        atomic-orbital basis representation of the one-electron RDM
+entropy,[149–152]                                                                  and the magnitude of the element corresponding to hydrogen
+                           S(η) =∑                                                 atoms at opposite ends of the chains, and we label this quan-
+                                                                                   tity γ.
+                                      p  ηplnηp                            (28)       Figure 6(a) depicts γ as a function of H–H distance for H4,
+where ηp represents a natural orbital occupation number (the                       H6, H8, and H10 chains.  Here, solid lines represent γ  values
+eigenvalues  of  the  one-electron  RDM).  Figure  5  illustrates                  evaluated in the absence of a cavity,  while dashed lines re-
+the von Neumann entropy calculated for isolated oligoacene                         fer to cavity-coupled systems with ωcav = 2.214 eV, λ = 0.05
+molecules,  as well as three orientations of the cavity-bound                      atomic units, and the cavity mode polarized along the molecu-
+species.  We ﬁnd that, for the perpendicular orientation, S(η)                     lar axis. In all cases, γ decreases monotonically with increas-
+is essentially unchanged from the isolated-molecule value, for                     ing H–H distance, and cavity-coupled chains of a given length
+all members of the series.  However, noticeable increases in                       consistently exhibit γ  values that are smaller than those ob-
+S(η) can be seen for the other two orientations, with the larger                   tained for isolated chains of the same length.  Hence, we can
+changes occurring when the long axis is parallel to the cav-                       conclude that the presence of the cavity increases the insulat-
+ity mode polarization axis.   We observe similar behavior in                       ing character of these systems.  Figure 6(b) provides the ratio
+                                                                                                                                                                  9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4.  Changes to the singlet-triplet energy gap (units of kcal mol−1) for (a) 3-acene, (b) 4-acene, and (c) 5-acene as a function of cavity
+coupling strength.
+
+
+TABLE II. The expectation value of the operator [ ˆµe−⟨µe⟩]2ξ  for ξ∈ x,y,z, computed at the v2RDM level of theory, in the absence of any
+cavity interactions, for 3-, 4-, and 5-acene (in atomic units, e2a20). Values corresponding to the lowest-energy singlet (S) and triplet (T) states
+are provided, as well as the difference between these values.
+
+                                                               S                                T                           T - S
+                                                       x         y         z           x         y         z          x        y        z
+                                          3-acene  47.36  53.59  57.82    47.43  53.58  58.09    0.07  -0.01  0.27
+                                          4-acene  60.28  68.00  75.93    60.38  67.94  76.92    0.10  -0.05  0.98
+                                          5-acene  73.21  82.34  94.78    73.19  82.25  96.45    -0.01  -0.07  1.31
+
+
+
+of the γ  values for cavity-coupled and isolated chains, using                       is  speciﬁcally  designed  for  the  simultaneous  description  of
+the same cavity parameters used in panel (a). Here, it becomes                       strong  electron-electron  and  strong  electron-photon  interac-
+clear that cavity-induced changes to the insulating character                        tions.   The  formalism  also  offers  computational  advantages
+of the systems become more dramatic for longer chains.  For                          over  other  approaches  for  strong  electron  correlations.   For
+example, near the equilibrium geometry (at an H–H distance                           example, QED-v2RDM can be applied to much larger active
+of 1.0 Å), γ values calculated for cavity coupled systems fall                       spaces than can be treated with a QED generalization of full
+to 97%, 92%, 84%, and 74% of the corresponding isolated-                             conﬁguration interaction; we demonstrated this capability by
+chain values for H4, H6, H8, and H10, respectively. This trend                       applying the approach to cavity-coupled systems with active
+becomes more apparent at stretched geometries (further into                          spaces as large as (30e,30o).
+the  insulating  regime);  for  example,  at  an  H–H  distance  of                     We  derived  a  set  of  necessary  N-representability  condi-
+1.4 Å, these percentages are 93%, 82%, 64%, and 46%.  Fig-                           tions for polaritonic RDMs that are generalizations of the two-
+ure 6(c) illustrates the ratio of the γ values for cavity-coupled                    body (PQG) conditions enforced in conventional (non-QED)
+and isolated chains for H10 when varying the cavity coupling                         applications  of  v2RDM  theory.   Illustrative  calculations  on
+strength with ﬁxed mode frequency (again, ωcav = 2.214 eV).                          cavity-coupled two-electron and two-hole systems conﬁrmed
+We ﬁnd that strong light-matter coupling increases the insu-                         the exactness of QED-v2RDM for these problems and also re-
+lating character of H10, for all coupling strengths considered                       vealed the important role of the three-body N-representability
+and that, not surprisingly, this effect is greatest for the largest                  conditions derived in this work.   Additional applications on
+coupling strength.                                                                   two  classic  strong  correlation  problems  suggest  that  ultra-
+                                                                                     strong light-matter coupling can be leveraged to realize non-
+                                                                                     negligible changes to ground-state molecular properties. First,
+                          V.    CONCLUSIONS                                          we demonstrated that singlet-triplet energy gaps in oligoacene
+                                                                                     molecules could be altered by as much as 15% (in the case of a
+   We have developed a formulation of v2RDM theory that in-                          7-acene molecule at experimentally realizable[130] coupling
+corporates quantized electromagnetic ﬁelds and offers a ﬁrst-                        strengths). Second, we provided clear computational evidence
+principles description of strong light-matter interactions that                      that strong light-matter coupling increases the insulating char-
+complements other recently developed ab initio QED meth-                             acter of linear chains of hydrogen atoms. These two observa-
+ods.   Unlike  QEDFT  and  QED-CC  theories,  QED-v2RDM                              tions have potential implications for technologies that harness
+                                                                                                                                                               10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5. von Neumann entropy associated with the lowest-energy (a)
+singlet and (b) triplet states of the oligoacene series.
+
+
+strong light-matter interactions at or below the nanoscale.
+
+
+
+
+                       ACKNOWLEDGMENTS
+
+   This material is based upon work supported by the National
+Science  Foundation  under  Grants  No.  CHE-1554354  and
+CHE-2100984.
+
+
+
+
+  VI.    APPENDIX A: SPIN-DEPENDENT POLARITONIC
+               REPRESENTABILITY CONDITIONS
+                                                                                    FIG. 6.  (a) γ  values for linear hydrogen chains of different lengths,
+   As mentioned in Sec. II, various spin symmetries lead to                         (b) the ratio of γ values for isolated and cavity-bound linear hydrogen
+spin-speciﬁc polaritonic representability conditions that apply                     chains of different lengths, and (c) the ratio of γ  values for isolated
+to the RDMs considered in this work.  For example, consider                         and cavity-bound H10 at different cavity coupling strengths.  In (a),
+a wave function that is an eigenfunction of number operators                        solid and dashed lines represent isolated and cavity-bound chains,
+corresponding to the number of α- and β-spin electrons, i.e.,                       respectively.
+
+                   ˆNσ|Ψ⟩ =∑
+                                r   ˆa†rσ ˆarσ|Ψ⟩ = Nσ|Ψ⟩                (29)       ˆSz =  1
+                                                                                           2( ˆNα− ˆNβ), and thus, the magnetic spin quantum num-
+for  σ∈{α ,β}.   Here,  we  have  introduced  spin  labels  for                     ber,  MS =  12(Nα− Nβ),  is  expected  to  be  conserved  by  the
+the  electronic  orbitals,  and  we  assume  that  the  orbitals  pα                RDMs.    In  addition  to  the  representability  conditions  out-
+and  pβ  share  a  common  spatial  component.   A  wave  func-                     lined in Sec. II, these RDMs should satisfy contraction con-
+tion that satisﬁes Eq. 29 should also be an eigenfunction of                        straints that arise by projecting Eq. 29 onto bra states deﬁned
+                                                                                                                                                                   11
+
+by⟨Ψ| ˆa†pτ ˆaqτ , leading to                                                                      VII.    APPENDIX B: ADDITIONAL DATA
+
+                                                                                              A.    Potential energy curves for molecular hydrogen
+                     ∑2Dpτ rσqτ rσ  = (Nσ− δστ)1Dpτqτ                    (30)
+                      r                                                                  Figure 7 illustrates potential energy curves for the lowest-
+                                                                                      energy triplet state of a two-electron system, H2, evaluated at
+                                                                                      the QED-CCSD-1 and QED-v2RDM levels of theory, using
+which  is  a  spin-dependent  analogue  of  Eq.  17.    Similarly,                    the cc-pVDZ basis set.  The molecule is coupled to a single-
+projecting  Eq.  29  onto  bra  states  deﬁned  by⟨Ψ| ˆDAB  and                       mode cavity with the cavity mode polarization axis parallel to
+⟨Ψ| ˆa†pτ ˆaqτ  ˆDAB  leads to spin-dependent analogues of Eqs. 18                    the molecular axis.  Panel (a) of Fig. 7 depicts the energy as
+and 23, respectively.  It can also be shown that RDMs deriv-                          a function of the H–H distance, with cavity parameters ωcav
+ing from a wave function that satisﬁes both Eq. 29 and Eq. 19                         and  λ  ﬁxed  at  2.214  eV  and  0.05,  respectively.   Panel  (b)
+                                                                                      depicts a scan over ωcav,  with ﬁxed H–H distance (0.74 Å)
+should satisfy                                                                        and ﬁxed coupling strength (λ = 0.05). Lastly, panel (c) pro-
+                                                                                      vides energies computed at various coupling strengths, with
+                                [1                          ]                         ﬁxed H–H distance (0.74 Å) and ﬁxed cavity mode frequency
+                                                                                      (2.214  eV).  Two  curves  in  each  panel  are  labeled  v2RDM,
+             ∑3Dpα qβ Aqα pβ B =                              1DAB         (31)       and these curves differ in the N-representability conditions ap-
+             pq                   2N + M2S− S(S + 1)                                  plied within the computations.  The label “v2RDM (2D)” in-
+                                                                                      dicates that the calculations were carried out under conditions
+                                                                                      that depend upon up to two-body RDMs (speciﬁcally, the one-
+Lastly, we consider RDMs that correspond to maximal spin-                             electron, one-hole, two-electron, photon, and electron-photon
+projection states (MS = S) that satisfy                                               RDMs), while the label “v2RDM (2D,  3D)” indicates the ap-
+                                                                                      plication  of  the  same  conditions  plus  those  that  depend  on
+                                                                                      the  electron-electron-photon  RDM.  The  deﬁnitions  of  these
+                                                                                      RDMs can be found in Table I of the main text.
+                       ˆS+|Ψ⟩ =∑
+                                    r   ˆa†rα ˆarβ|Ψ⟩ = 0                     (32)
+                                                                                             B.    Absolute energies for linear oligoacene molecules
+
+This equation implies a set of constraints on the particle-hole                          Table  III  provides  QED-v2RDM  derived  energies  for  the
+RDM[163] that can be generalized to the polaritonic case by                           lowest-energy singlet and triplet states of the oligoacene series
+projecting Eq. 32 onto bra states deﬁned by⟨Ψ| ˆa†pβ ˆaqα  ˆDAB to                    (k-acene, k=3–5). Results are provided for molecules in three
+give                                                                                  orientations  relative  to  the  cavity  mode  polarization  axis  at
+                                                                                      various coupling strengths.  In all cases ωcav = 2.214 eV. Dif-
+                                                                                      ferences between the singlet and triplet energies correspond
+                                                                                      to the singlet-triplet energy gaps illustrated in Figs. 3 and 4 of
+                              ∑3Gpβ qα A                                              the main text.  Active space details can be found in the main
+                               r     rβ rα B  = 0                              (33)   text.
+
+
+
+
+
+  [1]A. Frisk Kockum, A. Miranowicz, S. De Liberato, S. Savasta,                              Sci. 9, 6325 (2018).
+       and  F.  Nori,  Ultrastrong  coupling  between  light  and  matter,               [6]D.  G.  Lidzey,  D.  D.  C.  Bradley,  M.  S.  Skolnick,  T.  Virgili,
+       Nat. Rev. Phys. 1, 19 (2019).                                                          S. Walker, and D. M. Whittaker, Strong exciton–photon cou-
+  [2]J.  Flick,  N.  Rivera,  and  P.  Narang,  Strong  light-matter  cou-                    pling in an organic semiconductor microcavity, Nature 395, 53
+       pling in quantum chemistry and quantum photonics, Nanopho-                             (1998).
+       tonics 7, 1479  (2018).                                                           [7]J. Bellessa, C. Bonnand, J. C. Plenet, and J. Mugnier, Strong
+  [3]P. Törmä and W. L. Barnes, Strong coupling between surface                               coupling between surface plasmons and excitons in an organic
+       plasmon polaritons and emitters:  a review, Rep. Prog. Phys.                           semiconductor, Phys. Rev. Lett. 93, 036404 (2004).
+       78, 013901 (2014).                                                                [8]N. H. Lindner, G. Refael, and V. Galitski, Floquet topological
+  [4]F.  Benz,  M.  K.  Schmidt,  A.  Dreismann,  R.  Chikkaraddy,                            insulator in semiconductor quantum wells, Nat. Phys. 7, 490
+       Y. Zhang, A. Demetriadou, C. Carnegie, H. Ohadi, B. de Nijs,                           (2011).
+       R. Esteban, J. Aizpurua, and J. J. Baumberg, Single-molecule                      [9]J. A. Hutchison, T. Schwartz, C. Genet, E. Devaux, and T. W.
+       optomechanics in “picocavities”, Science 354, 726 (2016).                              Ebbesen, Modifying chemical landscapes by coupling to vac-
+  [5]R. F. Ribeiro,  L. A. Martínez-Martínez,  M. Du,  J. Campos-                             uum ﬁelds, Angew. Chem. Int. Ed. 51, 1592 (2012).
+       Gonzalez-Angulo,  and  J.  Yuen-Zhou,  Polariton  chemistry:                     [10]E.  Orgiu,   J.  George,   J.  A.  Hutchison,   E.  Devaux,   J.  F.
+       controlling molecular dynamics with optical cavities, Chem.                            Dayen, B. Doudin, F. Stellacci, C. Genet, J. Schachenmayer,
+                                                                                                                                                                                12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7.  Potential energy curves (units of Eh) as a function of (a) interatomic distance, (b) cavity mode frequency, and (c) cavity coupling
+strength for the lowest-energy triplet state of molecular hydrogen described by the cc-pVDZ basis set.
+
+
+
+
+
+
+
+
+
+
+
+
+
+TABLE  III.  QED-v2RDM-derived  energies  (Eh)  of  the  lowest-energy  singlet  and  triplet k-acene  molecules k = 3− 5  for  different  cavity
+coupling strengths λ in three different orientations with respect to the cavity mode polarization axis.
+
+                                                                                singlet                                              triplet
+                             orientation                  λ      3-acene      4-acene      5-acene       3-acene      4-acene      5-acene
+                             vacuum                        -     -536.2106  -688.9204  -841.6307    -536.1418  -688.8732  -841.5965
+                             perpendicular            0.01  -536.2083  -688.9175  -841.6270    -536.1395  -688.8702  -841.5929
+                                                         0.02  -536.2014  -688.9086  -841.6163    -536.1325  -688.8614  -841.5822
+                                                         0.03  -536.1898  -688.8940  -841.5985    -536.1210  -688.8467  -841.5644
+                                                         0.04  -536.1737  -688.8734  -841.5736    -536.1048  -688.8261  -841.5394
+                                                         0.05  -536.1529  -688.8470  -841.5416    -536.0840  -688.7997  -841.5074
+                             short axis parallel      0.01  -536.2080  -688.9171  -841.6266    -536.1392  -688.8698  -841.5925
+                                                         0.02  -536.2001  -688.9071  -841.6146    -536.1314  -688.8600  -841.5805
+                                                         0.03  -536.1872  -688.8907  -841.5948    -536.1184  -688.8436  -841.5607
+                                                         0.04  -536.1692  -688.8680  -841.5674    -536.1005  -688.8210  -841.5334
+                                                         0.05  -536.1464  -688.8392  -841.5326    -536.0777  -688.7922  -841.4987
+                             long axis parallel       0.01  -536.2078  -688.9167  -841.6260    -536.1390  -688.8694  -841.5917
+                                                         0.02  -536.1994  -688.9058  -841.6126    -536.1305  -688.8584  -841.5780
+                                                         0.03  -536.1857  -688.8882  -841.5911    -536.1167  -688.8407  -841.5560
+                                                         0.04  -536.1670  -688.8642  -841.5619    -536.0977  -688.8165  -841.5263
+                                                         0.05  -536.1433  -688.8339  -841.5249    -536.0738  -688.7859  -841.4887
+                                                                                                                                                                            13
+
+      C. Genes, G. Pupillo, P. Samorì, and T. W. Ebbesen, Conduc-                                 chromophores by strong coupling to plasmonic nanoantennas,
+      tivity in organic semiconductors hybridized with the vacuum                                 Sci. Adv. 4, eaas9552 (2018).
+      ﬁeld, Nat. Mater. 14, 1123 (2015).                                                    [28]S.  Utsunomiya,  L.  Tian,  G.  Roumpos,  C.  Lai,  N.  Kumada,
+[11]R. Chikkaraddy, B. de Nijs, F. Benz, S. J. Barrow, O. A. Scher-                               T.  Fujisawa,  M.  Kuwata-Gonokami,  A.  Löfﬂer,  S.  Höﬂing,
+      man,  E.  Rosta,  A.  Demetriadou,  P.  Fox,  O.  Hess,  and  J.  J.                        A. Forchel,  et al., Observation of Bogoliubov excitations in
+      Baumberg, Single-molecule strong coupling at room tempera-                                  exciton-polariton condensates, Nat. Phys. 4, 700 (2008).
+      ture in plasmonic nanocavities, Nature 535, 127 (2016).                               [29]T. Byrnes,  N. Y. Kim, and Y. Yamamoto, Exciton–polariton
+[12]T.  W.  Ebbesen,  Hybrid  light–matter  states  in  a  molecular                              condensates, Nat. Phys. 10, 803 (2014).
+      and material science perspective, Acc. Chem. Res. 49, 2403                            [30]Z.  Sun,  J.  Gu,  A.  Ghazaryan,  Z.  Shotan,  C.  R.  Considine,
+      (2016).                                                                                     M. Dollar, B. Chakraborty, X. Liu, P. Ghaemi, S. Kéna-Cohen,
+[13]M. Sukharev and A. Nitzan, Optics of exciton-plasmon nano-                                    et al., Optical control of room-temperature valley polaritons,
+      materials, J. Condens. Matter Phys. 29, 443003 (2017).                                      Nat. Photonics 11, 491 (2017).
+[14]X.  Zhong,  T.  Chervy,  L.  Zhang,  A.  Thomas,  J.  George,                           [31]R. Su,  C. Diederichs,  J. Wang,  T. C. Liew,  J. Zhao,  S. Liu,
+      C. Genet, J. A. Hutchison, and T. W. Ebbesen, Energy trans-                                 W. Xu, Z. Chen, and Q. Xiong, Room-temperature polariton
+      fer between spatially separated entangled molecules, Angew.                                 lasing in all-inorganic perovskite nanoplatelets, Nano Lett. 17,
+      Chem. Int. Ed. 56, 9034 (2017).                                                             3982 (2017).
+[15]K. Chevrier, J. M. Benoit, C. Symonds, S. K. Saikin, J. Yuen-                           [32]M. Ramezani, A. Halpin, A. I. Fernández-Domínguez, J. Feist,
+      Zhou, and J. Bellessa, Anisotropy and controllable band struc-                              S.  R.-K.  Rodriguez,  F.  J.  Garcia-Vidal,  and  J.  G.  Rivas,
+      ture in suprawavelength polaritonic metasurfaces, Phys. Rev.                                Plasmon-exciton-polariton lasing, Optica 4, 31 (2017).
+      Lett. 122, 173902 (2019).                                                             [33]J. A. Muniz,  D. Barberena,  R. J. Lewis-Swan,  D. J. Young,
+[16]S. Kéna-Cohen and S. R. Forrest, Room-temperature polariton                                   J. R. Cline,  A. M. Rey, and J. K. Thompson, Exploring dy-
+      lasing in an organic single-crystal microcavity, Nat. Photonics                             namical phase transitions with cold atoms in an optical cavity,
+      4, 371 (2010).                                                                              Nature 580, 602 (2020).
+[17]F.  Herrera  and  J.  Owrutsky,  Molecular  polaritons  for  con-                       [34]G. Lerario,  A. Fieramosca,  F. Barachati,  D. Ballarini,  K. S.
+      trolling chemistry with quantum optics, J. Chem. Phys. 152,                                 Daskalakis, L. Dominici, M. De Giorgi, S. A. Maier, G. Gigli,
+      100902 (2020).                                                                              S. Kéna-Cohen, and D. Sanvitto, Room-temperature superﬂu-
+[18]M. Du, L. A. Martínez-Martínez, R. F. Ribeiro, Z. Hu, V. M.                                   idity in a polariton condensate, Nat. Phys. 13, 837 (2017).
+      Menon, and J. Yuen-Zhou, Theory for polariton-assisted re-                            [35]E. T. Jaynes and F. W. Cummings, Comparison of quantum
+      mote energy transfer, Chem. Sci. 9, 6659 (2018).                                            and  semiclassical  radiation  theories  with  application  to  the
+[19]C. Climent, J. Galego, F. J. Garcia-Vidal, and J. Feist, Plas-                                beam maser, Proc. IEEE 51, 89 (1963).
+      monic nanocavities enable self-induced electrostatic catalysis,                       [36]M.  Tavis  and  F.  W.  Cummings,  Exact  solution  for  an  N-
+      Angew. Chem. Int. Ed. 58, 8698 (2019).                                                      molecule—radiation-ﬁeld  Hamiltonian,  Phys.  Rev. 170,  379
+[20]X. Wang, E. Ronca, and M. A. Sentef, Cavity quantum electro-                                  (1968).
+      dynamical Chern insulator:  Towards light-induced quantized                           [37]P. Milonni, J. Ackerhalt, and H. Galbraith, Chaos in the semi-
+      anomalous Hall effect in graphene, Phys. Rev. B 99, 235156                                  classical  N-atom  Jaynes-Cummings  model:   Failure  of  the
+      (2019).                                                                                     rotating-wave approximation, Phys. Rev. Lett. 50, 966 (1983).
+[21]D. Basov, R. Averitt, and D. Hsieh, Towards properties on de-                           [38]M. Yönaç, T. Yu, and J. Eberly, Sudden death of entanglement
+      mand in quantum materials, Nat. Mater. 16, 1077 (2017).                                     of  two  Jaynes–Cummings  atoms,  J.  Phys.  B:  Atom.  Molec.
+[22]A.  Thomas,  J.  George,  A.  Shalabney,  M.  Dryzhakov,  S.  J.                              Opt. Phys. 39, S621 (2006).
+      Varma, J. Moran, T. Chervy, X. Zhong, E. Devaux, C. Genet,                            [39]X.-L.    Zhen,     Q.    Yang,     M.    Yang,    and    Z.-L.    Cao,
+      J. A. Hutchison, and T. W. Ebbesen, Ground-state chemical                                   Bell-nonlocality    dynamics    of    three    remote    atoms    in
+      reactivity  under  vibrational  coupling  to  the  vacuum  electro-                         Tavis—Cummings  and  Jaynes—Cummings  models,  Com-
+      magnetic ﬁeld, Angew. Chem. Int. Ed. 55, 11462 (2016).                                      mun. Theoretical Phys. 62, 795 (2014).
+[23]J. Lather, P. Bhatt, A. Thomas, T. W. Ebbesen, and J. George,                           [40]C. Zhu, L. Dong, and H. Pu, Effects of spin-orbit coupling on
+      Cavity catalysis by cooperative vibrational strong coupling of                              Jaynes-Cummings and Tavis-Cummings models, Phys. Rev.
+      reactant  and  solvent  molecules,  Angew.  Chem.  Int.  Ed. 58,                            A 94, 053621 (2016).
+      10635 (2019).                                                                         [41]R. A. Shah, N. F. Scherer, M. Pelton, and S. K. Gray, Ultra-
+[24]A.  Thomas,  L.  Lethuillier-Karl,  K.  Nagarajan,  R.  M.  Ver-                              fast reversal of a Fano resonance in a plasmon-exciton system,
+      gauwe,  J.  George,  T.  Chervy,  A.  Shalabney,  E.  Devaux,                               Phys. Rev. B 88, 075411 (2013).
+      C.  Genet,  J.  Moran,  et  al.,  Tilting  a  ground-state  reactivity                [42]A. Mandal and P. Huo, Investigating new reactivities enabled
+      landscape  by  vibrational  strong  coupling,  Science 363,  615                            by  polariton  photochemistry,  J.  Phys.  Chem.  Lett. 10,  5519
+      (2019).                                                                                     (2019).
+[25]D. M. Coles, Y. Yang, Y. Wang, R. T. Grant, R. A. Taylor, S. K.                         [43]A. Mandal, T. D. Krauss, and P. Huo, Polariton-mediated elec-
+      Saikin,  A.  Aspuru-Guzik,  D.  G.  Lidzey,  J.  K.-H.  Tang,  and                          tron  transfer  via  cavity  quantum  electrodynamics,  J.  Phys.
+      J.  M.  Smith,  Strong  coupling  between  chlorosomes  of  pho-                            Chem. B 124, 6321 (2020).
+      tosynthetic bacteria and a conﬁned optical cavity mode, Nat.                          [44]L. A. Martínez-Martínez, R. F. Ribeiro, J. Campos-González-
+      Commun. 5, 5561 (2014).                                                                     Angulo, and J. Yuen-Zhou, Can ultrastrong coupling change
+[26]D.  O.  Sigle,  J.  Mertens,  L.  O.  Herrmann,  R.  W.  Bowman,                              ground-state  chemical  reactions?,  ACS  Photonics  5,  167
+      S.  Ithurria,  B.  Dubertret,  Y.  Shi,  H.  Y.  Yang,  C.  Tserkezis,                      (2018).
+      J.  Aizpurua,  et  al.,  Monitoring  morphological  changes  in                       [45]P. Antoniou, F. Suchanek, J. F. Varner, and J. J. Foley, Role
+      2D  monolayer  semiconductors  using  atom-thick  plasmonic                                 of  cavity  losses  on  nonadiabatic  couplings  and  dynamics  in
+      nanocavities, ACS Nano 9, 825 (2015).                                                       polaritonic chemistry, J. Phys. Chem. Lett. 11, 9063 (2020).
+[27]B. Munkhbat, M. Wersäll, D. G. Baranov, T. J. Antosiewicz,                              [46]T.  S.  Haugland,  E.  Ronca,  E.  F.  Kjønstad,  A.  Rubio,  and
+      and  T.  Shegai,  Suppression  of  photo-oxidation  of  organic                             H.  Koch,  Coupled  cluster  theory  for  molecular  polaritons:
+                                                                                                                                                                             14
+
+      Changing ground and excited states, Phys. Rev. X 10, 041043                           [65]J.  Yang,   Q.  Ou,   Z.  Pei,   H.  Wang,   B.  Weng,   Z.  Shuai,
+      (2020).                                                                                     K.  Mullen,  and  Y.  Shao,  Quantum-electrodynamical  time-
+[47]A. E. DePrince III, Cavity-modulated ionization potentials and                                dependent density functional theory within Gaussian atomic
+      electron  afﬁnities  from  quantum  electrodynamics  coupled-                               basis, J. Chem. Phys. 155, 064107 (2021).
+      cluster theory, J. Chem. Phys. 154, 094112 (2021).                                    [66]J. Yang, Z. Pei, E. C. Leon, C. Wickizer, B. Weng, Y. Mao,
+[48]F.  Pavoševi       ´c,  S.  Hammes-Schiffer,  A.  Rubio,  and  J.  Flick,                     Q. Ou, and Y. Shao, Cavity quantum-electrodynamical time-
+      Cavity-modulated  proton  transfer  reactions,  J.  Am.  Chem.                              dependent density functional theory within Gaussian atomic
+      Soc. 144, 4995 (2022).                                                                      basis.  II.  Analytic  energy  gradient,  J.  Chem.  Phys.  156,
+[49]T. S. Haugland, C. Schäfer, E. Ronca, A. Rubio, and H. Koch,                                  124104 (2022).
+      Intermolecular  interactions  in  optical  cavities:  An  ab  initio                  [67]C.  Schäfer,  F.  Buchholz,  M.  Penz,  M.  Ruggenthaler,  and
+      QED study, J. Chem. Phys. 154, 094113 (2021).                                               A.  Rubio,  Making  ab  initio  QED  functional(s):  Nonpertur-
+[50]H. Spohn,       Dynamics of Charged Particles and their Radiation                             bative and photon-free effective frameworks for strong light–
+      Field (Cambridge Univ. Press, Cambridge, 2004).                                             matter  coupling,  Proc.  Natl.  Acad.  Sci.  118,  e2110464118
+[51]M. Ruggenthaler, N. Tancogne-Dejean, J. Flick, H. Appel, and                                  (2021).
+      A. Rubio, From a quantum-electrodynamical light–matter de-                            [68]U. Mordovina,  C. Bungey,  H. Appel,  P. J. Knowles,  A. Ru-
+      scription  to  novel  spectroscopies,  Nat.  Rev.  Chem.  2,  0118                          bio, and F. R. Manby, Polaritonic coupled-cluster theory, Phys.
+      (2018).                                                                                     Rev. Res. 2, 023262 (2020).
+[52]M.   Ruggenthaler,   F.   Mackenroth,   and   D.   Bauer,   Time-                       [69]M. D. Liebenthal, N. Vu, and A. E. DePrince III, Equation-
+      dependent Kohn-Sham approach to quantum electrodynamics,                                    of-motion  cavity  quantum  electrodynamics  coupled-cluster
+      Phys. Rev. A 84, 042107 (2011).                                                             theory for electron attachment, J. Chem. Phys. 156, 054105
+[53]M.  Ruggenthaler,  J.  Flick,  C.  Pellegrini,  H.  Appel,  I.  V.                            (2022).
+      Tokatly,  and  A.  Rubio,  Quantum-electrodynamical  density-                         [70]F.  Pavoševi       ´c  and  J.  Flick,  Polaritonic  unitary  coupled  clus-
+      functional  theory:   Bridging  quantum  optics  and  electronic-                           ter for quantum computations, J. Phys. Chem. Lett. 12, 9100
+      structure theory, Phys. Rev. A 90, 012508 (2014).                                           (2021).
+[54]I.  V.  Tokatly,  Time-dependent  density  functional  theory  for                      [71]R. R. Riso, T. S. Haugland, E. Ronca, and H. Koch, On the
+      many-electron systems interacting with cavity photons, Phys.                                characteristic  features  of  ionization  in  qed  environments,  J.
+      Rev. Lett. 110, 233001 (2013).                                                              Chem. Phys. 156, 234103 (2022).
+[55]J.  Flick,  M.  Ruggenthaler,  H.  Appel,  and  A.  Rubio,  Atoms                       [72]J.        ˇCížek, On the correlation problem in atomic and molecular
+      and  molecules  in  cavities,  from  weak  to  strong  coupling  in                         systems. Calculation of wavefunction components in Ursell-
+      quantum-electrodynamics (QED) chemistry, Proc. Natl. Acad.                                  type  expansion  using  quantum-ﬁeld  theoretical  methods,  J.
+      Sci. USA 114, 3026 (2017).                                                                  Chem. Phys. 45, 4256 (1966).
+[56]T.  Dimitrov,  J.  Flick,  M.  Ruggenthaler,  and  A.  Rubio,  Ex-                      [73]J.         ˇCížek  and  J.  Paldus,  Correlation  problems  in  atomic  and
+      act functionals for correlated electron–photon systems, New                                 molecular systems III. Rederivation of the coupled-pair many-
+      J. Phys. 19, 113036 (2017).                                                                 electron theory using the traditional quantum chemical meth-
+[57]I. V. Tokatly, Conserving approximations in cavity quantum                                    ods, Int. J. Quantum Chem. 5, 359 (1971).
+      electrodynamics: Implications for density functional theory of                        [74]I. Shavitt and R. Bartlett,        Many-Body Methods in Chemistry
+      electron-photon systems, Phys. Rev. B 98, 235123 (2018).                                    and Physics: MBPT and Coupled-Cluster Theory, Cambridge
+[58]C.  Pellegrini,  J.  Flick,  I.  V.  Tokatly,  H.  Appel,  and  A.  Ru-                       Molecular Science (Cambridge University Press, 2009).
+      bio, Optimized effective potential for quantum electrodynam-                          [75]R. J. Bartlett and M. Musiał, Coupled-cluster theory in quan-
+      ical time-dependent density functional theory, Phys. Rev. Lett.                             tum chemistry, Rev. Mod. Phys. 79, 291 (2007).
+      115, 093001 (2015).                                                                   [76]J.  McTague  and  J.  Foley,  Non-Hermitian  cavity  quantum
+[59]J. Flick, C. Schäfer, M. Ruggenthaler, H. Appel, and A. Rubio,                                electrodynamics-conﬁguration  interaction  singles  approach
+      Ab initio optimized effective potentials for real molecules in                              for polaritonic structure with ab initio molecular Hamiltoni-
+      optical cavities: Photon contributions to the molecular ground                              ans, chemrxiv  (2021).
+      state, ACS Photonics 5, 992 (2018).                                                   [77]A. Ahrens, C. Huang, M. Beutel, C. Covington, and K. Varga,
+[60]C. Schäfer, M. Ruggenthaler, H. Appel, and A. Rubio, Mod-                                     Stochastic variational approach to small atoms and molecules
+      iﬁcation of excitation and charge transfer in cavity quantum-                               coupled  to  quantum  ﬁeld  modes  in  cavity  QED,  Phys.  Rev.
+      electrodynamical chemistry, Proc. Natl Acad Sci. 116, 4883                                  Lett. 127, 273601 (2021).
+      (2019).                                                                               [78]B.  O.  Roos  and  P.  R.  Taylor,  A  complete  active  space  SCF
+[61]R.  Jestädt,  M.  Ruggenthaler,  M.  J.  T.  Oliveira,  A.  Rubio,                            method (CASSCF) using a density matrix formulated super-
+      and  H.  Appel,  Light-matter  interactions  within  the  Ehren-                            CI approach, Chem. Phys. 48, 157 (1980).
+      fest–Maxwell–Pauli–Kohn–Sham framework:  fundamentals,                                [79]P. Siegbahn, A. Heiberg, B. Roos, and B. Levy, A comparison
+      implementation, and nano-optical applications, Adv. Phys. 68,                               of the super-CI and the Newton–Raphson scheme in the com-
+      225 (2019).                                                                                 plete active space SCF method, Phys. Scripta 21, 323 (1980).
+[62]J. Flick and P. Narang,        Ab initio polaritonic potential-energy                   [80]P. E. M. Siegbahn, J. Almlöf, A. Heiberg, and B. O. Roos, The
+      surfaces for excited-state nanophotonics and polaritonic chem-                              complete  active  space  SCF  (CASSCF)  method  in  Newton–
+      istry, J. Chem. Phys. 153, 094116 (2020).                                                   Raphson formulation with application to the HNO molecule,
+[63]D. Sidler, C. Schäfer, M. Ruggenthaler, and A. Rubio, Polari-                                 J. Chem. Phys. 74, 2384 (1981).
+      tonic chemistry: Collective strong coupling implies strong lo-                        [81]B. O. Roos,       Advances in Chemical Physics; Ab Initio Methods
+      cal modiﬁcation of chemical properties, J. Phys. Chem. Lett.                                in Quantum Chemistry Part 2, Vol. 69 (John Wiley and Sons,
+      12, 508 (2020).                                                                             Ltd., 1987) pp. 399–445.
+[64]D. S. Wang, T. Neuman, J. Flick, and P. Narang, Light–matter                            [82]K.  D.  Vogiatzis,  D.  Ma,  J.  Olsen,  L.  Gagliardi,  and  W.  A.
+      interaction of a molecule in a dissipative cavity from ﬁrst prin-                           de  Jong,  Pushing  conﬁguration-interaction  to  the  limit:  To-
+      ciples, J. Chem. Phys. 154, 104109 (2021).                                                  wards massively parallel MCSCF calculations, J. Chem. Phys.
+                                                                                                                                                                             15
+
+        147, 184111 (2017).                                                                        and S. De Baerdemacker, Direct variational determination of
+ [83]K. Husimi, Some formal properties of the density matrix, Proc.                                the two-electron reduced density matrix for doubly occupied-
+        Phys.-Math. Soc. Jpn. 3rd Series 22, 264 (1940).                                           conﬁguration-interaction  wave  functions:   The  inﬂuence  of
+ [84]P.-O.  Löwdin,  Quantum  theory  of  many-particle  systems.  I.                              three-index N-representability conditions, J. Chem. Phys. 148,
+        Physical interpretations by means of density matrices,  natu-                              024105 (2018).
+        ral spin-orbitals, and convergence problems in the method of                       [102]K. Head-Marsden and D. A. Mazziotti, Pair 2-electron reduced
+        conﬁgurational interaction, Phys. Rev. 97, 1474 (1955).                                    density matrix theory using localized orbitals, J. Chem. Phys.
+ [85]J. E. Mayer, Electron correlation, Phys. Rev.       100, 1579 (1955).                         147, 084101 (2017).
+ [86]C. Garrod, M. V. Mihailovi       ´c, and M. Rosina, The variational                   [103]H. van Aggelen, P. Bultinck, B. Verstichel, D. Van Neck, and
+        approach to the two-body density matrix, J. Math. Phys. 16,                                P. W. Ayers, Incorrect diatomic dissociation in variational re-
+        868 (1975).                                                                                duced density matrix theory arises from the ﬂawed description
+ [87]M. V. Mihailovi       ´c and M. Rosina, Variational approach to the                           of fractionally charged atoms, Phys. Chem. Chem. Phys. 11,
+        density matrix for light nuclei, Nucl. Phys. A 237, 221 (1975).                            5558 (2009).
+ [88]M. Rosina and C. Garrod, Variational calculation of reduced                           [104]B. Verstichel, H. van Aggelen, D. Van Neck, P. W. Ayers, and
+        density matrices, J. Comput. Phys. 18, 300 (1975).                                         P. Bultinck, Subsystem constraints in variational second order
+ [89]R. M. Erdahl, C. Garrod, B. Golli, and M. Rosina, The appli-                                  density matrix optimization: Curing the dissociative behavior,
+        cation of group theory to generate new representability condi-                             J. Chem. Phys. 132, 114113 (2010).
+        tions for rotationally invariant density matrices, J. Math. Phys.                  [105]H. van Aggelen, B. Verstichel, P. Bultinck, D. Van Neck, P. W.
+        20, 1366 (1979).                                                                           Ayers, and D. L. Cooper, Variational second order density ma-
+ [90]R.  M.  Erdahl,  Two  algorithms  for  the  lower  bound  method                              trix study of f−3 :  Importance of subspace constraints for size-
+        of reduced density matrix theory, Rep. Math. Phys. 15, 147                                 consistency, J. Chem. Phys. 134, 054115 (2011).
+        (1979).                                                                            [106]R.  R.  Li  and  A.  E.  DePrince,  Orbital  angular  momentum
+ [91]M. Nakata,  H. Nakatsuji,  M. Ehara,  M. Fukuda,  K. Nakata,                                  constraints in the variational optimization of the two-electron
+        and K. Fujisawa, Variational calculations of fermion second-                               reduced-density matrix, Phys. Rev. A 100, 032509 (2019).
+        order reduced density matrices by semideﬁnite programming                          [107]D.  A.  Mazziotti,  Enhanced  constraints  for  accurate  lower
+        algorithm, J. Chem. Phys. 114, 8282 (2001).                                                bounds on many-electron quantum energies from variational
+ [92]D.  A.  Mazziotti,  Variational  minimization  of  atomic  and                                two-electron reduced density matrix theory, Phys. Rev. Lett.
+        molecular ground-state energies via the two-particle reduced                               117, 153001 (2016).
+        density matrix, Phys. Rev. A 65, 062511 (2002).                                    [108]D. A. Mazziotti, Dual-cone variational calculation of the two-
+ [93]D.  A.  Mazziotti,  Variational  reduced-density-matrix  method                               electron  reduced  density  matrix,  Phys.  Rev.  A 102,  052819
+        using three-particle N-representability conditions with appli-                             (2020).
+        cation to many-electron molecules, Phys. Rev. A 74, 032501                         [109]G. Gidofalvi and D. A. Mazziotti, Active-space two-electron
+        (2006).                                                                                    reduced-density-matrix method: Complete active-space calcu-
+ [94]M. Fukuda,  B. J. Braams,  M. Nakata,  M. L. Overton,  J. K.                                  lations without diagonalization of the N-electron Hamiltonian,
+        Percus, M. Yamashita, and Z. Zhao, Large-scale semideﬁnite                                 J. Chem. Phys. 129, 134108 (2008).
+        programs in electronic structure calculations, Math. Program.                      [110]K. Pelzer,  L. Greenman,  G. Gidofalvi, and D. A. Mazziotti,
+        109, 553 (2007).                                                                           Strong correlation in acene sheets from the active-space varia-
+ [95]E. Cancès, G. Stoltz, and M. Lewin, The electronic ground-                                    tional two-electron reduced density matrix method: Effects of
+        state energy problem: A new reduced density matrix approach,                               symmetry and size, J. Phys. Chem. A 115, 5632 (2011).
+        J. Chem. Phys. 125, 064101 (2006).                                                 [111]J.  Fosso-Tande,   T.-S.  Nguyen,   G.  Gidofalvi,  and  A.  E.
+ [96]B. Verstichel,  H. V. Aggelen,  D. V. Neck,  P. W. Ayers, and                                 DePrince  III,  Large-scale  variational  two-electron  reduced-
+        P. Bultinck, Variational determination of the second-order den-                            density-matrix-driven  complete  active  space  self-consistent
+        sity matrix for the isoelectronic series of beryllium, neon, and                           ﬁeld methods, J. Chem. Theory Comput. 12, 2260 (2016).
+        silicon, Phys. Rev. A 80, 032508 (2009).                                           [112]J. W. Mullinax, E. Maradzike, L. N. Koulias, M. Mostafane-
+ [97]J.  Fosso-Tande,  D.  R.  Nascimento,  and  A.  E.  DePrince  III,                            jad,   E.  Epifanovsky,   G.  Gidofalvi,  and  A.  E.  DePrince,
+        Accuracy of two-particle N-representability conditions for de-                             Heterogeneous  CPU  +  GPU  algorithm  for  variational  two-
+        scribing different spin states and the singlet-triplet gap in the                          electron reduced-density matrix-driven complete active-space
+        linear acene series, Mol. Phys. 114, 423 (2016).                                           self-consistent ﬁeld theory, J. Chem. Theory Comput. 15, 6164
+ [98]B.  Verstichel,  H.  van  Aggelen,  D.  Van  Neck,  P.  Bultinck,                             (2019).
+        and S. D. Baerdemacker, A primal-dual semideﬁnite program-                         [113]J. W. Mullinax, E. Epifanovsky, G. Gidofalvi, and A. E. De-
+        ming algorithm tailored to the variational determination of the                            Prince, Analytic energy gradients for variational two-electron
+        two-body density matrix, Comput. Phys. Commun. 182, 1235                                   reduced-density matrix methods within the density ﬁtting ap-
+        (2011).                                                                                    proximation, J. Chem. Theory Comput. 15, 276 (2019).
+ [99]W.    Poelmans,     M.    Van    Raemdonck,     B.    Verstichel,                     [114]A.  J.  Coleman,  Structure  of  fermion  density  matrices,  Rev.
+        S.  De  Baerdemacker,   A.  Torre,   L.  Lain,   G.  E.  Massac-                           Mod. Phys. 35, 668 (1963).
+        cesi, D. R. Alcoba, P. Bultinck, and D. Van Neck, Variational                      [115]C. Garrod and J. K. Percus, Reduction of the         N-particle varia-
+        optimization   of   the   second-order   density   matrix   corre-                         tional problem, J. Math. Phys. 5, 1756 (1964).
+        sponding  to  a  seniority-zero  conﬁguration  interaction  wave                   [116]R. M. Erdahl, Representability, Int. J. Quantum Chem.         13, 697
+        function, J. Chem. Theory Comput. 11, 4064 (2015).                                         (1978).
+[100]D.  A.  Mazziotti,  Pure-        n-representability  conditions  of  two-             [117]Z. Zhao, B. J. Braams, M. Fukuda, M. L. Overton, and J. K.
+        fermion reduced density matrices, Phys. Rev. A 94, 032516                                  Percus,  The  reduced  density  matrix  method  for  electronic
+        (2016).                                                                                    structure calculations and the role of three-index representabil-
+[101]D.  R.  Alcoba,  A.  Torre,  L.  Lain,  G.  E.  Massaccesi,  O.  B.                           ity conditions, J. Chem. Phys. 120, 2095 (2004).
+        Oña, E. M. Honoré, W. Poelmans, D. Van Neck, P. Bultinck,
+                                                                                                                                                                           16
+
+[118]D. A. Mazziotti and R. M. Erdahl, Uncertainty relations and                          [135]M. C. Hanna and A. J. Nozik, Solar conversion efﬁciency of
+        reduced density matrices:  Mapping many-body quantum me-                                  photovoltaic and photoelectrolysis cells with carrier multipli-
+        chanics onto four particles, Phys. Rev. A 63, 042113 (2001).                              cation absorbers, J. App. Phys. 100, 074510 (2006).
+[119]D.  A.  Mazziotti,  Structure  of  fermionic  density  matrices:                     [136]P.  M.  Zimmerman,  F.  Bell,  D.  Casanova,  and  M.  Head-
+        Complete N-representability conditions, Phys. Rev. Lett. 108,                             Gordon,  Mechanism  for  singlet  ﬁssion  in  pentacene  and
+        263002 (2012).                                                                            tetracene:  From single exciton to two triplets, J. Am. Chem.
+[120]M. Ruggenthaler, N. Tancogne-Dejean, J. Flick, H. Appel, and                                 Soc. 133, 19944 (2011).
+        A. Rubio, From a quantum-electrodynamical light–matter de-                        [137]S.  Izadnia,  D.  W.  Schönleber,  A.  Eisfeld,  A.  Ruf,  A.  C.
+        scription to novel spectroscopies, Nat. Rev. Chem. 2, 1 (2018).                           LaForge, and F. Stienkemeier, Singlet ﬁssion in weakly inter-
+[121]V.  Rokaj,  D.  M.  Welakuh,  M.  Ruggenthaler,  and  A.  Ru-                                acting acene molecules, J. Phys. Chem. Lett. 8, 2068 (2017).
+        bio, Light–matter interaction in the long-wavelength limit: no                    [138]M. W. B. Wilson, A. Rao, B. Ehrler, and R. H. Friend, Sin-
+        ground-state without dipole self-energy, J. Phys. B: At. Mol.                             glet exciton ﬁssion in polycrystalline pentacene: From photo-
+        Opt. Phys. 51, 034005 (2018).                                                             physics toward devices, Acc. Chem. Res. 46, 1330 (2013).
+[122]G. Gidofalvi and D. A. Mazziotti, Spin and symmetry adap-                            [139]L.  A.  Martínez-Martínez,  M.  Du,  R.  F.  Ribeiro,  S.  Kéna-
+        tation of the variational two-electron reduced-density-matrix                             Cohen, and J. Yuen-Zhou, Polariton-assisted singlet ﬁssion in
+        method, Phys. Rev. A 72, 052505 (2005).                                                   acene aggregates, J. Phys. Chem. Lett. 9, 1951 (2018).
+[123]A. E. DePrince III, Hilbert:  a space for quantum chemistry                          [140]B. Gu and S. Mukamel, Optical-cavity manipulation of conical
+        plugins  to  Psi4  (2020),  https://github.com/edeprince3/hilbert                         intersections and singlet ﬁssion in pentacene dimers, J. Phys.
+        (last accessed April 2022).                                                               Chem. Lett. 12, 2052 (2021).
+[124]D. G. A. Smith, L. A. Burns, A. C. Simmonett, R. M. Parrish,                         [141]J. Hachmann,  J. J. Dorando,  M. Avilés, and G. K.-L. Chan,
+        M. C. Schieber, R. Galvelis, P. Kraus, H. Kruse, R. Di Remi-                              The radical character of the acenes:  A density matrix renor-
+        gio, A. Alenaizan, A. M. James, S. Lehtola, J. P. Misiewicz,                              malization group study, J. Chem. Phys. 127, 134309 (2007).
+        M. Scheurer, R. A. Shaw, J. B. Schriber, Y. Xie, Z. L. Glick,                     [142]W. Mizukami, Y. Kurashige, and T. Yanai, More         π  electrons
+        D. A. Sirianni, J. S. O’Brien, J. M. Waldrop, A. Kumar, E. G.                             make a difference:  Emergence of many radicals on graphene
+        Hohenstein,  B.  P.  Pritchard,  B.  R.  Brooks,  H.  F.  Schaefer,                       nanoribbons studied by ab Initio DMRG theory, J. Chem. The-
+        A.  Y.  Sokolov,  K.  Patkowski,  A.  E.  DePrince,  U.  Bozkaya,                         ory Comput. 9, 401 (2013).
+        R. A. King, F. A. Evangelista, J. M. Turney, T. D. Crawford,                      [143]S.   Battaglia,   N.   Faginas-Lago,   D.   Andrae,   S.   Evange-
+        and C. D. Sherrill, Psi4 1.4:  Open-source software for high-                             listi,  and  T.  Leininger,  Increasing  radical  character  of  large
+        throughput quantum chemistry, J. Chem. Phys. 152, 184108                                  [n]cyclacenes  unveiled  by  wave  function  theory,  J.  Phys.
+        (2020).                                                                                   Chem. A 121, 3746 (2017).
+[125]D.  A.  Mazziotti,  Realization  of  quantum  chemistry  without                     [144]J. Lee,  D. W. Small,  E. Epifanovsky, and M. Head-Gordon,
+        wave functions through ﬁrst-order semideﬁnite programming,                                Coupled-cluster valence-bond singles and doubles for strongly
+        Phys. Rev. Lett. 93, 213001 (2004).                                                       correlated  systems:  Block-tensor  based  implementation  and
+[126]D.  A.  Mazziotti,  Large-scale  semideﬁnite  programming  for                               application to pligoacenes, J. Chem. Theory Comput. 13, 602
+        many-electron  quantum  mechanics,  Phys.  Rev.  Lett.  106,                              (2017).
+        083001 (2011).                                                                    [145]S. Lehtola, J. Parkhill, and M. Head-Gordon, Orbital optimi-
+[127]J. L. Whitten, Coulombic potential energy integrals and ap-                                  sation  in  the  perfect  pairing  hierarchy:  applications  to  full-
+        proximations, J. Chem. Phys. 58, 4496 (1973).                                             valence calculations on linear polyacenes, Mol. Phys. 116, 547
+[128]B.  I.  Dunlap,  J.  W.  D.  Connolly,  and  J.  R.  Sabin,  On  some                        (2018).
+        approximations in applications of Xα  theory, J. Chem. Phys.                      [146]N. Dupuy and M. Casula, Fate of the open-shell singlet ground
+        71, 3396 (1979).                                                                          state  in  the  experimentally  accessible  acenes:   A  quantum
+[129]J. Galego, C. Climent, F. J. Garcia-Vidal, and J. Feist, Cavity                              Monte Carlo study, J. Chem. Phys. 148, 134112 (2018).
+        Casimir-Polder forces and their effects in ground-state chemi-                    [147]J.  B.  Schriber  and  F.  A.  Evangelista,  Communication:   An
+        cal reactivity, Phys. Rev. X 9, 021057 (2019).                                            adaptive conﬁguration interaction approach for strongly cor-
+[130]C.   Carnegie,    J.   Grifﬁths,    B.   de   Nijs,    C.   Readman,                         related electrons with tunable accuracy, J. Chem. Phys. 144,
+        R. Chikkaraddy, W. M. Deacon, Y. Zhang, I. Szabó, E. Rosta,                               161106 (2016).
+        J.  Aizpurua,  and  J.  J.  Baumberg,  Room-temperature  optical                  [148]M. Mostafanejad and A. E. DePrince, Combining pair-density
+        picocavities below 1 nm3  accessing single-atom geometries,                               functional theory and variational two-electron reduced-density
+        J. Phys. Chem. Lett. 9, 7146 (2018).                                                      matrix methods, J. Chem. Theory Comput. 15, 290 (2019).
+[131]T. Neuman, R. Esteban, D. Casanova, F. J. García-Vidal, and                          [149]I.  Bengtsson  and  K.            ˙Zyczkowski,  Geometry  of  Quantum
+        J.  Aizpurua,  Coupling  of  molecular  emitters  and  plasmonic                          States:   An  Introduction  to  Quantum  Entanglement  (Cam-
+        cavities  beyond  the  point-dipole  approximation,  Nano  Lett.                          bridge university press, 2017).
+        18, 2358 (2018).                                                                  [150]J. Von Neumann,         Mathematical Foundations of Quantum Me-
+[132]D. R. Nascimento and A. E. DePrince III, Modeling molecule-                                  chanics (Princeton university press, 2018).
+        plasmon  interactions  using  quantized  radiation  ﬁelds  within                 [151]J. Rissler, R. M. Noack, and S. R. White, Measuring orbital in-
+        time-dependent  electronic  structure  theory,  J.  Chem.  Phys.                          teraction using quantum information theory, Chemical Physics
+        143, 214104 (2015).                                                                       323, 519 (2006).
+[133]J. Fregoni, T. S. Haugland, S. Pipolo, T. Giovannini, H. Koch,                       [152]C.  J.  Stein  and  M.  Reiher,  Measuring  multi-conﬁgurational
+        and S. Corni, Strong coupling between localized surface plas-                             character  by  orbital  entanglement,  Molecular  Physics  115,
+        mons and molecules by coupled cluster theory, Nano Lett. 21,                              2110 (2017).
+        6664 (2021).                                                                      [153]G. K.-L. Chan and M. Head-Gordon, Highly correlated calcu-
+[134]M. J. Tayebjee, D. R. McCamey, and T. W. Schmidt, Beyond                                     lations with a polynomial cost algorithm: A study of the den-
+        Shockley-Queisser:  Molecular approaches to high-efﬁciency                                sity matrix renormalization group, J. Chem. Phys. 116, 4462
+        photovoltaics, J. Phys. Chem. Lett. 6, 2367 (2015).                                       (2002).
+                                                                                                                                                                           17
+
+[154]J. Hachmann, W. Cardoen, and G. K.-L. Chan, Multireference                                   F. Ma, A. J. Millis, N. V. Prokof’ev, U. Ray, G. E. Scuseria,
+        correlation in long molecules with the quadratic scaling den-                             S. Sorella, E. M. Stoudenmire, Q. Sun, I. S. Tupitsyn, S. R.
+        sity matrix renormalization group, J. Chem. Phys. 125, 144101                             White, D. Zgid, and S. Zhang (Simons Collaboration on the
+        (2006).                                                                                   Many-Electron Problem), Towards the solution of the many-
+[155]T.  Tsuchimochi  and  G.  E.  Scuseria,  Strong  correlations  via                           electron problem in real materials: Equation of state of the hy-
+        constrained-pairing  mean-ﬁeld  theory,  J.  Chem.  Phys.  131,                           drogen chain with state-of-the-art many-body methods, Phys.
+        121102 (2009).                                                                            Rev. X 7, 031059 (2017).
+[156]A. V. Sinitskiy, L. Greenman, and D. A. Mazziotti, Strong cor-                       [161]N. H. Stair and F. A. Evangelista, Exploring Hilbert space on
+        relation in hydrogen chains and lattices using the variational                            a budget:  Novel benchmark set and performance metric for
+        two-electron reduced density matrix method, J. Chem. Phys.                                testing  electronic  structure  methods  in  the  regime  of  strong
+        133, 014104 (2010).                                                                       correlation, J. Chem. Phys. 153, 104108 (2020).
+[157]A. O. Mitrushchenkov, G. Fano, R. Linguerri, and P. Palmieri,                        [162]R.  R.  Li,  M.  D.  Liebenthal,  and  A.  E.  DePrince  III,  Chal-
+        On the importance of orbital localization in QC-DMRG cal-                                 lenges  for  variational  reduced-density-matrix  theory  with
+        culations, Int. J. Quantum Chem. 112, 1606 (2012).                                        three-particle  N-representability  conditions,  J.  Chem.  Phys.
+[158]S. Wouters,  P. A. Limacher,  D. Van Neck, and P. W. Ayers,                                  155, 174110 (2021).
+        Longitudinal static optical properties of hydrogen chains:  Fi-                   [163]H. van Aggelen, B. Verstichel, P. Bultinck, D. V. Neck, and
+        nite ﬁeld extrapolations of matrix product state calculations, J.                         P.  W.  Ayers.,  Considerations  on  describing  non-singlet  spin
+        Chem. Phys. 136, 134110 (2012).                                                           states in variational second order density matrix methods, J.
+[159]Y. Ma and H. Ma, Assessment of various natural orbitals as                                   Chem. Phys. 136, 014110 (2012).
+        the basis of large active space density-matrix renormalization
+        group calculations, J. Chem. Phys. 138, 224105 (2013).
+[160]M.  Motta,  D.  M.  Ceperley,  G.  K.-L.  Chan,  J.  A.  Gomez,
+        E.  Gull,  S.  Guo,  C.  A.  Jiménez-Hoyos,  T.  N.  Lan,  J.  Li,

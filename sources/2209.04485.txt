@@ -1,0 +1,569 @@
+    Chiral spin liquids on the kagome lattice with projected entangled simplex states
+
+                              Sen  Niu,1,∗  Juraj  Hasik,2  Ji-Yao  Chen,3, 4,†  and  Didier  Poilblanc1
+               1Laboratoire  de  Physique  Th´eorique,  C.N.R.S.  and  Universit´e  de  Toulouse,  31062  Toulouse,  France
+                                      2Institute  for  Theoretical  Physics,  University  of  Amsterdam,
+                                       Science  Park  904,  1098  XH  Amsterdam,  The  Netherlands
+                               3School  of  Physics,  Sun  Yat-sen  University,  Guangzhou,  510275,  China
+                                             4Dahlem  Center  for  Complex  Quantum  Systems,
+                                            Freie  Universit¨at  Berlin,  Berlin  14195,  Germany
+                  The inﬁnite projected entangled simplex state (iPESS), a type of tensor network (TN) state, has
+                been used successfully for simulating and characterizing non-chiral spin liquids on the kagome lattice.
+                Here, we demonstrate that iPESS also provides a faithful representation of a chiral spin liquid (CSL)
+                on the same lattice, namely the ground state of the spin-1/2 kagome Heisenberg antiferromagnet
+                with a scalar chirality.  By classifying local tensors according to SU(2) and point group symmetries,
+                we construct a chiral ansatz breaking reﬂection P  and time reversalT  symmetries while preserving
+                PT .   The  variational  TN  states  are  shown  to  host,  for  bond  dimension D≥  8,  a  chiral  gapless
+                entanglement spectrum following SU(2)1  conformal ﬁeld theory.  The correlation function shows a
+                small weight long-range tail complying with the prediction of the TN bulk-edge correspondence.  We
+                identify a non-chiral manifold spanned by only a subset of symmetric tensors where a new emergent
+                tensor conservation law is realized.  This allows us to both probe the stability of the non-chiral spin
+                liquid and discuss its transition to CSL induced by a scalar chirality term.
+
+
+  Introduction.—Quantum spin liquids have received nu-                       against other numerical methods [15] in determining the
+merous attention in condensed matter theory and experi-                      nature of ground states of challenging models such as the
+ments due to their exotic properties such as fractionalized                  KHA [16, 17].
+excitations and long-range entanglement [1, 2].  A promi-                       In contrast to the case of non-chiral topological states
+nent  system  is  the  kagome  Heisenberg  antiferromagnet                   where  TN  representation  works  well  with  local  gauge
+(KHA) where the quantum ground state is non-magnetic.                        symmetry imposed [12, 18],  it is less clear whether TN
+Promising ground states were proposed such as the alge-                      states can represent generic chiral topological states [19–
+braic U(1) spin liquid with Dirac spinon spectrum [3] and                    21].  In the past, a lot of eﬀort has been devoted to con-
+the gapped spin liquid with Z2 topological order [4].  By                    struct CSL states on the square lattice [22–28] with sym-
+perturbing such system with a scalar spin chirality term                     metric   [23,  29]  inﬁnite  projected  entangled  pair  states
+or longer-range Heisenberg couplings, a more intriguing                      (iPEPS) [30, 31]. These constructions include two impor-
+chiral  spin  liquid  (CSL)  state  can  be  stabilized  as  un-             tant  ingredients.  First,  both the  reﬂection P  and time
+covered by density-matrix renormalization group studies                      reversalT symmetries are broken while the combinedPT
+in quasi-one dimension [5, 6].  CSL states were proposed                     symmetry is preserved.  On the square lattice with C4v
+by Kalmeyer and Laughlin in spin models as a bosonic                         point group symmetry, one can choose the real elemen-
+variant of some fractional Quantum Hall state [7].  Such                     tary tensors transforming according to A1  and A2  irre-
+states host anyonic quasiparticles [8] in the bulk as well as                ducible representations (IRREPs) [23], and the A1 +iA2
+chiral gapless modes [9] on the edge described by (1+1)-                     chiral  ansatz  then  satisﬁes  the  symmetry  condition  ex-
+dimensional conformal ﬁeld theories (CFT).                                   actly.   Second,  appropriate  spins  should  be  assigned  in
+  In  recent  decades,  tensor  network  (TN)  states    [10]                the virtual space.  For the simplest SU(2)1 CSL (bosonic
+have emerged as a powerful framework for investigating                       ν = 1/2 Laughlin state), the virtual space is chosen as a
+strongly correlated systems both analytically and numer-                     direct sumV = 0⊕1/2 where two virtual spins 0 and 1/2
+ically.  They encode many-body state into a network of                       correspond to two primary ﬁelds of Wess-Zumino-Witten
+local tensors contracted by their connected virtual bonds.                   (WZW)  SU(2)1  CFT  and  the  local  tensor  satisﬁes  the
+In two dimensions, TN states can represent several well-                     necessary  gauge  symmetry  [22].   This  heuristic  rule  for
+known  non-chiral  spin  liquid  states  exactly,  e.g.,  the                virtual spins turns out to be valid also for SU(N)1  [26]
+toric  code  state  with Z2  topological  order  [11,  12],  the             and non-Abelian SU(2)2 [28] CSLs.
+string-net states [13], the short-range resonating valence                      However,  generalizing  the  construction  to  the  non-
+bond (RVB) states on the kagome lattice (with Z2 topo-                       bipartite  kagome  lattice  is  not  straightforward.    The
+logical  order)  and  on  the  square  lattice  (being  gapless              natural  extension  of  iPEPS  on  the  kagome  lattice  [32]
+and with U(1) gauge symmetry) [14].  On the numerical                        was  named  inﬁnite  projected  entangled  simplex  state
+side,  TN  states  have  also  proven  their  competitiveness                (iPESS) [33].  A direct adoption of the heuristic rule fails
+                                                                             for the simplest SU(2)1 case as the trivalent tensor ansatz
+                                                                             A1 +iA2 with virtual spaceV = 0⊕ 1/2 yields the non-
+∗ sen.niu@irsamc.ups-tlse.fr                                                 chiral short-range RVB state [14].  Here the phase i only
+† chenjiy3@mail.sysu.edu.cn
+                                                                             contributes a global phase to the many-body state due
+                                                                                                                                                  2
+
+to  an  emergent  conservation  law  for  the  total  number                       D∗   D     Virtual space      bA  bB  tIA1 tIIA1tIA2 tIIA2
+of  A1  tensors  on  the  lattice.   One  then  has  to  general-                   2   3          0⊕  12         1   1    1    0    0   1
+ize the heuristic rule by including more relevant virtual                           3   6       0⊕  1             2   2    1    2    1   1
+spins while keeping the gauge symmetry intact in the lo-                                             2⊕ 1
+cal tensors.  The main purpose of this paper is to provide                          4   8     0⊕  12⊕ 1⊕  12      4   4    2    4    1   4
+the ﬁrst example of a two-dimensional TN (iPESS) con-                               5  12  0⊕  12⊕ 1⊕  12⊕  32    5   5    2    7    1   7
+struction of CSL states on the kagome lattice.  We start                    TABLE I. Virtual spacesV for diﬀerent multiplet dimensions
+from the Hamiltonian which hosts a CSL ground state.                        D∗  and  numbers  of  distinct  elementary  tensors  resolved  by
+  Model  and  classiﬁcation  of  symmetric  iPESS.—We                       point group symmetry (see text).
+consider the nearest neighbour spin-1/2 KHA model with
+a scalar spin chirality term χijk  = Si· (Sj× Sk) acting
+on both up and down triangles                                               Starting  from  a D  =  6  ansatz  with V  =  0⊕  1
+                      ∑                      ∑                              [16,  37]  and  appropriate  point  group  quantum  number2⊕ 1
+           H =JH           Si· Sj +Jχ                χijk,          (1)     (see  below)  we  perform  the  imaginary  time  evolution
+                      ⟨i,j⟩               i,j,k∈∆,▽                         while  keeping  SU(2)  symmetry.   The  resulting  optimal
+with sites i,j,k on triangles ordered clockwise.  The χijk                  virtual  spaces V   = ⊕D∗i=1Vi  for  various  multiplet  di-
+term breaksP andT symmetries, while preserving SU(2)                        mension D∗  are  shown  in  table  I.  The  product  virtual
+spin rotation and PT  symmetries.  For convenience, we                      spaceV⊗2  for b  (V⊗3  for t)  tensor  can  be  decomposed
+deﬁne Jχ/JH  = tanθ and set JH  = 1.  The θ = 0 point                       into disconnected subspaces labeled by the occupations
+then corresponds to the T -symmetric KHA point.                             {n1,...,nD∗} with the constraint ∑ini = 2 (∑ini = 3).
+  We  construct  the  iPESS  ansatz  for  a  translationally                Importantly,  due to SU(2) invariance the total occupa-
+invariant  state  on  the  kagome  lattice  from  two  unique               tions for even (integer) virtual spinsneven and odd (half-
+tensors:   An  on-site  tensor b  which  resides  on  physical              integer) virtual spinsnodd are constrained.  Theb tensors
+sites and a trivalent tensor t which resides in triangles.                  satisfy{neven,nodd}  = {1, 1}  due  to  the  physical  spin
+Using Penrose notation, b and t have the form                               S  =  1/2.   For  the t  tensor,{neven,nodd}  can  be  either
+                                                                            {3, 0} (dubbed as tI) or{1, 2} (dubbed as tII).  Graphi-
+                                                                            cally these tensors take the form
+                                                                   (2)
+Here, the on-site b tensor has one physical index (wavy
+line) of dimension 2 corresponding to spin-1/2 and two
+virtual indices (solid lines) of dimension D running over
+states in the virtual spaceV, while the trivalent tensor t                                                                                     (4)
+has three virtual indices of dimensionD.  Kagome lattice                    The conservation of the total  parity for b and t tensors
+is tiled with t tensors, each connected by three b tensors                  infers a Z2 gauge symmetry to our family of TN states.
+to neighbouring t’s as shown below.  For evaluating the                        Finally,  we  impose  point  group  symmetries C2  on b
+physical observables,  we group three adjacent b tensors                    andC3v ont tensors w.r.t permutation of virtual indices.
+and two t tensors into an iPEPS tensor a deﬁned as                          The b tensors are divided into bA  and bB, transforming
+                                                                            as  symmetric  A  and  anti-symmetric  B  IRREPs  of  the
+                                                                            C2  group.   Similarly, t  tensors  are  further  divided  into
+                                                                            tIA1,tIA2,tIIA1,tIIA2,  where  A1, A2  are  reﬂection  symmetric
+                                                                            and anti-symmetric IRREPs of theC3v group.  The com-
+                                                                            plete set of these real-valued elementary tensors can be
+                                                             ,      (3)     obtained from the diagonalization procedure proposed in
+                                                                            Ref. [23].  We show the number of these elementary ten-
+mapping  the  wave  function  to  an  eﬀective  square  lat-                sors in each subspace in Tab. I.
+tice where each unit-cell contains three spins.  We adopt                      Now   we   are   ready   to   construct   the   many-body
+the  corner  transfer  matrix  renormalization  (CTMRG)                     chiral/non-chiral states by deﬁning b and t tensor as su-
+method  [34,  35],  controlled  by  environment  dimension                  perposition of elementary tensors.  Forb we consider only
+χ, to contract the resulting TN approximately (exact in                     bA elementary tensors, since they are equivalent tobB via
+the χ→∞ limit).                                                             a virtual Z2  gauge transformation [38] and their super-
+  To  further  restrict  the  ansatz,  we  impose  both  point              position breaks lattice rotation symmetry.  The existence
+group symmetries and SU(2) symmetry on both b and t                         of reﬂection symmetry then depends only on the choice
+tensors ensuring that the many-body state preserves lat-                    of thet tensors.  There are two types of non-chiral states
+tice symmetries and is a global spin singlet.  The latter                   constructed from (i) pure A1 or pure A2 IRREP tensors
+requires a choice of an appropriate virtual spaceV for the                  or (ii) tIA1 +eiφtIIA2  or tIIA1 +eiφtIA2  tensors, φ being an
+CSL state, which we obtain from simple update simula-                       (irrelevant) arbitrary number.  The non-chiral ansatz (ii)
+tions  [16,  36]  at θ  =  0.2π,  deep  in  the  CSL  phase  [5].           preserves reﬂection symmetry due to an emergent conser-
+                                                                                                                                                    3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  Energies of the A1 +iA2 chiral iPESS atθ = 0.2π as
+functions of CTMRG environment dimension χ.  The states
+are  optimized  at χ  =  40, 60, 120  for D  =  6, 8, 12.   The  ED
+energies on clusters with sizes (N  = 12, 15, 18, 21, 24, 27, 36)
+are marked by green symbols.                                                 FIG. 2.  Entanglement spectrum of the optimized A1 +iA2
+                                                                             chiral  iPESS  (D  =  8)  at θ  =  0.2π  with  even/odd  sectors
+                                                                             normalized separately.  (a, b) ES on width Nv  = 4 cylinders
+vation  law  for the number of A1  tensors on the lattice:                   obtained by ED. (c, d) ES onNv = 8 cylinders obtained from
+Every b  tensor  has  one  odd  virtual  index  and,  on  the                CTMRG with χ = 40.  The levels marked by red boxes agree
+lattice  with  a  ﬁxed  number  of  physical  sites,  the  num-              with the level counting of the SU(2)1 WZW CFT.
+ber  of  odd  virtual  indices  is  also  ﬁxed.   Therefore,  the
+number oftII tensors is conserved and theeiφ factor only                     lying chiral branches disperse linearly and the levels in
+changes the global phase of the many-body state.  The                        the even/odd sector match those of two SU(2)1  confor-
+ansatz  for  chiral  states  should  allow  for  ﬂuctuations  of             mal towers associated to spin 0/ 1
+the number of tIA1  and tIIA2  tensors, which is realized by                 as marked in Fig. 2.  Moreover, the agreement with the2  primary WZW ﬁelds
+choosing tIA1 +tIIA1 +itIA2 +itIIA2  (dubbed as A1 +iA2)                     CFT level counting becomes better for larger Nv.  Fur-
+which is invariant under PT  operation.                                      ther details regarding computation of ES and ﬁnite-size
+  CSL  state  in  the  iPESS  representation.—  Here  we                     dependence of its two topological sectors can be found in
+demonstrate that the topological CSL state can be rep-                       Appendix [43].
+resented  by  the  A1 +iA2  chiral  iPESS  by  determining                      After analysis of the boundary properties of our CSL
+it variationally at θ = 0.2π, deep in the CSL phase.  In                     iPESS  we  turn  to  a  second  important  aspect,  the  bulk
+our  optimization  scheme,  the b  and t  tensors  are  writ-                correlations.  In all previous studies, done exclusively on
+ten as linear superpositions with real coeﬃcients of the                     the square lattice, CSLs described by iPEPS display weak
+elementary tensors of Tab. I. These coeﬃcients are the                       long-range tails in bulk correlations [22–28], contrary to
+variational parameters and we optimize them by gradient                      the expectation for a gapped CSL phase.  We show the
+descent method, where the gradients are obtained from                        same  behaviour  arises  also  in  bulk  correlations  on  the
+ﬁnite diﬀerences of energy evaluated by CTMRG at ﬁxed                        kagome lattice, depicted in Fig. 3 for D = 8 state.  Spin
+χ.  The energies at D = 6, 8, 12 in Fig. 1 show that the                     and dimer correlation functions clearly show two distinct
+ground  state  energy  converges  quickly.   By  comparing                   regimes.   At  short  distance r≤  4  the  spin  correlations
+with  the  exact  diagonalization  (ED)  energies  on  ﬁnite-                decay  exponentially  with  very  short  correlation  length
+size  clusters  (up  to  36  sites)  we  ﬁnd  that  already  from            ξbulk≈ 0.6,  which is believed to be related to the bulk
+D≥ 8 the chiral iPESS ansatz has very good energy.                           gap of the true ground state [27, 28].  At longer distances
+  In order to identify the topological nature of optimized                   a long-range tail of tiny magnitude (≈ 10−6) emerges.  Its
+states, we compute the bipartite entanglement spectrum                       decay becomes slower than any exponential function as
+(ES)  as  proposed  by  Li  and  Haldane  [39].    Here,  the                its correlation length increases withχ. To conﬁrm this we
+iPEPS  tensors a  of  Eq.  3  are  put  on  an  inﬁnitely  long              analyze the transfer matrix spectrum [44] in Fig. 3 (c, d),
+cylinder with ﬁnite circumferenceNv.  The entanglement                       which demonstrates that by increasing χ, the gap in the
+spectrum of the TN state can then be calculated exactly                      spectrum|λ0|−|λ1| (normalization|λ0| = 1 is used) van-
+by ED for small Nv [14, 40] and approximately with the                       ishes  and  the  leading  correlation  length ξ  =−1/ln|λ1|
+CTMRG method [25, 28, 41] for largerNv.  We ﬁnd that                         (associated  with  the  tail)  diverges.   The  dimer  correla-
+a  satisfactory  agreement  is  reached  between  the  ES  of                tions  behave  similarly.   These  long-range  tails  indicate
+D ≥  8  states  and  the  predictions  of  SU(2)1  CSL  [42].                the  state  supports  some  form  of  long-range  bulk  corre-
+The results of ES for theD = 8 variational state are dis-                    lations,  which  still  could  decay  faster  than  any  power
+played  in  Fig.  2.   The  levels  are  labeled  by  momentum               law (see discussion in Ref. 24).  These features come as
+and total spin quantum numbers.  One can see the low-                        a  direct  consequence  of  the  no-go  theorem  [19–21]  for-
+                                                                                                                                                     4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                              FIG. 4.  The variational energies of the non-chiral tIA1 +tIIA2
+                                                                              ansatz  at  the  KHA  point.   The  dashed  line  shows  the  best
+                                                                              energy−0.4369 in Ref. [16] with D  = 29 (D∗  = 12).  Inset
+FIG.  3.   Bulk  correlations  in  the  optimized  A1 +iA2  chiral            shows the transfer matrix eigenvalues for diﬀerent D.
+iPESS (D = 8) atθ = 0.2π.  (a) and (b) show connected spin
+and dimer correlation functions whereDi = Si·Si+1 with in-
+creasing CTMRG environment dimension χ.  (c) Normalized
+SU(2)  multiplet  eigenvalues λi  of  the  transfer  matrix.   The
+gap of the spectrum|λ0|−|λ1| scales to zero in the large χ
+limit.  (d) Scaling of the leading correlation length ξ.
+
+
+mally  preventing  the  exact  ﬁnite-D  TN  representation
+of  gapped  chiral  topological  states.   This  can  be  phys-
+ically  understood  from  the  PEPS  bulk-edge  correspon-
+dence:  The entanglement Hamiltonian necessary for har-
+boring an ideal gapless chiral ES, strictly speaking, must
+be  of  inﬁnite  range  which,  in  turn,  implies  an  inﬁnite               FIG. 5.  The observable⟨χijk⟩ of the optimized chiral states.
+bulk  correlation  length  [14,  40].   These  features  closely              Here χ = 60 is used.  Inset shows the ﬁrst order derivatives.
+resemble those observed in the iPEPS representations of
+CSL on the square lattice [24, 27], strongly suggesting a
+universal ﬁnite-D artifact in all TN ansatze of spin-1/2                      metry is imposed, hence validating our fully symmetric
+CSL.                                                                          ansatz.  At  currently  accessible D  = 6, 8, 12  the  result-
+  Good  variational  energies,  sharply  deﬁned  chiral  ES                   ing  iPESS  is  gapped  and  has Z2  topological  order  [16]
+branches,   and  exponentially  decaying  correlations  at                    (in  contrast  to  the  Gutzwiller-projected  Dirac  liquid  of
+short distances clearly demonstrate the ability of iPESS                      similar  energy  [15]).   The  large  gap  seen  in  the  trans-
+developed  here  to  simulate  CSL  phases  on  the  kagome                   fer matrix spectrum shown in the inset of Fig. 4 implies
+lattice.   We  conjecture  that  the  unphysical  weak  long-                 that, at current D, the correlation length is short and a
+distance  gossamer  tail  will  eventually  vanish  upon  in-                 largerD may still be needed to approach the true ground
+creasing D.   In  the  Appendix  we  show  the  same  CSL                     state.  However, our new knowledge of the exact form of
+features  are  obtained  from  iPESS  simulations  without                    the  optimal  ansatz  is  expected  to  greatly  speed  up  the
+symmetries,  which indicates that the CSL phase in the                        variational optimization at larger D.
+iPESS representation is not ﬁne-tuned.                                           To investigate the transition between the CSL phase at
+  The KHA point and the transition to the CSL phase.—                         large Jχ and the non-chiral spin liquid phase at Jχ = 0,
+We  now  construct  the  optimal  point  group  symmetric                     we  look  at  the  scalar  chirality⟨χijk⟩  in  the  optimized
+ansatz  at  the  KHA Jχ  =  0  point  and  investigate  the                   ansatz,  as  shown  in  Fig.  5.   A  linear  growth  of|⟨χijk⟩|
+possible  occurrence  of  spontaneous  time-reversal  sym-                    is observed at small Jχ, consistent with linear response
+metry  breaking  induced  by  the  proximity  to  the  CSL                    theory  and  a  ﬁnite  value  of  the  chiral  susceptibility
+phase  [6,  45–47].   Starting  the  optimizations  from  ran-                χchiral  =−∂⟨χijk⟩/∂Jχ|Jχ=0  (measured by the slope at
+dom A1 +iA2  chiral states we ﬁnd they always ﬂow to                          Jχ →  0).   For D≥  8  a  singularity  builds  up  at  ﬁnite
+the non-chiral tIA1 +tIIA2  ansatz (the same as the D = 3                     Jχ, as reﬂected more clearly by the behavior of the ﬁrst
+RVB state), which is a subset of the complete family of                       (numerical) derivative of|⟨χijk⟩| w.r.t. Jχ  suggesting a
+chiral ansatze.  This suggests that spontaneous time re-                      ﬁrst order transition aroundJχ≃ 0.1, in agreement with
+versal  symmetry  breaking  does  not  occur  at  the  KHA                    the DMRG result in Ref. [48].  The transition detected
+point.  As shown in Fig. 4, the variational energies of our                   from the jump of⟨χijk⟩ is also conﬁrmed by behaviors of
+ﬁnite-D non-chiral ansatze are consistent with the ﬁnite                      the variational parameters and the ES, see the Appendix.
+D energies obtained in Ref. [16] where only SU(2) sym-                        Note the value of the critical point may be overestimated
+                                                                                                                                                          5
+
+since the gap of the variational state at the KHA point                         excitation  spectrum  at  the  KHA  point.   Also,  it  would
+decreases with increasingD making the system more sus-                          be interesting to apply our chiral ansatz to explore spon-
+ceptible to stabilize the CSL phase.                                            taneous  time  reversal  symmetry  breaking  in  the  model
+   Conclusion  and  outlook.—In  this  paper,  we  demon-                       with longer range couplings [6, 45–47].
+strated that the CSL ground state of the chiral Heisen-                            Acknowledgements.—We thank S. Capponi for provid-
+berg  model  on  the  kagome  lattice  can  be  represented                     ing the ED data with N  = 36 in Fig. 1.  We implement
+faithfully by the chiral iPESS ansatz.  By classifying ele-                     non-abelian symmetries using the QSpace tensor library
+mentary tensors with optimal virtual spaces using SU(2)                         developed  by  A.  Weichselbaum  [49,  50]  and  the  Ten-
+and point group symmetries, we constructed an enlarged                          sorKit.jl package [51].  We acknowledge J. von Delft for
+family of chiral states for numerical simulations (includ-                      providing part of the computational resource.  This work
+ing  a  non-chiral  subset)  and  studied  the  transition  in-                 was  granted  access  to  the  HPC  resources  of  CALMIP
+duced by the scalar chirality term between the non-chiral                       center under the allocation 2017-P1231. J.-Y.C. acknowl-
+spin liquid phase and the CSL phase.  In contrast to the                        edges support by the Deutsche Forschungsgemeinschaft
+former, the latter is characterized by a well-deﬁned chi-                       (DFG, German Research Foundation) through CRC 183
+ral edge mode consistent with the SU(2)1 conformal ﬁeld                         (project  B01)  and  the  Sun  Yat-sen  University  through
+theory.   A  long-range  tail  (of  very  small  weight)  in  the               a  startup  grant.   This  work  was  also  supported  by  the
+spin-spin correlation is found, as also encountered in the                      TNTOP  ANR-18-CE30-0026-01  grant  awarded  by  the
+square lattice CSL analog [24, 27], suggesting universal-                       French  Research  Council  and  the  European  Research
+ity in ﬁnite-D artifacts of TN representation of CSL. The                       Council  (ERC)  under  the  European  Union’s  Horizon
+non-chiral ansatz discovered here paves the way for the                         2020  research  and  innovation  programme  (grant  agree-
+symmetric variational optimization and the study of the                         ment No 101001604).
+
+
+
+
+ [1]L.  Savary  and  L.  Balents,  Quantum  spin  liquids:  a  re-                    ground  states:   Degeneracy  and  topology,  Ann.  Phys.
+     view, Reports on Progress in Physics 80, 016502 (2016).                          325, 2153 (2010).
+ [2]Y. Zhou, K. Kanoda, and T.-K. Ng, Quantum spin liquid                       [13]Z.-C. Gu, M. Levin, B. Swingle, and X.-G. Wen, Tensor-
+     states, Rev. Mod. Phys. 89, 025003 (2017).                                       product representations for string-net condensed states,
+ [3]Y.   Ran,   M.   Hermele,   P.   A.   Lee,   and   X.-G.   Wen,                   Phys. Rev. B 79, 085118 (2009).
+     Projected-wave-function  study  of  the  spin-1/2  Heisen-                 [14]D. Poilblanc, N. Schuch, D. P´erez-Garc´ıa, and J. I. Cirac,
+     berg model on the kagom´e lattice, Phys. Rev. Lett. 98,                          Topological  and  entanglement  properties  of  resonating
+     117205 (2007).                                                                   valence  bond  wave  functions,  Phys.  Rev.  B 86,  014404
+ [4]S.  Sachdev,  Kagom´e-and  triangular-lattice  Heisenberg                         (2012).
+     antiferromagnets:  Ordering  from  quantum  ﬂuctuations                    [15]Y.  Iqbal,  F.  Becca,  S.  Sorella,  and  D.  Poilblanc,  Gap-
+     and quantum-disordered ground states with unconﬁned                              less  spin-liquid  phase  in  the  kagome  spin- 12  Heisenberg
+     bosonic spinons, Phys. Rev. B 45, 12377 (1992).                                  antiferromagnet, Phys. Rev. B 87, 060405 (2013).
+ [5]B.  Bauer,  L.  Cincio,  B.  P.  Keller,  M.  Dolﬁ,  G.  Vidal,             [16]J.-W. Mei, J.-Y. Chen, H. He, and X.-G. Wen, Gapped
+     S.  Trebst,  and  A.  W.  Ludwig,  Chiral  spin  liquid  and                     spin  liquid  with Z2  topological  order  for  the  kagome
+     emergent anyons in a kagome lattice mott insulator, Nat.                         Heisenberg model, Phys. Rev. B 95, 235107 (2017).
+     Commun. 5, 1 (2014).                                                       [17]H.-J.  Liao,  Z.-Y.  Xie,  J.  Chen,  Z.-Y.  Liu,  H.-D.  Xie,
+ [6]S.-S.  Gong,  W.  Zhu,  and  D.  Sheng,  Emergent  chiral                         R.-Z. Huang, B. Normand, and T. Xiang, Gapless spin-
+     spin liquid:  Fractional quantum hall eﬀect in a kagome                          liquid ground state in the s= 1/2 kagome antiferromag-
+     Heisenberg model, Sci. Rep. 4, 1 (2014).                                         net, Phys. Rev. Lett. 118, 137202 (2017).
+ [7]D.  C.  Tsui,  H.  L.  Stormer,  and  A.  C.  Gossard,  Two-                [18]N. Schuch, D. Poilblanc, J. I. Cirac, and D. Perez-Garcia,
+     dimensional magnetotransport in the extreme quantum                              Topological order in the projected entangled-pair states
+     limit, Phys. Rev. Lett. 48, 1559 (1982).                                         formalism:  Transfer  operator  and  boundary  hamiltoni-
+ [8]B. I. Halperin, Statistics of quasiparticles and the hierar-                      ans, Phys. Rev. Lett. 111, 090501 (2013).
+     chy of fractional quantized hall states, Phys. Rev. Lett.                  [19]T. B. Wahl, H.-H. Tu, N. Schuch, and J. I. Cirac, Pro-
+     52, 1583 (1984).                                                                 jected entangled-pair states can describe chiral topologi-
+ [9]X.-G. Wen, Gapless boundary excitations in the quantum                            cal states, Phys. Rev. Lett. 111, 236805 (2013).
+     hall states and in the chiral spin states, Phys. Rev. B 43,                [20]S. Yang, T. B. Wahl, H.-H. Tu, N. Schuch, and J. I. Cirac,
+     11025 (1991).                                                                    Chiral projected entangled-pair state with topological or-
+[10]F.  Verstraete,  V.  Murg,  and  J.  I.  Cirac,  Matrix  prod-                    der, Phys. Rev. Lett. 114, 106803 (2015).
+     uct  states,  projected  entangled  pair  states,  and  varia-             [21]J.  Dubail  and  N.  Read,  Tensor  network  trial  states  for
+     tional renormalization group methods for quantum spin                            chiral  topological  phases  in  two  dimensions  and  a  no-
+     systems, Adv. Phys. 57, 143 (2008).                                              go theorem in any dimension, Phys. Rev. B 92, 205307
+[11]F.  Verstraete,  M.  M.  Wolf,  D.  Perez-Garcia,  and  J.  I.                    (2015).
+     Cirac,  Criticality,  the  area  law,  and  the  computational             [22]D.  Poilblanc,  J.  I.  Cirac,  and  N.  Schuch,  Chiral  topo-
+     power of projected entangled pair states, Phys. Rev. Lett.                       logical spin liquids with projected entangled pair states,
+     96, 220601 (2006).                                                               Phys. Rev. B 91, 224431 (2015).
+[12]N.  Schuch,  I.  Cirac,  and  D.  P´erez-Garc´ıa,  PEPS  as                 [23]M. Mambrini, R. Or´us, and D. Poilblanc, Systematic con-
+                                                                                                                                                             6
+
+     struction of spin liquids on the square lattice from tensor                        (2011).
+     networks with SU(2) symmetry, Phys. Rev. B 94, 205124                        [41]D.  Poilblanc,  N.  Schuch,  and  I.  Aﬄeck,  SU(2)       1  chiral
+     (2016).                                                                            edge  modes  of  a  critical  spin  liquid,  Phys.  Rev.  B 93,
+[24]D. Poilblanc, Investigation of the chiral antiferromagnetic                         174414 (2016).
+     Heisenberg model using projected entangled pair states,                      [42]Note the ES computed at   D = 6 does not show the CSL
+     Phys. Rev. B 96, 121118 (2017).                                                    features, lacking well separated linear branches.
+[25]J.-Y.  Chen,   S.  Capponi,   A.  Wietek,   M.  Mambrini,                     [43]In  the  supplemental  materials,  we  provide  more  de-
+     N. Schuch, and D. Poilblanc, SU(3)1 chiral spin liquid on                          tailed  results,  including  the  ﬁnite-size  analysis  of  the
+     the square lattice:  A view from symmetric projected en-                           ES, CSL characteristics from the unrestricted simulations
+     tangled pair states, Phys. Rev. Lett. 125, 017201 (2020).                          and more signatures of the phase transition.
+[26]J.-Y. Chen, J.-W. Li, P. Nataf, S. Capponi, M. Mambrini,                      [44]T.  Nishino,  K.  Okunishi,  and  M.  Kikuchi,  Numerical
+     K.  Totsuka,  H.-H.  Tu,  A.  Weichselbaum,  J.  von  Delft,                       renormalization  group  at  criticality,  Physics  Letters  A
+     and D. Poilblanc, Abelian SU(N)1 chiral spin liquids on                            213, 69 (1996).
+     the square lattice, Phys. Rev. B 104, 235104 (2021).                         [45]Y.-C.  He  and  Y.  Chen,  Distinct  spin  liquids  and  their
+[27]J. Hasik, M. Van Damme, D. Poilblanc, and L. Vander-                                transitions  in  spin-1/2  XXZ  kagome  antiferromagnets,
+     straeten, Simulating Chiral Spin Liquids with Projected                            Phys. Rev. Lett. 114, 037201 (2015).
+     Entangled-Pair  States,  Phys.  Rev.  Lett.  129,  177201                    [46]Y.-C. He, D. Sheng, and Y. Chen, Chiral spin liquid in
+     (2022).                                                                            a frustrated anisotropic kagome Heisenberg model, Phys.
+[28]J.-Y. Chen, L. Vanderstraeten, S. Capponi, and D. Poil-                             Rev. Lett. 112, 137202 (2014).
+     blanc, Non-abelian chiral spin liquid in a quantum anti-                     [47]R.-Y. Sun,  H.-K. Jin,  H.-H. Tu, and Y. Zhou, Possible
+     ferromagnet revealed by an iPEPS study, Phys. Rev. B                               chiral spin liquid state in thes = 1/2 kagome Heisenberg
+     98, 184409 (2018).                                                                 model, arXiv preprint arXiv:2203.07321  (2022).
+[29]S.   Jiang   and   Y.   Ran,   Symmetric   tensor   networks                  [48]R.  Haghshenas,  S.-S.  Gong,  and  D.  Sheng,  Single-layer
+     and  practical  simulation  algorithms  to  sharply  identify                      tensor network study of the Heisenberg model with chiral
+     classes of quantum phases distinguishable by short-range                           interactions on a kagome lattice, Phys. Rev. B 99, 174423
+     physics, Phys. Rev. B 92, 104414 (2015).                                           (2019).
+[30]F. Verstraete and J. I. Cirac, Renormalization algorithms                     [49]A. Weichselbaum, Non-abelian symmetries in tensor net-
+     for  quantum-many  body  systems  in  two  and  higher  di-                        works:    A  quantum  symmetry  space  approach,  Ann.
+     mensions, arXiv preprint cond-mat/0407066  (2004).                                 Phys. 327, 2972 (2012).
+[31]J.  Jordan,  R.  Or´us,  G.  Vidal,  F.  Verstraete,  and  J.  I.             [50]A.  Weichselbaum,  X-symbols  for  non-abelian  symme-
+     Cirac,  Classical  simulation  of  inﬁnite-size  quantum  lat-                     tries in tensor networks, Phys. Rev. Research 2, 023385
+     tice systems in two spatial dimensions, Phys. Rev. Lett.                           (2020).
+     101, 250602 (2008).                                                          [51]J.  Haegeman,  TensorKit.jl:   A  Julia  package  for  large-
+[32]N. Schuch, D. Poilblanc, J. I. Cirac, and D. P´erez-Garc´ıa,                        scale tensor computations,  with a hint of category the-
+     Resonating valence bond states in the PEPS formalism,                              ory., https://github.com/Jutho/TensorKit.jl.
+     Phys. Rev. B 86, 115108 (2012).                                              [52]H.-J.  Liao,  J.-G.  Liu,  L.  Wang,  and  T.  Xiang,  Diﬀer-
+[33]Z.-Y.  Xie,  J.  Chen,  J.  Yu,  X.  Kong,  B.  Normand,  and                       entiable programming tensor networks, Phys. Rev. X 9,
+     T. Xiang, Tensor renormalization of quantum many-body                              031041 (2019).
+     systems using projected entangled simplex states, Phys.                      [53]J. Hasik and G. Mbeng, peps-torch:  A diﬀerentiable ten-
+     Rev. X 4, 011025 (2014).                                                           sor  network  library  for  two-dimensional  lattice  models
+[34]T.  Nishino  and  K.  Okunishi,  Corner  transfer  matrix                           (2020).
+     renormalization  group  method,  Journal  of  the  Physical
+     Society of Japan 65, 891 (1996).
+[35]P. Corboz, T. M. Rice, and M. Troyer, Competing states
+     in  the  t-J  model:   Uniform  d-wave  state  versus  stripe
+     state, Phys. Rev. Lett. 113, 046402 (2014).                                                           APPENDIX
+[36]H.  C.  Jiang,  Z.  Y.  Weng,  and  T.  Xiang,  Accurate  de-
+     termination  of  tensor  network  state  of  quantum  lattice                            A.    CSL entanglement spectrum on
+     models in two dimensions, Phys. Rev. Lett. 101, 090603                                        ﬁnite-circumference cylinders
+     (2008).
+[37]S.  Jiang,  P.  Kim,  J.  H.  Han,  and  Y.  Ran,  Competing
+     Spin Liquid Phases in the S= 12  Heisenberg Model on the                        In the main text we used two methods, i.e.  ED (exact
+     Kagome Lattice, SciPost Phys. 7, 006 (2019).                                 contraction)  and  CTMRG,  to  obtain  the  boundary  op-
+[38]A.  Hackenbroich,  A.  Sterdyniak,  and  N.  Schuch,  Inter-                  erators needed to calculate the ES on a (bi-partitioned)
+     play of SU(2), point group, and translational symmetry                       inﬁnite  cylinder  of  ﬁnite  circumference Nv,  see  Fig.  2.
+     for projected entangled pair states:  Application to a chi-                  The second method, which is approximate but applica-
+     ral spin liquid, Phys. Rev. B 98, 085151 (2018).                             ble to larger Nv, is tested here by comparing its results
+[39]H. Li and F. D. M. Haldane, Entanglement spectrum as a                        to  the  one  obtained  by  ED  on  the  same  thin  cylinder
+     generalization of entanglement entropy:  Identiﬁcation of                    (Nv = 4).  As shown in Fig. S1 (a)-(d) using the D = 8
+     topological order in non-abelian fractional quantum hall                     ansatz,  a perfect agreement is found both for even and
+     eﬀect states, Phys. Rev. Lett. 101, 010504 (2008).                           odd sectors in the low-energy regime.
+[40]J. I. Cirac, D. Poilblanc, N. Schuch, and F. Verstraete,
+     Entanglement spectrum and boundary theories with pro-                           The ﬁnite-circumference dependence of the two sectors
+     jected  entangled-pair  states,  Phys.  Rev.  B  83,  245134                 of the ES can be seen in Fig. S2.  We observe a system-
+                                                                                                                                                    7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S1.  Entanglement spectrum of the optimized A1 +iA2
+chiral  ansatz  (D  =  8)  at θ  =  0.2π  computed  on  a Nv  =  4
+inﬁnitely-long  cylinder.   Left  (a),  (c):   ED.  Right  (b),  (d):
+CTMRG with χ = 40.  The even (ﬁrst row) and odd (second
+row) sectors are normalized separately.
+
+
+atic even/odd eﬀect depending on the parity ofNv/2: for
+Nv = 4m (m∈ N+) the ES in the even sector has larger
+weight (lower energy) while forNv = 4m+2 the ES in the                       FIG. S2.  Entanglement spectrum of the optimized A1 +iA2
+odd sector has larger weight (lower energy).  We conjec-                     chiral ansatz (D = 8) at θ = 0.2π.  CTMRG boundary ten-
+ture that this is because the leading sector in the two-site                 sors  with χ  =  40  are  used.   The  even  and  odd  sectors  are
+entanglement Hamiltonian is the odd sector.  Moreover,                       normalized together.  For Nv  = 4m the leading sector is the
+we ﬁnd the leading sector only has one dispersion branch                     even sector, while for Nv = 4m + 2 the leading sector is the
+while  the  sub-leading  sector  has  two  nearly-degenerate                 odd  sector,  as  reﬂected  from  the  oﬀsets  on  the  energy  axis
+branches  shifted  by π  in  momentum  as  can  be  seen  in                 introduced in (b), (c) and (f) (to move the ground state down
+Fig. S2.                                                                     to E = 0).
+
+
+
+  B.    Unconstrained iPESS simulation of the CSL
+                                state
+
+  Here  we  show  that  the  kagome  CSL  state  can  also
+be  obtained  from  simulations  without  symmetry  con-
+straints,  similar  to  the  case  on  the  square  lattice  [27].
+In  this  calculation,  we  still  consider  the  same  parame-
+ter θ  =  0.2π,  and  perform  gradient  optimization  with                  FIG.  S3.   Entanglement  spectrum  of  the  optimized  uncon-
+the gradient obtained from an automatic diﬀerence algo-                      strainedD = 8 iPESS atθ = 0.2π.  The ﬁxed point boundary
+rithm [52, 53].  The D = 8 state is optimized at χ = 64                      operators are obtained from CTMRG χ = 40.
+and further evaluated at χ = 128.  The energy per site
+E  =−0.5018 is only slightly better than the energy of
+the  symmetric  ansatz,  via  forming  a  small  magnetiza-                  sectors in Fig. S2.  We also ﬁnd that the correlation func-
+tion around 5× 10−3.  This feature of CSL phase is in                        tions have the same long-range features as the symmetric
+sharp  contrast  to  the  kagome  spin  liquid  at  the  KHA                 states in the main text (not shown here).
+point  where  the  ﬁnite D  energy  can  be  improved  a  lot
+through forming considerable mean-ﬁeld like magnetiza-
+tion [16, 17].  The ES for the unconstrained simulation
+is shown in Fig. S3.  As the SU(2) symmetry is slightly                        C.    Behavior of the variational parameters across
+broken, the spin quantum number is not well-deﬁned and                                              the phase transition
+we can not distinguish topological sectors.  Nevertheless,
+the dispersion is perfectly linear and the degeneracies of                      Apart from the chirality observable⟨χijk⟩ displayed in
+low  energy  states  agree  well  with  those  in  the  leading              the  main  text,  the  phase  transition  from  tuning Jχ  is
+                                                                                                                                                     8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  S4.  Optimized  variational  parameters  associated  to the bA, tA1  and tA2  tensors  versus Jχ.   At  the Jχ  = 0  point,  the
+parameters deﬁning thetIIA1,tIA2  tensors vanish exactly (the optimal ansatz there is the reﬂection symmetric ansatz tIA1 +tIIA2).
+When Jχ is turned on, these parameters grow linearly up to the critical point.
+
+
+also reﬂected in the behavior of the variational parame-                      in  Ref.  [14],  as  can  be  expected  from  the  fact  that  the
+ters deﬁning the tensors, as can be seen in Fig. S4. Before                   SU(2) symmetric variational state at ﬁnite (small)D has
+the transition, the parameters vary smoothly and the pa-                      Z2  topological  order  [16].   We  further  show  the  ES  for
+rameters associated to thetIIA1,tIA2 tensors grow from zero                   Jχ values below and above the (estimated) critical value
+linearly.  At the transition point, some of the parameters                    of  the  transition  for D  =  8  in  Fig.  S5  (c)-(f)  and  for
+show clear jumps (e.g., the parameters in tIIA1  tensors at                   D = 12 in Fig. S6 (c)-(f).  It is clear that the ES in the
+D = 12).  Below and above the transition, the parame-                         leading sector (even sector forNv = 4 here) show a qual-
+ters have two distinct behaviors, which is consistent with                    itative change compared to the non-chiral case.  Once Jχ
+the level crossing picture in ﬁrst-order phase transition.                    is turned on, while still below the transition, there is no
+                                                                              separation between low and high energy states and the
+                                                                              lowest entanglement energy level is a S  = 1 triplet (al-
+ D.    Behavior of the entanglement spectrum across                           though reﬂection symmetry is broken).  Above the tran-
+                      the phase transition                                    sition, the low energy chiral branches become well sepa-
+                                                                              rated from the higher energy states with the lowest level
+  The two phases can be further distinguished from their                      being a S  = 0 singlet.  For the sub-leading sector (odd
+ES.  First,  we  show  the  ES  at  the  KHA  point Jχ  =  0                  sector forNv = 4 here) which has smaller weight, as there
+for D  =  8, 12  in  Fig.  S5  (a)-(b)  and  Fig.  S6  (a)-(b).               exists two branches, the transition is not so clear.  We ex-
+The  quantum  numbers  and  dispersions  are  essentially                     pect the transition in the sub-leading sector will become
+the  same  as  the D  =  3  short-range  RVB  state  given                    more visible for larger cylinder circumferences Nv.
+                                                                                                                                                     9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S5.  Entanglement spectrum of the optimized A1 +iA2 chiral ansatz (D = 8) at diﬀerentJχ. Nv = 4 and CTMRGχ = 40
+are used.  First column (a), (d):  ES at the KHA point with Jχ = 0.  Second column (b), (e):  ES below the D = 8 critical Jχ
+point.  Third column (c)-(f):  ES above the D = 8 critical Jχ point.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S6.  Entanglement spectrum of the optimized A1 +iA2  chiral ansatz (D  = 12) at diﬀerent Jχ. Nv  = 4 and CTMRG
+χ = 40 are used.  First column (a), (d):  ES at the KHA point with Jχ = 0.  Second column (b), (e):  ES below the D = 12
+critical Jχ point.  Third column (c)-(f):  ES above the D = 12 critical Jχ point.

@@ -1,0 +1,1733 @@
+ Solutions of the Two Dimensional Hubbard Model:  Benchmarks and Results from a
+                                          Wide Range of Numerical Algorithms
+
+              J. P. F. LeBlanc,1  Andrey E. Antipov,1  Federico Becca,2  Ireneusz W. Bulik,3  Garnet Kin-Lic
+             Chan,4  Chia-Min Chung,5  Youjin Deng,6  Michel Ferrero,7  Thomas M. Henderson,3, 8  Carlos A.
+             Jim´enez-Hoyos,3  E. Kozik,9  Xuan-Wen Liu,6  Andrew J. Millis,10  N. V. Prokof’ev,11, 12  Mingpu
+           Qin,13  Gustavo E. Scuseria,3, 8  Hao Shi,13  B.V. Svistunov,11, 12  Luca F. Tocchio,2  I.S. Tupitsyn,11
+                Steven R. White,5  Shiwei Zhang,13  Bo-Xiao Zheng,4  Zhenyue Zhu,5  and Emanuel Gull1,∗
+                                   (The  Simons  Collaboration  on  the  Many-Electron  Problem)
+                        1Department  of  Physics,  University  of  Michigan,  Ann  Arbor,  Michigan  48109,  USA
+                            2CNR-IOM-Democritos  National  Simulation  Centre  and  International  School
+                              for  Advanced  Studies  (SISSA),  Via  Bonomea  265,  I-34136,  Trieste,  Italy
+                                   3Department  of  Chemistry,  Rice  University,  Houston,  TX  77005
+                               4Department  of  Chemistry,  Princeton  University,  Princeton,  NJ,  08544
+               5Department of Physics and Astronomy,  University of California - Irvine,  Irvine,  CA 92617,  USA
+              6Hefei National Laboratory for Physical Sciences at Microscale and Department of Modern Physics,
+                            University  of  Science  and  Technology  of  China,  Hefei,  Anhui  230026,  China
+                   7Centre  de  Physique  Theorique,  Ecole  Polytechnique,  CNRS,  91128  Palaiseau  Cedex,  France
+                           8Department  of  Physics  and  Astronomy,  Rice  University,  Houston,  TX  77005
+                         9Department  of  Physics,  King’s  College  London,  Strand,  London  WC2R  2LS,  UK
+                         10Department  of  Physics,  Columbia  University,  New  York,  New  York  10027,  USA
+                         11Department  of  Physics,  University  of  Massachusetts,  Amherst,  MA  01003,  USA
+                             12Russian  Research  Center  “Kurchatov  Institute”,  123182  Moscow,  Russia
+                         13Department  of  Physics,  College  of  William  and  Mary,  Williamsburg,  VA  23187
+                                                          (Dated:  December 16, 2015)
+                   Numerical  results  for  ground  state  and  excited  state  properties  (energies,  double  occupancies,
+                and Matsubara-axis self energies) of the single-orbital Hubbard model on a two-dimensional square
+                lattice are presented, in order to provide an assessment of our ability to compute accurate results in
+                the thermodynamic limit.  Many methods are employed, including auxiliary ﬁeld quantum Monte
+                Carlo,  bare  and  bold-line  diagrammatic  Monte  Carlo,  method  of  dual  fermions,  density  matrix
+                embedding theory, density matrix renormalization group, dynamical cluster approximation, diﬀusion
+                Monte  Carlo  within  a  ﬁxed  node  approximation,  unrestricted  coupled  cluster  theory,  and  multi-
+                reference projected Hartree-Fock. Comparison of results obtained by diﬀerent methods allows for the
+                identiﬁcation of uncertainties and systematic errors.  The importance of extrapolation to converged
+                thermodynamic limit values is emphasized.  Cases where agreement between diﬀerent methods is
+                obtained establish benchmark results that may be useful in the validation of new approaches and
+                the improvement of existing methods.
+
+
+                    I.    INTRODUCTION                                        lations.   It  is  generally  accepted  that  a  complete  solu-
+                                                                              tion to the many-electron problem cannot be obtained in
+  The “many-electron problem” of providing a useful and                       polynomial time.
+suﬃciently accurate calculation of the properties of sys-                        The  diﬃculties  associated  with  obtaining  a  complete
+tems of large numbers of interacting electrons is one of                      solution have motivated the development over the years
+the  grand  scientiﬁc  challenges  of  the  present  day.   Im-               of  approximate  methods,  and  comparison  of  the  dif-
+proved solutions are needed both for the practical prob-                      ferent  approximations  remains  a  crucial  open  question.
+lems of materials science and chemistry and for the basic                     In  this  paper  we  address  this  issue  in  the  context  of
+science  questions  of  determining  the  qualitative  behav-                 the  repulsive-interaction  Hubbard  model1–3  deﬁned  on
+iors of interacting quantum systems.                                          a  two-dimensional  square  lattice.   The  Hubbard  model
+  While many problems of implementation arise, includ-                        is  one  of  the  simplest  models  of  interacting  fermions,
+ing calculation of the multiplicity of orbitals and inter-                    but  despite  its  simplicity  exhibits  a  wide  range  of  cor-
+action matrix elements needed to characterize real mate-                      related  electron  behavior  including  interaction-driven
+rials, the fundamental diﬃculties are that the dimension                      metal-insulator transitions, superconductivity, and mag-
+of  the  Hilbert  space  needed  to  describe  an  interacting                netism.  The precise behavior depends delicately on pa-
+electron system grows exponentially in the system size,                       rameters, creating an interesting challenge for theory and
+so that direct diagonalization is not practical except for                    computation.
+small systems, and that the minus sign associated with                           Exact solutions are available for one-dimensional4 and
+the  Fermi  statistics  of  electrons  leads  to  exponentially               inﬁnite-dimensional cases.5,6 High temperature series ex-
+slow convergence of straightforward Monte Carlo calcu-                        pansions provide numerically exact results, but only for
+                                                                                                                                                   2
+
+temperatures  too  high  to  be  relevant  for  physically  in-                We  examine  energies  and  double  occupancies,  which
+teresting  situations.7  In  general  dimensions  at  relevant               are single numbers and can be obtained by essentially all
+temperatures,  only approximate solutions are available.                     methods, enabling straightforward comparison.  We also
+In  some  cases,  these  provide  rigorous  bounds  bounds                   consider properties related to the electron Green’s func-
+to  the  ground  state  energies  or  other  thermodynamic                   tion,  which  at  this  stage  are  only  available  from  a  few
+properties.8,9  Analytical perturbative methods can pro-                     methods.  The results obtained from diﬀerent techniques
+vide  information  about  the  behavior  at  very  small  in-                enables  us  to  identify  regimes  of  phase  space  that  are
+teraction  strength10–16   and  at  very  large  interaction                 well understood, in the sense that several diﬀerent meth-
+strength (for the special case of nearly one electron per                    ods provide results that are converged and agree within
+site),17,18  but  outside  of  these  limits  obtaining  results             (reasonable)  errors,  and  regimes  that  are  not  well  un-
+requires numerical methods.19 Other techniques such as                       derstood, in the sense that there is as yet no agreement
+diagrammatic resummation are expected to work well in                        between diﬀerent methods.  We show excellent agreement
+the weak coupling regime.20 The known numerical meth-                        and small uncertainties between numerically exact tech-
+ods  are  based  on  approximation  schemes.   Among  the                    niques at half ﬁlling (all coupling strengths), weak cou-
+approximations employed are study of ﬁnite systems (ei-                      pling (all carrier concentrations) and for carrier concen-
+ther directly or via embedding constructions), use of vari-                  trations far from half ﬁlling (most interaction strengths).
+ational  wave  functions  and  evaluation  of  subsets  of  all              For carrier concentrations near to half ﬁlling and for in-
+possible  Feynman  diagrams.   Controlling  these  approx-                   termediate interaction strength, results can be obtained,
+imations  and  assessing  the  remaining  uncertainties  is  a               but  the  resulting  uncertainties  are  much  larger  in  gen-
+challenging  but  essential  task,  requiring  analysis  of  re-             eral, and more diﬃcult to eliminate.  We surmise that at
+sults obtained from diﬀerent methods.  The past decade                       least part of this uncertainty has a physical origin related
+has seen the development of interesting new methods and                      to the presence of several competing phases,  leading to
+substantial improvements in capabilities of previously de-                   sensitive dependence on parameters.
+veloped approaches, suggesting that the time is ripe for                       The rest of this paper is organized as follows.  In sec-
+a careful comparison.                                                        tion II we deﬁne the model, delineate parameter regimes
+  In this paper we undertake this needed task.  Our aim                      and deﬁne and discuss the observables of interest in this
+is  to  assess  the  state  of  our  knowledge  of  the  Hubbard             paper.  In section III we summarize the methods, giving
+model, identifying parameter regimes where reliable re-                      brief  descriptions  and  focusing  on  issues  most  relevant
+sults  have  been  established  and  regimes  where  further                 to this paper while referring the reader to the literature
+work  is  needed.   In  regimes  where  reliable  results  have              for detailed descriptions.  Section IV A demonstrates the
+been established our results will serve as benchmarks to                     importance  of  the  extrapolation  of  results  to  the  ther-
+aid in the development and validation of new methods.                        modynamic limit and discusses the issues involved in the
+This improved understanding of the Hubbard model will                        extrapolations.   In  sections  V,  VI  and  VII  we  present
+serve as a tool to analyze methods for solving the general                   static  observables  in  the  strong  coupling,  intermediate
+many electron problem.                                                       coupling,  and  weak  coupling  regimes  respectively.   Sec-
+  We take the view that the only meaningful points of                        tion VIII presents momentum and frequency dependence
+comparison  between  methods  are  results  for  the  actual                 at  ﬁnite T .    A  conclusion  summarizes  the  work,  out-
+thermodynamic  limit  of  the  Hubbard  model,  with  the                    lines the important areas where our present-day knowl-
+uncertainties arising from the needed extrapolations (to                     edge  is  inadequate,  and  indicates  directions  for  future
+inﬁnite  system  size,  to  all  diagrams,  to  inﬁnite  statis-             research.  Supplementary material presents the thermo-
+tical  precision  in  Monte  Carlo  calculations  etc)  quanti-              dynamic limit values obtained here. A database of results
+ﬁed.   However,  examination  of  results  obtained  at  dif-                is made available electronically.45,46
+ferent  stages  of  the  extrapolation  sequence  for  a  given
+method provide considerable information.  Therefore, we                                   II.    THE HUBBARD MODEL
+present, when needed, both converged values and the in-
+termediate results from which these were obtained.
+  The  methods  considered  are  auxiliary  ﬁeld  quan-                        The Hubbard model is deﬁned by the Hamiltonian
+tum  Monte  Carlo  (AFQMC),21–23  bare  and  bold-line                                              (                 )
+diagrammatic  Monte  Carlo  (DiagMC),24–26   the  dual                            H =−∑         tij  c†iσcjσ +H.c.      +U∑        ni↑ni↓,      (1)
+fermion method (DF),27 density matrix embedding the-                                       i,j,σ                                i
+ory (DMET),28,29 density matrix renormalization group                        wherec†
+theory (DMRG),30,31  cluster dynamical mean ﬁeld the-                                 iσ (ciσ) creates (annihilates) an electron with spin
+ory  in  the  dynamical  cluster  approximation  (DCA),32                    σ  =↑,↓  on  site i, niσ  = c†iσciσ  is  the  number  operator,
+diﬀusion  Monte  Carlo  based  on  a  ﬁxed  node  approx-                    and tij  denotes the hopping term.  In this work, we will
+imation  (FN),33–39  unrestricted  coupled  cluster  theory                  restrict  the  discussion  to  the  repulsive  Hubbard  model
+including singles and doubles (UCCSD), and in certain                        (U > 0) deﬁned on a two dimensional square lattice; we
+cases,  higher  excitations,40–42  and  multi-reference  pro-                further  assume  that  the  hopping  contains  only  nearest
+jected Hartree-Fock (MRPHF).43,44                                            neighbor (tij =t) and second nearest neighbor (tij =t′)
+                                                                                                                                                3
+
+        Parameters                   Parameters studied                    state wave function.  The issues are the accuracy of the
+        t′/t                       -0.2      0  0.2                        wave function for a given system size, and the accuracy of
+        U/t                          2       4    6    8   12              the extrapolation to the thermodynamic limit.  AFQMC
+        n                          1.0  0.875   0.8  0.6  0.3              (with and without constrained path), UCCSD, FN, MR-
+        T/t                          0    1/8  1/4   1/2                   PHF, and DMRG are wave function methods.
+TABLE I.  Parameters studied for the Hubbard model. t de-                     Embedding methods approximate properties of the full
+notes the nearest-neighbor hopping,t′ the next nearest neigh-              system (for example the self energy or density matrix) by
+bor hopping,U the interaction strength,n the density, andT                 the solution of a ﬁnite cluster self-consistently embedded
+the temperature.                                                           in an appropriately designed inﬁnite lattice.  The full so-
+                                                                           lution of the original problem is recovered as the cluster
+                                                                           size  is  taken  to  inﬁnity.   Errors  in  embedding  methods
+terms. t is used to set the scale of all energies presented                arise from three sources:  the solution of the cluster prob-
+in this work.                                                              lem, the convergence of the self-consistency loop that per-
+  We consider interaction strengths ranging from U/t =                     forms the embedding, and ﬁnite cluster size, with maxi-
+2  to U/t  =  12  and  focus  on  temperatures  where  high-               mum cluster sizes depending on the method and ranging
+temperature  expansion  methods  fail.7  We  give  repre-                  from 16 to 100.  The DMET, DCA, DF are embedding
+sentative results for the ground state and temperatures                    methods.
+T/t = 0.125, 0.25, and 0.5.  Table I contains a complete                      Green’s  function  methods  are  deﬁned  here  as  meth-
+list of the parameters studied.                                            ods  based  on  stochastic  evaluations  of  many-body  per-
+  At  zero  temperature,  we  systematically  compute  the                 turbation series.  They provide many-body self-energies,
+energy per site and the double occupancy, and we present                   Σ(k,iωn), and Green’s functions, G(k,iωn), as functions
+also some data on the nature of the order and the order                    of momenta,k, and fermionic matsubara frequency, iωn,
+parameter, where an ordered phase is found.  At non-zero                   from which other observables (energies and densities) can
+temperature, we also present dynamical information, in                     be calculated.  Techniques which produce real-frequency
+particular the Matsubara self-energy.  We focus on val-                    (rather than matsubara frequency) information47–50  are
+ues at a given density,  rather than at a given chemical                   either restricted to small systems, molecules or impurity
+potential.  This implies that methods based on a grand-                    models  or  work  best  at  weak  coupling.   DiagMC  is  a
+canonical formulation need to adjust the chemical poten-                   Green’s  function  method  formulated  directly  in  the  in-
+tial to ﬁnd the right density, leading to additional uncer-                ﬁnite  lattice;  the  main  issues  for  this  method  are  the
+tainty in computed quantities.                                             accuracy of the stochastic approximation to the full dia-
+                                                                           grammatic expansion and the systematic truncation and
+                                                                           extrapolation of the series.  The DF and DCA techniques
+                       III.    METHODS                                     use  Green’s  function  techniques  to  evaluate  the  impu-
+                                                                           rity problem and the expansion around it; they therefore
+                         A.    Overview                                    are subject both to embedding uncertainties and to the
+                                                                           uncertainties arising from the evaluation of the diagram-
+  Many numerical methods provide solutions to the Hub-                     matic expansion.
+bard Hamiltonian on a ﬁnite size lattice.  In this work,
+we restrict attention to techniques which can access sys-
+tems large enough that an extrapolation to the inﬁnite                     B.    Auxiliary-ﬁeld Quantum Monte Carlo(AFQMC)
+system  can  be  performed,  and  our  aim  is  to  obtain  re-
+sults for the thermodynamic limit.  Also important to our                     Auxiliary-ﬁeld Quantum Monte Carlo (AFQMC) is a
+analysis is the assessment of uncertainties, either by pro-                ground-state  wave-function  method  based  on  the  idea
+viding an unbiased error bar or an error bar that contains                 that in the limit β→∞ the operator e−βH  applied to
+all errors except for a systematic contribution which may                  an initial wave function|ψ(β=0)⟩ projects out the ground
+be assessed by comparison to other methods or reference                    state of the HamiltonianH.  The projection is formulated
+systems.                                                                   as an imaginary-time path integral that is stochastically
+  We  consider  three  broad  classes  of  methods:  ground                evaluated with the help of auxiliary ﬁelds introduced by
+state wave function methods,  embedding methods,  and                      a Hubbard-Stratonovich transformation.  The method is
+Green’s function methods.  The distinction between these                   applied to ﬁnite size lattices and an extrapolation to the
+methods is not sharp;  several of the algorithms ﬁt into                   inﬁnite lattice case is required.  If the calculation is con-
+multiple categories, but the categorization provides a use-                verged, the exact ground state energy and wave function
+ful way to organize a discussion of the diﬀerent kinds of                  for the lattice are obtained.  The issues are the conver-
+uncertainties.                                                             gence of the stochastic evaluation of the projector and,
+  Wave function methods construct an approximation to                      when particle-hole symmetry is broken,  the presence of
+the ground state wave function of a system.  Expectation                   a  sign  problem.   The  sign  problem  is  managed  using  a
+values of observables (energies and correlation functions)                 constrained path approximation, which introduces a po-
+are then evaluated by applying operators to this ground                    tential systematic error that must be quantiﬁed by com-
+                                                                                                                                                 4
+
+parison  to  other  methods.   For  an  introduction  to  the              consistency)  to  accommodate  spin-  and  charge-density
+basics of AFQMC methods, see, e.g.,  Ref. 21.                              wave orders.  The extrapolation also requires careful at-
+  In  this  manuscript  we  present  results  obtained  from               tention to the functional form of the leading ﬁnite volume
+two  ground-state  auxiliary-ﬁeld  quantum  Monte  Carlo                   correction.62–66  Our ﬁnal results at the thermodynamic
+(AFQMC) methods.  The ﬁrst22 is based on the ground-                       limit include all statistical errors, and a conservative esti-
+state  path  integral  form  of  AFQMC,51–53  but  intro-                  mate of the uncertainty resulting from the extrapolation
+duces  several  new  algorithmic  ingredients  including  an               ofL→∞ in order to remove the two-body ﬁnite-size ef-
+acceleration  technique54  (with  force  bias21,55)  in  the               fects (The ﬁt includes 1/L3 and 1/L4 terms61–63 for the
+Metropolis sampling and control of Monte Carlo variance                    energies, and 1/L for magnetization m2).  To provide a
+divergence.22 This approach is applied to systems at half                  concrete example, at n = 1, t′ = 0, T  = 0, U/t = 4, the
+ﬁlling witht′ = 0, where the sign problem56 is absent be-                  energy  per  site  for  a  20× 20  system  after  Θ-averaging
+cause  of  particle-hole  symmetry.57  The  algorithmic  im-               is E/t  =−0.86038± 3× 10−5.   After  a  weighted  least
+provements  allow  us  to  reach  longer  imaginary  time  in              square ﬁtting withL = 4, 6,··· , 18, 20, the ﬁnal result in
+the calculations, achieve a higher acceptance ratio, and                   the thermodynamic limit is E/t =−0.8603± 2× 10−4.
+greatly reduce the Monte Carlo variance.22  The second                        For n⁄=  1  or t′ ⁄=  0,  a  sign  problem  appears.   The
+approach we employ, to treat cases where the sign prob-                    sign problem makes it impossible to converge the ground
+lem  does  occur,  is  referred  to  as  the  constrained  path            state projection method for the system sizes and propa-
+Monte  Carlo  method.58,59  This  approach  controls  the                  gation lengths β needed and an alternative method, the
+sign problem with a constraint (implemented via a choice                   constrained  path  (CP)  approximation  is  used.   The  re-
+of trial wave function21|ΨT⟩) on the paths in auxiliary-                   sults reported in this paper follow Ref. 21, using a trial
+ﬁeld space, which allows stable calculations for arbitrarily               wave  function|ΨT⟩  to  apply  a  boundary/gauge  condi-
+long imaginary time and system size.                                       tion on the paths that are included in the path integral
+  Both methods obtain the ground state of the Hamil-                       in  auxiliary  ﬁeld  space.   All  results  reported  here  used
+tonian for a supercell of size L×L under twist-averaged                    single-determinant|ΨT⟩  with  no  release.   In  these  cal-
+boundary conditions.60,61  The ground state is obtained                    culations,|ΨT⟩ is taken to be a mean-ﬁeld solution for
+by  use  of  Monte  Carlo  methods  to  estimate |ψ(β)⟩  =                 the Hubbard model for givenU,L and Θ with aU value
+e−βHψ(β=0)⟩.   The  total  projection  length  is  typically               Ueﬀ = min{U, 4t}. The order parameter in the mean-ﬁeld
+β   =   64  in  the  ground  state  projection  method,  al-               solution is chosen to be orthogonal to the spin quantiza-
+though test calculations with imaginary-time lengths sev-                  tion axis.  This choice is found to help preserve symme-
+eral times larger were performed.  The convergence error                   try in|ΨT⟩, improving the CP results.23,67 The accuracy
+from ﬁnite values of β  is negligible.  In the constrained                 of  the  constrained  path  approach  has  been  extensively
+path method, the runs are open-ended and tend to cor-                      benchmarked.23,61,62,67  We  have  carried  out  additional
+respond to much larger values of β.  In both the ground                    comparisons with exact diagonalization on 4×4 systems.
+state projection and constrained path methods the sta-                     AtU = 4t, the relative error on the energy, averaged over
+tistical  error  from  the  Monte  Carlo  calculation  can  be             60 randomly chosen Θ values, is +0.018% for n = 0.25
+reliably estimated (one-standard deviation error bars re-                  and -0.15% for n = 0.625.  At U/t = 8 and n = 0.875
+ported).  The systematic error from the constrained path                   the relative error is -0.51% averaged over 20 random Θ
+method  is  not  variational,  but  depends  on|ΨT⟩  in  the               values.   We  have  also  veriﬁed  these  estimates  in  a  few
+sense that it vanishes if|ΨT⟩ is exact.  Its magnitude will                systems of larger L, using multi-determinant trial wave
+be quantiﬁed below by comparison to other techniques.                      functions and constraint release.23,67
+  A Trotter decomposition is used in the imaginary time
+evolution.   The  Trotter  error  from  the  ﬁnite  time  step,
+∆τ  =β/n, must be extrapolated to zero.  This extrapo-                       C.    Fixed node Diﬀusion Monte Carlo (FN) with
+lation can be controlled and does not make a signiﬁcant                          nodes from Variational Monte Carlo (VMC)
+contribution to the error budget.  Most calculations re-
+ported here use a time-step ﬁxed at ∆τ  = 0.01 in units                       The variational Monte Carlo method constructs a trial
+of t.                                                                      wave function that approximates the exact ground state
+  Results obtained for ﬁnite L are averaged over twist-                    of a correlated Hamiltonian.33–37 The wave function de-
+angle, Θ, to remove one-body ﬁnite size eﬀects.  For small                 pends on parameters that are optimized by minimizing
+systems a large number of Θ values are needed (∼ 200                       the expectation value of the Hamiltonian, which requires
+for  4× 4  or  6× 6),59,61,62  but  for  larger  systems,  far             a Monte Carlo sampling whenever the trial state is cor-
+fewer  Θ  are  required  to  reach  the  same  level  of  accu-            related (i.e., it is not a simple Slater determinant).  We
+racy (for a L×L system with L = 20, averaging over 5                       remark that the variational Monte Carlo energy gives an
+twist angles is suﬃcient).  These results are then extrap-                 upper bound to the exact value and that, with this ap-
+olated to L→∞.  The extrapolation requires care be-                        proach, it is possible to access quite large clusters, with
+cause the ground state depends on the system geometry.                     all  relevant  spatial  symmetries  (translations,  rotations,
+For n  =  0.875,  we  used  rectangular  supercells  (mostly               and  reﬂections)  preserved.    However,  it  is  diﬃcult  to
+8× 32, checked with sizes 8× 16, 16× 16 and 8× 48 for                      quantify the systematic errors introduced by the choice of
+                                                                                                                                                  5
+
+the trial state.  Moreover, while spatial correlations may                  Monte Carlo technique and do not include any estimates
+be correctly captured, dynamical properties are missed.                     of the systematic errors coming from the ﬁxed-node ap-
+  We generated simple variational wave functions by ap-                     proximation.
+plying  a  density  Jastrow  factor  on  top  of  uncorrelated                 The ﬁnite size results are then extrapolated to the in-
+states  that  are  built  from  local  (mean-ﬁeld)  Hamiltoni-              ﬁnite system size by using a scaling that depends on the
+ans, containing only few parameters, where the physical                     carrier concentration.  At half ﬁlling, we use the 1/N3/2
+properties  are  reﬂected  in  a  transparent  way  as  diﬀer-              scaling  (where N  is  the  system  size)  that  is  appropri-
+ent terms inside the variational state.68,69 At ﬁnite dop-                  ate for two-dimensional ordered antiferromagnets.64,65 In
+ing, the uncorrelated states have been obtained from the                    this regime, the error bar for the inﬁnite system size is
+BCS Hamiltonian, including superconducting pairing on                       given by a ﬁtting error of the linear regression.  At ﬁnite
+top of electron hopping; in addition, collinear antiferro-                  dopings, the size scaling may suﬀer from shell eﬀects:  a
+magnetism with N´eel order parallel to the z  spin quan-                    smooth behavior can be obtained only when a sequence
+tization axis is also included.  At half ﬁlling,  where the                 of closed-shell conﬁgurations are taken (i.e., electron ﬁll-
+system exhibits long-range magnetic order, the uncorre-                     ings for which the non-interacting case corresponds to a
+lated state contains only magnetism in the x−y plane;                       unique ground state). In the generic case, size eﬀects may
+in  this  case,  an  additional  spin  Jastrow  factor  involv-             be dominated by the ones present at U = 0.  This is the
+ing the z-component of the spin operator is also taken.                     case for large dopings (e.g.,n = 0.8) and all interactions,
+This term couples spins along a direction orthogonal to                     and  intermediate  dopings  (e.g., n  =  0.875)  and  small
+the magnetic ordering plane, reproducing the spin-wave                      interactions (U ≲ 4).  Here, for every available size, the
+ﬂuctuations above the mean-ﬁeld state.70 All these vari-                    ratio between the energy at ﬁniteU and the one atU = 0
+ational  wave  functions  with  Jastrow  factors  generalize                is roughly constant and the thermodynamic limit can be
+the so-called Gutzwiller state,2 allowing a description of                  assessed by ﬁtting this ratio, namely the inﬁnite-size en-
+metals, superconductors, and also of Mott insulators.68,69                  ergy is obtained by multiplying the aforementioned ratio
+Nevertheless, they do not give an accurate approximation                    by the thermodynamic value atU = 0.  The extrapolated
+to the exact ground state in two spatial dimensions, es-                    value is assumed to be normally distributed with an er-
+pecially close to half ﬁlling.  We obtain a substantial im-                 ror  bar  taken  as  the  diﬀerence  between  the  estimated
+provement by including the backﬂow correlations inside                      thermodynamic limit and the largest available size.  For
+the uncorrelated state.  On the lattice, this corresponds                   intermediate dopings (n = 0.875), the size scaling starts
+to  a  redeﬁnition  of  the  single-particle  orbitals  and  it  is         to deviate from the U = 0 case around U/t = 4, and we
+particularly eﬃcient at strong coupling.37,71                               decided to take the point at the largest size as the inﬁ-
+  To determine the variational parameters (i.e., the ones                   nite size limit, with an uncertainty of twice the diﬀerence
+related to the Jastrow factors, the ones included in the                    to the next lowest system size.  We remark that, in this
+mean-ﬁeld Hamiltonian,  and also those of the backﬂow                       case,  a  linear  regression  with  the  1/N  scaling  gives  an
+correlations),  we minimize the expectation value of the                    estimate of the thermodynamic limit that is compatible
+Hamiltonian.   This  minimization  is  performed  by  con-                  (within one error bar) with the point at the largest size.
+structing a Markov chain using the Metropolis algorithm,
+where walkers are deﬁned by many-body conﬁgurations
+having  electrons  on  lattice  sites  with  given  spin  along                  D.    Multi-reference Projected Hartree–Fock
+the z axis.  After performing this optimization, a further                                               (MRPHF)
+improvement  can  be  obtained  by  applying  the  Green’s
+function Monte Carlo projection technique38 to the opti-                       The       multi-reference       projected       Hartree–Fock
+mal trial state within a ﬁxed-node approximation.39 This                    method43,44,72   is   a   ground   state   wave   function   ap-
+procedure allows accurate calculations of the energy and                    proach based on a trial wave function|Ψ⟩ characterized
+diagonal correlation functions,  such double occupancies                    by the quantum numbers Θ,K that is constructed out of
+or density-density correlation functions.  The Ansatz on                    a  set  of  broken-symmetry  Hartree-Fock  wave  functions
+the nodal structure given by the variational wave func-                     ({|Di⟩})  via  projection  operators.   The  idea  is  that  a
+tion induces a systematic error, which cannot be deter-                     broken-symmetry  determinant  includes  the  dominant
+mined a priori but can be estimated from the change in                      correlation  physics  while  the  projection  restores  the
+energy as the trial wave function is improved.  We point                    physical symmetries.  The wave function takes the form
+out that there is a diﬀerence between continuum and lat-
+tice ﬁxed-node approaches.  In the continuum, only the                                                  n∑  ∑
+signs  of  the  trial  function  are  important:   if  the  nodes                            |ΨΘK⟩ =
+are  correctly  placed,  the  exact  energy  is  obtained.   By                                                   K′  ˆP ΘKK′|Di⟩,                (2)
+contrast, on the lattice, both the signs and the relative                                              i=1  K′ fi,Θ
+magnitudes  of  the  trial  function  in  conﬁgurations  that               and the parameters fi,Θ
+are connected by a sign ﬂip must be correct in order to                                                 K′   are determined by minimizing
+have the exact energy.39 The error bars for ﬁnite systems                   the energy.  The projector  ˆP ΘKK′  restores the symmetries
+are given as the statistical errors of the Green’s function                 (characterized by the quantum numbers Θ,K) in|Ψ⟩ and
+                                                                                                                                                  6
+
+can be formally written as73,74                                             in the closely related path integral renormalization group
+                              ∑                                             (PIRG) approach.  Recently,  Tahara and Imada78  have
+                 ˆP ΘKK′ = h       ΓΘ∗KK′(m) ˆR(m)                (3)       combined  the  symmetry-projected  determinant  expan-
+                           L   m                                            sion with short- and long-range Jastrow factors within a
+                                                                            variational Monte Carlo framework, which may be used
+in  terms  of  the  rotation  operators   ˆR(m)  and  the  irre-            to further increase the accuracy.  These techniques, and
+ducible  representation  matrices  ΓΘ(m)  associated  with                  others, have been used to explore, for example, spin and
+the elements m of the symmetry group of the problem.                        charge  stripe  phases,  which  we  do  not  explore  in  this
+Here,h is the dimension of the irreducible representation,                  work.79–81
+whileL is the volume of the group.  The character of the
+broken symmetry determinant is optimized in the pres-                           E.    Unrestricted Coupled Cluster - Singles and
+ence  of  the  projection  operator  (i.e.,  a  variation-after-                                   Doubles (UCCSD)
+projection approach), which results in broken symmetry
+determinants with well deﬁned defects.44                                       Coupled  cluster  (CC)  theory40–42  is  a  ground-state
+  Our expansion employs Slater determinants that break                      wave function technique.  It is widely used in quantum
+the space group and spin ( ˆS2) symmetries of the lattice,                  chemistry  and  often  considered  the  best  source  of  pre-
+but preserveSz symmetry. All the broken symmetries are                      cise  data  for  molecules  that  are  neither  too  large  nor
+restored using the appropriate projection operators.  The                   too strongly correlated.  Its application to the Hubbard
+series of i determinants in Eq.  2 is constructed through                   model has been more limited, where it has been used in
+a chain of variational calculations, using the FED (FEw-                    two  diﬀerent  formulations.   In  the  ﬁrst  form,  which  di-
+Determinant) approach.43,44,74 In this procedure, after a                   rectly exploits the translational invariance of the lattice
+wave function with n− 1 intrinsic determinants is avail-                    to work in the thermodynamic limit, the theory is formu-
+able, a wave function withn determinants is variationally                   lated in the site-basis, starting from an inﬁnite N´eel or-
+optimized  by  adjusting  the  Thouless  coeﬃcients  deter-                 dered reference, from which clusters of excitations which
+mining the last added determinant.  The full set of linear                  change occupancy and ﬂip spins are created82,83.  In the
+coeﬃcients fiΘK′  is re-adjusted.  The MR-PHF approach                      second form, the theory starts from a single determinant
+becomes  exact  as  the  number  of  determinants  retained                 reference state on a ﬁnite lattice, from which clusters of
+tends to the size of the Hilbert space, i.e., as Eq. (2) be-                particle hole excitations are created84.  This is similar to
+comes a coherent state representation of the exact ground                   how the theory is used in quantum chemistry, and is the
+state wave function.                                                        formulation discussed further here.  As this second form
+  If the number of determinants is ﬁxed at a ﬁnite, not                     does not work in the thermodynamic limit, the energies
+too large, value, these calculations can be performed for                   must be extrapolated.
+large lattices with polynomial cost (O(N)4 or so, where                        The CC wave function is written as|Ψ⟩ = exp(T)|0⟩
+N  is  the  number  of  sites  in  the  lattice).   However,  the           where |0⟩  is  a  single  determinant  reference  state,  and
+number of determinants required to obtain results with                      T  =∑
+a given accuracy increases exponentially with increasing                              nTn, where Tn  =∑qntqnA†qn  is the cluster op-
+system size.  In this work, implementation aspects have                     erator.   The  operator A†qn  creates  an  excited  determi-
+compelled us to keep the number of determinants roughly                     nant|Φqn⟩ which containsn particle-hole pairs relative to
+constant, so that the quality of the solution decreases as                  the reference state.  In its standard and simplest version
+system size is increased, and, consequently, the energy in-                 (used here), the energy and coeﬃcients tqn  are obtained
+creases, precluding a thermodynamic limit extrapolation.                    by solving the Schr¨odinger equation projectively:
+We have used expansions with 4, 24, and 32 determinants                                      E =⟨0|e−TH eT|0⟩,                               (4a)
+for half-ﬁlled 4× 4, 6× 6, and 8× 8 lattices, respectively.                                  0 =⟨Φqn|e−TH eT|0⟩  ∀qn.              (4b)
+In the lightly-doped regime, larger expansions have been
+used:  48 determinants in a 10× 4 (⟨n⟩ = 0.8) lattice and                   CC  theory  thus  diagonalizes  a  similarity-transformed
+80 determinants in a 16× 4 (⟨n⟩ = 0.875) one.  A linear                     Hamiltonian   ¯H  =  exp(−T )H exp(T )  in  a  subspace  of
+extrapolation  in  the  reciprocal  of  the  number  of  deter-             states  deﬁned  by|0⟩  and|Φqn⟩.   Note  that  because T
+minants,  i.e.  in 1/n has been performed to the inﬁnite                    is a pure excitation operator, the commutator expansion
+conﬁguration limit for the ground state energies.                           used to evaluate  ¯H truncates after four commutators.
+  The  calculations  presented  could  in  principle  be  im-                  If  the  sum  over n  in  deﬁning  the  cluster  operator  is
+proved  in  a  number  of  ways:    additional  symmetries                  carried  out  to  all  orders,  the  exact  ground  state  wave
+could  be  broken  and  restored  (such  as   ˆSz  or  particle             function  is  reproduced.   In  practice  the  operator T  is
+number)  in  the  reference  conﬁgurations;  more  conﬁg-                   typically  restricted  to  terms  involving  a  small  number
+urations  could  be  included;  and/or  a  full  optimization               of particle-hole pair excitations above the reference state
+of all determinants could be performed,  in the spirit of                   (n≤ nmax) and|Ψ⟩ = exp(T)|0⟩ is projected onto the
+the  resonating  Hartree–Fock  approach.75  The  accuracy                   space of states with up to nmax  particle-hole pairs;  the
+of any one result can therefore be increased, as shown by                   accuracy then depends upon nmax and the choice of ref-
+Rodr´ıguez-Guzm´an et al.76 or by Mizusaki and Imada77                      erence state|0⟩.  In a lattice model such as the Hubbard
+                                                                                                                                                 7
+
+model with N  sites,  the computational cost is,  roughly                  large eﬀects due to single excitations, which suggests that
+speaking, proportional to N2(nmax+1).                                      the  coupled  cluster  calculations  could  be  substantially
+  The calculations reported in this manuscript primarily                   improved by optimizing the identity of the reference de-
+limit T  to n≤ 2, i.e.  to the creation of only singly- and                terminant.  Similarly, we generally see signiﬁcant correc-
+doubly-excited determinants, giving what we refer to as                    tions due to triple and higher excitations; these can also
+CC with single and double excitations (CCSD).85,86 For                     be computed with standard packages,90  but while opti-
+select examples,  we have included corrections for triple                  mizing  the  reference  determinant  and  including  higher
+and occasionally quadruple excitation eﬀects.  The accu-                   excitation  eﬀects  will  increase  the  accuracy  of  the  cou-
+racy of CC theory, and the need for higher excitations,                    pled cluster calculations, they also increase the cost.
+depends on how well the reference|0⟩ captures the quali-
+tative physics.  When the reference is accurate, then sin-
+gles and doubles excitations may be suﬃcient; however,                           F.    Density Matrix Renormalization Group
+when the reference determinant bears little resemblance                                                  (DMRG)
+to the exact wave function (as may happen in strongly
+correlated systems) a much higher degree of excitation is                     The density matrix renormalization group30 is a vari-
+required to recover the correct physics.  For this reason,                 ational  ground  state  wave  function  technique.   It  con-
+the  calculations  reported  here  use  a  symmetry-broken                 structs the ground state of a system by diagonalizing the
+unrestricted Hartree-Fock (UHF) reference determinant,                     Hamiltonian  in  a  ﬁnite  subspace  spanned  by  an  itera-
+because  UHF  can  provide  a  better  mean-ﬁeld  descrip-                 tively constructed basis that is optimized via a Schmidt
+tion,  particularly  near  half  ﬁlling  where  antiferromag-              decomposition  that  minimizes  the  spatial  extent  of  the
+netic correlations dominate; this deﬁnes the unrestricted                  quantum mechanical entanglement between basis states.
+CCSD (UCCSD) method used here.  Note, however, that                           DMRG is generally believed to be the optimal method
+particularly  for  doped  systems  with  large U  there  are               for ﬁnding grounds states of one dimensional lattice mod-
+a  plethora  of  nearly  degenerate  UHF  states,  and  ﬁnd-               els.  In the application to one dimensional systems two
+ing the best reference for UCCSD is not straightforward.                   sources of error must in principle be controlled.  Results
+We  have  prepared  the  UHF  solution  following  the  pre-               for  a  ﬁxed  system  length  of L  must  be  converged  with
+scription of Ref. 87.  In principle the deﬁciencies of the                 respect to basis size m,  and then the converged results
+reference determinant can be corrected in what is known                    must be extrapolated to L→∞.  However, for most of
+as  Brueckner  CC88  where  the  reference  determinant  is                the one dimensional Hamiltonians of current interest the
+adjusted to eliminate single excitation eﬀects.  These cal-                convergence is very rapid and in practice large enoughm
+culations  are  more  computationally  demanding  and  we                  and L are accessible numerically, so extrapolation is not
+have not pursued them here.                                                required.
+  An  important  virtue  of  the  exponential  parametriza-                   Application of DMRG to a ﬁnite size 2D system pro-
+tion  of  the  wave  function  is  that  the  CC  energy  has  a           ceeds by deﬁning an eﬀective one dimensional problem,
+non-trivial  thermodynamic  limit  even  for  restricted  ex-              to which the standard one-dimensional DMRG is applied.
+citations nmax40–42  Thus,  as  lattice  size  increases,  the             Two  dimensional  tensor  network  generalizations  of  the
+energy per site approaches the thermodynamic limit for                     DMRG ideas have attracted tremendous recent interest,
+the given nmax,  and the exact thermodynamic limit as                      but these methods have not yet produced results for the
+nmax is increased.  For smaller values ofU where conver-                   two dimensional Hubbard model that can be included in
+gence to the thermodynamic limit is slower, we have con-                   the present comparison.91,92
+verged second-order perturbation theory out to the ther-                      Most current implementations of DMRG require open
+modynamic limit and added a correction for the diﬀer-                      boundary  conditions.   The  canonical  method  for  creat-
+ence between CC theory and perturbation theory which,                      ing an eﬀective one dimensional system from a ﬁnite-size
+for  small U,  converges  quickly  with  respect  to  system               two dimensional one is to impose periodic boundary con-
+size.   Double  occupancies  have  been  computed  by  nu-                 ditions  in  one  direction  and  open  boundary  conditions
+merical diﬀerentiation of the CC energy with respect to                    in the other, thereby deﬁning a cylinder of ﬁnite length
+U.  We also provide UCCSDTQ estimates of the ground                        and  ﬁnite  circumference.   One  then  deﬁnes  an  eﬀective
+state energy (labelled as UCCSDTQ*) for n=1 systems,                       one  dimensional  problem  by  indexing  the  sites  along  a
+where the triples (T) correction is obtained as UCCSDT-                    one dimensional path that covers all of the sites on the
+UCCSD energies for a 6× 6 system, and the quadruples                       cylinder  and  taking  the  matrix  elements  of  the  Hamil-
+(Q)  correction  is  obtained  from  UCCSDTQ-UCCSDT                        tonian  in  this  basis.   The  price  is  that  two  sites  sepa-
+energies  for  a  4× 4  lattice.   For  n=0.8  (n=0.875),  our             rated by a small distance along the cylinder axis in the
+UCCSDT estimates (labeled as UCCSDT*) are obtained                         physical system are separated by a distance of order the
+from 10× 4 (16× 4) lattices.                                               cylinder  circumference  in  the  eﬀective  one  dimensional
+  The  UCCSD  calculations  reported  here  can  be  com-                  model.  The eﬀective one-dimensional problem thus has
+pleted in a few hours using standard quantum chemistry                     long ranged terms, which imply longer ranged entangle-
+packages.89 Even at half ﬁlling where there are not many                   ment and require that more states are kept in the optimal
+Hartree-Fock  solutions  to  be  concerned  with,  we  ﬁnd                 basis.  The number of states needed grows exponentially
+                                                                                                                                                 8
+
+with  the  circumference  of  the  cylinder  (width  of  origi-            bars.  The deterministic nature of DMRG can result in
+nal ﬁnite lattice) meaning that there is a sharp cut-oﬀ in                 uncertainties  due  to  ﬁtting  which  do  not  appropriately
+the  accessible  system  widths,  typically  around  width  6              represent the uncertainty in choice of extrapolation pro-
+in the Hubbard systems; however, systems of very large                     cedure. We therefore assume a normally distributed error
+cylinder length can be studied.  The extrapolation to the                  of 1/5 the diﬀerence between the last point and the ex-
+thermodynamic limit must thus be handled with care.                        trapolated value which we justify by comparison to the
+  The DMRG calculations reported here were performed                       accuracy of previous DMRG data.93,94 Metastability was
+with  the  standard  DMRG  ﬁnite  system  algorithm30,31                   signaled by lack of linearity in this extrapolation.  When
+Two types of cylinders were considered:  one with the ax-                  this was found we determined which state had the lowest
+ial and circumferential directions aligned parallel to the                 energy.  The system was then rerun with an initial state
+bonds of the square lattice and one rotated by 45 degrees.                 favoring the lower energy state producing results in the
+When one cuts a cylinder in two, the 45 degree rotated                     lower energy conﬁguration such that the extrapolations
+system has fewer sites on the boundary per unit length,                    are linear in the truncation error.
+and thus one expects a smaller growth of the entangle-                        For a ﬁxed width we then extrapolate the energies lin-
+ment  with  the  length  of  the  cut  (governed  by  the  area            early  in  1/L  to  get  an  energy  per  site  for  an  inﬁnite
+law).  For the undoped antiferromagnetic system, the ro-                   cylinder.  Errors are estimated statistically using the er-
+tated system also is unfrustrated both for odd and even                    ror bars on each point.  To reduce the ﬁnite size eﬀects
+circumferences, reducing shell eﬀects in the ﬁnite size re-                from diﬀerent widths, we employ a simple version of the
+sults.   For  half  ﬁlled  systems  both  types  of  orientation           phase  averaging  trick60  by  taking  an  average  over  pe-
+are considered and they show good agreement, and error                     riodic and antiperiodic boundary conditions around the
+bars are estimated to incorporate both the error bars on                   cylinder.  The phase averaging eliminated an oscillation
+the data points for speciﬁc widths, and the diﬀerences be-                 in  the  energy  as  a  function  of  system  width  in  the  45
+tween the two orientations.  However we note that for the                  degree rotated systems, and in general nicely accelerated
+half-ﬁlled systems, better results were obtained with the                  convergence.   We  then  analyzed  the  results  as  a  func-
+rotated system.93,94 With doped systems, we see striping                   tion  of  cylinder  width.   For  half  ﬁlling  we  found  that
+behavior at stronger coupling.  A stripe is a line of holes                extrapolating the energy to the thermodynamic limit by
+which  act  as  a  domain  wall  in  the  antiferromagnetism               1/width3  works well.  This is the ﬁnite-size behavior in
+on either side.  These stripes have been seen in the t-J                   the Heisenberg model, where it is well understood.95
+model with DMRG starting in the late 90’s.66 The stripes
+typically wrap around the cylinder, with a speciﬁc even
+number of holes in the ring-stripe.  With doping, the op-                     G.    Density Matrix Embedding Theory (DMET)
+timal number of holes can change.  Striped conﬁgurations
+with the wrong number of holes in a stripe are typically                      The density matrix embedding theory (DMET)28,29 is
+metastable.  For the ordinary orientation,  we were able                   a ground state embedding method formulated in terms
+to sort  out stripe ﬁllings,  ﬁnding  the low  energy states               of wave function entanglement.  Given an impurity clus-
+and  avoiding  metastability.   For  the  45  degree  rotated              ter of size Nc, DMET maps an L×L bulk many-body
+lattices,  the  patterns  seem  more  delicate,  and  we  have             problem (L is chosen very large) to an impurity and bath
+not yet sorted out the lowest energy conﬁgurations.  We                    many-body problem,  yielding a problem with 2Nc  sites
+thus present only the results for standard orientation for                 in total.  The mapping is constructed from the Schmidt
+doped systems.                                                             decomposition96 of a bulk wave function|Ψ⟩.  The formu-
+  Convergence issues pose more severe problems than in                     lation is exact if|Ψ⟩ is the exact bulk ground state, or in
+the standard one dimensional cases, both because of the                    the limit of impurity cluster size Nc→∞.  Since the ex-
+intrinsic  limits  on  system  size  discussed  above  and  be-            act bulk state is not known a priori, an approximate bulk
+cause  in  some  cases  the  presence  of  several  metastable             state is used for the impurity mapping.  Recently, DMET
+states can cause troubles for extrapolation, and can lead                  has  been  applied  to  both  ground-state  and  linear  re-
+to the appearance of states that are not the ground state                  sponse spectral properties of the Hubbard model28,97–99.
+and may be important only for ﬁnite systems.  In the sys-                  In this work we use a general BCS bulk state, the ground-
+tems studied here, metastability was traced to the pres-                   state of the DMET lattice Hamiltonian given by the hop-
+ence of physically diﬀerent “striped” states for diﬀerent                  ping part of the Hubbard Hamiltonian augmented with
+hole doping in the DMRG cylinder.                                          the DMET correlation potentialu, that is applied in each
+  We  obtained  converged  results  as  follows.   For  each               cluster supercell ofNc sites in the bulk lattice.  This bulk
+cylinder of a speciﬁc lengthL, we extrapolated the energy                  state is allowed to spontaneously break spin and parti-
+in the number of basis states,m.  To make this extrapola-                  cle number symmetry through the self-consistency cycle
+tion reliablem was slowly increased, but eachm was used                    that determines u (which contains both particle number
+for two consecutive sweeps.  The truncation error and the                  conserving and non-conserving terms).  In this cycle, the
+energy were measured on the second sweep for each m.                       bulk state|Ψ⟩ is updated from the interacting impurity
+Then a linear extrapolation of energy versus truncation                    and bath solution|Φ⟩, by minimizing the diﬀerence be-
+error is used to obtain the ground state energy with error                 tween|Ψ⟩  and|Φ⟩  (as  measured  by  their  (generalized)
+                                                                                                                                                   9
+
+one-particle density matrices) with respect to the poten-                   ter size convergence of the results for large U, increasing
+tial u.                                                                     the  uncertainty.   In  the  strong  coupling,  weakly  doped
+  For  the  bulk  lattice,  we  use L   =   72.    From  cal-               region,  we ﬁnd competing homogeneous and inhomoge-
+culations  on  larger L,  we  ﬁnd  that  the  ﬁnite  lattice                neous orders that become very sensitive to the cluster size
+error  associated  with  this  choice  is  negligible,  on  the             and shapes (similar to the stripes observed in DMRG).
+scale  of  the  signiﬁcant  digits  reported.   The  BCS  bulk              It is diﬃcult to reliably extrapolate these results to the
+state is obtained by solving the lattice spin-unrestricted                  thermodynamic limit.  As a result, the total DMET un-
+Bogoliubov-deGennes  equation100,101  with  the  correla-                   certainties range from about 10−4t at half ﬁlling and low
+tion  potential u.    The  impurity  and  bath  problem  is                 densities to a maximum of about 10−2t in the strong cou-
+solved in the BCS quasiparticle basis, with general one-                    pling, underdoped region.  A detailed description of the
+body  and  two-body  interactions  that  do  not  conserve                  methodology and extrapolation procedures for the calcu-
+particle  number  or  locality.    We  use  the  density  ma-               lations is contained in Ref. 106.
+trix  renormalization  group  (DMRG)30  as  an  impurity
+solver  (adapted  from  the  quantum  chemistry  DMRG
+code BLOCK102–104), with a maximum number of renor-                             H.    Dynamical Cluster Approximation (DCA)
+malized  states m=2000  (DMET  self-consistency  is  per-
+formed up tom=1200).  The DMET lattice and impurity                            The dynamical cluster approximation (DCA)32,107,108
+Hamiltonians  are  augmented  with  a  chemical  potential                  is an embedding technique in which an approximation to
+µ, to ensure that the relative error in particle number is                  the electron self energy is obtained from the solution of a
+less than 0.05%.  We used impurity clusters of dimensions                   quantum impurity model consisting of some number Nc
+2× 2, 4× 2, 4× 4 and 8× 2 at each point in the phase                        of  interacting  sites  coupled  to  an  inﬁnite  bath  of  non-
+diagram.  The energies and observables were then extrap-                    interacting  electrons.   In  applications  to  the  Hubbard
+olated to the thermodynamic limit using a linear relation-                  model,  the  interactions  in  the  impurity  model  are  the
+ship withN−1/2c      , as appropriate to a non-translationally              interactions of the original problem while the one-body
+invariant cluster embedding theory.                                         terms  are  determined  from  a  self-consistency  condition
+  The  total  DMET  uncertainty  is  estimated  by  com-                    relating  the  Greens  functions  of  the  impurity  model  to
+bining  the  errors  from  three  sources  (i)  convergence                 those  of  the  lattice.   The  DCA  is  a  particular  general-
+of  DMET  self-consistency,  (ii)  solution  of  the  impurity              ization  to Nc >  1  of  the  ‘single  site’  dynamical  mean
+many-body problem using DMRG, (iii) extrapolation to                        ﬁeld method.109,110 Other generalizations have also been
+the  limit  of  inﬁnite  impurity  size.    We  estimate  the               introduced,111,112 but results from these methods are not
+self-consistency error (i) using the diﬀerence of the last                  considered here.  The single-site method was motivated
+two DMET self-consistent iterations.  The average self-                     by the observation that in an appropriately deﬁned inﬁ-
+consistency error is below 5× 10−4t in the energy for all                   nite coordination number limit an exact solution of the
+cluster  sizes.  The  impurity  solver  error  (ii)  is  from  us-          Hubbard model can be found,5 and can be recast in terms
+ing a ﬁnite number of renormalized states m in DMRG.                        of the solution of a single-site impurity model.109 It was
+This error is only non-zero in clusters larger than 2× 2.                   later understood that generalization to Nc > 1 impurity
+The energy and observables are extrapolated to m =∞                         model  representations  allows  a  treatment  of  the  ﬁnite
+using  the  standard  linear  relation  between  energy  and                coordination  number  model  that  becomes  exact  as  the
+DMRG truncation error.93,102,105 For 4×4 impurity clus-                     number of impurity sites Nc→∞.
+ters,  the  truncation  error  is  large  enough  to  contribute               The  DCA  formulation  partitions  the  Brillouin  zone
+also  to  the  converged  DMET  self-consistent  correlation                into Nc  equal  area  tiles  and  approximates  the  self  en-
+potential u(m).   To  take  this  into  account,  we  extrap-               ergy  Σ  as  a  piecewise  constant  function  of  momentum
+olate  using  (a)  self-consistent  DMET  results  converged                taking a diﬀerent value in each tile:
+at diﬀerentm, and (b) non-self-consistent DMET results
+using diﬀerentm in the DMRG impurity solver at a ﬁxed                                        Σ(k,ω) = ∑             φa(k)Σa(ω)                (5)
+correlation potential u(mmax), where mmax  is the max-                                                     a=1...Nc
+imum m  used  in  the  DMET  self-consistency.   The  dif-
+ference between the two extrapolations is then added to                     with φa(k)  =  1  for  k ∈ a  and φa(k)  =  0  for  k /∈ a.
+the total DMET uncertainty.  For the cluster sizes in this                  The tiles, a,  map directly on to impurity model single-
+study  the  errors  due  to  (i)  and  (ii)  are  small  and  eas-          particle levels, the impurity model Greens function and
+ily  controlled.   Therefore,  the  ﬁnite  size  impurity  error            self  energy  are  diagonal  in  the  impurity  model a-basis
+is the main source of uncertainty at almost all points in                   and the DCA self-consistency equation
+the phase diagram.  It is estimated as the standard devi-                                               ∫
+ation of the ﬁnite size extrapolation.  The quality of the                               Gimpa    (ω) =      d2k            1
+approximate  DMET  impurity  mapping  depends  on  the                                                    a (2π)2  ω−εk− Σa(ω)            (6)
+approximate lattice wave function|Ψ⟩ and decreases as
+the coupling strength U  increases, especially for carrier                  determines  the  remaining  parameters  of  the  impurity
+concentrations near half ﬁlling. This slows down the clus-                  model.  The self consistency loop is solved by iteration;
+                                                                                                                                                10
+
+an initial guess for the impurity model parameters pro-                     spirit to methods such as the dynamical vertex approx-
+duces a set of Σa which are then used to update the im-                     imation (DΓA) and dynamical mean-ﬁeld extensions of
+purity model parameters.  The loop typically converges                      fRG (DMF2RG) which approximate interactions on the
+well  and  errors  associated  with  the  self  consistency  are            level of 2-particle vertex functions.124–126 In practical im-
+smaller than errors in the solution of the impurity model.                  plementations to date the dual fermion expansion is trun-
+  We obtain results for diﬀerentNc in the paramagnetic                      cated at the two particle level (higher than two-particle
+phase  and  extrapolate  to  the  thermodynamic  limit  by                  interactions  are  omitted)  and  the  series  of  two  particle
+exploiting the known32 N−d/2c       scaling for momentum av-                corrections is approximated by a few low-order terms or
+eraged quantities in d-dimensions and systematically in-                    a  ladder  resummation.   One  of  its  strengths  lies  in  the
+creasing Nc.113,114                                                         ability to describe phase transitions of the system by em-
+  To solve the Nc  site impurity problem we use a CT-                       ploying resummations of the relevant diagrams.127,128
+AUX  algorithm115,116  with  submatrix  updates.117  Our                       The DF results presented here are obtained using the
+codes  are  based  on  the  ALPS  libraries.118,119  Selected               open-source  opendf  code129,  starting  from  a  single-site
+points have been compared to a CT-INT120 implementa-                        (Nc  =  1)  dynamical  mean  ﬁeld  solution  obtained  with
+tion based on the TRIQS libraries.121                                       a  continuous-time  auxiliary-ﬁeld  (CT-AUX)115–117  im-
+  In this work we provide extrapolated DCA results from                     purity  solver.   The  method  is  limited  by  the  accuracy
+clusters  of  sizes Nc=16,  20,  32,  34,  50,  64,  72  and  98,           to which reducible impurity vertex functions can be ob-
+depending on temperature and densities, in order to give                    tained,  which is a polynomial (cubic) complexity prob-
+a reliable estimate of the properties of the 2D Hubbard                     lem.  Within the approximation of neglecting higher or-
+model in the thermodynamic limit.                                           der vertices and only considering ladder diagrams, a sys-
+  The CT-AUX method is a type of diagrammatic Monte                         tematic estimation of deviation from the true interacting
+Carlo.   In  the T >  0,  impurity  model  context  the  dia-               system is not possible, and we omit error bars altogether.
+grammatic series is absolutely convergent and the issues
+discussed below for Diag-MC in the inﬁnite-lattice con-                           J.    Diagrammatic Monte Carlo (DiagMC)
+text are not important.  However, the CT-AUX method
+is restricted at low T  by the existence of a Monte Carlo
+sign problem in the auxiliary ﬁeld solver.  The sign prob-                     The diagrammatic Monte Carlo method (DiagMC) be-
+lem worsens rapidly as U  is increased, as T  is decreased,                 gins  from  the  observation  that  within  standard  many-
+or  as Nc  is  increased  and  is  particularly  evident  in  the           body perturbation theory, any quantity Q that depends
+density range n = [0.8, 1.0).  Further, as temperature is                   on some set of arguments y (which may include both con-
+decreased, the length scale of correlations in the system                   tinuous  components  such  as  frequency  and  momentum
+increases, resulting in larger ﬁnite size eﬀects.  We take                  and discrete components such as spin) may be expressed
+a conservative approach to determining the uncertainty                      as an inﬁnite series of terms, each of which involves multi-
+in the extrapolation procedure.  We include both a sta-                     dimensional integrals and sums over many variables:
+tistical uncertainty in the extrapolation in 1/Nc  as well                             ∞∑  ∑    ∫     ∫
+as  an  additional  uncertainty  which  we  take  as  half  the             Q(y) =                ...    dx1...dxαD(α,ξ, x1,..., xα; y),
+diﬀerence of the extrapolated value from the largest Nc                               α=0   ξ
+value explored.  This gives a robust representation of an                                                                                      (7)
+extrapolation error which is larger when ﬁnite size eﬀects                  Here  the D  are  known  functions  deﬁned  by  the  Feyn-
+are large, but that also vanishes asNc increases.  As such,                 man  rules  of  diagrammatic  perturbation  theory.    The
+the error bars for extrapolation of our DCA results to the                  series  order α  controls  the  number  of  internal  integra-
+thermodynamic limit contain both stochastic and ﬁnite                       tion/summation variables{x1,..., xα}, and ξ labels dif-
+size uncertainties, and values for ﬁnite system sizes with                  ferent terms of the same order in the series.  The quantity
+stochastic error bars are provided.                                         Q may be the electron Greens functionG, the self-energy,
+                                                                            Σ,  the screened interaction, W ,  the polarization opera-
+    I.    Dual Fermion (DF) Ladder Approximation                            tor, Π, the pair-propagator (for contact interaction), Γ,
+                                                                            and  its  self-energy,  ΣΓ,  or  the  current-current  or  other
+                                                                            correlation  functions.   Basic  thermodynamic  properties
+  The dual fermion approach27,122,123 is a diagrammatic                     (particle, kinetic, and potential energy densities) in the
+extension of the single site dynamical mean ﬁeld theory                     Grand Canonical ensemble are readily obtained from G
+(DMFT). The DF technique is motivated by the idea that                      and Σ, see Ref. 130.
+non-local corrections to DMFT can be captured by a per-                        The most widely-used formulation of perturbation the-
+turbative expansion around a solution of the dynamical                      ory is in terms of Feynman diagrams.  In this case stan-
+mean ﬁeld equations.  In formal terms the expansion re-                     dard rules relate the graphical representation of a given
+quires summing a series of diagrams for two and higher                      term in the series to the corresponding mathematical ex-
+particle  correlations,  with  vertices  deﬁned  in  terms  of              pressions  for  the D,  which  are  typically  given  (up  to  a
+the fully interacting but  reducible vertices of the impu-                  sign  or  phase  factor)  by  a  product  of  functions  associ-
+rity model.  In this regard, the DF technique is similar in                 ated with graph lines, D =∏linesFline(xline).  In pertur-
+                                                                                                                                                11
+
+bation theory for particles interacting via pairwise forces,                electron density, n =∑σnσ, and the chemical potential
+these lines are associated with the interaction potential,                  are computed posteriori (after results are extrapolated to
+U,  and bare single-particle propagators G(0).  If we de-                   the αmax→∞ limit).
+note the collection of all external and internal variables                     • A G2W -scheme based on skeleton series for Σ and
+that allow for a complete characterization of the diagram                   Π  in  which  all  lines  in  the  diagram  are  understood  as
+(diagram topology and internal and external variables) as                   fully dressed Green’s functions and screened interactions.
+ν≡ (α,ξ, x1,..., xα; y),  then Eq. (7) can be viewed as                     Self-consistency is implemented by feedback loops when
+weighted average over the conﬁguration space{ν}:  i.e.,                     G and W  are obtained by solving algebraic Dyson equa-
+Q  = ∑νDν ≡ ∑νeiϕν|Dν|,  where  the  modulus  of Dν                         tions, G−1  =  [G(0)]−1− Σ  and W−1  = U−1− Π,  in
+deﬁnes the conﬁguration ’weight’, andϕν = argDν.  The                       momentum-frequency  representation,  see  Refs.  135–137
+basic idea of the diagrammatic Monte Carlo (DiagMC)                         for more details.
+method is to use stochastic sampling of the conﬁguration                       •  A G2Γ-scheme  based  on  the  skeleton  series  for  Σ
+space to compute Q by treating∝|Dν| as the probabil-                        and  ΣΓ  when  all  lines  in  the  graph  are  understood  as
+ity density for the contribution of pointν to the sum.  In                  fully dressed single-particle (Green’s functions) and two-
+DiagMC the diagram order, its topology, and all internal                    particle propagators.  This compact formulation is pos-
+and external variables are treated on equal footing and                     sible  only  for  a  contact  interaction  potential  when  the
+each diagram represents a point, not an integral, in{ν}.                    sum of ladder-type diagrams for spin-up and spin-down
+The MC process of generating diagrams with probabili-                       particles has the same functional structure as the single-
+ties proportional to their weight is based on the conven-                   particle propagator, see Refs. 132, 138, and 139.  Again,
+tional Markov-chain updating scheme24–26  implemented                       self-consistency  is  implemented  by  feedback  loops  us-
+directly in the space of continuous variables.                              ing  Dyson  equations, G−1  =  [G(0)]−1− Σ  and  Γ−1  =
+  Since connected Feynman diagrams are formulated di-                       [Γ(0)]−1− ΣΓ, where Γ(0) is the sum of bare ladder dia-
+rectly  in  the  asymptotic  limit,  there  is  no  inﬁnite  sys-           grams.
+tem  size  limit  to  take.   The  main  numerical  issue  con-                • A [G(0)]2Γ(0)-scheme based on diagrams expressed in
+cerns the convergence of the Monte Carlo process, which                     terms  of  bare  single-  and  pair-propagators  with  shifted
+is complicated by the exponential proliferation of num-                     chemical potential ˜µ =µ−Un/2; this is similar in spirit
+ber  of  diagrams  with  perturbation  order α.   This  leads               to  the  [G(0)]2U-expansion,  but  with  one  extra  geomet-
+to exponential computational complexity since ﬁnal re-                      rical  series  (bare  ladder  diagrams)  being  accounted  for
+sults are recovered only after extrapolation to the inﬁnite                 analytically.
+diagram-order limit.  The fermion sign enters the calcula-                     To  establish  the  parameter  region  where  DiagMC
+tion in an interesting way: diﬀerent diagrams have diﬀer-                   works, we performed calculations using all four schemes.
+ent signs (arising from the diﬀerent orderings of fermion                   The  results  were  compared  to  each  other  and  to  those
+creation and annihilation operators) and at large diagram                   obtained by DCA. Additional insight was also gained by
+order the contributions of diagrams with plus and minus                     doing  calculations  in  the  atomic  limit.140  We  ﬁnd  that
+sign tend to cancel.  This cancellation is in fact respon-                  for bare coupling U/t < 4 and temperature T/t > 0.1,
+sible for the convergence of the many-body perturbation                     all schemes produce consistent results within statistical
+theory.26,131 To manage this issue it is useful to consider a               errors.  At half ﬁlling, n = 1, and U/t≤ 6, the (G(0))2U-
+Monte Carlo process for approximate series in which the                     and  (G(0))2Γ(0)-schemes  still  produce  results  consistent
+maximum diagram order is limited to some ﬁnite value                        with those obtained by DCA and the determinant Monte
+via a hard or soft cutoﬀ, and then cutoﬀ is increased until                 Carlo  method.   In  the  dilute  region  (small  ﬁlling  fac-
+convergence is reached.                                                     tors), the G2Γ- and (G(0))2Γ(0)-schemes can be applied
+  Diagrammatic  Monte  Carlo  techniques  can  also  take                   for larger values ofU.  For dilute systems our benchmarks
+advantage  of  known  ﬁeld-theoretical  techniques  to  run                 include  points  (U/t  =  6,n  =  0.6),  (U/t  =  6,n  =  0.3),
+the  calculation  in  a  self-consistent  mode  in  which  cer-             and (U/t = 8,n = 0.3).
+tain  inﬁnite  series  of  diagrams  are  summed  and  then
+automatically  absorbed  into  the  renormalized  propaga-
+tors  and  interaction  lines  using  Dyson-type  equations.                             IV.    EXTRAPOLATIONS AND
+One example is the skeleton expansion131;  another is a                                           UNCERTAINTIES
+“bold”  expansion  in  perturbative  corrections  to  an  an-
+alytic partial resummation.132,133  This ﬂexibility allows                                        A.    Extrapolations
+for an additional control over systematic errors coming
+from series extrapolation as well as convergence issues—                       All of the numerical methods we have considered rely
+diﬀerent schemes should produce consistent ﬁnal results.                    on  the  extrapolation  of  results  to  a  thermodynamic  or
+  In  this  work  we  employ  four  complementary  tech-                    asymptotic limit.  For DiagMC, which is formulated di-
+niques:                                                                     rectly  on  an  inﬁnite  system,  the  extrapolation  is  in  di-
+  • A [G(0)]2U-scheme based on a Taylor series expan-                       agrammatic order.  All other methods are extrapolated
+sion of Σ in powers of U  with ﬁxed shifted chemical po-                    from  a  ﬁnite  embedded  system,  ﬁnite  cluster,  or  cylin-
+tential  ˜µ = µ−Un/2, see Refs. 26 and 134.  The total                      der  with  ﬁnite  width  to  the  inﬁnite  system  size  limit.
+                                                                                                                                                   12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                             FIG.  2.       (Color  online)  Energies  obtained  at U/t  =  4,
+                                                                             T/t = 0.25 and n = 0.8 from G2Γ (magenta) and [G(0)]2Γ(0)
+FIG. 1.     (Color online) Extrapolations of the ground state                (turquoise) as a function of the inverse square of the diagram
+energy  at U/t  =  8, n  =  1.   Main  panel:  AFQMC  and  FN                order parameterα (upper axis label) along with DCA results
+extrapolated as a function of the inverse cube of the system’s               obtained from ﬁnite clusters plotted against the inverse of the
+linear dimension, L, along with DMRG extrapolated in cube                    cluster size Nc (lower axis labels).
+
+of  inverse  cylinder  circumference  (also  denoted L).   DMRG
+data are presented both for rotated (with√2) and unrotated
+wrapping of cylinders.  Inset:  DMET data for clusters of size               modynamic  limit  value.   For  this  reason,  in  the  results
+and geometry indicated, plotted against the reciprocal of the                sections  we  typically  present  both  the  thermodynamic
+square root of the total number of sites in the cluster Nc.                  limit value and the sequence of ﬁnite size results which
+                                                                             led to it, so that the reader can see how large an extrap-
+                                                                             olation is required.
+In many cases, a considerable contribution to our errors                        For  DMRG,  results  from  both  un-rotated  cylinders
+comes  from  this  extrapolation  procedure,  which  diﬀers                  (ﬁlled symbol; other smaller-L data are not shown but lie
+from  method  to  method.    In  some  cases  determining                    on the same scaling curve) and rotated cylinders (crosses)
+stochastic  uncertainties  in  extrapolation  are  not  possi-               are consistent, both scaling as 1/L3, although with dif-
+ble, in which case we produce estimates of uncertainties                     ferent  slopes,  allowing  for  a  clean  extrapolation  to  the
+by choosing a reference system for a given technique.  We                    thermodynamic limit.  On the other hand, the AFQMC
+then assume a normal distribution of uncertainty with re-                    data indicate a change in scaling for system sizes larger
+spect to the reference.  Speciﬁcs of the extrapolation pro-                  than  10× 10  geometry  under  twist  averaged  boundry
+cedure for each system (and of the associated procedure                      conditions.  This could indicate either that unidentiﬁed
+for estimating extrapolation uncertainties) are described                    complications occur in the large system AFQMC calcu-
+in Sec. III. All methods have therefore deﬁned procedures                    lations or that deviations from the 1/L3 size dependence
+to estimate error in TL quantities as accurately as pos-                     might  occur  in  the  DMRG  data  at  larger  cylinder  size
+sible  through  the  use  of  known  reference  systems.   Ad-               (i.e.   that  the  DMRG  error  bar  is  underestimated).   In
+ditional uncertainties due to extrapolation, curve ﬁtting,                   this regard, it is important to note that the ground state
+truncation  in  excitation  order  are  addressed  on  a  per-               energy of the largest system examined in DMRG, rotated
+technique basis.  These added uncertainties are assumed                      6×∞, is within uncertainty of the extrapolated AFQMC
+to  be  normally  distributed  and  deﬁned  such  that  they                 data.
+can,  in  principle,  be  made  arbitrarily  small  by  adding                  The  FN  data  also  demonstrate  a  systematic  depen-
+additional data.  This section illustrates these extrapola-                  dence  of  the  energy  on  system  size,  allowing  a  precise
+tions and presents some of the challenges encountered in                     thermodynamic  limit  extrapolation.    The  deviation  of
+performing them.                                                             the  FN  results  from  the  AFQMC  and  DMRG  results
+  We start our discussion with ground state properties.                      is  caused  by  a  systematic  ﬁxed  node  error,  which  by
+In Fig. 1, DMRG, FN and AFQMC results are presented                          comparison to other methods seems to be no more than
+in  the  main  panel.   The  system  size  dependence  in  all               2× 10−3t.
+three techniques is clearly visible and the diﬀerence be-                       Shown in the inset of Fig. 1 are the extrapolations in
+tween the estimated thermodynamic limit value and the                        DMET which scale as 1/√Nc. Due to the restricted small
+largest  size  considered  is  in  some  cases  outside  of  the             system sizes in DMET and large U, the resulting uncer-
+error  bars  of  the  thermodynamic  limit  value:   in  other               tainty  is  dominated  by  the  extrapolation.   The  value,
+words,  extrapolation is essential for obtaining the ther-                   also shown in the main panel, is in good agreement with
+                                                                                                                                                13
+
+DMRG and FN, and only slightly outside error bars of                        uncertainty due to extrapolation in of the number of basis
+the AFQMC result.                                                           states of the impurity solver and extrapolation to TL as
+  In  Fig.  2  we  show  data  for  two  DiagMC  methods  at                well as estimates of DMET self consistency convergence.
+U/t  =  4, T/t  =  0.25  and n  =  0.8,  along  with  DCA                      • DCA: error bars include all sources of uncertainty;
+data.   DiagMC  is  done  directly  in  the  thermodynamic                  stochastic  Monte  Carlo uncertainties and  an  additional
+limit, and the results become successively more precise as                  estimate of uncertainty due to extrapolation to the TL.
+more and more expansion orders are added to the series.                        • DF: values are presented without error bars, the ef-
+The  results  from  the  two  diagrammatic  series  we  show                fect of neglecting non-ladder and higher order diagrams
+agree within error bars, with the G2Γ series converging                     is not quantiﬁed.
+more smoothly than [G(0)]2Γ(0).  The convergence with                          • DiagMC: error bars include all sources of uncertainty;
+expansion order in the regimes we present is very rapid,                    the stochastic Monte Carlo uncertainty at each expansion
+so  that  the  value  at  order α  =  6  or  7  can  be  taken  as          order and estimate of uncertainty in convergence of ex-
+representative for the inﬁnite order series, with error bars                pansion order.
+estimated by statistics and by comparison to the results
+at the second largest order; in other words, extrapolation
+to α→∞ is not needed.                                                       V.    RESULTS AT INTERMEDIATE TO STRONG
+  DCA for the 2D Hubbard model approaches the ther-                                        INTERACTION STRENGTH
+modynamic  limit ∼  1/Nc.    However,  in  the  parame-
+ter  regime  considered  here  the  many-body  physics  is                     We  begin  our  discussion  of  results  with  an  analy-
+converged  with  respect  to Nc  and  deviations  from  the                 sis  of  an  intermediate-to-strongly  coupled  case,  namely
+thermodynamic  limit  are  dominated  by  single-particle                   U/t  =  8.   Throughout  all  ﬁgures  we  use  common  leg-
+shell  eﬀects.     In  other  regimes,   especially  at  larger             ends, distinguishing techniques by symbol and color.  We
+U,  extrapolation  in  1/Nc  is  required,  see  for  example               present  both  results  for  the  thermodynamic  limit  and
+Refs. 113, 114, and 117.                                                    the  ﬁnite  system  size  data  from  which  the  thermody-
+  The  key  result  of  this  section  is  that  in  many  cases            namic  limit  results  were  obtained.   This  information  is
+extrapolation to the inﬁnite system size limit is needed                    useful in assessing both the importance of the extrapola-
+to  obtain  accurate  results,  with  the  value  obtained  by              tion and other aspects of the performance of the method.
+extrapolation  signiﬁcantly  diﬀerent  from  the  value  ob-                We use open symbols to denote values in the thermody-
+tained  by  the  largest  size  studied.   For  this  reason  we            namic limit and ﬁlled symbols for ﬁnite size values from
+will typically display below both the extrapolated ther-                    which the extrapolations are obtained.
+modynamic limit results and the ﬁnite size results that
+produced the extrapolation.
+                                                                                 A.    Half-Filled, particle-hole symmetric case
+                                                                                                (U/t = 8, n = 1, t′/t = 0)
+                 B.    Sources of Uncertainty
+                                                                               We begin our discussion with an analysis of the energy
+  For clarity we repeat the main sources of uncertainties                   per  site  for  a  widely  accessible  parameter  choice,  half
+and the meaning of the error bars shown in the graphs                       ﬁlling, showing in Fig. 3 the temperature dependence of
+for  each  technique;  further  details  can  be  found  in  the            the energy and in Fig. 4 an expanded view of the T  = 0
+sections on each method.                                                    energy.
+  • AFQMC: at n = 1 error bars include all sources of                          First  we  discuss  the  DCA  results  in  Fig.3;  in  this
+uncertainty;  stochastic  errors  and  extrapolation  to  TL.               particle-hole  symmetric  parameter  regime  the  impurity
+For n⁄=  1,  uncertainty  from  the  constrained  path  ap-                 solvers have no sign problem and cubic complexity, mean-
+proximation is not estimated by the error bar.                              ing  that  reliable  results  can  be  obtained  on  relatively
+  •  FN:  error  bars  account  for  stochastic  Monte  Carlo               large clusters and that the Monte Carlo errors (here are
+errors and for extrapolation to the TL. Uncertainties due                   on the order of 10−3) can be systematically reduced with
+to the ﬁxed node approximation are not included in the                      additional computation.  Thermodynamic limit data are
+error bar.                                                                  obtained  from  the  1/Nc  extrapolation.   Computational
+  • MRPHF: results are not extrapolated to the TL and,                      scaling towards low temperatures results in an increase
+on each ﬁnite system, an estimate of the uncertainty due                    of uncertainty for ﬁxed computational time, and this is
+to truncation in the number of Slater determinants is not                   reﬂected in the uncertainty in the extrapolated values. At
+included.                                                                   T/t = 0.5 our results agree within error bars with high
+  •  UCCSD:  error  bars  do  not  include  an  estimate  of                temperature series and lattice Monte Carlo data (see Ref.
+uncertainty for truncation of excitation order to doubles.                  114).
+  • DMRG: error bars include all sources of uncertainty;                       The results of a DF calculation are shown atT/t = 0.5
+the extrapolation in the number of basis states and ex-                     (lower T  data are not available).  The DF technique ne-
+trapolation to TL.                                                          glects vertex functions of higher order than two-particle
+  • DMET: error bars include all sources of uncertainty;                    vertices.  Further, at the two-particle level we sum only
+                                                                                                                                                 14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                            FIG. 4.    (Color online) Thermodynamic limit (TL) ground
+FIG. 3.    (Color online) Temperature dependence of the en-                 state  energy  for n  =  1  for U/t  =  8  as  obtained  by  various
+ergy for n = 1 for U/t = 8 obtained by DCA (black circles)                  algorithms  (open  symbols).   Also  shown  are  the  ﬁnite  size
+and DF (red cross) and compared to zero temperature results                 systems (ﬁlled symbols with adjacent labels) from which the
+compiled  from  various  techniques.   Solid  symbols  represent            TL ground state energy was obtained.  Data from AFQMC
+ﬁnite systems, open symbols represent extrapolations to the                 (red crosses), DMET (blue triangles), UCCSD (maroon dia-
+thermodynamic limit (TL).                                                   monds), MRPHF (purple triangles), DMRG (orange squares),
+                                                                            and FN (green triangles).  Horizontal thin dotted lines show
+                                                                            the best estimates for the ground state energy.
+a ladder series in the spin and charge channels.  Despite
+these approximations, we see that the DF technique pro-
+vides an energy which falls on top of that of the extrap-                   of size 2× 2, 4× 2, 8× 2, and 4× 4.  The thermodynamic
+olated thermodynamic limit DCA result.                                      limit is obtained by extrapolating the 2× 2, 4× 2, and
+  Results  from  a  variety  of  algorithms  are  available  at             4× 4 clusters in 1/√Nc.  Errors from the solution of the
+zero temperature.  Fig. 4 presents an expanded view of                      ﬁnite impurity are on the order of 10−4t.  DMET clus-
+the T  = 0 results,  with the energy on the vertical axis                   ter size convergence is slower at large U,  thus U/t = 8
+and data for each method oﬀset in the x-axis.  Note that                    corresponds  to  the  largest  half  ﬁlling  DMET  error  bar
+in some cases the thermodynamic limit results are further                   discussed  here.   The  total  thermodynamic  limit  uncer-
+oﬀset for clarity.                                                          tainty is estimated to be 0.001t, and comes entirely from
+  We start our discussion of zero-T  results with a Monte                   the thermodynamic limit extrapolation.  The lower end
+Carlo technique, AFQMC, which is extrapolated to the                        of the DMET error bar lies at the average of the DMRG
+thermodynamic limit.  In this case, ﬁnite size results are                  and AFQMC estimates.
+averaged over twisted-boundary conditions, which allows                        For the FN technique, a diﬀusion Monte Carlo calcula-
+a smooth and rapid convergence to the thermodynamic                         tion based on the nodal structure of a trial wave function
+limit.  These results, obtained at half ﬁlling from Monte                   obtained  with  variational  Monte  Carlo,  we  show  ﬁnite
+Carlo,  are unbiased and therefore expected to be exact                     size results for a sequence of 45-degree rotated clusters
+within a quoted uncertainty of±0.0002t.                                     with size 98,  162,  and 242,  which have the property of
+  DMRG results on cylinders of inﬁnite length but ﬁnite                     being  closed  shells  at U  =  0.   The  results  show  only
+width of 3, 4, 5, and 6 for 45 degree rotated systems and                   weak size dependence, so that the thermodynamic limit
+width of 4 and 6 for non-rotated systems are shown.  All                    value shown is close to the ﬁnite size results.  However,
+the  ﬁnite  size  data  are  after  phase  averaging,  showing              the results are systematically above the values obtained
+only  very  weak  ﬁnite-size  eﬀects,  so  that  an  extrapola-             by AFQMC and DMRG, while they are consistent with
+tion to the thermodynamic limit is feasible.  In this case,                 DMET. This is a consequence of the ﬁxed node approx-
+the estimation of uncertainty (as discussed in Sec. III F)                  imation, which in this particular case resulted in a ﬁxed
+contains  the  uncertainty  of  each  extrapolation  and  the               node error of about 0.0015t.
+diﬀerence between the two orientations (rotated and non-                       The results of UCCSD are shown for systems of size
+rotated), both of which are on the order of 10−4t.  The                     6× 6,  8× 8,  and  10× 10,  and  exhibit  weak  ﬁnite  size
+resulting  energy  is  close  to,  but  slightly  outside  of,  the         eﬀects at this U  value.  We see that the result is accu-
+AFQMC results.  This extrapolation issue was discussed                      rate to roughly the 1% level.  The deviation is caused by
+in more detail in Sec. IV A.                                                correlations  that  are  not  captured  by  singles  and  dou-
+  For DMET we show results obtained for ﬁnite clusters                      bles.  Higher order excitations (triples, quadruples, etc)
+                                                                                                                                             15
+
+will  eventually  recover  the  remaining  energy.   To  sup-             the double occupancy contribution rises as the tempera-
+port  this  claim  we  show  a  single  case  in  Fig.  4  labeled        ture is lowered.  The ﬁnite-T  results are consistent with
+as UCCSDT(Q) which includes all triples and a subset                      the T  = 0 values obtained by AFQMC, DMRG, DMET,
+of  quadruples.   In  this  higher  order  approximation  the             FN, and MRPHF. At T/t = 0.5, the double occupancy
+deviation from other techniques is reduced by a factor of                 obtained  from  the  DF  technique  is  also  shown.   Unlike
+2.  The higher order corrections are more important for                   the total energy, the DF double-occupancy shows devia-
+these coupled cluster calculations than extrapolations in                 tions from the DCA result, suggesting a cancellation of
+cluster  geometry  size,  however,  the  improvement  with                errors in the kinetic and potential energy terms.  As for
+increased excitation order converges slowly.  Also shown                  all other points we have examined, the DF method pro-
+are approximate results including quadruples from small                   duces results which lie between single-site DMFT values
+system sizes (4× 4) which we label UCCSDTQ*.  While                       (not shown) and the extrapolated DCA results.
+not exact, this approximation scheme produces a results                      The inset shows the variousT  = 0 values. Within error
+which deviates from AFQMC by only 0.15%.                                  bars,  there is agreement between AFQMC, DMET and
+  MRPHF calculations have been performed for several                      DMRG results for the double occupancy.  DMET obtains
+ﬁnite systems (4× 4, 6× 6, and 8× 8) .  As summarized                     a value (after thermodynamic limit extrapolation) com-
+in the methods description, reaching a constant level of                  parable to AFQMC and, overall, shows a weaker system
+accuracy would require a successively larger MR expan-                    size dependence than for the energy.
+sion.  Results for larger systems are therefore solved less                  UCCSD  and  FN  produce  a  double  occupancy  which
+precisely;  in  particular  the  energy  of  the  8× 8  lattice           is underestimated as compared to AFQMC and DMET.
+in  Fig.  4  is  too  high.   More  sophisticated  implementa-            Finite size eﬀects of FN are on the order of 0.0001.  Fi-
+tions and additional optimizations may make it possible                   nally,  for  MRPHF  we  quote  two  values  for  4× 4  and
+to reach the accuracy needed to perform extrapolations                    6× 6 systems which show a system size dependence on
+to the thermodynamic limit.                                               the order of 0.001.  This makes a thermodynamic limit
+                                                                          extrapolation impractical.
+
+
+
+                                                                              B.    Doped strongly correlated regime (U/t = 8,
+                                                                                                 n = 0.875, t′/t = 0)
+
+                                                                             The half-ﬁlled particle-hole symmetric case of Sec. V A
+                                                                          is in many ways ideally suited for numerical algorithms:
+                                                                          a  large  charge  gap  allows  methods  like  the  DMRG
+                                                                          to  quickly  converge,  and  particle-hole  symmetry  makes
+                                                                          Monte Carlo simulations without a sign problem possi-
+                                                                          ble.  We now turn to a case which is particularly diﬃcult
+                                                                          to simulate, where we expect results to be substantially
+                                                                          less accurate than for the half ﬁlled case.  This parame-
+                                                                          ter regime shows metallic behavior, strong particle-hole
+                                                                          asymmetry, and interesting inhomogeneous phases in the
+                                                                          ground state.  In Fig. 6 we plot the total energy per site
+                                                                          and in Fig. 7 the double occupancy per site at U/t = 8
+                                                                          and n = 0.875.
+FIG. 5.    (Color online) Double occupancy data for U/t = 8                  The main panel presents data as a function of temper-
+and n  =  1.   Main  panel:   temperature  dependence  of  dou-           ature.  The DCA results remain consistent with T  = 0,
+ble  occupancy,  obtained  from  DCA  (ﬁnite T ,  black  circles)         but  results  are  not  available  at  the  lowest  benchmark
+and DF (ﬁnite T ,  red plus sign),  and the T  = 0 techniques             temperature,T/t = 0.125, due to a large sign problem in
+AFQMC (red crosses), DMET (blue triangles), UCCSD (ma-                    the Monte Carlo impurity solver.  The ﬁnite size eﬀects,
+roon diamonds), MRPHF (purple triangles), DMRG (orange                    at the system sizes accessible in DCA, are smaller than
+squares), and FN (green triangles).  Solid symbols represent              in the n = 1 case.
+ﬁnite systems, open symbols represent extrapolations to the                  The inset to Fig. 6 presents data atT  = 0 with an arbi-
+thermodynamic limit (TL). Inset:  data at T  = 0 reproduced               traryx-axis oﬀset added for clarity. The AFQMC simula-
+with an arbitrary x-axis oﬀset, from MRPHF, UCCSD, FN,                    tion, using a (non-variational) constrained path approx-
+DMET, DMRG, and AFQMC.                                                    imation in the absence of particle-hole symmetry, yields
+                                                                          a result for the total energy that is lower than the one
+  We now discuss the results for the double occupancy                     obtained from DMET, FN, and DMRG. The total energy
+in Fig. 5 at U/t = 8 and n = 1.  Open symbols denote                      diﬀerence is∼1% when compared to ﬁnite sized DMRG,
+results in the thermodynamic limit, ﬁlled symbols results                 and∼ 1.4%(2.1%) when compared to the DMET 8× 2
+on  ﬁnite  systems.   The  ﬁnite-T  DCA  results  show  that              (thermodynamic limit) cluster respectively, and∼ 2.1%
+                                                                                                                                              16
+
+                                                                           these are considerably higher than AFQMC. This is sug-
+                                                                           gestive of a ﬁxed node error of≈ 0.015t, indicating that a
+                                                                           uniform variational wave function may not be enough to
+                                                                           fully account for the nature of the ground state.  Indeed,
+                                                                           the VMC error is of the order of 0.022t, much larger than
+                                                                           the one obtained at half ﬁlling which was≈ 0.004t.  In
+                                                                           both cases, the FN projection improves the VMC results
+                                                                           by the same order of magnitude.
+                                                                              UCCSD  and  MRPHF  results  are  much  higher  in  en-
+                                                                           ergy  (E/t  = −0.7094(5)  for  MRPHF  (16× 4  system)
+                                                                           and E/t  =−0.7122  for  UCCSD,  barely  visible  on  the
+                                                                           main panel), an indication that correlated metallic states
+                                                                           are  diﬃcult  to  capture  with  these  methods.   Although
+                                                                           not  shown,  data  is  available  for  UCCSD(T)  (perturba-
+                                                                           tive inclusion of triples) in the supplemental material,46
+                                                                           which improves upon the value from UCCSD, and gives
+                                                                           E/t =−0.7272 (−0.7281) for a 16× 4 (16× 8) cluster.
+                                                                           Full inclusion of triples (UCCSDT) lowers the 16× 4 es-
+FIG. 6.   (Color online) Data forn = 0.875 forU/t = 8.  Main               timate to E/t =−0.7427.  The MRPHF results indicate
+panel:  temperature  dependence  of E/t  compiled  from  vari-             the need for a much larger MR expansion than that af-
+ous techniques.  Solid symbols represent ﬁnite systems, open               forded in this work.
+symbols represent extrapolations to the thermodynamic limit                   In this parameter regime, ordered ‘stripe’ phases might
+(TL). FiniteT  results are shown for DCA (black circles), and              exist.    However,  the  precise  form  of  these  stripes  is
+zero-T  data from AFQMC (red crosses), DMET (blue trian-                   strongly inﬂuenced by choice of ﬁnite size systems (e.g.
+gles), UCCSD (maroon diamonds), DMRG (orange squares),                     width  and  orientation  of  the  cylinder  in  DMRG  and
+and  FN  (green  triangles).   Top  left  inset:   zoom  in  to  the       shape of the cluster in DMET) that are used for the ther-
+zero-T  data from DMET, AFQMC, FN, and DMRG includ-                        modynamic extrapolation and the approximations used
+ing ﬁnite system size data (as labeled).                                   to  solve  that  ﬁnite  system.   The  ﬁnite  temperature  al-
+                                                                           gorithms  have  not  reached  the  onset  of  inhomogeneous
+in comparison to FN.                                                       states at the lowest temperature accessible.  The precise
+  DMRG shows the results for cylinders of inﬁnite length                   nature of the inhomogeneities in the ground state in this
+and ﬁnite widths of 4 and 6 lattice sites after using phase                parameter regime is still open.
+averaging.  The energy is higher for the wider cylinder,                      We ﬁnally brieﬂy mention the results for double occu-
+and for the width 6 cylinder the energy is above the en-                   pancy in Fig. 7 for U/t = 8 and n = 0.875.  As was the
+ergy from AFQMC. Given that the extrapolation is per-                      case for the energies, the ﬁnite-T  results smoothly con-
+formed with only two widths,  we consider the extrapo-                     nect to the zero-T values.  MRPHF and UCCSD overesti-
+lated  DMRG  value  to  be  not  reliable  in  this  case  and             mate the double occupancy by close to 15%.  The remain-
+omit it entirely.                                                          ing  ground  state  methods  (DMRG,  AFQMC,  DMET,
+  DMET shows a large system size dependence and a de-                      and FN) present consistent values in the range between
+pendence of the thermodynamic limit value on the cluster                   0.04  and  0.043.   Both  FN  and  AFQMC  values  contain
+sequence chosen for the extrapolation.  We show an ex-                     additional (ﬁxed node and constrained path) errors that
+trapolation based on 2× 2, 4× 2, and 8× 2 clusters.  The                   are not estimated by the error bar.
+use of the 8×2 cluster allows inhomogeneous order to de-
+velop, giving an extrapolated value of E/t =−0.749(7).                       C.    Half-ﬁlled, non particle-hole symmetric case
+The extrapolation using the 4×4 rather than 8×2 cluster,                                     (U/t = 8,n = 1,t′/t =−0.2)
+which does not allow for inhomogeneous order, yields a
+value ofE/t =−0.737(5).  Since the energy changes non-
+monotonically: the 8×2 energy lies above the 2×2 energy,                      We now turn our attention to a case of half ﬁlling with-
+but below the 4×2 energy, the uncertainty in the thermo-                   out particle-hole symmetry, by adding a second nearest
+dynamic limit extrapolation is very large, and does not                    neighbor  hopping t′.   An  overview  of  the  energies  from
+provide any more information than the results obtained                     several algorithms for U/t = 8, n = 1 and t′  =−0.2 is
+from the largest clusters.                                                 shown in Fig. 8.
+  The FN method shows a clear ﬁnite system size depen-                        The main panel shows the temperature-dependence of
+dence.  The inﬁnite system value is estimated from the                     the  data.   The  DCA  results  available  at  ﬁnite T  show
+16× 16 and 20× 20 values, and ﬁnite size errors are on                     almost no sign problem forT/t = 0.5 andT/t = 0.25, but
+the order of 0.001t, much larger than the stochastic er-                   are hampered by a severe sign problem at T/t = 0.125.
+rors of 0.00001t.  Here, the FN results are consistent with                The results are consistent within error bars with the zero-
+DMET extrapolation which omits the 4× 4 cluster and                        temperature results.
+                                                                                                                                               17
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  7.      (Color  online)  Data  for n  =  0.875  for U/t  =  8.       FIG. 8.  (Color online) Data forn = 1 forU/t = 8 witht′/t =
+Main  panel:  temperature  dependence  of  double  occupancy,              −0.2.  Main panel:  temperature dependence of E/t compiled
+D,  compiled  from  various  techniques.   Solid  symbols  repre-          from various techniques.  Solid symbols represent ﬁnite sys-
+sent ﬁnite systems, open symbols represent extrapolations to               tems, open symbols represent extrapolations to the thermody-
+the  thermodynamic  limit  (TL).  Finite T  results  are  shown            namic limit (TL). Finite T  results are shown for DCA (black
+for DCA (black circles), and zero-T  data from DMET (blue                  circles), and zero-T  data from AFQMC (red crosses), DMET
+triangles), MRPHF (purple triangles), UCCSD (maroon dia-                   (blue triangles), UCCSD (maroon diamonds), MRPHF (pur-
+monds), DMRG (orange squares), and FN (green triangles).                   ple triangles), DMRG (orange squares), and FN (green trian-
+Inset: zoom in to the zero-T data from FN, AFQMC, DMET,                    gles).  Top left inset:  zoom in to the zero-T  data from MR-
+and DMRG.                                                                  PHF, UCCSD, DMET, FN, DMRG, and AFQMC, including
+                                                                           ﬁnite system size data (as labeled) for MRPHF, FN, DMET,
+                                                                           and DMRG. Bottom right panel:  enlarged region of the top
+                                                                           left  inset  showing  DMET,  DMRG,  FN,  and  AFQMC  data
+  As at U/t = 8, n = 0.875, t′ = 0, the AFQMC is ap-                       at T  =  0,  including  error  bars,  extrapolated  to  the  inﬁnite
+proximate because of a constrained path approximation                      system size.
+due to the lack of particle-hole symmetry.  Despite this,
+the results are in agreement with both the DMET and                              VI.    RESULTS IN THE INTERMEDIATE
+DMRG results.                                                                                   COUPLING REGIME
+  The  DMET  results  are  obtained  on  clusters  of  size
+2× 2,  2× 4,  and 4× 4.  Errors of the individual ﬁnite                       In this section we repeat the previous discussion for an
+size  systems  are  substantially  smaller  than  the  system              interaction strength of half the size, U/t = 4.  As before
+size  dependence.   The  DMET  thermodynamic  limit  is                    we start our discussion at half ﬁlling.  We then discuss a
+consistent  with  the  thermodynamic  estimates  obtained                  correlated metallic case with 20% doping.
+from DMRG (from cylinders of width 4 and 6) and from
+AFQMC. This is even more evident in the bottom right
+inset, which displays the thermodynamic limit estimates                          A.    Half-Filled, particle-hole symmetric case
+on a smaller scale.                                                                             (U/t = 4,n = 1,t′/t = 0)
+
+  FN  results  are  higher  in  energy  than  AFQMC  and                      In Fig. 9 we report the energy as a function of temper-
+DMET (well within two joint standard deviations) and                       ature.  At ﬁnite T  and U/t = 4, both DCA and the di-
+are higher than DMRG by 0.0013t.  As seen in previous                      agrammatic Monte Carlo method for the [G(0)]2U  series
+plots, the ﬁnite system size dependence of the ﬁxed node                   provide results in the thermodynamic limit.  DCA results
+results is small on this scale.                                            in the thermodynamic limit are extrapolated from ﬁnite
+  UCCSD results show only small ﬁnite size eﬀects and                      clusters, DiagMC results are extrapolated in the expan-
+an overall energy≈1% higher than other techniques. The                     sion  order.   The  results  are  consistent  within  the  error
+MRPHF results obtained on ﬁnite systems show an en-                        bars of the respective methods.  The large error bars of
+ergy that rises rapidly as the system size is increased.  As               the extrapolation in DiagMC-[G(0)]2U mainly come from
+in the case of t′  = 0,  a systematic extrapolation to the                 a conservative estimate of the diagram-order extrapola-
+thermodynamic limit is not possible, and we only present                   tion  error.   DCA  shows  surprisingly  large  ﬁnite  size  ef-
+results on ﬁnite systems.                                                  fects  which  persist  above Nc  =  72,  unlike  at U/t  =  8.
+                                                                                                                                               18
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  9.   (Color  online)  Data  for n  =  1  for U/t  =  4.   Main       FIG. 10.     Data for n = 1 for U/t = 4.  Main panel:  tem-
+panel:  temperature  dependence  of E/t  compiled  from  vari-             perature dependence of double occupancy, D, compiled from
+ous techniques.  Solid symbols represent ﬁnite systems, open               various  techniques.   Solid  symbols  represent  ﬁnite  systems,
+symbols represent extrapolations to the thermodynamic limit                open symbols represent extrapolations to the thermodynamic
+(TL). Finite T  results are shown for DCA (black circles) and              limit (TL). Finite T  results are shown for DCA and DiagMC
+DiagMC  (turquoise  stars),  and  zero-T  data  from  AFQMC                (turquoise stars),  and zero-T  data from DMET (blue trian-
+(red crosses), DMET (blue triangles), UCCSD (maroon dia-                   gles),  UCCSD  (maroon  diamonds),  MRPHF  (purple  trian-
+monds), MRPHF (purple triangles), DMRG (orange squares),                   gles), DMRG (orange squares), and FN (green triangles).  In-
+and FN (green triangles).  Top left inset:  zoom in to the zero-           set:  zoom in to the zero-T  data from DMRG, FN, UCCSD
+T  data  from  MRPHF,  DMET,  FN,  DMRG,  and  AFQMC,                      (only ﬁnite systems data), DMET, and AFQMC.
+including  ﬁnite  system  size  data  (as  labeled)  for  MRPHF,
+FN, DMRG, and DMET.
+
+                                                                           state, see Ref. 78.
+While each individual Nc result has uncertainties in the                      The  UCCSD  thermodynamic  limit  overestimates  the
+energy on the order of 10−4t, the spread in values results                 energy by∼ 0.7%. MRPHF values, shown as purple right
+in large uncertainty when extrapolated to the thermody-                    triangles in the main panel and inset,  show large ﬁnite
+namic limit.                                                               size eﬀects and are higher than the values obtained with
+  We now move to the zero-temperature methods, which                       other methods.  We see that as system size is increased,
+are shown in the inset of Fig. 9. AFQMC provides numer-                    the energy increases rapidly.
+ically exact ground state energies for this system.  The                      In Fig. 10 we report the double occupancy vs T .  At
+value quoted isE/t =−0.8603(2), which is in agreement                      ﬁniteT , the DCA results show a clear rise in D asT  de-
+with  the  DMET  value  of E/t  =−0.8604(3).   and  the                    creases from 0.5t→ 0.25t.  However, this trend reverses
+DMRG  value  of E/t  =−0.8605(5).   DMET  values  are                      as  T  decreases  further.   A  similar  behavior  is  obtained
+obtained from an extrapolation of 2× 2, 2× 4, and 4× 4                     also by using DiagMC, demonstrating that this is a gen-
+clusters.  DMRG values are obtained from an extrapola-                     uine eﬀect present in the Hubbard model.
+tion of widths 3, 4 and 5 for 45-degree rotated cylinders                     These trends are consistent with theT  = 0 data, which
+and of width 4 and 6 for non-rotated cylinders.                            lie  below  all  of  the  DCA  data  points  at  ﬁnite T .   For
+  The results obtained by AFQMC, DMRG, and DMET                            clarity of presentation we again display this data in the
+are  in  excellent  agreement  with  recent  calculations  ob-             inset and add an arbitrary x-axis oﬀset.  We see that ﬁ-
+tained   from   linearized   auxiliary   ﬁelds   Monte   Carlo             nite size eﬀects in DMET are very small,  and that the
+(LAQMC)  available  in  the  literature141,   which  gives                 extrapolation of DMET agrees perfectly with AFQMC.
+E/t  = −0.85996(5).   FN  results  are  higher  in  energy                 Finite sized FN results produce values comparable to to
+(E/t  = −0.8575(3)),  and  unlike  in  previous  cases  for                DMRG, DMET and AFQMC. However, extrapolation in
+stronger interaction, a clear dependence on the ﬁnite sys-                 FN results in an underestimate of the double occupancy,
+tem studied is visible.  The FN projection technique leads                 although within uncertainty.  In the DMRG simulations,
+to an energy gain of≈ 0.002t with respect to the VMC re-                   phase  averaging  has  greatly  reduced  ﬁnite  size  eﬀects,
+sult ofE/t =−0.8558(5).  This number can be compared                       and the DMRG error bars are determined by the trunca-
+with a previous estimation of the thermodynamic limit                      tion errors.  Within those error bars, DMRG results are
+in VMC obtained with a slightly less accurate variational                  consistent with AFQMC and DMET.
+                                                                                                                                                 19
+
+        B.    Doped case (U/t = 4,n = 0.8,t′/t = 0)
+
+  Away from half ﬁlling (with t′  = 0),  we can perform
+further  comparisons  at  ﬁnite T  between  DCA  and  Di-
+agMC atU/t = 4.  We begin the discussion with the inset
+of Fig. 11, which shows the convergence of the imaginary
+part of the local Matsubara self-energy of the G2Γ and
+G2W  DiagMC  series  as  a  function  of  evaluation  order.
+The values are compared to DCA results.  We see that
+the  ﬁrst  six  orders  of  the  series  are  precise  enough  to
+get good agreement of the Matsubara self-energy in the
+thermodynamic  limit,  and  convergence  is  rapid.   While
+deviations are visible in the energy, these are attributed
+to diﬀerences of the chemical potential, i.e.  the real part
+of the self-energy.
+  The top left inset of Fig. 11 shows the convergence of
+the energy in DCA and two diﬀerent series of DiagMC,
+[G(0)]2U  and G2Γ,  for increasing order of the diagram-
+matic  resummations, α.   The  values  obtained  from  the                   FIG. 11.   (Color online) Data for n = 0.8 for U/t = 4.  Main
+three techniques are within error bars.                                      panel:  temperature  dependence  of E/t  compiled  from  vari-
+  TheT > 0 values smoothly connect toT  = 0 (although                        ous techniques.  Solid symbols represent ﬁnite systems, open
+a  precise  comparison  is  not  possible  because  we  lack  a              symbols represent extrapolations to the thermodynamic limit
+quantitative  functional  form  to  extrapolate  the T >  0                  (TL). Finite T  results are shown for DCA (black circles) and
+values to T  = 0) which we display separately in Fig. 12                     DiagMC (pink and turquoise asterisks), and zero-T data from
+where  data  from  DMET,  AFQMC  (constrained  path),                        AFQMC (red crosses),  DMRG (orange squares),  FN (green
+UCCSD, MRPHF, FN, and DMRG are shown.  In this                               triangles), and DMET (blue triangles).  Top left inset:  zoom
+case, MRPHF and UCCSD are systematically higher in                           in  to  the T/t  =  0.25  data  from  DCA  and  two  types  of  Di-
+energy from the other techniques.  In the case of UCCSD                      agMC for diﬀerent orders α = 3, 4,... .  Bottom right inset:
+                                                                             plot of the imaginary part of the local self energy ImΣ(iωn)
+we see larger ﬁnite size eﬀects than at U/t = 8.  Inclu-                     from DiagMC for diﬀerent expansion ordersα and from DCA
+sion  of  higher  orders  of  excitation  (perturbative  triples             (black circles covered by magenta stars).
+(T), triples T and perturbative quadruples (Q)) suggests
+that the dominant error is associated with the truncation
+of  the  excitation  order  and  not  ﬁnite  size  eﬀects.   The
+FN result is in agreement with the value from DMRG.
+At slightly lower energy AFQMC (constrained path) and
+DMET  are  in  close  agreement.   Overall,  the  spread  in
+energies  is  similar  to  that  shown  away  from  half  ﬁlling
+at U/t = 8 (see Fig. 6) but smaller in magnitude,  per-
+haps due to better convergence for weak coupling in some
+techniques.
+
+
+   VII.    RESULTS IN THE WEAK COUPLING
+                             REGIME
+
+  In the weak coupling limit we restrict the presentation
+of data to the half-ﬁlled case since the correlated metallic
+phase is not qualitatively distinct from U/t = 4.  Data
+sets for doped, weakly correlated systems are available in                   FIG. 12.   (Color online) Thermodynamic limit (TL) ground
+the supplemental material.46                                                 state  energy  for n  =  0.8  for U/t  =  4  as  obtained  by  vari-
+                                                                             ous algorithms (open symbols).  Also shown are the ﬁnite size
+                                                                             systems (ﬁlled symbols with adjacent labels) from which the
+     A.    Half-Filled, particle-hole symmetric case                         thermodynamic limit ground state energy was obtained. Data
+                    (U/t = 2, n = 1, t′/t = 0)                               from AFQMC (red crosses), DMET (blue triangles), UCCSD
+                                                                             (maroon  diamonds),  UCC  on  a  10× 4  lattice  (shaded  dia-
+                                                                             monds), MRPHF (purple triangles), DMRG (orange squares),
+  In Figs. 13 and 14 we present results for U/t = 2 and                      and FN (green triangles).  Horizontal thin dotted lines show
+n = 1, the half-ﬁlled weak coupling regime.  This regime                     the best estimates for the ground state energy.
+is particularly easy for methods based on a weak coupling
+                                                                                                                                               20
+
+                                                                           much larger ﬁnite size eﬀects, approaching the thermody-
+                                                                           namic limit energy from below (only the largest system
+                                                                           size  is  visible  on  the  scale  of  the  plot).   DMRG  results
+                                                                           with phase averaging are precise even atU/t = 2, though
+                                                                           much larger uncertainties than at U/t = 8 are present.
+                                                                              The results of MRPHF, outside of the scale shown by
+                                                                           the inset, show a gradual decrease of the energy with in-
+                                                                           creasing system size:  4× 4 yields E/t =−1.1260, 6× 6
+                                                                           E/t =−1.1515, and 8× 8 E/t =−1.1629.  UCCSD re-
+                                                                           sults,  here  shown  for  cluster  sizes  of  12× 12,  10× 10,
+                                                                           8× 8, and 6× 6, show large ﬁnite size eﬀects.  With the
+                                                                           aid of an extrapolation the value in the thermodynamic
+                                                                           limit is estimated higher than other techniques.  The de-
+                                                                           viation of the thermodynamic limit value from AFQMC
+                                                                           and DMET is on the order of 2× 10−3t, suggesting that
+                                                                           excitations beyond the singles and doubles level are im-
+                                                                           portant even in this relatively weak coupling regime.
+
+FIG.  13.       (Color  online)  Data  for n  =  1  for U/t  =  2.
+Main panel:  temperature dependence of E/t compiled from
+various  techniques.   Solid  symbols  represent  ﬁnite  systems,
+open symbols represent extrapolations to the thermodynamic
+limit (TL). FiniteT  results are shown for DCA (black circles)
+and DiagMC (blue asterisks), and zero-T  data from AFQMC
+(red crosses), DMET (blue triangles), UCCSD (maroon dia-
+monds), MRPHF (purple triangles), DMRG (orange squares),
+and FN (green triangles).  Top left inset:  zoom in to the zero-
+T data from UCCSD, DMET, FN, DMRG, and AFQMC, and
+DMET. Bottom right panel:  enlarged region of the top left
+inset showing thermodynamic limit data for DMRG, DMET,
+UCCSD,  FN  and  AFQMC  data  at T  =  0,  including  error
+bars, extrapolated to the inﬁnite system size.
+
+
+expansion around a non-interacting system, and many of
+the algorithms show uncertainties that are much smaller
+than in the intermediate or strong interaction limit.
+  At non-zeroT , the data from two types of DiagMC and                     FIG. 14.   Data for n = 1 for U/t = 2.  Main panel:  tempera-
+from DCA in the thermodynamic limit agree within un-                       ture dependence of double occupancy, D, compiled from var-
+certainty.  The values smoothly connect to theT  = 0 val-                  ious techniques.  Solid symbols represent ﬁnite systems, open
+ues, except for MRPHF energies, which are higher than                      symbols represent extrapolations to the thermodynamic limit
+the  ground  state  energies  obtained  by  the  other  meth-              (TL). Finite T  results are shown for DCA (black circles) and
+ods and higher than the energies obtained for the lowest                   DiagMC (turquoise asterisks), and zero-T  data from DMET
+temperature point obtained from both ﬁnite-T methods.                      (blue triangles), UCCSD (maroon diamonds), MRPHF (pur-
+  At T/t = 0.5 we show a result from DF. As was the                        ple triangles), DMRG (orange squares), and FN (green trian-
+case in the strong coupling regime, the DF procedure pro-                  gles).  Inset:  zoom in to the zero-T  data from FN, UCCSD,
+duces an energy estimate consistent with DCA results. In                   MRPHF, DRMG, DMET, and AFQMC.
+this case, with only weak ﬁnite size dependence, the un-
+derlying DMFT approximation diﬀers from DCA by only                           Finally, Fig. 14 shows the double occupancy for these
+0.4%.  The DF value improves on the DMFT and diﬀers                        parameters.   We  see  an  increase  in  ﬁnite  size  eﬀects  in
+from the extrapolated DCA results by only 0.07%.                           DCA as we progress to lower temperature.  Reasonable
+  In the lower right inset of Fig. 13, we presentT  = 0 ex-                agreement with DiagMC is achieved in the double occu-
+trapolations. As in the case of larger interactions, DMET                  pancy.  At temperatures lower than our lowest tempera-
+and  AFQMC  (which  is  numerically  exact  in  this  situa-               ture, the double occupancy will need to dip, as was the
+tion) agree precisely while FN is slightly higher in energy                case atU/t = 4, in order for the ﬁnite T  data to be con-
+but compatible within two error bars.  In the upper left                   sistent with T  = 0.  Similar to the strong coupling case,
+inset  we  explore  the  ﬁnite  size  eﬀects  of  the  methods.            DF provides only a slight shift to the double occupancy,
+In the case of DMET, these ﬁnite size eﬀects are small,                    a minimal improvement over DMFT alone.
+and can be extrapolated with small error bars.  FN shows                      The ground-state double occupancies are very precisely
+                                                                                                                                              21
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  15.      (Color  online)  Imaginary  part  of  the  local  self      FIG. 16.   (Color online) Comparison of the lowest Matsubara
+energy, ImΣloc(iωn) at U/t = 2, T/t = 0.5 and n = 0.3 from                 frequency, iω0, real part of the self energy, ReΣ(k,iω0), ob-
+DCA and DiagMC. In the case of DiagMC-G2Γ we label α,                      tained from DF (red) compared to 72-site DCA calculations
+the series order from Eqn (7).                                             (black)  plotted  as  a  function  of  momentum, k,  throughout
+                                                                           the Brillouin zone for n = 1.0, U/t = 8, T/t = 0.5.  The Dual
+                                                                           Fermion and DCA self-energies are plotted as step functions.
+                                                                           Also included are interpolated results obtained by diagram-
+determined by AFQMC and DMET which are in agree-                           matic determinantal Monte Carlo120,140,142,143 (dashed black)
+ment.  The FN value is somewhat overestimated.  Results                    with a gray shading to indicate the level of uncertainty.
+from DMRG fall below AFQMC and DMET and the er-
+ror  bar  underestimates  the  uncertainty.   The  larger  er-
+ror appears consistent with the diﬃculty in treating the
+small U  limit  in  the  DMRG  calculations.   The  results                perfectly with DiagMC-G2W  data shown as red dashed
+from MRPHF show an improvement in D as the system                          lines, and convergence of the DiagMC-G2Γ method to the
+size is increased, consistent with the behavior for the en-                result of the other two methods (stars, magenta dotted
+ergy.  In the case of UCCSD, since it is an expansion in                   line) is observed as a function of expansion orderα.  This
+the coupling strength, at weak coupling the procedure is                   agreement implies that the local physics is captured well
+more reliable, and while there are substantial ﬁnite size                  by all three algorithms.
+eﬀects, the extrapolation produces a result within error
+bars of AFQMC, and in general agreement with DMET.                            In Fig. 16 we examine momentum dependent data.  We
+                                                                           show a path of (kx,ky) through the Brillouin zone and
+     VIII.    FREQUENCY AND MOMENTUM                                       plot the real part of the self energy at the lowest Mat-
+                        DEPENDENCE                                         subara  frequency  at U/t  =  8, β  =  2  and n  =  1.   Di-
+                                                                           agMC data is not available in this regime, but for com-
+                                                                           parison  we  plot  large  DCA  cluster  results  (Nc  =  72)
+  Next we discuss single-particle ﬁnite temperature prop-                  and  results  from  continuous-time  lattice  Monte  Carlo
+erties.  All ﬁnite-temperature algorithms discussed in this                simulations (DDMC, see Refs. 120, 140, 142, and 143).
+work are based on approximations of the single-particle                    The  DCA  approximation  (blue  lines)  produces  a  step-
+self-energy.   We  show  three  characteristic  plots  for  this           discretized self-energy which is in approximate agreement
+quantity:  Figure 15 shows the imaginary part of the lo-                   with the momentum dependence from other techniques.
+cal self-energy as a function of Matsubara frequency, Fig-                 Discrepancies between the approximate DF method and
+ure 16 shows the dependence of the real part of the lowest                 the  (essentially  converged)  DDMC  method  are  visible
+Matsubara frequency on k-space, and Figure 17 shows the                    but  within  the  uncertainty  of  the  DDMC  comparison
+frequency-dependence of the imaginary part of the self-                    data.    Any  discrepancies  are  expected  to  rapidly  dis-
+energy for a speciﬁc momentum.  Any discrepancy in the                     appear  at  higher  Matsubara  frequencies,  which  can  be
+energy or double occupancy is the result of discrepancies                  seen in a comparison of the imaginary part of the self-
+in the single-particle self-energy.                                        energy (Fig. 17) of DF and DCA at ﬁxed momentumk =
+  The data shown in Fig. 15 is obtained for weak inter-                    (π, 0).  For comparison/veriﬁcation purposes, we include
+action strength U/t = 2 and for a density n = 0.3.  In                     results from dynamical vertex approximation (DΓA, see
+this metallic regime, self-energies are small.  Black circles              Refs. 124, 144, and 145) which, in a spirit similar to DF
+denote the imaginary part of the local self energy from                    solves the model in an expansion of two-particle vertex
+anNc = 20 DCA calculation, which for these parameters                      functions.  We ﬁnd that the results from DF and DΓA
+shows essentially no ﬁnite size eﬀects.  The data agrees                   are consistent.
+                                                                                                                                                22
+
+                                                                            weak  interaction  strength,  DMET  ﬁnds  a  larger  polar-
+                                                                            ization than AFQMC even though the energies agree to
+                                                                            all signiﬁcant digits, as a result of DMET ﬁnite size scal-
+                                                                            ing  from  small  clusters.   At  large  interaction  strength,
+                                                                            AFQMC gives a polarization with large statistical ﬂuc-
+                                                                            tuation despite very accurate energies.  Similar behavior
+                                                                            (not shown here) is apparent for other variables, e.g.  the
+                                                                            d-wave order parameter or the stripe geometry observed
+                                                                            at U/t = 8 and n = 0.875.
+
+
+
+                                                                                                X.    CONCLUSIONS
+
+                                                                               In this paper we have presented a detailed examination
+                                                                            of results for static and dynamic properties of the two di-
+                                                                            mensional Hubbard model at correlation strengths rang-
+FIG. 17.   (Color online) Comparison of the frequency depen-                ing  from  weak  to  intermediate  to  strong  coupling,  and
+dence of the imaginary part of the self energy, ImΣ(k,iωn),                 at various carrier concentrations, obtained using state of
+at ﬁxed k = (π, 0) obtained from DF (red) compared to 72-                   the  art  numerical  methods.   We  believe  the  results  are
+site DCA calculations (black) plotted for n = 1.0, U/t = 8,                 useful for two reasons.  First, the two dimensional Hub-
+T/t  =  0.5.   Also  shown  are  results  from  dynamical  vertex           bard  model  is  one  of  the  paradigm  models  of  quantum
+approximation, DΓA, (blue).124,144                                          condensed  matter  theory,  and  it  is  therefore  important
+                                                                            to  determine,  as  reliably  as  possible,  the  state  of  our
+         IX.    TABLES FOR GROUND STATE                                     knowledge about it.  Second, solving the grand-challenge
+                         PROPERTIES                                         problem of determining the physics of interacting many-
+                                                                            electron  systems  will  require  numerics,  and  as  no  one
+                                                                            technique is likely to provide solutions in all regimes or
+  We  conclude  the  discussion  of  our  results  with  a  list            for all quantities of physical interest, it is important to
+of the thermodynamic limit estimates for the half-ﬁlled                     develop tools for assessing the strengths and weaknesses
+t′  =  0  case.   Table  II  shows  a  list  of  energies  in  the          of diﬀerent approaches.
+thermodynamic  limit,  obtained  from  AFQMC,  DMRG,                           We argue that the only quantities that can meaning-
+DMET, and FN. The MRPHF and UCCSD values pre-                               fully be compared between diﬀerent approaches are esti-
+sented  show  the  value  for  the  largest  ﬁnite  size  system            mates, with error bars, for the thermodynamic limit val-
+studied.  The uncertainties presented are the best uncer-                   ues of observables including local operators such as the
+tainties available within each algorithm and do not con-                    energy,  double  occupancy,  density  (or  chemical  poten-
+tain an assessment of systematic errors (e.g.  ﬁxed node                    tial) and magnetization, as well as correlation functions
+or truncation in expansion order).  We see that for much                    such as the electron self-energy.  We restricted attention
+of phase space, errors are a few times 10−4t and values                     to methods and regimes for which large enough systems
+between the techniques are remarkably consistent.                           can be studied that reasonable extrapolations to the ther-
+  Table  III  shows  the  double  occupancy  for  the  same                 modynamic limit can be performed.  Care is required in
+values.  Relative errors for the double occupancy are of                    performing the extrapolations and we have found it use-
+the same magnitude as for the total energy, and values in                   ful to present both the extrapolated results and (in most
+the thermodynamic limit are consistent within error bars.                   cases) the ﬁnite size data that led to the extrapolation.
+Tables  IV  and  V  present  ground  state  energies  for  the                 Comparison of results obtained from diﬀerent methods
+densitiesn = 0.8 and 0.875 for values ofU/t considered in                   shows that the ground state properties of a substantial
+this work.  The full table of values for the data presented                 part of the Hubbard model phase space are now under
+in this paper is available online as supplemental material                  numerical  control  (see  e.g.   Figs  4  and  12).   Moreover,
+to this paper.46                                                            where there is agreement on the ground state properties,
+  Not  all  quantities  are  as  consistent  as  the  energies.             the  non-zero  temperature  methods  appear  to  connect
+This is especially true for order parameters and correla-                   smoothly to the ground state as the temperature is de-
+tion functions, where discrepancies outside of error bars                   creased, although a quantitative extrapolation to T  = 0
+are present. Presumably, many competing phases exist in                     is not yet available.  The most substantial uncertainties
+a narrow energy window near the ground state, and the                       exist  at  intermediate  correlations  (e.g. U/t≈  4→  8)
+most favorable state found in each method will depend on                    and at dopings near to but not equal to the half ﬁlling
+details of the ﬁnite size system and the approximation.                     value n  =  1.   In  this  intermediate  coupling/near  half
+Table VI shows the comparison between the magnetiza-                        ﬁlling regime several physically diﬀerent states seem to
+tion that DMET observes and the magnetization found                         have very similar energies, and small eﬀects can favor the
+in AFQMC for the full range of U/t at half ﬁlling.  At                      choice of one state over the other, leading to substantial
+                                                                                                                                                  23
+
+                   U                 2                   4                     6                     8                      12
+            AFQMC            -1.1763  0.0002    -0.8603   0.0002     -0.6568   0.0003       -0.5247    0.0002      -0.3693    0.0002
+            DMET             -1.1764  0.0003    -0.8604   0.0003     -0.6562   0.0005       -0.5234    0.0010      -0.3685    0.0010
+            DMRG             -1.176   0.001     -0.8605   0.0005     -0.6565   0.0001       -0.5241    0.0001      -0.3689    0.0001
+            FN               -1.175   0.001     -0.8575   0.0003     -0.6551   0.0001      -0.52315  0.00005      -0.36835  0.00005
+            MRPHF            -1.1628  [8× 8]    -0.8554   [8× 8]     -0.6512   [8× 8]       -0.5169    [8× 8]      -0.3626    [8× 8]
+            UCCSD            -1.1735  0.0004    -0.8546  [14× 14]    -0.6510  [10× 10]      -0.5191  [10× 10]      -0.3647  [10× 10]
+            UCCSDTQ*         -1.1749      –     -0.8610       –      -0.6582       –        -0.5255        –       -0.3696        –
+
+TABLE II. Zero-temperature energy and uncertainty for n = 1, T  = 0, for a range of interaction strengths U, obtained from
+AFQMC, DMET, DMRG, FN, MRPHF and UCCSD. Where extrapolations to the TL are not available, ﬁnite size geometries
+are listed in lieu of uncertainties.  UCCSDTQ* data estimates higher order corrections by including triples from a [6× 6] and
+quadruples from a [4× 4].  UCCSD data for U/t> 4 provides nearly converged energy estimates with respect to system size.
+
+                    U               2                  4                     6                     8                    12
+                AFQMC       0.1923  0.0003    0.1262   0.0002       0.0810    0.0001      0.0540    0.0001      0.0278    0.0001
+                DMET        0.1913  0.0004    0.1261   0.0001      0.08095  0.00004       0.05398  0.00007      0.02780  0.00003
+                DMRG         0.188   0.001     0.126     0.001      0.0809    0.0003      0.0539    0.0001      0.0278    0.0001
+                FN           0.198   0.001     0.125     0.001      0.0803    0.0002      0.0535    0.0001      0.0278    0.0002
+                MRPHF       0.1824  [8× 8]    0.1262   [8× 8]       0.0818    [8× 8]      0.0544    [8× 8]      0.0275    [8× 8]
+                UCCSD        0.194   0.002    0.1268  [12× 12]      0.0807  [10× 10]      0.0537  [10× 10]      0.0276  [10× 10]
+
+TABLE III. Zero-temperature double occupancy and uncertainty for n = 1, for a range of interaction strengths U, obtained
+from  AFQMC,  DMET,  DMRG,  FN,  MRPHF,  and  UCCSD.  Where  extrapolations  to  the  TL  are  not  available,  ﬁnite  size
+geometries are listed in lieu of uncertainties.
+
+
+uncertainties in physical quantities.  Also, the issues asso-                led in several cases to substantial improvements in algo-
+ciated with fermion sign problems seem to be most severe.                    rithm and error analysis. We suggest that as quantitative
+Interestingly, it is this regime that is of most physical in-                numerics in the many-electron ﬁeld continues to evolve,
+terest  in  connection  with  high-Tc  superconductivity  in                 intercomparison of diﬀerent methods, leading to bench-
+the copper-oxide materials.                                                  marking on important model problems, will signiﬁcantly
+  Where two or more methods produce results that agree                       advance the ﬁeld.
+within reasonable error bars, we take the result to be es-                                     ACKNOWLEDGMENTS
+tablished, and appropriate for use as a benchmark.  Ta-
+bles of our benchmark results are contained in the supple-
+mental material46 and made available online.  We expect                         We  acknowledge  the  Simons  Foundation  for  funding.
+that these results will be useful in validating new meth-                    The  work  at  Rice  University  was  supported  by  NSF-
+ods, or new implementations of existing methods.                             CHE-1462434.  GKC acknowledges funding from the US
+  Turning now to prospects and open questions, we ﬁrst                       Department of Energy for the development of the DMET
+observe  that  all  of  the  methods  we  have  considered  to               method through DE-SC0010530, and for its application
+date  have  diﬃculty  in  the  physically  interesting  inter-               to  the  Hubbard  model  and  superconductivity  through
+mediate coupling, near half ﬁlling regime.  Development                      DE-SC0008624.   F.B.  and  L.F.T.  acknowledge  support
+of new methods, or improvement of existing methods to                        from  PRIN  2010       2010LLKJBX.  SZ  and  HS  acknowl-
+deal  with  this  regime  is  urgently  needed.   Further,  we               edge  support  from  NSF  (DMR-1409510)  for  AFQMC
+remark that our understanding of dynamical correlation                       method development.  MQ was also supported by DOE
+functions, even ones as simple as the electron Green func-                   (DE-SC0008627),  AEA  by  DOE  ER  46932.    YD  and
+tion,  is  much  less  advanced  than  our  understanding  of                XWL acknowledge support from NSFC (11275185).  The
+ground  state  properties  and  simple  expectation  values.                 AFQMC calculations were carried out at the Oak Ridge
+Finally, we observe that the process of producing this pa-                   Leadership  Computing  Facility  at  the  Oak  Ridge  Na-
+per, in particular the confrontation of each method with                     tional Laboratory, and at the computational facilities at
+the  body  of  related  work  produced  by  other  methods,                  the College of William and Mary.
+
+
+
+
+
+
+
+  ∗  egull@umich.edu                                                             (1963).
+  1  J.  Hubbard,  “Electron  Correlations  in  Narrow  Energy                 2  Martin  C  Gutzwiller,  “Eﬀect  of  Correlation  on  the  Fer-
+    Bands,” Proceedings of the Royal Society A: Mathemat-                        romagnetism of Transition Metals,” Phys. Rev. Lett. 10,
+    ical,  Physical  and  Engineering  Sciences  276,  238–257                   159–162 (1963).
+                                                                                                                                                        24
+
+                                                                          n=0.8
+                               U                  2                      4                      6                      8
+                         AFQMC           -1.306     0.002       -1.110     0.003          –            –         –            –
+                         DMET            -1.3062   0.0004       -1.108     0.002       -0.977     0.004       -0.88       0.03
+                         DMRG               –            –      -1.104    0.0014          –            –         –            –
+                         FN              -1.3044   0.0007      -1.1032   0.0007        -0.967     0.001       -0.877     0.001
+                         MRPHF           -1.2931  [10× 4]      -1.0910  [10× 4]       -0.9454  [10× 4]       -0.8415  [10× 4]
+                         UCCSD           -1.3065  [10× 16]     -1.0868  [10× 16]      -0.9300  [10× 16]      -0.8233  [10× 16]
+                         UCCSDT*         -1.3078  [10× 4]      -1.0981  [10× 4]       -0.9607  [10× 4]       -0.8641  [10× 4]
+
+TABLE IV. Zero-temperature energy and uncertainty forn = 0.8,T  = 0, for a range of interaction strengthsU, obtained from
+AFQMC (constrained path), DMET, DMRG, FN, MRPHF and UCCSD. Where extrapolations to the TL are not available,
+ﬁnite size geometries are listed in lieu of uncertainties.
+
+                                                                        n=0.875
+                               U                  2                      4                      6                      8
+                         AFQMC              –            –      -1.026     0.001          –            –      -0.766     0.001
+                         DMET            -1.2721   0.0006       -1.031     0.003       -0.863     0.013      -0.749  a   0.007
+                         DMRG               –            –      -1.028   [6×∞]            –            –      -0.759     0.004
+                         FN              -1.270     0.002      -1.0225   0.0015        -0.854     0.002       -0.749     0.002
+                         MRPHF           -1.2855  [16× 4]      -1.0195  [16× 4]       -0.8318  [16× 4]       -0.7094  [16× 4]
+                         UCCSD           -1.2667  [16× 12]     -1.0093  [16× 12]      -0.8298  [16× 12]      -0.7123  [16× 12]
+                         UCCSDT*         -1.2681  [16× 4]      -1.0253  [16× 4]       -0.8570  [16× 4]       -0.7434  [16× 4]
+
+                        TABLE  V.  Zero-temperature  energy  and  uncertainty  for n  =  0.875, T  =  0,  for  a
+                        range of interaction strengths U, obtained from AFQMC (constrained path), DMET,
+                        DMRG, FN, MRPHF and UCCSD. Where extrapolations to the TL are not available,
+                        ﬁnite size geometries are listed in lieu of uncertainties.
+
+                           a Due to strong spatial inhomogeneity observed at this ﬁlling, the TL extrapolated
+                             number  in  the  table  is  not  meaningful,  as  diﬀerent  cluster  shapes  show  diﬀerent
+                             orders.  Out of the clusters used here,  the 8× 2 impurity cluster is probably the
+                             best  estimate  with E/t=-0.755  (+/-  0.007).   An  exhaustive  study  of  the  DMET
+                             cluster size dependence at this ﬁlling will be carried out in the future.
+
+
+
+  3  Junjiro Kanamori, “Electron Correlation and Ferromag-                       12  Andrey V. Chubukov and Jian Ping Lu, “Pairing instabil-
+    netism of Transition Metals,” Prog. Theor. Phys. 30, 275–                        ities in the two-dimensional Hubbard model,” Phys. Rev.
+    289 (1963).                                                                      B 46, 11163–11166 (1992).
+  4  Elliott H. Lieb and F. Y. Wu, “Absence of mott transition                   13  Andrey V. Chubukov, “Kohn-Luttinger eﬀect and the in-
+    in an exact solution of the short-range, one-band model in                       stability of a two-dimensional repulsive Fermi liquid at T
+    one dimension,” Phys. Rev. Lett. 20, 1445–1448 (1968).                           =0,” Phys. Rev. B 48, 1097–1104 (1993).
+  5  Walter Metzner and Dieter Vollhardt, “Correlated Lattice                    14  Richard  Hlubina,  “Phase  diagram  of  the  weak-coupling
+
+                                                                                                                ′  hubbard model at low and inter-
+    Fermions in d=∞ Dimensions,” Phys. Rev. Lett. 62, 324–                           two-dimensional t−t
+    327 (1989).                                                                      mediate  electron  density,”  Phys.  Rev.  B 59,  9600–9605
+  6  E. M¨uller-Hartmann, “Correlated fermions on a lattice in                       (1999).
+    high dimensions,” Z. Phys. B 74, 507–512 (1989).                             15  D  Zanchi  and  Hj  Schulz,  “Superconducting  instabilities
+  7  Jaan Oitmaa, Chris Hamer,   and Weihong Zheng, Series                           of the non-half-ﬁlled Hubbard model in two dimensions.”
+    Expansion Methods for Strongly Interacting Lattice Mod-                          Physical  review.  B,  Condensed  matter  54,  9509–9519
+    els (Cambridge University Press, 2006).                                          (1996).
+  8  Roser  Valent,   Joachim  Stolze,     and  P  J  Hirschfeld,                16  Christoph  J  Halboth  and  Walter  Metzner,  “d-wave  su-
+    “Lower bounds for the ground-state energies of the two-                          perconductivity and pomeranchuk instability in the two-
+    dimensional  Hubbard  and t−J  models,”  Phys.  Rev.  B                          dimensional  hubbard  model,”  Phys.  Rev.  Lett.  ,  5162–
+    43, 13743–13746 (1991).                                                          5165.
+  9  Roser Valent, Claudius Gros, P. Hirschfeld,   and Walter                    17  P W Anderson, “New Approach to the Theory of Superex-
+    Stephan, “Rigorous bounds for ground-state properties of                         change Interactions,” Physical Review 115, 2–13 (1959).
+    correlated Fermi systems,” Phys. Rev. B 44, 13203–13212                      18  Yosuke Nagaoka, “Ferromagnetism in a Narrow, Almost
+    (1991).                                                                          Half-Filled s Band,” Phys. Rev. 147, 392–405 (1966).
+ 10  M Y Kagan and A V Chubukov, “The enhancement of a                           19  D  Scalapino,  “Numerical  Studies  of  the  2D  Hubbard
+    supeﬂuid transition temperature in a polarised Fermi-gas                         Model,” in Handbook  of  High-Temperature  Superconduc-
+    with repulsion,” JETP Lett. 50, 517 (1989).                                      tivity, edited by J Schrieﬀer and James Brooks (Springer
+ 11  M. A. Baranov and M. Y. Kagan, Z. Phys. B: Condens.                             New York, 2007) pp. 495–526.
+    Matter 86, 237 (1992).                                                       20  Jan  Gukelberger,  Li  Huang,   and  Philipp  Werner,  “On
+                                                                                                                                                      25
+
+                                           U              2               4               6               8
+                                     Technique        m  δm           m  δm           m  δm           m  δm
+                                     AFQMC          0.094  0.004    0.236  0.001    0.280  0.005     0.26   0.03
+                                     DMET           0.133  0.005    0.252  0.009    0.299  0.012    0.318  0.013
+
+                          TABLE VI. Comparison magnetization data from DMET and AFQMC at n = 1.
+
+
+   the dangers of partial diagrammatic summations:  Bench-                         78, 041101(R) (2008).
+   marks  for  the  two-dimensional  Hubbard  model  in  the                    38  Nandini Trivedi and D M Ceperley, “Ground-state corre-
+   weak-coupling regime,” Phys. Rev. B 91, 235114 (2015),                          lations  of  quantum  antiferromagnets:  A  Green-function
+   arXiv:arXiv:1501.04960v1.                                                       Monte Carlo study,” Phys. Rev. B 41, 4552–4569 (1990).
+21  Shiwei Zhang, “Auxiliary-Field Quantum Monte Carlo for                      39  D F B ten Haaf, H J M van Bemmel, J M J van Leeuwen,
+   Correlated  Electron  Systems,”  in  Emergent  Phenomena                        W van Saarloos,  and D M Ceperley, “Proof for an upper
+   in  Correlated  Matter  Modeling  and  Simulation,  Vol.  3,                    bound  in  ﬁxed-node  Monte  Carlo  for  lattice  fermions,”
+   edited  by  E  Pavarini,   E  Koch,     and  U  Schollwock                      Phys. Rev. B 51, 13039–13045 (1995).
+   (Forschungszentrum Julich, 2013) p. 15.1.                                    40  Josef Paldus and Xiangzhu Li, “A Critical Assessment of
+22  Hao Shi and Shiwei Zhang,  (to be published, 2015).                            Coupled Cluster Method in Quantum Chemistry,” Adv.
+23  Hao Shi and Shiwei Zhang, “Symmetry in auxiliary-ﬁeld                          Chem. Phys. 110, 1–176 (1999).
+   quantum  Monte  Carlo  calculations,”  Phys.  Rev.  B  88,                   41  R. J. Bartlett and M. Musia l, “Coupled-cluster theory in
+   125132 (2013).                                                                  quantum chemistry,” Rev. Mod. Phys. 79, 291 (2007).
+24  Nikolai  V  Prokof’ev  and  Boris  V  Svistunov,  “Polaron                  42  I Shavitt and R J Bartlett, Many-Body Methods in Chem-
+   Problem by Diagrammatic Quantum Monte Carlo,” Phys.                             istry  and  Physics   (Cambridge  University  Press,  New
+   Rev. Lett. 81, 2514–2517 (1998).                                                York, 2009).
+25  A. Mishchenko, N. Prokofev, A Sakamoto,   and B. Svis-                      43  R Rodr´ıguez-Guzm´an, K W Schmid, Carlos A Jim´enez-
+   tunov, “Diagrammatic quantum Monte Carlo study of the                           Hoyos,    and  Gustavo  E  Scuseria,  “Symmetry-projected
+   Fr¨ohlich polaron,” Phys. Rev. B 62, 6317–6336 (2000).                          variational  approaches  for  ground  and  excited  states  of
+26  Kris  Van  Houcke,  Evgeny  Kozik,  N.  Prokof’ev,    and                      the one-dimensional Hubbard model,” Phys. Rev. B 85,
+   B.  Svistunov,  “Diagrammatic  Monte  Carlo,”  in  Physics                      245130 (2012).
+   Procedia,  Vol.  6,  edited  by  D  P  Landau,  S  P  Lewis,                 44  R Rodr´ıguez-Guzm´an, Carlos A Jim´enez-Hoyos, R Schut-
+   and H B Schuttler (Physics Procedia, 2010) pp. 95–105,                          ski,  and Gustavo E Scuseria, “Multireference Symmetry-
+   arXiv:0802.2923.                                                                Projected Variational Approaches for Ground and Excited
+27  A. N. Rubtsov, M. I. Katsnelson,  and A. I. Lichtenstein,                      States  of  the  One-Dimensional  Hubbard  Model,”  Phys.
+   “Dual  fermion  approach  to  nonlocal  correlations  in  the                   Rev. B 87, 235129 (2013).
+   Hubbard model,” Phys. Rev. B 77, 033101 (2008).                              45  J P F LeBlanc and Others, “Github repository,”  (2015).
+28  Gerald  Knizia  and  Garnet  Kin  Lic  Chan,  “Density  ma-                 46  J  P  F  LeBlanc  and  Others,  “Supplemental  Material,”
+   trix   embedding:    A   simple   alternative   to   dynamical                  (2015).
+   mean-ﬁeld theory,” Phys. Rev. Lett. 109, 186404 (2012),                      47  Ralf Bulla, Theo A. Costi,   and Thomas Pruschke, “Nu-
+   arXiv:1204.5783.                                                                merical  renormalization  group  method  for  quantum  im-
+29  Gerald  Knizia  and  Garnet  Kin  Lic  Chan,  “Density  ma-                    purity systems,” Rev. Mod. Phys. 80, 395–450 (2008).
+   trix embedding:  A strong-coupling quantum embedding                         48  Elbio Dagotto, “Correlated electrons in high-temperature
+   theory,” Journal of Chemical Theory and Computation 9,                          superconductors,” Rev. Mod. Phys. 66, 763–840 (1994).
+   1428–1432 (2013), arXiv:1212.2679.                                           49  M van Schilfgaarde, Takao Kotani,  and S Faleev, “Quasi-
+30  Steven R White, “Density matrix formulation for quan-                          particle  Self-Consistent  GW  Theory,”  Phys.  Rev.  Lett.
+   tum renormalization groups,” Phys. Rev. Lett. 69, 2863–                         96, 226402 (2006).
+   2866 (1992).                                                                 50  Mark S. Hybertsen and Steven G. Louie, “Electron cor-
+31  Steven R White, “Density-matrix algorithms for quantum                         relation  in  semiconductors  and  insulators:   Band  gaps
+   renormalization groups,” Phys. Rev. B 48, 10345–10356                           and quasiparticle energies,” Phys. Rev. B 34, 5390–5413
+   (1993).                                                                         (1986).
+32  Thomas  Maier,  Mark  Jarrell,  Thomas  Pruschke,    and                    51  R Blankenbecler, D J Scalapino,  and R L Sugar, “Monte
+   Matthias  H  Hettler,  “Quantum  cluster  theories,”  Rev.                      Carlo calculations of coupled boson-fermion systems. I,”
+   Mod. Phys. 77, 1027–1080 (2005).                                                Physical Review D 24, 2278–2286 (1981).
+33  Claudius Gros, Phys. Rev. B 38, 931(R) (1988).                              52  G  Sugiyama  and  S.E  Koonin,  “Auxiliary  ﬁeld  Monte-
+34  Claudius Gros, Annals of Physics 189, 53 (1989).                               Carlo for quantum many-body ground states,” Annals of
+35  Hisatoshi  Yokoyama  and  Hiroyuki  Shiba,  “Variational                       Physics 168, 1–26 (1986).
+   monte-carlo  studies  of  hubbard  model.  i,”  J.  Phys.  Soc.              53  S  R  White,  D  J  Scalapino,  R  L  Sugar,  E  Y  Loh,  J  E
+   Jpn. 56, 1490–1506 (1987).                                                      Gubernatis,  and R T Scalettar, “Numerical study of the
+36  Hisatoshi  Yokoyama  and  Hiroyuki  Shiba,  “Variational                       two-dimensional Hubbard model,” Phys. Rev. B 40, 506–
+   monte-carlo studies of hubbard model. ii,” J. Phys. Soc.                        516 (1989).
+   Jpn. 56, 3582–3592 (1987).                                                   54  Hao  Shi,  Simone  Chiesa,   and  Shiwei  Zhang,  “Ground-
+37  Luca  F  Tocchio,  Federico  Becca,  Alberto  Parola,    and                   state  properties  of  strongly  interacting  Fermi  gases  in
+   Sandro Sorella, “Role of backﬂow correlations for the non-                      two dimensions,” Physical Review A 92, 033603 (2015),
+   magnetic phase of thet-t′ hubbard model,” Phys. Rev. B                          arXiv:1504.00925.
+                                                                                                                                                        26
+
+
+55  Shiwei  Zhang  and  Henry  Krakauer,  “Quantum  Monte                           Part. Nucl. Phys. 52, 565–633 (2004).
+   Carlo  Method  using  Phase-Free  Random  Walks  with                         75  Norikazu  Tomita,  “Many-body  wave  functions  approxi-
+   Slater Determinants,” Phys. Rev. Lett. 90, 136401 (2003).                        mated by the superposition of spin-projected nonorthog-
+56  E. Y. Loh, J E Gubernatis, R T Scalettar, S R White, D J                        onal Slater determinants in the resonating Hartree–Fock
+   Scalapino,  and R L Sugar, “Sign problem in the numerical                        method,” Phys. Rev. B 69, 45110 (2004).
+   simulation of many-electron systems,” Phys. Rev. B 41,                        76  R  Rodr´ıguez-Guzm´an,  Carlos  A  Jim´enez-Hoyos,    and
+   9301–9307 (1990).                                                                Gustavo   E   Scuseria,   “Variational   description   of   the
+57  J E Hirsch, “Two-dimensional Hubbard model:  Numeri-                            ground  state  of  the  repulsive  two-dimensional  Hubbard
+   cal simulation study,” Phys. Rev. B 31, 4403–4419 (1985).                        model  in  terms  of  nonorthogonal  symmetry-projected
+58  Shiwei  Zhang,  J  Carlson,    and  J  E  Gubernatis,  “Con-                    Slater determinants,” Phys. Rev. B 90, 195110 (2014).
+   strained  path  Monte  Carlo  method  for  fermion  ground                    77  T  Mizusaki  and  M  Imada,  “Quantum-number  projec-
+   states,” Phys. Rev. B 55, 7464–7477 (1997).                                      tion in the path-integral renormalization group method,”
+59  Huy  Nguyen,   Hao  Shi,   Jie  Xu,     and  Shiwei  Zhang,                     Phys.  Rev.  B  69,  125110  (2004),  arXiv:0311005  [cond-
+   “CPMC-Lab:   A  Matlab  package  for  Constrained  Path                          mat].
+   Monte  Carlo  calculations,”  Comp.  Phys.  Comm.  185,                       78  Daisuke   Tahara   and   Masatoshi   Imada,   “Variational
+   3344–3357 (2014).                                                                Monte Carlo Method Combined with Quantum-Number
+60  C Lin,  F H Zong,   and D M Ceperley, “Twist-averaged                           Projection  and  Multi-Variable  Optimization,”  J.  Phys.
+   boundary conditions in continuum quantum Monte Carlo                             Soc. Jpn. 77, 114701 (2008).
+   algorithms,” Physical Review E 64, 016702 (2001).                             79  Carlos   A   Jim´enez-Hoyos   and   Gustavo   E   Scuseria,
+61  Chia-Chen Chang and Shiwei Zhang, “Spatially inhomo-                            “Cluster-based mean-ﬁeld and perturbative description of
+   geneous phase in the two-dimensional repulsive Hubbard                           strongly  correlated  fermion  systems:  Application  to  the
+   model,” Phys. Rev. B 78, 165101 (2008).                                          one- and two-dimensional Hubbard model,” Phys. Rev. B
+62  Chia-Chen Chang and Shiwei Zhang, “Spin and Charge                              92, 085101 (2015), arXiv:1505.05909.
+   Order  in  the  Doped  Hubbard  Model:  Long-Wavelength                       80  Philippe  Corboz,  T.  M.  Rice,    and  Matthias  Troyer,
+   Collective Modes,” Phys. Rev. Lett. 104, 116402 (2010).                          “Competing  states  in  the t−j  model:  Uniform d-wave
+63  David A Huse, “Ground-state staggered magnetization of                          state versus stripe state,” Phys. Rev. Lett. 113, 046402
+   two-dimensional quantum Heisenberg antiferromagnets,”                            (2014).
+   Phys. Rev. B 37, 2380–2382 (1988).                                            81  Philippe  Corboz,  Steven  R.  White,  Guifr´e  Vidal,    and
+64  Herbert  Neuberger  and  Timothy  Ziman,  “Finite-size  ef-                     Matthias  Troyer,  “Stripes  in  the  two-dimensional t−
+   fects in Heisenberg antiferromagnets,” Phys. Rev. B 39,                          J  model  with  inﬁnite  projected  entangled-pair  states,”
+   2608–2618 (1989).                                                                Phys. Rev. B 84, 041108 (2011), arXiv:1104.5463.
+65  Daniel  S  Fisher,  “Universality,  low-temperature  proper-                 82  F Petit and M Roger, “Coupled-cluster method applied to
+   ties, and ﬁnite-size scaling in quantum antiferromagnets,”                       the motion of a single hole in a Hubbard antiferromagnet,”
+   Phys. Rev. B 39, 11783–11792 (1989).                                             Phys. Rev. B 49, 3453–3456 (1994).
+66  Steven  R  White  and  D  J  Scalapino,  “Density  matrix                    83  R.  F.  Bishop,  Y.  Xian,    and  C.  Zeng,  “A  microscopic
+   renormalization group study of the striped phase in the                          coupled-cluster  treatment  of  electronic  correlations  in
+   2d t− J  model,” Phys. Rev. Lett. 80, 1272–1275 (1998).                          Hubbard  models,”  International  Journal  of  Quantum
+67  Hao   Shi,   Carlos   A.   Jim´enez-Hoyos,   R.   Rodr´ıguez-                   Chemistry 55, 181–186 (1995).
+   Guzm´an,   Gustavo   E   Scuseria,      and   Shiwei   Zhang,                 84  Yoshihiro  Asai  and  Hideki  Katagiri,  “Coupled-Cluster
+   “Symmetry-projected wave functions in quantum Monte                              Approach    to    Electron    Correlations    in    the    Two-
+   Carlo calculations,” Phys. Rev. B 89, 125129 (2014).                             Dimensional Hubbard Model,” Phys. Rev. B 60, R13948
+68  Manuela Capello, Federico Becca, Michele Fabrizio, San-                         (1999), arXiv:9904400 [cond-mat].
+   dro Sorella,  and Erio Tosatti, “Variational Description of                   85  G  D  Purvis  and  R  J  Bartlett,  “A  Full  Coupled-Cluster
+   Mott Insulators,” Phys. Rev. Lett. 94, 026406 (2005).                            Singles and Doubles Model - the Inclusion of Disconnected
+69  Manuela Capello, Federico Becca, Seiji Yunoki,  and San-                        Triples,” J. Chem. Phys. 76, 1910 (1982).
+   dro Sorella, “Unconventional metal-insulator transition in                    86  G  E  Scuseria,  A  Sc.  Scheiner,  T  J  Lee,  J  E  Rice,   and
+   two dimensions,” Phys. Rev. B 73, 245116 (2006).                                 H F Schaeﬀer III, “The closed-shell coupled cluster sin-
+70  Federico  Becca,  Massimo  Capone,   and  Sandro  Sorella,                      gle and double (CCSD) excitation model for the descrip-
+   “Spatially   homogeneous   ground   state   of   the   two-                      tion of electron correlation: A comparison with conﬁgura-
+   dimensional  Hubbard  model,”  Phys.  Rev.  B 62,  12700–                        tion interaction (CISD) results,” J. Chem. Phys. 86, 2881
+   12706 (2000).                                                                    (1987).
+71  Luca  F  Tocchio,  Federico  Becca,    and  Claudius  Gros,                  87  J Xue,  C.-C. Cheng,  E J Walter,   and S Zhang, “Spin-
+   “Backﬂow  correlations  in  the  Hubbard  model:   An  eﬃ-                       and charge-density waves in the HartreeFock ground state
+   cient tool for the study of the metal-insulator transition                       of the two-dimensional Hubbard model,” J. Phys. Cond.
+   and the large-U  limit,” Phys. Rev. B 83, 195138 (2011).                         Matt. 23, 505601 (2011).
+72  A  Lepr´evost,  O  Juillet,    and  R  Fr´esard,  “Intertwined               88  Nicholas C. Handy, John A. Pople, Martin Head-Gordon,
+   orders from symmetry projected wavefunctions of repul-                           Krishnan  Raghavachari,    and  Gary  W.  Trucks,  “Size-
+   sively interacting Fermi gases in optical lattices,” New J.                      consistent  Brueckner  theory  limited  to  double  substitu-
+   Phys. 17, 103023 (2015), arXiv:1503.04664.                                       tions,” Chem. Phys. Lett. 164, 185–192 (1989).
+73  Peter  Ring  and  Peter  Schuck,  The  Nuclear  Many-Body                    89  M. J. Frisch et al., “Gaussian Development Version, Re-
+   Problem (Springer-Verlag, Berlin, 1980).                                         vision H.21,”  (2010), Gaussian Inc., Wallingford CT.
+74  K W Schmid, “On the use of general symmetry-projected                        90  M. K´allay, Z. Rolik, J. Csontos, I. Ladj´anszki, L. Szegedy,
+   Hartree–Fock–Bogoliubov  conﬁgurations  in  variational                          B.   Lad´oczki,       and   G.   Samu,   “MRCC,”   See   also
+   approaches  to  the  nuclear  many-body  problem,”  Prog.                        www.mrcc.hu.
+                                                                                                                                                         27
+
+
+ 91  F Verstraete and J I Cirac, “Renormalization algorithms                         inﬁnite dimensions,” Phys. Rev. B 45, 6479–6483 (1992).
+    for Quantum-Many Body Systems in two and higher di-                         110  Antoine Georges,  Gabriel Kotliar,  Werner Krauth,   and
+    mensions,”  (2004), arXiv:407066.                                                Marcelo  J  Rozenberg,  “Dynamical  mean-ﬁeld  theory  of
+ 92  G  Vidal,  “Entanglement  Renormalization,”  Phys.  Rev.                        strongly correlated fermion systems and the limit of inﬁ-
+    Lett. 99, 220405 (2007).                                                         nite dimensions,” Rev. Mod. Phys. 68, 13–125 (1996).
+ 93  Steven  R.  White  and  A.  L.  Chernyshev,  “Neel  order  in              111  A. I. Lichtenstein and M. I. Katsnelson, “Antiferromag-
+    square  and  triangular  lattice  heisenberg  models,”  Phys.                    netism  and d-wave  superconductivity  in  cuprates:    A
+    Rev. Lett. 99, 127004 (2007), arXiv:0705.2746.                                   cluster  dynamical  mean-ﬁeld  theory,”  Phys.  Rev.  B 62,
+ 94  E.M. Stoudenmire and Steven R White, “Studying Two-                             R9283–R9286 (2000).
+    Dimensional  Systems  with  the  Density  Matrix  Renor-                    112  Gabriel Kotliar, Sergej Y. Savrasov, Gunnar P´alsson,  and
+    malization Group,” Annual Review of Condensed Matter                             Giulio Biroli, “Cellular dynamical mean ﬁeld approach to
+    Physics 3, 111–128 (2012).                                                       strongly correlated systems,” Phys. Rev. Lett. 87, 186401
+ 95  Anders  W  Sandvik,  “Finite-size  scaling  of  the  ground-                    (2001).
+    state   parameters   of   the   two-dimensional   Heisenberg                113  Sebastian  Fuchs,   Emanuel  Gull,   Lode  Pollet,   Evgeni
+    model,” Phys. Rev. B 56, 11678–11690 (1997).                                     Burovski,    Evgeny   Kozik,   Thomas   Pruschke,       and
+ 96  Ingo Peschel, “Special Review:  Entanglement in Solvable                        Matthias Troyer, “Thermodynamics  of the  3D Hubbard
+    Many-Particle Models,” Brazilian Journal of Physics 42,                          Model on Approaching the N´eel Transition,” Phys. Rev.
+    267–291 (2012), arXiv:1109.0159.                                                 Lett. 106, 030401 (2011).
+ 97  G   H   Booth   and   G   Kin-Lic   Chan,   “Spectral   Func-              114  J.  P.  F.  LeBlanc  and  Emanuel  Gull,  “Equation  of  state
+    tions  of  Strongly  Correlated  Extended  Systems  via  an                      of the fermionic two-dimensional hubbard model,” Phys.
+    Exact  Quantum  Embedding,”  ArXiv  e-prints    (2013),                          Rev. B 88, 155108 (2013).
+    arXiv:1309.2320 [cond-mat.str-el].                                          115  E   Gull,   P   Werner,   O   Parcollet,      and   M   Troyer,
+ 98  Ireneusz W. Bulik, Gustavo E. Scuseria,  and Jorge Dukel-                       “Continuous-time  auxiliary-ﬁeld  Monte  Carlo  for  quan-
+    sky, “Density matrix embedding from broken symmetry                              tum impurity models,” Europhys. Lett. 82, 57003 (2008).
+    lattice  mean  ﬁelds,”  Phys.  Rev.  B  89,  035140  (2014),                116  Emanuel Gull, Andrew J Millis, Alexander I Lichtenstein,
+    arXiv:1310.0051.                                                                 Alexey N Rubtsov, Matthias Troyer,  and Philipp Werner,
+ 99  Qiaoni Chen, George H. Booth, Sandeep Sharma, Gerald                            “Continuous-time Monte Carlo methods for quantum im-
+    Knizia,    and  Garnet  Kin  Lic  Chan,  “Intermediate  and                      purity models,” Rev. Mod. Phys. 83, 349–404 (2011).
+    spin-liquid  phase  of  the  half-ﬁlled  honeycomb  Hubbard                 117  Emanuel   Gull,   Peter   Staar,   Sebastian   Fuchs,   Phani
+    model,” Phys. Rev. B 89, 165134 (2014), arXiv:1402.5622.                         Nukala,    Michael    S    Summers,    Thomas    Pruschke,
+100  Pierre-Gilles de Gennes, Superconductivity Of Metals And                        Thomas  C  Schulthess,    and  Thomas  Maier,  “Subma-
+    Alloys (Benjamin, New York, 1966).                                               trix updates for the continuous-time auxiliary-ﬁeld algo-
+101  Daisuke Yamaki, Tadafumi Ohsaku, Hidemi Nagao,  and                             rithm,” Phys. Rev. B 83, 075122 (2011).
+    Kizashi  Yamaguchi,  “Formulation  of  unrestricted  and                    118  B  Bauer,  L  D  Carr,  H  G  Evertz,  A  Feiguin,  J  Freire,
+    restricted  Hartree-Fock-Bogoliubov  equations,”  Interna-                       S Fuchs,  L Gamper,  J Gukelberger,  E Gull,  S Guertler,
+    tional Journal of Quantum Chemistry 96, 10–16 (2004).                            A  Hehn,  R  Igarashi,  S  V  Isakov,  D  Koop,  P  N  Ma,
+102  Garnet Kin-Lic Chan and Martin Head-Gordon, “Highly                             P Mates, H Matsuo, O Parcollet, G Pawowski, J D Picon,
+    correlated calculations with a polynomial cost algorithm:                        L Pollet, E Santos, V W Scarola, U Schollw¨ock, C Silva,
+    A  study  of  the  density  matrix  renormalization  group,”                     B Surer, S Todo, S Trebst, M Troyer, M L Wall, P Werner,
+    The Journal of Chemical Physics 116, 4462–4476 (2002).                           and S Wessel, “The ALPS project release 2.0: open source
+103  G. K L Chan, “An algorithm for large scale density matrix                       software for strongly correlated systems,” J. Stat. Mech.
+    renormalization group calculations,” Journal of Chemical                         Theor. Exp. 2011, P05001 (2011), arXiv:1101.2646.
+    Physics 120, 3172–3178 (2004).                                              119  Emanuel    Gull,    Philipp    Werner,    Sebastian    Fuchs,
+104  Garnet Kin-Lic Chan and Sandeep Sharma, “The Density                            Brigitte   Surer,    Thomas   Pruschke,       and   Matthias
+    Matrix Renormalization Group in Quantum Chemistry,”                              Troyer, “Continuous-time quantum Monte Carlo impurity
+    Annu. Rev. Phys. Chem. 62, 465–481 (2011).                                       solvers,” Comp. Phys. Comm. 182, 1078–1082 (2011).
+105  ¨Ors  Legeza  and  G´abor  F´ath,  “Accuracy  of  the  density-            120  A  N  Rubtsov,   V  V  Savkin,     and  A  I  Lichtenstein,
+    matrix renormalization-group method,” Phys. Rev. B 53,                           “Continuous-time   quantum   Monte   Carlo   method   for
+    14349 (1996).                                                                    fermions,” Phys. Rev. B 72, 035122 (2005).
+106  B.-X. Zheng and G. Kin-Lic Chan, “Ground-state phase                       121  Olivier Parcollet, Michel Ferrero, Thomas Ayral, Hartmut
+    diagram of the square lattice Hubbard model from den-                            Hafermann, Igor Krivenko, Laura Messio,   and Priyanka
+    sity matrix embedding theory,”  (2015), arXiv:1504.01784                         Seth, “TRIQS: A toolbox for research on interacting quan-
+    [cond-mat.str-el].                                                               tum systems,” Comp. Phys. Comm. 196, 398–415 (2015).
+107  M. H. Hettler, A. N. Tahvildar-Zadeh, M. Jarrell, T. Pr-                   122  A.  N.  Rubtsov,  M.  I.  Katsnelson,  A.  I.  Lichtenstein,
+    uschke,  and H. R. Krishnamurthy, “Nonlocal Dynamical                            and  A.  Georges,  “Dual  fermion  approach  to  the  two-
+    Correlations  of  Strongly  Interacting  Electron  Systems,”                     dimensional  Hubbard  model:   Antiferromagnetic  ﬂuctu-
+    Phys.  Rev.  B  58,  R7475  (1998),  arXiv:9803295  [cond-                       ations and Fermi arcs,” Phys. Rev. B 79, 045133 (2009),
+    mat].                                                                            arXiv:0810.3819.
+108  M H Hettler, M Mukherjee, M Jarrell,   and H R Krish-                      123  Hartmut   Hafermann,   Frank   Lechermann,   Alexei   N.
+    namurthy,  “Dynamical  cluster  approximation:  Nonlocal                         Rubtsov,  Mikhail  I.  Katsnelson,  Antoine  Georges,   and
+    dynamics  of  correlated  electron  systems,”  Phys.  Rev.  B                    Alexander  I.  Lichtenstein,  “Modern  Theories  of  Many-
+    61, 12739–12756 (2000).                                                          Particle Systems in Condensed Matter Physics,” in Mod-
+109  Antoine Georges and Gabriel Kotliar, “Hubbard model in                          ern  Theories  of  Many-Particle  Systems  in  Condensed
+                                                                                     Matter Physics, Lecture Notes in Physics, Vol. 843, edited
+                                                                                                                                                        28
+
+    by Daniel C Cabra, Andreas Honecker,  and Pierre Pujol                      135  S.  A.  Kulagin,   N.  Prokofev,   O  A  Starykh,   B.  Svis-
+    (Springer Berlin Heidelberg, ”Berlin, Heidelberg”, 2012)                         tunov,    and  C  N  Varney,  “Bold  Diagrammatic  Monte
+    pp. 145–214, arXiv:1002.3823.                                                    Carlo Method Applied to Fermionized Frustrated Spins,”
+124  A  Toschi,  A  A  Katanin,   and  K  Held,  “Dynamical  ver-                    Phys. Rev. Lett. 110, 070601 (2013).
+    tex approximation:  A step beyond dynamical mean-ﬁeld                       136  S Kulagin, N Prokof’ev, O A Starykh, B V Svistunov,  and
+    theory,” Phys. Rev. B 75, 045118 (2007).                                         C N Varney, “Bold diagrammatic Monte Carlo technique
+125  C.   Taranto,    S.   Andergassen,    J.   Bauer,    K.   Held,                 for  frustrated  spin  systems,”  Phys.  Rev.  B  87,  024407
+    A. Katanin, W. Metzner, G. Rohringer,   and A. Toschi,                           (2013).
+    “From Inﬁnite to Two Dimensions through the Functional                      137  Andrey  S.  Mishchenko,  Naoto  Nagaosa,    and  Nikolay
+    Renormalization  Group,”  Phys.  Rev.  Lett. 112,  196402                        Prokofev, “Diagrammatic Monte Carlo Method for Many-
+    (2014).                                                                          Polaron Problems,” Phys. Rev. Lett. 113, 166402 (2014).
+126  N.  Wentzell,  C.  Taranto,  A.  Katanin,  A.  Toschi,    and              138  K Van Houcke, F Werner, N Prokof’ev,  and B Svistunov,
+    S. Andergassen, “Correlated starting points for the func-                        “Bold diagrammatic Monte Carlo for the resonant Fermi
+    tional renormalization group,” Phys. Rev. B 91, 045120                           gas,”  (2013), arXiv:1305.3901.
+    (2015).                                                                     139  Youjin Deng,  Evgeny Kozik,  Nikolay V Prokof’ev,   and
+127  Andrey  E.  Antipov,  Emanuel  Gull,    and  Stefan  Kirch-                     Boris  V  Svistunov,  “Emergent  BCS  regime  of  the  two-
+    ner, “Critical Exponents of Strongly Correlated Fermion                          dimensional  fermionic  Hubbard  model:    Ground-state
+    Systems from Diagrammatic Multiscale Methods,” Phys.                             phase  diagram,”  Europhys.  Lett.  110,  57001  (2015),
+    Rev. Lett. 112, 226401 (2014), arXiv:1309.5976.                                  arXiv:1408.2088.
+128  Junya   Otsuki,   Hartmut   Hafermann,      and   Alexan-                  140  Evgeny  Kozik,  Michel  Ferrero,    and  Antoine  Georges,
+    der  I.  Lichtenstein,  “Superconductivity,   antiferromag-                      “Nonexistence of the Luttinger-Ward Functional and Mis-
+    netism, and phase separation in the two-dimensional Hub-                         leading Convergence of Skeleton Diagrammatic Series for
+    bard model:  A dual-fermion approach,” Phys. Rev. B 90,                          Hubbard-Like  Models,”  Phys.  Rev.  Lett.  114,  156402
+    235132 (2014).                                                                   (2015).
+129  Andrey  E  Antipov,  James  P.F.  LeBlanc,   and  Emanuel                  141  Sandro Sorella, “Linearized auxiliary ﬁelds Monte Carlo
+    Gull, “Opendf - An Implementation of the Dual Fermion                            technique:  Eﬃcient sampling of the fermion sign,” Phys.
+    Method for Strongly Correlated Systems,”  (2015).                                Rev. B 84, 241110 (2011).
+130  A L Fetter and J D Walecka, Quantum Theory of Many-                        142  Evgeni  Burovski,  Nikolay  Prokof’ev,  Boris  Svistunov,
+    Particle Systems  (Dover, 2003).                                                 and Matthias Troyer, “The FermiHubbard model at uni-
+131  Nikolay  Prokofev  and  Boris  Svistunov,  “Bold  Diagram-                      tarity,”  New  J.  Phys. 8,  153–153  (2006),  arXiv:0605350
+    matic Monte Carlo Technique:  When the Sign Problem                              [cond-mat].
+    Is Welcome,” Phys. Rev. Lett. 99, 250201 (2007).                            143  E.  Kozik,  E.  Burovski,  V.  W.  Scarola,   and  M.  Troyer,
+132  K Van Houcke, F Werner, E Kozik, N. Prokofev, B Svis-                           “N´eel temperature and thermodynamics of the half-ﬁlled
+    tunov, M. J. H. Ku, A. T. Sommer, L W Cheuk, A Schi-                             three-dimensional  Hubbard  model  by  diagrammatic  de-
+    rotzek,  and M. W. Zwierlein, “Feynman diagrams versus                           terminant Monte Carlo,” Phys. Rev. B 87, 205102 (2013),
+    Fermi-gas Feynman emulator,” Nature Physics 8, 366–370                           arXiv:arXiv:1212.3027v1.
+    (2012).                                                                     144  T  Sch¨afer,  F  Geles,  D  Rost,  G  Rohringer,  E  Arrigoni,
+133  Emanuel Gull, David R. Reichman,  and Andrew J. Millis,                         K  Held,  N  Bl¨umer,  M  Aichhorn,   and  A  Toschi,  “Fate
+    “Bold-line  diagrammatic  Monte  Carlo  method:  General                         of the false Mott-Hubbard transition in two dimensions,”
+    formulation and application to expansion around the non-                         Phys. Rev. B 91, 125109 (2015).
+    crossing approximation,” Phys. Rev. B 82, 075109 (2010).                    145  T  Schaefer,  A  Toschi,   and  K  Held,  “Dynamical  vertex
+134  E Kozik, K Van Houcke, E Gull, L Pollet, N Prokof’ev,                           approximation for the two-dimensional Hubbard model,”
+    B  Svistunov,     and  M  Troyer,  “Diagrammatic  Monte                          (2015), arXiv:1506.05706.
+    Carlo for correlated fermions,” Europhys. Lett. 90, 10004
+    (2010).

@@ -1,0 +1,862 @@
+                                        Long-Range Entangled-Plaquette States
+                        for Critical and Frustrated Quantum Systems on a Lattice
+
+                                  J´erˆome  Thibaut,1  Tommaso  Roscilde,1  and  Fabio  Mezzacapo1
+                                            1Univ  Lyon,  Ens  de  Lyon,  Univ  Claude  Bernard,
+                                         CNRS,  Laboratoire  de  Physique,  F-69342  Lyon,  France
+                                                           (Dated:  November 11, 2019)
+                   We  explore  a  variational  Ansatz  for  lattice  quantum  systems  –  named  long-range  entangled-
+                plaquette state – in which pairs of clusters of adjacent lattice sites are correlated at any distance.
+                The explicit scale-free structure of correlations built in this wave function makes it ﬁt to reproduce
+                critical  states  with  long-range  entanglement.   The  use  of  complex  weights  in  the  Ansatz  allows
+                for  an  eﬃcient  optimization  of  non  positive  deﬁnite  states  in  a  fully  variational  fashion,  namely
+                without any additional bias (arising  e.g.  from pre-imposed sign structures) beyond that imposed
+                by the parametrization of the state coeﬃcients.  These two features render the Ansatz particularly
+                appropriate for the study of quantum phase transitions in frustrated systems.  Moreover, the Ansatz
+                can be systematically improved by increasing the long range plaquette size, as well as by the inclusion
+                of even larger adjacent-site plaquettes.  We validate our Ansatz and its optimization procedure in the
+                case of the XX and Heisenberg chain, and further apply it to the case of a simple, yet paradigmatic
+                model of frustration,  namely the J1−J2  antiferromagnetic Heisenberg chain.  For this model we
+                provide clear evidence that our trial wave function faithfully describes both the short-range physics
+                (particularly in terms of ground state energy) and the long-range one expressed by the Luttinger
+                exponent,  and  the  central  charge  of  the  related  conformal  ﬁeld  theory,  which  govern  the  decay
+                of  correlations  and  the  scaling  of  the  entanglement  entropy,  respectively.   Finally  we  successfully
+                reproduce  the  incommensurate  correlations  developing  in  the  system  at  strong  frustration,  as  a
+                result of the ﬂexible representation of sign (phase) structures via complex weights.
+
+
+                     I.    INTRODUCTION                                        mapped onto.  Hence, the general form of the wave func-
+                                                                               tion reads:
+  Knowing the equilibrium state of quantum many-body                                                   |Ψ⟩ =∑        ψ(σ)|σ⟩                         (1)
+systems is one of the central problems of modern theoret-                                                        σ
+ical physics.  Similar to the classical case,  this problem
+can  be  generally  cast  in  the  form  of  the  evaluation  of               where,  for  a  lattice  of N  sites, |σ⟩  = |σ1,...,σN⟩  is
+a statistical sum over a number of conﬁgurations grow-                         the  eigenvector  of  e.g.   the Szi   operator  at  each  site i
+ing exponentially with the number of degrees of freedom,                       (σi  = ±1/2).    Providing  a  variational  wave  function
+and  addressed  with  a  stochastic  approach,  deﬁning  the                   ultimately  means  choosing  a  suitable  form  of  the  wave
+general strategy of quantum Monte Carlo (QMC) tech-                            function  coeﬃcients  (or  weights) ψ(σ) → ψ(σ;C)  de-
+niques [1,2].  In contrast to the classical case, however,                     pending  on  a  set  of  adjustable  parameters C  ={Cl},
+the statistical sum may have weights which are not pos-                        where  the  index l  is  here  used  to  enumerate  the  ele-
+itive deﬁnite (or may even be complex) leading to the so                       ments  of C.    Over  the  last  decades  many  variational
+called sign (or phase) problem [3]; the latter imposes the                     Ans¨atze  have  been  formulated  to  describe  the  ground-
+price of an exponentially large statistics (in the system                      state  physics  of  lattice  spin  models  escaping  the  reach
+size or in the inverse temperature) for reliable results to                    of unbiased QMC approaches.  A few examples are ma-
+be  obtained.   Such  a  fundamental  limitation  currently                    trix product states (MPS) [4,5], various tensor network
+impairs signiﬁcantly our understanding of strongly cor-                        states (TNS) [6,7], resonating valence bond (RVB) states
+related  fermionic  systems  (from  models  of  electrons  in                  [8, 9],  neural  network  quantum  states  (NNQS)  [10],  as
+solids  to  models  of  elementary  particles  in  relativistic                well as entangled-plaquette states (EPS) [11], which are
+quantum  ﬁeld  theory),  frustrated  quantum  magnetism,                       also known as correlated-product states (CPS) [12], and
+and bosonic quantum particles in gauge ﬁelds, to cite a                        constitute the focus of this work.  The crucial aspect for
+few examples.                                                                  the success of a variational Ansatz is its ability to repro-
+  In this context, a general alternative strategy is oﬀered                    duce the entanglement and correlations expected for the
+by the variational approach [2],  mostly focusing on the                       ground state of the Hamiltonian of interest.  The entan-
+ground state of the many-body problem of interest, and                         glement content and correlation properties of MPS and
+consisting  in  a  chosen  parametrization  (Ansatz)  of  the                  diﬀerent TNS have been extensively characterized [5] and
+ground-state wave function in terms of a reduced num-                          recognized as one of their main limitations, while other
+ber of parameters (polynomial in the system size).  In the                     variational states are more ﬂexible on the entanglement
+following, we shall specialize our discussion to S  = 1/2                      content [13].  An important bias, common to any varia-
+quantum spin models on a lattice, and to the correspond-                       tional form, is oﬀered by the speciﬁc parametrization of
+ing  bosonic  or  fermionic  Hamiltonian  that  they  can  be                  the wave function coeﬃcients ψ(σ), and in particular of
+                                                                                                                                                   2
+
+their sign structure, which generally becomes non-trivial
+when dealing with the ground state of a frustrated spin
+model [2].  In the case of RVB states the sign structure
+of  the  coeﬃcients  is  inherited  from  that  of  a  fermionic
+state  projected  onto  the  spin  Hilbert  space  to  provide
+the Ansatz [2]; only a few studies have dealt so far with
+the sign structure of NNQS, either imposing it a priori
+[10,14] or modeling it using an auxiliary neural network
+[15].
+  In  this  work  we  introduce  the  long-range  entangled-
+plaquette  states  (LR-EPS)  which  oﬀer  a  very  ﬂexible
+parametrization of highly entangled quantum spin wave
+functions.  The major strength of EPS in general relies on
+the possibility of explicitly correlating diﬀerent groups of
+lattice sites into plaquettes, expressingψ(σ) as a product
+of plaquette coeﬃcientsCp(σp), wherep is the plaquette
+index and σp  is the plaquette conﬁguration.  Designing
+the EPS Ansatz by considering overlapping (i.e.  entan-
+gled) plaquettes constitutes a fundamental aspect which
+will  be  discussed  in  the  following  section.   LR-EPS  are
+a natural generalization of the entangled-plaquette wave
+functions based on plaquettes of adjacent sites (hereafter
+referred as A-EPS) mostly adopted in previous works on                      FIG. 1.  Sketch of the variational Ans¨atze of interest to this
+the subject [11,16–23]. The idea of the LR-EPS Ansatz is                    work.  Here the colorful ellipses indicate plaquettes made of
+to consider plaquettes directly correlating clusters of ad-                 adjacent sites;  arcs indicate plaquettes composed of sites at
+jacent lattice sites at arbitrary distances.  This results in               arbitrary  distance;  and  ellipses  linked  by  arcs  indicate  pla-
+a potentially scale-invariant wave function which can ac-                   quettes composed of two non-overlapping clusters, each made
+curately capture long-range entanglement and eﬀectively                     of adjacent sites.  The various Ans¨atze represented here are:
+describe critical ground states (associated with quantum                    the cluster mean-ﬁeld one (a); the adjacent-site EPS (A-EPS)
+critical points, gapless ordered phases or extended criti-                  with plaquettes of size n = 2 (b),  and n = 3 (c);  the long-
+                                                                            range EPS (LR-EPS) with plaquettes of size n = 2 (d) and
+cal ones).  Moreover the use of complex  plaquette coeﬃ-                    n  =  4  (e);  and  the nLR-n′A-EPS  Ansatz  with n  =  2  and
+cientsCp(σp) allows one to reproduce various sign/phase                     n′ = 3 built via the combination of LR and adjacent-site pla-
+structures, turning the latter into a feature that can be                   quettes of size n and n′, respectively (f).
+fully optimized variationally.  Hence, the LR-EPS Ansatz
+marries the relative simplicity of the EPS concept with
+a high degree of ﬂexibility in coding the correlations and                  the basics of the EPS wave function, presents in detail the
+the sign structure of a quantum state.  Moreover, as any                    form of the LR-EPS Ansatz,  its parametrization of the
+EPS wave function, it can be systematically improved by                     sign structure, the optimization strategy, and the observ-
+increasing the size of the (long-range) plaquettes, as well                 ables relevant to this study; Sec.IIIshows a validation of
+as by combining adjacent-site and long-range plaquettes.                    the Ansatz in the case of the exactly solvable XX chain
+We ﬁrst validate our Ansatz in the case of the S = 1/2                      while Sec.IV, discusses our results for the     J1−J2 chain;
+XX chain.  Remarkably the ground state of this model,                       conclusions and perspectives are presented in Sec.V.
+along with that of other exactly solvable ones [24], is a
+LR-EPS, whose form our optimization algorithm is able
+to accurately reconstruct without any bias except for the                     II.    LONG-RANGE ENTANGLED-PLAQUETTE
+constraint of translational invariance.  This is proven by                          STATES: FORM, OPTIMIZATION AND
+our variational results being able to reproduce the exact                                            OBSERVABLES
+correlations and entanglement structure of the S = 1/2
+XX  chain  with  excellent  precision.   We  then  move  on                                  A.    Structure of the Ansatz
+to  the  frustrated J1−J2  chain,  for  which  our  Ansatz
+is shown to successfully reproduce the most challenging                        The EPS Ansatz amounts to parametrizing the wave-
+traits of the physics, namely the quantum phase transi-                     function weights as
+tion from gapless spin liquid to valence-bond crystal; and
+the appearance of incommensurate correlations as the de-                                          ψEPS(σ) =∏         Cp(σp)                      (2)
+gree of frustration is increased.  In particular we provide                                                       p
+extensive results for the evolution of entanglement prop-
+erties across the above cited transition.                                   where Cp(σp) are coeﬃcients associated with plaquettes
+The paper is structured as follows.  Sec.IIbrieﬂy recalls                   indexed with p and of size np, andσp = (σ1,p,...,σnp,p)
+                                                                                                                                                    3
+
+is the plaquette conﬁguration in the computational basis                     captured already with n = 2 (see Secs.IIIandIV). An-
+(j,p is the index of the j-th site of the p-th plaquette).                   other strategy for the improvement of the Ansatz that we
+In general terms, the plaquettes may have a completely                       shall pursue here is to combine both adjacent-site as well
+arbitrary geometry, although their size np  is necessarily                   as  long-range  plaquettes,  to  give  rise  to nLR-n′A-EPS
+limited  to∼ O(10),  due  to  the  exponential  growth  of                   (wheren (n′) is the size of the long-range (adjacent-site)
+the  parameter  space  with np.   Assuming  for  simplicity                  plaquettes,  with n′ > n)  exempliﬁed  in  Fig.1(f).   The
+that all plaquettes have the same size np  = n and that                      wave-function coeﬃcients of this Ansatz are deﬁned via:
+the  wave  function  contains M  of  them,  the  number  of                     ψnLR−n′A−EPS(σ) =ψnLR−EPS(σ) ψn′A−EPS(σ) .   (3)
+variational  parameters Cp(σp)  is M× 2n.  If non  over-
+lapping  (i.e.,  disentangled)  plaquettes  with n >  1  are                 The  latter  strategy  allows  one  in  principle  to  faithfully
+considered,  one  recovers  a  cluster  mean-ﬁeld  Ansatz  in                describen point correlations at all distances, also improv-
+which inter-plaquette correlations and entanglement are                      ing on local properties such as the energy of short-range
+fully  neglected  (see,  e.g.,  Fig.1(a)  for  plaquettes  of  2             interacting models.
+adjacent  sites).   The  crucial  aspect  of  EPS  is  that  pla-               In  the  particular  case  of  the  2LR-EPS  Ansatz  and
+quettes can be overlapped (i.e., entangled), introducing                     S  = 1/2 spins, for a N−site lattice M  = N(N− 1)/2
+entanglement and correlations over distances larger than                     plaquettes are formed by each pair of sites i and j, i.e.,
+the plaquette size.                                                          p  =  (ij)  in  Eq.  (2),  and  the  wave  function  coeﬃcients
+  Most of the literature on EPS [11,16,18–22,25] has                         can be explicitly rewritten as
+considered Ans¨atze based on M≤ N  overlapping pla-
+quettes ofn adjacent sites (nA-EPS), and improved them                          ψ2LR−EPS(σ) =∏Cij(σi,σj),
+systematically by increasing n (Fig.1(b,c)).  While the                                              i<j
+nA-EPS  Ansatz  is  asymptotically  exact  in  the  large n                         Cij(σi,σj) = exp(aij +b(1)
+limit, and any ﬁnite-n A-EPS is a valid variational choice,                                                        ij σi +b(2)ij σj +cijσiσj)(4)
+convergence of the results in the plaquette size is often                    establishing  a  link  with  what  goes  under  the  name
+not  achievable,  as  a  result  of  the  mentioned  exponen-                of  spin-Jastrow  Ansatz  in  the  previous  literature  [26].
+tial  cost  of  increasing n.   This  aspect  becomes  partic-               Therefore, our approach generalizes systematically spin-
+ularly  serious  in  the  vicinity  of  a  quantum  phase  tran-             Jastrow states, both in terms of the size of the plaquettes
+sition.   For  instance,  as  numerically  found  in  Ref.  [25],            that are explicitly correlated in the form of the Ansatz;
+an nA-EPS  Ansatz  with  partially  overlapping  uniform                     as well as via the use of complex plaquette coeﬃcients,
+plaquettes  generally  exhibits  a  ﬁnite  correlation  length               [see detail in Sec.II C]. It goes without saying that the
+(proportional ton), preventing the correct description of                    EPS Ansatz applies to any lattice geometry and to any
+the  critical  regime  at  ﬁxed n.   In  general,  the  extrapo-             number  of  spatial  dimensions  without  requiring  partic-
+lation of the results to the large-n limit is necessary to                   ular modiﬁcations.  The explicit correlations introduced
+correctly determine the ground state phase boundaries of                     within  all  pairs  of  clusters  allows  one  to  describe  long-
+a given model of interest [19,20].                                           range entanglement in any such situation.
+  An extremely simple alternative to the above scheme
+consists in ﬁxing the size of the plaquettes while playing
+with their geometry, which can be promoted to include                                   B.    Variational energy minimization
+(clusters of) sites at arbitrary distances [12,18].  In this
+way  correlations  can  be  established  directly  among  ar-                   Given the HamiltonianH, the variational optimum is
+bitrarily  distant  sites.   This  is  the  strategy  underlying             searched via imaginary-time evolution projected onto the
+the long-range EPS Ansatz that we consider here in or-                       space  of  states  compatible  with  the  variational  Ansatz
+der to tackle systems that develop a diverging correlation                   via  the  time-dependent  variational  principle  [27]  -  this
+length in their ground state.  In particular, we shall focus                 approach is equivalent to the so-called stochastic recon-
+on plaquettes with an even number of sites, n,  and es-                      ﬁguration scheme [2,10].  The variational energy to be
+tablish their geometry as composed of two clusters ofn/2                     minimized reads
+adjacent sites at an arbitrary distance from each other:
+this ultimately deﬁnes thenLR-EPS wave function as il-                                  ⟨H⟩ =⟨E(σ;C)⟩ =∑E(σ;C)P (σ;C)        (5)
+lustrated in Fig1(d,e). The   nLR-EPS clearly extends the                                                          σ
+nA-EPS, explicitly incorporating dominant n-site corre-                      where
+lations at all length scales.  Such an improvement occurs
+at a computational price now independent ofn, and poly-                                         P (σ;C) =  |ψ(σ;C)|2∑
+nomial in the system size.                                                                                        σ′|ψ(σ′;C)|2                   (6)
+  In  general,   the nLR-EPS  Ansatz  is  systematically
+improvable  upon  increasing n,  similarly  to  the  A-EPS                   and E(σ;C) is the energy estimator
+Ansatz.  However, unlike in the A-EPS Ansatz, this im-
+provement  procedure  is  not  a  priori  crucial,  since  the                               E(σ;C) =∑                      ψ(σ;C)               (7)
+long-range  physics  of  a  given  Hamiltonian  can  be  well                                               σ′⟨σ|H|σ′⟩ψ(σ′;C)
+                                                                                                                                                   4
+
+Introducing  the  logarithmic  derivatives  with  respect  to                NA,↑(σ) is, for the generic conﬁguration σ, the number
+the l-th variational parameters of the wave function co-                     of↑ spins on the A sublattice).
+eﬃcients                                                                        In order to tackle generic systems, in which the ground-
+                                          ∂ψ(σ;C)                            state signs are completely unknown, an ideal variational
+               Ll(σ;C) =       1ψ(σ;C)       ∂Cl   ,               (8)       Ansatz should therefore be able to reproduce a wide va-
+                                                                             riety of possible sign structures, and to do so in a contin-
+the gradient                                                                 uous manner, so that the sign structure can be a subject
+                                                                             of variational optimization.  In the EPS Ansatz the sign
+                     gl =⟨L∗lE⟩−⟨L∗l⟩⟨E⟩,                      (9)           ofψ(σ) is simply given by the product of the signs of the
+                                                                             plaquette  coeﬃcients Cp(σp),  introducing  a  fundamen-
+as well as the covariance matrix                                             tal bias on the possible sign structures that the Ansatz
+                 Sl,m =⟨L∗lLm⟩−⟨L∗l⟩⟨Lm⟩ ,               (10)                can realize.  Nonetheless it is a simple exercise to prove
+                                                                             that  the  Marshall  sign  structure  can  indeed  be  repro-
+the projected imaginary-time dynamics of the variational                     duced by the EPS Ansatz, as discussed in AppendixA.
+Ansatz is then described by the equation                                     From  the  point  of  view  of  the  numerical  optimization,
+                                                                             an EPS Ansatz with real  plaquette parameters (obeying
+                            ˙C =−S−1g .                           (11)       the dynamics governed by the equation Eq. (11)) should
+                                                                             in principle lead to changing the signs of the wave func-
+The simple form of the EPS Ansatz in Eq. (2) allows for a                    tion weights, so as to explore non-trivial sign structures
+straightforward calculation of the Ll’s, whose expression                    in a purely variational way.  However, in practice, a real
+reduces, forC ={Cp(σp)}, to                                                  coeﬃcientCp(σp) approaching zero (necessary for a sign
+                                                                             change) entails that the weight ψ(σ) of all the conﬁgu-
+                       LCp(¯σp) = δσp,¯σp                                    rationsσ compatible withσp on the p-th plaquette also
+                                     Cp(σp) .                      (12)      approaches  zero,  due  to  the  multiplicative  structure  of
+                                                                             the  EPS  Ansatz.   This  in  turn  makes  the  appearance
+Statistical sums over the conﬁgurations σ, contained in                      of theσp  conﬁguration in the update very rare, so that
+Eqs.  (5),  (9)  and  (10),  are  sampled  via  a  Monte  Carlo              an  enormous  statistics  has  to  be  accumulated  in  order
+scheme which makes use of Metropolis updates based on                        to properly sample the corresponding gradient (Eq. (9))
+the exchange of spins with opposite σz.  Hence, the total                    and covariance matrix (Eq. (10)).  A very simple strategy
+spin  along z,  set  to  0  in  the  initial  state,  is  conserved          to circumvent this issue is to extend the weights to the
+along  the  simulation.   Further  details  on  optimization                 complex plane by considering complex-valued Cp(σp) so
+strategies will be described in the next paragraph.                          that sign changes (orπ phase shifts) can be made without
+                                                                             ever crossing the origin:  this allows then for a full varia-
+                                                                             tional optimization of the phase structure of the Ansatz,
+        C.    Complex wave function coeﬃcients                               which is the strategy that we pursue in this study.  The
+                                                                             use  of  complex Cp(σp)  should  be  seen  as  an  extension
+  In  order  to  search  for  the  ground  state  of  frustrated             of  the  variational  space  in  order  to  be  able  to  recover
+magnetic  models  with  a  real-valued  Hamiltonian,  it  is                 the correct variational optimum which, for a real-valued
+crucial to be able to account for weightsψ(σ) of the wave                    Hamiltonian matrix,  should also be real up to a global
+function with positive as well negative sign [2].  The func-                 phase.   Our  variational  optimization  procedure  indeed
+tion sgn[ψ(σ)] deﬁnes the so-called sign structure  of the                   leads to states consistent with this scenario.
+state, and it is in general unknown.  In fact, one can ar-                      From  a  technical  point  of  view,  it  is  convenient  to
+gue that knowing it a priori  would result in being able                     parametrize the plaquette coeﬃcients in their polar de-
+to solve the ground state problem by using QMC tech-                         composition Cp(σp)  = Ap(σp)eiθp(σp)  This  allows,  for
+niques based on ground-state projection (such as Green’s                     example, to optimize the amplitudeA and phaseθ as in-
+function  Monte  Carlo  [2])  with  ﬁxed-node  constraints.                  dependent variables.  Also, one can optimize the phases
+Indeed, the sign structure of the ground state is known                      at ﬁrst while keeping the amplitudes ﬁxed and equal to
+to be trivial (all positive weights) when the oﬀ-diagonal                    one:  in doing so one produces a Monte Carlo dynamics
+elements of the Hamiltonian matrix⟨σ′|H|σ⟩ are semi-                         for the sampling of the statistical sums of Eqs. (5), (9)
+negative deﬁnite (Perron-Frobenius theorem), or can be                       and (10), where all conﬁgurations are equally probable.
+made so by an unitary transformation.  This is the case                      After a possible pre-optimization of the phases (achieved
+for  instance  of  antiferromagnetic  Hamiltonians  deﬁned                   when the variational energy ceases to decrease), the am-
+on  a  bipartite  lattice,  namely  containing  only  antifer-               plitudes  are  left  free  to  vary  (i.e.,  to  depart  from  their
+romagnetic  interactions  between  sites  belonging  to  dif-                initially   unit  value)  and  optimized  alongside  with  the
+ferent  sublattices  (A  and B):  in  that  case  the  unitary               phases.  In this way any nodal and sign structure com-
+transformation (amounting to aπ-angle spin rotation on                       patible with the Ansatz may emerge from the optimiza-
+all A spins) leads to a sign structure determined by the                     tion in an unbiased fashion.  Moreover, the introduction
+Marshall sign rule [28]:  sgn[  ψ(σ)] = (−1)NA,↑(σ) (where                   of spatial symmetries in the plaquette parameters can be
+                                                                                                                                                  5
+
+done  separately  for  the  amplitude  and  phase  variables,                 E.    Alternative variational Ans¨atze for quantum
+namely the functions Ap and θp can be made to depend                               spin models and comparison with LR-EPS
+on the plaquette p index in a diﬀerent way.  Explicit ex-
+amples will be provided in Sec.IV.                                             In this section we brieﬂy review some of the most popu-
+                                                                            lar variational states for lattice spin models, and contrast
+                                                                            their properties with those of our LR-EPS Ansatz.
+     D.    Correlation functions and entanglement                              The most successful example of a variational Ansatz is
+                             entropies                                      represented by matrix-product states (MPS), which rep-
+                                                                            resent the variational Ansatz optimized by the density-
+  The main focus of our present work is on the ability                      matrix renormalization group (DMRG) algorithm as well
+of the nLR-EPS Ansatz to correctly capture the correla-                     as other related techniques [4].  The MPS capture with
+tion and entanglement properties of quantum spin states                     impressive precision the physics of one-dimensional quan-
+with small (or even minimal, i.e., n = 2) plaquette size.                   tum  systems  with  entanglement  entropies  obeying  an
+All of the ﬁndings presented in this study concern one-                     area-law  scaling  with  subsystem  size,  including  possi-
+dimensionalS = 1/2 quantum spin models, described by                        ble  logarithmic  corrections.   Indeed  the  maximum  sub-
+spin operatorsSαi , whereα =x,y,z and the indexi runs                       system entanglement entropy that the Ansatz can allow
+on the lattice sites of a linear chain.  In the following we                for is given by logD where D is the linear dimension of
+shall present results for the spin-spin correlation function                the matrices composing the Ansatz and allows for its sys-
+                                    ∑                                       tematic improvement.  In this framework, only logarith-
+                   Cαα(r) =  1          ⟨Sαi Sαi+r⟩                  (13)   mic scalings of the entanglement entropy with subsystem
+                                N    i                                      size are tolerable in order to achieve a polynomial scaling
+                                                                            of the number of variational parameters with system size.
+and the related structure factor                                               The  direct  application  of  MPS  to  models  in  higher
+                                  ∑                                         spatial  dimension  is  in  principle  problematic.   In  fact,
+                 Sαα(k) =  1N         Cαα(r)eikr;                (14)       in this case, the D  parameter scales exponentially with
+                                   r                                        the  subsystem  size  even  in  the  case  of  area-law  states
+as  well  as  for  the  dimer  order  paremeter  deﬁned  as  in             [30]. This issue can be circumvented by generalizing MPS
+                                                                            to tensor-network states (TNS) [6],  which are suited to
+Ref.1as                                                                     study  the  physics  of  area-law  states  in  two  and  higher
+              DN = [D(N/2)−D(N/2− 1)]/2            (15)                     dimensions.  Like MPS, TNS can be systematically im-
+                                                                            proved  by  enlarging  the  number  of  parameters  with  a
+where                                                                       concomitant  polynomial  scaling  in  the  computational
+                                                                            cost; nonetheless TNS generally exhibit a ﬁnite correla-
+             ∑    [⟨(Si·Si+1)(Si+r·Si+r+1)⟩−⟨Si·Si+1⟩2] .                   tion length [31]; in several formulations (such as the cel-
+D(r) =  1N                                                                  ebrated projected entangled-pair states [7]) they do not
+               i                                                            allow for an eﬃcient exact calculation of the wave func-
+                                                                  (16)      tion  coeﬃcients  [32]  nor  for  an  eﬃcient  representation
+is  the  dimer-dimer  correlation  function.   Moreover  we                 of  quantum  states  with  faster  than  area-law  entangle-
+will  concentrate  on  the  2-R´enyi  entanglement  entropy                 ment scaling. Many Ans¨atze oﬀer valuable alternatives to
+R2(A) =− log(Trρ2A) where ρA  = TrB|Ψ⟩⟨Ψ| is the re-                        MPS/TNS with rather complementary properties.  A fa-
+duced  density  matrix  describing  the  subsystem A  after                 mous example is given by resonating valence-bond (RVB)
+having traced out the degrees of freedom of its comple-                     states [8], eﬃciently parametrized as projected Bardeen-
+mentB.  The purity Trρ2A can be conveniently calculated                     Cooper-Schrieﬀer (pBCS) states [33].  Their sign struc-
+as  the  expectation  value  of  the  SWAP  operator  of  the               ture descends from that of a fermionic determinant which
+conﬁguration  of  the A  subsystem  between  two  replicas                  provides  the  ground  state  of  a  BCS-like  Hamiltonian,
+of  the  whole  system  [29].   Denoting  with  σA  and σB                  and  as  such  it  can  be  highly  non-trivial.   As  a  conse-
+the conﬁgurations of the subsystems A and B in a state                      quence  the  pBCS  states  have  been  successfully  applied
+σ = (σA,σB) of the computational basis, one has                             to several frustrated models of quantum magnetism [2];
+                              ⟨ψ(σ′A,σB)ψ(σA,σ′B)⟩                          nonetheless  they  cannot  be  systematically  improved  in
+  Trρ2A =⟨SWAPA⟩2 =                                               (17)      their sign structure – although one may argue that they
+                                ψ(σA,σB)ψ(σ′A,σ′B)            2             could  be  combined  e.g.    with  complex-valued  Jastrow
+                                                                            factors  altering  both  the  amplitude  and  sign  structure
+where the two-replica statistical average⟨...⟩2 is deﬁned                   of  the  coeﬃcients.   More  recently  the  ability  of  neural
+as                                                                          networks to reproduce a function of many variables has
+                      ∑                                                     been  exploited  to  parametrize  in  this  form  the  weights
+   ⟨...⟩2 = ∑               |ψ(σA,σB)|2|ψ(σ′A,σ′B)|2(...) .                 ψ(σ;C), deﬁning the Ansatz called neural-network quan-
+             σA,σB   σ′A,σ′B                                                tum  states  (NNQS)  [10].   The  latter  proves  to  be  very
+                                                                  (18)      eﬀective both for unfrustrated [10] as well as frustrated
+                                                                                                                                                     6
+
+models of magnetism, with a ﬁxed sign structure [14] or
+by using complex coeﬃcients [32].  Ref. [15] recently ex-
+plored the possibility of parametrizing the signs by using
+a  dedicated  neural  network,  but  without  complexiﬁca-
+tion of the coeﬃcients.  NNQS as formulated in Ref. [10]
+can be systematically improved by increasing the depth
+of the neural network, although networks beyond single-
+layer ones do not allow for an eﬃciently calculable form
+of the coeﬃcients (see Ref. [14] for a multi-layer convo-
+lutional network representation).  LR-EPS with complex
+coeﬃcients  appear  as  a  valuable  alternative  to  all  the
+above  variational  schemes,  because  of  the  relative  sim-
+plicity of their structure and the ﬂexibility of their for-
+mulation, with correlations and long-range entanglement
+explicitly built in.  EPS come with a large variety of im-                    FIG.  3.   Ground  state  2-R´enyi  entanglement  entropy  as  a
+provement schemes (e.g., extension of the plaquette sizes,                    function  of  the  subsystem  size l  for  a  XX  chain  with N  =
+combination of long-range and adjacent-site plaquettes)                       62 sites (upper panel).  The error of the 2LR-EPS estimates
+as well as with the possibility to achieve a full variational                 relative to the exact ones is shown in the lower panel.  Lines
+optimization of the sign structure (within the structures                     are guides to the eye.
+compatible  with  the  Ansatz)  by  generalizing  it  to  the
+phase structure of a complex wave function, as described
+above.                                                                        so that its ground state  wave function has all  positive-
+                                                                              deﬁned  coeﬃcients.    One  can  therefore  search  for  its
+                                                                              ground  state  in  the  form  of  a  LR-EPS  with  real  coef-
+     III.    VALIDATION OF THE ANSATZ: XX                                     ﬁcients.  In the context of LR-EPS, the case of the XX
+                               CHAIN                                          chain is in fact extremely special, because the exact coef-
+                                                                              ﬁcients of the fermionic ground state, given by the Slater
+  A ﬁrst validation of our approach comes from the case                       determinant, can be recast, in the form of a Vandermonde
+of the S = 1/2 XX chain, with Hamiltonian                                     determinant [24], as
+                H =−J∑          (SxiSxi+1 +Sy          )             (19)                                   [π           ](2σi+1)(2σj+1)/4     (20)
+                                                iSyi+1                           ψXX(σ) =N∏             sin
+                            i                                                                      i<j        N (j−i)
+
+                                                                              whereN  is  a  normalization  factor.   It  is  immediate  to
+                                                                              recognize  that  the  above  espression  is  fully  compatible
+                                                                              with that of the 2LR-EPS Ansatz, Eq. (4).  In fact the
+                                                                              2LR-EPS  form  encompasses  an  entire  family  of  many-
+                                                                              body  wavefunctions,  such  as  the  exact  ground  state  of
+                                                                              one-dimensional bosons or fermions with inverse-square
+                                                                              interaction potential [35], the exact ground state of the
+                                                                              Haldane-Shastry  model  [36, 37],  or  the  Laughlin  wave-
+                                                                              function [12], to cite a few relevant examples.
+                                                                                 In the speciﬁc case of the XX chain, the ground-state
+                                                                              physics  features  a  critical  Luttinger-liquid  phase  with
+                                                                              algebraically  decaying  correlations Cxx(yy) ∼ r−1/(2K)
+                                                                              with Luttinger liquid exponent K  = 1 [38], and a loga-
+                                                                              rithmic scaling of the entanglement entropy of a subsys-
+                                                                              tem of linear size l:
+
+FIG. 2.  Ground state spin-spin correlation function of an XX                                     R2(l) = c4 log(l) +c1 +...                  (21)
+chain withN = 62 sites (upper panel).  The error of the 2LR-
+EPS estimates relative to the exact ones is shown in the lower                with c1  a  non  universal  constant  and c  =  1  giving  the
+panel.  Lines are guides to the eye                                           central charge of the related conformal ﬁeld theory [39]
+                                                                              (the missing terms are subdominant corrections).  These
+  which is exactly solvable by mapping it to free fermions                    traits are in fact universal to many one-dimensional sys-
+via  the  Jordan-Wigner  transformation  [34].   Here  and                    tems admitting a description as a Luttinger liquid [38],
+throughout the rest of the paper we consider chains with                      whose  scale-free,  critical  nature  is  nicely  captured  by
+periodic boundary conditions.  This Hamiltonian is not                        the spatial structure of correlations inscribed in the LR-
+frustrated  and  satisﬁes  the  Perron-Frobenius  theorem,                    EPS Ansatz.  Indeed Jastrow wave functions (to which
+                                                                                                                                                 7
+
+a real-valued 2LR-EPS can be specialized) have already                      α> 0.5.  Indeed the sign pattern of oﬀ-diagonal correla-
+been assessed in the past as very eﬃcient descriptions of                   tions Cxx(yy)(r) is related to the mutual signs of coeﬃ-
+Luttinger-liquid  phases  of  both  interacting  bosons  and                cients corresponding to conﬁgurations connected by two
+fermions [40,41].                                                           spin ﬂips at distance r.  Indeed,
+  Here we use the simplest form of the Ansatz, namely
+a 2LR-EPS where we enforce translational symmetry, so                             ⟨S+i S−i+r +S−i S+i+r⟩ =∑ψ∗(σ)ψ(σi,i+r)        (23)
+that onlyO(N) variational parameters are required.  A                                                           σ
+very  high  accuracy  can  be  obtained  for  both  the  oﬀ-                where σi,i+r  corresponds  to  the σ  conﬁguration  with
+diagonal  spin-spin  correlation  function Cxx(r)  [Fig.2]                  ﬂipped i-th and (i +r)-th spins.  Therefore, oﬀ-diagonal
+and the 2-R´enyi entropy [Fig.3].  In particular it is re-                  correlations  with  a  non-trivial  sign  pattern  are  conse-
+markable  to  see  that,  for  the  energy,  the  error  relative           quence of the sign structure of the wave function coeﬃ-
+to  the  exact  results  is  less  than  10−8;  in  fact  slightly          cients.  A closer look at the ground-state sign structure of
+lower than the statistical error that we have on the en-                    model (22) has been oﬀered in Ref. [49], pointing out that
+ergy estimator itself.  This means that, for all purposes,                  a Marshall sign for a two-sublattice structure ABAB...
+our optimization algorithm ﬁnds the absolute minimum                        appears at weak frustrationα≪ 1, while a Marshall-like
+of the variational energy, and that our accuracy on the                     sign  with  sublattice  structure ABBA...  emerges  in  the
+reconstruction of the ground state is only limited by the                   opposite limit α≫ 1.  For intermediate values α∼O(1)
+statistical uncertainty.  The relative accuracy of the LR-                  a deﬁnite sign structure could not be identiﬁed, and most
+EPS  predictions  remains  rather  good  (≲  10−3  for  cor-                likely it evolves with α along with the incommensurate
+relations, ≲  10−4  for  the  entanglement  entropy)  when                  correlations.
+looking at long-distances, without any signiﬁcant degra-                       It is instructive to remind the reader that the mean-
+dation of our estimates being observed for increasing r,                    ﬁeld (MF) solution of the problem gives a wavefunction
+or l.
+                                                                                            |ΨMF⟩ =⊗j(|↑j⟩ +eiQrj|↓j⟩)              (24)
+
+                     IV.  J1 −J2 CHAIN                                      where Q = π  for α < 1/4 and Q = cos−1[−1/(4α)] for
+                                                                            α> 1/4.  Therefore dressing the MF wavefunction with a
+              A.    Model and phase diagram                                 real correlation term (e.g.  of the Jastrow type) would al-
+                                                                            ready produce non-trivial incommensurate correlations.
+  A more stringent test of our Ansatz is provided by the                    Nonetheless the exact solution of the ground-state prob-
+frustrated antiferromagnetic J1−J2 chain whose Hamil-                       lem of a time-reversal invariant Hamiltonian (such as the
+tonian is                                                                   one  under  investigation)  is  given  by  a  state|Ψ0⟩  that
+                    ∑                      ∑                                can only possess a time-reversal invariant total momen-
+           H =J1         Si·Si+1 +J2            Si·Si+2,        (22)        tum  –  namely,  under  a  translation Tδ  of  a  distance δ,
+                      i                      i                              Tδ|Ψ0⟩  = eiPδ|Ψ0⟩  with P   =  0  or π.    On  the  other
+                                                                            hand, projecting the above mean-ﬁeld state onto the sec-
+This  model  features  a  very  rich  phase  diagram  upon                  tor at zero total magnetizationPSz=0|ΨMF⟩ produces a
+changing  the  degree  of  frustration α  = J2/J1.   At  low                state which has a momentum P  =NQ/2 (because upon
+frustration, its ground state realizes a gapless phase (de-                 translation  of δ  sites  the N/2↓  spins  produce  a  phase
+scribed  as  a  Luttinger  liquid)  continuously  connected                 factor  exp(iNQδ/2)).   This  situation,  however,  results
+to  its  unfrustrated  limit J2  =  0.    When α  = αc  =                   in a ground-state wave function leading to both incom-
+0.241167.... [42] the system undergoes a quantum phase                      mensurate correlations and an unphysical breaking of the
+transition to a gapped, valence-bond crystal (VBC) with                     time-reversal  symmetry  (i.e.,  the  ground  state  remains
+spontaneous dimerization.  Beyond the exactly solvable                      complex-valued). Conversely, since our optimized Ansatz
+Majumdar-Ghosh (MG) point α = 1/2 [43], correlations                        is essentially real (see discussion in Sec.IV B,IV C 2, and
+start  developing  an  incommensurate  structure  [44–47]                   Appendix B) the emergence of incommensurate correla-
+with a pitch vector that evolves continuously towardsπ/2                    tions discussed in this work cannot be due to the above
+asα increases.  After its seminal numerical investigations                  scenario.
+via DMRG [44–46], Eq. (22) has been successfully inves-
+tigated in the more recent past with RVB states [48], as
+well as with NNQS [15].                                                         B.    Validation of the Ansatz:  comparison with
+  In order to capture the rich phenomenology correctly                                                 exact results
+with a variational approach,  it is crucial to use a wave
+function  with  a  ﬂexible,  continuously  adjustable  sign                    In light of the above observations, the 1dJ1−J2 model
+structure.    This  is  clearly  evidenced  by  the  fact  that             oﬀers  a  rather  challenging  testbed  for  our  variational
+correlation functions can exhibit diﬀerent sign patterns,                   Ansatz.  In the following we shall check the accuracy of
+going from the staggered one (related to a pitch vector                     our results against exact ones by comparing ground-state
+φ = π) for small α to incommensurate sign patterns for                      energies and correlation functions. First of all, in the case
+                                                                                                                                                   8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  4.   Ground  state  spin-spin  correlation  function  for  a
+chain of N  = 40 sites governed by the J1−J2  Hamiltonian
+in the unfrustrated case (i.e., J2  = 0).  The dashed line is a
+guide to the eye.
+
+
+of  the  unfrustrated  Heisenberg  chain  (J2  =  0)  the  op-
+timization of complex-valued LR-EPS reproduces faith-
+fully the physics of the system:  when, for instance, the
+calculation starts from a state with random coeﬃcients
+of unit norm (i.e., Cp(σp) =Ap(σp)eiθp(σp) with θp(σp),
+and Ap(σp) initially chosen as a random phase between
+0  and  2π,  and  1,  respectively),  the  optimization  algo-              FIG. 5.  Ground-state energy estimates obtained with various
+rithm is capable of ﬁnding eﬃciently the Marshall sign                      EPS  Ans¨atze  (upper  panel),  and  their  error  relative  to  the
+structure, as witnessed by the correct sign pattern recon-                  exact result (lower panel) as a function ofα.  The system size
+structed for the correlation function C(r) =∑                               is N = 16.  Lines are guides to the eye.
+                                                            αCαα(r)
+in Fig.4.  This shows that the variational search of the
+sign structure, when compatible with the LR-EPS multi-
+plicative form, can indeed be eﬃciently performed. More-                    number of variational parameter by a factor of about 3.5
+over, our estimates are in very good agreement with nu-                     or 9.5, respectively).  Nonetheless the minimal 2LR-EPS
+merically exact QMC results based on the stochastic se-                     wave function is already capable of reproducing the non-
+ries expansion [1].  We note that, by means of a  nA-EPS                    trivial and α-dependent sign pattern of the correlations
+wave function explicitly including the Marshall signs, one                  as shown in Fig.6.  In our view, this oﬀers valuable evi-
+may  achieve  for  the  present  model  and  system  size  an               dence of the fact that our simplest wavefunction can de-
+accuracy on the ground state energy similar to that ob-                     scribe the diﬀerent physical regimes of the model in ques-
+tained with the 2LR-EPS, when n is as large as 12− 14                       tion, without the need to further enrich its parametriza-
+sites (i.e., via a considerably larger number of variational                tion.  Therefore we shall focus on this wavefunction for
+parameters than in the 2LR-EPS case).                                       the study of larger system sizes, further reducing its vari-
+  Results  at  ﬁnite  frustration  compared  with  exact  di-               ational parameters by imposing symmetries (see below).
+agonalization ones are reported in Fig.5and6.  In par-                         A further signiﬁcant test of the quality of our results
+icular,  Fig.5(upper panel) shows the    α dependence of                    is  oﬀered  by  the  real  vs.   complex  nature  of  the  wave-
+the  variational  energy  of  diﬀerent  LR-EPS  states  for  a              function coeﬃcients.  Randomly choosing pairs of basis
+N  = 16 chain with periodic boundary conditions.  The                       states|σ⟩  and|σ′⟩  we  ﬁnd  that  the  ratio  of  their  co-
+simplest Ansatz that we test is the 2LR-EPS one, where                      eﬃcients ψ2LR−EPS(σ)/ψ2LR−EPS(σ′)  is  a  real  number
+we  do  not  impose  any  symmetry,  namely  we  optimize                   (whenever both coeﬃcients are larger than machine pre-
+2N(N− 1)  independent  complex  coeﬃcients.   We  ob-                       cision in modulus).  This is a direct proof that the vari-
+serve  that  the  2LR-EPS  Ansatz  remains  very  accurate                  ational  optimization  of  the  complex  Ansatz  is  able  to
+(with relative errors in the 0.1% range) up to α≃ 0.5.                      eventually align the phases of all the wavefunction coeﬃ-
+For larger values of α the precision degrades, with rela-                   cients (modulo π), returning a real valued wavefunction
+tive errors rising to the 1% level) – yet the Ansatz can be                 up to an irrelevant global phase.  This oﬀers additional
+systematically improved by moving to the 4LR-EPS or to                      evidence that the strategy of producing non-trivial sign
+the mixed long-range/adjacent-site 2LR-8A-EPS Ansatz                        structure by optimizing a complex wavefuction is success-
+(i.e., by increasing, if no symmetries are considered, the                  ful.
+                                                                                                                                                   9
+
+                                                                             accurate (see Fig.5).  In the mentioned case we ﬁnd that
+                                                                             the 2LR-EPS Ansatz yields a ground state energy char-
+                                                                             acterized by an error relative to the DMRG estimate [50]
+                                                                             of approximately 0.76%.  When the 2LR-EPS Ansatz is
+                                                                             improved by means of the 10A-EPS one resulting in the
+                                                                             2LR-10A-EPS Ansatz such a relative error decreases to
+                                                                             approximately 0.37%.
+
+
+
+                                                                                     1.    Spin-spin correlations in the gapless phase
+
+                                                                                Throughout  the  gapless  phase α ≤ αc,  2-point  cor-
+                                                                             relations  exhibit  a  power-law  decay  as d(r|N)−1  [with
+                                                                             the  chord  length d(r|N)  =  (N/π) sin(πr/N)].   The  lat-
+                                                                             ter  is  the  only  one  compatible  with  SU(2)  symmetry
+                                                                             for  a  gapless  Luttinger  liquid.   Indeed,  when  mapping
+                                                                             the  spin  model  to  a  hardcore  boson  chain,  the  predic-
+                                                                             tions  of  Luttinger  liquid  theory  for  the  decay  of  the
+                                                                             oﬀ-diagonal correlation function⟨S+i S−i+r⟩ =⟨b†ibi+r⟩∼
+                                                                             d(r|N)−1/(2K), and of the diagonal correlation function
+FIG.  6.    Ground-state  spin-spin  correlation  function  for  a           ⟨SziSzi+r⟩ =⟨(ni− 1/2)(ni+r− 1/2)⟩∼ d(r|N)−2K  [51]
+chain of N  = 16 sites governed by the J1−J2  Hamiltonian,                   must coincide in the presence of SU(2) symmetry, hence
+and for various values of the frustration parameter α.  Lines                the value K  = 1/2 for the Luttinger exponent.  A more
+are guides to the eye.                                                       detailed analysis [42] points out the existence of a multi-
+                                                                             plicative logarithmic correction to the power-law decay,
+                                                                             in  the  form √log(r/r0)λ0,  where r0  and λ0  are  coeﬃ-
+C.    Correlations and entanglement on larger lattices                       cients  continuously  depending  on α.   Both  coeﬃcients
+                                                                             vanish as one approaches the critical point with the con-
+                                                                             straint−λ0 lnr0→ 1, so that the logarithmic correction
+  Having validated our Ansatz for the frustratedJ1−J2                        disappears in the same limit.  Fig.7shows the absolute
+chain  for  a  small  lattice  size,  we  move  on  to  studying             value of the spin-spin correlation multiplied by the chord
+the  physics  of  the  same  chain  for  larger  lattices  (up  to           length forα = 0, andα =αc, as a function of the square
+N  = 80).  Our goal is to show that the LR-EPS Ansatz                        root of the logarithm of the chord length.  The expected
+is a very good tool to study fundamental features of the                     logarithmic  correction  is  evident  for α  =  0,  and  essen-
+correlations  and  the  entanglement  of  the  ground  state
+of the system, and their evolution across the phase dia-
+gram of the model.  Throughout this section we special-
+ize our attention to a 2LR-EPS Ansatz with coeﬃcients
+Cij(σi,σj) =Aij(σi,σj)eiθij(σi,σj) where, without loss of
+generality, we consider i < j.  We parametrize the spa-
+tial dependence of both amplitudesAij and phasesθij in
+terms of the coordinate i of the ﬁrst site and of the dis-
+tance between the sites d =j−i.  In order to reduce the
+number  of  variational  parameters,  we  chose  the  depen-
+dence on (i,d) to be periodic of period (pi,pd).  All the
+results for lattices of size N > 16 and in particular those
+in the following sections are obtained via wave functions
+with periods (pi,pd) = (2,N) for the amplitudes (allow-
+ing to reproduce correlations at all distances, and a pos-
+sible spontaneous dimerization of the lattice) and (N, 2)
+for the phases (allowing to describe relevant sign patterns
+with a number of phase parameters linear in N, as dis-                       FIG.  7.   Absolute  value  of  the  ground-state  spin-spin  cor-
+cussed in AppendixA). Further insight into the accuracy                      relation  function  of  the J1− J2  chain  with N  =  80  sites
+of the 2LR-EPS Ansatz on large lattices can be obtained                      |C(r,N  = 80)| multiplied by the chord length d(r|N  = 80),
+by comparing our estimated ground state energies for the                     and plotted as a function of the square root of the logarithm
+J1−J2 model with DMRG results.  As an example, here                          of the latter.  Inset: |C(r,N  = 80)| versus d(r|N  = 80); the
+we focus on a chain of 80 sites and α = 0.7, i.e., in the                    line  is  a  ﬁt  to  the  corresponding  numerical  data  (see  text).
+parameter region where the Ansatz is quantitatively less                     Estimates are obtained with the 2LR-EPS Ansatz.
+                                                                                                                                                      10
+
+tially  absent  at  the  transition  point:  hence  the  simple
+2LR-EPS Ansatz is fully capable of capturing this subtle
+aspect.  Furthermore, a power-law ﬁt of the correlations
+as a function of the chord length for α = αc  (see inset
+of  Fig.7)  leads  to  a  value  of  the  Luttinger  parameter
+in  agreement  with  the  theoretical  expectation.   Indeed,
+our estimated value of K  is 0.497(5).  For α > αc, cor-
+relations  turn  to  an  exponential  decay,  albeit  with  an
+exponentially  divergent  correlation  length  for α→ α+c
+[45], introducing very signiﬁcant ﬁnite-size eﬀects.
+
+
+
+   2.    Incommensurability in the correlations for α> 1/2
+
+   The incommensurability developing in the correlations                       FIG. 9.  Pitch vector of correlations as a function of α.  Esti-
+for α > 1/2 is best seen in the structure factorS(k) =
+∑                            8.  There, one clearly observes                   mates  obtained  via  the  2LR-EPS  variational  wave  function
+   αSαα(k) plotted in Fig.                                                     for  a  chain  with N   =  80  are  compared  with  DMRG  re-
+that  the  peak  at π,  characteristic  of  N´eel-like  correla-               sults  from  Refs.  [45, 46]  and  with  the  classical  result     φ  =
+tions dominant up to α = 1/2, splits into two peaks for                        arccos(−1/(4α)).
+α> 1/2, and the twin peaks move continuously towards
+the  values π/2  and  3π/2  as α  increases.   In  Fig.9we
+compare  the  pitch  vector  of  correlations φ  namely  the
+position of the left peak in Fig.8) obtained in this work                      tive test based on spin currentsJij =i⟨S+
+with previous DMRG results from Refs. [45,46] as well                          whose  average  value  should  be  zero  on  a  time-reversali S−j −S−i S+j⟩,
+as with the MF prediction.  The agreement between our                          invariant  wavefunction,  and  ﬁnite  otherwise.   Our  op-
+estimates and the DMRG ones is acceptable, taking into                         timized  wavefunctions  give  a  null  value  of  the  currents
+account that the DMRG results are obtained with open                           (within  the  statistical  error  bar)  for  all  values  of α,
+boundary conditions and diﬀerent system sizes than ours.                       strongly suggesting the real-valuedness of all coeﬃcients.
+In general, we consider the successful description of the                      This test is highly non-trivial, as it clearly indicates that
+development of incommensurate helimagnetism at short                           the variational optimization exploits the complex nature
+range as a signiﬁcant achievement of our Ansatz, consid-                       of  coeﬃcients  of  our  Ansatz  to  introduce  incommensu-
+ering that it is not accompanied by an obvious breaking                        rate correlations beyond the reach of a MF-based Ansatz
+of time-reversal invariance.  Testing that the phases of all                   (see Fig.9and previous discussion in Sec.IV A).
+coeﬃcients in the optimized wavefunction are equal mod-
+ulo π is prohibitive when considering the system sizes of
+interest in this section.  Therefore we opt for an alterna-
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               FIG.  10.   Ground-state  dimer  order  parameter  for  diﬀerent
+FIG. 8.  Ground-state spin structure factor for diﬀerent values                system sizes estimated via the 2LR-EPS Ansatz.  Inset:  Same
+of  the frustration  parameter α.  Estimates  obtained via  the                quantity as a function of the inverse system size for α = αc
+2LR-EPS variational wave function for a chain with N = 80.                     and α  =  0.3  Lines  are  ﬁts  to  the  corresponding  numerical
+Lines are guides to the eye.                                                   data.
+                                                                                                                                                  11
+
+                           3.    VBC order
+
+  The appearance of VBC order for α >αc can be eﬃ-
+ciently captured by the dimer order parameterDN, de-
+ﬁned in Eq. (15).
+  We showDN  for various system sizes as a function of
+α  in  Fig.10,  observing  that  it  marks  quite  clearly  the
+VBC transition.  In particular the dimer-dimer correla-
+tion  function  exhibits  a  decay  as D(r) ∼ r−1  at  long
+distances  in  the  gapless  phase,  so  that  we  expect  that
+DN∼N−1 in this phase:  this is indeed observed in the
+inset  of  Fig.10for     α  = αc,  whereas  for α  =  0.3 > αc
+one observes thatDN  extrapolates to a small but ﬁnite
+value.
+
+                                                                             FIG. 12.  Finite-size central charge estimator deﬁned in the
+            4.    Scaling of the entanglement entropy                        main text as a function ofα.  Estimates are obtained with the
+                                                                             2LR-EPS wave function.
+  We conclude our analysis of the 2LR-EPS results for
+the J1−J2  chain  with  a  study  of  the  R´enyi  entangle-                    In  order  to  further  contrast  the  gapless  and  gapped
+ment entropy.  Considering a total system of size N, in                      regime  using  the  entanglement  entropy,  we  concentrate
+the gapless phase α<αc the entanglement entropy of a                         on  the  diﬀerence RN′−N
+subsystem of linear size l is expected to scale as                           (c/4) log(N′/N), which allows one to obtain a ﬁnite-size2          = R2(N′/2)− R2(N/2) ≃
+
+               R2(l;N) = c                                                   estimate of the central charge as
+                              4 logd(l|N) +c1 +...            (25)
+where  again c  =  1,  and c1  is  a  non-universal  constant                                       cN′,N =   4RN′−N2
+[39] - extending Eq. (21) to account for ﬁnite-size eﬀects.                                                     log(N′/N)                       (26)
+On the other hand in the gapped VBC phase the entan-                         while eliminating the size-independent subleading correc-
+glement entropy saturates to a constant (which takes a                       tions to the dominant logarithmic scaling (in the gapless
+value≈ (c/4) log(ξ) close to the critical point), exhibiting                 phase, see Eq. (25)) [52].  Fig.12shows         c80,40 as a func-
+therefore an area law. In particular the correlation length                  tion of the frustration parameter. The transition between
+is minimal at the MG point, whereR2(l)→ log 2.  Fig.11                       the gapless and the gapped phase is clearly signalled by
+shows that all these features are very well captured by                      the drop of the central charge estimator from values close
+the 2LR-EPS Ansatz, and in particular the universality                       to unity to vanishing values.  On the other hand the esti-
+of the central charge throughout the gapless phase.                          mator increases again for largeα, consistent with the fact
+                                                                             that, in the limit α→∞, the J1−J2 model reproduces
+                                                                             two decoupled Heisenberg chains with c = 1.
+
+
+
+                                                                                                  V.    CONCLUSIONS
+
+                                                                                We  have  discussed  a  very  ﬂexible  variational  Ansatz
+                                                                             (the long-range entangled-plaquette state or LR-EPS) for
+                                                                             strongly interacting quantum lattice models, in which ex-
+                                                                             plicit quantum correlations within (clusters of) sites are
+                                                                             introduced  coupling  them  at  all  distances  into  overlap-
+                                                                             ping plaquettes.  This Ansatz generalizes both the well-
+                                                                             known  Jastrow  Ansatz  (including  two-site  correlations)
+                                                                             [26] as well as the adjacent-site EPS Ansatz, and oﬀers
+                                                                             the  possibility  of  combining  both  forms  of  overlapping
+                                                                             plaquettes  in  the  same  wave  function.   Moreover,  the
+FIG. 11.  2-R´enyi entanglement entropy for an 80-site chain                 use  of  complex  coeﬃcients  opens  the  possibility  of  re-
+as a function of the logarithm of the chord length d(l|N), l                 producing  non-trivial  sign  (phase)  structures  emerging
+being  the  subsystem  size.   The  dashed  (dotted-dashed)  line            naturally from the variational optimization without any
+is a ﬁt to the numerical data with α = αc  and α = 0.  Data                  explicit bias.  We have demonstrated the eﬀectiveness of
+shown are obtained with the 2LR-EPS wave function.                           this Ansatz in the case of the frustratedJ1−J2 quantum
+                                                                                                                                                12
+
+spin chain:  there we show that it captures both the uni-                   relationship  between  a  vector  potential  and  the  ﬂux  of
+versal  long-wavelength  features  of  the  gapless  phase  of              the resulting magnetic ﬁeld – diﬀerent parametrizations
+the model (central charge and Luttinger exponent of the                     of  Marshall-like  signs  can  be  viewed  as  diﬀerent  gauge
+corresponding ﬁeld theory); as well as the appearance of                    choices.
+incommensurate short-range correlations at strong frus-                       The  simplest  scheme  representing  Marshall-like  signs
+tration.                                                                    within a 2LR-EPS amounts to considering that the phase
+  As it currently stands,  our Ansatz can be systemati-                     of each plaquette, θij(σi,σj),  only depends on the con-
+cally  improved  by  increasing  the  size  of  the  plaquettes             ﬁguration of one spin, and it reads
+(either long-range ones or adjacent-site ones) – this im-                                                            σi + 1
+provement strategy is limited, as it introduces a concomi-                                       θij(σi,σj) = π
+tant  exponential  growth  of  the  variational  parameters.                                                     Ni     2                        (A1)
+However, our ﬁndings show that improving the Ansatz is                      if site i belongs to sublattice A or θij(σi,σj) = 0 other-
+not crucial to capture the long-range physics, which is al-                 wise; here and in the following of this Appendixσi =±1
+ready accounted for by using minimal (2-site) long-range                    is two times the eigenvalue of the Szi  operator, andNi is
+plaquettes.  Further approaches making the Ansatz sys-                      the number of (ij) plaquettes for which site i is chosen
+tematically improvable with a polynomial growth of the                      as reference site.  This requires therefore the phase of the
+parameters are currently under investigation.  Addition-                    plaquette to depend on the absolute position of at least
+ally,  the  success  of  our wave  function  in reconstructing              one of its sites, leading to∼O(N) parameters.  Such a
+non-trivial sign structures variationally suggests its po-                  requirement is fully compatible with the choice of mod-
+tential  application  to  other  models  of  frustrated  quan-              ularity of the phases that we made in the study of our
+tum magnetism, especially focusing on quantum critical                      largest lattices.
+points for which a scale-free variational form is particu-                    Alternatively Marshall-like signs can be enforced at the
+larly well suited.  It would also be very tempting to ap-                   level of each pair:
+ply this Ansatz to lattice models of strongly correlated
+fermions, whose nodal surface becomes the object of vari-                    θij(σi,σj) =πN(ij)
+ational optimization when using complex coeﬃcients.                                              A,↑  = π2 [(σi+1)δi,A+(σj +1)δj,A]  (A2)
+
+                                                                            where N(ij)A,↑  = π2 [(σi + 1)δi,A + (σj + 1)δj,A] is the num-
+                 ACKNOWLEDGEMENTS                                           ber of↑ spins on the sites of the (ij) plaquette belonging
+  We thank D. Vodola, A. Angelone and G. Misguich for                       to  sublattice A  (δi,A  =  1  if i  belongs  to A  and  0  oth-
+                                                                            erwise).  Then one can easily show that, up to a global
+insightful discussions.  TR, and FM acknowledge support                     phase factor:
+from the F´ed´eration de Recherche Andr´e-Marie Amp`ere                                          ∑
+(FRAMA). Computer calculations have been performed                          sgn[ψ(σ)] =eiπ2        i<j(σiδi,A+σjδj,A) =eiπ2 (N−1)(2NA,↑−N)
+on the PSMN cluster of the ENS de Lyon.                                                  =e−iπNA,↑eiπN2/2                                    (A3)
+
+                                                                            which is precisely the Marshall sign (up to the constant
+  Appendix A: EPS Ansatz and Marshall-like signs                            phase factor eiπN2/2).  Here we have used the fact that
+                                                                            N,  being  composed  of  two  sublattices,  is  even,  so  that
+  In  the  following  we  show  that  our  simplest  Ansatz                 πNA,↑N  is an integer multiple of 2π.  We then observe
+(namely  the  2LR-EPS  one)  is  fully  compatible  with                    that,  in  order  to  reproduce  the  Marshall-like  sign,  the
+Marshall-like sign structures, namely sign structures de-                   phase of the coeﬃcient eiθij  must be able to distinguish
+pending uniquely on the parity of the number of↑-spins                      between AA plaquettes (both sites belonging to A) and
+on one of two (arbitrary) sublattices A and B  of equal                     BB plaquettes (both sides belonging toB); and between
+size in which the lattice has been decomposed.  A Mar-                      AB and BA plaquettes.  For arbitrary geometries of the
+shall sign rule withABAB... sublattice structure is exact                   A and B  sublattices, this requires the phases θij  to de-
+in theJ2→ 0 limit.  Yet a Marshall-like sign with a sub-                    pend  on  the  absolute  positions  of  both  sites,  increasing
+lattice structure of the kind ABBA... – or with a longer                    substantially the number of parameters to∼O(N2).  We
+period – is also reproducible with the LR-EPS Ansatz;                       have therefore not pursued this parametrization for the
+such structures are indeed relevant for the J1−J2 chain                     largest lattices studied here.
+under  investigation  for  suﬃciently  large J2,  as  pointed
+out in [49].  It is also important to stress that our Ansatz
+is  compatible  with  sign  structures  that  are  richer  than             Appendix B: Emergence of the sign structure and of
+Marshall-like ones.                                                                 real wavefunction coeﬃcients during the
+  Marshall-like signs can be represented within the 2LR-                                               optimization
+EPS Ansatz in several diﬀerent ways :  as the sign/phase
+of each weight in the wave function results from the sum                      In order to quantitatively exemplify how the 2LR-EPS
+of the phases of the plaquette coeﬃcients – similar to the                  wave  function  is  able  to  reproduce  the  correct  ground
+                                                                                                                                                        13
+
+                                                                                fully reconstructed (i.e.,M reaches 1) by our optimiza-
+                                                                                tion procedure  within a few thousand steps.
+                                                                                   Another important point of our work is that our opti-
+                                                                                mized 2LR-EPS Ansatz is essentially real (up to a global
+                                                                                phase factor), recovering a fundamental property of the
+                                                                                ground state of the J1−J2  chain.    This aspect can be
+                                                                                elucidated by analyzing the phase relationship between
+                                                                                e.g.   the  wave-function  coeﬃcient  of  all  allowed  conﬁg-
+                                                                                urations  and  that  of  a  reference  one  (here  taken  again
+                                                                                to be the N´eel state).  If the state is real up to a global
+                                                                                phase, then the following quantity
+
+                                                                                               I(σ,σREF) = Im[ψ(σ)/ψ(σREF)]           (B2)
+
+FIG. 13. Fraction of the wave function coeﬃcientsM fulﬁlling                     is vanishing.  The evolution of I(σ,σREF) along the op-
+the Marshall-sign rule (see text) as a function of the number of                timization  procedure  is  shown  in  Fig.14for  the  same
+optimization steps, forN = 16, andα = 0.  Data are obtained
+with the 2LR-EPS Ansatz.  The dashed line is a guide to the
+eye.
+
+
+state sign structure (when the latter is compatible with
+the parametrization of the Ansatz) we discuss in detail
+the  case  of  the J1−J2  model  for α  =  0.   Indeed,  in
+this  situation,  the  signs  of  the  coeﬃcients  of  the  exact
+ground state are known, as they are dictated exactly by
+the  Marshall  sign  rule,  and  they  can  be  exactly  repro-
+duced by optimizing our Ansatz.
+   To elucidate how such a sign structure emerges along
+the optimization procedure we  closely examine the evo-
+lution with the number of optimization steps of the frac-                       FIG. 14. I(σ,σREF) (see text) as a function of the number
+tion of wave function coeﬃcients possessing the expected                        of  optimization  steps,  for N  =  16, α  =  0,  and  3  (diﬀerent
+Marshall sign.  Hence we deﬁne the quantity                                     symbols)  randomly  chosen  wave  function  coeﬃcients.   Data
+            ∑      ⏐⏐⏐⏐⏐sgn[   ( ψ(σ)        )]                         ⏐⏐⏐⏐⏐   are  obtained  with  the  2LR-EPS  Ansatz.   Dashed  lines  are
+M=   1           1         Re                    +   (−1)NA,↑(σ)                guides to the eye.
+        NC   σ   2               ψ(σREF)            (−1)NA,↑(σREF)
+                                                                    (B1)
+whereNC is the total number of σ conﬁgurations,σREF                             system parameters of Fig.13,   and for 3 randomly cho-
+is a reference conﬁguration  (here taken as the N´eel state                     sen wave function coeﬃcients. I(σ,σREF) is seen to ap-
+↑↓↑↓ ...)  ,  and  the  term  in  the  sum  is  1  (0)  if  the  sign           proach a null value (i.e. < 10−15)   after a few thousand
+of  the  coeﬃcient  of  the  generic  conﬁguration σ  follows                   optimization steps.    The same behavior can be veriﬁed
+(breaks) the Marshall  sign rule.                                               for all the wave function coeﬃcients, and this despite the
+   Fig.13clearly shows how the desired sign structure is                        complex form of the initial state.
+
+
+
+
+
+ [1]A. W. Sandvik,AIP Conference Proceedings                1297, 135            [8]S. Liang, B. Doucot,   and P. W. Anderson,Phys. Rev.
+     (2010).                                                                          Lett. 61, 365 (1988).
+ [2]F.  Becca  and  S.  Sorella,      Quantum  Monte  Carlo  Ap-                 [9]F. Becca, L. Capriotti, A. Parola,  and S. Sorella, in     In-
+     proaches for Correlated Systems  (Cambridge, 2017).                              troduction to Frustrated Magnetism, edited by C. Lacroix,
+ [3]S.  Chandrasekharan  and  U.-J.  Wiese,Phys.  Rev.  Lett.                         P. Mendels,  and F. Mila (Springer, 2010).
+     83, 3116 (1999).                                                           [10]G.  Carleo  and  M.  Troyer,Science          355,  602  (2017),
+ [4]U. Schollw¨ock,Rev. Mod. Phys.       77, 259 (2005).                              http://science.sciencemag.org/content/355/6325/602.full.pdf.
+ [5]U. Schollw¨ock,Annals of Physics       326, 96  (2011).                     [11]F. Mezzacapo, N. Schuch, M. Boninsegni,  and J. I. Cirac,
+ [6]R. Or´us,Annals of Physics        349, 117  (2014).                               New Journal of Physics 11, 083026 (2009).
+ [7]F.     Verstraete,      V.     Murg,           and     J.     Cirac,        [12]H. J. Changlani, J. M. Kinder, C. J. Umrigar,  and G. K.-
+     Advances        in        Physics       57,        143        (2008),            L. Chan,Phys. Rev. B    80, 245116 (2009).
+     https://doi.org/10.1080/14789940801912366.                                 [13]X. Gao and L.-M. Duan,Nature Communications              8, 662
+                                                                                                                                                                  14
+
+     (2017).                                                                         [47]A. Deschner and E. S. Sørensen,Phys. Rev. B                   87, 094415
+[14]K.  Choo,  T.  Neupert,    and  G.  Carleo,  arXiv  e-prints                           (2013).
+     ,   arXiv:1903.06713   (2019),arXiv:1903.06713   [cond-                         [48]F.  Ferrari,  A.  Parola,  S.  Sorella,   and  F.  Becca,Phys.
+     mat.str-el].                                                                          Rev. B 97, 235103 (2018).
+[15]Z. Cai and J. Liu,Phys. Rev. B           97, 035116 (2018).                      [49]C.  Zeng  and  J.  B.  Parkinson,Phys.  Rev.  B                   51,  11609
+[16]F.  Mezzacapo  and  J.  I.  Cirac,New  Journal  of  Physics                            (1995).
+     12, 103039 (2010).                                                              [50]D. Vodola, personal communication.
+[17]F. Mezzacapo,Phys. Rev. B        83, 115111 (2011).                              [51]M. A. Cazalilla,Journal of Physics B: Atomic, Molecular
+[18]S.  Al-Assam,  S.  R.  Clark,  C.  J.  Foot,   and  D.  Jaksch,                        and Optical Physics 37, S1 (2004).
+     Phys. Rev. B 84, 205108 (2011).                                                 [52]A. M. L¨auchli and C. Kollath,Journal of Statistical Me-
+[19]F.  Mezzacapo  and  M.  Boninsegni,Phys.  Rev.  B                      85,             chanics:  Theory and Experiment 2008, P05018 (2008).
+     060402 (2012).
+[20]F. Mezzacapo,Phys. Rev. B        86, 045115 (2012).
+[21]T. Duriˇc, N. Chancellor,  and I. F. Herbut,Phys. Rev. B
+     89, 165123 (2014).
+[22]T. Duriˇc, N. Chancellor, P. J. D. Crowley, P. Di Cintio,
+     and A. G. Green,Phys. Rev. B          93, 085143 (2016).
+[23]F. Mezzacapo, A. Angelone,  and G. Pupillo,Phys. Rev.
+     B 94, 155120 (2016).
+[24]B.  Sutherland,        Beautiful  Models:   70  Years  of  Exactly
+     Solved Quantum Many-body Problems  (World Scientiﬁc,
+     Singapore, 2004).
+[25]V. Stojevic, P. Crowley, T. Duriˇc, C. Grey,   and A. G.
+     Green,Phys. Rev. B          94, 165135 (2016).
+[26]T. Pang,Phys. Rev. B            43, 3362 (1991).
+[27]P.  Kramer  and  M.  Saraceno,        Geometry  of  the  Time-
+     Dependent Variational Principle in Quantum Mechanics
+     (Springer, 1981).
+[28]A. Auerbach,       Interacting  Electrons  and  Quantum  Mag-
+     netism (Springer, 2006).
+[29]M.  B.  Hastings,  I.  Gonz´alez,  A.  B.  Kallin,   and  R.  G.
+     Melko,Phys. Rev. Lett.    104, 157201 (2010).
+[30]E.    Stoudenmire    and    S.    R.    White,Annual    Re-
+     view   of   Condensed   Matter   Physics  3,   111   (2012),
+     https://doi.org/10.1146/annurev-conmatphys-020911-
+     125018.
+[31]P. Corboz, P. Czarnik, G. Kapteijns,  and L. Tagliacozzo,
+     Phys. Rev. X 8, 031031 (2018).
+[32]I. Glasser, N. Pancotti, M. August, I. D. Rodriguez,  and
+     J. I. Cirac,Phys. Rev. X         8, 011006 (2018).
+[33]P. W. Anderson,Science                    235, 1196 (1987).
+[34]E. Lieb,  T. Schultz,   and D. Mattis,Annals of Physics
+     16, 407  (1961).
+[35]B. Sutherland,Phys. Rev. A                      4, 2019 (1971).
+[36]F. D. M. Haldane,Phys. Rev. Lett.                  60, 635 (1988).
+[37]B. S. Shastry,Phys. Rev. Lett.       60, 639 (1988).
+[38]T. Giamarchi,       Quantum Physics in One Dimension (Ox-
+     ford University Press, Oxford, 2003).
+[39]P. Calabrese and J. Cardy,Journal of Statistical Mechan-
+     ics:  Theory and Experiment 2004, P06002 (2004).
+[40]M.  Capello,  F.  Becca,  S.  Yunoki,  M.  Fabrizio,    and
+     S. Sorella,Phys. Rev. B  72, 085121 (2005).
+[41]M. Capello, F. Becca, M. Fabrizio,  and S. Sorella,Phys.
+     Rev. B 77, 144517 (2008).
+[42]S. Eggert,Phys. Rev. B                54, R9612 (1996).
+[43]C.     K.     Majumdar     and     D.     K.     Ghosh,Jour-
+     nal    of    Mathematical    Physics    10,    1388    (1969),
+     https://doi.org/10.1063/1.1664978.
+[44]R. Bursill, G. A. Gehring, D. J. J. Farnell, J. B. Parkin-
+     son,  T. Xiang,   and C. Zeng,Journal of Physics:  Con-
+     densed Matter 7, 8605 (1995).
+[45]S. R. White and I. Aﬄeck,Phys. Rev. B        54, 9862 (1996).
+[46]G. A. Gehring, R. J. Bursill,  and T. Xiang, Acta Physica
+     Polonica A 91, 105 (1997).

@@ -1,0 +1,691 @@
+                             Microscopic theory of the nearest-neighbor valence bond sector
+                                                 of the spin-1/2 kagome antiferromagnet
+
+                                     Arnaud Ralko,1,∗  Fr´ed´eric Mila,2,†  and Ioannis Rousochatzakis3,‡
+                           1Institut N´eel, UPR2940, Universit´e Grenoble Alpes et CNRS, Grenoble, FR-38042 France
+                 2Institute of Theoretical Physics,  ´Ecole Polytechnique F´ed´erale de Lausanne, CH-1015 Lausanne, Switzerland
+                           3School of Physics and Astronomy, University of Minnesota, Minneapolis, MN 55455, USA
+                                                                  (Dated: October 25, 2021)
+                    The spin-1/2 Heisenberg model on the kagome lattice, which is closely realized in layered Mott insulators
+                 such as ZnCu3(OH)6Cl2, is one of the oldest and most enigmatic spin-1/2 lattice model.  While the numerical
+                 evidence has accumulated in favor of a quantum spin liquid, the debate is still open as to whether it is a Z2 spin
+                 liquid with very short-range correlations (some kind of Resonating Valence Bond spin liquid), or an algebraic
+                 spin-liquid with power-law correlations. To address this issue, we have pushed the program started by Rokhsar
+                 and Kivelson in their derivation of the effective quantum dimer model description of Heisenberg models to un-
+                 precedented accuracy for the spin-1/2 kagome, by including all the most important virtual singlet contributions
+                 on top of the orthogonalization of the nearest-neighbor valence bond singlet basis. Quite remarkably, the result-
+                 ing picture is a competition between a Z2 spin liquid and a diamond valence bond crystal with a 12-site unit
+                 cell, as in the DMRG simulations of Yan, Huse and White.  Furthermore, we found that, on cylinders of ﬁnite
+                 diameter d, there is a transition between the Z2 spin liquid at small d and the diamond valence bond crystal at
+                 large d, the prediction of the present microscopic description for the 2D lattice.  These results show that, if the
+                 ground state of the spin-1/2 kagome antiferromagnet can be described by nearest-neighbor singlet dimers, it is
+                 a diamond valence bond crystal, and, a contrario, that, if the system is a quantum spin liquid, it has to involve
+                 long-range singlets, consistent with the algebraic spin liquid scenario.
+
+
+                             I. Introduction                                        scales, as highlighted explicitly by a full diagonalization tour
+   The idea that spins in a solid can evade ordering down to                        de force.56
+zero temperature by forming a correlated quantum spin liquid                           In view of this difﬁculty, we adopt the point of view that, for
+(QSL) has a very long history.1–8    Such phases host topolog-                      powerful that they might be, numerical simulations need to be
+ical  properties,  long-range  entanglement,  and  fractionalized                   complemented  by  microscopic  and/or  analytical  approaches
+excitations with anyonic statistics,  and have been discussed                       to identify the degrees of freedom at play,  their interaction,
+for applications in quantum computing.9–12    One of the sim-                       and the resulting physics. This means in particular that, if the
+plest models that has long been predicted5 to host a QSL phase                      system is aZ2 spin liquid or some kind of valence bond crys-
+is the antiferromagnetic (AF) nearest-neighbor (NN) spin-1/2                        tal (VBC), it has to be possible to derive an effective model
+Heisenberg model on the kagome lattice (Fig.1), described by                        for  the  singlet  sector  in  terms  of  nearest-neighbour  valence
+the spin Hamiltonian                                                                bond (NNVB) dimers whose properties can be compared to
+                                                                                    the  numerical  simulations  that  have  identiﬁed  this  kind  of
+                        H =J∑                                                       physics.  This goes back to the pioneering work of Rokhsar
+                                       ⟨ij⟩ Si· Sj,                          (1)    and Kivelson,57 who suggested to describe the resonating va-
+where Si and Sj are NN spins on the lattice, andJ> 0 is the                         lence bond (RVB) physics in terms of a quantum dimer model
+exchange coupling.  This model, which describes closely the                         (QDM), by restricting the original SU(2) spin Hamiltonian to
+layered ZnCu3(OH)6Cl2,13–15      has been studied intensively in                    the NNVB basis. But since the NNVB conﬁgurations are not
+the last 30 years with a multitude of techniques,16–54     and with                 orthogonal for SU(2) spins, the ﬁrst step towards a QDM de-
+conclusions that go in all possible directions. At that stage, the                  scription is to orthogonalize the basis.  This task, which was
+problem is no longer to ﬁnd the right solution, but to eliminate                    initially performed to second order in the overlap integral by
+the wrong ones!                                                                     Rokhsar and Kivelson,57 has been tackled in many subsequent
+   Now,  even  concentrating  on  the  most  recent  (hence  ar-                    works,  25,27–29         and more recently has been performed to very
+guably most reliable) numerical results,  the situation is still                    high order,30,31     see also related discussion in Ref. [32].
+debated. A breakthrough from density matrix renormalization                            However, even if the orthogonalization is done essentially
+group (DMRG) studies48,49,55        showed evidence for a gapped                    exactly, the restriction of the Hamiltonian to the NNVB basis
+Z2 QSL, proposed by Anderson in 1973.1 This conclusion is                           amounts to only the ﬁrst-order contribution in degenerate per-
+challenged  in  a  more  recent  DMRG  study,50  with  evidence                     turbation theory, and, to go beyond, one has to include higher-
+for a gapless, U(1) spin liquid, which would be in line with                        order virtual excitations outside the basis.  This program has
+variational Monte Carlo studies.38,40     A recent application53 of                 only started recently32,58    , with the conclusion that these vir-
+tensor-network methods delivers also a gapless spin liquid, but                     tual singlet ﬂuctuations change the amplitude of some QDM
+this is challenged by another tensor network study54 support-                       processes strongly enough to change the physics.
+ing the Z2  liquid scenario.   These conﬂicting results all the                        In the present paper, we go one step further in the case of
+more demonstrate that this is a paradigmatic strongly corre-                        the kagome antiferromagnet by considering the most accurate
+lated problem with many orders that compete at tiny energy                          QDM considered so far, in which the dependence of various
+                                                                                                                                                               2
+
+processes on the embedding is taken into account for the ﬁrst
+time when studying the properties of the QDM. The result-
+ing  picture,  a  competition  between  a Z2  spin  liquid  and  a
+diamond-like  VBC  is  quite  different  from  the  properties  of
+more  elementary  QDM  descriptions,  but  it  agrees  with  the
+DMRG results of Yan et al.48 We take this as a strong evidence
+that our QDM description is accurate, and that the present in-
+vestigation to a large extent completes the QDM approach to
+the spin-1/2 kagome antiferromagnet that started more than                         FIG. 1.  A dimer covering of the kagome lattice, where each dimer
+twenty years ago.25                                                                represents  a  spin  singlet  between  NN  spins.   Tunneling  processes
+   Of course, this is not the ﬁnal word about the kagome an-                       shift the dimers around closed loops (orange).  Such processes are
+tiferromagnet. By construction, our QDM only includes ﬂuc-                         mediated by longer-range singlets that are virtually excited around
+tuations involving ﬁnite-range singlets, and if the low-energy                     empty, or ‘defect’ triangles (D). The ensuing amplitude depends on
+physics is controlled by long-range singlets, it cannot be de-                     the particular dimer environment outside the loop.32,58
+scribed by our QDM. In that respect, it would be very nice to
+have a physical picture of the competing algebraic phases in a                     place the system in the VBC side of the critical point and not
+similar language, but with long-range singlets.                                    in the spin liquid side.
+   The remaining part of the article is organized as follows.                         Fourth, the apparent discrepancy with previous DMRG cal-
+Sec.IIsummarizes our most crucial results. Sec.IIIdescribes                        culations that are in favor of a gappedZ2 QSL48,49,55        can be
+the microscopic derivation of the QDM parameters and their                         resolved by checking explicitly the inﬂuence of boundary ef-
+embedding dependence,  along with the identiﬁcation of the                         fects  in  ﬁnite-size  calculations  using  clusters  with  different
+most important ingredients.  Secs.IVandVprovide our de-                            geometries.   The results  for  the topological  gap reveal  that,
+tailed numerical calculations of the QDM, the physical origin                      on cylinders with ﬁxed diameterd, there is a phase transition
+of the diamond VBC and its accompanying low-lying excita-                          between theZ2 spin liquid at smalld and the diamond VBC
+tions, as well as the individual role of the various tunneling                     at larged, the prediction of the present microscopic RVB de-
+terms. In Sec.VIwe benchmark our results by comparing the                          scription for the 2D lattice.
+ground state energy delivered from the effective description to
+published ED data on the Heisenberg model.  Sec.VIIgives                              Fifth, the microscopic description gives important insights
+our numerical QDM calculations on asymmetric tori that re-                         for the excitation spectrum as well. One can identify domain-
+semble the cylinder geometries of DMRG, and show that the                          wall excitations that separate different orientations of the di-
+behaviors at small and large cylinder diametersd are qualita-                      amond VBC, as well as vortices associated with the intersec-
+tively different.  The discussion of Sec.VIIIgives a broader                       tion  of  three  domain  walls.   The  energy  cost  of  these  exci-
+perspective of our results. We ﬁnally provide ﬁve Appendices                       tations is controlled directly by the variations in the tunnel-
+with various technical details and auxiliary information.                          ing amplitudes with the lattice embedding, showing that the
+                                                                                   melting of the diamond crystal toward theZ2 spin liquid pro-
+                    II.Summary of main results                                     ceeds via a condensation of domain walls and vortices.  The
+                                                                                   proximity of the diamond VBC to the critical point then im-
+   The ﬁrst crucial result emerging from the microscopic RVB                       plies a sub-extensive number of low-lying domain-walls and
+description  presented  below  is  that  only  5%  of  the  energy                 an extensive number of low-lying vortices, which can partly
+arises from tunneling. The remaining 95% arises from poten-                        account for the high density of low-lying singlets found pre-
+tial energy contributions that are essentially the same for all                    viously by ED.20,21,23,24,56
+NNVB states.  This explains why there are so many different                           It is ﬁnally established that resonances withL⁄= 8 do not
+orders that compete at tiny energy scales.                                         affect the physics in any appreciable way, either because they
+   Second,  the  short-range  tunneling  physics  is  essentially                  are  too  weak  or  due  to  signiﬁcant  phase  space  constraints.
+governed only by the dimer resonances around loops of length                       In  addition,  the Z2  QSL  is  adiabatically  connected  to  the
+L = 8, and, in particular, by the variations of the correspond-                    Rokhsar-Kivelson wavefunction of the integrable models of
+ing tunneling amplitudes with the valence bond pattern out-                        Misguich et al28 and Hao et al,33 which is non-trivial because
+side the loop.   This ‘lattice embedding’ effect is one of the                     the parameters of these models are far from the microscopic
+main ramiﬁcations of virtual singlets and derives from their                       ones. These aspects signify a qualitative reduction in the com-
+long-range nature.32,58                                                            plexity of the problem, at the heart of which lies the role of vir-
+   Third,  changing  artiﬁcially  the  degree  of  this  embedding                 tual singlets, in conjunction with the phase space constraints
+dependence  drives  the  system  through  a  quantum  critical                     mentioned above.
+point,  which  separates  the  two  competing  phases  discussed                      In  the  following,  we  set  out  to  describe  this  complexity
+in Ref. [48], the gapped   Z2  QSL and the so-called diamond                       reduction and present our numerical results from ED on the
+valence bond crystal (VBC). In contrast to previous propos-                        Heisenberg  model,  ED  on  the  microscopic  quantum  dimer
+als,33,59,60        this crystal is stabilized here by tunneling and not           model  (QDM),  as  well  as  Green’s  function  Monte  Carlo
+by  potential  energy.   The  physical  tunneling  parameters,  as                 (GFMC)  on  a  minimal  QDM  with L  =  8  resonances  only,
+extracted from a cluster exact diagonalization (ED) method,                        which has no negative sign problem.
+                                                                                                                                                                 3
+
+                                                                                    from virtual singlets of longer and longer range R,  and es-
+                                                                                    tablish  the  convergence  with R  (see  Ref.  [32]  for  a  precise
+                                                                                    deﬁnition ofR).
+
+                                                                                                             III.1.The ‘R2’ model
+                                                                                       The effective parameters extracted in Ref. [32] at the  R =2
+                                                                                    level  are,  in  units  of J: t6  =  0.146, t8a  =−0.082, t8b  =
+                                                                                    −0.084, t8c  =−0.067, t10a  = 0.048, t10b  = 0.025, t10c  =
+                                                                                    0.040,t12 =0, while from the potential terms, onlyV6 =0.097
+                                                                                    is appreciable.  The loop-six terms have not yet converged at
+                                                                                    R =2, and the above numbers fort6 andV6 are upper bounds.
+                                                                                    Here, we take the valuest6 = 0.127 andV6 = 0.073 obtained
+                                                                                    from a slightly larger cluster that is intermediate betweenR =
+                                                                                    2 andR = 3 (see App.C). Importantly, this uncertainty in     t6
+FIG. 2.  The most relevant, loop-8 tunneling processes of the micro-                does not eventually matter, as shown below. Note also that the
+scopic RVB model.  Different rows give the three topologically dif-                 difference betweent8a,t8b andt8c (and similarly for loop-10
+ferent loops, and different columns designate the dependence of the                 processes) is missed by the ﬁrst-order truncation to the NNVB
+amplitudes on the possible presence of extra defect triangles nearby.               basis and is one of the qualitative effects of virtual singlets.32
+
+
+                                                                                                           III.2.The ‘R2+E’ model
+                                                                                       Another qualitative effect of virtual singlets32,58     is the fact
+                   III.Effective RVB description                                    that the amplitudes depend not only on the type of loop but
+   Ideally,  magnetically  disordered  phases  with  ﬁnite  corre-                  also on the particular NNVB environment ‘E’ away from the
+lation lengths are described in terms of short-range valence                        loop (see Fig.1), i.e.    t8a should be replaced witht8a-E, etc.
+bond coverings, where nearby spins organize into singlet pairs                      This adds another layer of complexity because it effectively
+or valence bonds.1–4,6      The kagome is special in that singlets of               increases the number of parameters.  As it turns out however,
+the shortest possible range, i.e. between NN spins, form states                     it is in this extra layer of complexity that the crucial physical
+with a huge variational energy lead of at least 3J/2 compared                       insights lie.
+to states with longer-range singlets.16,25     So NNVB states form                     Let us take, for example, the ‘8a’ process of Fig.2and re-
+an excellent variational starting basis.                                            strict ourselves to the possible NNVB conﬁgurations on the
+   The dynamics in this basis is then cast in terms of tunnel-                      two  triangles  that  share  a  single  site  with  the  loops.   Each
+ing processes (plus potential terms) between different NNVB                         of these triangles can either have a singlet or be empty.  The
+states,25,27–32         see Fig.1.  The most local (and thus important)             latter possibility comes with enhanced quantum ﬂuctuations
+events connect NNVB states by shifting the singlets around                          (and therefore a different tunneling amplitude), because these
+a loop that encircles a single hexagon.  There are eight topo-                      so-called  ‘defect  triangles’  do  not  satisfy  the  Hamiltonian
+logically distinct loops of this type, with lengthsL = 6 (one                       locally.16  Altogether,  we  get  three  possible  nearby  environ-
+process),  8  (three  processes,  ‘8a’,  ‘8b’  and  ‘8c’),  10  (three              ments, see ﬁrst row of Fig.2: ‘8a-00’ for the case where nei-
+processes, ‘10a’, ‘10b’ and ‘10c’) and 12 (one process).61 For                      ther of the two triangles is empty, ‘8a-01’ when one is empty,
+each type there is a tunneling amplitude (t6, t8a, etc) and a                       and  ‘8a-11’  when  both  are  empty.   Similarly,  we  get  three
+potential energy term (V6,V8a, etc).                                                nearby environments for ‘8b’ and three for ‘8c’,  see Fig.2.
+   Calculating these parameters from (1) has been a technical                       Likewise, there is one nearby environment for loop-six, seven
+challenge for many years, partly due to the non-orthogonality                       for ‘10a’, ten for ‘10b’, and twelve for ‘10c’. Altogether, this
+of the NNVB states.25,57     While this problem is now largely re-                  increases the number of most relevant parameters from 8 to
+solved,30–32      a more fundamental problem is the correct treat-                  40, and leads to the ‘R2+E’ model.  The values of the param-
+ment of the virtual longer-range singlet ﬂuctuations (Fig.1),                       eters are provided in TableI.
+as emphasized in the early work of Zeng and Elser.25 Mathe-                            Naturally,  the  number  of  parameters  increases  further  by
+matically, the problem amounts to going beyond the ﬁrst-order                       considering more distant triangles.  In turn, this induces fur-
+variational projection of (1) into the NNVB basis, and include                      ther (but much weaker) indentations, but the essential physics
+higher-order terms.                                                                 is already revealed at the ‘R2+E’ level, as shown below.
+
+   The simple idea of Ref. [32] is that since the effective pa-                                       III.3.The minimal, loop-8 model
+rameters  are  governed  by  local  processes,  one  can  extract
+them from the exact spectra of specially designed Heisenberg                           We next examine how far is the above microscopic RVB pa-
+clusters, in analogy to how one extracts e.g.  the Heisenberg                       rameters from the integrable QSL models of Misguich et al28
+exchange J  from  the  exact  solution  of  a  two-site  Hubbard                    and Hao et al.33  These models share the same ground state,
+model.   What’s  more,  by  systematically  enlarging  the  size                    namely the equal amplitude superposition of all NNVB states,
+of the clusters one can incorporate the renormalization effect                      within  a  given  topological  sector.   In  the  former  model,  all
+                                                                                                                                                                4
+
+
+TABLE I. Tunneling amplitudes of the 9 loop-8 and 29 loop-10 processes of the ‘R2+E’ model. The remaining two processes are the tunneling
+and potential terms of loop-six processes: t6 = 0.127 and V6 = 0.097, the same as in the ‘R2’ model.  All numbers are in units of J.  The
+different loop-8 processes are shown in Fig.2and in Fig.10of App.D. The loop-10 are shown in Figs.11-13of App.D. There we also provide
+the list of Heisenberg clusters from which the amplitudes are extracted.  The numbers in the ﬁrst column coincide with the parameters of the
+‘R2’ model. Note that the numbers for ‘8a-00’, ‘8a-01’ and ‘8a-11’ were already given in the Supplementing Material of Ref. [32].
+
+   8a-00 8a-01 8a-11 8b-00 8b-01 8b-11 8c-00 8c-01 8c-11
+-0.082462   -0.059786   -0.041389   -0.084103   -0.065086   -0.055111   -0.067355    -0.04769    -0.031227
+ 10a-000010a-100010a-110010a-101010a-100110a-111010a-1111
+ 0.04779     0.039769    0.031067     0.03589     0.036154    0.030841    0.029065
+10b-000010b-100010b-010010b-110010b-101010b-100110b-011010b-111010b-110110b-1111
+ 0.024966     0.01412      0.01455      0.00588     0.004937     0.00506     0.005938    0.001356    0.001633    0.005741
+ 10c-000010c-100010c-010010c-001010c-110010c-101010c-011010c-010110c-111010c-110110c-011110c-1111
+ 0.03957     0.037377    0.027745    0.028579    0.028716    0.029442    0.017737    0.016515    0.020661    0.019595   0.008139   0.012273
+
+
+tunneling amplitudes are equal to−1 and all potential terms                         shown  by  the  thick  black  segments.   The  thickness  of  each
+vanish.   These  values  are  very  different,  both  in  magnitude                 segment scales with the magnitude of the correlation.  Black
+and in relative signs,  from ‘R2+E’. In the model by Hao et                         (orange) segments denote positive (negative) correlation val-
+al,33  all parameters vanish except  (t8,V8) = (−1, 1), which                       ues.  The ﬂuid-like behavior of theZ2 phase atx = 0 and the
+also appear to be far from ‘R2+E’. In particular, the largeV8                       characteristic pattern of the diamond VBC atx = 1 show up
+cannot be accounted for by the microscopic model. However,                          clearly in the correlation patterns of Fig.3(a). The VBC pat-
+V8 is not essential for spin liquidity because the liquid phase                     tern can be seen, in particular, by focusing on the pattern of
+includes the point (t8,V8) = (−1, 0),33 see also Ref. [62].  In                     positive correlations (black segments).
+the following we set out to show that this special ‘T8’ point is                       The transition between theZ2 liquid and the VBC phases
+in fact closer to the microscopic model than what is expected                       can be diagnosed in the ED spectra (Fig.3(b)) by the level
+at ﬁrst sight.                                                                      crossing in the ﬁrst excitation above the ground state.  In the
+   To this end, we consider a simpliﬁed version of the ‘R2+E’                       liquid region, the ﬁrst excitation has momentum zero, but be-
+model,  where  we  keep  only  the  nine  loop-8  processes  of                     longs to different topological sector from that of the ground
+Fig.2, which will be referred to as the ‘T8+VS’ model, where                        state,  while in the diamond VBC region,  the ﬁrst excitation
+‘VS’ stands for the effect of virtual singlets.   To probe this                     has a ﬁnite momentum, consistent with the translational sym-
+effect explicitly, we introduce a parameterx to interpolate be-                     metry breaking of the crystal. The critical point can be seen by
+tween the ‘T8’ model (x=0) and the ‘T8+VS’ model (x=1).                             the opening of the extrapolated topological gap in the GFMC
+Namely, we will consider the minimal QDM Hamiltonian                                data of Fig.3(c), and is located at    xc≃ 0.35.  Note that this
+                Hm(x) = (1−x)HT8 +xHT8+VS,                (2)                       value is far below the crossing between the two excitations of
+                                                                                    Fig.3(b), signifying a very large correlation length. We shall
+and then later reinstate the remaining terms from ‘R2+E’. The                       return to this important aspect below.
+physical parameters for the loop-eight processes are the ones
+corresponding tox=1.                                                                            IV.1.Physical origin of the diamond VBC
+
+                 IV.   Results for the minimal model                                   The cartoon picture of Fig.4(a) shows that the ‘8a-00’ tun-
+                                                                                    neling  events  play  a  central  role  in  stabilizing  the  diamond
+   The numerical results for the dimer-dimer correlations (ED                       VBC. Clearly,  the ‘8c’ processes are not important because
+on 108 sites), the low-energy spectra (ED on 36- and 48-site                        their amplitudes are generally weaker compared to those of
+clusters), and the topological gap (GFMC up to 324 sites), are                      ‘8a’  and  ‘8b’,  see  TableI.  The  ‘8b’  processes  have  a  ﬁnite
+shown in Fig.3.   The results demonstrate that  Hm(x) hosts                         loop-density in the ground state but otherwise do not play a
+two main competing states, theZ2 spin liquid at smallx, and                         decisive role, even though their amplitude is slightly stronger
+the diamond VBC at largex, which are the two states reported                        than that of ‘8a-00’.  The reason is that states involving ‘8b’
+by Yan et al.48                                                                     loops necessarily involve a ﬁnite number of extra defect tri-
+   The connected dimer-dimer correlations are deﬁned as                             angles,  i.e.   a  ﬁnite  density  for  ‘8b-01’  and  ‘8b-11’,  whose
+                                                                                    tunneling  amplitude  is  weaker  compared  to  that  of  ‘8a-00’.
+             ⟨ψ|DijDkl|ψ⟩−⟨ψ|Dij|ψ⟩⟨ψ|Dkl|ψ⟩,            (3)                        Consider,  for example,  the state shown in Fig.4(b),  which
+                                                                                    contains both ‘8a’ and ‘8b’ loops, and where we have high-
+where|ψ⟩ is the ground state ofHm(x) in the given cluster,                          lighted three nearby ‘8b’ loops.  If a tunneling event is taking
+and Dij and Dkl are dimer operators on the nearest-neighbor                         place in the upper left or upper right loops, then the triangles
+bonds of sites (i,j) and (k,l), respectively. The value of these                    connecting to the middle loop are empty half of the time.  As
+operators is equal to one if there is a dimer at the given bond                     a  result,  the  middle  ‘8b’  loop  enters  the  ‘8b-01’  or  ‘8b-11’
+and zero if there is no dimer.   The reference dimer  (i,j) is                      conﬁgurations.  So, although|t8b-00| is slightly stronger than
+                                                                                                                                                                     5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3. Numerical results for the minimal modelHm(x) of Eq. (2). (a) Connected dimer-dimer correlations in the ground state of the 108-site
+cluster for the ‘T8’ (x = 0) and the ‘T8+VS’ (x = 1) model. The thick bond on the lower left corner is the reference bond. Positive (negative)
+correlations are shown by black (red) color.  (b) Low-energy spectra as a function of x measured from the ground state energy E0  and in
+units of t6 = 0.127J.  The lowest energy states of the four topological sectors are denoted by ‘TS00’, ‘TS01’, ‘TS10’ and ‘TS11’.  The level
+indicated by ‘M’ is the lowest state with momentum at the middle of the Brillouin-zone edge.  (c) Topological gap (in units of t6 = 0.127J)
+as calculated from Green’s function Monte Carlo up to 324 sites for various control parameters x.  The gap scales well as 1/√N.  The lower
+panel shows the extrapolated value at the thermodynamic limit. The geometry of the clusters is discussed in App.A.
+
+
+|t8a-00|, the maximum possible frequency of ‘8b-00’ events is                         state at the critical point proceeds via the condensation of do-
+effectively smaller than that of ‘8a-00’ events,  due to phase                        main walls and vortices. Moreover, if the system is inside the
+space constraints.                                                                    VBC  state  but  close  to  the  critical  point,  there  is  an  exten-
+   While the ground state energy ofHm(x) is also affected by                          sive (sub-extensive) number of low-lying excitations associ-
+ﬂuctuations, the above qualitative arguments establish that the                       ated with vortices (domain walls).  This would be consistent
+origin of the diamond VBC is directly related to x, i.e.  the
+indentations in the tunneling amplitudes across the nine (min-
+imal) loop-8 events of Fig.2. This mechanism is qualitatively
+different from the ones reported previously, which involve ei-
+ther a strong negativeV8,33 or other potential terms (calledK
+in Refs. [59] and [60]).  Such large potential terms cannot be
+justiﬁed from the microscopic side.32
+
+
+     IV.2.Domain walls and vortices in the minimal model
+   Let  us  consider  a  domain  wall  excitation  above  the  dia-
+mond  VBC,  see  cartoon  picture  in  Fig.4(c).   In  this  state,
+all diamonds are again of the ‘8a’ type, but unlike the uniform
+VBC, not all diamonds are of the ‘8a-00’ type.  Speciﬁcally,
+each of the vertical diamonds right below the domain wall are
+50% of the time in the conﬁguration ‘8a-00’ and 50% in the
+conﬁguration ‘8a-01’.  This is because one of the two NNVB
+states involved in the resonance of the horizontal diamonds
+right  above  the  domain  wall  leaves  a  defect  triangle  below,
+see  shaded  blue  triangles  of  Fig.4(b).   These  triangles  are
+therefore the sources of the energy cost of the domain wall.
+This cost scales with the difference between the amplitudes of
+‘8a-00’ and ‘8a-01’, i.e. it is proportional tox.  We can also                        FIG. 4.  (a) Uniform diamond VBC state.  (b) State with ﬁnite den-
+identify vortex excitations like the ones shown in Fig.4(d),                          sity of ‘8b’ processes (2-colored loops).   (c) A domain wall sepa-
+which correspond to the intersection of three domain-walls.                           rates two different diamond VBC domains.  (d) A vortex excitation
+Clearly, the energy cost of these excitations scale also withx.                       corresponds to the intersection of three domain walls.  The shaded
+   These  considerations  show  that  the  melting  of  the  VBC                      triangles in (c-d) are the sources of the energy cost of the walls.
+                                                                                                                                                             6
+
+                                                                                                         VI.Ground state energy
+                                                                                     We  will  now  show  that  the  ground  state  energy  of  the
+                                                                                  ‘R2+E’  model  is  fully  consistent  with  published  ED  data
+                                                                                  for the original Heisenberg model, on 36-site19,21     and 48-site
+                                                                                  clusters.56 This analysis will further reveal that only about 5%
+                                                                                  of the energy stems from tunneling. The remaining 95% arises
+                                                                                  from  potential  energy  contributions,  that  are  practically  the
+                                                                                  same for all NNVB states.  This highlights why there are so
+                                                                                  many different orders that compete at tiny energy scales.
+                                                                                     The ground state energies of the Heisenberg model on the
+FIG. 5. Spectrum ofHm(x) with loop-6 (top), and loop-6 plus loop-                 36-site and 48-site clusters areE(36)Heis/36 =−0.438377J 19,21
+10 (bottom) processes added.                                                      and E(48)Heis/48 =−0.438703J,56  respectively.  To extract the
+                                                                                  corresponding energies from the ‘R2+E’ model, we must in-
+                                                                                  corporate  a  global  constant c  which  is  put  aside  when  we
+with the large dimer correlation length and the high density of                   go  from  the  Heisenberg  model  to  the  effective  QDM.  The
+low-lying singlets found numerically.20,21,23,24,56                               ﬁrst main contribution toc is the total energy of the singlets,
+                                                                                  c1 =− 38JN.  The second, c2, comes from the potential en-
+                                                                                  ergy of single defect triangles,  which has been discussed in
+V.   Effect of terms that are not included in the minimal model                   the Supplementing Material (Section D1) of Ref. [32].  This
+                                                                                  contribution  depends  on  the  environment  of  the  defect  tri-
+   We now check how much of the above survives when we in-                        angle  and  is  in  the  range−(0.291± 0.025)JN.   There  are
+clude the remaining terms of the ‘R2+E’ model, starting from                      N/6 defect triangles (the same for all NNVB states) which
+the loop-6 terms.                                                                 gives c2≃−(0.048± 0.004)JN.   There  are  also  contribu-
+                                                                                  tions which vary from one NNVB state to the next, which are
+                       V.1.Loop-six processes                                     however much weaker and were not included in the ‘R2+E’
+                                                                                  model.   These  include  the  binding  energy  between  two  de-
+   The loop-six terms are in fact larger than the loop-8 terms,                   fect  triangles,  or  the  potential  energies  of  the  various  pro-
+which raises a legitimate concern.  Figure5(top) shows the                        cesses  other  than V6,  which  are  both  of  the  order  of  0.01J
+low-energy spectra ofHm(x) with the addition oft6 = 0.127                         or smaller.32  There are also the corrections to the tunneling
+andV6 =0.097. The differences from Fig.3(b) are extremely                         parameters from longer-range environments beyondR = 2.32
+small.  So we can safely conclude thatt6 andV6 do not play                        Furthermore,  the  Heisenberg  energies  contain  contributions
+any appreciable role, despite being the largest in the ‘R2+E’                     from tunneling loops that wind around the boundary, which
+model.                                                                            are not included in the effective model explicitly.  Altogether,
+   This  remarkable  simpliﬁcation  is  related  to  phase  space                 the contributions beyondc1 andc2 that are not included in the
+constraints. There areNdc = 2N/3+1 NNVB states for a torus                        ‘R2+E’ model give an uncertainty of the order of 0.01JN.
+geometry.   Averaging  over  these  states  gives  the  following                    Now,  the  ground  state  energies  of  the  ‘R2+E’  model  are
+probabilities of a hexagon being in any given loop conﬁgu-                        E(QDM)36        =−3.2939t6  and E(48)QDM  =−4.2676t6,  where t6  =
+ration: p6 =p12 =  1                                                              0.127J. This gives
+                       32,p8a =p10a =  332, andp8b =p8c =p10b =
+p10c =  632. Namely, loop-six (and loop-twelve) conﬁgurations                                    EQDM +c1 +c2≃(−0.43±0.01)JN               (4)
+are 15 times rarer than loop-eight or loop-ten.  So, unlesst6
+exceeds a high threshold (as e.g. atR = 030,32    ), loop-six pro-                for both clusters.   The Heisenberg energies are within these
+cesses are irrelevant, see also Ref. [62].                                        ranges, which is very satisfactory given the effective nature of
+                                                                                  the RVB description.
+                       V.2.Loop-ten processes                                        According to the above, the contributionsc1+c2 correspond
+                                                                                  to about 95% of the total ground state energy, and only the re-
+   Next come the loop-10 events.  These are generally 1.5-2                       maining 5% comes from the tunneling physics.  This remark-
+times weaker than loop-8 but, unlike the loop-6, they appear                      ably small contribution explains why there are so many differ-
+equally  often  with  loop-8,  as  mentioned  above.   According                  ent orders that compete at tiny energy scales, as testiﬁed more
+to  our  numerics  for  the  low-energy  spectra  (Fig.5,  bottom                 explicitly by the excitation spectra of Fig.3(b) and5.
+panels) and the connected dimer-dimer correlations (Fig.6),
+the ground state is the diamond VBC whether we include the                                           VII.Comparison with DMRG
+loop-10 processes or not.  In other words, these events do not                       The  diamond  VBC  state  is  commensurate  with  several
+give rise to another instability as long as their magnitude is                    cylinder clusters used in the DMRG study of Ref. [48],  yet
+in the range extracted by the cluster ED method.  Neverthe-                       the DMRG results deliver the Z2  spin liquid and not the di-
+less, the loop-10 processes take us slightly further away from                    amond  VBC.  To  address  this  major  concern  we  ﬁrst  return
+theZ2 spin liquid, because they have opposite signs fromt8                        to  an  important  observation  made  above.   Namely,  that  the
+(compare e.g. with the integrable model of Misguich28).
+                                                                                                                                                               7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.  Dimer-dimer correlations for the ‘R2+E’ model with loop-ten processes excluded on the 48-site cluster (left), the full ’R2+E’ model
+on the 48-site cluster (middle), and the full ‘R2+E’ model on the 108-site cluster (right).  The thick black segment at the bottom-left corner
+denotes the reference dimer.  The 48-site cluster is periodically repeated four times for convenience.  Black (orange) color indicates positive
+(negative) correlation values. The thickness of each dimer scales with the magnitude of the correlation. The diamond VBC order can be seen
+by the pattern of the positive correlations (black segments).
+
+
+position of the level crossing between the two lowest excita-                         More importantly,  the extrapolation to the limit L𝓁→∞
+tions of Fig.3(b) is almost two times higher than the critical                     gives theZ2 liquid atx=1 for all three values ofLs in Fig.7.
+pointxc≃ 0.35, extracted from Fig.3(c).  This large differ-                        This is in stark contrast with extrapolations based on asym-
+ence shows that the stabilization of the diamond VBC requires                      metric tori with ﬁxed aspect ratios (see App.B), which give
+much larger system sizes than the ones of Fig.3(b).                                results that are in perfect agreement with Fig.3(c).  So, for
+   Importantly,  the  microscopic  description  allows  one  to                    cylinder geometries the Z2  spin liquid must eventually give
+check this crucial point explicitly at the level ofHm(x), which                    way to the diamond VBC for large enoughd. The overall ten-
+is free of the negative sign problem. To mimic the cylinder ge-                    dency in Fig.7, with the extrapolated gap becoming less and
+ometries of DMRG, we consider tori withLs×L𝓁 unit cells,                           less negative with increasingLs corroborates this picture. An
+and look at extrapolations with ﬁxedLs and varyingL𝓁. Fig-                         upper boundary of the critical value is Ls∼ 10 (i.e., 20 lat-
+ure7shows three such extrapolations, with   Ls =4, 6 and 8.                        tice spacings) because the largest cluster of Fig.3(c) has a
+The clusters withLs = 6 correspond to the largest circumfer-                       linear size of 20.78 lattice spacings [incidentally, this is also
+ence of 12 lattice spacings studied in Ref. [48].                                  above the 17 lattice spacings of Ref. [49] (which are not com-
+   Since we work on a torus we can still deﬁne four topolog-                       mensurate with the diamond VBC)]. This is consistent with
+ical sectors, associated with the winding numbers{W𝓁,Ws}                           the fact that the clusters withLs = 10 are precisely the ones
+along the directions ofL𝓁 andLs. For a symmetric torus with                        where  GFMC  fails  to  converge,  because  the  liquid  guiding
+the three-fold rotation symmetry of the bulk, three out of the                     wave-function63–65     is not good any longer.
+four topological sectors are degenerate.  As soon as the torus
+becomes  asymmetric,  we  lose  the  three-fold  symmetry  and                                                 VIII.Discussion
+each sector gives a different minimum energy.  At the same                            To a large extent,  the present study completes one of the
+time, we expect that only two levels (with the same Ws  but                        oldest microscopic approaches to the spin-1/2 kagome prob-
+different W𝓁, see also App.E) approach each other with in-                         lem.25–32,58         The ‘R2+E’ model incorporates the effects of vir-
+creasingL𝓁, if theL𝓁→∞ system is in the liquid phase. The                          tual singlets up to theR =2 level (where all parameters except
+GFMC results of Fig.7conﬁrm this general picture.                                  t6 have essentially converged32), as well as the embedding de-
+                                                                                   pendence coming from the nearest triangles next to the loops.
+                                                                                   This model has 40 parameters that are all implemented in our
+                                                                                   numerics.   In  conjunction  with  the  orthogonalization  of  the
+                                                                                   NNVB basis, this entails a microscopic description with un-
+                                                                                   precedented accuracy and sets the record in the program initi-
+                                                                                   ated many years ago by Rokhsar and Kivelson in their deriva-
+                                                                                   tion of the effective RVB description of Heisenberg models.57
+                                                                                      Our  numerical  calculations  of  the  microscopic  QDM  de-
+                                                                                   scription  place  the  system  within  the  diamond  VBC  phase.
+                                                                                   The ‘distance’ from theZ2 spin liquid should be considered in
+                                                                                   relation to the fact thatx=1 corresponds to about 30% differ-
+                                                                                   ence betweent8a-00 andt8a-01, and the critical pointxc≃0.35
+FIG. 7.  Topological gap (in units of t6  = 0.127J) extracted from                 corresponds to about 10%. Including ﬂuctuations from the en-
+GFMC for the ‘T8+VS’ model on tori with Ls×L𝓁 unit cells. There                    vironment further away from the loop (which would increase
+are three sets of data with Ls  ﬁxed and L𝓁  varying:  Ls = 4 (with                the number of parameters signiﬁcantly) will effectively give
+L𝓁 = 4, 6, 8, 10), Ls = 6 (with L𝓁 = 6, 8, 10, 12), and Ls = 8 (with               rise to a small reduction in the value ofx that quantiﬁes the
+L𝓁 =8, 10, 12, 14), see App.Afor the speciﬁc cluster geometries.                   distance from the ‘T8’ model.  On the other hand, the weak,
+                                                                                                                                                                8
+
+loop-10 processes act to effectively increase the distance from
+the  liquid  phase,  as  mentioned  above.   This  entails  a  small
+uncertainty in the distance from the critical point.
+
+   Despite this uncertainty, which reﬂects the non-local char-
+acter of the virtual singlets, the microscopic tunneling descrip-
+tion offers a simple and intuitive picture of several key aspects
+of  the  problem.   First,  the  36-site  VBC  proposed  in  earlier
+works30,31,46,66,67               is not one of the competing states48 because
+the shortest tunneling events that stabilize this state are irrele-
+vant. Second, the diamond VBC state is one of the competing
+states48  because the second-shortest loops are the most rele-
+vant.  In particular, if the ground state is described by short-
+range singlets then it must be the diamond VBC. Third, the
+Z2  spin liquid becomes the ground state in cylinder geome-
+tries  with  small  diameters d,  consistent  with  DMRG.48,49,55
+This liquid is in fact adiabatically connected to the integrable
+models of Misguich et al28  and Hao et al,33  despite the fact
+that these models appear very far in parameter space. Finally,
+the  microscopic description  also  offers  an interpretation  for
+the high density of low-lying singlets found by ED,20,21,23,24,56                  FIG. 8. Evolution of the topological gap as a function of 1/√N, for
+based on the overall tiny energy contribution from tunneling,                      different ﬁxed ratios of  L𝓁
+and the presence of inﬁnite domain wall and vortex states.                         in the QSL region (gray) and the diamond VBC region (orange).Ls  =  4 (top) and 2 (bottom) and various x
+
+   The dimer description leaves no room for a gapless U(1)
+liquid  because  every  quantum  dimer  model  on  kagome  can
+be mapped rigorously to aZ2 gauge theory.59,60     So, in order                       B.Finite size study of the topological gap for clusters with
+to account for the evidence38,40,50,53            that one of the competing                                   ﬁxed aspect ratio L𝓁/Ls
+phases is a U(1) spin liquid one must also examine the physics                        Figure8shows extrapolations of the topological gap based
+inside the orthogonal, longer-range singlet sector.  Variation-                    on asymmetric tori with ﬁxed aspect ratiosL𝓁/Ls  =  4 (left)
+ally, this sector onsets at an energy of 3J/2 above the NNVB                       andL𝓁/Ls  =  2 (right).  In both cases, a phase transition be-
+manifold, but longer-range singlets can lower their energy by                      tween the QSL (gray curves) and the diamond VBC (orange
+the kinetic energy of the associated spinons.  Such a picture                      curves) occurs aroundx∼ 0.4, consistent with the extrapola-
+in terms of spinons interacting via an emergent U(1) gauge                         tions based on regular clusters, in Fig.3.
+ﬁeld  has  been  proposed,  although  the  strong  attraction  be-
+tween spinons in the singlet channel seem to push the system                       C.Heisenberg cluster used to extract the parameters    t6 and V6
+into theZ2 phase.68 Extracting the microscopic parameters of                          As shown in Fig. 4 of Ref. [32], the tunneling parameter  t6
+this extended picture could give the right insights as to why                      has not yet converged at theR = 2 level.  The cluster corre-
+the U(1) liquid is also one of the competing phases.                               sponding toR =3 has 42 sites and does not have enough sym-
+   According to the above, if the ground state of the spin-1/2                     metries to be treated by ED. The parameterst6 = 0.127J and
+kagome antiferromagnet is described by short-range singlets
+then it is a diamond valence bond crystal, but if the system is
+a quantum spin liquid, it has to involve long-range singlets,
+consistent with the algebraic liquid scenario.
+
+Acknowledgments. We acknowledge fruitful discussions with
+D. Poilblanc, Y. Iqbal, F. Pollmann, Y. Wan, N. Perkins, M. D.
+Schulz and G. Baskaran.  We also acknowledge support from
+the Swiss National Science Foundation.
+
+
+ A.Cluster geometries in our numerics of the effective QDM
+
+   The primitive vectors of the kagome lattice are a = x and√
+b =  1         3
+      2x+     2 y.  The spanning vectors of the symmetric torus
+clusters of e.g. Fig.3are       T1 =−La+Lb and T2 =−La+2Lb,
+which contain 3L2 unit cells andN =9L2 sites. The spanning                         FIG.  9.   The  34-site  cluster  used  to  extract  the  parameters t6  =
+vectors of the asymmetric torus clusters of Fig.7are       T𝓁 =L𝓁a                 0.127J and V6 =0.073J given in the main text.
+and Ts =Lsb.  These clusters haveLsL𝓁 unit cells andN =
+3LsL𝓁 sites. All clusters studied (symmetric and asymmetric)
+are commensurate with the diamond VBC state.
+                                                                                                                                                                   9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 10. Heisenberg clusters used to extract the tunneling amplitudes
+of the type ‘8a’, ‘8b’ and ‘8c’ processes.
+
+
+
+
+
+
+
+                                                                                     FIG. 12. Heisenberg clusters used to extract the tunneling amplitudes
+                                                                                     of the type ‘10b’ processes.
+
+
+                                                                                                  D.   Heisenberg clusters used to extract the
+                                                                                                          loop-8 and loop-10 amplitudes
+                                                                                        The Heisenberg clusters used to extract the tunneling am-
+                                                                                     plitudes  of  the  loop-8  and  loop-10  processes  are  shown  in
+                                                                                     Figs.10,11,12and13. The procedure to extract the parame-
+                                                                                     ters from the Heisenberg spectra of these clusters is described
+                                                                                     in detail in Ref. [32]. The clusters are designed in such a way
+                                                                                     that  they  can  accommodate  only  the  two  NNVB  states  that
+                                                                                     are involved in each given tunneling process that we are after.
+                                                                                     These two NNVB states differ in the valence bond conﬁgu-
+                                                                                     ration along the central loop of length L,  and are indicated
+                                                                                     by the blue (solid) and red (dashed) ovals.  The yellow ovals
+                                                                                     denote the valence bonds away from the loop, which are com-
+                                                                                     mon in the two NNVB states involved in the tunneling.  The
+                                                                                     blue  (red)  letters  ‘D’  denote  the  positions  of  the  defect  tri-
+                                                                                     angles (triangles without dimers) when the dimers along the
+FIG. 11. Heisenberg clusters used to extract the tunneling amplitudes                loops  sit  on  the  blue  (red)  ovals.   The  shaded  red  triangles
+of the type ‘10a’ processes.                                                         denote the ‘extra’ defect triangles that appear in the nearby
+                                                                                     environment of the loop.   In all ﬁgures,  for each cluster we
+                                                                                     provide the name of the process (as it appears in Table I of
+V6 =0.073J used here are extracted from the cluster shown in                         the main text), the number of sites of the cluster, and the tun-
+Fig.9, which is intermediate between    R = 2 andR = 3.  This                        neling amplitudet extracted from the low-lying, tunnel split
+cluster contains 34 sites.                                                           levels with the right symmetry, see details in Ref. [32].
+                                                                                                                                                                   10
+
+                                                                                      gle value, which is equal to zero for the cylinders considered
+                                                                                      in Fig.14(a).  On the contrary, the winding number      W𝓁  can
+                                                                                      take two possible values, 0 or 1.
+                                                                                         We have considered the vanilla quantum dimer model with
+                                                                                      only loop-4 processes containing a potential term (counting
+                                                                                      the number of ﬂippable plaquettes) and a kinetic term (rep-
+                                                                                      resenting plaquette resonances) at ratio V/J  =  0.9, namely
+                                                                                      we are deep inside the RVB QSL phase.65  Our calculations
+                                                                                      for the topological gap are shown in Fig.14(b).  The energy
+                                                                                      difference between the two lowest energy levels is practically
+                                                                                      zero for ﬁxedLs  =  4 andL𝓁  =  4, 6, 8, 10, 12 and 14, while
+                                                                                      the two levels belong to the sectors  (Ws,W𝓁)  =  (0, 0) and
+                                                                                      (0, 1).  This shows that the two-fold topological degeneracy
+                                                                                      of the cylinder geometry involves states with differentW𝓁 and
+                                                                                      not with the sameW𝓁, consistent with the asymmetric kagome
+                                                                                      tori results of Fig.7.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                  (a) Cylinder geometry.
+
+
+
+
+
+
+
+
+
+FIG. 13. Heisenberg clusters used to extract the tunneling amplitudes
+of the type ‘10c’ processes.
+
+
+          E.Cylinder geometry on the triangular lattice                                                            (b) Topological gap.
+
+   For a better understanding of which topological sectors are                        FIG.  14.     (a)  Triangular  cluster  on  a  cylinder  geometry  with
+collapsing with the system size in the anisotropic torus geom-                        (Ls, L𝓁) = (4, 8) and open boundary conditions in the horizontal di-
+etry, we show numerical results on another well known model                           rection (blue) and periodic boundary conditions in the other direction
+with a spin liquid ground state, the QDM model on the trian-                          (red). The NNVB conﬁguration shown lives in the topological sector
+gular lattice.65 We consider cylinders with periodic boundary                         (Ws, W𝓁)  =  (1, 0), where Ws and W𝓁 are the parities of the num-
+conditions (PBC) in one direction (red line), and open bound-                         bers of dimers crossing the depicted cutlines (blue and red, respec-
+ary conditions (OBC) in the other (blue line), as depicted in                         tively).  (b) Topological gap between the sectors (Ws, W𝓁) = (0, 0)
+Fig.14(a).   Since we have OBC along the horizontal direc-                            and (0, 1) on cylinders with Ls  = 4 and L𝓁  = 4, 6, 8, 10, 12 and 14
+tion, the topological winding numberWs can only take a sin-                           for the triangular QDM with V/J  = 0.9.65
+
+
+
+
+
+
+
+
+∗  arnaud.ralko@neel.cnrs.fr                                                           4  S. Liang, B. Doucot,   and P. W. Anderson,Phys. Rev. Lett.                  61,
+†  frederic.mila@epﬂ.ch                                                                  365 (1988).
+‡  irousoch@umn.edu                                                                    5  S. Sachdev,Phys. Rev. B  45, 12377 (1992).
+1  P. Anderson,Mat. Res. Bull                  8, 153  (1973).                         6  A. W. Sandvik,Phys. Rev. Lett.               95, 207203 (2005).
+2  P. Fazekas and P. W. Anderson,Phil. Mag.                  30, 423 (1974).           7  Introduction to Frustrated Magnetism:  Materials,  Experiments,
+3  P. W. Anderson,Science                  235, 1196 (1987).                             Theory (Springer Series in Solid-State Sciences, Berlin, 2011).
+                                                                                                                                                                                  11
+
+
+ 8  L. Balents,Nature (London)              464 (2010).                                       39  L.  Clark,  J.  C.  Orain,  F.  Bert,  M.  A.  De  Vries,  F.  H.  Aidoudi,
+ 9  C.   Nayak,   S.   H.   Simon,   A.   Stern,   M.   Freedman,      and                        R. E. Morris, P. Lightfoot, J. S. Lord, M. T. F. Telling, P. Bonville,
+   S. Das Sarma,Rev. Mod. Phys.            80, 1083 (2008).                                       J. P. Attﬁeld, P. Mendels,  and A. Harrison,Phys. Rev. Lett.                110,
+10  E. Dennis, A. Kitaev, A. Landahl,  and J. Preskill,J. Math. Phys.                             207208 (2013).
+   43, 4452 (2002).                                                                           40  Y. Iqbal,  D. Poilblanc,   and F. Becca,Phys. Rev. B            89, 020407
+11  M. H. Freedman,  A. Kitaev,  M. J. Larsen,   and Z. Wang,Bull.                                (2014).
+   Amer. Math. Soc. 40, 31 (2003).                                                            41  O. G¨otze, D. J. J. Farnell, R. F. Bishop, P. H. Y. Li,  and J. Richter,
+12  A. Y. Kitaev,Annals of Physics  303, 2  (2003).                                               Phys. Rev. B 84, 224428 (2011).
+13  M. P. Shores, E. A. Nytko, B. M. Bartlett,  and D. G. Nocera,J.                           42  R. Budnik and A. Auerbach,Phys. Rev. Lett.                  93, 187205 (2004).
+   Am. Chem. Soc. 127, 13462 (2005).                                                          43  S.  Capponi,  A.  L¨auchli,    and  M.  Mambrini,Phys.  Rev.  B                   70,
+14  T.-H. Han, J. S. Helton, S. Chu, D. G. Nocera, J. A. Rodriguez-                               104424 (2004).
+   Rivera, C. Broholm,  and Y. S. Lee,Nature (London)        492 (2012).                      44  S. Capponi, V. R. Chandra, A. Auerbach,  and M. Weinstein,Phys.
+15  M. R. Norman,Rev. Mod. Phys.               88, 041002 (2016).                                 Rev. B 87, 161118 (2013).
+16  V. Elser,Phys. Rev. Lett.  62, 2405 (1989).                                               45  R. R. P. Singh and D. A. Huse,Phys. Rev. Lett.          68, 1766 (1992).
+17  C. Zeng and V. Elser,Phys. Rev. B  42, 8436 (1990).                                       46  R. R. P. Singh and D. A. Huse,Phys. Rev. B          76, 180407 (2007).
+18  J.  T.  Chalker  and  J.  F.  G.  Eastmond,Phys.  Rev.  B                   46,  14201    47  H. C. Jiang, Z. Y. Weng,  and D. N. Sheng,Phys. Rev. Lett.            101,
+   (1992).                                                                                        117203 (2008).
+19  P. W. Leung and V. Elser,Phys. Rev. B  47, 5459 (1993).                                   48  S. Yan, D. A. Huse,  and S. R. White,Science            332, 1173 (2011).
+20  P. Lecheminant, B. Bernu, C. Lhuillier, L. Pierre,  and P. Sindzin-                       49  S. Depenbrock, I. P. McCulloch,  and U. Schollw¨ock,Phys. Rev.
+   gre,Phys. Rev. B       56, 2521 (1997).                                                        Lett. 109, 067201 (2012).
+21  C. Waldtmann, H.-U. Everts, B. Bernu, C. Lhuillier, P. Sindzingre,                        50  Y.-C.  He,   M.  P.  Zaletel,   M.  Oshikawa,     and  F.  Pollmann,
+   P. Lecheminant,  and L. Pierre,Eur. Phys. J. B            2, 501 (1998).                       arXiv:1611.06238v1  (2016).
+22  P.  Sindzingre,  G.  Misguich,  C.  Lhuillier,  B.  Bernu,  L.  Pierre,                   51  G. Evenbly and G. Vidal,Phys. Rev. Lett.        104, 187203 (2010).
+   C.  Waldtmann,    and  H.-U.  Everts,Phys.  Rev.  Lett.         84,  2953                  52  Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand,  and T. Xiang,
+   (2000).                                                                                        Phys. Rev. X 4, 011025 (2014).
+23  A. M. L¨auchli, J. Sudan,   and E. S. Sørensen,Phys. Rev. B                 83,           53  H. J. Liao, Z. Y. Xie, J. Chen, Z. Y. Liu, H. D. Xie, R. Z. Huang,
+   212401 (2011).                                                                                 B. Normand,  and T. Xiang,Phys. Rev. Lett.            118, 137202 (2017).
+24  H. Nakano and T. Sakai,Journal of the Physical Society of Japan                           54  J.-W. Mei, J.-Y. Chen, H. He,  and X.-G. Wen,Phys. Rev. B      95,
+   80, 053704 (2011),http://dx.doi.org/10.1143/JPSJ.80.053704.                                    235107 (2017).
+25  C. Zeng and V. Elser,Phys. Rev. B  51, 8318 (1995).                                       55  Jiang, Hong-Chen and Wang, Zhenghan and Balents, Leon,Nat
+26  F. Mila,Phys. Rev. Lett.          81, 2356 (1998).                                            Phys 8, 902 (2012).
+27  M. Mambrini and F. Mila,Eur. Phys. J. B          17, 651 (2000).                          56  A. M. L¨auchli, J. Sudan,  and R. Moessner,arXiv:1611.06990v1
+28  G. Misguich,  D. Serban,   and V. Pasquier,Phys. Rev. Lett.  89,                              (2016).
+   137202 (2002).                                                                             57  D.  S.  Rokhsar  and  S.  A.  Kivelson,Phys.  Rev.  Lett.           61,  2376
+29  G. Misguich, D. Serban,  and V. Pasquier,Phys. Rev. B  67, 214413                             (1988).
+   (2003).                                                                                    58  A.  Ralko  and  I.  Rousochatzakis,Phys.  Rev.  Lett.                            115,  167202
+30  D. Schwandt, M. Mambrini,  and D. Poilblanc,Phys. Rev. B                 81,                  (2015).
+   214413 (2010).                                                                             59  Y. Wan and O. Tchernyshyov,Phys. Rev. B  87, 104408 (2013).
+31  D. Poilblanc, M. Mambrini,  and D. Schwandt,Phys. Rev. B         81,                      60  K.  Hwang,  Y.  Huh,   and  Y.  B.  Kim,Phys.  Rev.  B          92,  205131
+   180402 (2010).                                                                                 (2015).
+32  I. Rousochatzakis, Y. Wan, O. Tchernyshyov,  and F. Mila,Phys.                            61  We note that ‘8a’, ‘8b’, ‘8c’, ‘10a’, ‘10b’ and ‘10c’ correspond,
+   Rev. B 90, 100406 (R) (2014).                                                                  respectively,  to the processes ‘C1’,  ‘C3’,  ‘C2’,  ‘B1’,  ‘B3’,  and
+33  Z. Hao, S. Inglis,  and R. Melko,Nat. Commun.    5, 5781 (2014).                              ‘B2’ of32.
+34  Y. Ran, M. Hermele, P. A. Lee,  and X.-G. Wen,Phys. Rev. Lett.                            62  A. M. L¨auchli,talk at KITP  (31 Oct. 2012).
+   98, 117205 (2007).                                                                         63  D. M. Ceperley and M. H. Kalos, Monte Carlo Method in Statis-
+35  Y. Iqbal,  F. Becca,   and D. Poilblanc,Phys. Rev. B                  84, 020407              tical Physics (Springer-Verlag, Heidelberg, 1992).
+   (2011).                                                                                    64  S. Sorella and L. Capriotti,Phys. Rev. B                61, 2599 (2000).
+36  Y. Iqbal,  F. Becca,   and D. Poilblanc,Phys. Rev. B                  83, 100404          65  A. Ralko, D. Poilblanc,   and R. Moessner,Phys. Rev. Lett.  100,
+   (2011).                                                                                        037201 (2008).
+37  T. Tay and O. I. Motrunich,Phys. Rev. B                   84, 020404 (2011).              66  J. B. Marston and C. Zeng,J. App. Phys.          69, 5962 (1991).
+38  Y. Iqbal, F. Becca, S. Sorella,  and D. Poilblanc,Phys. Rev. B                 87,        67  P. Nikolic and T. Senthil,Phys. Rev. B             68, 214415 (2003).
+   060405 (2013).                                                                             68  Z. Hao and O. Tchernyshyov,Phys. Rev. B  87, 214404 (2013).

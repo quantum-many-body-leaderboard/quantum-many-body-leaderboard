@@ -1,0 +1,1132 @@
+Quantum Orbital-Optimized Unitary Coupled Cluster Methods in the
+Strongly Correlated Regime:  Can Quantum Algorithms Outperform their
+Classical Equivalents?
+          Igor O. Sokolov,1, a)  Panagiotis Kl.  Barkoutsos,1  Pauline J. Ollitrault,1, 2  Donny Greenberg,3  Julia Rice,4  Marco
+          Pistoia,3, 5 and Ivano Tavernelli1, b)
+          1)IBM  Research  GmbH,  Zurich  Research  Laboratory,  S¨aumerstrasse  4,  8803  R¨uschlikon,
+          Switzerland
+          2)ETH  Z¨urich,  Laboratory  of  Physical  Chemistry,  Vladimir-Prelog-Weg  2,  8093  Z¨urich,
+          Switzerland
+          3)IBM  Thomas  J.  Watson  Research  Center,  Yorktown  Heights,  New  York  10598,
+          USA
+          4)IBM Almaden Research Center, San Jose, California 95120, USA
+          5)JPMorgan Chase & Co, New York, New York 10172, USA
+
+          (Dated:  7 October 2020)
+          The Coupled Cluster (CC) method is used to compute the electronic correlation energy in atoms and molecules
+          and often leads to highly accurate results.  However, due to its single-reference nature, standard CC in its
+          projected  form  fails  to  describe  quantum  states  characterized  by  strong  electronic  correlations  and  multi-
+          reference projective methods become necessary.  On the other hand, quantum algorithms for the solution of
+          many-electron problems have also emerged recently.  The quantum UCC with singles and doubles (q-UCCSD)
+          is a popular wavefunction Ansatz for the Variational Quantum Eigensolver (VQE) algorithm.  The variational
+          nature of this approach can lead to signiﬁcant advantages compared to its classical equivalent in the projected
+          form, in particular for the description of strong electronic correlation.  However, due to the large number of
+          gate operations required in q-UCCSD, approximations need to be introduced in order to make this approach
+          implementable  in  a  state-of-the-art  quantum  computer.   In  this  work,  we  evaluate  several  variants  of  the
+          standard q-UCCSD Ansatz in which only a subset of excitations is included.  In particular, we investigate the
+          singlet and pair q-UCCD approaches combined with orbital optimization.  We show that these approaches
+          can capture the dissociation/distortion proﬁles of challenging systems such as H4, H2O and N2 molecules, as
+          well as the one-dimensional periodic Fermi-Hubbard chain.  These results promote the future use of q-UCC
+          methods for the solution of challenging electronic structure problems in quantum chemistry.
+          Keywords:  Unitary Coupled Cluster, Orbital Optimization, VQE, Strong Correlation, Quantum Computing
+
+
+I.    INTRODUCTION                                                         method  allows  to  eﬃciently  compute  (O(N4))  an  ap-
+                                                                           proximation of the ground state which does not include
+  One  of  the  main  goals  of  computational  quantum                    any electronic correlation eﬀects8.  The correction to the
+chemistry is the design of eﬃcient methods for the calcu-                  energy  can  then  be  computed  with  the  so-called  post-
+lation of the ground and excited state properties of molec-                HF  methods.   Among  the  most  popular  ones,  we  ﬁnd
+ular systems.  When combined with experimental results,                    Møller-Plesset (MP) perturbation theory9–12   , Conﬁgura-
+ﬁrst-principle (or ab-initio) calculations enable the inves-               tion Interaction (CI)13  and Coupled Cluster (CC)14–16    .
+tigation of chemical and industrial processes (e.g.  catal-                In  particular,  in  CC  the  exponential  Ansatz  allows  the
+ysis,  electrochemistry,  polymerization,  and  photochem-                 systematic  introduction  of  higher  order  conﬁgurations
+istry to mention only a few) as well as the discovery of                   and makes the approach size extensive.  The CC method
+new materials and catalysts1–6   .                                         including  single,  double  and  an  approximate  treatment
+  The ground state energy of a molecular or solid state                    of  the  triple  excitations,  named  CCSD(T)17,  scales  as
+system  can  be  obtained  from the  solution  of  the corre-              O(N7)16  and is often regarded as the gold standard  for
+sponding  Schr¨odinger  equation.   However,  the  solution                quantum chemistry calculations.  Usually the projective
+space (i.e.,  the Hilbert space) grows exponentially with                  CC equations14 are iteratively solved using, for instance,
+the  system  size, N,  (e.g.   the  number  of  electrons  and             the quasi-Newton and direct inversion iterative sub-space
+basis functions), making the exact solution of this prob-                  methods7.  The single-reference formulation has the dis-
+lem intractable for systems with more than a few atoms7.                   advantage to be non-variational and has been shown to
+Relying on a mean ﬁeld approach, the Hartree-Fock (HF)                     fail in the limit of strongly correlated regimes of diatomic
+                                                                           molecules such as N2 for which static correlations (with
+                                                                           their multi-reference character) are known to play a de-
+                                                                           cisive  role18–21    .   While  a  variational  version  of  CC  was
+
+a)Electronic mail:                                                         proposed18,  the  high  computational  cost  associated  to
+              iso@zurich.ibm.com                                           the  numerical  optimization  of  the  CC  parameters  has
+b)Electronic mail:ita@zurich.ibm.com
+                                                                                                                                                    2
+
+limited its applications.                                                    tization is given by
+  Interestingly,  the  unitary  variant  of  CC  (UCC)22–25                        ˆH =∑⟨r|ˆh|s⟩∑          ˆa†r,σˆas,τ                                    (1)
+can  naturally  be  mapped  to  a  quantum  circuit  for  the                             rs           στ
+preparation  of  corresponding  wavefunction  in  a  digi-                                 ∑
+tal  quantum  computer26–33    .   Moreover,  variational  ap-                        + 12      ⟨rs|ˆg|tu⟩ ∑      ˆa†r,σˆa†s,τ ˆau,νˆat,µ +ENN,
+proaches  and  in  particular  the  Variational  Quantum                                   rstu             στνµ
+Eigensolver  (VQE)  algorithm   26  in  combination  with                    where  the  one-electron  integrals, ⟨r|ˆh|s⟩,  and  the  two-
+truncated   wavefunction   expansions   (with   polynomial                   electron  integrals, ⟨rs|ˆg|tu⟩,  are  given  in  Appendix  A;
+number  of  parameters)  appear,  at  present,  the  most                    ˆa†r,σ (ˆar,σ) represent the fermionic creation (annihilation)
+promising  way  of  solving  chemistry  problems  on  near-                  operators for electrons in HF spin-orbitals, φr,σ(⃗r) with
+term  quantum  hardware34–38    .   Hence,  in  this  work  we               spatial component (molecular orbitals, MOs) φr(⃗r) and
+study the performance of the variational implementation                      spin σ ∈ {↑,↓}. ENN  describes  the  nuclear  repulsion
+of UCC as a quantum algorithm (q-UCC)26  in comput-                          energy.  Here and for the remainder of this work we use
+ing the ground state of molecules and lattice models for                     indicesr,s,t,u to label general MOs;i,j,k,l for occupied
+which  the  classical  CC  formulation  is  known  to  break.                MOs;m,n,p,q for virtual ones;σ,τ,µ,ν for spin compo-
+For the practical implementation of the q-UCC (i.e.  re-                     nents of spin-orbitals.  The same spatial orbitals are used
+duction of the circuit depth) we also study two variations                   for both spin-up and spin-down spin-orbitals.
+of the Ansatz, namely pair CC doubles (pCCD)19,20,39,40
+and singlet CC doubles (CCD0)19,21    .  These alternatives
+were previously developed to address the breakdown of                        B.    Hubbard Hamiltonian
+the standard CC theory, in particular when strong cor-
+relation eﬀects become important.  Classically, the CCD                         The  repulsive N-site  Fermi  Hubbard  Hamiltonian  is
+and pCCD Ans¨atze were shown to provide more accurate                        deﬁned as
+results  when  combined  with  orbital  optimization  (OO)
+within  the  Lagrangian  CCD-Λ  formulation41–44    .   Here                                       N,{↑,↓}∑
+we investigate the implementation of this class of trun-                                 ˆH =−t            (ˆa†r+1,σˆar,σ + ˆa†r,σˆar+1,σ)         (2)
+cated CC expansions into the corresponding quantum al-                                               r,σ
+gorithms.  In particular, the OO procedure is embedded                                               N∑
+as an extension of the VQE algorithm,  which we name                                          +U         ˆnr,↑ˆnr,↓,
+ooVQE.  Its  performance  in  terms  of  accuracy  and  eﬃ-                                           r
+ciency is studied in combination with the series of q-UCC                    wheret is the energy associated with electron hopping,U
+Ans¨atze introduced above.  The paper is organized as fol-
+lows.  In SectionII, we deﬁne the molecular and Hubbard                      is the on-site electronic repulsion and ˆnr,σ is the number
+Hamiltonians  and  recall  the  theory  of  the  classical  CC               operators  ˆa†r,σˆar,σ.   The  index r  labels  the  lattice  sites
+and UCC methods.  We also discuss the q-UCC and the                          each of which is divided into two sub-sites for spin up (↑)
+quantum equivalents of pCCD and CCD0, i.e.  q-pUCCD                          and  down  (↓).   This  implies  that  the  representation  of
+and q-UCCD0, as new parametrized wavefunctions.  Sec-                        this Hamiltonian on a lattice requires at least 2N qubits.
+tionIIIdescribes the implementation of these methods
+within the framework of the VQE and the ooVQE algo-                          C.    Classical Coupled Cluster and Unitary Coupled Cluster
+rithms.   In  SectionIV,  we  apply  q-UCCSD,  q-pUCCD                       Ans¨atze
+and q-UCCD0 (with and without the use of OO) to the
+H4, N2, H2O molecules and the one-dimensional Hubbard                           A non-linear parametrization of the system wavefunc-
+chain with 6 sites (2 spins), in which strong correlation
+eﬀects may induce the failure of the standard CC theory.                     tion is given by the CC Ansatz
+Conclusions are presented in SectionV.                                                               |Ψ(⃗θ)⟩ =e ˆT(⃗θ)|Φ0⟩,                         (3)
+
+
+                                                                             where|Φ0⟩  is  the  Hartree-Fock  state, ⃗θ  is  the  CC  am-
+                                                                             plitudes vector and  ˆT (⃗θ) is the full excitation operator,
+                                                                             deﬁned as
+II.    THEORY                                                                                                    n∑
+                                                                                                       ˆT (⃗θ) =     ˆTk(⃗θ),                          (4)
+
+                                                                                                                k=1
+A.    Molecular Hamiltonian                                                  with  ˆTk(⃗θ)  being  the  excitation  operator  of kth  order.
+
+                                                                             The calculation of the CC amplitudes⃗θ is commonly per-
+  Within  the  Born-Oppenheimer  approximation,   the                        formed self-consistently, solving the projective CC equa-
+non-relativistic  molecular  Hamiltonian  in  second  quan-                  tions7 but may lead to non-variational energies.
+                                                                                                                                                       3
+
+   The UCC Ansatz deﬁned as                                                    energy within chemical accuracy (i.e., with an error less
+                                                                               than 1 kcal/mol or 1.6·10−3 Hartree) for the H2 molecule.
+                    |Ψ(⃗θ)⟩ =e ˆT(⃗θ)− ˆT†(⃗θ)|Φ0⟩.                    (5)     For the case of q-UCCSD in small systems, there is evi-
+is of particular importance for quantum computing since                        dence29 that the error can be ‘absorbed’ and distributed
+                                                                               over  the  entire  set  of  q-UCCSD  parameters  during  the
+the e ˆT(⃗θ)− ˆT†(⃗θ) operator is unitary and therefore can be                 VQE optimization.  Although in a recent work46, the au-
+straightforwardly implemented as a quantum circuit.  We                        thors claim thatn = 1 might not be suﬃcient and n = 2
+stress  that  the  variational  UCC  method  is  diﬀerent  to                  with independent variational parameters for the second
+variational CC (vCC) and shows large deviations when                           Trotter step may be necessary, in this work we are investi-
+strong electron correlation is involved45.                                     gating alternative solutions that do not imply an increase
+                                                                               in the circuit depth.
+                                                                                  The  implementation  of  Eq.  (7)  in  a  quantum  circuit
+                                                                               requires  the  mapping  of  the  fermionic  operators  to  the
+                                                                               qubit  operators,  which  is  accomplished  using  the  so-
+                                                                               called fermion-to-qubit transformations (e.g.  the Jordan-
+                                                                               Wigner47, the parity or the Bravyi-Kitaev48 transforma-
+                                                                               tions).
+
+
+                                                                               E.    Variants of Quantum Unitary Coupled Cluster Ansatz
+
+FIG. 1.  Sketch  of  the  possible  two-body  excitations  in  diﬀer-             The q-UCCSD operator (Eq. (7)) can be approximated
+ent implementations of the q-UCC Ansatz.  In the q-UCCSD                       by  neglecting  classes  of  excitations  from  the  ˆT2(⃗θ)  op-
+approach (left-hand panel), double excitations can involve any                 erator.  We present two tuned quantum versions of the
+pair of occupied and virtual orbitals (shown is a double exci-                 original CC Ansatz that have shown interesting results in
+tation composed by an excitation in the spin-up manifold and                   applications to systems in strongly correlated regimes19.
+one in the spin-down manifold).  In q-pUCCD (central panel),
+double excitations within the spin-up and spin-down MOs are
+forced to occur in pairs, while in q-UCCD0 (right-hand panel),
+double excitations indicated with solid and dashed lines are as-               1.    Quantum (Orbital-Optimized) Pair Unitary Coupled
+sociated to the same amplitudes and therefore only one of the                  Cluster Doubles:  q-(oo-)pUCCD
+two is explicitly included in the  ˆT2  operator.
+                                                                                  Within  the  pCCD  approach  electrons  with  opposite
+                                                                               spins are only allowed to undergo the same type of exci-
+D.    Quantum Unitary Coupled Cluster Singles Doubles:                         tation (pair) between occupied and virtual HF orbitals.
+q-UCCSD                                                                        More precisely, the double excitation operator  ˆT2(⃗θ) be-
+                                                                               comes (see Fig.1)
+
+   The  quantum  implementation  of  the  UCC  Ansatz,                                  ˆT pCCD2       (⃗θ) =∑θm↑m↓i↑i↓ˆa†
+named  q-UCC,  requires  the  use  of  the  Trotter  formula                                                                m,↑ˆa†m,↓ˆai,↑ˆai,↓.      (8)
+                                                                                                         mi
+which allows us to construct the Ansatz with a sequence
+of quantum gates.  For two general operators  ˆA and  ˆB,                      The full pCCD excitation operator then reads
+the formula reads                                                                                        ˆT (⃗θ) =  ˆT pCC
+                                 (   ˆA ˆB                                                                           2     (⃗θ).                           (9)
+             e( ˆA+ ˆB) =  limn→∞ ene   n)n +O(1/n).           (6)
+                                                                               Recently,  Lee  et  al.49  demonstrated  the  wavefunction
+For n = 1 and with restriction to single and double ex-                        Ansatz  related  to  pCCD,  named  k-UpCCGSD,  can  be
+citations, the q-UCCSD operator e ˆT(⃗θ)− ˆT†(⃗θ) can be ex-                   systematically  improved  by  applying k-times  the  trot-
+pressed as                                                                     terized UpCCGSD operator (which includes generalized
+                                                                               single and pair double excitations) with independent am-
+                                                                               plitudes.
+e ˆT1(⃗θ)− ˆT†1 (⃗θ)e ˆT2(⃗θ)− ˆT†2 (⃗θ) ≈ ∏eθmσiσ (ˆa†m,σˆai,σ−ˆa†i,σˆam,σ)      Classically,  the  pCCD  approach  showed  an  excellent
+
+                                    mi,σ                                       performance  when  used  with  OO42.   In  short,  the  oo-
+ × ∏          eθmσnτiσjτ (ˆa†m,σˆa†n,τ ˆai,σˆaj,τ−ˆa†j,τ ˆa†i,σˆan,τ ˆam,σ).   pCCD  approach  consists  of  two  main  steps:   (i)  opti-
+    mnij,στ                                                                    mization  of  orbital  rotations  using  a  unitary  operation
+                                                                      (7)      R =e−κ, where κ is an antihermitian matrix with rank
+                                                                               equal to the number of MOs41,50    , and (ii) the optimiza-
+   In  ref.29  we  showed  that  a  single  Trotter  step  is  suf-            tion of the pair ⃗θ amplitudes associated to the  ˆT pCC2      op-
+ﬁcient  in  the  VQE  approach  to  reach  the  ground  state                  erator deﬁned in Eq. (8).
+                                                                                                                                                      4
+
+  Inspired  by  the  classical  implementation,  we  propose                  (m,n,i,j).  This subset of indices is named Ω.  When us-
+a  variant  of  the  pCCD  approach  in  which  the  rotation                 ing the RHF approach, the spatial MOs involved in such
+operator R = e−κ  is directly applied to the orbitals in-                     excitations  are  the  same  for  both  spins,  adding  an  ex-
+stead of acting on the molecular Hamiltonian in second                        tra symmetry to further reduce the number of excitation
+quantization (see Appendix B). In this way, the matrixR                       operators.  We deﬁne the q-UCCD0 excitation operator
+induces simply a change in the Hamiltonian coeﬃcients in                      (see Fig.1), based on subset Ω, as
+Eq. (1) according to  φ′s =∑rRsrφr, where{φr}Nr=1 rep-                                                   ˆT (⃗θ) =  ˆT 0,Ω
+resents the initial set of one-electron MOs and{φ′r}Nr=1                                                            2    (⃗θ),                          (14)
+the rotated one.  The main advantage of this approach                         and
+lies in the fact that the gate operations associated to the
+single excitation operator  ˆT1 can be replaced by the op-                          ˆT 0,Ω                 θm↑n↓i↑j↓ ˆa†
+timization  of  the  matrix  elements  of  the  antihermitian                        2    (⃗θ) =  ∑                      m,↑ ˆa†n,↓ˆaj,↑ ˆai,↓.      (15)
+matrix κ followed by a re-evaluation of the Hamiltonian                                          mnij⊂Ω
+matrix  elements.   We  name  this  new  method  quantum                         In  addition,  we  also  implement  the  full  form  of  the
+orbital-optimized pair UCCD (q-oo-pUCCD) and give an                          CCD0  Ansatz  proposed  by  Bulik  et  al.19  in  which  the
+in-depth study in Appendix C.                                                 choice  of  the  indices  (m,n,i,j)  in  the  deﬁnition  of  the
+                                                                               ˆT 02 (⃗θ) operator (see Eq. (15)) is not restricted to the Ω
+2.    Quantum (Orbital-Optimized) Singlet Unitary Coupled                     subset
+Cluster Doubles (Full):  q-(oo-)UCCD0(-full)                                                              ˆT (⃗θ) =  ˆT 02 (⃗θ).                           (16)
+
+  The q-pUCCD approach does not correlate more than                           In the following,  we refer to this method as q-UCCD0-
+2 spatial MOs at a time, especially when the restricted                       full.  Even though the two expansions (q-UCCSD0 and
+HF (RHF) is used to generate the MOs.  Another approx-                        q-UCCSD0-full)  are  characterized  by  the  same  number
+imation  can  be  used  to  overcome  this  limitation  while                 of  parameters,  the  number  of  excitation  operators  are
+reducing substantially the number of terms in the  ˆT2 op-                    diﬀerent in the two cases (in q-UCCD0-full Ansatz, up to
+erator.  In the singlet CC method, CCD019, the double                         4 excitations can be controlled by the same parameter).
+excitation operator is split into singlet  ˆT 02 (⃗θ) and triplet             For this reason, the optimized ground state wavefunction
+ˆT 12 (⃗θ) components                                                         can diﬀer in the two approaches giving rise to diﬀerent
+                                                                              energies and PES shapes.  In Appendix E, we provide the
+                      ˆT2(⃗θ) =  ˆT 02 (⃗θ) +  ˆT 12 (⃗θ),                    (10)simplest non-trivial example of these Ans¨atze.
+                                                                                 The major diﬀerence with the triplet operator  ˆT 12 (⃗θ) is
+where                                                                         that the latter also includes same-spin excitations (i.e.,
+  ˆT 02 (⃗θ) = ∑    αmnij                                                     double excitations of the same spin).  As shown in ref.19,
+                       2     (ˆa†m,↓ˆa†n,↑ + ˆa†n,↓ˆa†m,↑ )            (11a)  when  ˆT 12 (⃗θ) is used instead of  ˆT 02 (⃗θ) for the calculation of
+             mnij                                                             the dissociation proﬁle of molecules in strongly correlated
+         × (ˆaj,↑ ˆai,↓ + ˆai,↑ ˆaj,↓),                                       regimes, the accuracy for the energy decreases in compar-
+  ˆT 12 (⃗θ) = ∑    βmnij                                                     ison to CCD0.  Therefore, we will restrict our investiga-
+                      2    (ˆa†m,↑ˆa†n,↑ˆaj,↑ˆai,↑                     (11b)  tion to the q-UCCD0 and q-UCCD0-full approaches.
+             mnij                                                                For  completeness,  we  have  also  combined  q-UCCD0
+         + ˆa†m,↓ˆa†n,↓ˆaj,↓ ˆai,↓                                            and  q-UCCD0-full  Ans¨atze  with  the  OO  described  in
+                                                                              SectionII E 1.   The  corresponding  methods  are  named
+         + 12(ˆa†m,↓ˆa†n,↑− ˆa†n,↓ˆa†m,↑)(ˆaj,↑ ˆai,↓− ˆai,↑ ˆaj,↓)).         q-oo-UCCD0 and q-oo-UCCD0-full.
+
+Using the symmetry under interchange of indices for  ˆT 02                    III.    METHODS
+and the anti-symmetry for  ˆT 12 ,  the coeﬃcients ⃗α,⃗β  can
+be related to the original parameters ⃗θ as follows                           A.    VQE Algorithm
+
+ αmnij =αnmij =αmnji =αnmji = θmnij +θnmij2    ,                                 The   implementation   of   the   q-UCC   wavefunction
+                                                                   (12)       Ansatz in near-term quantum hardware requires the ap-
+                                                                              plication  of  techniques  for  the  reduction  of  the  circuit
+  βmnij =−βnmij =−βmnji =βnmji = θmnij−θnmij2    ,                            depth  in  such  a  way  that  the  overall  execution  time  of
+                                                                   (13)       the  algorithm  does  not  exceed  the  coherence  time  of
+                                                                              the quantum computer.  To this end, in addition to the
+where   we   also   use   the   relation θmnij    = θnmji   =                 methods introduced in SectionII Ewe will make use of
+θm↑n↓i↑j↓51.  As a consequence, only one out of the four                      precision-preserving qubit-reduction schemes proposed in
+cases  in  (12)  can  be  considered  for  each  set  of  indices             refs.52–54      via their implementation in the Qiskit software
+                                                                                                                                                   5
+
+platform55.  In all our applications, we use the VQE al-                     approach  will  lead  to  the  same  ground  state  energy  as
+gorithm26 for the calculation of the ground state energies                   the  state-vector  simulation  at  a  much  larger  computa-
+according to the following steps:                                            tional cost. All calculations are performed using the VQE
+ (1)After setting the coordinates, charge and spin mul-                      algorithm and the SLSQP optimizer as implemented in
+       tiplicity of the molecule, we perform a RHF calcu-                    Qiskit55.
+
+       lation in the minimal, STO-3G basis set, using the
+       PySCF package56.                                                      B.    ooVQE Algorithm
+
+ (2)The matrix elements: ⟨r|ˆh|s⟩ and⟨rs|ˆg|tu⟩ are then                        For  the  implementation  of  the  OO  approaches  dis-
+       extracted  and  used  to  construct  the  molecular                   cussed in SectionII E 2, we modify the general framework
+       Hamiltonian (Eq. (1)) using the parity fermion-to-                    of the VQE algorithm.  The one- and two-body integrals
+       qubit mapping48. Exploiting the symmetries                            used  to  generate  the  Hamiltonian  matrix  are  modiﬁed
+                     [ ˆH,  ˆN↑] = [ ˆH,  ˆN↓] = 0,                    (17)  according to
+
+       we can combine parity mapping with a two-qubit                                     ⟨r|˜ˆh|s⟩ =∑     C∗arCbs⟨a|ˆh|b⟩,                      (18)
+       reduction (one of each Z2 symmetry of the Hamilto-
+       nian) without modifying the lower part the energy                                                ab
+       spectrum (including the ground state), as described                              ⟨pq|˜ˆg|rs⟩ =∑      C∗apC∗bqCcrCds⟨ab|ˆg|cd⟩,       (19)
+       in ref.52.  (In Eq. (17)       ˆNσ  is the number operator                                      abcd
+       for electrons of spinσ.)  Finally, the frozen-core ap-                with C  = CRHFe−κ  and κ  is  an  antihermitian  matrix.
+       proximation57 is employed to reduce the number of                     The  atomic  orbital  (AO)  to  MO  coeﬃcients  matrix  is
+       possible single and double excitations and the qubit                  given by CRHF (where the indices a,b,c and d label the
+       count.                                                                AOs).  In particular, we modify the following two steps in
+
+ (3)The qubits can be further tapered oﬀ  52 by ﬁnding                       the conventional VQE to obtain the ooVQE algorithm:
+       the underlying symmetries of the Hamiltonian and                      (2)∗  Extracted RHF integrals⟨r|ˆh|s⟩ and⟨rs|ˆg|tu⟩ un-
+       using graph-based qubit encodings.  The latter ap-                           dergo orbital rotation using Eqs. (18) and (19).
+       plies to the Hamiltonian, the q-UCC operator and
+       the  state  vector.   Further  details  of  the  tapering             (6)∗  In  addition  to  amplitudes ⃗θ,  matrix  elements ⃗κ
+       procedure can be found in Appendix F.                                        are  introduced  into  the  optimization.   Their  ini-
+ (4)The  trial  wavefunction |Ψ(⃗θ)⟩  is  generated  start-                         tial value is arbitrarily ﬁxed at 10−3.  At every up-
+       ing from the HF state|Φ0⟩ by applying the cluster                            date of⃗κ vector by the optimizer the Hamiltonian
+       operator Eq.(7) chosen among the q-UCC Ans¨atze.                             matrix elements are reconstructed using Eqs. (18)
+                                                                                    and (19).
+ (5)The system energy ⟨Ψ(⃗θ)| ˆH|Ψ(⃗θ)⟩ is evaluated us-                        From  this  point,  the  ooVQE  algorithm  proceeds  un-
+       ing the state-vector simulator provided by Qiskit55,                  changed until convergence as for the conventional VQE
+       which uses a matrix representation of the operators                   approach.  Note that by construction, the Hamiltonians
+       in the Hilbert space.                                                 before  and  after  the  rotation  of  the  orbitals  share  the
+ (6)Steps  ( 4)  and  (5)  are  repeated  until  convergence                 same energy spectrum due to unitarity of applied orbital
+       using a classical optimizer. In all our simulations,                  rotation.  However,  through the optimization of the or-
+       we employ the Sequential Least Squares Quadratic                      bitals,  we  aim  at  minimizing  the  distance  between  the
+       Programming  (SLSQP)58  optimization  algorithm,                      exact wavefunction and the support speciﬁed by any q-
+       which in our implementation performs in terms of                      UCC  Ansatz.   A  more  detailed  description  of  the  algo-
+       number of steps equally well as the L-BFGS-B op-                      rithm is given in Appendix B.
+       timizer (shown28  to be among the best optimizers
+       for VQE used with the q-UCCSD Ansatz).   In the                       C.    Classical Electronic Structure Calculations
+       ﬁrst iteration, all amplitudes ⃗θ are initialized to a
+       ﬁxed value set to 0.1.  While in principle possible,                     The   CCSD   calculations   are   performed   using   the
+       in this work we do not start the optimization us-                     PySCF  package56.   For  comparison,  we  also  report  re-
+       ing  better  guesses  such  as  MP2  amplitudes.   The                sults  obtained  using  the  pair  orbital-optimized  Møller-
+       convergence criterion for the energy is set to 10−7.                  Plesset  method  (pOMP2)  and  its  reference  OMP2  as
+
+Note  that  the  calculation  in  step  (5)  can  also  be  per-             implemented  in  Psi459,60    .   The  implementation  of  the
+formed  through  the  sampling  of  the  expectation  value                  pOMP2  approach  follows  closely  the  prescriptions  de-
+of the Hamiltonian by repeated executions of the quan-                       scribed  in  ref.41,42    ,  where  all  the  amplitudes  with  non-
+tum  circuit  that  encodes  the  trial  wavefunction.   This                zero seniority61  (the number of singly occupied orbitals
+                                                                                                                                                    6
+
+in a determinant or an orbital conﬁguration), which are
+not associated to the paired double excitations are elim-
+inated from MP2 Lagrangian equations.
+
+
+IV.    RESULTS AND DISCUSSION
+
+A.    How Diﬀerent is q-UCCSD from its Classical UCCSD
+Equivalent?
+
+  In the SectionII Das well as in ref.                 29, we pointed out
+that due to the use of the Trotter approximation (Eq. (7))
+withn = 1 the q-UCCSD approach cannot be considered
+a one-to-one map of the original corresponding classical
+algorithm,  UCCSD.  Despite  this  approximation,  the  q-
+UCCSD method can reproduce the correct ground state
+energy when optimized with the VQE algorithm.
+  In this Section, we investigate the evolution of UCCSD                     FIG. 2.  Evolution  of  the  most  relevant  VQE  parameters  for
+and  q-UCCSD  variational  parameters ⃗θ  and  the  cor-                     theH4 molecule during optimization (STO-3G basis, 8 qubits,
+responding  wavefunction, |Ψ(⃗θ)⟩,  for  the  case  of  the                  4 electrons, R= 1.735 ˚A,β = 85◦) using the SLSQP optimizer
+H4  molecule,  a  system  that  will  be  further  studied  in               (tol = 10−7).  The q-UCCSD results (solid line) are compared
+Sec.IV B 1to  assess  the  quality  of  the  q-UCCSD  ap-                    with  the  ones  obtained  using  the  classical  UCCSD  approach
+proach  and  its  approximations  (q-(oo)-pUCCD,  q-(oo)-                    (dashed  line)  which  is  equivalent  to  the  exact  Trotter  decom-
+UCCD0 and q-(oo)-UCCD0-full).                                                position.   The  angle θmσnτiσjτ  corresponds  to  the  excitation
+  Fig.2shows the evolution of the most relevant varia-                       ˆa†m,σˆa†n,τ ˆaj,σˆai,τ− ˆa†i,τ ˆa†j,σˆan,τ ˆam,σ.
+tional parameters along the optimization path for both
+the exact implementation of the q-UCCSD (with no Trot-                          In order to facilitate the comparison between the diﬀer-
+ter approximation, obtained by matrix exponentiation of                      ent methods, we shifted all energy proﬁles to match the
+the  exact  cluster  operator  ( ˆT−  ˆT†))  and  the  approx-               same  reference  value  at  the  equilibrium  (i.e.,  the  mini-
+imated  algorithm  (Trotter  expansion  with n  =  1,  see                   mum energy) geometry.  The values of the shifts are also
+Eq. (7)).  Despite the small diﬀerences in the paths fol-                    reported in Tab.Iand in the legends of the ﬁgures5,6
+lowed  by  the  two  approaches,  the  converged ⃗θ  values                  and7.
+(Fig.3,  upper  panel)  produce  the  same  ground  state                       As   a   measure   of   the   quality   of   the   dissocia-
+wavefunction,  characterized  by  the  same  expansion  co-                  tion/distortion proﬁles, we use the non-parallelity error
+eﬃcients cσmi and cστmnij  deﬁned in linearly parametrized                   (NPE)62,63     deﬁned  as  the  diﬀerence  between  the  maxi-
+wavefunction                                                                 mum and minimum error, over the entire energy proﬁle,
+  |Ψ(⃗c)⟩ = (1 +∑         cσmiˆa†m,σˆai,σ                                    with respect to exact diagonalisation of the Hamiltonian
+                    mi,σ                                                     in the given basis set.
+                 + ∑         cστmnijˆa†m,σˆa†n,τ ˆai,σˆaj,τ)|Φ0⟩.   (20)
+                    mnij,στ                                                  1.    H4  Molecule
+The weights of the ﬁrst ten dominating conﬁgurations in
+Eq. (20) contributing to the ground state wavefunction                          The simplest molecule that exhibits a breakdown of the
+are shown in Fig.3(lower panel) for the ‘exact’ UCCSD                        standard CCSD method is H4 in its planar ring geometry
+and q-UCCSD approaches.  The agreement is good with                          (Fig.4).  While unstable, this molecule was nevertheless
+a maximal deviation of the order of 10−7.  This analysis                     extensively used as a benchmark for diﬀerent computa-
+conﬁrms the accuracy of the q-UCCSD approach based                           tional chemistry methods18,64    .
+on Eq. (7) within the VQE framework.                                            We analyze the energy proﬁles obtained by moving the
+                                                                             four hydrogen atoms in a concerted manner along the cir-
+                                                                             cumference with radius R = 1.738 ˚A and with its center
+B.    q-UCC for Systems in the Strongly Correlated Regime                    coinciding with the center of H4.  All geometries are ob-
+                                                                             tained by varying the angle β  (Fig.5) from 85   ◦  to 95◦,
+  In  the  following,  we  will  analyze  the  performance  of               with β = 90◦ corresponding to the square geometry.
+the q-UCC Ans¨atze described in SectionII Ewithin VQE                           Along  this  path,  the  C4v  symmetry  of  the β  =  90◦
+and ooVQE algorithms for a series of molecular systems                       geometry  is  reduced  to  a  C2v  (β⁄=  90◦)  symmetry  for
+and the periodic Fermi-Hubbard model.  A summary of                          all other points.  This feature is particularly interesting
+all results is given in Tab.I.                                               as the conﬁgurationsb2u andb3u become degenerate (see
+                                                                                                                                                                                                                       7
+
+
+TABLE I.  Results of the diﬀerent q-UCC Ans¨atze within VQE and ooVQE algorithms.  Description of the abbreviations:  Hub.:
+Hubbard;  No.:   number;  SQG:  single  qubit  gates,  u1,u2,u3  corresponding  to  one-,two-,  and  three-parameters  one-qubit  gates
+(details  are  presented  in  ref.55);  TQG:  two-qubit  gates,  CNOT  gates;  par.:  parameters,  include  single  and  double  excitations
+with  ”+”  indicating  the  number  additional  parameters  of κ  matrix  used  for  OO;  en.  evals:  number  of  energy  evaluations  in
+VQE;  VQE  it.:  number  of  VQE  iterations;  En.  sh.:  energy  shift;  En.  err.:  average  energy  error  on  the  ground  state;  NPE:
+non-parallelity  error;  Err.  bar.:  error  in  the  dissociation  barrier;  Imp.  OO:  improvement  on  the  absolute  energy  due  to  OO;
+Errors in the dissociation barrier (diﬀerence between maximum and minimum energy) and NPEs are calculated with respect to
+the exact diagonalisation.  When tapering is applied, the number of gates is given in TableIIof Appendix D. The uncertainties
+were calculated with the standard error σ/√N  where N  is the number of data points.
+
+                                           q-UCCSD                q-UCCD0                q-pUCCD                q-UCCD0-full          q-oo-UCCD0           q-oo-pUCCD           q-oo-UCCD0-full
+                  No. SQG                  128/464/377            72/320/576              32/144/114              128/576/450            72/320/576              32/144/114              128/576/450
+                  No. TQG                 792                          576                          256                          1024                         576                          256                          1024
+                  No. par.                   14                            9                              8                              9                              9+6                         8+6                         9+6
+                  No. en.  evals           599                          196                          181                          224                          376                          225                          285
+H4                 No. VQE it.            23                            9                              8                              9                              9                              8                              9
+                  En.  sh.  [mHa]         -0.2                          -115.8                      -264.3                      -0.7                          -1.6                          -2.5                          -0.6
+(6 qubits)      En.  err.  [mHa]        0.5±0.2                  115.5±0.1              266.6±1.3              1.3±0.4                  1.2±0.1                  3.6±0.4                  1.2±0.4
+                  NPE [mHa]              0.9                           0.5                           4.3                           1.4                           1.5                           2.2                           1.4
+                  Err. bar.  [%]           58                            34                            265                          90                            89                            140                          89
+                  Imp.  OO [%]           -                               -                               -                               -                               99                            98                            6
+                  No. SQG                  840/8360/3126        240/1968/916          64/528/244              512/4224/1924        240/1968/916          64/528/244              512/4224/1924
+                  No. TQG                 11932                       3000                         800                          6400                         3000                         800                          6400
+                  No. par.                   58                            30                            8                              30                            30+15                      8+15                        30+15
+                  No. en.  evals           2053                         453                          73                            529                          1935                         743                          912
+H2O              No. VQE it.            25                            14                            7                              16                            41                            29                            19
+                  En.  sh.  [mHa]         -0.2                          -66.9                        -117.0                      -6.29                        -8.25                        -11.3                        -4.0
+(10 qubits)    En.  err.  [mHa]        2.2±0.7                  68.5±0.4                149.4±9.2              11.5±1.8                10.8±1.2                18.9±2.8                10.9±2.5
+                  NPE [mHa]              5.2                           2.9                           57.6                         11.0                         7.1                           15.9                         13.9
+                  Err. bar.  [%]           7.9                           4.2                           96                            18                            9                              26                            23
+                  Imp.  OO [%]           -                               -                               -                               -                               87                            84                            5
+                  No. SQG                  1860/22200/7087     720/8704/2823        120/1456/471          1800/21849/6967     720/6272/3910        120/1456/471          1800/21849/6967
+                  No. TQG                 30928                       12192                       2032                         11792                       11792                       2032                         11792
+                  No. par.                   225                          90                            15                            90                            90+28                      15+28                      90+28
+                  No. en.  evals           6025                         2140                         179                          2888                         4241                         915                          2535
+N2                 No. VQE it.            25                            57                            58                            17                            30                            19                            15
+                  En.  sh.  [mHa]         -2.9                          -71.6                        -78.9                        -22.1                        -66.7                        -73.7                        -18.2
+(14 qubits)    En.  err.  [mHa]        5.4±0.3                   63.4±1.2                  84.1±1.5                  30.1±2.0                  58.5±1.2                78.4±1.5                25.1±2.0
+                  NPE [mHa]              16.0                         60.4                         64.6                         91.6                         60.4                         64.6                         91.6
+                  Err. bar.  [%]           2.75                         0.58                         21                            33                            0.58                         21                            33
+                  Imp.  OO [%]           -                               -                               -                               -                               2                              3                              2
+                                           q-UCCSD                q-UCCSD0              q-pUCCSD
+                  No. SQG                  828/5856/2909        468/2880/1565        252/1120/733
+                  No. TQG                 9200                         4640                         1904
+                  No. par.                   117                          72                            45
+                  No. en.  evals           16708                       7136                         2461
+Hub.              No. VQE it.            140                          96                            52
+                  En.  err.[mHa]          353.4±78.1              387.9±82.9              594.5±117.9
+(12 qubits)    NPE [mHa]              424.1                       465.4                       713.4
+                  Err. bar.  [%]           4.5                           5.1                           16.1
+
+
+Fig.4) at the square geometry          65,66    , which is strongly cor-                                        q-UCCD0 Ansatz reproducing the correct proﬁle within
+related and described by two degenerate molecular states.                                                       an  error <  2  mHa  (after  the  shift).   The  values  of  the
+    Due to its small size (8 MOs using the STO-3G basis                                                         applied  shifts  for  all  curves  are  given  in  the  legend  of
+set)  and  its  interesting  electronic  structure  properties,                                                 Fig.5and are summarized in TableI, while the relative
+this system is ideal to test the robustness of the diﬀer-                                                       energy errors with respect to the exact solution are re-
+ent q-UCC-based approaches in the neighbourhood of a                                                            ported in the lower panel.  The results obtained with the
+multi-conﬁguration point (β = 90◦).                                                                             OO procedure described in SectionII E 1and Appendix
+    Fig.4depicts the changes of the MOs along the defor-                                                        B  together  with  the  ooVQE  algorithm  are  reported  in
+mation path described by theβ angle, showing the origin                                                         the right-hand panel of the same ﬁgure.  We observe that
+of the degeneracy at the square geometry.                                                                       for all OO approaches the absolute energy error reduces
+    In  Fig.5(upper  panel),  we  present  the  energy  pro-                                                    to  values <  4  mHa  compared  to  the  exact  curve.   In
+ﬁles  computed  using  the  classical  CCSD  algorithm  to-                                                     addition,  all  distortion  proﬁles  show  the  correct  quali-
+gether  with  the  ones  obtained  using  the  quantum  q-                                                      tative behaviour with a maximum at the square geom-
+UCCSD, q-UCCD0, q-UCCD0-full and q-pUCCD wave-                                                                  etry,  in  contrast  to  the  classical  CCSD  solution.   The
+function Ans¨atze (left-hand panel) and the corresponding                                                       best results are obtained for the q-oo-UCCD0-full, which
+OO  forms  using  ooVQE  algorithm  (right-hand  panel).                                                        gives a proﬁle with a maximal absolute deviation of 1.7
+Due  to  the  multi-reference  character  around  the  90◦-                                                     mHa compared to the reference.  However, note that the
+geometry,  the  classical  CCSD  approach  fails  to  predict                                                   computationally eﬃcient q-oo-pUCCD Ansatz, which re-
+the convexity of the exact energy proﬁle, which is quali-                                                       quires substantially less number of two-qubit gates than
+tatively wrong with an energy minimum at 90◦ instead of                                                         all other methods (see Tab.I) can reproduce qualitatively
+a maximum.  All proﬁles are shifted to match the exact                                                          the correct energy proﬁle.  The q-oo-UCCD0 Ansatz pro-
+curve at β = 85◦.                                                                                               vides very similar results to q-oo-pUCCD except for the
+    Concerning the approximated Ans¨atze, as expected we                                                        error at the top of the barrier at 90◦, which reduces from
+observe a larger up-shift of the curves in the order of 100                                                     140% to 89%.  We observe that the OMP2 fails similarly
+mHa.   However,  the  energy  proﬁles  are  qualitatively  in                                                   to CCSD to describe the dissociation proﬁle but provides
+good agreement with the exact curve in all cases, with the                                                      an improvement by reducing the cusp at the square ge-
+                                                                                                                                                    8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                             FIG. 4.  Energy diagram for the 4 MOs of the H4  molecule in
+                                                                             STO-3G basis set along the deformation proﬁle parametrized
+                                                                             by the angle β  for R = 1.735 ˚A and β∈ [85◦, 95◦].
+
+
+                                                                             replaced by the corresponding frozen core potentials.  Fi-
+FIG.  3.   Upper  panel:      Converged θmnij  parameters  cor-              nally, the number of degrees of freedom is further reduced
+responding  to  the  optimization  proﬁles  in  Fig2.  The  diﬀer-           to 8 electrons in 9 orbitals (i.e., qubits) by applying taper-
+ences are due to the Trotter approximation used for q-UCCSD.                 ing (see SectionIII) to the Hamiltonian in second quan-
+Lower panel:    Corresponding amplitudes in Eq.(20)       for the            tization.  Note once more that all these operations do not
+ﬁrst  10  dominant  conﬁgurations  (out  of  256)  of  the  ground           aﬀect the spectrum of the original Hamiltonian.
+state wavefunction.  States|1⟩,...,|10⟩ denote the electron con-                The  projective  CCSD  method  breaks  down  for  dis-
+ﬁgurations |00001111⟩, |00110011⟩, |00111100⟩, |01100110⟩,                   tancesd> 2 ˚A. In fact, we observe a non-physical barrier
+|01101001⟩, |10010110⟩, |10011001⟩, |11000011⟩|11001100⟩,                    for re-binding from large distances that is not observed
+|11110000⟩, respectively (spin-orbitals are ordered from lowest
+to highest energies (left to right) with up (down) spins in the              for  the  exact  solution.   In  contrast,  as  for  the  case  of
+even (odd) positions).                                                       H4, all quantum approaches show qualitatively the right
+                                                                             behaviour, with the q-UCCSD method approaching very
+                                                                             closely (within chemical accuracy) the exact curve.  Note
+ometry.   The  restriction  to  pOMP2  partially  mitigates                  that all curves are shifted in order to match the initial
+the  errors  of  OMP2.   However,  the  size  of  the  barrier               point atd = 1.754 ˚A. The values of the shifts are reported
+between 85◦ and 95◦ is drastically overestimated.                            in  the  legend  and  summarized  in  Tab.I.  As  expected,
+                                                                             the limitations applied to the possible excitations (singlet
+                                                                             and pair) induce a sizable up-shift of the curves as for H4,
+2.    H2O Molecule                                                           the largest error obtained for q-pUCCD. The lower pan-
+                                                                             els of Fig.6report the relative energy errors with respect
+  Similarly to H4, in the double dissociation of the wa-                     to the exact solution for all methods.  Both the original
+ter molecule by the simultaneous stretching of both OH                       q-UCCSD and the new q-UCCD0 Ans¨atze produce disso-
+bonds there are two equally weighted conﬁgurations that                      ciation curves close to chemical accuracy over the entire
+contribute to the ground state wavefunction18.  However,                     dissociation proﬁle.  The absolute energies improve sub-
+contrary  to  H4,  the  non-bonding  electron  conﬁguration                  stantially when the diﬀerent approximations are applied
+plays a more active role,  making the calculation of the                     together with OO as shown in the right panel of Fig.6.
+ground state energy more challenging for the CC meth-                        In this case,  the best results are obtained for the q-oo-
+ods.                                                                         UCCD0 Ansatz, which gives a maximum error of about
+  The energy proﬁles for the simultaneous stretching of                      5.0 mHa over the entire dissociation proﬁle.  Most impor-
+the  OH  bonds  in  the  water  molecule  are  shown  on  the                tantly, all approximations reproduce the correct qualita-
+left-hand  side  of  Fig.6for  the  CCSD,  q-UCCSD,  q-                      tive monotonic behaviour with a similar NPE values (see
+UCCD0, q-UCCD0-full and q-pUCCD methods, together                            Tab.I), in contrast to the classical CCSD method, which
+with  the  exact  curve.   The  OH  distance  is  varied  from               is qualitatively wrong.
+the equilibrium value ofd = 1.754 ˚A to the ﬁnal value of                       Concerning the computational eﬃciency of the diﬀer-
+d = 2.393 ˚A at ﬁxed angleα = 104.51◦.  The RHF/STO-                         ent  approaches,  both  q-UCCD0  and  q-pUCCD  require
+3G calculation produces 14 MOs among which 10 are oc-                        approximately half of the excitations needed for the full
+cupied.  The two 1s orbitals of the oxygen atom are then                     q-UCCSD Ansatz (see Tab.Ifor a detailed account). The
+                                                                                                                                                     9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.   Upper panels:  Energy proﬁles of the H4 molecule as a function of the internal angleβ atR = 1.738 ˚A computed using
+diﬀerent variants of the classical and quantum CC approaches.  All proﬁles are shifted to match the exact curve at β = 85◦.  The
+shifts in Hartree are reported within parenthesis next to the acronyms labelling the diﬀerent approaches (see also TableI).        Lower
+panels:  Absolute energy diﬀerences with respect to the exact proﬁle (obtained with exact diagonalization of the Hamiltonian).
+The black dashed line corresponds to the chemical accuracy threshold at 1.6 mHa.
+
+
+optimization using the q-UCCD0-full Ansatz reduces the                        the problem size is reduced to 10 electrons in 12 orbitals,
+energy  shift  compared  to  q-UCCD0,  at  the  cost  of  in-                 which maps to a quantum register with 12 qubits.
+creasing the number of gates (Tab.I).                                            Fig.7shows  the  energy  dissociation  curves  obtained
+  The  corresponding  number  of  single-  and  two-qubit                     upon  stretching  the  N2  bond  length d  from  1  to  3  ˚A.
+gates   required   for   the   implementation   of   these   ap-              The classical CCSD Ansatz fails to reproduce the correct
+proaches  follows  the  same  tend,  making  the  orbital-                    dissociation  proﬁle  for d >  1.75  ˚A.  At  these  distances,
+optimized pair Ansatz (q-oo-pUCCD) the favourable so-                         the  near-degenerate  states  acquire  symmetry  instabili-
+lution that maximizes the accuracy/cost ratio.  It is also                    ties,  which  leads  to  a  dramatic  failure  of  the  method.
+important to stress that numerically the q-pUCCD and                          In fact, the energy, instead of asymptotically increasing,
+q-oo-pUCCD approaches need only one third of the total                        drops to a value comparable to the one of the equilibrium
+number of energy evaluations to achieve energy conver-                        distance.   The  overall  proﬁle  is  therefore  qualitatively
+gence using VQE with the SLSQP optimizer.                                     wrong, showing a recombination barrier of the same size
+                                                                              of the dissociation one.  In order to overcome this prob-
+                                                                              lem,  several  ‘corrections’  to  the  original  CCSD  Ansatz
+3.    N2  Molecule                                                            have been proposed in the literature such as the CCD0
+                                                                              approach19.  However, while curing at least qualitatively
+                                                                              the  dissociation  proﬁle,  the  discrepancy  with  the  exact
+  The  nitrogen  molecule  is  one  of  the  most  severe  test               solution remains very large.
+cases for single-reference electronic structure approaches                       On  the  other  hand,  all  the  q-UCC  can  reproduce  at
+due to the strong correlation character associated to the                     least  qualitatively  the  correct  dissociation  proﬁle.   The
+stretching of the triple bond.  Unlike the cases of the H4                    q-UCCSD curve lies within 2 mHa in energy from the ref-
+and the H2O molecules, this system contains 6 active p                        erence over the entire distance range (Fig.7, lower left-
+electrons contributing to the bond giving rise to multiple                    hand  panel).   Among  the  approximated  q-UCCSD  ap-
+equally-weighted conﬁgurations at the dissociation limit.                     proaches, q-UCCD0 is the one that provides the best re-
+  Using the STO-3G basis set,  we can describe the N2                         sults in terms of average error (Fig.7), NPE and asymp-
+molecule with 14 electrons in 20 spin-orbitals.  Using the                    totic  behaviour  (Tab.I).  However,  the  overall  energy
+frozen-core approximation we further reduce the number                        shifts applied in order to match all energy at the equi-
+of electrons and MOs by 4.  Finally, by applying tapering                     librium bond length remain relatively large (between 20
+                                                                                                                                                 10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.    Upper  panels:  Double  dissociation  proﬁles  for  H2O  computed  with  diﬀerent  q-UCC  Ans¨atze  (see  legend)  at  ﬁxed
+α = 104.51◦.  All proﬁles are shifted to match the exact curve at a OH distance ofd = 1.754 ˚A(see text).  The shifts in Hartree are
+reported within parenthesis next to the acronyms labelling the diﬀerent approaches (see also TableI).        Lower panels:  Absolute
+energy  diﬀerences  with  respect  to  the  exact  proﬁle  (obtained  upon  diagonalization  of  the  Hamiltonian).  The  black  dashed  line
+corresponds to the chemical accuracy threshold at 1.6 mHa.
+
+
+and 80 mHa).  When applying OO the picture does not                          troduces (eﬀective) single excitations (see Appendix B)
+change substantially.  q-oo-UCCD0 remains the more ac-                       making therefore the interpretation of the q-UCCD0 and
+curate  wavefunction  Ansatz  and  leads  to  only  a  minor                 q-UCCD0-full  Ans¨atze  less  evident.   Further,  the  addi-
+improvement in absolute energy compared to q-UCCD0.                          tion of new degrees of freedom i.e., the parameters used
+Interestingly, as for the other molecules in our study set                   to deﬁne the orbital rotation matrix κ, introduces more
+(namely  H4  and  H2O),  the  q-oo-pUCCD  method  pro-                       complexity in the energy landscape (adding further local
+duces a qualitatively correct proﬁle with a maximal de-                      minima) hampering the numerical convergence towards
+viation from the reference of about 80 mHa and a NPE                         the global energy minimum.  In conclusion, while the ad-
+of 65 mHa.  For comparison, in the right panel of Fig.7                      dition of the OO can clearly improve the total energy (by
+we  also  report  the  results  obtained  using  OMP2  and                   oﬀering more degrees of freedom) the combination with
+pOMP2.  Note that for distances close to 1 ˚A (see Fig.7),                   the q-UCCD0 and q-UCCD0-full Ans¨atze may actually
+the discrepancy between the q-UCCD0 and the exact re-                        increase the NPE.
+sults is relatively large, which directly reﬂects in the large
+NPE  (60  mHa).   On  the  other  hand,  when  computed
+for  distances  larger  than  1.2  ˚A,  the  q-UCCD0  Ansatz                 4.    Hubbard Model
+produces  smaller  NPE  than  q-UCCSD,  indicating  that
+this solution is to be preferred for stretched geometries
+(strongly correlated regime).                                                  In this last application, we turn our attention to the in-
+  Also in this case, all OO approaches maintain or im-                       vestigation of a prototypical strongly correlated periodic
+prove  their  eﬃciency  (i.e.   reducing  the  absolute  error)              system described by the one dimensional Fermi-Hubbard
+compared to their reference (non-OO) approaches.  The                        Hamiltonian given in Eq. (2).  This model was originally
+origin of the increase of the NPE using q-oo-UCCD0 (ob-                      designed to study strong electronic interaction in narrow
+served for H4 and N2) and q-oo-UCCD0-full (in the case                       energy band materials67.
+of H2O) may be associated to the disruption of the bal-                        The  inset  of  Fig.8shows  the  6-sites  Fermi  Hubbard
+ance among the double excitations introduced in the q-                       model used in this study.  The line connecting the ﬁrst
+UCCD0 and q-UCCD0-full Ans¨atze with the purpose of                          with the last site indicates the periodicity of the system.
+improving the solution in the strongly correlated regime.                    Here we restrict our analysis to the half-ﬁlling (6 electrons
+In fact,  OO modiﬁes the nature of the orbitals and in-                      inN = 6 sites) scenario (see Eq. (2)), which gives rise to
+                                                                                                                                                  11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  7.     Upper  panels:   Energy  proﬁles  of  the  N2  molecule  as  a  function  of  the  bond  length d  computed  using  diﬀerent
+variants of the classical and quantum CC approaches.  All proﬁles are shifted to match the exact curve at d = 1.2 ˚A. The shifts
+in  Hartree  are  reported  within  parenthesis  next  to  the  acronyms  labelling  the  diﬀerent  approaches  (see  also  TableI).        Lower
+panels:  Absolute  energy  diﬀerences  with  respect  to  the  exact  proﬁle  (obtained  upon  diagonalization  of  the  Hamiltonian).  The
+black dashed line corresponds to the chemical accuracy threshold at 1.6 mHa.
+
+
+a number of degenerate states close to the ground state                      considered  explicitly  also  in  the  case  of  the  q-pUCCD
+solution.  The implementation of the model in the qubit                      Ansatz.  As explained in SectionII E 1and Appendix B,
+register is done by assigning two qubits for each site, one                  this will replace the use of OO.
+for  spin-up  and  one  for  spin-down  electrons.   No  qubit
+count reduction schemes such as tapering have been used                         As expected, the CCSD Ansatz breaks down as soon
+in this case due to the absence of the required symmetries                   as  the  multi-reference  character  starts  dominating  the
+in the Hamiltonian.                                                          ground state wavefunction at−U/t > 4.  On the other
+  Interestingly, by increasing the ratio|U/t| In the Fermi                   hand,  all  quantum  models  including  the  approximated
+Hubbard model we can control the transition towards a                        ones (i.e., q-UCCSD0 and q-pUCCSD) can reproduce, at
+regime of strongly correlated electrons dominated by the                     least qualitatively, the correct asymptotic behaviour, in
+two-body Coulomb repulsive term.  In Fig.8, we moni-                         agreement with the exact solution.  Also in this case, the
+tor this transition sweeping the interaction parameter U                     full q-UCCSD method performs better than q-UCCSD0
+from 0 to 12 while keeping t ﬁx to the value−1.                              and q-pUCCSD, as conﬁrmed by the error plots in lower
+  In  the  following  study,  we  investigate  the  variational              panel of Fig.8.
+ground state solution within the subspace with total spin
+S  = 0 (three spin-up and three spin-down electrons) of
+the full Hilbert space.  This means that we do not allow                        Contrary to the classical projective CC method where
+for spin-ﬂip excitations while the initial state is prepared                 the modiﬁed CCD0 and pCCD approximations were in-
+in theS = 0 subspace. For the Hubbard model, the use of                      troduced  to  cure  failures  of  original  CCSD  Ansatz,  in
+‘generalized’ excitations (see refs.36,49    ) in the deﬁnition              the quantum case the approximated q-UCCSD0 and q-
+of the q-UCCSD Ansatz did not bring any signiﬁcant ad-                       pUCCSD methods do not improve the accuracy of the so-
+vantage.  Therefore, only ‘standard’ single excitations are                  lution.  However, while less accurate, they provide a qual-
+used for computational eﬃciency (i.e., to limit the num-                     itatively correct description of the system at a much lower
+ber of variational parameters).  Note that the presence of                   computational  cost.   As  shown  in  Tab.I,  the  number
+a repulsiveU  term in the Hamiltonian favours electronic                     of total iterations and energy evaluations are systemati-
+conﬁguration with only one electron per site.  Therefore,                    cally reduced when going from the original q-UCCSD ap-
+the  action  of  the  single  excitation  operators  is  particu-            proach to the approximated q-UCCSD0 and q-pUCCSD
+larly important in the Hubbard model and they will be                        methods.
+                                                                                                                                                    12
+
+                                                                              (see  Eq.  (7)),  where     ˆT  is  the  excitation  operator.   The
+                                                                              main reason for the success of this algorithm lies in its
+                                                                              variational nature, which enables to recover from several
+                                                                              shortcomings of the projective CCSD method, including
+                                                                              the capability to deal with strongly correlated systems.
+                                                                                 To  demonstrate  the  quality  of  the  q-UCCSD  predic-
+                                                                              tions,  we  computed  the  energy  proﬁles  for  a  series  of
+                                                                              molecular systems along reaction paths that lead to the
+                                                                              stretching  of  one  or  more  bonds.   In  this  way,  we  were
+                                                                              able  to  monitor  the  accuracy  of  the  q-UCCSD  Ansatz
+                                                                              in  both,  the  equilibrium  (single  reference)  regime  and
+                                                                              the dissociative (multi-reference and strongly correlated)
+                                                                              limit.   For  all  investigated  systems,  the  molecules  H4,
+                                                                              H2O, N2, and the one-dimensional Fermi-Hubbard chain,
+                                                                              we obtained accurate results that outperform the classi-
+                                                                              cal projective CCSD method.  In particular, all our sim-
+                                                                              ulations showed the correct qualitative dissociation pro-
+                                                                              ﬁles and in most cases (with the only exception of a few
+                                                                              points  in  the  dissociation  of  N2)  the  energy  diﬀerences
+                                                                              with the reference curves were within chemical accuracy
+                                                                              (i.e. < 1.6 mHa) over the entire dissociation proﬁle.
+                                                                                 Moreover, we extended our investigation to the anal-
+                                                                              yses  of  approximated  q-UCCSD  Ans¨atze  for  which  the
+FIG.  8.      Upper  panels:   Ground  state  energy  (in  units              number of possible one- and two-electron excitations has
+of  electron  hopping  term t)  for  the  periodic  one-dimensional           been limited in order to reduce the total number of gate
+Fermi-Hubbard chain at half-ﬁlling as a function of the inter-                operations and the corresponding variational parameters
+action  energy U  at  ﬁxed t =−1  (see  Eq. (2)   ).  The  diﬀerent           to optimize.  This is an important prerequisite in view of
+lines correspond to diﬀerent classical and quantum wavefunc-                  the possible future implementation of these approaches in
+tion Ans¨atze (see legend).  The exact curve corresponds to the               near-term quantum computers.  To this end, we explored
+lowest  eigenvalue  of  the  corresponding  Hamiltonian.  Lower               two  main  reduction  schemes,  which  limit  the  nature  of
+panels:  Absolute energy diﬀerences with respect to the exact                 the  double  excitations  to  a  subset  of  all  possible  ones.
+diagonalisation  proﬁle.  The  black  dashed  line  corresponds  to           The  singlet  and  the  pair  q-UCCD  approaches  (named
+zero energy.                                                                  q-UCCD0 and q-pUCCD, respectively) and their corre-
+                                                                              sponding  orbital-optimized  versions  (that  were  already
+                                                                              proposed  as  alternatives  to  projective  CCSD)  showed
+V.    CONCLUSION                                                              interesting  results  for  all  tested  systems,  in  qualitative
+                                                                              agreement  with  the  corresponding  reference  curves.   In
+  Coupled   Cluster   (CC)   is   a   single-reference   post-                particular, orbital optimization restores a signiﬁcant frac-
+Hartree-Fock  wavefunction  approach  capable  of  repro-                     tion  of  the  correct  absolute  value  of  the  total  energy
+ducing  accurate  electronic  structure  properties  within                   at the chosen reference geometries while reproducing, at
+chemical  accuracy  for  many  molecular  systems.   How-                     least qualitatively, the correct energy proﬁles within 10-
+ever,  in  its  projective  formulation,  CC  is  known  to  fail             20 mHa accuracy from the reference calculations.  More
+when dealing with strongly correlated systems dominated                       importantly  for  the  future  of  near-term  quantum  com-
+by  static  correlation.   In  this  case,  multi-reference  ex-              puting,  these  results  are  achieved  using  a  fraction (e.g.
+tensions of the CC Ansatz are required (MRCC) with a                          between 2/3 for H4  and 1/4 for H2O in the case of the
+corresponding increase of the computational costs.                            q-oo-pUCCD Ansatz) of the number of two-qubit gates
+                                                                              required for the original q-UCCSD approach.  Further in-
+  In this article, we showed that the variants of quantum                     vestigations are needed to enable the eﬃcient implemen-
+unitary CC method (named q-UCC), obtained from the                            tation  of  q-UCCSD  approaches  in  near-term  quantum
+transposition of the classical UCC Ansatz, can produce                        devices46,68,69        .
+qualitatively correct energy proﬁles also in the strongly                        In  conclusion,  we  demonstrated  the  potential  of  the
+correlated  regime.   In  particular,  we  focused  our  study                q-UCCSD  Ansatz  (for  VQE)  and  the  advantages  with
+on  the  investigation  of  the  properties  of  the  q-UCCSD                 respect to the classical equivalent (projective CCSD), es-
+Ansatz for which the CC expansion is truncated to sin-                        pecially  in  the  description  of  systems  with  strong  elec-
+gle  and  double  excitations.   The  quantum  algorithm  is                  tronic correlation.  Finally, the variational nature of the
+obtained  by  encoding  the  UCCSD  Ansatz  as  series  of                    VQE and ooVQE algorithms in combination with the ap-
+parametrized qubit operations in a quantum register us-                       proximations of the q-UCCSD Ansatz discussed in this
+ing  a  trotterization  of  the  cluster  operator e ˆT(⃗θ)− ˆT†(⃗θ)          work  can  open  up  new  possibilities  for  the  solution  of
+                                                                                                                                                  13
+
+electronic structure problems (also in the strongly corre-                   change
+lated regime) of medium to large molecular systems using
+shallow circuits in near-term noisy quantum computers.                                 ⟨r|˜ˆh|s⟩ =∑     Cα,∗ar Cαbs⟨a|ˆh|b⟩                          (25)
+
+                                                                                                    ab
+VI.    ACKNOWLEDGEMENTS                                                             ⟨pq|˜ˆg|rs⟩ =∑      Cα,∗ap Cα,∗bq CαcrCαds⟨ab|ˆg|cd⟩         (26)
+                                                                                                   abcd
+  The  authors  acknowledge  the  ﬁnancial  support  from                    where a,b,c,d label the AOs and p,q,r,s the MOs.  By
+the  Swiss  National  Science  Foundation  (SNF)  through                    acting on AO-to-MO coeﬃcient matricesCα andCβ with
+the grant No.  200021-179312.  We also thank Matthieu                        matrix R, we obtain in the RHF case
+Gilles Mottet, Almudena Carrera Vazquez, Luca Erhart,                                             Cα =CαRHF exp (−κα)                     (27)
+Anton Robert, John West, Guglielmo Mazzola and Man-
+fred  Sigrist  for  stimulating  discussions.   IBM,  IBM  Q,                                     Cβ =CβRHF exp (−κβ).                    (28)
+Qiskit are trademarks of International Business Machines
+Corporation, registered in many jurisdictions worldwide.                     This transformation preserves orthonormality due to uni-
+Other  product  or  service  names  may  be  trademarks  or                  tarity of R.  In addition, the RHF orbtials are real and
+service marks of IBM or other companies.                                     the  spin-restriction  forces κ  = κα  = κβ  which  implies
+                                                                             Cα =Cβ.
+                                                                                The same transformation can be equivalently applied
+APPENDIX A                                                                   to  the  creation  and  annihilation  operators  (for  second
+                                                                             quantization, see Sec.  3.2 of ref.7)
+Molecular Integrals
+                                                                                          ˜ˆar = exp (−ˆκ)ˆar exp (ˆκ) =∑R∗srˆas          (29)
+  The coeﬃcients of the Hamiltonian in Eq.1are given                                                                         s
+by one-electron integrals deﬁned in physics notation on                                   ˜ˆa†r = exp (−ˆκ)ˆa†r exp (ˆκ) =∑Rsrˆa†s          (30)
+molecular orbital basis as                                                                                                   s
+               ∫                (               M∑       )                   where we introduced the anti-Hermitian operator
+   ⟨r|ˆh|s⟩ =      dr1φ∗r(r1)     −1                 ZI     φs(r1)
+                                     2∇2r1−    I=1  R1I                                                ˆκ =∑     κrsˆa†rˆas                          (31)
+                                                                  (21)                                       rs
+and similarly for the two-electron terms given by
+                  ∫                                                          We can therefore write the Hamiltonian on the rotated
+   ⟨rs|ˆg|tu⟩ =      dr1dr2φ∗r(r1)φ∗s(r2)  1                                 orbital basis as
+                                              r12φt(r1)φu(r2).                          ˆH′ =∑
+                                                                  (22)                             ⟨r|˜ˆh|s⟩ ˆa†rˆas                                     (32)
+whereZI is the nuclear charge of atomI,R1I =|RI−r1|,                                            rs
+and r12 =|r1−r2|.                                                                              + 1   ∑⟨rs|˜ˆg|tu⟩ ˆa†rˆa†sˆauˆat +ENN
+                                                                                                  2 rstu
+
+APPENDIX B                                                                      We arrive at the conclusion that applying the rotation
+                                                                             to the orbitals in ﬁrst quantization is equivalent to ap-
+Orbital rotations                                                            plying the following transformation to the Hamiltonian
+                                                                             in second quantization
+  Orbital rotations can be deﬁned by means of a unitary                                       ˆH→  ˆH′ = exp (−ˆκ) ˆH exp (ˆκ)               (33)
+transformationR acting on the orbitals in ﬁrst quantiza-
+tion                                                                         which can be also associated to
+
+                      φ′r(r) =∑      Rrsφs(r)                     (23)            ˆH→  ˆH′ = exp (−( ˆT1−  ˆT†
+                                  s                                                                               1 )) ˆH exp ( ˆT1−  ˆT†1 )      (34)
+
+where theR can be written in terms of an antihermitian                       for a  generalized single excitation  ˆT1  operator (all pos-
+matrix κ                                                                     sible  excitations  are  allowed).    By  construction,  both
+                                                                             Hamiltonians  ˆH and  ˆH′ share the same spectrum. There-
+                           R = exp (−κ)                           (24)       fore, thanks to the optimization of orbitals through rota-
+                                                                             tions we aim for a maximal overlap of the exact solution
+with κ†  =−κ.   Therefore,  the  orbital  rotation  can  be                  with the support speciﬁed by the selected wavefunction
+applied to one-/two-electron integrals by means of a basis                   Ansatz.
+                                                                                                                                                         14
+
+APPENDIX C                                                                      which reads
+                                                                                             ˆT 02 (⃗θ) =  2θ1↓1↑0↓0↑ (ˆa†1,↓ˆa†1,↑ˆa0,↓ˆa0,↑)
+Eﬀect of the Orbital Optimization on the MOs
+                                                                                                        + θ1↓2↑0↓0↑ˆa†1,↓ˆa†2,↑ˆa0,↓ˆa0,↑              (36)
+   As an example of the implementation of the OO ap-                                                    +θ2↓1↑0↓0↑ˆa†2,↓ˆa†1,↑ˆa0,↓ˆa0,↑
+proach described in SectionIII, we take the H                4 molecule                                 + 2θ2↓2↑0↓0↑ (ˆa†
+at  the  geometry  corresponding  to R  =  1.738  ˚A  and                                                                  2,↓ˆa†2,↑ˆa0,↓ˆa0,↑).
+β = 85◦.                                                                        This  allows  us  to  identify  the  coeﬃcients  as  (α1200 +
+   Fig.9reports the time evolution of the optimization                          α2100)/2  = θ1↓2↑0↓0↑  = θ2↓1↑0↓0↑.   Using  this  relation,
+parameters  (⃗θ,⃗κ)  using  ooVQE  algorithm.   We  observe                     we can simplify Eq. (36) by absorbing the scalars with
+that while the energy of the system is converging (panel                        the amplitudes.  As a consequence, Eq. (36) becomes
+a)) both the CC variational parameters (panel b)) and                              ˆT 02 (⃗θ) = θ1↓1↑0↓0↑ ˆa†
+the orbital rotation matrix elements (panel c)) are sta-                                                    1,↓ˆa†1,↑ˆa0,↓ˆa0,↑                             (37)
+bilizing on plateau values.  The steps and spikes in the                                     + θ1↓2↑0↓0↑(ˆa†
+diﬀerent proﬁles are induced by re-settings of the classical                                                   1,↓ˆa†2,↑ˆa0,↓ˆa0,↑ + ˆa†2,↓ˆa†1,↑ˆa0,↓ˆa0,↑)
+optimization algorithm.                                                                      +θ2↓2↑0↓0↑ ˆa†2,↓ˆa†2,↑ˆa0,↓ˆa0,↑
+   The initial and ﬁnal values of the elements of the ro-                       Note  that  in  this  way  we  achieved  a  reduction  of  the
+tation matrix C  (Eqs. (27) and (28)) are given in panel                        number of amplitudes from 4 (Eq. (36)) to 3 (Eq. (37)).
+d) from left to right.  The equivalent plot for the abso-                          Furthermore,  as  the  MOs  involved  in  the  double  ex-
+lute value of the elements of the antihermitian matrix κ                        citations  ˆa†
+are reported in Figure e).  We observe that the action of                       tical  within  the  RHF  framework,  we  can  further  re-1,↓ˆa†2,↑ˆa0,↓ˆa0,↑  and  ˆa†2,↓ˆa†1,↑ˆa0,↓ˆa0,↑  are  iden-
+the OO procedure changes substantially the symmetry of                          duce the number of excitations (and therefore quantum
+matrices introducing a 2× 2 block structure.                                    gates) by considering explicitly only one of the two, e.g.,
+                                                                                ˆa†2,↓ˆa†1,↑ˆa0,↓ˆa0,↑.   Consequently,  we  can  deﬁned  the  re-
+APPENDIX D                                                                      duced  ˆT 02  operator as
+                                                                                              ˆT 0,Ω2    (⃗θ) = θ1↓1↑0↓0↑ ˆa†1,↓ˆa†1,↑ˆa0,↓ˆa0,↑
+Eﬀect of Tapering Oﬀ Qubits on Required Quantum
+Resources                                                                                                  + θ1↓2↑0↓0↑ˆa†1,↓ˆa†2,↑ˆa0,↓ˆa0,↑          (38)
+                                                                                                           +θ2↓2↑0↓0↑ ˆa†2,↓ˆa†2,↑ˆa0,↓ˆa0,↑.
+   In Tab.IIwe report the number of qubits and quantum                          Note  that  due  to  the  four-fold  symmetry  in   ˆT 02   ten-
+gates used when employing tapering52  for the H4, H2O
+and the N2 molecules.                                                           sor  (Eq.  (12)),   we  can  at  most  eliminate  3  excita-
+                                                                                tions   out   of   4.      In   order   to   provide   physical   in-
+                                                                                sight  into  this  procedure,  we  also  consider  the  energy
+APPENDIX E                                                                      contribution  associated  to  each  individual  excitation
+                                                                                ˆt ∈ {ˆa†m,σˆa†n,τ ˆai,σˆaj,τ}  by  minimizing  the  total  energy
+Example of Quantum Singlet UCCD (q-UCCD0) and                                   E(θ) =⟨Φ0|eθ(ˆt†2−ˆt2) ˆHeθ(ˆt2−ˆt†2)|Φ0⟩.  In TableIII, we re-
+Quantum Singlet Full UCCD (q-UCCD0-full)                                        port the results in case of H2 molecule in 6-31G basis set.
+                                                                                In general, the optimized energies for the diﬀerent sub-
+   To  clarify  the  diﬀerence  between  the  q-UCCD0  and                      sets are diﬀerent.  However, within each subset, each ex-
+q-UCCD0-full  Ans¨atze,  we  consider  the  simplest  non-                      citation contributes identically to the energy, which mo-
+trivial  case  of  2  electrons  in  6  MOs  (i.e.   3  spatial  or-            tivates our choice of keeping only one of the two (with
+bitals with 0th being doubly occupied; 1st and 2nd being                        adapted weight).
+virtual).   In  this  setting,  the  singlet  double  excitation                   Finally, the q-UCCD0 or q-UCCD0-full wavefunction
+operator (Eq. (11a)) becomes                                                    Ans¨atze  can  be  constructed  by  substitution  the  cluster
+                                                                                operators  ˆT 0,Ω2     (Eq. (38)) respectively       ˆT 02  (Eq. (37)) into
+       ˆT 02 (⃗α) =  2α1100 (ˆa†1,↓ˆa†1,↑ˆa0,↓ˆa0,↑)                      (35)  Eq. (7).
+                   + (α1200 +α2100)
+                   × (ˆa†                                                       APPENDIX F
+                        1,↓ˆa†2,↑ˆa0,↓ˆa0,↑ + ˆa†2,↓ˆa†1,↑ˆa0,↓ˆa0,↑)
+                   + 2α2200 (ˆa†2,↓ˆa†2,↑ˆa0,↓ˆa0,↑).                           Tapering Oﬀ Qubits in a Fermionic Hamiltonian
+
+The symmetries of the  ˆT 02  tensor can be exhibited by con-                      In this section, we give a summary of the tapering oﬀ
+sidering independent amplitudes for each excitation (e.g.                       qubits  procedure  described  in  the  original  work  by  S.
+θ1↓2↑0↓0↑  corresponding  to  ˆa†1,↓ˆa†2,↑ˆa0,↓ˆa0,↑)  in  Eq.  (35)            Bravyi et al.52
+                                                                                                                                                                  15
+
+
+TABLE II.   Number of qubits and quantum gates for the diﬀerent q-UCC Ans¨atze after tapering oﬀ qubits.  Description of the
+abbreviations:  Hub.:  Hubbard; No.:  number; SQG: single qubit gates, u1,u2,u3 corresponding to one-,two-, and three-parameters
+one-qubit gates (details are presented in ref.55); TQG: two-qubit gates, CNOT gates.
+                                                             q-UCCSD         q-UCCD0         q-pUCCD        q-UCCD0-full
+                                     H4         No. SQG     64/204/185       64/236/189        24/92/77          112/440/345
+                                 (5 qubits)   No. TQG           364                   404                   156                     728
+                                    H2O       No. SQG  376/2344/1339   240/1068/916    80/816/310      496/3824/1843
+                                 (9 qubits)   No. TQG         11932                 3000                 1168                   6048
+                                     N2         No. SQG  780/6432/3057  720/6272/3910  120/1456/471  1800/16400/10246
+                                 (12 qubits)  No. TQG          9200                 11792                2032                   30160
+
+
+TABLE  III.  Double  excitations  operators  entering  the  def-                     for some Cliﬀord unitary operator  ˆU∈PM.  Note that
+inition   of    ˆT 02    for   the   case   of   the   H2   molecule   in   6-       we arrange the qubits in such a way that the symmetry
+31G    basis    set    (NMO     =     8).        The    excitations    are           operations apply to the ﬁrst k qubits.
+grouped   into   2   types:     paired   and   singlet.       For   each                 The transformed Hamiltonian becomes
+excitation,   we   consider   a   unique   q-UCCD   Ansatz   (e.g.                                           ˆH′q =  ˆU† ˆHq ˆU =∑      hj ˆηj                   (43)
+eθ1↓1↑0↓0↑(ˆa†1,↓ˆa†1,↑ˆa0,↓ˆa0,↑−ˆa†0,↑ˆa†0,↓ˆa1,↑ˆa1,↓)|Φ0⟩ for the ﬁrst row
+of this Table) and report the minimized energy corresponding                                                                         j
+to a bond distance of 0.546 ˚A  using the VQE algorithm.  The                        with  ˆηj =  ˆU†ˆσj ˆU∈PM.
+paired subset is constituted by double excitations that involve
+only 2 spatial orbitals (see Fig.1).  The remaining double ex-                           By construction, the two Hamiltonians  ˆHq and  ˆH′q are
+citations can be organized in groups of two excitations accord-                      isospectral.  However, by exploiting the commutation re-
+ing  to  the  symmetries  given  in  Eq.  (12)     .   Each  pair  produce           lations among the Pauli strings  ˆσi and  ˆηj, it is possible
+exactly the same energy.                                                             to replace operators (more speciﬁcally  ˆI  and  ˆσx  opera-
+             Subset type     Excitation     Energy [Ha]                              tors) within the ﬁrstk positions of the ˆη Pauli string with
+                Paired      ˆa†1,↓ˆa†1,↑ˆa0,↓ˆa0,↑  −1.090                           their corresponding eigenvalues achieving an eﬀective re-
+                Paired      ˆa†2,↓ˆa†2,↑ˆa0,↓ˆa0,↑  −1.094                           duction in the number of qubits.  Following closely ref.52,
+                Paired      ˆa†3,↓ˆa†3,↑ˆa0,↓ˆa0,↑  −1.095                           since [ˆτi, ˆσj] = 0 for all i,j  one has [ˆσxi, ˆηj] = 0 for all
+                Singlet     ˆa†2,↓ˆa†1,↑ˆa0,↓ˆa0,↑  −1.088                           i,j. This implies that all terms in  ˆH′q must commute with
+                              ˆa†1,↓ˆa†2,↑ˆa0,↓ˆa0,↑  −1.088                         the ˆσxi  operators (with i≤k) in each Pauli string  ˆηj, or
+                Singlet     ˆa†                                                      equivalently that the ﬁrstk terms of each Pauli string ˆηj
+                               3,↓ˆa†1,↑ˆa0,↓ˆa0,↑  −1.090
+                              ˆa†1,↓ˆa†3,↑ˆa0,↓ˆa0,↑  −1.090                         that appear in  ˆH′q  are∈{ˆI, ˆσx}.  When looking for the
+                Singlet     ˆa†2,↓ˆa†3,↑ˆa0,↓ˆa0,↑  −1.088                           ground energy of  ˆH′q  using a variational approach such
+                              ˆa†3,↓ˆa†2,↑ˆa0,↓ˆa0,↑  −1.088                         as VQE one can therefore replace in the Pauli strings the
+                                                                                      ˆσx1,..., ˆσxk  operators by their eigenvalues±1 and remove
+                                                                                     the ﬁrst k qubits of the qubit register.
+   We consider a generic fermionic M-qubit Hamiltonian                                   For more details about the theory and the implemen-
+obtained after applying the Jordan-Wigner transforma-                                tation of this procedure, the interested reader is invited
+tion,                                                                                to read the original paper of S. Bravyi et al52.
+                              ˆHq =∑hiˆσi                           (39)               1Hachmann, J.; Olivares-Amaya, R.; Atahan-Evrenk, S.; Amador-
+                                        i                                               Bedolla, C.;  S`anchez-Carrera, R. S.;  Gold-Parker, A.;  Vogt, L.;
+                                                                                        Brockway, A. M.; Aspuru-Guzik, A. The Harvard Clean Energy
+where ˆσi are M-qubit Pauli strings belonging to the set                                Project: Large-Scale Computational Screening and Design of Or-
+                                                                                        ganic  Photovoltaics  on  the  World  Community  Grid.  J.  Phys.
+                    PM =±{ˆI, ˆσx, ˆσy, ˆσz}⊗M.                 (40)                    Chem. Lett. 2011, 2, 2241–2251.
+                                                                                       2Olivares-Amaya,   R.;    Amador-Bedolla,   C.;    Hachmann,   J.;
+The M-qubit  Cliﬀord  group,C  is  deﬁned  as  the  set  of                             Atahan-Evrenk,  S.;  S`anchez-Carrera,  R.  S.;  Vogt,  L.;  Aspuru-
+unitary operators,  ˆU  such that                                                       Guzik,   A.   Accelerated   computational   discovery   of   high-
+                                                                                        performance  materials  for  organic  photovoltaics  by  means  of
+                               ˆU ˆσ ˆU†∈PM                            (41)             cheminformatics. Energy Environ. Sci. 2011, 4, 4849–4861.
+                                                                                       3Krein,  M.;  Natarajan,  B.;  Schadler,  L.;  Brinson,  L.;  Deng,  H.;
+for all ˆσ∈PM.                                                                          Gai, D.;  Li, Y.;  Breneman, C. Development of materials infor-
+                                                                                        matics  tools  and infrastructure  to enable  high  throughput  ma-
+ˆHq as the set of operations (excluding−ˆI) that commuteWe deﬁne a symmetry groupS∈PM of a Hamiltonianterials design. Combinatorial and High-Throughput Methods in
+                                                                                        Materials Science. 2012; pp 1–6.
+                                                                                       4Curtarolo, S.; Hart, G. L. W.; Nardelli, M. B.; Mingo, N.; San-
+with  each  Pauli  string  in   ˆHq.   It  was  shown70  that  for                      vito, S.; Levy, O. The high-throughput highway to computational
+any abelian groupS⊆PM  with−ˆI /∈S there is a set of                                    materials design. Nature Mater. 2013, 12, 191–201.
+independent generators ˆτ1,..., ˆτk such that                                          5Ling, S.-G.;  Gao, J.;  Xiao, R.-J.;  Chen, L.-Q. High-throughput
+                                                                                        theoretical  design  of  lithium  battery  materials.  Chin.  Phys.  B
+                   ˆτi =  ˆU ˆσxi  ˆU†,   i = 1,...,k               (42)                2016, 25, 018208.
+                                                                                                                                                                       16
+
+
+ 6Reiher,  M.;  Wiebe,  N.;  Svore,  K.  M.;  Wecker,  D.;  Troyer,  M.                 30Moll,  N.  et  al.  Quantum  optimization  using  variational  algo-
+  Elucidating reaction mechanisms on quantum computers. Proc.                             rithms  on  near-term  quantum  devices.  Quantum  Sci.  Technol.
+  Natl. Acad. Sci. 2017, 114, 7555–7560.                                                  2018, 3, 030503.
+ 7Helgaker,  T.;   Jorgensen,  P.;   Olsen,  J.  Molecular  Electronic-                 31K¨uhn, M.;  Zanker, S.;  Deglmann, P.;  Marthaler, M.;  Weiss, H.
+  structure Theory; Wiley, 2008.                                                          Accuracy and Resource Estimations for Quantum Chemistry on
+ 8Szabo, A.; Ostlund, N. Modern Quantum Chemistry:  Introduc-                             a  Near-Term  Quantum  Computer.  J.  Chem.  Theory  Comput.
+  tion to Advanced Electronic Structure Theory; Dover Books on                            2019, 15, 4764–4780.
+  Chemistry; Dover Publications, 1996.                                                  32Bauman, N. P.; Low, G. H.; Kowalski, K. Quantum simulations
+ 9Møller, C.; Plesset, M. S. Note on an Approximation Treatment                           of excited states with active-space downfolded Hamiltonians. J.
+  for Many-Electron Systems. Phys. Rev. 1934, 46, 618–622.                                Chem. Phys. 2019, 151, 234114.
+10Ayala, P. Y.; Scuseria, G. E. Linear scaling second-order Møller-                     33Evangelista,  F.  A.;  Chan,  G.  K.-L.;  Scuseria,  G.  E.  Exact  pa-
+  Plesset  theory  in  the  atomic  orbital  basis  for  large  molecular                 rameterization  of  fermionic  wave  functions  via  unitary  coupled
+  systems. J. Chem. Phys. 1999, 110, 3660–3671.                                           cluster theory. J. Chem. Phys. 2019, 151, 244112.
+11Leininger, M. L.;  Allen, W. D.;  Schaefer, H. F.;  Sherrill, C. D.                   34Yung,  M.  H.;   Casanova,  J.;   Mezzacapo,  A.;   McClean,  J.;
+  Is  Møller-Plesset  perturbation  theory  a  convergent  ab  initio                     Lamata,  L.;  Aspuru-Guzik,  A.;  Solano,  E.  From  transistor  to
+  method?  J. Chem. Phys. 2000, 112, 9213–9222.                                           trapped-ion computers for quantum chemistry. Sci. Rep. 2014,
+12Grimme, S.; Waletzke, M. Multi-reference Møller-Plesset theory:                         4, 3589.
+  computational strategies for large molecules. Phys. Chem. Chem.                       35Barends, R. et al. Digital quantum simulation of fermionic models
+  Phys. 2000, 2, 2075–2081.                                                               with a superconducting circuit. Nat. Commun. 2015, 6, 7654.
+13Sherrill, C. D.; Schaefer III, H. F. Advances in quantum chem-                        36McClean, J. R.; Romero, J.; Babbush, R.; Aspuru-Guzik, A. The
+  istry; Elsevier, 1999; Vol. 34; pp 143–269.                                             theory of variational hybrid quantum-classical algorithms.  New
+14 ˇC´ıˇzek, J. On the correlation problem in atomic and molecular sys-                   J. Phys. 2016, 18, 23023.
+  tems. Calculation of wavefunction components in Ursell-type ex-                       37Wang, D.; Higgott, O.; Brierley, S. Accelerated variational quan-
+  pansion using quantum-ﬁeld theoretical methods. J. Chem. Phys.                          tum eigensolver. Phys. Rev. Lett. 2019, 122, 140504.
+  1966, 45, 4256–4266.                                                                  38Ganzhorn, M.; Egger, D.; Barkoutsos, P.; Ollitrault, P.; Salis, G.;
+15K¨ummel, H. G. Recent Progress In Many-Body Theories; World                             Moll, N.; Roth, M.; Fuhrer, A.; Mueller, P.; Woerner, S.; Taver-
+  Scientiﬁc, 2002; pp 334–348.                                                            nelli, I.; Filipp, S. Gate-Eﬃcient Simulation of Molecular Eigen-
+16Bartlett,  R.  J.;  Musial,  M.  Coupled-cluster  theory  in  quantum                   states on a Quantum Computer. Phys. Rev. Applied  2019, 11,
+  chemistry. Rev. Mod. Phys. 2007, 79, 291–352.                                           044092.
+17Raghavachari, K.; Trucks, G. W.; Pople, J. A.; Head-Gordon, M.                        39Henderson,  T.  M.;   Bulik,  I.  W.;   Stein,  T.;   Scuseria,  G.  E.
+  A ﬁfth-order perturbation comparison of electron correlation the-                       Seniority-based  coupled  cluster  theory.  J.  Chem.  Phys.  2014,
+  ories. Chem. Phys. Lett. 1989, 157, 479–483.                                            141, 244104.
+18Van Voorhis, T.; Head-Gordon, M. Benchmark variational cou-                           40Henderson, T. M.;  Bulik, I. W.;  Scuseria, G. E. Pair extended
+  pled  cluster  doubles  results.  J.  Chem.  Phys. 2000,  113,  8873–                   coupled cluster doubles. J. Chem. Phys. 2015, 142, 214116.
+  8879.                                                                                 41Bozkaya, U.; Turney, J. M.; Yamaguchi, Y.; Schaefer III, H. F.;
+19Bulik,  I.  W.;  Henderson,  T.  M.;  Scuseria,  G.  E.  Can  Single-                   Sherrill,  C.  D.  Quadratically  convergent  algorithm  for  orbital
+  Reference Coupled Cluster Theory Describe Static Correlation?                           optimization  in  the  orbital-optimized  coupled-cluster  doubles
+  J. Chem. Theory Comput. 2015, 11, 3171–3179.                                            method and in orbital-optimized second-order Møller-Plesset per-
+20Zhao,  L.;   Neuscamman,  E.  Amplitude  Determinant  Coupled                           turbation theory. J. Chem. Phys. 2011, 135, 104103.
+  Cluster with Pairwise Doubles. J. Chem. Theory Comput. 2016,                          42Stein,  T.;  Henderson,  T.  M.;  Scuseria,  G.  E.  Seniority  zero
+  12, 5841–5850.                                                                          pair coupled cluster doubles theory. J. Chem. Phys. 2014, 140,
+21Gomez,  J.  A.;  Henderson,  T.  M.;  Scuseria,  G.  E.  Recoupling                     214113.
+  the  singlet-and  triplet-pairing  channels  in  single-reference  cou-               43Mizukami,  W.;  Mitarai,  K.;  Nakagawa,  Y.  O.;  Yamamoto,  T.;
+  pled cluster theory. J. Chem. Phys. 2016, 145, 134103.                                  Yan, T.; Ohnishi, Y.-y. Orbital optimized unitary coupled clus-
+22Hoﬀmann,  M.  R.;  Simons,  J.  A  unitary  multiconﬁgurational                         ter  theory  for  quantum  computer.  arXiv:1910.11526.  arXiv.org
+  coupled-cluster  method:   Theory  and  applications.  J.  Chem.                        e-Print archive, 2019; https://arxiv.org/abs/1910.11526.
+  Phys. 1988, 88, 993–1002.                                                             44Takeshita, T.; Rubin, N. C.; Jiang, Z.; Lee, E.; Babbush, R.; Mc-
+23Kutzelnigg,  W.  Error  analysis  and  improvements  of  coupled-                       Clean, J. R. Increasing the representation accuracy of quantum
+  cluster theory. Theoret. Chim. Acta 1991, 80, 349–386.                                  simulations of chemistry without extra quantum resources. Phys.
+24Cooper,  B.;  Knowles,  P.  J.  Benchmark  studies  of  variational,                    Rev. X  2020, 10, 011004.
+  unitary and extended coupled cluster methods. J. Chem. Phys.                          45Harsha, G.;  Shiozaki, T.;  Scuseria, G. E. On the diﬀerence be-
+  2010, 133, 234102.                                                                      tween variational and unitary coupled cluster theories. J. Chem.
+25Evangelista,  F.  A.  Alternative  single-reference  coupled  cluster                   Phys. 2018, 148, 044107.
+  approaches for multireference problems:  The simpler, the better.                     46Grimsley,  H.  R.;  Claudino,  D.;  Economou,  S.  E.;  Barnes,  E.;
+  J. Chem. Phys. 2011, 134, 224102.                                                       Mayhall,  N.  J.  Is  the  Trotterized  UCCSD  Ansatz  Chemically
+26Peruzzo, A.; McClean, J.; Shadbolt, P.; Yung, M.-H.; Zhou, X.-                          Well-Deﬁned?  J. Chem. Theory Comput. 2020, 16, 1–6, PMID:
+  Q.; Love, P. J.; Aspuru-Guzik, A.; O’Brien, J. L. A variational                         31841333.
+  eigenvalue solver on a photonic quantum processor. Nat.  Com-                         47Jordan, P.; Wigner, E.  ¨Uber das paulische ¨aquivalenzverbot. Z.
+  mun. 2014, 5, 4213.                                                                     Phys. 1928, 298, 631–651.
+27O’Malley,  P.  et  al.  Scalable  Quantum  Simulation  of  Molecular                  48Bravyi, S.; Kitaev, A. A fermionic quantum computation. Ann.
+  Energies. Phys. Rev. X  2016, 6, 031007.                                                Phys. 2000, 298, 210–226.
+28Romero,   J.;    Babbush,   R.;    McClean,   J.   R.;    Hempel,   C.;               49Lee, J.; Huggins, W. J.; Head-Gordon, M.; Whaley, K. B. Gen-
+  Love, P. J.;  Aspuru-Guzik, A. Strategies for quantum comput-                           eralized Unitary Coupled Cluster Wave functions for Quantum
+  ing molecular energies using the unitary coupled cluster ansatz.                        Computation. J. Chem. Theory Comput. 2019, 15, 311–324.
+  Quantum Sci. Technol. 2018, 4, 014008.                                                50Bozkaya, U.;  Sherrill, C. D. Orbital-optimized coupled-electron
+29Barkoutsos, P. K.; Gonthier, J. F.; Sokolov, I.; Moll, N.; Salis, G.;                   pair theory and its analytic gradients:  Accurate equilibrium ge-
+  Fuhrer,  A.;  Ganzhorn,  M.;  Egger,  D.  J.;  Troyer,  M.;  Mezza-                     ometries, harmonic vibrational frequencies, and hydrogen trans-
+  capo, A.; Filipp, S.; Tavernelli, I. Quantum algorithms for elec-                       fer reactions. J. Chem. Phys. 2013, 139, 054104.
+  tronic structure calculations: Particle-hole Hamiltonian and opti-                    51Piecuch, P.; Zarrabian, S.; Paldus, J.;  ˇC´ıˇzek, J. Coupled-cluster
+  mized wave-function expansions. Phys. Rev. A 2018, 98, 022322.                          approaches with an approximate account of triexcitations and the
+                                                                                                                                                                      17
+
+
+  optimized-inner-projection technique. II. Coupled-cluster results                       rapid development. J. Chem. Theory Comput. 2018, 14, 3504–
+  for cyclic-polyene model systems. Phys. Rev. B 1990, 42, 3351–                          3511.
+  3379.                                                                                 61Chen, Z.;  Zhou, C.;  Wu, W. Seniority number in valence bond
+52Bravyi,  S.;   Gambetta,  J.  M.;   Mezzacapo,  A.;   Temme,  K.                        theory. J. Chem. Theory Comput. 2015, 11, 4102–4108.
+  Tapering   oﬀ   qubits   to   simulate   fermionic   Hamiltonians.                    62Dutta, A.; Sherrill, C. D. Full conﬁguration interaction potential
+  arXiv:1701.08213.   arXiv.org   e-Print   archive,   2017;    http://                   energy curves for breaking bonds to hydrogen:  An assessment of
+  arxiv.org/abs/1701.08213.                                                               single-reference correlation methods. J. Chem. Phys. 2003, 118,
+53Moll, N.;  Fuhrer, A.;  Staar, P.;  Tavernelli, I. Optimizing qubit                     1610–1619.
+  resources for quantum chemistry simulations in second quantiza-                       63Abrams, M. L.; Sherrill, C. D. Full conﬁguration interaction po-
+  tion on a quantum computer. J. Phys. A 2016, 49, 295301.                                tential energy curves for the X 1 Σ g+, B 1 ∆ g, and B’ 1 Σ g+
+54Setia,  K.;  Whitﬁeld,  J.  D.  Bravyi-Kitaev  Superfast  simulation                    states  of  C  2:  a  challenge  for  approximate  methods.  J.  Chem.
+  of electronic structure on a quantum computer. J. Chem. Phys.                           Phys. 2004, 121, 9211–9219.
+  2018, 148, 164104.                                                                    64Genovese,  C.;  Meninno,  A.;  Sorella,  S.  Assessing  the  accuracy
+55Aleksandrowicz, G. et al. Qiskit: An Open-source Framework for                          of the Jastrow antisymmetrized geminal power in the H4 model
+  Quantum Computing. 2019; https://doi.org/10.5281/zenodo.                                system. J. Chem. Phys. 2019, 150, 084102.
+  2562111.                                                                              65Kowalski, K.; Jankowski, K. Towards Complete Solutions to Sys-
+56Sun, Q.; Berkelbach, T. C.; Blunt, N. S.; Booth, G. H.; Guo, S.;                        tems of Nonlinear Equations of Many-Electron Theories.  Phys.
+  Li, Z.; Liu, J.; McClain, J. D.; Sayfutyarova, E. R.; Sharma, S.;                       Rev. Lett. 1998, 81, 1195–1198.
+  Wouters, S.; Chan, G. K.-L. PySCF: the Python-based simula-                           66Kowalski,  K.;  Piecuch,  P.  The  state-universal  multi-reference
+  tions of chemistry framework. Wiley Interd. Rev.:  Comput. Mol.                         coupled-cluster  theory  with  perturbative  description  of  core-
+  Sci. 2018, 8, e1340.                                                                    virtual excitations. Chem. Phys. Lett. 2001, 334, 89–98.
+57Von Barth, U.; Gelatt, C. D. Validity of the frozen-core approx-                      67Hubbard, J. Electron correlations in narrow energy bands. Proc.
+  imation and pseudopotential theory for cohesive energy calcula-                         Royal Soc. Londres 1963, 276, 238–257.
+  tions. Phys. Rev. B  1980, 21, 2222–2228.                                             68Bauman, N. P.; Bylaska, E. J.; Krishnamoorthy, S.; Low, G. H.;
+58Kraft,  D.  A  software  package  for  sequential  quadratic  pro-                      Wiebe,  N.;  Granade,  C.  E.;  Roetteler,  M.;  Troyer,  M.;  Kowal-
+  gramming.  Forschungsbericht  Deutsche  Forschungs  und  Ver-                           ski,  K.  Downfolding  of  many-body  Hamiltonians  using  active-
+  suchsanstalt f¨ur Luft und Raumfahrt  1988, 88-28, 33.                                  space  models:   Extension  of  the  sub-system  embedding  sub-
+59Turney,  J.  M.;   Simmonett,  A.  C.;   Parrish,  R.  M.;   Hohen-                     algebras  approach  to  unitary  coupled  cluster  formalisms.  J.
+  stein,  E.  G.;  Evangelista,  F.  A.;  Fermann,  J.  T.;  Mintz,  B.  J.;              Chem. Phys. 2019, 151, 014107.
+  Burns, L. A.; Wilke, J. J.; Abrams, M. L. Psi4:  an open-source                       69Grimsley, H. R.; Economou, S. E.; Barnes, E.; Mayhall, N. J. An
+  ab  initio  electronic  structure  program.  Wiley  Interdiscip.  Rev.                  adaptive variational algorithm for exact molecular simulations on
+  Comput. Mol. Science 2012, 2, 556–565.                                                  a quantum computer. Nat. Commun. 2019, 10, 1–9.
+60Smith, D. G.; Burns, L. A.; Sirianni, D. A.; Nascimento, D. R.;                       70Gottesman,  D.  Stabilizer  codes  and  quantum  error  correction.
+  Kumar, A.; James, A. M.; Schriber, J. B.; Zhang, T.; Zhang, B.;                         arXiv:9705052. arXiv.org e-Print archive, 1997; https://arxiv.
+  Abbott,  A.  S.  Psi4NumPy:  An  interactive  quantum  chemistry                        org/abs/quant-ph/9705052.
+  programming  environment  for  reference  implementations  and
+                                                                                                                                                                    18
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9.   Computation  of  the  ground  state  of  H4  molecule  at  the  geometry  corresponding  to R = 1.738  ˚A, β  = 85◦  using  the
+q-(oo-)pUCCD Ansatz and ooVQE algorithm. a) Evolution of the energy during the execution of ooVQE algorithm.  The dashed
+line corresponds to the optimized energy obtained without OO. b) Evolution of the elements of ⃗θ  vector associated with double
+excitations  during  optimization.  c)  Evolution  of  the  elements  of ⃗κ  vector  associated  with  rotation  matrix  for  the  MO  during
+optimization.  d)  Absolute  values  of  the  elements  of  the  rotation  matrix C  (Eqs. (27)       and  (28)     )  before  (C  = CRHF,  left)  and
+after  convergence  (C  = CRHFe−κ,  right).  e)  Same  as  in  d)  but  for  the  absolute  value  of  the  elements  of  the  antihermitian
+matrix κ (see Appendix B). f) Representation of the initial and optimized MOs obtained after applying the ooVQE algorithm.

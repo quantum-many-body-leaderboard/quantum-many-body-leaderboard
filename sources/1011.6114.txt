@@ -1,0 +1,474 @@
+                Spin  Liquid  Ground  State  of the  S = 1/2 Kagome  Heisenberg  Model
+
+                                      Simeng  Yan,1  David  A.  Huse,2, 3  and  Steven  R.  White1
+                        1Department  of  Physics  and  Astronomy,  University  of  California,  Irvine,  CA  92617
+                                 2Department  of  Physics,  Princeton  University,  Princeton,  NJ  08544
+                                           3Institute  for  Advanced  Study,  Princeton,  NJ  08540
+                                                          (Dated:  November 26, 2024)
+                   Condensed  matter  physicists  have  long  sought  a  realistic  two-dimensional  (2D)  magnetic  sys-
+                tem  whose  ground  state  is  a  spin  liquid—a  zero  temperature  state  in  which  quantum  ﬂuctuations
+                have melted  away  any  form  of  magnetic  order.  The  nearest-neighbor  S  =   12  Heisenberg  model  on
+                the kagome lattice has seemed an ideal candidate, but in recent years some approximate numerical
+                approaches to it have yielded instead a valence bond crystal.  We have used the density matrix renor-
+                malization  group  to perform  very accurate simulations  on numerous cylinders with  circumferences
+                up  to  12  lattice  spacings,  ﬁnding  instead  of  the  valence  bond  crystal  a  singlet-gapped  spin  liquid
+                with  substantially  lower  energy  that appears  to have Z2  topological  order.  Our results,  through  a
+                combination of very low energy, short correlation lengths and corresponding small ﬁnite size eﬀects,
+                a new rigorous  energy bound, and  consistent  behavior on many cylinders,  provide strong  evidence
+                that the 2D ground state of this model is a gapped spin liquid.
+
+                PACS numbers:
+
+
+                     I.     INTRODUCTION                                      additional Dzyaloshinski-Moriya interaction.  The role of
+                                                                              these  perturbations  in  driving  the  spin  liquid  behavior
+  A  spin  liquid  (SL)  is  a  magnetic  system  which  has                  is unclear.7–10  On the  theoretical side,  a key problem is
+“melted” because of quantum ﬂuctuations, even at zero                         that there are no exact or nearly exact analytical or com-
+temperature.1  More  precisely,  it  is  a  spin  ground  state               putational methods to solve inﬁnite 2D quantum lattice
+with no broken symmetries, namely no preferred spin ori-                      systems.  For  one  dimensional systems,  the  density  ma-
+entations, and no frozen valence bond patterns.  Spin liq-                    trix  renormalization  group11,12  (DMRG),  the  computa-
+uids, besides being exotic and novel forms of matter, have                    tional method used in this work, serves in this capacity.
+been  suggested  as  possible  routes  to  high  temperature                  Another “Holy  Grail” has  been to  ﬁnd an accurate and
+superconductivity,2  and  their  unusual  topological  prop-                  widely  applicable  computational  method  for  2D  many-
+erties  may  be  useful  in  building  quantum  computers.3                   body quantum systems.
+A  “Holy  Grail”  of  condensed  matter  physics  has  been                      The  HKLM  has  been  studied  with  approximate  ap-
+to   ﬁnd   a   realistic   two-dimensional  (2D)   spin   liquid.             proaches  by  leading  theorists  for  decades,13  with  pro-
+Spin-liquid-like behavior is common in one dimension—                         posals  for  spin  liquids  and  for  valence  bond  crystals
+quantum ﬂuctuations are stronger in lower dimensions—                         (VBCs).14 In the last few years some new numerical evi-
+and some systems with spatial anisotropy, in eﬀect inter-                     dence has suggested that the HKLM ground state is not
+polating  between  one  and  two  dimensions,  are  thought                   a  spin  liquid.   Instead,  calculations  have  indicated  that
+to be spin liquids.4  The strong charge ﬂuctuations asso-                     it might be a VBC, with a large 36-site unit cell, called
+ciated  with  being  near  the  Mott  transition,  past  which                the honeycomb valence bond crystal (HVBC). First pro-
+there  are  no  localized  spins,  apparently  can  produce  a                posed by Marston and Zeng14, and explored in more de-
+spin  liquid  even  without  geometric  frustration.5  Strong                 tail by Nikolic and Senthil15, the HVBC was studied with
+multispin interactions, such as ring exchanges, are asso-                     a perturbative series expansion by Singh and Huse16, who
+ciated  with  this  regime,  and  these  terms  have  been  in-               found the series for the ground state energy to be rapidly
+cluded  in  2D  Hamiltonians  to  force  spin  liquid  ground                 converging and to give a low energy.  Subsequently, Even-
+states.6  Of  great  interest  would  be  a  spin  liquid  with  a            bly and Vidal utilized the multiscale entanglement renor-
+Hamiltonian that is isotropic in both space and spin di-                      malization  ansatz  (MERA)  on  the  HKLM  to  obtain  a
+rections,  with  no  multispin  interactions  and  preferably                 similar  estimate  of  the  energy  of  the  HVBC17.   MERA
+only nearest-neighbor exchange interactions on a simple                       is related to DMRG but can be implemented directly in
+lattice,  where the  spin liquid behavior is driven entirely                  2D. This MERA study also produced the lowest numeri-
+by frustration.  Here we present strong evidence for just                     cally exact upper bound to the energy per site, which was
+such a spin liquid.                                                           close  to  the  series  expansion  energy.   A  recent  DMRG
+  The Heisenberg S =  1                                                       study18,  in  contrast,  found  a  spin  liquid  ground  state,
+                              2  kagome lattice model (HKLM)                  but on the largest lattices the energy obtained was sub-
+has  long  been  thought  to  be  the  ideal  candidate.   On                 stantially  above that  of  the  HVBC,  suggesting  that  the
+the   experimental   side,   the   material   herbertsmithite,                method had not found the true ground state.
+ZnCu3(OH)6Cl2,  is  a  spin-1/2  kagome  antiferromagnet
+showing spin liquid behavior.7–10 It is thought to be well                       Here we perform a much more extensive DMRG study
+modeled by a HKLM Hamiltonian with disorder and an                            of  the  HKLM  with  important  diﬀerences  in  techniques
+                                                                                                                                                        2
+
+from  the  previous  study.    Most  importantly,  we  avoid
+fully  periodic (toroidal) boundary conditions, which are
+known to greatly magnify the truncation errors in DMRG
+compared to samples with open ends12.  We present com-
+pelling  evidence  that  the  ground  state  of  the  HKLM  is
+a  spin  liquid.   This  spin  liquid  has  an  energy  which  is
+substantially below that  of the  HVBC.  We  also provide
+a new rigorous upper bound on the ground state energy
+of the inﬁnite 2D system.  The spin liquid ground state is
+gapped to both singlet and triplet bulk excitations, with
+short  correlation lengths.  The  short correlation lengths
+make  the  ﬁnite  circumference  (up  to  12  bond  lengths)
+cylinders that we can study converge rapidly towards two
+dimensions both in energy and properties.  The spin liq-
+uid resembles a Z2 topologically-ordered short range res-
+onating  valence  bond  (RVB)  state,19–22  but  has  signiﬁ-
+cant internal structure with a key role apparently played                                                        0.0              0.0
+by eight-site resonant loops.                                                                                   -0.6             -0.02
+
+
+
+                   II.     DMRG  METHODS                                       FIG. 1:  Valence bond pattern for the left two-thirds of a 208
+                                                                               site  XC8  cylinder.  The  width  of  the  lines  is  proportional  to
+   The  density  matrix  renormalization  group11  is  ideal                   |⟨⃗Si·⃗Sj⟩| (top two panels and left key) or |⟨⃗Si·⃗Sj⟩−eα| (bottom
+for one dimensional systems, but also has long been used                       panel, right key), with dashed lines indicating the quantity is
+for ﬁnite-width 2D strips or cylinders23,24.  To maintain                      positive.  Here α signiﬁes bond direction and the approximate
+a  constant  accuracy  as  the  width  of  the  system  is  in-                bulk bond correlations  are eα = −0.223  for horizontal bonds
+                                                                               and −0.217  for diagonal.  The top  panel shows sweep  6 with
+creased, the number of states kept per block m must in-                        m  =  200,  the  middle  panel  sweep  14  with  m  =  600,  and
+crease  exponentially,  increasing  the  computer  resources                   the  bottom  panel  the  ﬁnal  sweep  34  with  m  =  8000.   Near
+needed,  and  thus  limiting  the  maximum  width  feasible.                   m  =  2400  (not  shown),  the  energy  drops  fairly  abruptly  by
+High accuracy is required to distinguish between phases                        about 0.1%, and the HVBC is replaced by a spin liquid state.
+in  the  KLHM,  so  we  have  limited  the  systems  studied                   The  line  widths  have  been  constrained  to  a  maximum  near
+to  a  maximum  circumference  of  12  lattice  spacings,  for                 the left edge, bottom panel.
+which we can obtain a relative error of less than 0.1% in
+extrapolated energy.                                                           of systems and initial states to ﬁnd out which geometries
+   We  use  a  cylindrical  geometry  for  most  of  our  calcu-               do not frustrate the lowest energy states and how to pre-
+lations, which we label by the cylinder’s orientation and                      pare initial states which permit the algorithm to ﬁnd the
+circumference.  We put the circumference of the cylinder                       ground state.  The results presented here are a very small
+either along or close in orientation to the y-axis.  For ex-                   fraction of the total number of systems studied, and have
+ample,  in  our  notation  YC8  indicates  a  cylinder  (C)  in                been selected to illustrate the key behavior most clearly.
+which one of the three bond orientations is along the y-
+axis (Y), and the circumference is 8 lattice spacings.  For
+cylinders oriented with some bonds along the x-direction
+(X), the circumference is measured in units of √3/2 times                       III.     THE  VALENCE  BOND  CRYSTAL VERSUS
+the  lattice  spacing,  so  that  XC8  has  a  circumference  of                                      THE  SPIN  LIQUID
+c  =  4√3  lattice  spacings.   For  cylinders  which  connect
+periodically  around  the  cylinder’s  axis  with  a  shift,  the                 In  this  section  we  present  some  of  the  key  evidence
+shift  is  added to  the  label:  e.g.  YC9-2  indicates  a  YC9               that the ground state of the KLHM is a spin liquid, and
+cylinder  which  is  connected  with  a  horizontal  shift  at                 speciﬁcally  not  the  HVBC.  To  rule  out  the  HVBC  on
+the  “seam”  of  two  units;  YC9-2  has  a  circumference  of                 the  cylinders  we  have  studied,  despite  the  possibility  of
+c = 2√21.  In these  cases with shifts  the kagome lattice                     metastable  states,  a  valuable  technique  is  to  favor  the
+is wrapped on the cylinder in a spiral.                                        HVBC, both in initial state and boundary conditions.  In
+   There are two  key issues that  complicate the  calcula-                    spite  of  thus  favoring  it,  the  HVBC  is  unstable  in  the
+tions:  1) the geometry of the cluster—the circumference,                      resulting  simulations,  which  is  strong  evidence  against
+the  periodic  shift,  the  boundary  conditions  at  the  open                an HVBC  ground state.  A  typical  example  is  shown in
+ends—can  aﬀect  the  ground  and  excited  states  signif-                    Fig.  1.  In this simulation the cylinder circumference and
+icantly;  and  2)  on  the  wider  systems,  DMRG  can  get                    wrapping vector accommodate the HVBC state, the left
+stuck  in  metastable  states.  Both  of  these  problems  can                 and  right  edges  of  the  cluster  were  trimmed  to  accom-
+be surmounted, but it is necessary to study a wide variety                     modate  and  pin  the  HVBC  state,  the  initial  state  was
+                                                                                                                                                         3
+
+prepared  in  the  HVBC  state,  and  the  ordering  of  the                                      -173
+sites  of  the  cylinder  used  by  the  DMRG  followed an  ir-                                                    HVBC
+regular path which always makes any two sites sharing a                                         -173.5             Random/Spin Liquid
+valence  bond  in  the  HVBC  adjacent.  (This  biased  spe-
+cial ordering allows a perfect non-resonating HVBC to be                                          -174                400 sites, YC12
+represented keeping only m = 2 states per block.)  These
+biases  towards  the  HVBC  state  (particularly  the  order-                                   -174.5
+ing)  make  it  metastable  out  to  about  m  =  2400,  after
+which it transitions to a spin liquid state.  The irregular                                       -175         Pinning
+edges (along with a variety of other considerations) allow
+us to completely rule out the possibility that the uniform                                      -175.50             2000          4000          6000
+state is a superposition of shifted HVBCs.  The ﬁnal state                                                              m
+is  a  remarkably uniform  spin liquid  in  the  center  of the
+system, with only slight perturbations from the open, ir-                       FIG.  2:   Total  energy  E  as  the  number  of  states  kept  m  is
+regular  edges  and  incomplete  convergence,  and  a  slight                   increased for a 400 site YC12 cylinder, with two diﬀerent ini-
+anisotropy  from  the  ﬁnite  circumference.   This  system                     tial states—one essentially random, the other with temporary
+clearly has a very small length scale for the decay of the                      pinning ﬁelds to force an HVBC.
+perturbations due to the ends.  If we use a more conven-
+tional ordering of sites, the HVBC is not even metastable;                                 -87.1
+it disappears within the  ﬁrst few sweeps with m < 200.                                              HVBC                                          SL
+Energies  are  generally  lower  for  a  ﬁxed  m  for  the  stan-
+dard ordering than for the special ordering.
+   We  do  not  ﬁnd  the  HVBC  to  be  the  ground state  on
+any  of  the  cylinders  we  have  studied.   However,  on  the
+largest circumference cylinders, for which our accuracy is
+much  reduced,  the  HVBC  can  be  metastable  even  with
+the more unbiased standard site ordering.  (A small bias                                                          XC8, 194 sites
+is still present favoring the less entangled HVBC state.)                                                              m=800
+For these systems we can compare energies between a pre-                                                               m=1200
+                                                                                                                       m=2000
+pared HVBC state and other states.  Even in cases where
+the ﬁnal energies are not accurate enough to clearly pick                                  -87.2
+one  state,  we  may  be  able  to  judge  that  the  HVBC  is                                           0.98              0.985              0.99
+not  the  ground  state.   In  Fig.   2  we  show  such  a  case                                                       λ
+for a 400 site YC12 cylinder.  Two runs were performed,                         FIG.  3:   Hysteresis  plot  for  a  194  site  XC8  cylinder  show-
+one  pinned  to  start  as  a  HVBC,  the  other  started  with                 ing the apparent ﬁrst-order phase transition between valence
+an  essentially  random  initial  state.   Just  after  the  pin-               bond  crystal  and  spin  liquid.    For  each  of  the  three  runs,
+ning is released at m = 600, we see the HVBC has lower                          the Hamiltonian  parameter λ (see  text) is  changed for  every
+energy.   However,  near  m  =  2000  the  initially  random                    DMRG  sweep,  thus  tracing  out  a  path  through  parameter
+state  is  ﬁnding  the  spin  liquid  state  and  becomes  lower                space  that  resembles  the  time  evolution  of  a  system  under
+in energy.  Subsequently, the  diﬀerence between the two                        changing λ.  A linear approximation to the main trend of the
+energies  widens  as  m  is  increased.   The  ﬁnal  state  (not                energy E  with λ has been subtracted out.
+shown) appears to be a spin liquid with several localized
+defects which the simulation had not yet eliminated.
+   The  series  expansions  of  Singh  and  Huse16  treat  the                  ergy state for several sweeps before drifting down to the
+HVBC strong-bond interactions as having a ﬁxed J = 1,                           new lower energy state.  The crossing point of the curves
+while the weak bonds have their interactions modiﬁed by                         in the two diﬀerent directions converges very rapidly with
+a factor λ; the expansion is about λ = 0, and the uniform                       increasing m to the transition point λc, even though the
+kagome  lattice  has  λ = 1.  We  have  studied  the  ground                    total energies have lower accuracy.  This ﬁrst-order tran-
+state along this path of modiﬁed Hamiltonians H(λ) for                          sition shows why the series expansion converged so well,16
+a 194-site XC8 cylinder.  Along this path the system has                        but  to  an  energy  that  was  not  the  ground  state  energy
+an apparent ﬁrst-order phase transition near λc = 0.984.                        at λ = 1.
+This  transition  is  most  clearly  seen  using  a  “hysteresis                   For any of the cylinder geometries we can obtain an es-
+plot”.   In  Fig.   3  we  show  results  from  three  diﬀerent                 timate of the energy per site for the inﬁnitely long cylin-
+runs.  Each run has a ﬁxed m, and λ is changed between                          der by subtracting energies of cylinders of diﬀerent length
+each DMRG sweep, with λ ﬁrst increasing, then decreas-                          to eliminate end eﬀects.  The best results are obtained by
+ing (note the arrows).  The simulation cannot adapt the                         doing a sequence of m values for each cluster and extrap-
+wavefunction from one phase to another in one sweep, so                         olating  in  the  truncation  error.   For  λ  =  0.98  on  XC8,
+the system shows hysteresis, staying in the old higher en-                      which  is  in  the  HVBC  phase,  we  obtain  an  energy  per
+                                                                                                                                                          4
+
+site  of −0.43237(4).  This  agrees fairly well with  the se-                                                                 Series (HVBC)
+ries expansion energy for this cylinder and λ, −0.431(1).                                   -0.43        MERA                 DMRG, Cyl, Odd
+                                                                                                                              DMRG, Cyl, Even
+This  supports  the  idea  that  the  series  expansion  gives                                                                DMRG, Torus (Jiang...)
+a reasonable estimate of the energy of the HVBC phase                                                                         Lanczos, Torus
+at  λ  =  1  in  two  dimensions:   −0.433(1),16  as  does  the
+MERA  HVBC  energy,  −0.4322,17  which  is  a  rigorous
+upper  bound.  MERA produces a  rigorous upper  bound                                      -0.435        DMRG            Cylinder
+because  it  generates  a  wavefunction  for  the  inﬁnite  2D                                        Upper Bound
+system  and  evaluates  its  energy  exactly  (up  to  ﬂoating                                                                           Torus
+point round-oﬀ errors).17
+
+
+           IV.     GROUND  STATE ENERGIES                                                                2D (est.)
+                                                                                            -0.440           0.05          0.1         0.15         0.2
+   It is possible to generate rigorous upper bounds on the                                                               1/c
+ground  state  energy  of  the  inﬁnite  2D  system  from  our                  FIG.  4:  Comparison  of  energies  per  site  for  various  lattices
+results for ﬁnite open systems.  Consider an open cluster                       and  methods.   For  cylinders,  the  horizontal  axis  in  this  plot
+C which can be “tiled” to ﬁll all of 2D, with no sites left                     is  the  inverse  circumference  in  units  of  inverse  lattice  spac-
+out,  and  having  an  even  number  of  sites  NC.   We  take                  ings.   For  tori,18,25–27  the  smallest  circumference  was  used.
+as  a  2D  variational  ansatz  a  product  wavefunction,  the                  In  one case  we  show  Lanczos  energies  for  two  diﬀerent  sized
+product  being  over  all  the  tiles,  where  we  use  our  best               (36 and  42 sites)  tori that  have the same circumference.26,27
+variational  wavefunction  for  C  (call  it  |C⟩,  with  energy                The MERA17  and our DMRG upper bound results apply di-
+EC)  as  the  ansatz  for  each  tile.   The  energy  of  any  of               rectly to an inﬁnite two dimensional system, as does the series
+the missing bonds connecting diﬀerent tiles is zero, since                      HVBC result16  that is plotted on the axis.  The torus DMRG
+⟨C|⃗Si|C⟩  =  0  for  any  spin  i.   Therefore  the  energy  per               energies18  are  also  upper  bounds  on  the  true  ground  state
+site of this simple product wavefunction is EC/NC.                              energies for those tori.
+   This approach is crude and converges slowly with the
+cluster  size,  with  an  error  proportional  to  one  over  the                  Our  DMRG  results  are  presented  in  Table  I.  The
+width.    Nevertheless,  the  SL  energy  is  suﬃciently  low                   ground state  energies  are  also  plotted  and  compared to
+that  we  have  been  able  to  obtain  a  new  rigorous upper                  other  calculations  in  Fig.   4.   The  DMRG  energies  are
+bound  on  the  2D  energy:  E(2D)0       <  −0.4332.   This  was               consistent  with  the  Lanczos  results25–27  and  well  below
+obtained  with  a  width-12  open  strip  (which  looks  like                   the energies of MERA17 and the series expansions for the
+XC12 unrolled) with NC  = 576, keeping m = 5000 states.                         HVBC.16  We  note  that  the  previous  DMRG  result18  is
+The interior of this cluster had the uniform valence bond                       close to  the  true  ground state26  for the  circumference  6
+pattern expected for a spin liquid.                                             torus.   The  entanglement  across  a  cut  that  separates  a
+                                                                                circumference  6  torus  into  two  parts  should  be  roughly
+TABLE I:   Ground state energies and gaps for inﬁnitely long                    the same as across a cut that separates a circumference 12
+cylinders  of  various  circumferences,   c.    The  third  column              cylinder.  We ﬁnd that circumference 12 is presently our
+indicates  whether  the  diamond  pattern  ﬁts  perfectly  on  the              limit  for  obtaining  good  ground  state  energy  estimates
+cylinder.                                                                       on cylinders.  Thus it is perhaps not surprising that the
+                                                                                DMRG results for tori18 give substantial overestimates of
+ (c/2)2   Cylinder   DF        E/N         Singlet Gap     Triplet Gap          the ground state energies for circumferences larger than
+    3       XC4       no     −0.4445                                            6.   But  these  estimates  may  alternatively  be  viewed  as
+    4       YC4      yes     −0.4467                                            variational upper bounds obtained with DMRG.
+    7      YC5-2      no    −0.43791        0.0108(1)        0.083(1)              The  XC8  cylinder  (1/c  ∼  0.14)  allows  a  direct  com-
+    9       YC6       no    −0.43914        0.0345(5)        0.142(1)           parison of the energies between the HVBC series and our
+   12       XC8      yes   −0.43824(2)       0.050(1)       0.1540(6)           DMRG: the DMRG energy is lower by 0.004(1), and the
+   13      YC7-2      no   −0.43760(2)       0.020(1)        0.055(4)           series  result  for  XC8  is  near  the  2D  result.   The  corre-
+                                                                                sponding torus shows much larger ﬁnite size eﬀects in the
+   16       YC8      yes   −0.43836(2)      0.0497(6)        0.156(2)           HVBC  series,16  but  the  true  ﬁnite  size  eﬀects  between
+   19     XC10-1      no    -0.4378(2)                                          the  tori  and  cylinders  are  quite  small,  as  seen  by  the
+   21      YC9-2      no   −0.4377(2)        0.032(3)        0.065(5)           nearly identical results from Lanczos on tori and DMRG
+   25      YC10       no   −0.4378(2)        0.041(3)       0.070(15)           on  cylinders  when  we  use  the  largest  available  torus  at
+   28     XC12-2     yes   −0.4380(3)        0.054(9)        0.125(9)           each circumference.25–27 This is consistent with the small
+   36      YC12      yes   −0.4379(3)                                           correlation length apparent in Fig.  1.  We conclude that
+                                                                                our  widest  cylinders  would  have  minimal  ﬁnite  size  ef-
+                                                                                fects even if the system were in the HVBC phase; in the
+                                                                                                                                                      5
+
+spin  liquid  phase,  the  ﬁnite  size  eﬀects  for  the  energy
+are much smaller, and our ground state energies for the
+largest cylinders apply to 2D with minimal correction.
+  We  now  propose  some  nonrigorous  bounds  on  the                                                               0.0
+ground state energy of the inﬁnite 2D system, by distin-                                                            -0.05
+guishing  between  frustrated  and  unfrustrated  cylinders.
+We  call  a  cylinder  unfrustrated  if  its  ground  state  en-
+ergy per site  is  lower than that of the 2D system.  Here
+the periodic boundary conditions do not raise the ground
+state  energy.    Clearly,  most  of  the  very  narrow  cylin-
+ders  have  low  energy  (except  possibly  YC5-2),  presum-
+ably  due  to  the  contribution  to  the  energy  from  short
+RVB resonance paths that wind around the cylinder.  We                        FIG. 5:  Response of the spin liquid to small perturbations on
+also  believe  that  the  “even”  cylinders  that  are  compat-               cylinder YC8.  In each case certain bonds have been strength-
+ible  with  the  12-site  unit  cell  diamond  pattern  that  we              ened:  upper left,  an  8  site  diamond  by  1%;  upper right,  a  6
+discuss  below  are  unfrustrated.   Thus  we  propose  that                  site  hexagon  by  1%;  and  bottom,  the  wide  strong  and  weak
+the  energy  of  the  XC8  cylinder  provides  a  nonrigorous                 vertical  bonds  (28  of  each)  by  ±0.5%.   Line  widths  indicate
+lower bound of −0.4382 per site on the 2D ground state                        subtracted bond correlations, as in Fig.  1, bottom panel.  Sur-
+energy.  This cylinder has the same circumference as the                      rounding dimers arise in response to the diamond pinning in
+36-site torus that is the “standard” exact diagonalization                    the upper left panel; the diamonds arise in response to dimer
+cluster  (torus).  This  “XC8” torus  has  ground  state  en-                 pinning in the lower panel.
+ergy −0.43838 per site,25 which is 0.00014(2) lower than
+the  XC8  cylinder.   The  XC8  cylinder  has  only  1/3  as
+many extra winding resonant paths as does the torus, so                       gap for any excitations, including spin-singlet excitations.
+should have a correspondingly smaller ﬁnite-size eﬀect in                     The structure of this ground state is apparently some sort
+its ground state energy.                                                      of  short-range  resonating-valence-bond  (RVB)  state.22
+  We  believe  that  we  also  have  at  least  one  case  (and               The smallest resonant loops of singlet dimers in a nearest-
+probably  many)  of  a  cylinder  that  is  frustrated,  with  a              neighbor  RVB  state  on  a  kagome  lattice  each  surround
+ground  state  energy  above  that  for  2D.  The  argument                   only one of the hexagons of the lattice.  The possibilities
+for this also starts with the  XC8 cylinder.  Then we cut                     are tabulated in, e.g., Table I of Nikolic and Senthil.15 If
+out a section of this cylinder with 42 sites and connect it                   the RVB state had all dimer covers equally weighted, all
+to  make  a  torus.   This  torus  has  various  diﬀerent  new                32  of  these  elementary  loops  would  be  equally  present.
+circumferences  (topologically  nontrivial  ways  to  travel                  What we ﬁnd is that the ground state instead appears to
+around  it),  which  include  YC7-2  and  XC10-1.  We  sent                   substantially overweight certain 8-site loops of a diamond
+this new (42-site!)  torus out for exact diagonalization to                   (or rhombus) shape.  We ﬁrst noticed this in seeing what
+Andreas Lauchli who promptly found its ground state en-                       patterns are easily produced in response to the details of
+ergy, which is approximately 0.0001 per site higher than                      how the samples are cut oﬀ at the ends.
+that of the  XC8 cylinder.26  From this  we conclude  that                       To test the response of the ground state to enhancing
+one or both of the new circumferences YC7-2 and XC10-                         each of  these  elementary  resonant loops,  we  slightly  in-
+1 must be frustrating to the spin liquid ground state and                     creased the exchange couplings along the bonds of such a
+thus that cylinder should have a higher energy than the                       loop at the center of a YC8 cylinder, and saw how much
+2D system.  This provides a nonrigorous upper bound on                        this  enhanced  the  spin-spin  correlations  along  the  loop
+the 2D ground state energy of −0.4376.  Thus our current                      and elsewhere.  It is  the 8-site diamond loop that elicits
+estimate of the 2D energy per site is                                         the  strongest  response,  as  is  shown  in  Fig.   5.   The  6-
+                      E(2D)                                                   site “perfect hexagon” loop that has received attention in
+                         0       = −0.4379(3) .                               previous papers14–16 shows a much smaller response, sug-
+Note that all the cylinders wider than YC8 have the same                      gesting that this resonant loop is actually underweighted
+energy  within  the  uncertainties,  and  thus  rather  small                 in the RVB ground state.
+ﬁnite-size eﬀects on their ground state energies.                                One  can  not  tile  a  kagome  lattice  with  just  these  fa-
+                                                                              vored  resonant  diamonds.   However,  a  particular  “dia-
+                                                                              mond  pattern”  valence  bond  crystal,  shown  in  Fig.   5,
+  V.     THE  STRUCTURE OF  THE  SPIN  LIQUID                                 appears to be closely related to the spin liquid, and it is
+                       GROUND  STATE                                          useful to think of the spin liquid as a melted state of this
+                                                                              crystal.   One  must  keep  in  mind  that  the  actual  over-
+  The  spin  liquid  ground  state  that  we  ﬁnd  has  only                  lap  of  this  state  with  the  spin  liquid  is  still  small  and
+short-range correlations and its ground state energy con-                     the ﬂuctuations are large.  We have measured the corre-
+verges rapidly for ﬁnite circumference cylinders.  We also                    lation length for VBC correlations in this  diamond pat-
+ﬁnd, as we discuss below, that there is a nonzero energy                      tern along cylinder YC8 and ﬁnd that it is less than 1.5
+                                                                                                                                                         6
+
+                                                                                                  0.2
+                                                                                                            YCn-2
+                                                                                                            YC6, YC10
+                                                                                                            Even
+                                                                                                 0.15
+
+
+                                                                                                  0.1     Triplet
+
+
+
+                                                                                                 0.05     Singlet
+
+
+                                                                                                   00           0.05          0.1         0.15         0.2
+                                                                                                                       1/c
+
+                                    0.0       -0.03                             FIG. 7:  Spin triplet (solid symbols) and singlet (hollow sym-
+                                   -0.15       0.03
+                                                                                bols) gaps for various cylinders with circumferences c.
+
+FIG. 6:  Ground  state  energy  patterns for  a YC10  (top)  and
+a  YC9-2  cylinder.   The  colors  of  the  triangles,  and  their  in-         lational invariance, spontaneously doubling the unit cell,
+tensities,  indicate  the  deviation  of  the  sum  of  the  spin-spin          and this produces a pair of degenerate ground states, still
+correlations on the three bonds forming the triangle from 3e0,                  with a gap to higher excited singlet states.  The symme-
+where we take e0 = −0.219.
+                                                                                try  breaking  is  in  a  “striped”  pattern  that  is  shown  in
+                                                                                Fig.  6.  For  YC6  and  YC10  the  stripes  run  around  the
+lattice  spacings.  Unlike  the  HVBC,  this  diamond  VBC                      circumference,  while  for  the  other  odd  spiral  cylinders
+evolves smoothly into the spin liquid without any phase                         the stripes are spirals.
+transition as one changes the strengths of the exchanges
+appropriately to favor it (we call this “pinning it”).  For
+the even cylinders on which this diamond VBC does ﬁt,                                                        VI.     GAPS
+this is very useful, as it allows a careful production of the
+spin liquid, by approaching it in a controlled and smooth                          To explore the low-lying excited states on our cylinders
+fashion from this diamond VBC.                                                  we use the following DMRG procedure:  ﬁrst target only
+   This  diamond  pattern  was  essential in  extracting  our                   one  state,  and  sweep  enough  to  obtain  a  high-accuracy
+most  accurate  ground  state  energy  estimate  for  YC12.                     ground  state.   Then  restrict  the  range  of  bonds  which
+Applying  the  pinning  pattern of the  lower panel of  Fig.                    are updated in the DMRG sweeps to the central half of
+5 reduces the entanglement of the resulting state, allow-                       the sample, and now target the two lowest-energy states,
+ing  us  to  obtain  more  accurate  energies.   The  pinning                   again sweeping to high accuracy, but keeping the end re-
+applies an equal number of positive and negative terms,                         gions of the samples locally in the ground state.  This re-
+so  the  energy  dependence  on  the  pinning  coeﬃcient  η                     stricted sweeping prevents the low-lying excitations from
+has  no  linear  term  near  η  =  0  for  the  uniform  spin  liq-             being bound to the ends of the sample.  This technique is
+uid.    After  verifying  this  on  several  cylinders  and  de-                particularly important for obtaining the singlet gap.  For
+termining  that  a  nearly  pure  quadratic  behavior  held                     the triplet gap, we can also apply magnetic ﬁelds on the
+for  η  ≤  0.02,  we  extrapolated  E(η)  using  the  simple                    ends to prevent any edge excitations from appearing and
+formula  E(0)  =  4/3E(0.01) − 1/3E(0.02).   This  proce-                       hiding  the bulk  gap.  For  the  triplet,  we can also target
+dure reduced our energy uncertainty for YC12 by a fac-                          both states together, one with total Sz = 0 and the other
+tor  of  about  5.   (The  standard  approach  of  simply  ex-                  with Sz = 1, or run the two states separately.  These dif-
+trapolating to zero truncation error at zero pinning gave                       ferent  approaches  allowed  for  fairly  independent  checks
+−0.4375(14).)                                                                   on the results; in addition, we also varied the lengths and
+   The  inﬁnitely  long  cylinders  may  be  viewed  as  one-                   how quickly the number of states kept was increased.  The
+dimensional  systems  with  a  unit  cell  containing  multi-                   results  for  these  gaps  are  presented  in  Table  I.  Getting
+ple  spins.    For  those  “even”  cylinders  that  are  com-                   gaps is more demanding than getting ground state ener-
+patible  with  the  diamond  VBC,  this  unit  cell  contains                   gies, so our gap estimates do not go to as wide cylinders
+an  even  number  of  spins  (e.g.,  for  YC8  it  contains  12                 as do our ground state estimates.
+spins).   In  these  cases  the  ground  state  of  the  inﬁnite                   Our  gap  results  for  the  singlet  and  triplet  gaps  diﬀer
+cylinder  appears  to  be  nondegenerate and  gapped.  But                      in an interesting way from what is known about the gaps
+for  the  “odd”  cylinders  that  are  not  compatible  with                    from exact diagonalization.25,29
+the  diamond  VBC,  the  unit  cell  contains  an  odd  num-                       We  believe  that  we  have  found  good  evidence  for  a
+ber  of  spins,  and  the  Lieb-Schultz-Mattis  theorem  says                   nonzero singlet gap of about 0.04 or 0.05 in the 2D sys-
+the ground state must be degenerate.28 We ﬁnd that the                          tem.  This  is  quite  diﬀerent  from the  exact  diagonaliza-
+ground states on these odd cylinders weakly break trans-                        tion  results,  where  there  are  many  lower-lying  singlets,
+                                                                                                                                                       7
+
+and  the  lowest  singlet  gap  is  only  about  0.01  on  the                 ground state is substantially smaller than the singlet gap
+36-site  torus.29  As  can  be  seen  in  Table  I,  the  singlet              above  the  overall  ground  state,  which  is  presumably  a
+gap  is  0.050,  within  the  errors,  for  the  even  XC8  and                factor in  making  the  higher-energy sector  more diﬃcult
+YC8 cylinders, and it remains near this value, although                        to work with in DMRG.
+with much larger uncertainty, for the wider even XC12-                            A  domain  wall  along  the  cylinder  between  regions  in
+2  cylinder.  The  odd  cylinders,  on the  other  hand,  have                 the  two  diﬀerent  topological  ground  states  is  a  spinon.
+smaller singlet gaps that increase as the circumference is                     For the odd cylinders, the degeneracy of the two topolog-
+increased, as shown in Fig.  7.  The odd cylinders come in                     ical sectors means the spinons are unconﬁned.  However,
+at  least  two  “families”:  YC6  and  YC10  are  not  spirals,                two  spinons  might bind  with  a  ﬁnite  binding  energy:  it
+while  YC5-2,  YC7-2  and  YC9-2  are  a  series  of  spirals                  appears that this might be happening on cylinder YC10
+with  increasing  circumference.   In  each  of  these  (short)                and  thus  it  might  also  occur  in  the  2D  limit.   For  the
+sequences of odd cylinders the singlet gap increases as the                    even  cylinders,  on  the  other  hand,  the  spinons  are  con-
+circumference  increases,  supporting  our  conclusion  that                   ﬁned  by  an  eﬀective  potential  that  grows  linearly  with
+the singlet gap remains nonzero in the 2D limit.                               the distance, because the domain between them is in the
+  The triplet (spin) gap on the standard 36-site torus is                      higher-energy topological state.  As  a result,  the  excita-
+0.164 from exact diagonalization.25 While XC8 and YC8                          tion across the spin gap for the even cylinders must be a
+have  gaps  which  are  quite  close  to  this,  our  results  on              bound spinon pair.  It remains to  be  determined  if they
+other cylinders suggest that the  two dimensional triplet                      remain bound in the 2D limit.
+gap  is  much  smaller,  as  can  be  seen  from  Fig.   7.   The                 We  suspect  that  the  lowest-lying  “bulk”  singlet  exci-
+triplet excitations appear to be composed of two spinons,                      tations that we obtain are bound pairs of visons.  It will
+but  we  cannot  resolve  whether  or  not  the  two  spinons                  be  interesting  to  try  to  test  this  idea  by  attempting  to
+bind,  although  in  some  cylinders  any  binding  must  be                   pull apart such a vison pair or to try make a single vison
+very weak.  This composite nature of the excitation seems                      near  the  end  of  a  cylinder,  but  this  remains  for  future
+to make the ﬁnite size eﬀects and variation between the                        research.
+cylinders  more  pronounced.   We  do  not  yet  understand
+the  details  of  these  eﬀects.   As  in  the  singlet  gap,  the
+spiral odd cylinders have the smallest gaps, and the even                                          VIII.     CONCLUSIONS
+the largest.  Note that the triplet gap remains above the
+singlet gap in the systems we have studied, and we believe
+it remains nonzero in the 2D limit.                                               Using  very  accurate  DMRG  methods  we  have  found
+                                                                               a  spin  liquid  ground  state  for  the  HKLM  on  cylinders
+                                                                               with  circumference  up  to  12  lattice  spacings.   The  en-
+    VII.     INDICATIONS  OF  Z2  TOPOLOGICAL                                  ergies  are  much  lower  than  for  the  competing  valence
+                               ORDER                                           bond crystal state.  The combination of low energies and
+                                                                               small  ﬁnite  size  eﬀects  due  to  short  correlation  lengths
+  A nearest-neighbor RVB wavefunction is a linear com-                         and nonzero singlet gaps, a new rigorous energy bound,
+bination of nearest-neighbor singlet dimers covering the                       and a simple picture for the nature of the spin liquid pro-
+kagome  lattice.22  For  a  kagome  lattice  wrapped  on  a                    vide  compelling  evidence  that  the  inﬁnite  2D  system  is
+cylinder,  like  we  are  studying,  such  dimer  covers are  in               a gapped RVB-like spin liquid.  Much remains to be un-
+two  topologically  distinct  classes,  and  dimer  resonances                 derstood concerning this phase, particularly the detailed
+on ﬁnite loops remain in the same topological sector.21,22                     structure, exchange statistics and dispersion relations of
+We can force our samples to be in one or the other of these                    the  various  excitations.  It  should  also  be  instructive  to
+two  topological  sectors  by  choosing  how  many  spins  to                  explore the phase  diagram in the  vicinity  of this  simple
+leave  at  each  end.   An  example  of  this  is  apparent  for               nearest-neighbor-only Heisenberg model by changing the
+the YC10 cylinder in Fig.  6, where we force the pattern                       Hamiltonian in various ways in order to ﬁnd what other
+by  the  number  of  spins  we  leave  “sticking  out”  at  each               phases  are  nearby  and  perhaps  to  move  “deeper”  into
+end.   For  odd  cylinders,  the  two  sectors  are  related  by               this spin liquid where it might be easier to study.
+translation along the length of the cylinder, so are degen-                       We  thank  Andreas  Lauchli  for  sending  us  numerous
+erate.  For  even  cylinders,  on  the  other  hand,  the  ﬁnite               new exact diagonalization results.  We thank Rajiv Singh
+circumference  c  allows  the  two  sectors  to  have  diﬀerent                for explaining how to convert the published series results
+ground state energies.  The  diﬀerence  in energy per  site                    for  the  36-site  torus  and  the  2D  system  to  results  for
+should  vanish  as  ∼ exp (−c/ξ),  where  ξ  is  a  correlation                cylinders.  We  thank  Claire  Lhuillier  for  suggesting  dis-
+length.  We can measure this splitting for YC8, where it                       playing the energies of the triangles, as in Fig.6.  We also
+is 0.00069(3) per site, but for the wider even cylinders we                    thank them all again, as well Matthew Fisher, T. Senthil,
+do not yet have an estimate, because it is more diﬃcult                        Erik  Sorensen,  Shivaji  Sondhi,  Guifre  Vidal,  Xiao-gang
+to get a reliable ground state in the higher-energy topo-                      Wen, Oleg Tchernyshyov and Miles Stoudenmire for help-
+logical sector.  It  is  also  worth  noting  that  on  XC8  and               ful discussions.  We acknowledge the support of the NSF
+YC8 the singlet gap above the higher-energy topological                        under grants DMR-0907500 and DMR-0819860.
+                                                                                                                                                               8
+
+
+
+
+
+
+
+ 1  L. Balents, Nature 464, 199 (2010).                                            17  G.  Evenbly  and  G.  Vidal,  Phys.  Rev.  Lett.  104,  187203
+ 2  P. W. Anderson, Science 235, 1196 (1987).                                         (2010).
+ 3  L. B. Ioﬀe, M. V. Feigel’man, A. Ioselevich, D. Ivanov, M.                     18  H. C. Jiang, Z. Y. Weng and D. N. Sheng, Phys. Rev. Lett.
+   Troyer and G. Blatter, Nature 415, 503 (2002).                                     101, 117203 (2008).
+ 4  M.  Kohno,  O.  A.  Starykh  and  L.  Balents,  Nat.  Phys.  3,                19  P. W. Anderson, Mater. Res. Bull. 8, 153 (1973).
+   790 (2007).                                                                     20  X. G. Wen, Phys. Rev. B 44, 2664 (1991).
+ 5  Z.  Y.  Meng,  T.  C.  Lang,  S.  Wessel,  F.  F.  Assaad  and  A.             21  R. Moessner  and  S. L. Sondhi,  Phys. Rev. Lett. 86,  1881
+   Muramatsu, Nature 464, 847 (2010).                                                 (2001).
+ 6  G.  Misguich,  B.  Bernu,  C.  Lhuillier  and  C.  Waldtmann,                  22  G. Misguich, D. Serban and V. Pasquier, Phys. Rev. Lett.
+   Phys. Rev. Lett. 81, 1098 (1998).                                                  89, 137202 (2002).
+ 7  P. Mendels, et al., Phys. Rev. Lett. 98, 077204 (2007).                        23  S. R. White and D. J. Scalapino, Phys. Rev. Lett. 80, 1272
+ 8  J. S. Helton, et al., Phys. Rev. Lett. 98, 107204 (2007).                         (1998).
+ 9  O. Ofer, et al., cond-mat/0610540.                                             24  S.  R.  White  and  A.  L.  Chernyshev,  Phys.  Rev.  Lett.  99,
+10  T. Imai, E. A. Nytko, B. M. Bartlett, M. P. Shores and D.                         127004 (2007).
+   G. Nocera, Phys. Rev. Lett. 100, 077203 (2008).                                 25  P. W. Leung and V. Elser, Phys. Rev. B 47, 5459 (1993).
+11  S. R. White, Phys. Rev. Lett. 69, 2863 (1992).                                 26  A. M. Lauchli [private communication].
+12  S. R. White, Phys. Rev. B. 48, 10345 (1993).                                   27  E. S. Sorensen [private communication].
+13  V. Elser, Phys. Rev. Lett. 62, 2405 (1989).                                    28  E.  Lieb,  T.  Schultz  and  D.  Mattis,  Ann.  Phys.  16,  407
+14  J. B. Marston and C. Zeng, J. Appl. Phys. 69, 5962 (1991).                        (1961).
+15  P. Nikolic and T. Senthil, Phys. Rev. B 68, 214415 (2003).                     29  C. Waldtmann, et al., Eur. Phys. J. B 2, 501 (1998).
+16  R. R. P. Singh and  D. A. Huse, Phys. Rev. B 76,  180407
+   (2007); ibid, 77, 144415 (2008).
+0.3
+                                           Singlet
+                                           Triplet
+
+0.2
+
+
+                 YC8
+0.1           192 sites
+
+
+
+
+  0 0.85              0.9              0.95               1
+                               λ

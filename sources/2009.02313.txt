@@ -1,0 +1,707 @@
+     Investigation of the N´eel phase of the frustrated Heisenberg antiferromagnet by
+                                       diﬀerentiable symmetric tensor networks
+
+                                                   Juraj  Hasik∗  and  Didier  Poilblanc
+                       Laboratoire  de  Physique  Th´eorique  UMR5152,  C.N.R.S.  and  Universit´e  de  Toulouse,
+                                            118  rte  de  Narbonne,  31062  Toulouse,  FRANCE
+
+                                                                 Federico  Becca
+                                               University  of  Trieste,  Department  of  Physics
+                                               Strada  Costiera  11,  34151  Trieste,  ITALY
+                                                         (Dated:  September 11, 2020)
+                  The recent progress in the optimization of two-dimensional tensor networks [H.-J. Liao, J.-G. Liu,
+                L. Wang, and T. Xiang, Phys.  Rev.  X 9, 031041 (2019)] based on automatic diﬀerentiation opened
+                the way towards precise and fast optimization of such states and, in particular, inﬁnite projected
+                entangled-pair  states  (iPEPS)  that  constitute  a  generic-purpose  Ansatz  for  lattice  problems  gov-
+                erned by local Hamiltonians.  In this work, we perform an extensive study of a paradigmatic model
+                of frustrated magnetism, theJ1−J2 Heisenberg antiferromagnet on the square lattice.  By using ad-
+                vances in both optimization and subsequent data analysis, through ﬁnite correlation-length scaling,
+                we report accurate estimations of the magnetization curve in the N´eel phase for J2/J1≤ 0.45.  The
+                unrestricted iPEPS simulations reveal an U(1) symmetric structure, which we identify and impose
+                on tensors, resulting in a clean and consistent picture of antiferromagnetic order vanishing at the
+                phase transition with a quantum paramagnet at J2/J1≈ 0.46(1).  The present methodology can be
+                extended beyond this model to study generic order-to-disorder transitions in magnetic systems.
+
+
+                    I.    INTRODUCTION                                       deﬁned  on  each  site),  which  prohibits  quantum  Monte
+                                                                             Carlo  algorithms  from  assessing  large  system  sizes  [7–
+  The spin-S antiferromagnet, with isotropic couplingJ1                      9].  Over the last three decades several alternative meth-
+between nearest-neighbor spins located on the sites of a                     ods  have  been  introduced  and  kept  improving  such  as
+square lattice,  represents one of the most paradigmatic                     exact  diagonalizations,  density-matrix  renormalization
+models  of  quantum  magnetism.   At  zero  temperature,                     group (DMRG), functional-renormalization group (fRG),
+the system develops long-range antiferromagnetic (N´eel)                     and  variational  Monte  Carlo  (VMC)  approaches.   The
+order for any value of S:  while for S≥ 1 there are an-                      ground-state properties of the J1−J2  model have been
+alytical arguments [1,2], for the extreme quantum case                       intensively investigated, with contradicting results, sup-
+withS = 1/2, this has been numerically proven thanks to                      porting the existence of a valence-bond solid (with either
+quantum Monte Carlo simulations on large systems [3–5].                      columnar or plaquette order) [10–12] or a spin liquid (ei-
+Instead, any ﬁnite temperature will restore spin rotation                    ther  gapped  or  gapless)  [13–16],  or  even  both  [17–21].
+symmetry, in agreement with the Mermin-Wagner theo-                          One important aspect emerging in the latest calculations
+rem [6].  A magnetically disordered ground state may be                      is  the  existence  of  a  continuous  quantum  phase  transi-
+also  achieved  by  including  further  super-exchange  cou-                 tion between the antiferromagnetic and the paramagnetic
+plings, most notably a next-nearest-neighbor interaction                     phases for J2/J1≈ 0.5, where the staggered magnetiza-
+J2,  which destabilizes the N´eel order driving towards a                    tion  (hereafter  named  simply  “magnetization”)  goes  to
+quantum  phase  transition.  In  this  respect,  much  eﬀort                 zero.
+has been spent to understand the ground-state properties                        Recently, borrowing concepts from quantum informa-
+of the J1−J2 model deﬁned by:                                                tion, tensor-network methods have been introduced [22–
+            H =J1     ∑    Si· Sj +J2       ∑    Si· Sj.           (1)       24].    In  one  dimension,  the  so-called  matrix-product
+                                                                             states (MPS) oﬀer a convenient and elegant rephrasing of
+                      ⟨i,j⟩               ⟨⟨i,j⟩⟩                            previous DMRG ideas.  MPS evolved into the method of
+Here,⟨...⟩  and⟨⟨...⟩⟩  stand  for  nearest-neighbor  and                    choice and provide very accurate approximations of the
+next-nearest-neighbor sites on the square lattice, respec-                   exact ground-state properties.  Generalizations in two di-
+tively; Si = (Sxi,Syi,Szi ) represents the spin-1/2 operator                 mensions  are  more  problematic.   The  prominent  exam-
+on the site i.  Both the spin-spin interactions are taken                    ple, projected entangled-pair states (PEPS), provide the
+positive.                                                                    correct entanglement structure of most quantum ground
+  In  the  presence  of  ﬁnite J2  a  severe  sign  problem  is              states of local spin Hamiltonians [25], however, they suf-
+present  (especially  in  the  local  basis  with z-component                fer  from  a  steep  scaling  of  computational  eﬀort  when
+                                                                             enlarging  the  system  size.   For  this  reason,  their  appli-
+                                                                             cation has been limited to ladder geometries with small
+                                                                             number of legs [26,27] and ﬁnite 2D clusters with open
+∗ Juraj.hasik@irsamc.ups-tlse.fr
+                                                                             boundary and up to≈ 200− 300 sites [28].  In order to
+                                                                                                                                                    2
+
+overcome this computational barrier and avoid boundary                       in  1/D  (for  which  the  results  for  diﬀerent  values  of D
+eﬀects,  algorithms  that  work  directly  in  the  thermody-                are considerably scattered) but, instead, by performing a
+namic limit (dubbed iPEPS) have been introduced and                          correlation-length  extrapolation,  which  is  motivated  by
+developed  [29, 30]:   here,  only  a  small  number  of  ten-               the ﬁnite-size scaling analysis that is well established in
+sors  is  explicitly  considered  and  embedded  into  an  en-               the  N´eel  phase,  as  recently  proposed  in  Refs.  [39, 40].
+vironment that is self-consistently obtained (e.g., within                   Despite the fact that this mode of extrapolation requires
+the  so-called  corner-transfer  matrix  approaches  [31]  or                the calculation of the correlation lengthξ, which may not
+channels  [32]).   The  size  of  these  tensors,  and  in  turn             be as accurate as other thermodynamic quantities (e.g.,
+the number of variational parameters of the wave func-                       energy  and  magnetization),  it  has  been  shown  to  give
+tion, is characterized by the so-called bond dimensionD.                     remarkably good results for the unfrustrated Heisenberg
+The iPEPS are systematically improved by enlarging the                       model. In fact, as we have mentioned earlier, even though
+bond  dimension,  accounting  for  increasingly  entangled                   iPEPS can describe certain gapless phases, their generic
+states.                                                                      optimization instead leads to states with ﬁnite correlation
+  In recent years, iPEPS have been applied to assess the                     lengths.  e.g., in the N´eel phase, and the bond dimension
+nature of the ground state of the J1−J2 model, mainly                        D turn out not to be the correct object to quantify this
+focusing on the highly-frustrated regimeJ2/J1≈ 0.5 [33–                      aspect.  As we will show, also in the presence of frustra-
+35].  However, these attempts were not completely satis-                     tion,  the  analysis  based  on  the  correlation  length  gives
+factory, since they either used a simpliﬁed tensor struc-                    reliable thermodynamic estimates, even though no exact
+ture, limited to the description of paramagnets, or suﬀer                    results  are  available.   Our  calculations  are  compatible
+from optimization problems, arising in methods that are                      with a vanishing magnetization for J2/J1≈ 0.45, which
+not  fully  satisfactory  and  consistent  (e.g.,  the  so-called            is in close agreement with recent calculations [15,18–21]
+simple and full update [29,36]).  In this respect, a break-                  and give a reference for future investigations.
+through  in  the  ﬁeld  has  been  achieved  by  performing                     The paper is organized as follows: in sectionII, we will
+the  tensor  optimization  using  the  ideas  of  algorithmic                describe the iPEPS method; in sectionIII, we present the
+diﬀerentiation,  or  better  the  adjoint  algorithmic  diﬀer-               results; in sectionIV, we ﬁnally draw our conclusions and
+entiation (AAD) technique, which allow a very eﬃcient                        discuss the perspectives.
+optimization even in the presence of large number of pa-
+rameters [37].  Here, Liao and collaborators limited their                      II.    IPEPS  ANSATZ AND ITS OPTIMIZATION
+application to the unfrustrated Heisenberg model (with
+J2 = 0), showing that extremely accurate and completely
+stable results may be obtained for both the ground-state                                           A.    General aspects
+energy and magnetization.
+  Even though PEPS (and iPEPS) Ans¨atze are designed                            We parametrize the state by a single real tensor
+to describe both gapped and gapless states (following the
+entanglement entropy’s area law, up to additive correc-                                                 asuldr =                                  (2)
+tions), it remains an open question whether generic opti-
+mization can reliably reproduce highly-entangled ground
+states, as the ones that are possibly emerging in the frus-                  with  a  physical  index s  =↑,↓  labeling  the  standard Sz
+trated  regime J2/J1 ≈  0.5  [15, 18, 20, 21].   Therefore,                  basis of the local physical Hilbert space and auxiliary (or
+in this work, we do not directly address the question of                     virtual) indicesu,l,d,r of bond dimensionD (by conven-
+the nature of the magnetically disordered phase; instead,                    tion running from 0 to D− 1 here).  The physical wave
+we focus our attention to the magnetically ordered phase                     function is then obtained by tiling the inﬁnite square lat-
+with J2/J1≤ 0.45 and perform an accurate determina-                          tice with tensor a and tracing over all auxiliary indices
+tion of the magnetization curve as a function of the frus-
+trating ratio.  In addition to its conceptual importance,                                         ψ(a) =∑        c(a){s}|{s}⟩
+the  problem  of  the  disappearance  of  antiferromagnetic                                                  {s}
+order under increasing frustration oﬀers a stringent test
+to most numerical methods, in general, and to tensor net-
+work methods, in particular.  To this end, we apply the                        c(a){s} := Traux(as0as1as2...) =                                   (3)
+same ideas of AAD to optimize the iPEPS Ansatz for the
+J1−J2  model of Eq. (1).  Importantly,  unlike the pre-
+viously  proposed  gradient-based  optimizations  [32, 38],                     The tensora is chosen (and constructed such as) to be
+the  AAD  can  be  eﬀortlessly  extended  beyond  nearest-                   invariant under a number of symmetries.  First of all, it
+neighbour Hamiltonians.  The energy and magnetization                        belongs to the A1  irreducible representation of the C4v
+are obtained for diﬀerent values of the bond dimension                       point group, thus enforcing all the spatial symmetries of
+D,  from  2  up  to  7.   Then,  the  estimates  for D →∞                    the square lattice on the iPEPS. The antiferromagnetic
+are obtained for each frustration ratio J2/J1.  Note how-                    correlations are incorporated in the ansatz by unitaries
+ever  that,  this  is  not  realized  by  a  crude  extrapolation            −iσy,  which  rotate  the  physical Sz  basis  at  every  site
+                                                                                                                                                    3
+
+of  one  sublattice.   We  absorb  these  unitaries  into  ob-
+servables leaving the deﬁnition of the wave function un-
+touched [see Eq. (12)].
+  Secondly,  the tensor a also possesses a further struc-
+ture by requiring certain transformation properties under
+the action ofU(1) group (see below).  Such choice is mo-
+tivated by the remaining U(1) symmetry in the ordered
+phase, which manifests itself as equivalence between dif-
+ferent  magnetizations  connected  by  transverse  (Gold-
+stone) modes.  As deﬁned below, U(1) tensor classes are
+deﬁned by assigning speciﬁc “charges” to the virtual and
+physical degrees of freedom.
+  When consideringA1- andU(1)-symmetric states, the
+tensor a  = a(⃗λ)  is  taken  to  be  a  linear  combination  of
+(ﬁxed)  elementary  tensors{t0,t1,...}  (named  a  tensor
+“class”) such that
+                          a(⃗λ) =∑      λiti,                           (4)  FIG. 1.   Deﬁnition of reduced-density matrices necessary for
+                                                                             evaluating the energy per site of theJ1−J2 model over single-
+                                     i                                       site iPEPS withC4v symmetry.  (a) Double-layer tensors with
+                                                                             contracted  and  uncontracted  physical  indices.   (b)  Inﬁnite
+with coeﬃcients⃗λ being the variational parameters.  The                     tensor network corresponding to the next-nearest-neighbour
+elementary  tensors{t0,t1,...}  are  diﬀerent  representa-                   ρ(NNN) as approximated byρ(NNN)χ         in the ﬁnite network with
+tives of theA1 irreducible representation for some choice                    C and T  tensors resulting from CTM. (c) Finite-network ap-
+of the U(1) charges.                                                         proximation of nearest-neighbourρ(NN)χ       within the same 2×2
+  Given  an  iPEPS  deﬁned  by  tensor a,  the  evaluation                   cluster.
+of  any  observableO  amounts  to  a  contraction  of  inﬁ-
+nite double-layer network composed of tensorsa together
+with  the  tensor  representation  ofO.   Such  tensor  net-
+work is the diagrammatic equivalent of usual expression
+⟨O⟩ =⟨ψ(a)|O|ψ(a)⟩.  A central aspect of iPEPS method
+is an approximate contraction of such networks.  In this
+work,  we realize them by ﬁnding the so-called environ-
+ment tensors C  and T  of dimension χ, dubbed environ-
+ment dimension, by the means of corner-transfer matrix
+(CTM) procedure [31].  These tensors compress the parts
+of the original inﬁnite network in approximate but ﬁnite-
+dimensional  objects.    Afterwards,  the  desired  reduced
+density matrices can be constructed from C  and T , to-
+gether with the on-site tensor a.  Ultimately,  the exact                    FIG.  2.      Key  steps  of  the  CTM  algorithm  for  single-site
+value of any observable is recovered takingχ→∞, which                        iPEPS with C4v  symmetry.  (i) Initial tensors at iteration i:
+we extrapolate from the data for increasingly large χ.                       {C(i),T (i)}.  (ii) Construction of enlarged corner and its re-
+  The  optimization  of  tensor a  (or  equivalently  in  the                shaping into matrix of dimensionsD2χ×D2χ. (iii) Symmetric
+U(1)-symmetric approach, ⃗λ) is carried out using stan-                      eigenvalue  decomposition  of  enlarged  corner  and  truncation
+dard gradient-based method L-BFGS supplemented with                          down to leading χ eigenpairs by magnitude of the eigenval-
+backtracking  linesearch.    The  gradients  are  evaluated                  ues.   Truncation  is  always  done  at  the  boundaries  between
+by  AAD,  which  back-propagates  the  gradient  through                     degenerate eigenvalues (see text).  (iv) Absorption and trun-
+the whole process of energy evaluation for ﬁxed χ [37]:                      cation  with  isometry P  from  step  (ii)  for  half-row/-column
+Starting with a given CTM, followed by assembling the                        tensor T .
+
+reduced-density  matrices  from  converged C,T   tensors
+and ﬁnally evaluating the spin-spin interaction between                      Under circumstances, AAD optimization can arrive at an
+nearest and next-nearest neighbors.                                          almost U(1)-symmetric tensor ˜a.  In such case, a direct
+                                                                             and robust evidence can be seen in the nearly degener-
+        B.    Extracting the relevant U(1) charges                           ate  pairs  of  leading  eigenvalues  of  the  transfer  matrix.
+                                                                             Importantly, such iPEPS states provide an unbiased in-
+                                                                             formation about the energetically favourableU(1)-charge
+  For  small  enough  frustration,  in  the  N´eel  phase,  the              structure  of  tensor a.   We  are  concerned  with  inferring
+unconstrained optimization of tensora leading to correct                     these charges from the elements of tensor ˜a.  Obtaining
+U(1)-symmetric  iPEPS  would  be  a  desirable  outcome.                     the correct charge assignment of the smallest D tensors
+                                                                                                                                                      4
+
+allows  (i)  to  perform  an  eﬃcient  variational  optimiza-                 legs due to the enforced C4v  symmetry.  The core tensor
+tion over a greatly reduced number of parameters⃗λ, (ii)                      c plays an analogous role to singular values in standard
+to obtain truly U(1)-symmetric environments via CTM                           singular value decomposition of a matrix.  The untrun-
+and, ﬁnally, (iii) to predict the correct charge content of                   cated  core  tensor c  by  itself  deﬁnes  a  physically  equiv-
+higher-Da tensors and, hence, enable to perform (i) and                       alent iPEPS to the one given by ˜a.  A good lower-rank
+(ii) for larger D.                                                            approximation of ˜a can be obtained by truncation of the
+  Before describing how to achieve the goal of obtaining                      smallest elements of the core tensorc.  The basic premise,
+the charges from the almost symmetric ˜a tensor,  let us                      supported by nearly degenerate transfer matrix spectrum
+ﬁrst brieﬂy review the expected properties of the result-                     for small D, is that the relative magnitude of symmetry
+ing U(1)-symmetric a tensor.  In practice, one has to as-                     breaking elements of tensor c is small.  Therefore, we as-
+signU(1) charges⃗u = (u↑,u↓) and⃗v = (v0,...,vD−1) to                         sume  that  the  largest  elements  of  tensor c  respect  the
+the two physical spin-1/2 components and the D virtual                        U(1)-symmetry constrain associated to an unknown set
+degrees of freedom on each of the four auxiliary indices.                     of charges⃗u and⃗v.
+Without loss of generality we take them to be integers.
+In this language,U(1) invariance is realized by simply en-                       For  the  last  step  in  identifying  the  charges,  we  re-
+forcing a selection rule for the non-zero tensor elements                     formulate the problem in terms of linear algebra.  First,
+asuldr which should exhibit a local charge conservation                       taking  a  set  of n  largest  tensor  elements  (modulo C4v
+                                                                              symmetry),  and writing down Eq. (5) for each of them
+                  us +vu +vl +vd +vr =N,                  (5)                 will result in a set ofn coupled linear equations (with in-
+where N  is some ﬁxed integer.  Notice that in order to                       teger coeﬃcients) of theD + 2 unknown charges.  When-
+preserve C4v symmetry the same⃗v, associated to all the                       evern>D +2, the linear system becomes over-complete
+virtual  indices,  is  taken  on  the  four  legs  of  the  tensor.           and,  increasing n  still  allows  the  same  solution  for  the
+Note also that there is some freedom in the deﬁnition of                      charges, unless n is taken too large so that (small) non-
+the charges since shifts like us→ us +α, vσ→ vσ +β,                           zero  tensor  elements  breaking U(1)-symmetry  are  in-
+and N→N +α + 4β, with α and β∈ Z, leaves Eq. (5)                              cluded.  To solve this linear problem it is convenient to
+invariant.  It is easy to connect this charge conservation                    recast the constraints into an×(D +2) matrix.  The ma-
+to theU(1) invariance of thea tensor.  Indeed, the action                     trix, containing integer matrix elements, is obtained by
+of any element g∈U(1) on a is given by:                                       simply counting the total number of charges of each type
+                                                                              γ  and s  on  the  virtual  and  physical  legs,  respectively.
+    asuldr→ (ga)suldr =as′                                                    More precisely, we deﬁne vectors ⃗n(csuldr) of integer co-
+                              u′l′d′r′Uss′Vuu′Vll′Vdd′Vrr′,     (6)           ordinates that count the number of times speciﬁc  index
+where U  and V  are  diagonal  matrices  depending  on g,                     value  appears  among  the  indices  of  a  given  tensor  ele-
+and all auxiliary indices are transformed by the same V :                     ment.  Expressing each individual element constraint (5)
+                                                                              as ⃗n(csuldr)· (⃗u,⃗v) = N  and recasting them into matrix
+                         Uss′ =eiθgusδss′,                           (7)      form, the linear system can be written in a compact fash-
+                         Vγγ′ =eiθgvγδγγ′,                          (8)       ion as M· (⃗u,⃗v) = ⃗N.
+with the phase θg∈ R and γ = 0,...,D− 1.  Therefore,                             To be explicit, let us consider the caseD = 3 for which
+the non-zero elements of the tensora transform according                      all charges can be obtained using only then =D +2 = 5
+to
+
+             (ga)suldr =asuldreiθg(us+vu+vl+vd+vr)            (9)
+Hence,  Eq. (5) implies that  a is indeed invariant up to
+global phase under the action ofU(1).  Once the relevant                      TABLE  I. U(1)  charges  as  inferred  from  unrestricted  sim-
+U(1) charges⃗u and⃗v are known (see below), practically,                      ulations with bond dimensions D = 2,..., 7.  Predictions of
+Eq. (5) is used in the construction of the elementary ten-                    the charges for D = 8 and 9 are also shown.  Note that the
+sors{t0,t1,...} by ﬁltering out their non-zero elements.                      ordering of thevα charges is arbitrary and the gauge freedom
+  Let us now describe how to infer the charges from an                        has been ﬁxed by taking N  = 1.  The last column shows the
+unrestricted  tensor  optimization  that  has  produced  an                   number of elementary tensors ti.
+almost  symmetric  on-site  tensor  ˜a,  with  bond  dimen-                    D       [u↑,u↓,v0,v1,··· ,vD−1]                  number of tensors
+sion D.  To identify the dominant (at least for small D)                       2        [1,−1, 0, 2]                                       2
+U(1)-symmetric component of ˜a, and then ultimately de-                        3        [1,−1, 0, 2, 0]                                    12
+rive the hidden U(1) charges, we have to ﬁrst perform a                        4        [1,−1, 0, 2,−2, 0]                              25
+higher-order singular value decomposition of ˜a:                               5        [1,−1, 0, 2,−2, 0, 2]                          52
+                                                                               6        [1,−1, 0, 2,−2, 0, 2,−2]                    93
+             ˜asuldr =Zss′Yuu′Yll′Ydd′Yrr′cs′u′l′d′r′,          (10)           7        [1,−1, 0, 2,−2, 0, 2,−2, 2]                 165
+with unitary matricesZ,Y , and the so-called core tensor                       8        [1,−1, 0, 2,−2, 0, 2,−2, 0, 2]             294
+                                                                               9        [1,−1, 0, 2,−2, 0, 2,−2, 0, 2,−2]       426
+c.  The same unitaryY  is associated to diﬀerent auxiliary
+                                                                                                                                                   5
+
+largest tensor elements of tensor c:                                         symmetric with respect to the permutation of its environ-
+                                                                       ment indices.  We show the diagrammatic description of
+      ⃗n(c↑0000) →     1  0  4  0  0       u↑         N                      the main steps within single CTM iteration in the Fig.2.
+      ⃗n(c↓0001) →   0  1  3  1  0·u↓ =N.        (11)  There  are  few  more  remarks  to  be  made  regarding
+      ⃗n(c↑0002) →     1  0  3  0  1       v0v1v2     N                      the  implementation  of  the  CTM  algorithm.    The  ini-
+      ⃗n(c↑2222) →     1  0  0  0  4                  N                      tial C  and T  tensors  are  given  by  partially  contracted
+      ⃗n(c↑            1  0  1  0  3                  N                      double-layer  tensor,  e.g. C(dd′)(rr′)  = ∑sulasuldrasuld′r′.
+          0222) →                                                            In  addition,  after  each  step  of  the  CTM  the  tensors C
+If the tensorc possesses an (approximate)U(1) symmetry                       and T  are  symmetrized  accordingly  and  normalized  by
+structure (as in the example above), then the linear sys-                    their  largest  element.   To  establish  the  convergence  of
+tem has a non-trivial solution in terms of charges ⃗u and                    the CTM, we use the RDM of nearest neighbors ρ(NN)2×1
+⃗v.  To solve it,  it is known that one needs to bring the                   computed just from the 2× 1 cluster at each CTM step.
+matrixM  into its Smith normal form (see AppendixA).                         Once the diﬀerence (in sense of Frobenius norm) between
+Note  here  that  the  integer N  can,  in  fact,  be  changed               ρ(NN)2×1    from  two  consecutive  iterations  becomes  smaller
+arbitrarily.  Although, the explicit values of the charges                   than ϵCTM,  we  consider  the  CTM  converged.   During
+will depend onN, theU(1) class ofa tensors will not.  In                     optimization  we  set ϵCTM  =  10−8,  which  typically  re-
+other word, there is some “gauge” freedom to determine                       quires  at  most O(70)  iterations  to  converge  for  largest
+eachU(1) class.  For the example with D = 3 considered                       (D,χopt) = (7, 147) simulations considered.  For scaling
+here, we get integer charges, u↑ = +1, u↓ =−1, v0 = 0,                       of observables of optimized states we instead iterate CTM
+v1 = 2 and v2 = 0, as can be checked by direct substitu-                     until ϵCTM = 10−12.  Remarkably, the U(1) symmetry is
+tion in Eq. (11) choosing   N  = 1.  A complete list of the                  preserved along the CTM procedure, whenever we adjust
+relevant charges are shown in TableIfor bond dimension                       the truncation as to never break the multiplet structure
+up to D = 9.                                                                 of the enlarged corner.
+                                                                               Finally, a peculiar complication is present in the pro-
+                                                                             cess of computing gradients by AAD, with two distinct
+C.    Reduced density matrices, CTM algorithm, and                           aspects.   First,  the  standard  deﬁnition  of  adjoint  func-
+                    implementation details                                   tion of eigenvalue (or singular value) decomposition re-
+                                                                             lies  on  computing  the  full  decomposition  [41].   Hence,
+   The  evaluation  of  energy  is  realized  through  two                   in  this  context  one  cannot  resort  to  signiﬁcantly  faster
+distinct  reduced-density  matrices  (RDM), ρ(NN)  and                       partial decompositions such as Lanczos (at least during
+ρ(NNN), for nearest and next-nearest neighbour sites re-                     gradient computation).  This sets the leading complexity
+spectively.   Their  diagrammatic  deﬁnition  is  shown  in                  of  CTM  iteration  to O[(χD2)3].   Recently,  a  developed
+Fig.1.  The energy per site is then given by:                                diﬀerentiable dominant eigensolver tries to address this
+                [              ]           [                ]                shortcoming by alternative adjoint formula [42].  The sec-
+   e = 2J1Tr     ρ(NN)S· ˜S      + 2J2Tr     ρ(NNN)S· S       ,    (12)      ond,  more  fundamental  aspect  is  the  ill-deﬁned  adjoint
+                                                                             in the case of degenerate eigenvalues stemming from the
+with   ˜Sα  = −σySα(σy)T ,  as  these  are  the  only  non-                  terms  proportional  to  the  inverse  of  spectral  gaps.   We
+equivalent terms of Hamiltonian (1) acting on the single-                    use a smooth cutoﬀ function [37] to tame this problem-
+site iPEPS with C4v symmetry.                                                atic terms.  Although doing so, the accidental crossings
+   The  two  RDMs  are  obtained  by  substituting  the  en-                 of eigenvalues in course of CTM sometimes result in er-
+vironment  of  a  2× 2  cluster  within  the  inﬁnite  tensor                roneous gradients.  In general, we found this occurrence,
+network  with  the  CTM  approximation  and  tracing  out                    manifested by the failure of linesearch, to be rare.  The
+all  but  two  (nearest-neighbor  or  next-nearest-neighbor)                 formulation  of  AAD  applied  to  gauge-invariant  scalars
+sites.  The leading computational cost in contraction of                     (such  as  energy),  whose  computation  however  involves
+these networks is O[(χD2)3p2] with p = 2 being the di-                       eigendecomposition  with  degenerate  spectrum,  still  re-
+mension of the physical index s.  A more complete alter-                     mains an open problem.
+native is to consider a RDM of  all four spins contained                       The  complete  algorithm  is  available  as  a  part  of  the
+within  the  cluster.   However,  contracting  such  network                 open-source library  peps-torch [43] focused on AAD op-
+with  eight  open  physical  indices  is  more  expensive  in                timization of iPEPS.
+terms of computational complexity and memory require-
+ments, as both are ampliﬁed by a factor of p2.
+   The  most  demanding  part  of  the  calculations  is  the                                         III.    RESULTS
+CTM algorithm.  Given the highly constrained nature of
+our iPEPS, in particular the C4v  symmetry imposed on                          Our analysis is based upon an extensive set of calcu-
+tensor a,  we  can  utilize  the  eﬃcient  formulation  of  the              lations for various bond dimensions, ranging from D = 2
+algorithm of Ref. [31].  The   C4v  symmetry of the on-site                  to 7,  and diﬀerent values of the frustrating ratio J2/J1
+tensora is reﬂected in the corner matrixC which is taken                     up to 0.5.  For the large bond dimensions considered, the
+to be diagonal and half-row/-column tensor T  which is                       optimizations have been performed with environment di-
+                                                                                                                                                    6
+
+                                                                                In order to obtain the thermodynamic estimates of the
+                                                                             ground-state energy and magnetization (within the mag-
+                                                                             netically ordered phase), we compute these quantities for
+                                                                             increasing values of the bond dimensionD.  A brute-force
+                                                                             extrapolation in 1/D provides poor estimates, given the
+                                                                             fact that the data are usually scattered, see for example
+                                                                             the case of the magnetization reported in AppendixB.
+                                                                             Instead, we follow the recent proposal that has been put
+                                                                             forward in Refs. [39,40].  In this respect, for every value
+                                                                             of D used, we compute the dominant correlation length
+                                                                             ξ  which is deﬁned by the so-called transfer matrix E  of
+                                                                             iPEPS, see Fig.3:
+
+                                                                                                        ξ =−     1log|λ1|,                           (13)
+FIG.  3.     Top:  Deﬁnition  of  the  transfer  matrix E  and  its
+ﬁnite-χ approximation Eχ  given by the converged T  tensor.                  where λ1  is  the  second  largest  eigenvalue  of  the  trans-
+Due toC4v symmetry imposed on the ansatz, the transfer ma-                   fer matrix (without the loss of generality we assume that
+trix is symmetric and can be diagonalized.  Eigenvalues are                  the largest one is normalized to 1).  We remark that the
+ordered  with  descending  magnitude  with  the  leading  eigen-             value of ξ obtained in this way coincides with the corre-
+value λ0  normalized to unity.  Bottom:  RDM for two-point                   lation length of the usual spin-spin correlation function
+correlation functions, deﬁned for r≥ 1, and its connection to                (or, more precisely, the transverse correlations):
+transfer matrix E.
+                                                                                                      {
+                                                                                       ⟨S0· Sr⟩ =       Tr[ρ(2)(r)S· S]  r∈ even
+mensions up to χopt = 4D2  in the case of D = 5, 6 and                                                  Tr[ρ(2)(r)S· ˜S]  r∈ odd ,      (14)
+up to χopt = 3D2 for D = 7.  Here, we want to highlight
+a few important aspects of iPEPS that are crucial for the                    where ρ(2)(r), deﬁned in Fig.3, is the two-point RDM.
+investigation of the magnetically ordered phase.  First of                   To obtain the χ→∞ limit of the correlation length, we
+all,  within  optimizations  with  no  imposed  symmetries,                  use the scaling formula [39,44]:
+there  is  a  generic  tendency  to  break  the  physical U(1)                                                    (      ⏐⏐⏐⏐    ⏐⏐⏐⏐)β
+symmetry of the N´eel state (corresponding to global rota-                                   1                      log   λ3(χ)        ,          (15)
+tions around the axis of the spontaneous magnetization),                                   ξ(χ) =     1ξ(∞) +α            λ1(χ)
+leading to a slight (spin) nematic order, e.g., diﬀerent val-
+ues of the nearest-neighbourSxSx andSySy correlations.                       which allows for more precise extrapolation ofξ than the
+This eﬀect becomes more severe with increased frustra-                       usual 1/χ scaling across all ratios of J2/J1 [45].
+tion.   For  example,  for  most  of  the  states  with D >  3                  Finally,  the  thermodynamic  estimates  of  the  energy
+and J2 & 0.3, there is a sensible (e.g., 5− 10% and even                     and magnetization (squared) are obtained by a suitable
+larger) diﬀerence in the correlation lengths corresponding                   ﬁt in powers of 1/ξ:
+to the transverse directions.  Connected to this issue, we                                                                 ( 1  )
+observe that it is possible to stabilize distinct “families”                                  e(ξ) =e(∞) + A                       ,               (16)
+of local minima for various bond dimensions D, in par-                                                           ξ3 +O       ( 1ξ4 )
+ticularD = 3 and 4, with substantial diﬀerences in their                                   m2(ξ) =m2(∞) + B                           ,           (17)
+magnetization, correlation length, and the degree of ne-                                                            ξ  +O       ξ2
+matic order.  Every family corresponds to a speciﬁc way
+the quantum ﬂuctuations are built on top of the classical                    where m =|Tr[ρ(1)S]| and ρ(1) is the single site RDM.
+N´eel state, e.g., by converging towards one of the possible                    Let us start discussing the ground-state energy, shown
+choices of U(1) charges or breaking the symmetry com-                        in Fig.4.  For the unfrustrated case    J2 = 0, our results
+pletely.   Given  the  limited  number  of  bond  dimensions                 are fully compatible with what has been previously ob-
+that are available within our AAD optimization, it is then                   tained in Refs. [39,40].  The data points align perfectly
+of  utmost  importance  to  identify  the  family  of  minima                according to the theoretical expectations and the extrap-
+that are connected and lead to a smooth and physically                       olated values are in very good agreement with quantum
+sound  extrapolation  in  the D → ∞  limit.   Therefore,                     Monte Carlo results [4,5].  For example for   D = 7 (af-
+using  the  scheme  introduced  in  Sec.II B,  we  take  the                 ter  extrapolation  in  the  environment  dimension χ)  we
+optimized and almost U(1)-symmetric states from unre-                        get e(D  =  7)  = −0.669432,  which  is  identical  to  the
+stricted simulations (typically for J2≈ 0) and infer their                   linear  extrapolation  in  1/ξ3  from D  =  3  to  7.   Includ-
+charge structure.  The charges revealed by this analysis                     ing  the  subleading  term  1/ξ4,  the  extrapolation  gives
+are listed in TableIand deﬁne the correct classes of    C4v-                 e(∞)  =−0.669437(2)  (to  be  compared  with  the  exact
+symmetricU(1) iPEPS forD ranging from 2 to 7, which                          value eQMC  = −0.669437(5)  [4]).   For  future  compar-
+best describe the N´eel phase.                                               isons, the energies for D = 7 and diﬀerent J2/J1  ratios
+                                                                                                                                                          7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4.   Finite correlation-length scaling of the energy per site for theC4v-symmetricU(1) iPEPS Ansatz with bond dimensions
+D = 3,..., 7 (denoted by triangles, hexagons, pluses, diamonds, and crosses in the same order).  Continuous lines are linear ﬁts
+in 1/ξ3 which is the expected scaling in the magnetically ordered phase [39].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.   Finite correlation-length scaling of the magnetization for theC4v-symmetricU(1) iPEPS Ansatz with bond dimensions
+D = 2,..., 7 (denoted by circles, triangles, hexagons, pluses, diamonds, and crosses in the same order).  The magnetization is
+plotted as a function of 1/ξ, expected in the magnetically ordered phase [39]. Linear (quadratic) extrapolations of magnetization,
+excluding D = 2 data, are reported in the left (right) panel, except for J2/J1 = 0.5.
+
+
+are reported in TableII. Under increasing the frustrat-                         Refs. [39,40].  One remarkable feature is that, while for
+ing ratio,  a remarkably smooth behavior persists up to                         small values of D (i.e., for D = 2 and 3), the correlation
+J2/J1≈  0.3;  then,  for  larger  values,  small  ﬂuctuations                   length ξ clearly increases by increasing J2/J1, for larger
+on  the  fourth  digit  of  the  energy,  are  visible,  possibily              values of D (i.e., for D = 4, 5, 6, and 7), it is essentially
+indicating  that  the  scaling  regime  moves  to  larger  val-                 constant, or even slightly decreasing withJ2/J1.  This as-
+ues  of ξ  (or D),  not  reachable  within  our  current  pos-                  pect will be discussed in connection to the magnetization
+sibilities.  Still, the quality of the results is suﬃcient to                   curve that is presented below.
+obtain reliable extrapolations for ξ→∞.  Our calcula-
+tions show that the expected scaling is not limited to the                         Then, we move to the central part of the present work,
+unfrustrated case, but persists in the whole antiferromag-                      which  deals  with  the  magnetization,  see  Fig.5.   Here,
+netic region, thus corroborating the ideas put forward in                       we  report m2(ξ)  for  diﬀerent  values  of J2/J1  (includ-
+                                                                                ing  0.5)  for D  ranging  from  2  to  7.   Furthermore,  the
+                                                                                                                                                           8
+
+
+TABLE  II.   Ground-state  energies  (in  units  of J1) e(D,χ)
+and  magnetization  square m2(D,χ)  for D  =  7,  which  can
+be considered as upper bounds of the exact D→∞ values.
+The  tensor  was  optimized  up  to  an  environment  dimension
+χopt = 3D2 = 147.  Theχ→∞ extrapolations are done from
+environment bond dimensions χ∈ [D2, 13D2].
+J2/J1  e(7, 147)  e(7,χ→∞) m2(7, 147) m2(7,χ→∞)
+0.0       -0.669428     -0.669432         0.0994            0.0994
+0.05      -0.649273     -0.649277         0.0926            0.0926
+0.1       -0.629497     -0.629501         0.0852            0.0852
+0.15      -0.610154     -0.610159         0.0771            0.0771
+0.2       -0.591314     -0.591320         0.0685            0.0685
+0.25      -0.573067     -0.573076         0.0591            0.0591
+0.3       -0.555520     -0.555533         0.0491            0.0491
+0.35      -0.538850     -0.538867         0.0383            0.0382
+0.4       -0.523054     -0.523259         0.0270            0.0268
+0.45      -0.508895     -0.508976         0.0173            0.0173
+0.5       -0.496152     -0.496289         0.0086            0.0086               FIG.  7.      Longitudinal  correlation  length ξL,  as  extracted
+                                                                                 from the spin-spin correlations, as a function of the transverse
+                                                                                 one ξ  for diﬀerent values of J2/J1  at D = 3,..., 7 (denoted
+                                                                                 by triangles, hexagons, pluses, diamonds, and crosses in the
+                                                                                 same order).
+
+
+                                                                                 havior in 1/ξ, strongly suggesting that at this point the
+                                                                                 ground state is already outside the magnetically-ordered
+                                                                                 phase.  The ﬁnal magnetization curve is shown in Fig.6.
+                                                                                 For  comparison,  the  variational  Monte  Carlo  calcula-
+                                                                                 tions,  which  have  been  obtained  by  using  Gutzwiller-
+                                                                                 projected  fermionic  states,  are  also  shown  [46].   In  the
+                                                                                 latter  case,  a  quantum  critical  point  for J2/J1≈  0.48,
+                                                                                 separating the antiferromagnetic phase and a gapless spin
+                                                                                 liquid,  has  been  reported.   The  present  results  are  ex-
+                                                                                 pected  to  improve  the  accuracy  of  the  magnetization
+                                                                                 (e.g.,  the  accuracy  of m2  for  the  unfrustated  case  is
+                                                                                 smaller than 1%).  Still, these two independent calcula-
+                                                                                 tions give very similar behavior, with almost compatible
+FIG. 6.   Magnetization (square) as a function of the frustrat-                  values for the location of the quantum critical point.  We
+ing ratio J2/J1 as obtained from Fig.5.  The exact result for                    would like to mention that, recent numerical calculations,
+J2  = 0 is shown [4].  For comparison, the variational Monte                     including DMRG [19], neural-network approaches (based
+Carlo calculations of Ref. [46] are also included.                               upon restricted Boltzmann machines on top of fermionic
+                                                                                 states)  [21],  and  ﬁnite  size  PEPS  calculations  [47]  also
+                                                                                 pointed out that the N´eel phase survives up to J2/J1 in
+raw  data  for D  =  7  are  also  shown  in  TableII.  In                       the range 0.45÷ 0.47, a value that is considerably larger
+the unfrustrated case, we get m2(D = 7) = 0.0994 and                             than the one predicted by linear spin-wave theory [48].
+m2(∞) = 0.0948(2), to be compared with the exact value                              Finally,   we   would   like   to   comment   on   the J2-
+m2QMC = 0.0942(2) [4].  In Fig.5, we attempt both linear                         dependence  of  the  correlation  length,  which  is  clearly
+and quadratic ﬁts.  As in the case of energy extrapola-                          diﬀerent  at  small  (i.e. D  =  2, 3)  and  larger  (i.e. D  =
+tions, we exclude the results with D = 2 from the ﬁtting                         4,··· , 7) bond dimensions.  A possible explanation of the
+procedure, since they are clearly oﬀ, especially for inter-                      rapid  increase  of ξ,  for D  =  2  and  3,  when  approach-
+mediate and large values ofJ2/J1.  According to our ﬁts,                         ing the critical point, may be attributed to the fact that,
+the  linear  one  looks  more  trustable  than  the  quadratic                   for these very small bond dimensions, the antiferromag-
+one,  which  serves  to  give  an  upperbound  to  the  value                    netic state is poorly approximated as a “dressed” prod-
+of the magnetization.  Within the linear ﬁt,  we observe                         uct state, having a ﬁnite magnetization but lacking the
+vanishing magnetization for J2/J1≈ 0.46(1), giving rise                          correct  transverse  (Goldstone)  ﬂuctuations.   When  ap-
+to a continuous transition to a magnetically disordered                          proaching  the  phase  transition,  the  magnetization  de-
+phase, whose nature is beyond the scope of the present                           creases  and  the  state  starts  to  build  up  long-range  en-
+work.   We  would  like  to  emphasize  that  the  results  for                  tanglement (for D = 3 a short-range resonating-valence
+J2/J1 = 0.5 are clearly incompatible with a smooth be-                           bond state can be constructed [49]).  Therefore, a larger
+                                                                                                                                                  9
+
+correlation length can be attained.  Once the basic (low                    tization curve shows a smooth behavior, which strongly
+D)  structure  of  tensor  is  established,  optimizing  at  in-            suggest the existence of a continuous phase transition to-
+creasingly higher D  further improves the description of                    wards a quantum paramagnet.
+the antiferromagnetic state and allows correlation length                      Here,  our calculations have been limited to the mag-
+to grow, becoming large even in the presence of signiﬁcant                  netically ordered phase, where relatively entangled states
+frustration.  Then, no appreciable change ofξ is detected                   have  been  achieved.    Indeed,  rather  long  correlation
+when approaching the quantum critical point.  In this re-                   lengths are obtained, indication that the tensor network
+spect, we expect thatξ→∞ in the whole N´eel phase, in-                      may approximately describe the existence of gapless ex-
+cluding the critical point.  Remarkably, despite optimized                  citations (i.e., Goldstone modes).  The magnetically dis-
+iPEPS being ﬁnitely correlated, the correct exponent of                     ordered phase still remains elusive, presumably because
+the power-law decay of transverse spin-spin correlations,                   of  its  high-entangled  nature  due  to  fractional  excita-
+i.e.,⟨Sx0Sxr⟩≃ 1/r (assuming magnetization along z-spin                     tions (spinons and visons).  In this respect, the recently-
+axis), can already be obtained, see AppendixCfor the                        developed  method  to  impose SU(2)  symmetry  [34, 50]
+case with J2 = 0.                                                           would be beneﬁcial to the ﬁnal understanding of the full
+  As mentioned above, ξ corresponds to the correlation                      phase diagram of the spin-1/2 J1−J2 model.
+length  of  transverse  spin-spin  correlations.   In  addition
+to that, it is possible to evaluate, by a direct ﬁtting pro-
+cedure of the correlation function itself,  the correlation                                   ACKNOWLEDGMENTS
+length ξL  of the longitudinal correlations.  We ﬁnd also
+this  quantity  to  be  relatively  large,  i.e., ξL ≈ ξ/2,  see               We  thank  Fabien  Alet,   Zhengcheng  Gu,   Andreas
+Fig.7.  Moreover, as for transverse spin-spin correlations,                 L¨auchli,  Wenyuan  Liu,  Pierre  Pujol,  Anders  Sandvik,
+the short-range behavior of the longitudinal correlations                   and  Sandro  Sorella  for  helpful  discussions.   This  work
+reveals  their  power-law  decay  (see  AppendixC),  which                  was granted access to the HPC resources of CALMIP su-
+then becomes rapidly cut oﬀ above the ﬁnite-D induced                       percomputing  center  under  the  allocation  2020-P1231.
+length scale ξL.  These ﬁndings show that our optimized                     This  project  is  supported  by  the  TNSTRONG  ANR-
+iPEPS are even able to approximately capture the power-                     16-CE30-0025  and  the  TNTOP  ANR-18-CE30-0026-01
+law behavior of transverse and longitudinal spin-spin cor-                  grants awarded by the French Research Council.
+relations of the N´eel phase.
+
+                                                                                         Appendix A: Smith normal form
+                    IV.    CONCLUSIONS
+                                                                               The Smith normal form of matrixM is needed to solve
+  In  this  work,  we  have  investigated  the  antiferromag-               the  linear  system  introduced  in  Sec.II B.  For  a    n×m
+netic phase of the spin-1/2 J1−J2 model on the square                       integer matrix M  the Smith normal form is deﬁned as
+lattice,  evaluating with unprecedent accuracy the ener-                                                 LMR =S,                             (A1)
+gies  and  magnetizations  for J2/J1≤  0.45.   The  results
+point towards the existence of a quantum critical point                     with L and R being integer matrices with unit determi-
+at J2/J1 ≈  0.46(1),  which  separate  the  N´eel  antiferro-               nant  and n×m  integer  matrix S.   The  only  non-zero
+magnet and a quantum paramagnet, whose nature is be-                        elements  of S  are Si,j  = siδi,i  for  1 ≤ i ≤ r  where
+yond the scope of the present study.  The importance of                     r≤ m.   These  so-called  invariant  factors si  satisfy  di-
+our ﬁndings is twofold.  From the methodological side, we                   visibility  relations si|si+1  for  1 ≤ i < r.   The  Smith
+combined state-of-the-art optimization techniques (based                    Normal form conveniently reveals the vectors of integer
+upon the AAD scheme [37]), clever parametrizations of                       charges (⃗u and⃗v) spanning them−r dimensional kernel
+the  tensor  network  (based  upon  the  underlying  resid-                 of  the  constraint  system M  as  the  last m−r  columns
+ual U(1) symmetry that exists in the N´eel phase),  and                     of matrix R.  Let us remark that such kernel vectors are
+recently  developed  extrapolation  analyses  (based  upon                  unique up to an arbitrary multiples of trivial charge vec-
+the  correlation-length  scaling  [39, 40]).    In  particular,             tors ⃗K0 = [1, 1, 0,..., 0] and ⃗K1 = [0, 0, 1,..., 1], as these
+the construction of U(1)-symmetric tensor is pivotal to                     merely move the constant N.  In detail,  a set of tensor
+a straight optimization procedure and correlation-length                    elementsasuldr satisfyingM· (⃗u,⃗v) = 0 is identical to the
+scaling to solid extrapolations to thermodynamic limit.
+With  these  tools  in  hand,  it  is  possible  to  get  reliable          set of elements satisfyingM·[(⃗u,⃗v)+α⃗K0+β⃗K1] =α+4β
+estimations  for  the  ground-state  energy  but,  most  im-                with α,β∈ Z.
+portantly,  also  for  the  magnetization  within  the  frus-
+trated  regime,  for  which  no  exact  methods  can  be  ap-
+plied.  Therefore, the main outcome of the present work                                   Appendix B: 1/D extrapolations
+is  to  provide  the  magnetization  curve  for  the  spin-1/2
+J1−J2 model on the square lattice up to relatively large                       In Fig.8, we report the results of the magnetization as
+values of the frustrating ratios.  In particular, the magne-                a function of 1/D.  In this case, the magnetization cannot
+                                                                                                                                                       10
+
+                                                                                cal.  The extrapolated values are obtained by performing,
+                                                                                for each distancer, an extrapolation in 1/ξ of the ﬁnite-D
+                                                                                results using the three largest available bond dimensions
+                                                                                D = 5, 6, and 7.  Then, the extrapolated correlations are
+                                                                                ﬁtted in the short-distance region r∈ [2, 11] (excluding
+                                                                                the nearest-neighbor case) with a power law f(r)∝r−β.
+                                                                                The ﬁnal result gives an exponent β≈ 1.02(1) for trans-
+                                                                                verse and βL≈ 1.90(5) for longitudinal correlations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 8.   Linear extrapolation in 1/D for the C4v-symmetric
+U(1) iPEPS Ansatz with bond dimensions D = 2,..., 7 de-
+noted by circles,  triangles,  hexagons,  pluses,  diamonds,  and
+crosses in the same order (D = 2 data is excluded from the
+ﬁt).  Data is the same as in Fig.5.
+
+
+be described by a simple linear function in 1/D with ap-
+preciable accuracy.  Considerable deviations are present,
+especially for larger bond dimensions across the studied
+range ofJ2/J1, preventing a smooth extrapolation in the
+D→∞ limit.
+
+
+
+
+   Appendix C: Spin-spin correlations in the J2 = 0
+                                 limit                                          FIG. 9.     Transverse (longitudinal) spin-spin correlations at
+                                                                                J2 = 0 are shown in the upper (lower) panel, forD = 2,..., 7.
+                                                                                Linear  extrapolations  in  1/ξ,  up  to r  =  20,  are  performed
+   In Fig.9, assuming magnetization along    z-spin axis, we                    using the D  = 5, 6, 7 data.  The dashed lines are power-law
+show the decay of both transverse⟨Sx0Sxr⟩ and longitudi-                        ﬁts to short-distance behavior, see text.
+nal⟨Sz0Szr⟩ correlations forJ2 = 0 andD = 2,..., 7.  Due
+to  imposed U(1)  symmetry  the  transverse  correlations
+along x and y spin axes,⟨Sx0Sxr⟩ and⟨Sy0Syr⟩, are identi-
+
+
+
+
+ [1]F. Dyson, E. H. Lieb,  and B. Simon, “Phase-transitions                          a green function monte carlo technique with a ﬁxed num-
+     in quantum spin systems with isotropic and non-isotropic                        ber of walkers,”Phys. Rev. B       57, 11446–11456 (1998).
+     interactions,”J. Stat. Phys.                 18, 335–383 (1978).            [6]N.  D.  Mermin  and  H.  Wagner,  “Absence  of  ferromag-
+ [2]E.  J.  Neves  and  J.  F.  Perez,  “Long-range  order  in                       netism or antiferromagnetism in one- or two-dimensional
+     the  ground-state  of  two-dimensional  antiferromagnets,”                      isotropic heisenberg models,”Phys. Rev. Lett.         17, 1133–
+     Phys. Lett. A 114, 331–333 (1986).                                              1136 (1966).
+ [3]J. D. Reger and A. P. Young, “Monte carlo simulations                        [7]Sandro   Sorella,   “Green   function   monte   carlo   with
+     of  the spin-1/2 heisenberg  antiferromagnet  on a  square                      stochastic  reconﬁguration,”Phys.  Rev.  Lett.                         80,  4558–
+     lattice,”Phys. Rev. B            37, 5978–5981 (1988).                          4561 (1998).
+ [4]Anders W. Sandvik, “Finite-size scaling of the ground-                       [8]Kenny  Choo,  Titus  Neupert,    and  Giuseppe  Carleo,
+     state   parameters   of   the   two-dimensional   heisenberg                    “Two-dimensional frustrated J1−J2  model studied with
+     model,”Phys. Rev. B    56, 11678–11690 (1997).                                  neural  network  quantum  states,”Phys.  Rev.  B            100,
+ [5]Matteo Calandra Buonaura and Sandro Sorella, “Numer-                             125124 (2019).
+     ical study of the two-dimensional heisenberg model using
+                                                                                                                                                              11
+
+ [9]Attila  Szab´o  and  Claudio  Castelnovo,  “Neural  network                          Lett. 96, 220601 (2006).
+     wave  functions  and  the  sign  problem,”Phys.  Rev.  Re-                    [26]Didier Poilblanc, J. Ignacio Cirac,  and Norbert Schuch,
+     search 2, 033075 (2020).                                                            “Chiral topological spin liquids with projected entangled
+[10]Elbio  Dagotto  and  Adriana  Moreo,  “Phase  diagram  of                            pair states,”Phys. Rev. B       91, 224431 (2015).
+     the frustrated spin-1/2 Heisenberg antiferromagnet in 2                       [27]Didier  Poilblanc,  “Investigation  of  the  chiral  antiferro-
+     dimensions,”Phys. Rev. Lett.                   63, 2148–2151 (1989).                magnetic  heisenberg  model  using  projected  entangled
+[11]H.  J.  Schulz,   T.  A.  L.  Ziman,     and  D.  Poilblanc,                         pair states,”Phys. Rev. B      96, 121118 (2017).
+     “Magnetic order and disorder in the frustrated quantum                        [28]Wen-Yuan  Liu,  Shaojun  Dong,  Chao  Wang,  Yongjian
+     Heisenberg antiferromagnet in two dimensions,”J. Phys.                              Han, Hong An, Guang-Can Guo,   and Lixin He, “Gap-
+     I 6, 675–703 (1996).                                                                less spin liquid ground state of the spin- 12 J1−J2 heisen-
+[12]Matthieu Mambrini, Andreas L¨auchli, Didier Poilblanc,                               berg model on square lattices,”Phys. Rev. B             98, 241109
+     and Fr´ed´eric Mila, “Plaquette valence-bond crystal in the                         (2018).
+     frustrated  heisenberg  quantum  antiferromagnet  on  the                     [29]J.  Jordan,  R.  Or´us,  G.  Vidal,  F.  Verstraete,   and  J.  I.
+     square lattice,”Phys. Rev. B    74, 144422 (2006).                                  Cirac, “Classical simulation of inﬁnite-size quantum lat-
+[13]Hong-Chen Jiang, Hong Yao,   and Leon Balents, “Spin                                 tice systems in two spatial dimensions,”Phys. Rev. Lett.
+     liquid ground state of the spin- 12 squareJ1-J2 heisenberg                          101, 250602 (2008).
+     model,”Phys. Rev. B      86, 024424 (2012).                                   [30]Rom´an  Or´us  and  Guifr´e  Vidal,  “Simulation  of  two-
+[14]Fabio  Mezzacapo,  “Ground-state  phase  diagram  of  the                            dimensional  quantum  systems  on  an  inﬁnite  lattice  re-
+     quantum J1− J2  model  on  the  square  lattice,”Phys.                              visited:  Corner transfer matrix for tensor contraction,”
+     Rev. B 86, 045115 (2012).                                                           Phys. Rev. B 80, 094403 (2009).
+[15]Wen-Jun Hu, Federico Becca, Alberto Parola,  and San-                          [31]Tomotoshi  Nishino  and  Kouichi  Okunishi,  “A  density
+     dro Sorella, “Direct evidence for a gapless Z2 spin liquid                          matrix algorithm for 3d classical models,”Journal of the
+     by  frustrating  n´eel  antiferromagnetism,”Phys.  Rev.  B                          Physical Society of Japan 67, 3066–3072 (1998).
+     88, 060402 (2013).                                                            [32]Laurens Vanderstraeten, Jutho Haegeman, Philippe Cor-
+[16]Max Hering, Jonas Sonnenschein, Yasir Iqbal,   and Jo-                               boz,  and Frank Verstraete, “Gradient methods for vari-
+     hannes Reuther, “Characterization of quantum spin liq-                              ational optimization of projected entangled-pair states,”
+     uids  and  their  spinon  band  structures  via  functional                         Phys. Rev. B 94, 155123 (2016).
+     renormalization,”Phys. Rev. B                         99, 100405 (2019).      [33]Ling  Wang,  Didier  Poilblanc,  Zheng-Cheng  Gu,  Xiao-
+[17]Shou-Shu   Gong,   Wei   Zhu,   D.   N.   Sheng,   Olexei   I.                       Gang Wen,  and Frank Verstraete, “Constructing a gap-
+     Motrunich,   and  Matthew  P.  A.  Fisher,  “Plaquette  or-                         less spin-liquid state for the spin-1/2J1−J2 Heisenberg
+     dered phase and quantum phase diagram in the spin- 12                               model on a square lattice,”Phys. Rev. Lett.            111, 037202
+     J1−J2 square heisenberg model,”Phys. Rev. Lett.        113,                         (2013).
+     027201 (2014).                                                                [34]Didier  Poilblanc  and  Matthieu  Mambrini,  “Quantum
+[18]Satoshi  Morita,  Ryui  Kaneko,    and  Masatoshi  Imada,                            critical  phase  with  inﬁnite  projected  entangled  paired
+     “Quantum  spin  liquid  in  spin-1/2 J1− J2  Heisenberg                             states,”Phys. Rev. B            96, 014414 (2017).
+     model on square lattice: Many-variable variational monte                      [35]R.  Haghshenas  and  D.  N.  Sheng,  “U(1)-symmetric  in-
+     carlo  study  combined  with  quantum-number  projec-                               ﬁnite projected entangled-pair states study of the spin-
+     tions,”Journal  of  the  Physical  Society  of  Japan           84,                 1/2 square J1−J2 heisenberg model,”Phys. Rev. B        97,
+     024720 (2015).                                                                      174408 (2018).
+[19]Ling Wang and Anders W. Sandvik, “Critical level cross-                        [36]H. C. Jiang, Z. Y. Weng,   and T. Xiang, “Accurate de-
+     ings and gapless spin liquid in the square-lattice spin-1/2                         termination  of  tensor  network  state  of  quantum  lattice
+     J1−J2  Heisenberg  antiferromagnet,”Phys.  Rev.  Lett.                              models in two dimensions,”Phys. Rev. Lett.                   101, 090603
+     121, 107202 (2018).                                                                 (2008).
+[20]Francesco Ferrari and Federico Becca, “Gapless spin liq-                       [37]Hai-Jun Liao, Jin-Guo Liu, Lei Wang,   and Tao Xiang,
+     uid and valence-bond solid in theJ1-J2 heisenberg model                             “Diﬀerentiable  programming  tensor  networks,”Phys.
+     on the square lattice: Insights from singlet and triplet ex-                        Rev. X 9, 031041 (2019).
+     citations,”Phys. Rev. B               102, 014417 (2020).                     [38]Philippe  Corboz,  “Variational  optimization  with  inﬁ-
+[21]Yusuke   Nomura   and   Masatoshi   Imada,   “Dirac-type                             nite projected entangled-pair states,”Phys. Rev. B            94,
+     nodal   spin   liquid   revealed   by   machine   learning,”                        035133 (2016).
+     arXiv:2005.14142  (2020).                                                     [39]Michael Rader and Andreas M. L¨auchli, “Finite correla-
+[22]F.  Verstraete  and  J.  I.  Cirac,  “Renormalization  algo-                         tion length scaling in lorentz-invariant gapless ipeps wave
+     rithms  for  quantum-many  body  systems  in  two  and                              functions,”Phys. Rev. X                8, 031030 (2018).
+     higher  dimensions,”    (2004),arXiv:cond-mat/0407066                         [40]Philippe  Corboz,  Piotr  Czarnik,  Geert  Kapteijns,   and
+     [cond-mat.str-el].                                                                  Luca Tagliacozzo, “Finite correlation length scaling with
+[23]F. Verstraete,  V. Murg,   and J.I. Cirac, “Matrix prod-                             inﬁnite projected entangled-pair states,”Phys. Rev. X           8,
+     uct  states,  projected  entangled  pair  states,  and  varia-                      031031 (2018).
+     tional renormalization group methods for quantum spin                         [41]Mike Giles, “An extended collection of matrix derivative
+     systems,”Advances in Physics              57, 143–224 (2008).                       results for forward and reverse mode algorithmic diﬀer-
+[24]V.  Murg,  F.  Verstraete,    and  J.  I.  Cirac,  “Exploring                        entiation,”Tech. Rep.  (2008).
+     frustrated  spin  systems  using  projected  entangled  pair                  [42]Hao Xie, Jin-Guo Liu,   and Lei Wang, “Automatic dif-
+     states,”Phys. Rev. B            79, 195119 (2009).                                  ferentiation of dominant eigensolver and its applications
+[25]F.  Verstraete,  M.  M.  Wolf,  D.  Perez-Garcia,   and  J.  I.                      in quantum physics,”Phys. Rev. B          101, 245139 (2020).
+     Cirac, “Criticality, the area law, and the computational                      [43]Juraj Hasik and Glen Bigan Mbeng,“peps-torch:  A dif-
+     power  of  projected  entangled  pair  states,”Phys.  Rev.                          ferentiable  tensor  network  library  for  two-dimensional
+                                                                                                                                                                12
+
+     lattice   models,”https://github.com/jurajHasik/peps-                                uid  and  global  phase  diagram  of  the  spin-1/2 J1-J2
+     torch.                                                                               square  antiferromagnetic  Heisenberg  model,”    (2020),
+[44]Marek  M.  Rams,  Piotr  Czarnik,    and  Lukasz  Cincio,                             arXiv:arXiv:2009.01821 [cond-mat.str-el].
+     “Precise extrapolation of the correlation function asymp-                      [48]P.  Chandra  and  B.  Doucot,  “Possible  spin-liquid  state
+     totics in uniform tensor network states with application                             at  large s  for  the  frustrated  square  heisenberg  lattice,”
+     to the bose-hubbard and xxz models,”Phys. Rev. X         8,                          Phys. Rev. B 38, 9335–9338 (1988).
+     041033 (2018).                                                                 [49]Didier  Poilblanc,  Norbert  Schuch,  David  P´erez-Garc´ıa,
+[45]In general one uses ratio of the second and third largest                             and  J.  Ignacio  Cirac,  “Topological  and  entanglement
+     eigenvalues, λ1 and λ2; however, due to U(1) symmetry,                               properties  of  resonating  valence  bond  wave  functions,”
+     they  are  always  degenerate,  forcing  us  to  consider  the                       Phys. Rev. B 86, 014404 (2012).
+     next largest eigenvalue λ3.                                                    [50]Matthieu Mambrini, Rom´an Or´us,  and Didier Poilblanc,
+[46]Francesco  Ferrari  and  Federico  Becca,  “Spectral  signa-                          “Systematic  construction  of  spin  liquids  on  the  square
+     tures  of  fractionalization  in  the  frustrated  heisenberg                        lattice from tensor networks with su(2) symmetry,”Phys.
+     model on the square lattice,”Phys. Rev. B            98, 100405                      Rev. B 94, 205124 (2016).
+     (2018).
+[47]W.-Y.  Liu,  S.-S.  Gong,  Y.-B.  Li,  D.  Poilblanc,  W.-
+     Q.  Chen,    and  Z.-C.  Gu,  “Gapless  quantum  spin  liq-

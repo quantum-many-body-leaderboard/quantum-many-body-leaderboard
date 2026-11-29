@@ -1,0 +1,621 @@
+Strengths and limitations of the adiabatic exact-exchange kernel for total
+energy calculations
+          Maria Hellgrena)
+          Sorbonne  Universit´e,  MNHN,  UMR  CNRS  7590,  IMPMC,  4  place  Jussieu,  75005  Paris,
+          France
+          Lucas Baguet
+          CEA,  DAM,  DIF,  F-91297  Arpajon,  France  and  Universit´e  Paris-Saclay,  CEA,
+          Laboratoire Mati`ere en Conditions Extrˆemes, 91680 Bruy`eres-le-Chˆatel, France
+
+          (Dated:  12 May 2023)
+          We investigate the adiabatic approximation to the exact-exchange kernel for calculating correlation energies
+          within the adiabatic-connection ﬂuctuation-dissipation framework of time-dependent density functional the-
+          ory.   A  numerical  study  is  performed  on  a  set  of  systems  having  bonds  of  diﬀerent  character  (H2  and  N2
+          molecules, H-chain, H2-dimer, solid-Ar and the H2O-dimer).  We ﬁnd that the adiabatic kernel can be suﬃ-
+          cient in strongly bound covalent systems, yielding similar bond lengths and binding energies.  However, for
+          non-covalent systems the adiabatic kernel introduces signiﬁcant errors around equilibrium geometry, system-
+          atically overestimating the interaction energy.  The origin of this behaviour is investigated by studying a model
+          dimer composed of one-dimensional closed-shell atoms interacting via soft-Coulomb potentials.  The kernel is
+          shown to exhibit a strong frequency dependence at small to intermediate atomic separation that aﬀects both
+          the low-energy spectrum and the exchange-correlation hole obtained from the corresponding diagonal of the
+          two-particle density matrix.
+
+
+I.    INTRODUCTION                                                         the exact adiabatic kernel of one-dimensional model sys-
+                                                                           tems has been shown to capture most of the correlation
+  In  the  continuous  eﬀort  to  improve  the  accuracy  of               energy.26 It has also been shown that the correlation en-
+the  exchange-correlation  (xc)  energy  in  density  func-                ergies of atoms,27,28  small molecules29  and the electron
+tional theory (DFT),1–5 time-dependent (TD) DFT6 has                       gas10  are relatively insensitive to the adiabatic approx-
+emerged  as  a  promising  route  for  advanced  functional                imation.   Furthermore,  improved  results  for  solids  have
+constructions.   TDDFT  gives  access  to  the  dynamical                  been obtained with adiabatic kernels.30,31
+linear density response function which not only contain
+the spectrum but also provides the exact correlation en-
+ergy via the adiabatic-connection ﬂuctuation dissipation                      In this work we study a larger set of systems and reex-
+(ACFD) framework.7–15                                                      amine the role of the frequency dependence of the xc ker-
+  Within  linear  response  TDDFT  the  central  quantity                  nel for calculating correlation energies.  We focus on the
+to  approximate  is  the  so-called  xc  kernel,  deﬁned  as               frequency dependent exact-exchange (EXX) kernel32 and
+the  functional  derivative  of  the  TD  xc  potential  with              the corresponding TDEXX response function.33 Inserted
+respect  to  the  density.16  Adopting  local  and  semi-local             into the ACFD expression this approximation generates
+approximations from ground-state DFT generates adia-                       the random phase approximation with exchange (RPAx),
+batic approximations, i.e., the xc potential depends only                  shown   to   be   highly   accurate   on   molecules27,29,34,35
+on  the  instantaneous  density  which  leads  to  frequency               and solids.36  An important motivation is to investigate
+independent  xc  kernels.   Non-adiabatic  approximations                  whether the adiabatic EXX kernel can be used for lower-
+have been diﬃcult to construct, but several works have                     ing the computational cost of RPAx calculations.  Evalu-
+shown  that  they  are  of  crucial  importance.    For  real              ating the kernel atω = 0 only, has the potential to reduce
+time  simulations17,18  as  well  as  for  capturing  impor-               the cost by a factor of 8 or more.  Another motivation is
+tant features of the spectrum.  The latter includes dou-                   to  gain  new  theoretical  insights  that  may  be  useful  for
+ble excitations,19 inner-shell20 and charge transfer (CT)                  the development of approximate xc kernels.
+excitations,21–25 all requiring an xc kernel with a strong
+frequency dependence.
+  On the other hand, for the ACFD correlation energy                          The paper is organized as follows.  In Sec.  II we start
+the frequency dependence is expected to be less critical                   by brieﬂy reviewing the theory that will be used through-
+since  the  linear  density  response  function  is  integrated            out the paper. In Sec. III we present a numerical study of
+over the frequency.  The problems described above could,                   the RPAx employing the adiabatic EXX kernel on a set of
+therefore, be quantitatively small or cancel out.  Indeed,                 selected systems (H-chain, H2-dimer, N2-molecule, solid-
+                                                                           Ar and the H2O-dimer).  This is followed by an in-depth
+                                                                           analysis of the EXX kernel on a model one-dimensional
+                                                                           dimer  with  soft-Coulomb  interactions.   Finally,  in  Sec.
+a)maria.hellgren@upmc.fr
+                                                                           IV we provide our conclusions.
+                                                                                                                                                    2
+
+II.    THEORY                                                                The electron densityn describes the probability of ﬁnding
+                                                                             any of the electrons at r, and Γ(2)  describes the proba-
+  We  start  by  reviewing  the  basic  theory  that  will  be               bility of ﬁnding any two electrons atr andr′.
+used in this work.  The interaction energy is ﬁrst written                      Although the ground-state energy only depends on the
+in terms of the two-particle density matrix, which is then                   spin-summed density matrices it is interesting to exam-
+related to the ACFD expression, in which the interaction                     ine their spin structure.  From the diagonal of the two-
+energy is written in terms of the linear density response                    particle density matrix we can determine the conditional
+function.  More detailed derivations can be found in, e.g.,                  probability of ﬁnding an electron atr′ with spinσ′ given
+Refs. 3, 9, 37–39.                                                           there is another electron atr with spin σ
+  We consider the many-electron Hamiltonian
+                        ˆH =  ˆT + ˆVext +  ˆW,                        (1)                       ncondσ′|σ (r′|r) = Γ(2)σσ′(r,r′)
+                                                                                                                      nσ(r)  .                  (11)
+where  ˆT  is  the  kinetic  energy  operator,  ˆVext  is  the  ex-          This quantity can be split into two terms
+ternal nuclear potential operator and  ˆW  is the electron-                                ncondσ′|σ (r′|r) =nσ′(r′) +nholeσ′|σ(r′|r),           (12)
+electron  interaction  operator.    Taking  the  expectation                 where  the  ﬁrst  term  corresponds  to  independent  elec-
+value of  ˆH with respect to the ground-state wave function                  trons, i.e., the probability of ﬁnding an electron with a
+Ψ we can write the ground-state energy as                                    certain position and spin is completely independent of the
+                   E =⟨ ˆH⟩ =T +Eext +U,                    (2)              position and spin of the other.  This term, when inserted
+                                                                             into Eq. (8), gives rise to the classical Hartree energy
+where the kinetic energy                                                                             ∫
+                              ∫                                                            U0 = 12     drdr′n(r)v(r−r′)n(r′).          (13)
+           T  =⟨ ˆT⟩ =−12        dr [∇2rΓ(1)(r,r′)]r′=r          (3)
+                                                                             The second term in Eq. (12) is the so-called xc hole.  Due
+is given in terms of the spin-summed                                         to  the  antisymmetry  of  the  wave  function  the  xc  hole
+                                                                             must  be  exactly  equal  to−nσ′(r′)  when  two  electrons
+                  Γ(1)(r,r′) =∑          σσ′(r,r′)                  (4)      of  the  same  spin σ′  are  at  the  same  position r′.   Fur-
+                                   σσ′ Γ(1)                                  thermore, Eq. (10) leads to a sum-rule which states that
+one-particle density matrix                                                  the same-spin xc hole must integrate to -1, and that of
+                      ∫                                                      opposite spins to zero.38
+                                                                                The  remaining  part  of  the  interaction  energy,  the  xc
+  Γ(1)σσ′(r,r′) =N       dx2−NΨ(x,...,xN)Ψ∗(x′,...,xN),                      energy (Uxc = U−U0), can now be written in terms of
+                                                                    (5)      the xc hole         ∫
+(x = (r,σ) is a composite variable of space and spin co-                         Uxc = 1    ∑       drdr′nσ(r)v(r−r′)nholeσ′|σ(r′|r).     (14)
+ordinates andN is the number of electrons), the external                                  2 σσ′
+potential energy                                                             We will use this expression for our analysis in Sec. III E.
+                                   ∫                                            Let us now derive a second expression for the xc energy.
+               Eext =⟨ ˆVext⟩ =       drn(r)vext(r)              (6)         We write the diagonal of the two-particle density matrix
+is given in terms of the electron density                                    in second quantization
+                                                                                 Γ(2)σσ′(r,r′) =⟨Ψ| ˆψ†σ(r) ˆψ†σ′(r′) ˆψσ′(r′) ˆψσ(r)|Ψ⟩.     (15)
+                       n(r) =∑Γ(1)σσ(r,r)                        (7)         Using  the  anticommutation  relations  of  the  fermionic
+                                  σ
+and the interaction energy                                                   ﬁeld operators ψ(ψ†) we can write39
+                           ∫                                                      Γ(2)σσ′(r,r′) =⟨Ψ|˜nσ(r)˜nσ′(r′)|Ψ⟩ +nσ(r)nσ′(r′)
+         U =⟨ ˆW⟩ = 12        drdr′v(r−r′)Γ(2)(r,r′)       (8)                                      −nσ(r)δσσ′δ(r−r′)                     (16)
+                                                                             where  ˜nσ(r) = ˆnσ(r)−nσ(r) is the deviation operator.
+in terms of the spin-summed                                                  Via  the  ﬂuctuation  dissipation  (FD)  theorem  the  ﬁrst
+                  Γ(2)(r,r′) =∑                                              term  can  be  shown  to  be  equal  to  the  frequency  inte-
+                                         σσ′(r,r′)                  (9)      grated  dynamical  linear  density  response  function χ.7,8
+                                   σσ′ Γ(2)                                  The xc energy can thus be written as
+diagonal of the two-particle density matrix                                                      ∑    ∫
+                                 ∫                                                  Uxc =−12            drdr′v(r−r′)
+   Γ(2)                             dx3−N|Ψ(x,x′,...,xN)|2.                         [∫ ∞         σσ′                                        ]
+    σσ′(r,r′) =N(N− 1)                                                                     dω
+                                                                   (10)          ×          π χσσ′(r,r′,iω) +nσ(r)δσσ′δ(r−r′)                 .  (17)
+                                                                                       0
+                                                                                                                                                   3
+
+This  expression  allows  one  to  generate  approximations                  which diﬀers fromUxc only in the integration overλ, and
+to the interaction energy via approximations to χ,  and                      coincides with the KS DFT deﬁnition of the xc energy.
+every approximation toχ corresponds to an approximate                        This is known as the ACFD xc energy.  It allows us to
+xc hole.  The sum-rule is trivially fulﬁlled for any physi-                  determine the xc kinetic energy given an approximation
+cal response function giving zero response to a constant                     for the λ-scaled fxc from
+potential.                                                                                            Txc =Exc−Uxc.                         (22)
+  There   are   various   ways   to   approximate   the   lin-
+ear   density   response   function.       One   can   proceed                 We  will  now  focus  on  the  TDEXX  approximation,
+via  time-dependent  Hartree-Fock,40  the  Bethe-Salpeter                    which can be viewed as the TDDFT variant of TDHF.
+equation41,42 or via linear response TDDFT.9 In the lat-                     The  nonlocal  HF  potential  is  replaced  by  the  time-
+ter case, the density is obtained from the time-dependent                    dependent local EXX potentialvx, from which the linear
+Kohn-Sham  (KS)  system,  deﬁned  by  an  eﬀective  one-                     response  equations  are  generated  (Eqs.  (18-19)).   The
+particle  Hamiltonian  that  gives  the  exact  density  via  a              spin-resolved EXX kernel fx is given by
+local xc potential. The interacting linear density response                      ∫
+function is then given by                                                           dr1dr2χσσs  (r,r1,ω)fσσx   (r1,r2,ω)χσσs  (r2,r′,ω)
+                         χ =χs +χsKχ                         (18)
+                                                                                      =RσσV  (r,r′,ω) +RσσΣ  (r,r′,ω)                     (23)
+where             [χ↑↑ χ↓↑     ]            [χ↑↑s  χ↓↑sχ↑↓s  χ↓↓s]           and
+
+            χ =     χ↑↓ χ↓↓      , χs =                                                     f↓↑x  (r,r′,ω) =f↑↓x  (r,r′,ω) = 0.             (24)
+
+and                       [v +f↑↑xc v +f↓↑xc     ]                           The diagrammatic structure of this equation, as well as
+                                                                             the analytic expression for the vertexRV  and self-energy
+                   K =      v +f↑↓xc v +f↓↓xc      ,                         RΣ terms can be found in e.g.  Refs. 27, 33, and 36.  The
+                                                                             EXX  kernel  carries  a  frequency  dependence  due  to  the
+and χσσ′s     is the independent-particle KS response func-                  fact that vx  is nonlocal in time.  The frequency depen-
+tion.   The  xc  kernel fσσ′                                                 dence is well-deﬁned and necessary to exactly reproduce
+                             xc    is  deﬁned  as  the  functional           the  TDHF  density  to  ﬁrst  order  in v.33  It  is,  however,
+derivative  of  the  time-dependent  xc  potential  with  re-                possible to apply the adiabatic approximation also within
+spect to the density, evaluated at the ground-state den-                     TDEXX by evaluating the EXX kernel atω = 0 and then
+sity                                                                         using this kernel at every frequency in Eq.  (18)
+                                                 ⏐⏐⏐⏐n0
+                fσσ′xc  (rt,r′t′) = δvσxc(rt)δnσ′(r′t′).              (19)                            fx≈fx(ω = 0).                          (25)
+
+In this way, approximate interaction energies are gener-                     The  use  of  the  adiabatic  EXX  (AEXX)  kernel  has  the
+ated via approximate xc kernels.                                             potential to reduce the computational cost of the calcu-
+  We will now rewrite also the kinetic energy in terms of                    lations  since  Eq.  (23)  only  needs  to  be  evaluated  once,
+the xc kernel using a ﬁxed-density adiabatic-connection                      instead of around 8 times as in a typical calculation on a
+(AC)  together  with  Eq.   (17).   The  AC  is  deﬁned  by  a               gapped system.  In the following we will investigate the
+parameter λ that scales the electron-electron interaction                    eﬀect  of  this  approximation  for  calculating  correlation
+linearly between 0 and 1, while keeping the density ﬁxed                     energies.
+to its λ = 1 value via an added ﬁctitious potential.  At                       As  in  previous  notation,  the  total  energy  that  uses
+λ = 0 the Hamiltonian is thus equal to that of the KS sys-                   the fully frequency dependent EXX kernel in conjunction
+tem and atλ = 1 to that of the fully interacting system.                     with Eq. (20) will be denoted RPAx.  The approximation
+By diﬀerentiating and then integrating the λ-dependent                       generated  by  replacing  the  EXX  kernel  in  RPAx  with
+total energy it is possible to decompose the total energy                    the AEXX kernel will be denoted RPAx(adia.).  Ignoring
+at λ = 1 as                                                                  the xc kernel completely gives the standard total energy
+                                                                             within RPA.
+                  E =Ts +Eext +U0 +Exc,                 (20)
+where Ts  is  the  kinetic  energy  of  KS  electrons  and  the              III.    NUMERICAL STUDY
+remaining xc part Txc =T−Ts is incorporated in a new
+deﬁnition of the xc energy                                                     In this section we give the computational details and
+                   ∑    ∫  1    ∫                                            present  a  numerical  study  on  the  stretched  H2  and  N2
+      Exc =−12                     drdr′v(r−r′)                              molecules,  the  strongly  correlated  H-chain  (equidistant
+                   σσ′    0 dλ                                               and dimerized) and the weakly bonded H2-dimer, solid-
+      [∫ ∞    dω                                              ]              Ar  and  the  water  dimer.    Finally,  in  order  to  care-
+    ×         π χσσ′λ   (r,r′,iω) +nσ(r)δσσ′δ(r−r′)             . (21)       fully investigate how the adiabatic approximation aﬀects
+          0
+                                                                                                                                                  4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  (a) Dissociation energy curves of the hydrogen molecule in EXX (blue dashed lines), RPA (black circles) and RPAx
+((light) orange triangles).  Accurate result (gray) is reproduced from W. Kolos and L. Wolniewicz, J. Chem.  Phys.  43, 2429
+(1965), with the permission of AIP Publishing.  The inset shows a zoom around the bond midpoint.  (b) Dissociation energy
+curves of the nitrogen molecule in RPA (black circles), RPAx ((light) green triangles), and with the alternative resummation
+RPAx(1) ((light) purple squares).
+
+
+both the correlation energy and the spectrum we present                        All  calculations  have  been  done  non-self-consistently
+a  study  of  a  model  system  of  dissociating  closed-shell              on   top   of   PBE   orbitals.        The   electron-ion   in-
+atoms.                                                                      teraction   is   treated   with   standard   norm-conserving
+                                                                            pseudopotentials.48–50
+
+A.    Computational details
+                                                                            B.    H2 and N2 dissociation
+  All  calculations  have  been  performed  with  an  up-
+dated version of the ACFDT code within the Quantum                             The H2-dissociation curve has been analysed in many
+ESPRESSO package.35,36,44–46 The RPAx correlation en-                       previous works.42,51–55 In Fig. 1 (a) the results are repro-
+ergy  is  determined  by  ﬁrst  solving  a  generalized  eigen-             duced in order to verify that in the case of two-electron
+value problem based on Eq. (23)                                             systems the EXX kernel is frequency independent (and
+                        R|uβ⟩ =νβχs|uβ⟩,                        (26)        equal−v/2).  RPAx and RPAx(adia.)  are indistinguish-
+                                                                            able  on  the  scale  of  the  ﬁgure,  diﬀering  by  less  than
+where R = RV  +RΣ +χsvχs  is expressed in the eigen-                        0.0002 Ry.  The diﬀerence gets smaller the more eigen-
+potentials  of χs  obtained  in  an  initial  step  by  iterative           values are included in the calculation.  We note the high
+diagonalization.47 The set of eigenvaluesνβ and eigenvec-                   accuracy  of  the  RPAx  total  energy  around  equilibrium
+tors|uβ⟩ are generated at every frequency and q-point in                    geometry.43  However,  thanks  to  a  good  cancellation  of
+the Brillouin zone.  The correlation energy is then com-                    error  the  RPA  binding  energy  is  comparable  and  even
+puted from the following expression                                         slightly better than RPAx.54
+                     ∑    Nν∑∫ ∞     dω  ⟨uβ|χsvχs|uβ⟩                         In  Fig.  1  (b)  we  plot  the  N2-dissociation  curve.   We
+       Ec =−  1                                                             have also added RPAx(1), obtained from an alternative
+                Nq    q    β    0    2π     νβ(q,iω)                        re-summation of the RPAx Dyson’s equation that keeps
+                       ×{νβ(q,iω) + ln[1−νβ(q,iω)]},  (27)                  fx to ﬁrst order only.35,54 The diﬀerence between RPAx
+                                                                            and  RPAx(adia.)   is  larger  in  this  case.   The  adiabatic
+where Nν  is the total number of eigenvalues and Nq  is                     approximation leads to an underestimation of the corre-
+the total number of q-points.  The number of eigenvalues                    lation energy.  However, relative to the total binding en-
+needed for convergence of energy diﬀerences is typically                    ergy the eﬀect is rather small and the equilibrium bond
+around 10 times the number of electrons.  More conver-                      distance changes by 0.002 ˚A only.
+gence analyses can be found in Refs.  35 and 36.                               As the bond is stretched the RPAx breaks down due to
+  In the case of the adiabatic approximation we ﬁrst de-                    an instability in the TDEXX response function. Since the
+termine fx(ω  = 0) in the eigenpotentials of χs(ω  = 0).                    AEXX kernel gives rise to an identical instability we can
+At  ﬁnite  frequency,  Eq.  (26)  is  solved  by  computing R               conclude that the frequency dependence is irrelevant for
+from the left-hand side of Eq. (23), in which fx(ω) is ap-                  this behaviour.  As shown previously, using the RPAx(1)
+proximated byfx(ω = 0) projected on the space spanned                       re-summation, such instabilities are circumvented with-
+by the eigenvectors of χs(ω).                                               out loss of accuracy.
+                                                                                                                                                  5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  (a) Dissociation energy curve of the equidistant hydrogen chain in EXX (blue dashed lines), RPA (black circles) and
+RPAx ((light) purple triangles).  DMC results (gray) are from Motta et al., Phys.  Rev.  X 7, 031059, (2017); licensed under a
+Creative Commons Attribution (CC BY) license.  The inset shows a zoom around equilibrium.  (b) Dimerisation of the hydrogen
+chain starting from the equidistant H-chain at 0.98 ˚A.
+
+
+C.    Strongly correlated H-chain                                           The  latter  produces  a  binding  energy  around  twice  as
+                                                                            large and underestimates the bond distance (3.405 ˚A in
+  Let us now look at a periodic system.  In Fig. 2 (a) we                   CCSD(T)57).  Since H2  is a two-electron system the en-
+plot the total energy per atom as a function of atomic sep-                 ergy in the dissociation limit should agree.  This means
+aration of the equidistant hydrogen chain.  The eﬀect of                    that  the  diﬀerence  in  total  energy  between  RPAx  and
+the AEXX kernel is again to slightly underestimate the                      RPAx(adia.)  is equal to the diﬀerence in binding energy
+correlation  energy.   The  equilibrium  geometry  is,  how-                (≈ 2 meV around equilibrium).  Such diﬀerence can be
+ever, almost unaﬀected, staying at 0.98 ˚A. We have also                    considered small in the case of a strong covalent bond but
+included recent DMC results56  in order to demonstrate                      leads  to  signiﬁcant  discrepancies  for  describing  a  weak
+the  accuracy  of  the  RPAx  total  energy  around  equilib-               bond.
+rium.  The error stays below 4 mRy/atom.                                       To see whether the overestimation of the binding en-
+  In Fig. 2 (b) we plot the energy gain upon dimeriza-                      ergy  produced  by  the  AEXX  kernel  is  a  general  trend
+tion,  starting  from  the  equidistant  chain  at  0.98  ˚A.  In           for  non-covalent  systems  we  have  also  studied  solid-Ar
+this way,  we form a chain of H2  molecules with 1.96 ˚A                    (van  der  Waals  bond)  and  the  H2O  dimer  (mixed  van
+between the centre of the molecules.  Due to the interac-                   der Waals and hydrogen bond).  In Fig. 4 (a) we plot the
+tion between the molecules there is a non-zero frequency                    cohesive energy of solid-Ar as a function of nearest neigh-
+dependence of the EXX kernel.  Indeed, RPAx(adia.)  dif-
+fer from RPAx, in this case by overestimating the corre-
+lation energy.  However, similarly to the cases above the
+energy gain and position of the minimum are only weakly
+aﬀected.
+
+
+D.    Non-covalent bonds
+
+  The interaction between the molecules in the H2 chain
+is mainly repulsive but could have a van der Waals min-
+imum  at  larger  separation.    Such  a  weak  bond  (≈  1
+meV) is found in an isolated dimer of H2 molecules when
+aligned linearly.57,58 A more stable conﬁguration is found
+in  the  T-shaped  dimer  (36.2  cm−1  in  CCSD(T)57).   In
+Fig. 3 we plot the binding energy curve of such a T-dimer.
+We compare PBE, RPA, RPAx and RPAx(adia.).  The
+RPA is seen to underestimate the binding energy while                       FIG. 3.  Binding energy curve of the H2-H2  dimer in the T-
+RPAx provides an improvement.  We also see that there                       conﬁguration.  RPA (black circles), RPAx ((light) green tri-
+is a relevant diﬀerence between RPAx and RPAx(adia.).                       angles) and PBE (gray dashed line).
+                                                                                                                                                   6
+
+                                                                             E.    1D dimer
+
+                                                                                In  order  to  investigate  the  origin  of  the  diﬀerence  in
+                                                                             correlation energy due to the adiabatic approximation in
+                                                                             non-covalent  systems  we  will  here  study  a  model  one-
+                                                                             dimensional (1D) dimer composed of two-electron atoms
+                                                                             at various separation R  (e.g.  a model He-He or H2-H2
+                                                                             dimer).  The electron-electron interaction
+
+                                                                                               v(z−z′) =            1√(z−z′)2 + 1                 (28)
+
+                                                                             and external potential
+
+                                                                              vext(z) =−             2√(z−R/2)2 + 1−              2√(z +R/2)2 + 1   (29)
+
+                                                                             are given along thez-axis and described by soft Coulomb
+                                                                             interactions.  The KS and TDEXX equations are solved
+                                                                             by  expanding  the  KS  orbitals  in  a  cubic  spline  basis
+                                                                             set.  More details regarding the numerical method can be
+                                                                             found in Refs.  24, 25, and 61.  The exact numerical so-
+                                                                             lution of the Schr¨odinger equation for a 1D two-electron
+                                                                             atom is obtained using the OCTOPUS code,62 via a map-
+                                                                             ping of the two-electron 1D system to a one-electron 2D
+                                                                             system.
+                                                                                Let us start by looking at the ground state within the
+                                                                             EXX approximation.  The EXX potential at R = 6 a.u.
+                                                                             is plotted in Fig. 5 (a), superimposed on the atomic two-
+                                                                             electron EXX potential (green dashed line).  The largest
+                                                                             eﬀect of the presence of a second atom is the peak located
+FIG. 4.  (a) Cohesive energy of solid Argon as a function of                 between the atoms.  To single out this peak feature, the
+nearest neighbour (NN) distance.  PBE (gray dashed lines),                   Hartree potential divided by two (which is exactly equal
+RPA (black circles) and RPAx ((light) red diamonds).  Green                  to the negative of the EXX potential in the dissociation
+square corresponds to the CCSD(T) result.  Reproduced with                   limit) is added to the EXX potential in Fig. 5 (b).  The
+permission from Phys.  Rev.  B 60,  7905 (1999).  Copyright                  peak is now clearly visible and can be seen as analogous
+1999  American  Physical  Society.   (b)  Binding  energy  of  the           to the correlation-peak that has been extensively studied
+water  dimer  in  the  lowest  energy  hydrogen  bond  conﬁgura-             in the study of bond dissociation into open-shell atoms
+tion.  RPA (black circles) and RPAx ((light) blue triangles).                (e.g.  in H2  dissociation).  The correlation-peak is often
+Green  square  corresponds  to  the  CCSD(T)  result.60  Repro-              observed  together  with  a  step  feature  when  looking  at
+duced from G. S. Tschumper et al., J. Chem.  Phys.  116, 690
+(2002), with the permission of AIP Publishing.                               heteronuclear  systems  such  as  LiH.63–65  To  show  that
+                                                                             such a step is present also in the EXX potential we ap-
+                                                                             ply a weak electric ﬁeld that breaks the symmetry of the
+                                                                             system.  The response of the EXX potential is shown in
+                                                                             Fig. 5 (b) (grey dashed curve) and, indeed, a step feature
+bour  distance.   Again,  the  AEXX  kernel  overestimates                   appears.  A similar eﬀect was studied in H2 chains where
+the interaction energy.  The absolute error compared to                      it  is  known  as  the  ﬁeld  counteracting  eﬀect,  important
+CCSD(T)59  is almost twice as large as when comparing                        to  describe  polarizabilities  as  it  prevents  electron  delo-
+RPA  to  CCSD(T).  The  eﬀect  is  somewhat  smaller  but                    calization over the chain.66,67
+qualitatively the same in the H2O dimer as demonstrated                         At the static ground-state level we thus see an impor-
+in Fig. 4 (b).                                                               tant  role  of  the  exchange  potential  in  our  model.   Fea-
+                                                                             tures such as peaks and steps, not present in semi-local
+                                                                             functionals, act to localize charges on the atoms, playing
+  It has been shown that using the adiabatic approxima-                      a similar role as they do in the correlation potential of
+tion for calculating van der Waals (orC6) coeﬃcients has                     dimers composed of open-shell atoms.
+a negligible eﬀect.27,28  However,  the C6-coeﬃcient only                       The response step, as demonstrated in Fig. 5 (b), was,
+describes the van der Waals interaction asymptotically.                      in Ref. 25, given a perspective in terms of diverging steps
+The error seen here gets larger the closer the atoms are                     in the EXX kernel.  It was shown that steps in the kernel
+and is thus of a diﬀerent origin.                                            that grow larger with atomic separation are essential to
+                                                                                                                                                    7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  5.   (a)  The  EXX  potentials  of  the  1D  dimer  at R  =  6  a.u.   (black  line)  and  the  two-electron  1D  atom  (green  dashed
+line).  The position of the atoms are marked in orange.  (b) The peak of the potential in (a) is exhibited by adding the Hartree
+potential divided by two (black line with y-axis to the left).  The ﬁeld-counteracting step that arises in response to an external
+linear potential (here −0.001x) is also shown (grey dashed line with y-axis to the right).
+
+
+compensate  for  the  sometimes  vanishing  KS  excitation                   lated (or dissociated) two-electron atom is thus identical
+functions in linear response TDDFT. The step-shape en-                       to the RPAx(adia.) total energy. Comparing with our ex-
+sures that local properties are not aﬀected.  Furthermore,                   act wave-function calculation we ﬁnd that the RPAx total
+the frequency-dependence was shown to strongly enhance                       energy is very close to the exact total energy (-2.2379 a.u.
+the magnitude of the step, enabling a correct description                    and -2.2382 a.u.  respectively), which can be compared to
+of e.g.  charge-transfer excitations.24                                      the RPA total energy of -2.2486 a.u..  These energies are
+  Let us now investigate how the frequency dependence                        obtained self-consistently, i.e., the RPA/RPAx potential
+of  the  EXX  kernel  inﬂuence  the  correlation  energy  ob-                is also calculated.
+tained from Eq. (17).  First of all,  as mentioned above,                       More insights can be gained by looking at the diagonal
+in the special case of two-electron systems the EXX ker-                     of  the  two-particle  density  matrix,  Eq.  (10),  accessible
+nel coincides with the AEXX kernel and is therefore fre-                     both from χ,  via fxc,  and the wave function of the ex-
+quency independent.  The RPAx total energy of the iso-                       act  calculation.   In  Fig.  6  (a)  we  plot  the  conditional
+                                                                             probability,  Eq. (12),  for ﬁnding an electron at r  given
+                                                                             another one is at the center of the model atom.  We com-
+                                                                             pare  the  exact  calculation  (spin-summed),  the  Hartree
+                                                                             (or independent) approximation (ﬁrst term of Eq. (12)),
+                                                                             EXX, RPA and RPAx (fully spin-summed and by includ-
+                                                                             ing only the same-spin component (sp) in RPA/RPAx).
+                                                                             In this system EXX is exactly half of Hartree as exchange
+                                                                             introduces a same-spin correlation that removes the prob-
+                                                                             ability of ﬁnding an electron of the same spin anywhere
+                                                                             in the system.  This is an exact result that should be pre-
+                                                                             served by the same-spin component in RPA/RPAx.  We
+                                                                             see that RPAx correctly remains almost on top of EXX
+                                                                             while RPA generates an unphysical negative probability
+                                                                             of ﬁnding an electron of the same spin at the same point
+                                                                             (see also Fig. 6 (b)).  By looking at the fully spin-summed
+                                                                             conditional probability in RPA and RPAx we see that the
+                                                                             error in RPA is mostly in the same-spin component.  The
+                                                                             RPAx  is  in  very  good  agreement  with  the  exact  wave
+FIG. 6.  (a) The conditional probability density of the two-                 function result.
+electron model 1D atom in Hartree, EXX, RPA, RPAx and                           We  now  turn  to  the  combined  system  of  two  two-
+the exact calculation.  Including only the same-spin compo-                  electron  atoms.   In  this  four-electron  system  the  EXX
+nent (sp) within RPA/RPAx is shown with dashed lines.  The                   kernel carries a frequency dependence.  Only in the dis-
+self-consistent RPAx potential is used to generate the KS or-                sociation  limit  will  the  RPAx  and  RPAx(adia.)   total
+bitals.  (b) The diﬀerence with respect to the exact calcula-                energies  coincide.   In  Fig.  7  (a)  we  plot  the  evolution
+tion.                                                                        (R = 3, 4, 6, 8 a.u.)  of the same-spin xc hole (Eq. (12))
+                                                                                                                                                   8
+
+over  one  of  the  atoms  and,  indeed,  at R  =  8  a.u.   the             of ﬁnding another electron with the same spin there.  We
+RPAx  and  RPAx(adia.)   xc  holes  are  visually  indistin-                 also  see  how  RPA  predicts  a  large  unphysical  negative
+guishable.  The small overestimation of the spRPAx con-                      probability.
+ditional probability in Fig. 6 is here seen as a small un-
+derestimation of the depth of the same-spin xc hole.  As                        The   correlation   energies   and   probability   densities
+the atoms gets closer the depth remains slightly under-                      are  calculated  by  performing  the  frequency  integral  in
+estimated in RPAx, while in RPAx(adia.)  the hole gets                       Eq.  (17)  on  the  imaginary  axis  where χ  is  smooth.   In
+deeper and eventually even slightly deeper than in EXX,                      order to analyse the eﬀects of the adiabatic kernel on the
+implying  negative  probabilities  for  same-spin  electrons.                physical properties ofχ itself we will now look at the exci-
+An increased probability of having two electrons at the                      tation spectrum obtained from the pole structure on the
+same  point  increases  the  interaction  energy.   Since  the               real frequency axis.  This will give us a second perspec-
+diﬀerences  between  RPAx  and  RPAx(adia.)   is  almost                     tive of why the adiabatic approximation is problematic
+entirely in the same-spin component the correlation en-                      on this kind of systems.
+ergy  is  expected  to  be  larger  within  RPAx(adia.).   In-                  At intermediate to large separation the dimer has two
+deed, in Fig. 7 (b) we show how the interaction energy                       occupied KS orbitals formed by the symmetric and anti-
+of the dimer is overestimated with the AEXX kernel, a                        symmetric combination of the occupied atomic orbitals.
+behaviour which is very similar to the behaviour of the                      Similarly,  the  ﬁrst  two  unoccupied  KS  orbitals  corre-
+real noncovalent dimers studied in the previous section.                     spond to the symmetric and antisymmetric combination
+Although the on-top RPAx(adia.)  same-spin xc hole ap-                       of  the  ﬁrst  unoccupied  atomic  orbitals.    We  will  now
+pears  to  be  in  overall  better  agreement  with  the  exact              restrict  ourselves  to  the  excitations  coming  from  these
+EXX result of−nσ(r) at intermediate separation the evo-                      orbitals  and  study  the  spectrum  with  and  without  the
+lution is less consistent.  This suggests that the improve-                  frequency dependence of the kernel.
+ment is for the wrong reason and the error in describing
+the dimer do not cancel when taking energy diﬀerences.                          In Fig. 8 (a) we show the ﬁrst four excitation energies
+This explains why the binding energy is worse.  The re-                      as a function of atomic separation and in Fig. 8 (b) the
+sults for reaction energies of small molecules in Ref. 29                    corresponding spectrum at 6 a.u..  The latter is obtained
+point to a similar problem.                                                  by  taking  the  imaginary  part  of χ  using  a  broadening
+  Finally, in Fig. 7 (c) we plot the same-spin conditional                   of δ  =  0.001  a.u..   As  expected,  all  KS  (EXX)  excita-
+probability  of  the  full  dimer.    We  see  how  the  EXX                 tion  energies  approach  the  same  atomic  KS  eigenvalue
+approximation  cancels  the  Hartree  probability  density                   diﬀerence in the dissociation limit.  A qualitatively dif-
+around  the  reference  atom,  eliminating  the  probability                 ferent  behaviour  is  found  within  TDEXX  and  TDEXX
+                                                                             with  the  AEXX  kernel  (TDEXX(adia.)).   Only  two  of
+                                                                             the  excitations  reach  the  ﬁrst  atomic  TDEXX  excita-
+                                                                             tion in the dissociation limit (marked with a black cross
+                                                                             and the same with or without frequency dependence).  In
+                                                                             TDEXX(adia.) two CT excitations are identiﬁed at lower
+                                                                             energy.  The CT excitation energy is underestimated and
+                                                                             eventually  coincide  the  KS  excitations,  i.e.   the  correc-
+                                                                             tion due to the Coulomb and AEXX kernel goes to zero
+                                                                             with separation.  In TDEXX, with the frequency depen-
+                                                                             dence taken into account, the CT excitations disappear
+                                                                             from  the  spectrum  already  at  intermediate  separation
+                                                                             and  most  of  the  weight  is  transferred  to  the  local  ex-
+                                                                             citations.
+
+                                                                                To  have  a  reference  we  also  performed  TDHF  calcu-
+                                                                             lations on the same system.  Again two excitations cor-
+                                                                             responding to the local atomic excitations are identiﬁed
+                                                                             with a magnitude similar to TDEXX. The CT excitations
+                                                                             are correctly transferred to much higher energies where
+                                                                             they have a small but non-zero weight.  Overall the be-
+                                                                             haviour is more similar to TDEXX, illustrating that the
+                                                                             frequency  dependence  of  the  kernel  tries  to  mimic  cer-
+FIG. 7.  (a) The same-spin xc hole around one of the atoms                   tain  important  features  of  the  TDHF  spectrum.   The
+of the dimer at various atomic separations (3, 4, 6 and 8 a.u.).             use  of  the  adiabatic  kernel  within  TDEXX  leads  to  a
+(b)  Binding  energy  as  a  function  of  atomic  separation.   (c)         large underestimation of the CT excitation energies and
+The full same-spin ncond  in Hartree, EXX, RPA, RPAx and                     an overestimation of their weight at intermediate atomic
+RPAx(adia.).                                                                 separation.
+                                                                                                                                                        9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 8.  (a) Excitation energies as a function of atomic separation of the 1D model dimer in KS, TDEXX, TDEXX(adia.)  and
+TDHF. (b) Spectrum at R = 6 a.u.  in TDEXX, TDEXX(adia.)  and TDHF.
+
+
+IV.    CONCLUSIONS                                                             total  energy  calculations.   Since  the  EXX  kernel  has  a
+                                                                               well-deﬁned  frequency  dependence,  our  conclusions  are
+   The  RPAx  within  the  ACFD  framework  has  been                          expected to carry over to more advanced kernels.
+shown to produce accurate correlation energies on a wide
+range of molecular and solid-state systems.  In this work
+we  have  investigated  the  impact  of  using  the  adiabatic                 ACKNOWLEDGMENTS
+approximation to the EXX kernel.  The main motivation
+was to investigate the possibility of reducing the compu-                         The   work   was   performed   using   HPC   resources
+tational cost, but also to gain a deeper theoretical insight                   from      GENCI-TGCC/CINES/IDRIS      (Grant      No.
+into the role of the frequency dependence of the kernel.                       A0110907625).      Financial   support   from   Emergence-
+   Starting  with  a  study  on  H2,  N2  and  the  equidis-                   Ville de Paris is acknowledged.
+tant and dimerized H-chain we conﬁrmed previous works
+that  have  suggested  that  the  adiabatic  approximation                      1P. Hohenberg and W. Kohn, Phys. Rev. 136, B864 (1964).
+is  suﬃcient  for  calculating  correlation  energies.   How-                   2W. Kohn and L. J. Sham, Phys. Rev. 140, A1133 (1965).
+ever,  when  studying  non-covalent  systems,  such  as  the                    3R. G. Parr and W. Yang, Density-Functional Theory of Atoms
+H2-dimer, solid-Ar and the H2O-dimer, signiﬁcant errors                          and Molecules (Oxford University Press, New York, 1989).
+                                                                                4J. P. Perdew and K. Schmidt, AIP Conference Proceedings 577,
+around  equilibrium  geometry  were  found.   The  AEXX                          1 (2001).
+kernel overestimates the interaction energy which leads                         5D.  Rappoport,  N.  R.  M.  Crawford,  F.  Furche,   and  K.  Burke,
+to shorter bond lengths and too large binding energies.                          “Which functional should I choose?” in Computational Inorganic
+   Since the failure of the AEXX kernel for non-covalent                         and  Bioinorganic  Chemistry,  edited  by  E.  I.  Solomon,  R.  B.
+interactions  cannot  be  attributed  to  a  diﬀerent  C6-                       King,    and  R.  A.  Scott  (Wiley,  Chichester.  Hoboken:   Wiley,
+coeﬃcient,  we  carried  out  a  more  detailed  study  on  a                    John & Sons, Inc., 2009).
+                                                                                6E. Runge and E. K. U. Gross, Phys. Rev. Lett. 52, 997 (1984).
+simpliﬁed  1D  model  of  two  closed-shell  atoms  at  vari-                   7D.  Langreth  and  J.  Perdew,  Solid  State  Communications 17,
+ous separation.  The evolution of the xc hole was studied                        1425 (1975).
+within RPAx and RPAx(adia.)  demonstrating that the                             8D. C. Langreth and J. P. Perdew, Phys. Rev. B 15, 2884 (1977).
+                                                                                9M.  Marques,  C.  Ullrich,  F.  Nogueira,  A.  Rubio,  K.  Burke,
+AEXX kernel produces a deeper same-spin xc hole at in-                           and E. Gross, eds., Time-Dependent Density Functional theory
+termediate separation and eventually negative probabili-                         (Springer, Berlin, Heidelberg, 2006).
+ties that do not cancel when looking at energy diﬀerences.                     10M. Lein, E. K. U. Gross,   and J. P. Perdew, Phys. Rev. B 61,
+   Finally, another perspective of why RPAx(adia.)  fails                        13431 (2000).
+in these kind of systems was provided by looking at the                        11A. D. Kaplan, N. K. Nepal, A. Ruzsinszky, P. Ballone,  and J. P.
+spectrum obtained fromχ.  CT excitations in the low en-                          Perdew, Phys. Rev. B 105, 035123 (2022).
+                                                                               12J. P. Perdew,  A. Ruzsinszky,  J. Sun,  N. K. Nepal,   and A. D.
+ergy part of the spectrum turn out to be responsible for                         Kaplan, Proceedings of the National Academy of Sciences 118,
+a strong frequency dependence in the EXX kernel, neces-                          e2017850118 (2021).
+sary to correctly describe both the weight and magnitude                       13M. Fuchs and X. Gonze, Phys. Rev. B 65, 235109 (2002).
+                                                                               14F. Furche and T. Van Voorhis, The Journal of Chemical Physics
+of the excitation energies.                                                      122, 164106 (2005), https://doi.org/10.1063/1.1884112.
+   In conclusion, our results for the EXX kernel show that                     15A.  Heßelmann  and  A.  G¨orling,  Molecular  Physics  109,  2473
+the  frequency  dependent  kernel  cannot,  in  general,  be                     (2011), https://doi.org/10.1080/00268976.2011.614282.
+replaced by its adiabatic approximation for ground-state                       16E. K. U. Gross and W. Kohn, Phys. Rev. Lett. 55, 2850 (1985).
+                                                                                                                                                                      10
+
+
+17Y. Suzuki, L. Lacombe, K. Watanabe,  and N. T. Maitra, Phys.                            M. Lazzeri, M. Marsili, N. Marzari, F. Mauri, N. L. Nguyen, H.-
+  Rev. Lett. 119, 263401 (2017).                                                          V. Nguyen, A. O. de-la Roza, L. Paulatto, S. Ponce, D. Rocca,
+18J. I. Fuks, L. Lacombe, S. E. B. Nielsen,  and N. T. Maitra, Phys.                      R. Sabatini, B. Santra, M. Schlipf, A. P. Seitsonen, A. Smogunov,
+  Chem. Chem. Phys. 20, 26145 (2018).                                                     I. Timrov, T. Thonhauser, P. Umari, N. Vast, X. Wu,  and S. Ba-
+19N.   T.   Maitra,   F.   Zhang,   R.   J.   Cave,      and   K.   Burke,                roni, Journal of Physics:  Condensed Matter 29, 465901 (2017).
+  The    Journal    of    Chemical    Physics   120,    5932    (2004),                 45N. Colonna, M. Hellgren,  and S. de Gironcoli, Phys. Rev. B 90,
+  https://doi.org/10.1063/1.1651060.                                                      125150 (2014).
+20M. Hellgren and U. von Barth, The Journal of Chemical Physics                         46N. Colonna, M. Hellgren,  and S. de Gironcoli, Phys. Rev. B 93,
+  131, 044110 (2009), https://doi.org/10.1063/1.3179756.                                  195108 (2016).
+21A.    Dreuw,     J.    L.    Weisman,        and    M.    Head-Gordon,                47H.-V.  Nguyen  and  S.  de  Gironcoli,  Phys.  Rev.  B 79,  205114
+  The    Journal    of    Chemical    Physics   119,    2943    (2003),                   (2009).
+  https://doi.org/10.1063/1.1590951.                                                    48D. R. Hamann, Phys. Rev. B 88, 085117 (2013).
+22N. T. Maitra and D. G. Tempel, The Journal of Chemical Physics                        49S. Goedecker, M. Teter,   and J. Hutter, Phys. Rev. B 54, 1703
+  125, 184111 (2006), https://doi.org/10.1063/1.2387951.                                  (1996).
+23T.  Stein,   L.  Kronik,     and  R.  Baer,  Journal  of  the  Amer-                  50M. Schlipf and F. Gygi, Computer Physics Communications 196,
+  ican  Chemical  Society  131,  2818  (2009),  pMID:  19239266,                          36 (2015).
+  https://doi.org/10.1021/ja8087482.                                                    51M. Fuchs, Y.-M. Niquet, X. Gonze,  and K. Burke, The Journal
+24M. Hellgren and E. K. U. Gross, Phys. Rev. A 85, 022514 (2012).                         of Chemical Physics 122, 094116 (2005).
+25M. Hellgren and E. K. U. Gross, Phys. Rev. A 88, 052507 (2013).                       52M. Hellgren, D. R. Rohr,   and E. K. U. Gross, The Journal of
+26N. D. Woods, M. T. Entwistle,  and R. W. Godby, Phys. Rev. B                            Chemical Physics 136, 034106 (2012).
+  104, 125126 (2021).                                                                   53M. Hellgren, F. Caruso, D. R. Rohr, X. Ren, A. Rubio, M. Schef-
+27M. Hellgren and U. von Barth, The Journal of Chemical Physics                           ﬂer,  and P. Rinke, Phys. Rev. B 91, 165110 (2015).
+  132, 044101 (2010).                                                                   54N. Colonna, M. Hellgren,   and S. de Gironcoli, Physical Review
+28Y. Shigeta, K. Hirao,   and S. Hirata, Phys. Rev. A 73, 010502                          B 90, 125150 (2014).
+  (2006).                                                                               55A.  Heßelmann  and  A.  G¨orling,  Phys.  Rev.  Lett. 106,  093001
+29A.  Heßelmann  and  A.  G¨orling,  Molecular  Physics  108,  359                        (2011).
+  (2010), https://doi.org/10.1080/00268970903476662.                                    56M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez, E. Gull,
+30T.  Olsen  and  K.  S.  Thygesen,  Phys.  Rev.  Lett.  112,  203001                     S.  Guo,  C.  A.  Jim´enez-Hoyos,  T.  N.  Lan,  J.  Li,  F.  Ma,  A.  J.
+  (2014).                                                                                 Millis, N. V. Prokof’ev, U. Ray, G. E. Scuseria, S. Sorella, E. M.
+31T. Olsen, C. E. Patrick, J. E. Bates, A. Ruzsinszky,   and K. S.                        Stoudenmire, Q. Sun, I. S. Tupitsyn, S. R. White, D. Zgid,  and
+  Thygesen, npj Computational Materials 5, 1 (2019).                                      S. Zhang (Simons Collaboration on the Many-Electron Problem),
+32A. G¨orling, Phys. Rev. A 57, 3433 (1998).                                              Phys. Rev. X 7, 031059 (2017).
+33M. Hellgren and U. von Barth, Phys. Rev. B 78, 115107 (2008).                         57T.  Lu  and  F.  Chen,  Journal  of  molecular  modeling  19,  5387
+34P. Bleiziﬀer, M. Krug,  and A. G¨orling, The Journal of Chemical                        (2013).
+  Physics 142, 244108 (2015), https://doi.org/10.1063/1.4922517.                        58P.  Diep  and  J.  K.  Johnson,  The  Journal  of  Chemical  Physics
+35M. Hellgren, N. Colonna,  and S. de Gironcoli, Phys. Rev. B 98,                         112, 4465 (2000).
+  045117 (2018).                                                                        59K. Ro´sciszewski, B. Paulus, P. Fulde,   and H. Stoll, Phys. Rev.
+36M. Hellgren and L. Baguet, Phys. Rev. Res. 3, 033263 (2021).                            B 60, 7905 (1999).
+37E.  J.  Baerends  and  O.  V.  Gritsenko,  The  Journal  of  Physical                 60G. S. Tschumper, M. L. Leininger, B. C. Hoﬀman, E. F. Valeev,
+  Chemistry A 101, 5383 (1997).                                                           H. F. Schaefer,  and M. Quack, The Journal of Chemical Physics
+38U. von Barth,  Physica Scripta, T109, 9 (2004).                                         116, 690 (2002).
+39A.  L.  Fetter  and  J.  D.  Walecka,  Quantum  Theory  of  Many-                     61M. Hellgren and U. von Barth, Phys. Rev. B 76, 075107 (2007).
+  Particle Systems, 2nd ed. (Dover Publ., New York, 2003).                              62A.  Castro,  H.  Appel,  M.  Oliveira,  C.  A.  Rozzi,  X.  Andrade,
+40J. Toulouse, I. C. Gerber, G. Jansen, A. Savin,  and J. G. ´Angy´an,                    F.  Lorenzen,  M.  A.  Marques,  E.  Gross,   and  A.  Rubio,  phys-
+  Phys. Rev. Lett. 102, 096404 (2009).                                                    ica status solidi (b) 243, 2465 (2006).
+41J. Li, I. Duchemin, X. Blase,   and V. Olevano, SciPost Phys. 8,                      63O.  V.  Gritsenko  and  E.  J.  Baerends,  Phys.  Rev.  A 54,  1957
+  020 (2020).                                                                             (1996).
+42T. Olsen and K. S. Thygesen, The Journal of Chemical Physics                          64D.  G.  Tempel,  T.  J.  Martinez,   and  N.  T.  Maitra,  Journal  of
+  140, 164116 (2014), https://doi.org/10.1063/1.4871875.                                  chemical theory and computation 5, 770 (2009).
+43W. Kolos and L. Wolniewicz, The Journal of Chemical Physics                           65M. Hellgren and T. Gould, Journal of chemical theory and com-
+  43, 2429 (1965).                                                                        putation 15, 4907 (2019).
+44P.  Giannozzi,  O.  Andreussi,  T.  Brumme,  O.  Bunau,  M.  B.                       66S. J. A. van Gisbergen, P. R. T. Schipper, O. V. Gritsenko, E. J.
+  Nardelli, M. Calandra, R. Car, C. Cavazzoni, D. Ceresoli, M. Co-                        Baerends, J. G. Snijders, B. Champagne,  and B. Kirtman, Phys.
+  coccioni, N. Colonna, I. Carnimeo, A. D. Corso, S. de Gironcoli,                        Rev. Lett. 83, 694 (1999).
+  P.  Delugas,  R.  A.  DiStasio,  A.  Ferretti,  A.  Floris,  G.  Fratesi,             67S. K¨ummel, L. Kronik,   and J. P. Perdew, Phys. Rev. Lett. 93,
+  G. Fugallo, R. Gebauer, U. Gerstmann, F. Giustino, T. Gorni,                            213002 (2004).
+  J.  Jia,  M.  Kawamura,  H.-Y.  Ko,  A.  Kokalj,  E.  Kucukbenli,

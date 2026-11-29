@@ -1,0 +1,640 @@
+                      Variational Quantum Eigensolver Ansatz for the J1-J2-model
+
+                                             Verena  Feulner∗  and  Michael  J.  Hartmann†
+                        Physics  Department,  Friedrich-Alexander-Universit¨at  Erlangen  N¨urnberg,  Germany
+                                                             (Dated:  May 24, 2022)
+                  The ground state properties of the two-dimensionalJ1−J2-model are very challenging to analyze
+                via classical numerical methods due to the high level of frustration.  This makes the model a promis-
+                ing candidate where quantum computers could be helpful and possibly explore regimes that classical
+                computers cannot reach.  TheJ1−J2-model is a quantum spin model composed of Heisenberg inter-
+                actions along the rectangular lattice edges and along diagonal edges between next-nearest neighbor
+                spins.  We propose an ansatz for the Variational Quantum Eigensolver (VQE) to approximate the
+                ground  state  of  an  antiferromagnetic J1−J2-Hamiltonian  for  diﬀerent  lattice  sizes  and  diﬀerent
+                ratios ofJ1 andJ2.  Moreover, we demonstrate that this ansatz can work without the need for gates
+                along the diagonal next-nearest neighbor interactions.  This simpliﬁcation is of great importance for
+                solid state based hardware with qubits on a rectangular grid, where it eliminates the need for SWAP
+                gates.  In addition, we provide an extrapolation for the number of gates and parameters needed for
+                larger  lattice  sizes,  showing  that  these  are  expected  to  grow  less  than  quadratically  in  the  qubit
+                number up to lattice sizes which eventually can no longer be treated with classical computers.
+
+
+                    I.    INTRODUCTION                                       ered for spin models on Kagome and square-octagon lat-
+                                                                             tices [8–11] as well as one-dimensional chains [12].
+  The development of quantum hardware has made sig-                             A  model  that  is  particularly  suited  for  being  repre-
+niﬁcant progress in recent years and gate sequences that                     sented  on  a  rectangular  grid  of  qubits,  but  that  at  the
+are  impossible  or  at  least  extremely  challenging  to  be               same  time  poses  signiﬁcant  challenges  to  classical  nu-
+simulated classically [1, 2] have been realized.  These gate                 merics, is the J1−J2-model [13–17].  Indeed, several de-
+sequences were designed for benchmark experiments and                        velopers of superconducting qubit architectures develop
+do  not  directly  lead  to  “real  world”  applications  of  in-            rectangular  grids  that are  forward  compatible  with  the
+terest.  Yet these achievements started the era of “Noisy                    surface  code  architecture  for  quantum  error  correction.
+Intermediate Scale Quantum Computers (NISQ)” which                           These  are  particularly  suited  for  computations  for  spin
+gives  rise  to  the  key  question  of  whether  useful  appli-             lattice  models  on  this  type  of  lattices.    The J1− J2-
+cations  of  quantum  computers  can  be  possible  without                  model is a spin model on a rectangular lattice that how-
+quantum error correction [3].                                                ever  features  additional  anti-ferromagnetic  interactions
+  A  class  of  algorithms,  that  have  been  identiﬁed  as                 across  the  diagonals  of  each  plaquette,  see  ﬁgure  1.   It
+suited for NISQ conditions, are variational quantum al-                      can  for  example  be  used  to  describe  CuO2  planes  in
+gorithms [4–6].  These consist of a parametrized gate se-                    high-Tc  cuprate superconductors [18] or layered materi-
+quence, for which the gate-parameters are optimized such                     als as Li2VO(Si,GE)O4 [19] or VOMoO4 [20].  The model
+that the energy expectation value for a considered Hamil-                    however poses signiﬁcant challenges to classical numeri-
+tonian is minimized for the prepared quantum state. Two                      cal approaches and for a speciﬁc strength of frustration,
+aspects  make  these  algorithms  suited  for  NISQ  condi-                  0.4 & J2/J1 ≲ 0.6,  its ground state remains subject of
+tions.  One is the fact, that rather short gate sequences                    intense debate [21].
+can generate highly complex quantum states [1, 2].  The                         In  this  work  we  develop  ans¨atze  for  variational  algo-
+other is that the optimization uses an energy expectation                    rithms  for  the  two-dimensional J1− J2-model,  where
+value as the cost function and thus involves an average                      we  particularly  focus  on  the  classically  hard  parameter
+over a lot of measurements, leading to some robustness                       regime  of  0.4  & J2/J1  ≲  0.6.    Importantly,  we  ﬁnd
+against errors.                                                              that the diagonal interactions can well be captured with-
+  Variational quantum algorithms have been considered                        out executing two qubit gates directly among the next-
+for  applications  in  quantum  chemistry  [7],  where  the                  nearest  neighbor  qubits  involved  in  these  interactions.
+fermionic  degrees  of  freedom  need  to  be  mapped  onto                  Two qubit gates along the edges of the rectangular grid,
+qubits via suitable transformations ensuring the anticom-                    that can be implemented in a hardware eﬃcient ansatz
+mutation  relations  of  fermions.   Spin  lattice  systems  in              on architectures with nearest neighbor connectivity, suf-
+turn allow for a more direct representation on quantum                       ﬁce for good accuracy of the ground state approximation.
+computing hardware.  Here,  variational quantum eigen-                       Our ansatz is thus less demanding in terms of required
+solver (VQE) algorithms have for example been consid-                        qubit-qubit interactions than for example adiabatic algo-
+                                                                             rithms for preparing desired ground states, which always
+                                                                             require an implementation of all qubit-qubit interactions
+                                                                             that are present in the considered model.  The omission
+∗ verena.vf.feulner@fau.de                                                   of the next nearest neighbor gates along the diagonals of
+† michael.j.hartmann@fau.de
+                                                                             the  lattice  leads  to  a  signiﬁcant  reduction  of  the  gate
+                                                                                                                                                   2
+
+                                                                               TheJ1−J2-model is a paradigm example for a highly
+                                                                            frustrated  system,  even  for  the  square  lattice.   Its  geo-
+                                                                            metric frustration means that its ground states are typi-
+                                                                            cally not formed by simple patterns [24] like, for example,
+                                                                            the N´eel state, but rather form strongly correlated quan-
+                                                                            tum  states.   The  frustration  can  be  tuned  by  the  ratio
+                                                                            J2/J1.  For the case ofJ2/J1 < 0.2, the model can be de-
+                                                                            scribed with a spin-wave approximation. ForJ2/J1 > 0.4
+                                                                            however,  this  approximation  breaks  down  [25]  and  the
+                                                                            magnetic order of the model disappears.  The following
+                                                                            quantum phases of the system have so far been clearly
+                                                                            identiﬁed:  For J2/J1 ≲ 0.4, the classical (π,π) N´eel be-
+                                                                            havior is observed.  For J2/J1 & 0.6, two collinear N´eel
+                                                                            ordered states with pitch vectorsq = (π, 0) andq = (0,π)
+FIG. 1.  Interaction geometry for the J1−J2-model on a 16                   are selected by an order by disorder mechanism.  Here,
+qubit lattice with open boundary conditions.  The blue lines                order by disorder means that a soft Ising order param-
+visualize  the  next-nearest  neighbor  interactions  with  a  cou-         eter σ  =  ˆn1· ˆn2  appears,  where  ˆn1  and  ˆn1  denote  the
+plingJ2 and the black lines the nearest neighbor interactions               independent staggered magnetization of the two sublat-
+with a coupling J1.                                                         tices as written in [26].  The ground state energy is here
+                                                                            independent of the angle between the staggered magne-
+                                                                            tizations [27].
+count,  as  these  gates  need  to  be  sandwiched  between                    In the highly frustrated case 0.4 &J2/J1 ≲ 0.6, quan-
+two SWAP gates in standard architectures with nearest                       tum ﬂuctuations destabilize the classical ordered ground
+neighbor connectivity.                                                      state and lead to a disordered singlet ground state with
+  Furthermore,  we  explore  the  scaling  of  the  required                a  gap  to  the  ﬁrst  magnetic  excitation.   Despite  signif-
+numbers of quantum gates for reaching a desired accu-                       icant  eﬀort  in  exploring  classical  methods  the  ground
+racy  in  the  ground  state  preparation  with  the  number                state  of  the  model  at  the  maximally  frustrated  point
+of  spins  or  qubits  in  the  model.   For  our  ansatz  with-            J2/J1∼ 0.5 and its physical properties remain the sub-
+out the gates for the next nearest neighbor interactions,                   ject of intense debate [21, 28–31].  So far there have been
+we  estimate  here  the  promising  scaling  of n1.2,  where                a  few  conﬂicting  proposals  for  the  ground  state  candi-
+n  is  the  number  of  qubits.    This  scaling  implies  that             date, for instance the plaquette valence-bond state [32],
+8× 8 = 64 qubit lattices could be treated with circuits                     the  columnar  valence-bond  state  [33]  or  a  gapless  spin
+containing  less  than  400  two-qubit  gates  and  less  than              liquid [34, 35].  Here the ability of quantum computers to
+100 single qubit gates (We exclude single qubit Z-gates                     generate  highly  entangled  states  already  via  short  gate
+in this counting scince these can be done virually).                        sequences may lead to an advantage provided the exper-
+                                                                            imental gate ﬁdelities reach suitable values.
+
+                  II.    THE J1−J2-MODEL
+                                                                             III.     VARIATIONAL QUANTUM ALGORITHM
+  The J1−J2-model is an extension of the Heisenberg
+model  with  additional  Heisenberg-interactions  between                      Variational quantum algorithms [5, 6] are based on the
+next-nearest neighbors [22, 23].  The model is described                    variational principle in quantum mechanics, which is used
+by the Hamiltonian                                                          to approximate the ground state of a system.  This prin-
+                        ∑                    ∑                              ciple reads,
+            H =−J1           ⃗Si·⃗Sj−J2            ⃗Si·⃗Sj,          (1)
+
+                        ⟨i,j⟩              ⟨⟨i,j⟩⟩                                                     E0≤⟨ψ|H|ψ⟩
+                                                                                                                ⟨ψ|ψ⟩ ,                            (2)
+whereJ1 is the strength of nearest-neighbor interactions                    and means that the smallest energy eigenvalue of the sys-
+(⟨i,j⟩  indicates  that  the  sum  runs  over  pairs  of  near-             temE0 is always smaller than or equal to any expectation
+est  neighbors)  and J2  is  the  strength  of  next-nearest-               value of its Hamiltonian.  This relation gives rise to an
+neighbor interactions (⟨⟨i,j⟩⟩ indicates that the sum runs                  optimization problem, in which one seeks to minimize the
+over pairs of next-nearest neighbors).  The operators ⃗Sj                   expectation value ofH for a class of states to ﬁnd a good
+are vectors containing the three Pauli operators for spin-                  approximation to the ground state ofH.
+1/2  degrees  of  freedom, ⃗Sj  =  (Xj,Yj,Zj)T .   Figure  1                   This principle is applied in the Variational Quantum
+shows the geometry of the spin lattice for 16 spins with                    Eigensolver (VQE) [5, 6] to approximate the ground state
+open boundary conditions.                                                   energy of a given Hamiltonian.  The resulting algorithm
+  In this work the couplings J1 and J2 are chosen to be                     is a hybrid algorithm that consists of two parts:  a classi-
+negative and thus, form antiferromagnetic interactions.                     cal parameter update and a quantum energy eigenvalue
+                                                                                                                                                 3
+
+evaluation.  In the quantum part of the algorithm, the ex-                     The block formed by a layer of Z-gates and a layer of
+pectation value of the Hamiltonian is computed by sam-                      XXYYZZ-gates is then repeated until the desired conver-
+pling from an ansatz state|ψ(⃗θ)⟩, which is prepared on                     gence of the optimizer is reached.
+the quantum processor via a gate sequence that depends                         The  proposed  ansatz  consists  of  the  two-qubit  gates
+on gate parameters ⃗θ [5, 6].  The classical parameter up-                  that  correspond  to  the  spin-spin  interactions  in  the
+date  of  the  algorithm  consists  of  a  classical  optimizer,            Hamiltonian  [12,  38,  39]  (except  for  the  fact  that  the
+which  computes  the  best  set  of  parameters ⃗θ  by  call-               gates  on  the  diagonals  can  be  left  away).   Using  these
+ing the quantum part, to approximate the sought ground                      gates has the beneﬁt that they mutually commute.  The
+state.  Thus, the quantum part evaluates the expectation                    X- and Y- single qubit gates at the beginning are chosen
+value which forms the objective function for the classi-                    to  mimic  the  unordered  spin-liquid  behavior.   In  Spin-
+cal optimizer.  By optimizing for better and better sets of                 liquids the spins are unordered due to competing inter-
+parameters, one eventually trains the quantum computer                      actions hence, their ground state has a high degeneracy.
+to prepare states that are very close to the ground state                   The spins ﬂuctuate heavily, at low temperatures the sys-
+of the Hamiltonian.                                                         tem can “freeze” to spin glass state [40, 41].  The Hamil-
+                                                                            tonian  is  invariant  under  exchange  of  the  X,  Y,  and  Z
+                  A.    Choosing the ansatz                                 directions.  In between the two qubit gates we however
+                                                                            only use Z-gates since these can be implemented as vir-
+                                                                            tual Z-gates [42] without cost.
+  The ansatz we used for the J1−J2-model is sketched                           Importantly, we found in our simulations that it is pos-
+in ﬁgure 2.  It consists of a parametrized X-gate and a                     sible to omit the gates for the diagonal interactions with
+parametrized Y-gate applied to every qubit at the begin-                    strengthsJ2, see green lines in ﬁgure 1.  This is very use-
+ning of the circuit.  Afterwards, a parametrized Z- gate                    ful for the implementation on superconducting quantum
+is applied to each qubit.  All these single-qubit gates are                 hardware due to the fact that superconducting qubits are
+parametrized  by  an  angle θ  of  the  rotation  around  the               only coupled to their nearest-neighbours and some super-
+respective axis.  This angle can vary from qubit to qubit.                  conducting circuit architectures are ordered in a rectan-
+For one qubit the gates read [36],                                          gular grid.  Thus, if one would aim for simulating the di-
+                               ( G·C −iG·S              )
+            X(θ) :=Xθ =                                            (3)      agonalJ2 interactions directly via gates, SWAP-gates are
+                               (G·C −G·S−iG·S  G·C)                         needed before and after the XXYYZZ-gates.  Our ansatz
+             Y (θ) :=Yθ =                                          (4)      in  turn  shows  that  these  SWAP  gates  can  be  omitted,
+                                  G·S  G·C                                  leading to shorter circuit depth.  Our approach thus also
+                               ( 1   0  )                                   has lower hardware connectivity requirements than adia-
+             Z(θ) :=Zθ =          0   ˜G                           (5)      batic ground state preparation, where all interactions in
+                                                                            the model need to be implemented [43].
+whereC = cos(π·θ/2),S = sin(π·θ/2),G = exp(iπ·θ/2)
+and  ˜G = exp(iπ·θ).
+  The two-qubit gate, forming the entangling gate in the
+ansatz, is an “XXYYZZ-gate”, which is applied to every
+edge of interactions.  This “gate” consists of an XX-gate,                                    B.    Classical Optimizer
+a YY-gate  and a  ZZ-gate,  all taken to the  same power
+θ,  see ﬁgure 3.  These gates commute and their matrix
+representations read [37],                                                     For  the  classical  optimization,   the  optimizer  Con-
+                                         c  0  0 s                        strained     Optimization     By     Linear     Approximation
+                                        0 c s  0                (6)     (COBYLA)   was   used   with   randomly   chosen   initial
+          XX(θ) = (X⊗X)θ =                0 s c  0                          values for the variational parameters,−π≤θj≤π.  This
+                                          s  0  0 c                         optimizing  algorithm  is  a  trust-region  algorithm  that
+                                         c    0  0 −s                     aims to maintain a regular simplex during the iteration
+                                                                            steps [44].  This method is nonetheless susceptible to get
+          YY(θ) = (Y⊗Y )θ =             0  c s    0             (7)     stuck  in  local  minima  in  the  energy  landscape  due  to
+                                          0  s c    0                       the  diﬃculty  of  the  problem.   Thus,  for  a  few  cases,  if
+                                         −s  0  0  c                        necessary,  Basinhopping  as  implemented  in  SciPy  was
+                                        1   0   0   0                     used.  This is a method that uses an arbitrary number of
+           ZZ(θ) = (Z⊗Z)θ =            0 w   0   0  ,           (8)     iterations to avoid local minima in the energy landscape,
+                                         0   0 w  0                         also  called  basins  of  attraction.   It  combines  the  local
+                                         0   0   0   1                      optimizer,   with  a  global  stepping  scheme  where  all
+
+                                                            iπ·θ            coordinates  are  displaced  by  a  random  number,  called
+with c  = f cos(π·θ2  ), s  = −if sin(π·θ2  ), f  = e         2    and      step size.  The new coordinates are accepted or rejected
+w =eiπ·θ.                                                                   based on the minimal function value [45].
+                                                                                                                                                   4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  The ansatz used for the J1−J2-model.  Here, the ﬁrst few gate-layers for a 4-qubit model are shown.  The gates in
+the frame are repeated and we call this block a layer of gates.  For the larger models, the ansatz follows the same scheme.  The
+ﬁrst four two-qubit gates in the block (depicted by bold black frames) are the two-body gates on nearest neighbor qubits.  The
+last two two-qubit gates in the block (depicted by bold blue frames) are the gates on next nearest neighbor qubits along the
+diagonal interactions.  In our simulations, we found that the latter can be omitted without changing the VQE convergence.
+
+
+                                                                            qubits with open boundary conditions.  The results are
+                                                                            shown in ﬁgures 4 and 5. Table I shows the number of sin-
+                                                                            gle and two qubit gates we used in our simulations for the
+                                                                            numerical experiments reported in ﬁgures 4 and 5.  The
+FIG. 3.  The parametrized “XXYYZZ”-gate is composed of a                    results  ¯E  that we obtained in these numerical VQE ex-
+sequence of an XX-, YY- and ZZ-gate with the same param-                    periments, together with the exact energies of the ground
+eter.                                                                       statesE0, the exact energies of the ﬁrst excited statesE1
+                                                                            and the ratios ( ¯E−E0)/(E1−E0) are reported in table
+                         IV.    RESULTS                                     II. Here, we ﬁrst discuss the simulations that include the
+                                                                            gates corresponding to the diagonal J2-interactions.
+  Our main interest is to investigate achievable accuracy                      a.    Ansatz with diagonal gates    For the lattice with 12
+as well as the feasibility of our ansatz for a VQE for the                  qubits with open boundary conditions, we achieve a good
+simulation  of  spin  glass  models.   To  this  end,  we  have             convergence within 105 iterations.  The number of layers
+simulated our VQE algorithm for lattices up to 20 spins                     (see ﬁgure 2) can be seen in table I. The VQE optimiza-
+using  a  classical  computer.   As  our  main  interest  was               tion of this lattice can be seen in ﬁgure 4. In this case, the
+the suitability of the ansatz, we computed the energy ex-                   ground state can be approximated with    ¯E−E0E1−E0 < 10%.
+pectation value of the Hamiltonian directly via the wave                    For the 16-qubit lattice with open boundary conditions,
+function and did not emulate the sampling over measured                     we found the optimization result as can be seen in table
+bit-strings that would be necessary when running the al-                    II with seven gates, see table I. Thus, the VQE only ends
+gorithm on a real quantum computer.                                         up in the bottom 20 percent interval of the spectral gap,
+  Throughout  this  section,  if  not  stated  otherwise,  the              as can be seen in ﬁgure 4.  To achieve better results, the
+coupling constants are ﬁxed to the values J1  =−1 and                       ansatz can be extended to more gate layers.  In the case
+J2  =−0.5.  To compare the results,  we investigate the                     of  16-qubits  with  nearest-neighbor  interaction  gates  we
+achieved energy expectation value  ¯E and                                   also  did  not  use  the  basinhopping  scheme  which  might
+                                                                            also help to achieve better results.
+                       ¯E−E0                                                   The  largest  lattice  size  we  considered  was  a  two-
+                    spectral gap =   ¯E−E0E1−E0,                    (9)     dimensional grid with 20 qubits.  Due to the large size of
+                                                                            the Hilbert space and the risk of running into local min-
+that  is  the  diﬀerence  between  the  expectation  value                  ima of the energy landscape, a good guess for start val-
+obtained from the VQE,  ¯E, and the exact ground state                      ues of the variational parameters is beneﬁcial.  To achieve
+energy E0,  divided  by  the  spectral  gap,  which  is  the                this, we ﬁrst ran the VQE with seven gate layers, which
+diﬀerence  between  the  energy  of  the  ﬁrst  excited  state              resulted in a value for       E  that lies approximately in the
+E1 and the ground state energy E0.                                          middle of the spectral gap.  For higher accuracy we fed
+                                                                            the obtained set of parameters as an initial guess into our
+                                                                            VQE ansatz with 12 ansatz layers,  where we set the θ-
+                                                                            values for the additional parametrized gates to 10−5 [46].
+                  A.    Various lattice sizes                               With this approach we get a good approximation of the
+                                                                            ground state, albeit at the cost of doubling the number
+  We tested our ansatz with the diagonal gates and with-                    of ansatz-layers.
+out the diagonal gates for diﬀerent lattice sizes, choosing                    Overall, we ﬁnd that due to the parametrized X- and
+two-dimensional,  rectangular  lattices  of  12,  16  and  20               Y-gates at the beginning of the ansatz, the spins in the
+                                                                                                                                                     5
+
+                              number of 2 qubit gates       number of single qubit gates       number of parameters       number of layer-blocks
+ 12 with diagonal gates                   609                              108                            312                          7
+12 diag, period.  bound.                  987                              108                            431                          7
+ 12 without diag.  gates                  357                              108                            227                          7
+ 16 with diagonal gates                   861                              144                            432                          7
+ 16 without diag.  gates                  288                              144                            312                          7
+ 20 with diagonal gates                  1944                              280                            931                          12
+  ﬁrst try smaller size                  1134                              180                            558                          7
+ 20 without diag.  gates                 1080                              280                            640                          12
+  ﬁrst try smaller size                   450                              140                            290                          5
+
+TABLE I. Number of gates, layers and parameters used in the diﬀerent conﬁgurations of the simulation.  For the variation of J2
+the same number of gates and layers were used as for the model with 12 qubits with diagonal interactions and without periodic
+boundaries.
+
+                                                                              E0          E1          ¯E      ¯E−E0
+                                                                                                             E1−E0
+                                   12 with diagonal gates, J2 = 0           -26.777    -24.879   -26.4375     16 %
+                                 12 with diagonal gates, J2 =−0.5           -22.138   -20.1559    -21.980    7.9 %
+                                  12 with diagonal gates, J2 =−2            -41.240    -40.479   -40.8734     48 %
+                                       12 diag, period.  bound.            -25.7220   -23.0742    -25.441    10.6 %
+                                        12 without diag.  gates            -22.1380   -20.1559    -21.995    7.2 %
+                                        16 with diagonal gates             -30.0222   -27.8223   -29.5856    19.9 %
+                                        16 without diag.  gates            -30.0222   -27.8223    -29.566    20.8%
+                                        20 with diagonal gates             -37.7231   -35.9921    -37.416    17.7 %
+                                        20 without diag.  gates            -37.7231   -35.9921    -37.459    15.3 %
+
+                                            TABLE II. The results of the various simulations.
+
+
+J1−J2-model can be prepared in the expected spin liquid                       found in the run that included gates on the diagonals.  In
+order for the ground state or a good approximation of it                      the cases of 12 and 16 qubits we also needed fewer itera-
+in  most  cases  of  our  simulations.   In  all  conﬁgurations,              tions.  In turn, the slightly increased number of iterations
+we achieve an energy result which is closer to the ground                     needed for the 20 qubit optimization is caused by the fact
+state  than  the  ﬁrst  excited  state.   The  precision  of  the             that only ﬁve layers of gates were here used in the ”pre-
+model could be increased by more gate layers or by the                        training” stage (as compared to seven layers in the case
+use of a better suited optimizer that is less susceptible to                  with gates on the diagonals).  Hence, the training of the
+local energy minima and the initial state.                                    full 12 layer circuit in the second training stage required
+  b.    Ansatz  without  diagonal-interaction  gates      To                  more iterations.
+show  that  our  ansatz  works  without  using  gates  that                     c.    Further  ground  state  properties    With  the  wave
+mimic the diagonal J2-interaction,  we implemented the                        function  output  of  our  full  wave  function  VQE  simula-
+VQE  without  gates  on  the  diagonals  for  lattices  of  12,               tion,  we  can  also  calculate  expectation  values  of  other
+16  and  20  qubits  with  open  boundary  conditions.   The                  physical observables to conﬁrm that the prepared state
+results  of  these  simulations  can  also  be  found  in  table              captures well the properties of the exact ground state. As
+II.  The  ansatz  here  follows  the  same  scheme  as  above,                an example, we calculated the spin-spin correlation in x-
+except  for  not  applying  diagonal  interactions  via  gates                direction⟨σxiσxj⟩ for the 12-qubit lattice without diagonal
+on next-nearest neighbor qubits (blue boxes in ﬁgure 2).                      gates and for open boundary conditions.  We compare the
+Leaving  out  these  gates  reduces  the  gate  count  in  two                result with the spin-spin correlation function of the exact
+ways.  Firstly the omitted gates need not be implemented                      result and calculate the diﬀerence, as can be seen in ﬁg-
+and  secondly  these  gates  would  need  to  be  sandwiched                  ure 6.  We can see a very good agreement, showing that
+between SWAP gates in architectures with only nearest                         the VQE approximation is indeed very accurate.
+neighbor connectivity as they cannot be implemented di-
+rectly.
+  For this ansatz, we get a slightly better results in the                                          B.    Variation of J2
+optimization for all considered lattice sizes, as can be seen
+in ﬁgure 5 and table II. This could be due to the fact that                     To explore how good the ansatz performs for diﬀerent
+fewer parameters are used and the optimizer is more ef-                       values of the ratio of the couplings J2/J1, and therefore
+ﬁcient in ﬁnding a minimum.  The only case, where the                         for diﬀerent quantum phases of the model, we here show
+value is slightly worse than for the ansatz with diagonal                     results for a ﬁxed value of J1 =−1 where we varied the
+gates, is the 16-qubit lattice, which might be due to the                     value ofJ2, see ﬁgure 7.  We choose the range ofJ2 values
+fact that a better initial state for the optimization was                     such that the diﬀerent quantum phases of the J1−J2-
+                                                                                                                                                    6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4.  VQE performance for the J1−J2-model for all lattice sizes (12,16 and 20) without periodic boundary conditions and
+with diagonal gates.  The lower blue line marks the ground state energy E0 and the upper line the energy of the ﬁrst excited
+stateE1.  The circuit consists of the additional X- and Y-layer at the beginning plus the according number of layers, as can be
+seen in table I. The inset shows the run of the VQE-steps against the diﬀerence of the expectation value  ¯E from the VQE and
+the exact ground state energyE0 divided by the spectral gap, which is the diﬀerence of the energy of the ﬁrst excited state E1
+and the ground state energy.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.  VQE performance for the J1−J2-model for all lattice sizes (12,16 and 20) without periodic boundary conditions and
+without diagonal gates.  The lower blue line marks the ground state energyE0 and the upper line the energy of the ﬁrst excited
+stateE1.  The circuit consists of the additional X- and Y-layer at the beginning plus the according number of layers, as can be
+seen in table I. The inset shows the run of the VQE-steps against the diﬀerence of the expectation value  ¯E from the VQE and
+the exact ground state energyE0 divided by the spectral gap, which is the diﬀerence of the energy of the ﬁrst excited state E1
+and the ground state energy.
+
+
+model are covered.  For the collinear N´eel ordered states                    C.    Extrapolation of parameter-numbers for larger
+we chooseJ2 =−2 and for the N´eel ordered ground state                                                   lattice sizes
+J2 = 0, which thus corresponds to the Heisenberg model.
+The obtained values for the energies            E  can be found in              The eﬀort of running a VQE algorithm is determined
+table II.                                                                    by the number of gates that are needed, since this num-
+                                                                             ber determines the hardware requirements, and the num-
+  For all choices of J2, our ansatz achieves a good con-                     ber of variational parameters that are needed, since this
+vergence to the respective ground state.  For the ground                     number determines the number of optimization steps and
+state  energy  for  the  VQE  with J2  =  0,  we  achieve  a                 thus the number of required measurements.
+value of 16% of the spectral gap.  For J2 =−2 the VQE                           To estimate how many gates and how many variational
+achieved  a  value  of  only  48%  of  the  spectral  gap.   We              parameters are needed in our ansatz for larger systems,
+note  that  a  good  convergence  in  terms  of  the  spectral               we plotted the number of required gate numbers and vari-
+gap is in this case diﬃcult to achieve because the spec-                     ational parameters for the system sizes for which we did
+tral gap is very small. Nonetheless, the achieved energy is                  our simulations and extrapolated the resulting curve for
+close to the ground state energy.  Our ﬁndings are thus in                   each ansatz.  As a criterion for successful convergence, we
+agreement with the generic behavior that in cases where                      require that the achieved expectation value             E is lower or
+the spectral gap is narrow, more gate layers have to be                      equal to the middle of the spectral gapE1−E0.  We then
+used to achieve a higher accuracy.  We can thus see that                     determine  the  minimal  number  of  gate  layers  or  mini-
+the  ansatz  is  rather  versatile  and  yields  good  approxi-              mal number of gates needed to achieve this, and plot the
+mations  for  all  phases  of  the  model.   We  attribute  this             corresponding number of two-qubit gates and variational
+good performance to the choice of the ansatz, including                      parameters numbers for all lattice sizes for which we can
+the parametrized X-and Y-gates at the beginning of the                       simulate the algorithm classically.  By ﬁtting a polyno-
+circuit.                                                                     mial to this data, we extrapolate the expected required
+                                                                                                                                                     7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.  Spin-spin correlation inx-direction⟨σxiσxj⟩ for the 12-qubit lattice without diagonal gates computed from the ﬁnal state
+of the corresponding simulation reported in table II and ﬁgure 5.  The plot on the left shows the correlation function calculated
+with the VQE-results.  The middle plot is the correlation function of the exact results, and on the right the diﬀerence of both
+can be seen.  Subscript s are the results of the VQE simulation and e are the exact results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  7.   VQE  performance  for  the J1−J2-model  with  12                   FIG. 8.  Number of two-qubit gates required in our numerical
+qubits without diagonal interaction gates.  The lighter lines                 studies using the ansatz without diagonal-interaction gates to
+mark the ground state energy E0  and energy of the ﬁrst ex-                   achieve  E≤ 0.5·E1−E0 (red dots) for diﬀerent lattice sizes
+cited state E1.  The circuit for each conﬁguration of J2  con-                and ﬁt to this data (blue line).  The extrapolation of the ﬁt
+sists of 7 gate layers plus the additional X- and Y-layer at the              shows the expected number of two-qubit gates for up to 64
+beginning.                                                                    qubits (corresponding to an 8× 8 qubit grid).  We ﬁnd ax1.2-
+                                                                              growth of the required number of parameters.  The number of
+                                                                              two-qubit gates here is the sum of all XX-, YY- and ZZ-gates
+number of two-qubit gates and variational parameters to                       used to achieve the required convergence.
+larger lattice sizes.
+  The  number  of  required  gates  to  achieve            E ≤  0.5·          action  gates.   Hence,  the  curve  for  the  ansatz  without
+E1−E0  for the eﬃcient ansatz without diagonal gates                          the  diagonal  gates  increases  more  slowly  than  for  the
+is shown in ﬁgure 8.  We ﬁnd a n1.2  dependency on the                        ansatz  with  diagonal  gates.   This  observation  indicates
+qubit  number.   These  gate  numbers  correspond  to  the                    that omitting the diagonal gates can lead to a signiﬁcant
+required number of gate layers as shown in ﬁgure 9, which                     reduction in the depth of the ansatz and thus the circuit,
+is identical of both ans¨atze (with and without diagonal                      as one increases the size of the spin lattice.
+gates)  due  to  the  deﬁnition  of  gate  layer  that  we  use.
+Interestingly,  the  number  of  required  layers  grows  less
+than linear in the number of qubits, which is a promising                                          V.    CONCLUSIONS
+behavior for scalability.
+  The  number  of  required  variational  parameters  to
+achieve   E≤ 0.5·E1−E0  is shown in ﬁgure 10 for the                             We   simulated   and   tested   a   Variational   Quantum
+ansatz with next-nearest neighbor gates and in ﬁgure 11                       Eigensolver for the two-dimensional J1−J2-model.  Us-
+for the ansatz without next-nearest neighbor gates.  With                     ing the proposed ansatz, one can access the ground state
+our extrapolation procedure, we ﬁnd a n1.5  dependency                        energy of this spin-model.  Moreover, our ansatz can be
+on the qubit number n for the number of parameters of                         used  without  gates  that  directly  implement  the  diago-
+the ansatz with diagonal interaction gates and a depen-                       nal next-nearest neighbor interactions.  This feature al-
+dency of n1.2  for the ansatz without the diagonal inter-                     lows to avoid SWAP gates when executing the gate se-
+                                                                                                                                                    8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9.  Number of gate layers required in our numerical stud-               FIG. 11.  Number of variational parameters used in our nu-
+ies to achieve  E≤ 0.5·E1−E0 (red dots) for diﬀerent lattice                 merical studies using the ansatz without diagonal-interaction
+sizes  and  ﬁt  to  this  data  (blue  line).   The  extrapolation  of       gates for diﬀerent lattice sizes (red dots) and ﬁt to this data
+the  ﬁt  shows  the  expected  number  of  gate  layers  for  up  to         (blue line).  The extrapolation of the ﬁt shows the expected
+64 qubits (corresponding to an 8× 8 qubit grid).  We ﬁnd a
+√x-growth of the required number of parameters.  This plot                   number of parameters for up to 64 qubits (corresponding to
+is valid for both ans¨atze (with and without diagonal gates).                an  8× 8  qubit  grid).   Using  this  extrapolation,  we  ﬁnd  an
+                                                                             x1.2-growth of the required number of parameters.
+
+
+                                                                             quired number of two-qubit gates and parameters grow
+                                                                             slower than quadratically in the number of qubits.  While
+                                                                             the  required  number  of  gates  can  not  yet  be  run  with
+                                                                             suﬃcient accuracy on existing hardware, successful VQE
+                                                                             implementations that eventually may challenge results of
+                                                                             classical numerics thus seem within reach in the near fu-
+                                                                             ture.
+
+
+                                                                                                ACKNOWLEDGMENTS
+
+                                                                                This work received support from the German Federal
+FIG. 10.  Number of variational parameters used in our nu-                   Ministry of Education and Research via the funding pro-
+merical  studies  using  the  ansatz  with  diagonal-interaction             gram quantum technologies - from basic research to the
+gates for diﬀerent lattice sizes (red dots) and ﬁt to this data              market under contract number 13N15684 “GeQCoS” and
+(blue line).  The extrapolation of the ﬁt shows the expected                 under contract number 13N15577 “MANIQU”.  It is also
+number of parameters for up to 64 qubits (corresponding to                   part of the Munich Quantum Valley, which is supported
+an 8× 8 qubit grid).  We ﬁnd an x1.5-growth of the required                  by  the  Bavarian  state  government  with  funds  from  the
+number of parameters.                                                        Hightech Agenda Bayern Plus.
+
+
+quence  on  hardware  with  qubits  on  a  rectangular  grid                           Appendix A: Details of the Simulation
+that can only undergo gate operations with their nearest
+neighbors.  Moreover, we analyzed the diﬀerent quantum                          The  simulation  of  the  Variational  Quantum  Eigen-
+phases in theJ1−J2-model model by varyingJ2/J1.  We                          solver   for   the J1 − J2-model   was   done   in   Python
+saw that our ansatz worked well for all the diﬀerent con-                    3.8.5    with    the    help    of    NumPy    1.20.2    [47]    us-
+ﬁgurations and led to a suﬃcient accuracy in the ground                      ing   Cirq   0.10.0   [36].       For   the   optimization,   the
+state approximation.  To improve the performance, a bet-                     built-in    optimizers    from    SciPy    1.6.3    [48]    were
+ter  suited  optimizer  than  COBYLA  or  more  basinhop-                    used.      We   used   the   gate   cirq.X(q),  cirq.Y(q),
+ping  iterations  could  be  used  to  avoid  getting  stuck  in             cirq.Z(q)  cirq.XX(q1,q2),  cirq.YY(q1,q2)       and
+energy plateaus or local minima.  Another option to im-                      cirq.ZZ(q1,q2) built in Cirq to a power of the respec-
+prove  the  performance,  are  greater  circuit  depths  with                tive parameter.  And deﬁned the Hamiltonian via Pauli
+more parameters or a more suitable initial conﬁguration                      operators  in  Cirq  via  cirq.PauliSum.   After  applying
+that already displays some information about the system.                     a  suﬃcient  amount  of  gate-repetitions,  the  circuit  is
+  By ﬁtting a polynomial to the required number of two-                      simulated.     We  used  qsimcirq,   a  full  wave  function
+qubit  gates  and  the  required  number  of  variational  pa-               simulator written in C++ which is much faster than the
+rameters versus qubit number, we anticipate that the re-                     normal simulator in Cirq.
+                                                                                                                                                            9
+
+                                                                                        Appendix B: Results for periodic boundary
+                                                                                                                conditions
+
+
+
+
+
+                                                                                     For  the  12-qubit  model  we  also  tested  if  the  ansatz
+                                                                                  works for a lattice with periodic boundary conditions (In
+                                                                                  ﬁgure 1 periodic boundaries would mean for example a
+                                                                                  J1 interaction between qubits 1 and 4, 1 and 13.  As well
+                                                                                  as J2  interactions, e.g.  of qubits 1 and 14 and qubits 2
+                                                                                  and 13).
+FIG.  12.   VQE  performance  for  the J1−J2-model  with  12
+qubits  with  periodic  boundary  conditions.   The  lower  blue
+line marks the ground state energyE0 and the upper line the
+energy  of  the  ﬁrst  excited  state E1.   The  circuit  consists  of               For this lattice with periodic boundary conditions, the
+7  layers  of  gates  plus  the  additional  X-  and  Y-layer  at  the            exact values for the ground and ﬁrst excited state energies
+beginning.  The inset shows the run of the VQE-steps against                      can  be  found  in  table  II.  We  achieve  a  value  for  ¯E  for
+the diﬀerence of the expectation value  ¯E from the VQE and                       which    ¯E−E0E1−E0 < 10%.  We thus conclude that our ansatz
+the exact ground state energyE0 divided by the spectral gap,                      also  works  with  periodic  boundary  conditions  and  the
+which is the diﬀerence of the energy of the ﬁrst excited state                    same number of gate layers (see table I) as for the lattice
+E1 and the ground state energy.                                                   with open boundaries.
+
+
+
+
+
+ [1]F.  Arute,  K.  Arya,  R.  Babbush,  D.  Bacon,  J.  Bardin,                   [6]J.  Mcclean,  J.  Romero,  R.  Babbush,  and  A.  Aspuru-
+     R. Barends, R. Biswas, S. Boixo, F. Brandao, D. Buell,                            Guzik,   The   theory   of   variational   hybrid   quantum-
+     B.  Burkett,  Y.  Chen,  J.  Chen,  B.  Chiaro,  R.  Collins,                     classical algorithms, New Journal of Physics 18 (2015).
+     W.   Courtney,   A.   Dunsworth,   E.   Farhi,   B.   Foxen,                  [7]S.  McArdle,  S.  Endo,  A.  Aspuru-Guzik,  S.  C.  Ben-
+     A.   Fowler,   C.   M.   Gidney,   M.   Giustina,   R.   Graﬀ,                    jamin,  and  X.  Yuan,  Quantum  computational  chem-
+     K.  Guerin,  S.  Habegger,  M.  Harrigan,  M.  Hartmann,                          istry,  Reviews  of  Modern  Physics 92,  10.1103/revmod-
+     A. Ho, M. R. Hoﬀmann, T. Huang, T. Humble, S. Isakov,                             phys.92.015003 (2020).
+     E.  Jeﬀrey,  Z.  Jiang,  D.  Kafri,  K.  Kechedzhi,  J.  Kelly,               [8]J.  Kattem¨olle  and  J.  van  Wezel,  Variational  quantum
+     P. Klimov, S. Knysh, A. Korotkov, F. Kostritsa, D. Land-                          eigensolver  for  the  heisenberg  antiferromagnet  on  the
+     huis,  M.  Lindmark,  E.  Lucero,  D.  Lyakh,  S.  Mandr`a,                       kagome lattice (2021).
+     J.   R.   McClean,   M.   McEwen,   A.   Megrant,   X.   Mi,                  [9]J.  L.  Bosse  and  A.  Montanaro,  Probing  ground  state
+     K.  Michielsen,   M.  Mohseni,   J.  Mutus,   O.  Naaman,                         properties  of  the  kagome  antiferromagnetic  heisenberg
+     M. Neeley, C. Neill, M. Y. Niu, E. Ostby, A. Petukhov,                            model using the variational quantum eigensolver (2021).
+     J. Platt, C. Quintana, E. G. Rieﬀel, P. Roushan, N. Ru-                      [10]A. C. Y. Li,  M. S. Alam,  T. Iadecola,  A. Jahin,  D. M.
+     bin, D. Sank, K. J. Satzinger, V. Smelyanskiy, K. J. Sung,                        Kurkcuoglu,  R.  Li,  P.  P.  Orth,  A.  B.  ¨Ozg¨uler,  G.  N.
+     M. Trevithick, A. Vainsencher, B. Villalonga, T. White,                           Perdue,  and  N.  M.  Tubman,  Benchmarking  variational
+     Z. J. Yao,  P. Yeh,  A. Zalcman,  H. Neven, and J. Mar-                           quantum  eigensolvers  for  the  square-octagon-lattice  ki-
+     tinis, Quantum supremacy using a programmable super-                              taev model (2021).
+     conducting processor, Nature 574, 505–510 (2019).                            [11]T. A. Bespalova and O. Kyriienko, Quantum simulation
+ [2]Y. e. a. Wu, Strong quantum computational advantage                                and ground state preparation for the honeycomb kitaev
+     using a superconducting quantum processor, Phys. Rev.                             model (2021).
+     Lett. 127, 180501 (2021).                                                    [12]K. Seki, T. Shirakawa, and S. Yunoki, Symmetry-adapted
+ [3]K.  Bharti,  A.  Cervera-Lierta,  T.  H.  Kyaw,  T.  Haug,                         variational  quantum  eigensolver,  Phys.  Rev.  A  101,
+     S.  Alperin-Lea,  A.  Anand,  M.  Degroote,  H.  Heimonen,                        052340 (2020).
+     J.  S.  Kottmann,  T.  Menke,  W.-K.  Mok,  S.  Sim,  L.-C.                  [13]W.-J.  Hu,  F.  Becca,  A.  Parola,  and  S.  Sorella,  Di-
+     Kwek,  and  A.  Aspuru-Guzik,  Noisy  intermediate-scale                          rect evidence for a gapless Z2  spin liquid by frustrating
+     quantum algorithms, Rev. Mod. Phys. 94, 015004 (2022).                            n´eel antiferromagnetism, Phys. Rev. B 88, 10.1103/Phys-
+ [4]M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin,                               RevB.88.060402 (2013).
+     S. Endo, K. Fujii, J. R. McClean, K. Mitarai, X. Yuan,                       [14]T. Nakamura and N. Hatano, Quantum monte carlo cal-
+     L.  Cincio,  and  P.  J.  Coles,  Variational  quantum  algo-                     culation of the j1-j2 model, Journal of the Physical Soci-
+     rithms, Nature Reviews Physics 3, 625 (2021).                                     ety of Japan 62, 10.1143/JPSJ.62.3062 (1993).
+ [5]A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q.                        [15]A.  Kalz,   A.  Honecker,  and  M.  Moliner,  Analysis  of
+     Zhou,  P. J. Love,  A. Aspuru-Guzik, and J. L. O’Brien,                           the  phase  transition  for  the  ising  model  on  the  frus-
+     A  variational  eigenvalue  solver  on  a  photonic  quantum                      trated  square  lattice,  Phys.  Rev.  B  84,  10.1103/Phys-
+     processor, Nature Communications 5 (2014).                                        RevB.84.174407 (2011).
+                                                                                                                                                              10
+
+[16]D.  Hangleiter,  I.  Roth,  D.  Nagaj,  and  J.  Eisert,  Eas-                 [34]L. Wang, D. Poilblanc, Z.-C. Gu, X.-G. Wen, and F. Ver-
+     ing  the  monte  carlo  sign  problem,  Science  Advances 6,                        straete, Constructing a gapless spin-liquid state for the
+     10.1126/sciadv.abb8341 (2020).                                                      spin-1/2 J1−J2  heisenberg  model  on  a  square  lattice,
+[17]J.  Hasik,  D.  Poilblanc,  and  F.  Becca,  Investigation  of                       Phys. Rev. Lett. 111 (2013).
+     the n´eel phase of the frustrated heisenberg antiferromag-                    [35]P.  W.  Anderson,  The  resonating  valence  bond  state
+     net by diﬀerentiable symmetric tensor networks, SciPost                             in la¡sub¿2¡/sub¿cuo¡sub¿4¡/sub¿ and superconductivity,
+     Physics 10, 10.21468/scipostphys.10.1.012 (2021).                                   Science 235, 10.1126/science.235.4793.1196 (1987).
+[18]A. Mikheyenkov, A. V. Shvartsberg, and A. Barabanov,                           [36]C.      Developers,      Cirq      (2021),      See      full      list
+     Phase transitions in the 2d j1-j2 heisenberg model with                             of       authors       on       Github:              https://github
+     arbitrary  signs  of  exchange  interactions,  JETP  Letters                        .com/quantumlib/Cirq/graphs/contributors.
+     98, 156 (2013).                                                               [37]  https://quantumai.google/reference/python/
+[19]N.  Papinutto,  P.  Carretta,  S.  Gonthier,  and  P.  Millet,                       cirq/ops/XXPowGate,https://quantumai.google/
+     Spin  dilution  in  frustrated  two-dimensional s  =   12  an-                      reference/python/cirq/ops/XX,                       https://
+     tiferromagnets  on  a  square  lattice,  Phys.  Rev.  B  71,                        quantumai.google/reference/python/cirq/ops/
+     10.1103/PhysRevB.71.174425 (2005).                                                  YYPowGate,https://quantumai.google/reference/
+[20]P.  Carretta,  N.  Papinutto,  C.  B.  Azzoni,  M.  C.  Moz-                         python/cirq/ops/YY,         https://quantumai.google/
+     zati, E. Pavarini, S. Gonthier, and P. Millet, Frustration-                         reference/python/cirq/ops/ZZPowGate,             https:
+     driven structural distortion in vomoo4, Phys. Rev. B 66,                            //quantumai.google/reference/python/cirq/ops/ZZ,
+     10.1103/PhysRevB.66.094420 (2002).                                                  accessed:  2022-04-04.
+[21]K. Choo,  T. Neupert, and G. Carleo, Two-dimensional                           [38]J.-G.  Liu,  Y.-H.  Zhang,  Y.  Wan,  and  L.  Wang,  Varia-
+     frustrated J1−J2  model  studied  with  neural  network                             tional  quantum  eigensolver  with  fewer  qubits,  Physical
+     quantum states, Phys. Rev. B 100, 125124 (2019).                                    Review  Research  1,  10.1103/physrevresearch.1.023025
+[22]D.  Roscher,  N.  Gneist,  M.  M.  Scherer,  S.  Trebst,  and                        (2019).
+     S.  Diehl,  Cluster  functional  renormalization  group  and                  [39]D.  Huerga,  Variational  quantum  simulation  of  valence-
+     absence of a bilinear spin liquid in the J1−J2 heisenberg                           bond solids (2022).
+     model, Phys. Rev. B 100 (2019).                                               [40]A. Sen and R. Moessner, Topological spin glass in diluted
+[23]M. Mambrini, A. L¨auchli, D. Poilblanc, and F. Mila, Pla-                            spin ice, Phys. Rev. Lett. 114, 247207 (2015).
+     quette valence-bond crystal in the frustrated heisenberg                      [41]L.  Balents,  Spin  liquids  in  frustrated  magnets,  Nature
+     quantum  antiferromagnet  on  the  square  lattice,  Phys.                          464, 199 (2010).
+     Rev. B 74 (2006).                                                             [42]D. C. McKay, C. J. Wood, S. Sheldon, J. M. Chow, and
+[24]J.-F.  Sadoc  and  R.  Mosseri,        Geometrical  Frustration,                     J. M. Gambetta, Eﬃcient z gates for quantum comput-
+     Collection  Alea-Saclay:  Monographs  and  Texts  in  Sta-                          ing, Phys. Rev. A 96, 022330 (2017).
+     tistical Physics (Cambridge University Press, 1999).                          [43]T. Albash and D. A. Lidar, Adiabatic quantum compu-
+[25]Q.  F.  Zhong  and  S.  Sorella,  Spin-wave  theory  on  ﬁnite                       tation, Rev. Mod. Phys. 90, 015002 (2018).
+     lattices:  Application to the j1-j2 heisenberg model, Eu-                     [44]M.  J.  D.  Powell,  A  direct  search  optimization  method
+     rophysics Letters (EPL) 21, 629 (1993).                                             that models the objective and constraint functions by lin-
+[26]P. Chandra, P. Coleman, and A. I. Larkin, Ising transi-                              ear interpolation, in Advances in Optimization and Nu-
+     tion in frustrated heisenberg models, Phys. Rev. Lett. 64                           merical Analysis  (1994) pp. 51–67.
+     (1990).                                                                       [45]D.  J.  Wales  and  J.  P.  K.  Doye,  Global  optimization
+[27]E.  Dagotto  and  A.  Moreo,  Phase  diagram  of  the  frus-                         by  basin-hopping  and  the  lowest  energy  structures  of
+     trated spin-1/2 heisenberg antiferromagnet in 2 dimen-                              lennard-jones clusters containing up to 110 atoms, The
+     sions, Phys. Rev. Lett. 63, 2148 (1989).                                            Journal of Physical Chemistry A 101 (1997).
+[28]L. Isaev, G. Ortiz, and J. Dukelsky, Hierarchical mean-                        [46]Setting these exactly to zero led to numerics problems,
+     ﬁeld approach to theJ1−J2 heisenberg model on a square                              presumably  because  of  hitting  a  ﬁx-point  of  the  opti-
+     lattice,  Phys.  Rev.  B 79,  10.1103/PhysRevB.79.024409                            mizer.
+     (2009).                                                                       [47]C. R. Harris, K. J. Millman, S. J. van der Walt, R. Gom-
+[29]M.  Hering,  J.  Sonnenschein,  Y.  Iqbal,  and  J.  Reuther,                        mers,  P.  Virtanen,  D.  Cournapeau,  E.  Wieser,  J.  Tay-
+     Characterization   of   quantum   spin   liquids   and   their                      lor, S. Berg, N. J. Smith, R. Kern, M. Picus, S. Hoyer,
+     spinon  band  structures  via  functional  renormalization,                         M. H. van Kerkwijk, M. Brett, A. Haldane, J. F. del R´ıo,
+     Phys. Rev. B 99, 100405 (2019).                                                     M.  Wiebe,  P.  Peterson,  P.  G´erard-Marchant,  K.  Shep-
+[30]Y. Nomura, Helping restricted boltzmann machines with                                pard,  T.  Reddy,  W.  Weckesser,  H.  Abbasi,  C.  Gohlke,
+     quantum-state  representation  by  restoring  symmetry,                             and  T.  E.  Oliphant,  Array  programming  with  NumPy,
+     Journal of Physics: Condensed Matter 33, 174003 (2021).                             Nature 585 (2020).
+[31]Y.  Nomura  and  M.  Imada,  Dirac-type  nodal  spin  liq-                     [48]P.  Virtanen,  R.  Gommers,  T.  E.  Oliphant,  M.  Haber-
+     uid  revealed  by  reﬁned  quantum  many-body  solver  us-                          land,  T.  Reddy,  D.  Cournapeau,  E.  Burovski,  P.  Pe-
+     ing neural-network wave function, correlation ratio, and                            terson,  W.  Weckesser,  J.  Bright,  S.  J.  van  der  Walt,
+     level spectroscopy, Physical Review X 11, 10.1103/phys-                             M. Brett, J. Wilson, K. J. Millman, N. Mayorov, A. R. J.
+     revx.11.031034 (2021).                                                              Nelson, E. Jones, R. Kern, E. Larson, C. J. Carey, ˙I. Po-
+[32]L. Capriotti and S. Sorella, Spontaneous plaquette dimer-                            lat,  Y. Feng,  E. W. Moore,  J. VanderPlas,  D. Laxalde,
+     ization in the j1−−j2 heisenberg model, Phys. Rev. Lett.                            J. Perktold, R. Cimrman, I. Henriksen, E. A. Quintero,
+     84 (2000).                                                                          C.  R.  Harris,  A.  M.  Archibald,  A.  H.  Ribeiro,  F.  Pe-
+[33]R.  R.  P.  Singh,  Z.  Weihong,  C.  J.  Hamer,  and  J.  Oit-                      dregosa,  P.  van  Mulbregt,  and  SciPy  1.0  Contributors,
+     maa, Dimer order with striped correlations in the J1−j2                             SciPy 1.0:  Fundamental Algorithms for Scientiﬁc Com-
+     heisenberg model, Phys. Rev. B 60 (1999).                                           puting in Python, Nature Methods 17 (2020).

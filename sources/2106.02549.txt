@@ -1,0 +1,1232 @@
+         Detect the Interactions that Matter in Matter:
+         Geometric Attention for Many-Body Systems
+
+
+
+
+                       Thorben Frank                                       Stefan Chmiela
+                 Machine Learning Group                               Machine Learning Group
+               Technische Universität Berlin                        Technische Universität Berlin
+                   10587 Berlin, Germany                               10587 Berlin, Germany
+                                                                       stefan@chmiela.com
+
+
+                                                    Abstract
+
+          Attention mechanisms are developing into a viable alternative to convolutional lay-
+          ers as elementary building block of NNs. Their main advantage is that they are not
+          restricted to capture local dependencies in the input, but can draw arbitrary connec-
+          tions. This unprecedented capability coincides with the long-standing problem of
+          modeling global atomic interactions in molecular force ﬁelds and other many-body
+          problems. In its original formulation, however, attention is not applicable to the
+          continuous domains in which the atoms live. For this purpose we propose a variant
+          to describe geometric relations for arbitrary atomic conﬁgurations in Euclidean
+          space that also respects all relevant physical symmetries. We furthermore demon-
+          strate, how the successive application of our learned attention matrices effectively
+          translates the molecular geometry into a set of individual atomic contributions
+          on-the-ﬂy.
+
+1    Introduction
+
+Atomistic modeling relies on long-time scale molecular dynamics (MD) simulations to reveal how
+experimentally observed macroscopic properties of a system emerge from interactions on the micro-
+scopic scale [1]. The predictive accuracy of such simulations is determined by the accuracy of the
+interatomic forces that drive them. Traditionally, these forces are either obtained from exceedingly
+approximate mechanistic force ﬁelds (FF) or accurate, but computationally prohibitive ab initio
+electronic structure calculations. A new crop of machine-learning (ML) based FFs have now started
+to bridge the gap between those two worlds, by exploiting statistical dependencies that are not
+accessible to either method [2–23].
+A key obstacle that ML-FFs face is the efﬁcient treatment of global interactions. The combinatorial
+explosion of (many-body) interactions makes it impractical to take all interactions into consideration,
+which is why most current models resort to message passing (MP) schemes to localize interactions
+around each atom1  [8, 11, 12, 17, 24–28].   MP is a generalization of convolutions to irregular
+domains [29] such as molecular graphs that reduces the parametric complexity of the model by
+making local information reusable.  While it is true that each atom interacts most strongly with
+its immediate neighbors, all interaction lengths have to be considered for a physically meaningful
+inductive bias [30–32].
+To that end, attention mechanisms [33] offer a promising avenue to model both, local and global
+interactions with equal accuracy. In contrast to MP schemes, attention mechanisms can be selective
+with regard to the interactions they consider [34], which allows modeling non-trivial global interac-
+tions [35]. In its original formulation, self-attention is insufﬁcient for modeling atomic interactions in
+
+   1A stacking of MP layers allows mean-ﬁeld interactions between neighborhoods.
+
+
+Preprint. Under review.
+the Euclidean space as they are either insensitive to geometric structure [34, 36] or lack invariance
+w. r. t. most fundamental symmetries [37–41] (see appendix A). We take this as a motivation to
+propose GEOMATT, an attention mechanism that is capable of taking the full geometric information
+into account, while respecting the relevant physical symmetries. This is achieved by deﬁning attention
+coefﬁcients that approximate overlap integrals over an atomic density, thus naturally incorporating
+the geometry of Euclidean space. Complex many-body interactions are described via higher-order
+correlations of the same overlap integrals. To the best of our knowledge, GEOMATT is the ﬁrst purely
+attention based model for molecular FFs.
+
+2    Geometric Attention
+
+One of the major strengths of attention mechanisms lies in their ﬂexibility regarding the input
+size, while only extracting the most relevant parts of information [34].  This would allow them to
+reduce the computational demand of the aggregation step used in MP, without imposing a unphysical
+partitioning of quantum mechanical observables into localized atomic contributions.  Given some
+sequence of input feature vectors{f1,..., fn} with fk∈ RD, performing self-attention on the features
+corresponds to calculating pairwise attention coefﬁcients as
+
+                                                αij =A (Qfi,Kfj),                                                          (1)
+
+whereA : RF× RF→ R is some arbitrary function that yields a scalar output andQ,K∈ RF×D.
+By assigning different coefﬁcients to each pair of features, an attention mechanism can be selective
+towards the interactions it considers to be more important.
+Attention mechanisms have been originally developed to operate on discrete domains, e.g. a ﬁxed
+grid of pixels in an image.  In that application, the structural relationship between the features is
+provided implicitly by maintaining a consistent representation across all data. Instead, we consider
+systems of atoms that can freely move in space and interact with each other, which requires an explicit
+incorporation of the structural information, because the attention mechanism itself has no sense of
+any spatial relationships (see appendix B).
+
+2.1    Atomic interactions via overlap-integrals
+
+Our variant of attention is inspired by the lin-
+ear combination of atomic orbitals (LCAO) ap-
+proach, which has its origin in quantum chem-
+istry [42, 43].  A key characteristic of LCAOs
+is the use of atom-centered basis functions that
+increasingly overlap as atoms get closer. By ex-
+pressing the attention weights in terms of these
+overlap integrals, we retain the exact geometric
+relationships between atoms.
+The starting point is a densityρ(x) : R3→ R                  Figure 1: Atomic density and overlap functions.
+over space, which we deﬁne as                                The densityρ(x) in R2 for RBFs centered at posi-
+                                                             tions{x1, x2, x3} (left) and the resulting overlap
+                        Nv∑                                  functions in red (right) along the white arrows.
+              ρ(x) =         Φ(x− xn),              (2)
+                        n=1
+
+where Φ(x− xn) are basis functions centered at the atomic positions{xn}Nvn=1.  Motivated by
+the LCAO approach we choose radial basis functions (RBFs) as basis functions Φ(x− xn)  =
+exp(−γ|x− xn|2) with width parameterγ and Euclidean distance|·|. An example for a resulting
+density is shown in Fig. 1. One can now associate a scalar with each atomic pair
+                                                  ∫
+                                  I(xi, xj) =
+                                                    R3 Φ(y− xi)Φ(xj− y) dy,                                         (3)
+which describes the overlap between atomic basis functions at positions xi and xj. We will refer to
+Eq. (3) as the overlap integral.
+
+
+                                                            2
+2.2    Self-attention as geometric routing
+
+Solely using the overlap of atomic functions as attention weights would however not yield an
+expressive model.  Thus, we must endow the attention mechanism with the ability to shape the
+response of the overlap integral depending on the training data. For that purpose, we adopt the idea
+of trainable queryQ∈ RFI×L and keyK∈ RFI×L matrices in transformer attention [35] to enable
+learnable transformations of the initial atomic basis functions.
+
+Riemann sum approximation    The ﬁrst step is to approximate the integral from Eq. (3) as Riemann
+sum
+                                                           ∞∑
+                              I(xi, xj) =   lim                Φ(µl− xi)Φ(xj−µl),                                  (4)
+                                              ∆d→0 ∆d     l=1
+
+with discretization pointsµl∈ R3 and ∆d is a volume in R3. If we chose the discretization points
+to lie along the vector dij = xi− xj (white arrows in Fig. 1), the integral becomes effectively one
+dimensional, withµl∈ R and ∆d∈ R being the spacing between discretization points.  Further
+assuming a ﬁnite number of points{µl}Ll=1, the Riemann sum approximation can be rewritten as
+
+                                         I(xi, xj)≈ ∆d⟨ˆΦ(0), ˆΦ(dij)⟩                                                  (5)
+
+where ˆΦ∈ RL is the discretized version of Φ withl-th entry ˆΦl(·) = Φ(·−µl) anddij  =|dij|.
+Thus, one can replace the overlap integral by an inner product (see appendix D for more details).
+
+Self-attention    Next, we deﬁne the attention matrix as a parametrized version of the inner product
+approximation from above,
+
+                                         α(2)ij   = ∆d⟨QˆΦ(0),K ˆΦ(dij)⟩,                                                 (6)
+involving the query and key matrices. The inner product from Eq. (6) is the sum ofFI inner products
+of the form⟨ˆΦ(0),On ˆΦ(dij)⟩, whereOn  = qTnkn∈ RL×L is the outer product of then-th row
+vector ofQ∈ RFI×L andK∈ RFI×L. It can be interpreted as a discrete operator which yields the
+overlap of the two basis functions atn points (see appendix E). This operation takes the role of the
+trainable neighborhood convolution ﬁlters in MP-based FFs [11, 17, 44, 45] and allows us to model
+complex quantum interactions that go far beyond overlaps of plain RBFs.
+
+Geometric routing    This deﬁnition of the attention matrix gives pairwise coefﬁcients which are
+purely based on the atomic positions in space.  In order to distinguish different atomic types, we
+deﬁne the aggregation function for thei-th atom as
+
+                                                                 Nv∑
+                                           Agg(i) := v′i =           α(2)ij vj.                                                    (7)
+                                                                j=1
+
+In the equation above the attention coefﬁcientsα(2)ij ∈ R can also be understood as a geometric
+routing between atoms, where vj∈ RFv is the atom type dependent embedding for thej-th atom
+and v′i∈ RFv is the updated embedding of thei-th atom.
+
+2.3    Higher-order attention
+
+Atomic  interactions  arise  from  the  dynamics
+of individual electrons around each nuclei, that
+can result in highly involved effective interac-
+tions between atoms [46]. Up to here, we have                Figure 2: Construction of higher-order interac-
+only focused on point-wise interactions between              tions. Illustration of two- and three-body terms for
+atoms, which is enough to describe some (e.g.                a systems of three atoms in space.
+electrostatic interactions), but not all types of
+important effects. However, an attention mecha-
+nism can only faithfully describe quantum interactions if it is able to model higher-order interactions
+like dipole interactions between polarized bonds or even more complex multipole interactions [47].
+
+
+                                                            3
+Figure 3: Geometric expressivity of high-order attention. The ﬁgure shows different shapes that
+are indistinguishable by (a) only using pairwise distances{d1n} or (b) pairwise distances and angles
+{∠d1nd1m} from the perspective of the reference atomv1 (central atom). On right hand side, the
+resulting embedding forv1 is depicted when aggregating its neighborhood with different aggregation
+schemes (standard MP and geometric attention of orderk).  The aggregation operation has been
+trained by building a classiﬁer based on the embedding v1, where only a single aggregation step and
+a single attention matrix of orderk were used. Geometries were taken from [48].
+
+
+We incorporate higher-order correlations by a simple yet effective diffusion scheme. Our starting
+point is the parametrized kernel of the overlap integral
+
+                                        F(2)ov (xi, xj)≈QˆΦ(0)◦K ˆΦ(dij),                                               (8)
+
+whereF(2)ov (xi, xj)∈ RFI  and "◦" denotes the element-wise product. It should be noted that this is
+only an approximation, as we operate on a ﬁnite number of discretization points. Starting from the
+two-body overlap function we deﬁne higher order attention coefﬁcients recursively such that
+
+                        α(k)ij   =I(k)(xi, xj) = ∆d⟨F(k−1)ov     (xi, xm),F(2)ov (xm, xj)⟩,                          (9)
+with
+
+                                                  Nv∑
+                            F(k)ov  (xi, xj) =         F(k−1)ov     (xi, xm)◦F(2)ov (xm, xj),                              (10)
+                                                 m=1
+fork≥ 3.  An ablation study that underlines the beneﬁt of higher order attention coefﬁcients for
+quantum interactions can be found in appendix G. For illustrational purposes we continue by giving
+the speciﬁc example for three-body correlations.
+
+Example: third-order attention    The three-body overlap function is given as
+
+                                                   Nv∑
+                              F(3)ov (xi, xj) =         F(2)ov (xi, xm)◦F(2)ov (xm, xj),                                (11)
+                                                  m=1
+which can be understood as the correlation between atoms at xi and xj givenNv atoms at positions
+{xm}. The corresponding three-body correlator is given as
+
+                                                          Nv∑
+                       α(3)ij   =I(3)(xi, xj) = ∆d             ⟨F(2)ov (xi, xm),F(2)ov (xm, xj)⟩.                      (12)
+                                                         m=1
+For only three atoms in total the three-body overlap function between atoms at x1 and x3 reads
+
+                  F(3)ov (x1, x3) = const◦F(2)ov (x1, x3) +F(2)ov (x1, x2)◦F(2)ov (x2, x3).                 (13)
+Thus, it is deﬁned as sum of a scaled two-body term (left in Fig. 2) between atoms at x1 and x3 and
+the overlap of two two-body terms of atom pairs (x1, x2) and (x2, x3), respectively (right in Fig. 2).
+
+
+                                                              4
+Figure 4:  The architecture of GEOMATT and its building blocks.  Multiple streams yield atom
+embeddings which are concatenated and then used to predict atomic contributions.  Within each
+stream, atomic interactions are represented by the interaction module, which couples the atoms based
+on the geometric attention matrix of orderk.
+
+
+Evaluation: geometry classiﬁcation    FormallyN-body correlations can be written as
+
+                                             C(N) =f(x1,..., xN),                                                     (14)
+
+wheref(·) is an arbitrary function and xi is the position of thei-th body (e.g. the atom). Following
+statistical mechanics, is it possible to deﬁne correspondences between geometric shapes and certain
+correlation orders [48].  Two-body correlations are expressed in terms of pairwise distances dij,
+while three-body correlations are expressed as angles between pairs of distance vectors (dij, dik).
+Four-body correlations can be written in terms of dihedral angles which corresponds to three distance
+vectors sharing one spanning vector (dik, dkm, dmj). Comparing the distances forN-body correla-
+tions with the atom pairs in the overlap functions of orderk (see Eq. (10)), one ﬁnds a one-to-one
+correspondence between them.  Thus, we expect the attention matrix of orderk to be capable of
+expressing k-body correlations.  This is in contrast to standard MP layers that rely on pairwise
+distances and thus can only express two-body correlations in one step [44, 45, 49].
+Following Unke et al. [44], we verify this by constructing neighborhoods which can only be distin-
+guished in a single aggregation step when using three- (Fig. 3.a) or four-body correlations (Fig. 3.b).
+These examples feature a degenerate distance or a combination of a degenerate distance and angle
+distribution around a central, atomv1.  Based on its embedding v1 we train a classiﬁer to predict
+different shapes.  During training, its embedding is updated according to a standard MP step and
+compared to a geometric attention update of orderk as described in Eq. (7).
+Our results conﬁrm that a single MP step (using the SchNet architecture [11] as representative
+example), which corresponds to geometric attention of orderk = 2, fails to distinguish the shapesA1
+andA2. When increasing the correlation order tok = 3 the shapes are successfully distinguished
+(embeddings ofv1 in Fig. 3.a). Increasing the correlation order tok = 4, even shapes that only differ
+by dihedral angles are correctly classiﬁed (embedding ofv1 in Fig. 3.b).
+
+3    Network Architecture
+
+GEOMATT    An overview of the network architecture is depicted in Fig. 4. GEOMATT consists of
+NS streams with associated correlation orderk.  Each stream maps the initial, atom type speciﬁc
+embeddings{v(0)n } to ﬁnal atom embeddings{v(L)n } based on the inter atomic distances{dij}. The
+ﬁnal embeddings are concatenated along the stream dimension before two shared linear layers with
+intermediate shifted softplus function are applied to each atom embedding. The resulting outputs are
+Nv scalars which are summed up to yield the total energyE.
+
+
+                                                            5
+                               Stream k.    Each stream consists ofNL stacked interaction modules which successively update the
+                               atom embeddings based on the attention coefﬁcients. For each layer different attention coefﬁcients
+                               are calculated based on the interatomic distances using an attention module of orderk.
+
+                               Interaction.    In compact form, the interaction layer can be written as the aggregation step from
+                               Eq. (7) including a shared linear layer and residual connections
+
+                                                                    v(l+1)i       = v(l)i   +∑α(k)ij  (Wv(l)j   + b),                                         (15)
+                                                                                           j
+
+                               with attention coefﬁcientsα(k)ij ∈ R, weightsW∈ RFv×Fv and biasesb∈ RFv.
+
+                               Attention k.    From the interatomic distances the (k− 1) overlap modules construct lists of overlap
+                               functions. The resulting overlap functions are coupled as described in the section above depending
+                               on the speciﬁed correlation orderk.  Afterwards, the integral is evaluated using the inner product
+                               approximation from Eq. (9) which yields a coefﬁcientα(k)ij   for each atomic pair.
+
+                               Overlap.    The overlap block maps each interatomic distance to an overlap functions using two
+                               shared linear layers
+
+                                                               F(2)ov (xi, xj)≈ (QˆΦ(0) +q)◦ (K ˆΦ(dij) +k),                                   (16)
+
+                               whereQ,K∈ RFI×L andq,k∈ RFI  and ˆΦ(·)∈ RL.
+
+                               Training the network    The network is trained by minimizing a combined loss of energy and forces
+                               (see appendix C for details)
+
+                                                                                                 Nv∑
+                                                                L =ρ|E−Eref|2 +   1Nv                |∇riE−F refi |2,                                   (17)
+                                                                                                i=1
+                               using PyTorch [50] and Skorch [51] with the ADAM optimizer [52]. Here we choseρ = 0.01 for the
+                               trade-off parameter between energy and forces following the choice in other works [11, 17]. Each
+                               model is trained for 2000 epochs on 1k points (MD17) and 15k points (DNA), from which 20% are
+                               used for 5-fold cross validation. Then, each model is tested on the remaining points. Using a single
+                               Nvidia GeForce GTX 1080 GPU, our training times range from 3h to 6h on the MD17 dataset and
+                               26h on the DNA dataset. Detailed instructions that enable our results to be fully reproduced are given
+                               in appendix J.
+
+                               Hyper-parameters.    For our experiments we chose Fv  =  128 as atom embedding dimension,
+                               FI = 128/2(k−2) as inner product space dimension,NL = 3 layers per stream andNS = 3 streams
+                               with ordersk = 2 tok = 4. The discretization points{µl} are uniformly distributed in the interval
+                               I = [0, 5] with a spacing interval ∆d = 0.05 givingL = 100 discretization points. We choseγ = 20
+                               as RBF width parameter. An in detail discussion of the hyperparameter choice is in the appendix H.
+
+
+                               Table 1: Results on the MD17 benchmark. Mean absolute energy and force prediction errors (in
+                               kcal/mol and kcal/mol/ ˚A, respectively) for SchNet [11] and GEOMATT.
+
+
+
+
+
+
+
+
+
+
+
+                                                                                            6
+                        Aspirin     Benzene     Ethanol     Malonal-dehyde      Naphthalene     Salicyclicacid         Toluene     Uracil
+
+ SchNet         Energy    0.37        0.08        0.08        0.13          0.16          0.20         0.12      0.14
+               Forces     1.35        0.31        0.39        0.66          0.58          0.85         0.57      0.56
+
+GEOMATT     Energy        0.89        0.18        0.25        0.32          0.32          0.35         0.24      0.27
+               Forces     2.03        0.41        0.98        1.31          0.81          1.17         0.80      0.99
+Figure 5: Recovering covalent bonds. Comparison of the true covalent bond matrix, the pairwise
+distance matrix between all atoms and the magnitude of the second order attention coefﬁcientsα(2)ij
+in the ﬁrst layer for aspirin and benzene. The upper part of the ﬁgure shows the coefﬁcients for a
+network trained on aspirin and applied to aspirin. In the lower part the resulting coefﬁcients when the
+same network is transferred to benzene are shown. The diagonals of the attention matrices have been
+set to zero for illustrational purposes.
+
+4    Evaluation
+
+In order to demonstrate its applicability, we train GEOMATT on the MD17 dataset [7]2, which
+contains MD trajectories for small organic molecules with up to 21 atoms (see appendix I for
+details) and evaluate its performance for the prediction of energy and forces (see Tab. 1).  The
+achieved prediction performance is in line but less accurate than the results achieved with the SchNet
+network [11]. While some recently proposed architectures include an attention mechanism to improve
+the MP step [44], GEOMATT is the ﬁrst purely attention based model reaching competitive accuracy
+for molecular FFs (brief introduction into FFs is given in appendix C). Since the introduction of
+SchNet, new generations of MPNNs have been proposed reaching better results than SchNet, e.g.
+[17, 44, 49, 54]. However, we chose the SchNet architecture as our benchmark, because it represents
+one of the landmark MPNN models with a rather pure implementation of the core concept. Our core
+concept, the formulation in terms of atom centered basis functions, can similar to SchNet serve as a
+starting point for the development of a competitive full architecture that combines many of the recent
+modeling breakthroughs in the ﬁeld. We will now continue to use the trained models to demonstrate
+the properties that arise from the design choice for self-attention.
+
+4.1    Extracting meaningful atomic correlations
+
+Attention mechanisms are only able to generalize to new, unseen data, if they are able to extract
+meaningful correlations between features. Spurious dependencies due to noise or incompleteness of
+the training dataset should be ignored. While the meaningfulness of correlations is difﬁcult to judge
+in perceptual computer vision tasks for which attention was originally developed, the hierarchy of
+atomic interactions is well-known and can be used as reference for our application.
+
+Recovering covalent bonds    Covalent bonding is among the strongest types of interaction, which
+results from atoms sharing the charge density [55].  This bond type is easy to identify [56, 57],
+which is why we use it to guide our interpretation of the learned attention coefﬁcients. In our ﬁrst
+experiment, we show that GEOMATT is able to recover the covalent bonds in molecules without any
+prior knowledge. Fig. 5 shows the magnitude of the learned second order attention coefﬁcients for
+selected molecules from the MD17 dataset and compares it with the true chemical bonding patterns
+(attention matrices for all remaining MD17 molecules, layers and orders are shown in appendix
+K). Remarkably, our learned coefﬁcients are in excellent agreement with the expected chemical
+bonds (see Fig. 5). We note, that the bonding pattern can not be trivially deduced from the pairwise
+distance matrix between atoms, which becomes especially evident in the aspirin example in Fig. 5.
+
+
+   2Not to be confused with rMD17 [53], which uses different labels.
+
+
+                                                            7
+                               Table 2:  Transfer learning performance.  Resulting mean absolute energy and force prediction
+                               errors (in kcal/mol and kcal/mol/ ˚A, respectively) when transferring the network from a base (left) to
+                               a target molecule (right).
+
+
+
+
+
+
+
+                               This experiment shows that the model is able to automatically select the most important interactions
+                               in a molecule.  While this behavior might seem natural from a chemical perspective, there is no
+                               inherent reason for the network to act in a chemically meaningful way, instead of recovering spurious
+                               correlations between atom that just ﬁt the data.
+
+                               Transfer learning by geometric translation    Every aggregation based on the attention coefﬁcients
+                               α(k)ij   can be understood as a geometric routing, as it assigns a scalar to each atomic pair only based
+                               on the geometry and the chosen correlation orderk.  The stacking of multiple routing layers then
+                               corresponds to a geometric translation of the molecular structure into individual atomic contributions.
+                               Since our learned attention coefﬁcients reﬂect important physical interactions, we expect the geometric
+                               relationships to be transferable between molecules with similar structural components. Consequently,
+                               it should be sufﬁcient to only retrain the ﬁnal layers that follow the concatenated atomic embeddings
+                               (see Fig. 4). In our our tests, we observe good transferability between aspirin, benzene, naphthalene
+                               and toluene which all include benzene rings (see Tab. 2). There is a slight increase in the test errors
+                               that we attribute to the the fact that the network trained on the base molecule has no concept of the
+                               unique interactions that only appear in the respective target molecule. To support our claim, Fig. 5
+                               (bottom) shows the second order coefﬁcients for the transfer "aspirin→ benzene". There it can be
+                               readily veriﬁed that the second order attention matrix correctly identiﬁes the known C-C and C-H
+                               bonds on the target molecule. In particular generalizing from smaller (benzene) to larger molecules
+                               (naphthalene) offers a promising direction to model molecular structures that are usually out of scope
+                               for current architectures.
+
+                               Long-range interactions    Due to limited interaction length scales within small molecules, the
+                               MD17 data set is insufﬁcient to test our model’s ability to handle long-range interactions. We take this
+                               as a motivation to apply GEOMATT to reconstruct a FF for a molecular dimer – two cytosine-guanine
+                               (CG) base pairs (see appendix I for details).
+                               In this bigger system, additional global inter-molecular interactions (e.g. hydrogen bonds) appear
+                               alongside local intra-molecular interactions (e.g. (fully) covalent bonds) [58], as illustrated in Fig. 6.a.
+                               Hydrogen bonds constitute much weaker interactions and are signiﬁcantly harder to capture, but play
+                               a major role in the working of genetic code as they hold together the single strains in DNA [59, 60].
+                               Both types of interactions are well-deﬁned and serve as a sanity check for the predicted attention
+                               coefﬁcients.  Our attention matrices correctly identify the long-range hydrogen bond interactions
+                               (Fig. 6.b) and the covalent interactions (Fig. 6.c) in different layers.  This is strong evidence that
+                               GEOMATT is capable of describing local and global phenomena on equal footing.
+
+                               5    Limitations and Future Work
+
+                               The observed errors with GEOMATT are comparable but larger than those achieved with the latest
+                               generation of MPNNs architectures.  While geometric attention builds a path to a more complete
+                               description of many-body systems and consequently yields a physically meaningful model, future
+                               work should focus on closing the gap in performance. Since our current network design was build
+                               with the motivation to demonstrate the applicability and properties of the conceptual idea, there is a
+                               lot of room for improvements. To increase performance, possible next steps include the construction
+                               of atom type dependent basis functions and the encoding of angular dependencies, e.g. using Bessel
+                               functions as proposed in Ref. [54].
+                               Even though GEOMATT can already be applied to molecules with over 50 atoms (as demonstrated
+                               in the CG-CG interaction example), the quadratic scaling with the number of atoms ultimately
+
+
+                                                                                            8
+
+
+                       Aspirin → Benzene     Aspirin → Toluene     Benzene → Naphthalene     Toluene → Benzene
+GEOMATT     Energy              0.38                   0.80                     1.16                      0.21
+              Forces            1.45                   2.36                     3.97                      0.83
+Figure 6:  Representing long-range interactions.  (a) Molecular graphs of guanine and cytosine
+which interact via long range hydrogen bonds. (b) Magnitude of the learned second order attention
+coefﬁcients for a single GC base pair in the ﬁrst layer. The intra molecular couplings (green and blue
+squares) result in a block diagonal matrix where the model learns off-diagonal elements (interactions
+between molecules) which agree with the expected hydrogen bonds.  (c) On the left the ground
+truth chemical bonds for guanine (green) and cytosine (blue) compared to the learned second order
+attention matrices in the second layer.  Diagonal of the attention matrices has been set to zero for
+illustrational purposes.
+
+
+prohibits targeting signiﬁcantly larger systems. This performance bottleneck is inherent to attention
+mechanisms, but can be resolved using a growing selection of approximation techniques [61, 62].
+
+6    Related Work
+
+Continuous attention    In a different context, the generalization of attention mechanisms to contin-
+uous domains has been proposed before [38] and used to select regions of interest in images [39]. It
+differs to our approach in that a continuous attention representation over space is considered, rather
+than a pairwise attention matrix for which pairwise correlations are evaluated on the continuous
+domain. This conceptual difference makes continuous attention sensitive to fundamental physical
+symmetries, like translations and rotations, and therefore not applicable to our problem.
+
+Continuous convolution ﬁlters    Attention mechanisms are conceptually related to convolutional
+layers [63], which have previously been generalized to support continuous input features. Continuous
+convolutions address the problem that subtle changes in the atomic positions can not be captured
+with traditional discrete ﬁlters [11]. The attention mechanism proposed here can be regarded as a
+reformulation of the continuous convolution ﬁlter as an overlap integral of atom-centered functions,
+inspired by the concept of atomic basis functions in quantum chemistry.   In particular,  we see
+GEOMATT as a more consistent way to treat pairwise relationships, as they appear in many-body
+problems.
+
+Message Passing Neural Networks    MPNNs carry over many of the beneﬁts of convolutions to
+unstructured domains and have thus become one of the most promising approaches for the description
+of molecular properties. While earlier variants parametrize messages only in terms of inter-atomic
+distances [11, 17], more recent approaches also take angular information into account [44, 45, 54].
+However, despite the details that underlie the message construction, all current approaches use the
+same local partitioning of atomic environments.  Consequently, global information can only be
+transferred by using multiple local MP layers, which corresponds to a mean-ﬁeld coupling of atomic
+neighborhoods and thus an information bottleneck.
+
+Attention in point cloud segmentation    In the context of point cloud segmentation, approaches
+have been proposed that deﬁne attention, based on vertex positions in R3 [40, 41] thus also capturing
+structural information. Even though different attention architectures have been proposed, they share
+the dependence on the relative position vectors dij = xi− xj between vertices. While the resulting
+attention matrices are translational invariant, they lack rotational invariance, permutation invariance
+and symmetry under parity [54]. Similar to continuous attention, they are thus insufﬁcient for the
+description of many-body problems.
+
+
+                                                            9
+Graph Attention Networks    In graph attention networks (GANs), structural information is injected
+back by restricting the attention mechanism to the one-hop neighborhood of each vertex.  In its
+original formulation [34], graph attention (GAT) however only assumes binary edge features, which
+makes it impossible to encode geometric relationships between nodes. Follow up work extended the
+GAT mechanism to account for edge features as well [36], which could be chosen as the Euclidean
+distance between atoms. However, as is common for graph NNs, their architecture normalizes edge
+features which violates fundamental laws of Euclidean geometry. Consequently, GANs can not be
+applied to the problem of FF predictions.
+
+SE(3)-Transformers    In Ref. [64], a transformer that is invariant to translation and equivariant
+w. r. t. rotations in 3D is proposed, thus also obeying relevant symmetries in chemical systems. The
+SE(3) calculates attention coefﬁcients are based on vertex embeddings which represent the individual
+local neighborhoods. These coefﬁcients are then embedded into a traditional MP step. Our approach
+also yields attention coefﬁcients that explicitly depend on the geometric relation between individual
+atoms, but we completely dispense with the MP procedure and only focus on the attention mechanism.
+In addition our approach uses atom-centered basis functions inspired by LCAOs, which are not
+considered by the SE(3) network.
+
+7    Conclusion
+
+In this work, we presented an attention mechanism that can model local and global dependencies of
+atomic conﬁgurations in Euclidean space. In contrast to current approaches our variant takes the full
+geometric information into account, while respecting relevant physical symmetries of many-body
+systems. This is done by deﬁning attention coefﬁcients, that parametrize overlap integrals between
+atom-centered basis functions, thus naturally incorporating the geometric relationships between
+atoms.
+We tested GEOMATT in a variety of experiments including the MD17 benchmark for molecular
+FFs and nuclear base pair interactions. We showed, that the learned attention mechanism correctly
+identiﬁes  both,  strong  short-range  and  weak  long-range  interactions  suggesting  that  it  extracts
+meaningful  physical  correlations  during  training.   Having  a  trained  model  at  hand  that  makes
+predictions based on the correct physical interactions allows for transferability between different
+molecular structures, which we also illustrated in the experiments.
+In a broader context, our work falls into the category of approaches which can help to reduce the
+vast computational complexity of molecular simulations. This can pave the way to novel drug and
+material designs. Accurately modeling atomic and molecular interactions can also contribute to the
+long standing goal of modeling protein folding with chemical accuracy.
+
+8    Acknowledgements
+
+The authors would like to thank Klaus-Robert Müller and Oliver Unke for helpful remarks and
+discussion.  All authors acknowledge support by the Federal Ministry of Education and Research
+(BMBF) for BIFOLD (01IS18037A). Correspondence should be addressed to SC.
+
+References
+ [1]  Mark E Tuckerman. Ab initio molecular dynamics: basic concepts, current trends and novel
+      applications. J. Phys. Condens. Matter, 14(50):R1297, 2002.
+ [2]  Jörg  Behler  and  Michele  Parrinello.    Generalized  neural-network  representation  of  high-
+      dimensional potential-energy surfaces. Phys. Rev. Lett., 98(14):146401, 2007.
+ [3]  Albert P Bartók, Mike C Payne, Risi Kondor, and Gábor Csányi.  Gaussian Approximation
+      Potentials: the accuracy of quantum mechanics, without the electrons. Phys. Rev. Lett., 104(13):
+      136403, 2010.
+ [4]  Jörg Behler.   Atom-centered symmetry functions for constructing high-dimensional neural
+      network potentials. J. Chem. Phys., 134(7):074106, 2011.
+
+
+                                                          10
+ [5]  Albert P Bartók, Risi Kondor, and Gábor Csányi. On representing chemical environments. Phys.
+      Rev. B, 87(18):184115, 2013.
+ [6]  Zhenwei Li, James R Kermode, and Alessandro De Vita. Molecular dynamics with on-the-ﬂy
+      machine learning of quantum-mechanical forces. Phys. Rev. Lett., 114(9):096405, 2015.
+ [7]  Stefan Chmiela, Alexandre Tkatchenko, Huziel E Sauceda, Igor Poltavsky, Kristof T Schütt,
+      and Klaus-Robert Müller.  Machine learning of accurate energy-conserving molecular force
+      ﬁelds. Sci. Adv., 3(5):e1603015, 2017.
+ [8]  Kristof  T  Schütt,  Farhad  Arbabzadah,  Stefan  Chmiela,  Klaus  R  Müller,  and  Alexandre
+      Tkatchenko. Quantum-chemical insights from deep tensor neural networks. Nat. Commun., 8
+      (1):1–8, 2017.
+ [9]  Michael Gastegger, Jörg Behler, and Philipp Marquetand. Machine learning molecular dynamics
+      for the simulation of infrared spectra. Chem. Sci., 8(10):6924–6935, 2017.
+[10]  Stefan Chmiela, Huziel E. Sauceda, Klaus-Robert Müller, and Alexandre Tkatchenko. Towards
+      exact molecular dynamics simulations with machine-learned force ﬁelds. Nat. Commun., 9(1):
+      3887, 2018. doi: 10.1038/s41467-018-06169-2.
+[11]  Kristof T Schütt, Huziel E Sauceda, P-J Kindermans, Alexandre Tkatchenko, and K-R Müller.
+      SchNet – a deep learning architecture for molecules and materials.  J. Chem. Phys., 148(24):
+      241722, 2018.
+[12]  Justin Gilmer, Samuel S Schoenholz, Patrick F Riley, Oriol Vinyals, and George E Dahl. Neural
+      message passing for quantum chemistry.  In International Conference on Machine Learning,
+      pages 1263–1272. Pmlr, 2017.
+[13]  Justin S Smith, Olexandr Isayev, and Adrian E Roitberg. ANI-1: an extensible neural network
+      potential with DFT accuracy at force ﬁeld computational cost.  Chem. Sci., 8(4):3192–3203,
+      2017.
+[14]  Nicholas Lubbers, Justin S Smith, and Kipton Barros.  Hierarchical modeling of molecular
+      energies using a deep neural network. J. Chem. Phys., 148(24):241715, 2018.
+[15]  Martin Stöhr, Leonardo Medrano Sandonas, and Alexandre Tkatchenko. Accurate many-body
+      repulsive potentials for density-functional tight-binding from deep tensor neural networks. J.
+      Phys. Chem. Lett., 11:6835–6843, 2020.
+[16]  Felix A Faber, Anders S Christensen, Bing Huang, and O Anatole von Lilienfeld. Alchemical
+      and structural distribution based representation for universal quantum machine learning.  J.
+      Chem. Phys., 148(24):241717, 2018.
+[17]  Oliver T Unke and Markus Meuwly. PhysNet: A neural network for predicting energies, forces,
+      dipole moments, and partial charges. J. Chem. Theory Comput., 15(6):3678–3693, 2019.
+[18]  Anders S Christensen, Lars A Bratholm, Felix A Faber, and O Anatole von Lilienfeld. FCHL
+      revisited: faster and more accurate quantum machine learning. J. Chem. Phys., 152(4):044107,
+      2020.
+[19]  Oliver T Unke, Stefan Chmiela, Huziel E Sauceda, Michael Gastegger, Igor Poltavsky, Kristof T
+      Schütt, Alexandre Tkatchenko, and Klaus-Robert Müller. Machine learning force ﬁelds. arXiv
+      preprint arXiv:2010.07067, 2020.
+[20]  Yaolong Zhang, Ce Hu, and Bin Jiang. Embedded Atom Neural Network Potentials: efﬁcient
+      and accurate machine learning with a physically inspired representation. J. Phys. Chem. Lett.,
+      10(17):4962–4967, 2019.
+[21]  Silvan Käser, Oliver Unke, and Markus Meuwly.   Reactive dynamics and spectroscopy of
+      hydrogen transfer from neural network-based reactive potential energy surfaces. New J. Phys.,
+      22:55002, 2020.
+[22]  Frank Noé, Alexandre Tkatchenko, Klaus-Robert Müller, and Cecilia Clementi.   Machine
+      learning for molecular simulation. Annu. Rev. Phys. Chem., 71:361–390, 2020.
+
+
+                                                         11
+[23]  O Anatole von Lilienfeld, Klaus-Robert Müller, and Alexandre Tkatchenko. Exploring chemical
+      compound space with quantum-based machine learning. Nat. Rev. Chem., 4(7):347–358, 2020.
+[24]  Franco Scarselli, Marco Gori, Ah Chung Tsoi, Markus Hagenbuchner, and Gabriele Monfardini.
+      The graph neural network model. IEEE Trans. Neural Netw., 20(1):61–80, 2008.
+[25]  David K Duvenaud, Dougal Maclaurin, Jorge Iparraguirre, Rafael Bombarell, Timothy Hirzel,
+      Alán Aspuru-Guzik,  and Ryan P Adams.   Convolutional networks on graphs for learning
+      molecular ﬁngerprints. In Adv. Neural Inf. Process. Syst., pages 2224–2232, 2015.
+[26]  Steven Kearnes, Kevin McCloskey, Marc Berndl, Vijay Pande, and Patrick Riley. Molecular
+      graph convolutions: moving beyond ﬁngerprints. J. Comput. Aided Mol. Des., 30(8):595–608,
+      2016.
+[27]  Nathaniel Thomas, Tess Smidt, Steven Kearnes, Lusann Yang, Li Li, Kai Kohlhoff, and Patrick
+      Riley. Tensor ﬁeld networks: rotation-and translation-equivariant neural networks for 3D point
+      clouds. arXiv preprint arXiv:1802.08219, 2018.
+[28]  Jan Hermann, Zeno Schätzle, and Frank Noé. Deep-neural-network solution of the electronic
+      Schrödinger equation. Nat. Chem., 12(10):891–897, 2020.
+[29]  Masashi Tsubaki and Teruyasu Mizoguchi. On the equivalence of molecular graph convolution
+      and molecular wave function with poor basis set. Adv. Neural Inf. Process. Syst., 33, 2020.
+[30]Alexandre Tkatchenko and Matthias Schefﬂer. Accurate molecular van der Waals interactions
+      from ground-state electron density and free-atom reference data.   Phys. Rev. Lett., 102(7):
+      073005, 2009.
+[31]  Alexandre Tkatchenko, Robert A DiStasio Jr, Roberto Car, and Matthias Schefﬂer. Accurate and
+      efﬁcient method for many-body van der waals interactions. Phys. Rev. Lett., 108(23):236402,
+      2012.
+[32]  Huziel  E  Sauceda,  Valentin  Vassilev-Galindo,  Stefan  Chmiela,  Klaus-Robert  Müller,  and
+      Alexandre Tkatchenko.   Dynamical strengthening of covalent and non-covalent molecular
+      interactions by nuclear quantum effects at ﬁnite temperature. Nat. Commun., 12(1):1–10, 2021.
+[33]  Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translation by jointly
+      learning to align and translate. arXiv preprint arXiv:1409.0473, 2014.
+[34]  Petar Velickovic, Guillem Cucurull, Arantxa Casanova, Adriana Romero, Pietro Lio, and Yoshua
+      Bengio. Graph attention networks. arXiv preprint arXiv:1710.10903, 2017.
+[35]  Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez,
+      Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. arXiv preprint arXiv:1706.03762,
+      2017.
+[36]  Liyu Gong and Qiang Cheng.  Exploiting edge features for graph neural networks.  In Proc.
+      IEEE Comput. Soc. Conf. Comput. Vis. Pattern Recognit., pages 9211–9219, 2019.
+[37]  Ming Zeng, Haoxiang Gao, Tong Yu, Ole J Mengshoel, Helge Langseth, Ian Lane, and Xiaobing
+      Liu.   Understanding and improving recurrent networks for human activity recognition by
+      continuous attention. In Proceedings of the 2018 ACM International Symposium on Wearable
+      Computers, pages 56–63, 2018.
+[38]  André  FT  Martins,  António  Farinhas,  Marcos  Treviso,  Vlad  Niculae,  Pedro  MQ  Aguiar,
+      and Mário AT Figueiredo.   Sparse and continuous attention mechanisms.   arXiv preprint
+      arXiv:2006.07214, 2020.
+[39]  António Farinhas, André FT Martins, and Pedro MQ Aguiar.  Multimodal continuous visual
+      attention mechanisms. arXiv preprint arXiv:2104.03046, 2021.
+[40]  Lei  Wang,  Yuchun  Huang,  Yaolin  Hou,  Shenman  Zhang,  and  Jie  Shan.   Graph  attention
+      convolution for point cloud semantic segmentation. In Proc. IEEE Comput. Soc. Conf. Comput.
+      Vis. Pattern Recognit., pages 10296–10305, 2019.
+
+
+                                                          12
+[41]  Jiancheng Yang, Qiang Zhang, Bingbing Ni, Linguo Li, Jinxian Liu, Mengdie Zhou, and Qi Tian.
+      Modeling point clouds with self-attention and gumbel subset sampling. In Proc. IEEE Comput.
+      Soc. Conf. Comput. Vis. Pattern Recognit., pages 3323–3332, 2019.
+
+[42]  John E Lennard-Jones.  The electronic structure of some diatomic molecules.  J. Chem. Soc.,
+      Faraday Trans., 25:668–686, 1929.
+
+[43]  Linus Pauling et al.  The bature of the chemical bond, volume 260.  Cornell university press
+      Ithaca, NY, 1960.
+
+[44]  Oliver T Unke, Stefan Chmiela, Michael Gastegger, Kristof T Schütt, Huziel E Sauceda, and
+      Klaus-Robert Müller. SpookyNet: learning force ﬁelds with electronic degrees of freedom and
+      nonlocal effects. arXiv preprint arXiv:2105.00304, 2021.
+
+[45]  Kristof T Schütt, Oliver T Unke, and Michael Gastegger.  Equivariant message passing for
+      the prediction of tensorial properties and molecular spectra. arXiv preprint arXiv:2102.03150,
+      2021.
+
+[46]  Max Born and Robert Oppenheimer. Zur quantentheorie der molekeln. Ann. Phys., 389(20):
+      457–484, 1927.
+
+[47]  Brandon Anderson, Truong-Son Hy, and Risi Kondor. Cormorant: covariant molecular neural
+      networks. arXiv preprint arXiv:1906.04015, 2019.
+
+[48]  Sergey N Pozdnyakov, Michael J Willatt, Albert P Bartók, Christoph Ortner, Gábor Csányi, and
+      Michele Ceriotti. Incompleteness of atomic structure representations. Phys. Rev. Lett., 125(16):
+      166001, 2020.
+
+[49]  Simon Batzner, Tess E Smidt, Lixin Sun, Jonathan P Mailoa, Mordechai Kornbluth, Nicola
+      Molinari, and Boris Kozinsky. SE (3)-equivariant graph neural networks for data-efﬁcient and
+      accurate interatomic potentials. arXiv preprint arXiv:2101.03164, 2021.
+
+[50]  Adam Paszke, Sam Gross, Soumith Chintala, Gregory Chanan, Edward Yang, Zachary DeVito,
+      Zeming Lin, Alban Desmaison, Luca Antiga, and Adam Lerer.  Automatic differentiation in
+      PyTorch. In Nips-w, 2017.
+
+[51]  Marian Tietz, Thomas J. Fan, Daniel Nouri, Benjamin Bossan, and skorch Developers. skorch:
+      A scikit-learn compatible neural network library that wraps PyTorch, July 2017. URL https:
+      //skorch.readthedocs.io/en/stable/.
+
+[52]  Diederik P Kingma and Jimmy Ba. Adam: a method for stochastic optimization. arXiv preprint
+      arXiv:1412.6980, 2014.
+
+[53]  Anders S Christensen and O Anatole von Lilienfeld.  On the role of gradients for machine
+      learning of molecular energies and forces. Machine Learning: Science and Technology, 1(4):
+      045018, 2020.
+
+[54]  Johannes Klicpera, Janek Groß, and Stephan Günnemann.  Directional message passing for
+      molecular graphs. arXiv preprint arXiv:2003.03123, 2020.
+
+[55]  Richard FW Bader and Hanno Essén.  The characterization of atomic interactions.  J. Chem.
+      Phys., 80(5):1943–1960, 1984.
+
+[56]  Brian S Furniss.  Vogel’s textbook of practical organic chemistry.  Pearson Education India,
+      1989.
+
+[57]Werner Kutzelnigg. Einführung in die theoretische chemie. 2002.
+
+[58]  George A Jeffrey and George A Jeffrey.  An introduction to hydrogen bonding, volume 12.
+      Oxford university press New York, 1997.
+
+[59]Simon Wain-Hobson. The third bond.        Nature, 439(7076):539–539, 2006.
+
+
+                                                         13
+Figure 7: Invariant geometries. The ﬁgure shows four invariant geometric arrangements of atoms
+which give the same value        O for some chemical observableO. Same atomic types have the same
+color.
+
+
+[60]  Tushar van der Wijst, Célia Fonseca Guerra, Marcel Swart, and F Matthias Bickelhaupt. Perfor-
+      mance of various density functionals for the hydrogen bonds in DNA base pairs. Chem. Phys.
+      Lett., 426(4-6):415–421, 2006.
+[61]  Krzysztof Choromanski, Valerii Likhosherstov, David Dohan, Xingyou Song, Andreea Gane,
+      Tamas Sarlos, Peter Hawkins, Jared Davis, Afroz Mohiuddin, Lukasz Kaiser, et al. Rethinking
+      attention with performers. arXiv preprint arXiv:2009.14794, 2020.
+[62]  Yunyang Xiong, Zhanpeng Zeng, Rudrasis Chakraborty, Mingxing Tan, Glenn Fung, Yin Li,
+      and Vikas Singh. Nyströmformer: a Nystrüm-based algorithm for approximating self-attention.
+      arXiv preprint arXiv:2102.03902, 2021.
+[63]  Jean-Baptiste Cordonnier, Andreas Loukas, and Martin Jaggi.  On the relationship between
+      self-attention and convolutional layers. arXiv preprint arXiv:1911.03584, 2019.
+[64]  Fabian B Fuchs, Daniel E Worrall, Volker Fischer, and Max Welling. Se (3)-transformers: 3d
+      roto-translation equivariant attention networks. arXiv preprint arXiv:2006.10503, 2020.
+[65]  John P Perdew, Kieron Burke, and Matthias Ernzerhof. Generalized gradient approximation
+      made simple. Phys. Rev. Lett., 77(18):3865, 1996.
+
+A    Physical Symmetries
+
+As it has been argued before the prediction of chemical observables has to obey certain symmetries
+and invariances, that arise from the fundamental laws of physics [54]. The most important ones are
+translational (green arrow in Fig. 7) and rotational symmetry (orange arrow in Fig. 7) as well as
+permutation invariance (yellow arrow in Fig. 7). Note that permutation invariance should only hold
+for the exchange of identical atoms.
+In the current work, translational and rotational invariance are ensured by the choice of RBFs as
+atom-centered basis functions and integration along the relative distance vector connecting pairs
+of atoms.  The aggregation step (compare Eq. (7)) in terms of the self-attention matrix ensures
+permutation invariance.
+
+B    Traditional self-attention for geometric systems
+
+Lets start by recalling the deﬁnition of self-attention from the main text before we set up a minimal
+example of a geometry dependent quantum systems which we then use to illustrate why standard
+self-attention is insufﬁcient for its description.
+Performing self-attention on the features{f1,...,fN} withfk∈ RF  corresponds to calculating
+pairwise attention coefﬁcients as
+                                               αij =A (Qfi,Kfj),                                                        (18)
+
+
+                                                          14
+Figure 8: Self-attention is unaware of geometric changes. The ﬁgure shows the potential energy
+of two atoms as a function of the interatomic distance.  The energiesE1 andE2 are the energies
+for two different atomic conﬁgurations with interatomic distancesd1 andd2, respectively.  When
+attention coefﬁcients are deﬁned in the traditional way as described in Eq. (18) both conﬁgurations
+result in the same attention matrix (see Eq. (19)-Eq. (22)).
+
+
+where A  : RF× RF → R  is some arbitrary function and Q,K ∈ RF×D  are trainable linear
+transformations.
+We assume two different atoms, which have atoms type speciﬁc embeddings v1, v2∈ RF  and are
+located at positions x1, x2∈ R3. In the simple case of two atoms only, the potential energy can be
+written as a function of the distanceE(d) withd =|x1− x2|, which results in a green curve like the
+one depicted in Fig. 8.
+Choosing the inner product for functionA in Eq. (18) the attention matrixα forN  = 2 different
+atoms has in total 22 = 4 entries, which are given as
+                                                 α11 =⟨Qv1,Kv1⟩,                                                        (19)
+                                                 α12 =⟨Qv1,Kv2⟩,                                                        (20)
+                                                 α21 =⟨Qv2,Kv1⟩,                                                        (21)
+                                                 α22 =⟨Qv2,Kv2⟩.                                                        (22)
+As it can be readily veriﬁed the attention coefﬁcients above are independent of the atomic positions
+x1 and x2 such that, even for the simplest example of only two atoms in the system, any module
+based on this standard attention coefﬁcients will not be able to describe a curve as depicted in Fig. 8.
+More explicitly, all conﬁgurations in space will predict the same energy for the system as they share
+the same attention matrix.
+
+C    Potential energy surface and force ﬁelds
+
+The potential energy surface (PES) is a scalar ﬁeldE(R) that associates an energy to any conﬁgura-
+tion ofNv atom positions R ={ri}Ni=1 in R3. The corresponding forces are given as
+                                                     Fi =−∇riE,                                                             (23)
+where∇ri  is the gradient of the PES with respect to atom position ri.  The resulting force ﬁeld
+F ={Fi}Nvi=1 constitutes an important part for the calculation of molecular trajectories, which build
+a cornerstone for the exploration of molecular geometries and chemical reaction dynamics.
+
+D    Integral discretization
+
+To evaluate the overlap integral (Eq. (3) in the main text)∫
+
+                                   I(xi, xj) =
+                                                     R3 Φ(y− xi)Φ(xj− y) dy,                                       (24)
+with
+                                          Φ(y− xi) = exp(−γ|y− xi|).                                               (25)
+
+
+                                                             15
+we approximate it as a Riemann sum
+                                                            ∞∑
+                              I(xi, xj) =   lim∆d→0 ∆d          Φ(yl− xi)Φ(xj− yl),                                (26)
+                                                           l=1
+where{yl} are discretization points in R3 (note the different notation, using y instead ofµ as in the
+main text). We deﬁne the discretization points to lie on the vector dij = xi− xj pointing from atom
+at position xj to the atom at position xi such that
+
+                                                  yl = xj +µl dijdij,                                                          (27)
+
+weredij  =|dij|.  We useL equally spaced discretization steps of size ∆d, givingµl  = l× ∆d.
+Here,|·| denotes the Euclidean distance. Note that this form of discretization effectively reduces
+the dimension of the integral (24) from R3 to R.  Plugging in the discretization into the functions
+Φ(yl− xi) and Φ(xj− yl), respectively yields(
+                                                               ⏐⏐⏐⏐xj− xj−µl dij      ⏐⏐⏐⏐2)
+                                 Φ(xj− yl) = exp            −                    dij                                   (28)
+                                                         (     ⏐⏐⏐⏐−µl dij⏐⏐⏐⏐2)
+                                                 = exp      −         dij                                              (29)
+                                                         (
+                                                 = exp     −|−µl|2)                                                    (30)
+and                                                      (     ⏐⏐⏐⏐xi− xj−µl dij     ⏐⏐⏐⏐
+                                                                                      2)
+                                 Φ(xi− yl) = exp            −                    dij                                   (31)
+                                                         (     ⏐⏐⏐⏐dij[         ]⏐⏐⏐⏐2)
+                                                 = exp      −         1− µldij                                         (32)
+                                                         (     ⏐⏐⏐⏐dij[         ]⏐⏐⏐⏐2)
+                                                 = exp      −         1− µldij                                         (33)
+                                                         (
+                                                 = exp     −|dij−µl|2)                                                 (34)
+
+Due to the symmetry of the RBF Φ(xi− yl) = Φ(yl− xi) one can rewrite the Riemann sum as
+                                                         L∑
+                                  I(xi, xj)≈ ∆d             Φ(0−µl)Φ(dij−µl),                                      (35)
+                                                        l=1
+                                               = ∆d⟨ˆΦ(0), ˆΦ(dij)⟩                                                         (36)
+where ˆΦ is the discretized version of Φ with itsl-th entry given as ˆΦl(d) = Φ(d−µl), restoring the
+equation from the main text.
+
+E    Inner product operator
+
+Lets recall the parametrized inner product form for the second order attention coefﬁcients which is
+given as
+                                               α(2)ij ∝⟨QˆΦ0,K ˆΦdij⟩,                                                      (37)
+withQ,K∈ RL×Fv  and ˆΦ0, ˆΦdij∈ RL.  Note the slight abuse of notation compared to the main
+text with ˆΦ□≡ ˆΦ(□). Associating the vectorsqn∈ RL andkn∈ RL with then-th row inQ andK,
+respectively, one can rewrite the inner product from above as
+                                                           Fv∑
+                                   ⟨QˆΦ0,K ˆΦdij⟩ =            ⟨qn, ˆΦ0⟩⟨kn, ˆΦdij⟩.                                       (38)
+                                                          n=1
+
+
+                                                            16
+Using the symmetry of the inner product and deﬁning the matrixOn  = qTnkn∈ RL×L as outer
+product of the row vectors, Eq. (38) can be simpliﬁed to
+
+                                                             Fv∑
+                                      ⟨QˆΦ0,K ˆΦdij⟩ =            ⟨ˆΦ0,On ˆΦdij⟩.                                           (39)
+                                                             n=1
+Thus, the inner product which underlies the attention coefﬁcients is a sum of bilinear inner products
+between two atomic basis functions.
+
+F    Three-body overlap function
+
+In the main text, we have shown the three-body overlap function as an illustrative example and
+provide its derivation below.
+We start by recalling that the three body overlap function is given by
+
+                                                  Nv∑
+                              F(3)ov (xi, xj) =        F(2)ov (xi, xm)◦F(2)ov (xm, xj).                                (40)
+                                                 m=1
+The three body-overlap function between atoms at position x1 and x3 is then given by
+
+                  F(3)ov (x1, x3) =F(2)ov (x1, x1)◦F(2)ov (x1, x3)                                                         (41)
+                                        +F(2)ov (x1, x2)◦F(2)ov (x2, x3)                                                   (42)
+                                            +F(2)ov (x1, x3)◦F(2)ov (x3, x3)                                             (43)
+                                   = const◦F(2)ov (x1, x3) +F(2)ov (x1, x2)◦F(2)ov (x2, x3),                 (44)
+
+where we used thatF(2)ov (xn, xn)∝ Φ(0).
+
+G    Ablation study: Higher-order attention coefﬁcients
+
+We showed in the main text that certain geometric arrangements are indistinguishable when only
+2-body interactions are considered and can be resolved by using higher order attention coefﬁcients.
+In order to investigate to what extend higher order attention coefﬁcients affect the performance, we
+conduct an ablation study on the MD17 benchmark for GEOMATT architectures with streams of
+different correlation ordersk. As in the main part of this paper, we chose aNL = 3 layers and in
+totalNS = 3 streams, where we varied the individual orders of the streams. In order to ensure that
+changes in accuracy are not related to the increase in the number of parameters the inner product
+space dimension for the different ordersk is chosen asFI = 128/2k−2 such that each of the three
+GeomAtt networks from above has the same number of parameters. Other hyperparameters are the
+same as in table 4. The achieved accuracies as well as the overall mean values over all molecules are
+shown in table 3.
+As it can be readily veriﬁed, except for the energy case in benzene, the best results are achieved
+when including streams with correlation order up to 4. Moreover, when comparing the average errors
+observed on all molecules, one observes an decreasing error when enriching the model with higher
+order attention coefﬁcients.
+
+H    Additional comments on hyperparameters
+
+As mentioned in the main text, we chose a decreasing inner product space dimensionFI = 128/2(k−2)
+with orderk. The purpose of this construction is to compensate for the increase of parameters with
+growingk, such that each attention module has the same number of parameters (∼ 25k).  For the
+models used in the present work this corresponds to the embedding dimensions [128, 64, 32] for the
+streams [k = 2,k = 3,k = 4].
+The discretization points are uniformly distributed in the intervalI  = [dmin,dmax] = [0, 5], with
+spacing ∆d = 0.05, givingL = 100 points.  The choice of the interval determines the bounds of
+
+
+                                                            17
+                                  Table 3:  Ablation study for higher order attention coefﬁcients.  Mean absolute error of energy
+                                  and forces for different combinations of stream ordersk. The best results are in bold. Units of energy
+                                  and forces are kcal/mol and kcal/mol/ ˚A, respectively.
+
+
+
+
+
+
+
+
+
+
+
+
+                                  Table 4: Hyperparameters. Explanation: (Fv – Atom embedding dimension), (FI – Inner product
+                                  space dimension), (NL – Number of layers per stream), (NS – Number of streams), (dmin – Integral
+                                  lower bound), (dmax – Integral upper bound), (γ – RBF width parameter), (L – No. of discretization
+                                  points), (Nepochs – No. of training epochs), (Ntrain – No. of training points), (Bs – Batch size).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                  the overlap integral and can be understood as the area around each atom in which its overlap with
+                                  other atomic basis functions is evaluated. It should be noted that this does not correspond to a cutoff
+                                  radius that would limit the interactions of each atom to its local neighborhood. All atom densities
+                                  overlap to some extend (depending on the choice of the length scaleγ), as they are represented by
+                                  basis functions with non-compact support (see Eq. 25). Limiting the discretization interval does not
+                                  remove interactions.
+                                  Table 4 summarizes all hyperparameters used in GEOMATT.
+
+                                  I    Datasets
+
+                                  MD17 The MD17 dataset [7] contains MD trajectories for small organic molecules with up to 21
+                                  atoms, sampled at a temperature of 500 K with a resolution of 0.5 fs. Each data point consists of a
+                                  molecular structure with the corresponding potential energy and atomic forces as labels, calculated at
+                                  the PBE+TS [30, 65] level of theory. The ranges of the potential energies vary between∼ 22–55 kcal
+                                  Modelmol-1 and forces between∼ 266–571 kcal mol-1 A-1, depending on the molecule. These trajectories
+          Fv                                           128range from∼ 200k to∼ 1M sample points in size, but only small subsets are used for training and
+          FI                                      128/2k−2validation (see Section 3). The dataset is available at: http://www.sgdml.org/#datasets.
+          NL                                   3 per Stream
+Stream-   NS                3 (with ordersk = 2,k = 3 andk = 4)              Naph-     Salicyclic   18
+orders k     Observable     Aspirin     Benzene     Ethanol     Malonal-dmin                                           0dehydethaleneacid         Toluene     Uracil     OverallMean
+         dmax                                           5
+2, 2, 2           Energyγ                                            201.100.160.370.420.460.48        0.34       0.46      0.47
+           L                                           100Forces2.190.601.061.431.24      1.42         1.05       1.41      1.30
+                             1.04Optimizer0.14        0.39        0.55        0.36        0.42         0.25       0.28      0.42
+2, 3, 3           EnergyName                                         ADAMForces2.300.461.051.550.891.330.91       1.17      1.20
+Learning Rate (LR)                             10−40.890.180.25   0.32        0.32        0.35         0.24       0.27      0.35
+2, 3, 4           EnergyLR decay                       0.96 every 1000 epochsForces2.030.410.981.310.811.170.80   0.99      1.06
+                                Training
+                            MD17     Transfer Learning        DNA
+       Nepochs              2000               1000                 1000
+        Ntrain               1000               1000                15000
+          Bs                    10                  10                    32
+DNA fragments The DNA fragments dataset is a MD trajectory (20k sample points) of a guanine
+and cytosine dimer (58 atoms) at a temperature of 500 K with a resolution of 1.0 fs. The energy and
+force labels have been computed at the PBE+MBD [31, 65] level of theory with ranges of∼ 137 kcal
+mol-1 and∼ 407 kcal mol-1 A-1, respectively. The dataset will be made available if the manuscript
+is accepted.
+
+J    Code details and availability
+
+The code will be made available if the manuscript is accepted.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                          19
+K    Attention matrix plots
+
+In this section, we visualize the learned attention matrices for all layersL, ordersk and datasets. The
+plots show the absolute attention between each pair of atoms, calculated as
+
+                                                ˜α(k)       ij | +|α(k)ji|
+                                                 ij   =|α(k)      2    ,                                                      (45)
+to account for potentially asymmetric contributions in directions i→ j  and j → i for k >  2.
+Additionally, we zero the diagonal (which is essentially a bias-term) to improve the color scale
+resolution for the off-diagonal entries. The green boxes in the ﬁgures mark the attention matrices that
+have been used for the plots in the main text.
+
+K.1    MD17
+
+First, we plot the learned attention coefﬁcients  ˜α of GEOMATT for each molecule in the MD17
+dataset. On the top of each ﬁgure, the distance matrix and the true bond matrix are shown. Below, the
+attention matrices in the layersL of the corresponding stream of orderk are depicted.
+Looking at the examples for ethanol (Fig. 11 and Fig. 16), one can readily verify that a single attention
+layer does not necessarily capture all covalent bonds at once. This is in line with the observation in
+the main text for the CG dimer, where one layer extract the information about covalent bonds and the
+other represents the hydrogen bonds.
+
+K.2    Transfer learning
+
+Secondly, we illustrate the attention matrices for the transfer learning tasks. In the ﬁrst row of each
+ﬁgure, the bond and distance matrix of the base molecule are shown for reference. Below, the same is
+depicted for the target molecule. In the last row of each ﬁgure, one ﬁnds the attention coefﬁcients ˜α
+of GEOMATT (trained on the base molecule) when applied to the transfer molecule.
+
+K.3    DNA fragments
+
+Finally, we plot the attention matrix for the CG dimer that consists of 58 atoms of which 29 belong to
+a single CG pair each. The part in the dimer attention matrices that corresponds to a single CG pair
+are marked in blue in Fig. 21. The plots for a single CG dimer are then depicted in Fig. 22.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                             20
+Figure 9: Attention matrix ˜α across layersL and ordersk for aspirin from MD17. The green box
+marks the attention matrix that has been used for the upper part in the Fig. 5.
+
+
+
+
+
+                                                           21
+Figure 10: Attention matrix ˜α across layersL and ordersk for benzene from MD17.
+
+
+
+
+
+
+                                                22
+Figure 11: Attention matrix ˜α across layersL and ordersk for ethanol from MD17.
+
+
+
+
+
+
+                                                23
+Figure 12: Attention matrix ˜α across layersL and ordersk for malonaldehyde from MD17.
+
+
+
+
+
+
+                                                    24
+Figure 13: Attention matrix ˜α across layersL and ordersk for naphthalene from MD17.
+
+
+
+
+
+
+                                                  25
+Figure 14: Attention matrix ˜α across layersL and ordersk for salicyclic acid from MD17.
+
+
+
+
+
+
+                                                     26
+Figure 15: Attention matrix ˜α across layersL and ordersk for toluene from MD17.
+
+
+
+
+
+
+                                                27
+Figure 16: Attention matrix ˜α across layersL and ordersk for uracil from MD17.
+
+
+
+
+
+
+                                               28
+Figure 17: Attention matrix ˜α across layersL for orderk = 2 for transfer learning from aspirin to
+benzene. The green box marks the attention matrix that has been used for the lower transfer learning
+part in the Fig. 5.
+
+
+
+
+
+                                                            29
+Figure 18: Attention matrix ˜α across layersL for orderk = 2 for transfer learning from aspirin to
+toluene.
+
+
+
+
+
+                                                           30
+Figure 19: Attention matrix ˜α across layersL for orderk = 2 for transfer learning from benzene to
+naphthalene.
+
+
+
+
+
+                                                           31
+Figure 20: Attention matrix ˜α across layersL for orderk = 2 for transfer learning from toluene to
+benzene.
+
+
+
+
+
+                                                           32
+Figure 21: Attention matrix ˜α across layersL and ordersk for a CG-CG dimer. The blue box marks
+part that corresponds to a single Cytosine-Guanine pair as depicted in Fig. 22.
+
+
+
+
+
+                                                           33
+Figure 22: Attention matrix ˜α across layersL and ordersk for a single Cytosine-Guanine pair. The
+green boxes mark the attention matrices that have been used for the plots in Fig. 6.
+
+
+
+
+
+                                                            34

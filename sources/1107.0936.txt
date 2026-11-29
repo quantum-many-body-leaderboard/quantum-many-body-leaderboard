@@ -1,0 +1,901 @@
+ Capturing long range correlations in two-dimensional quantum lattice systems using
+                                                     correlator product states
+
+                                 S.  Al-Assam,1,∗  S.  R.  Clark,2, 1  C.  J.  Foot,1  and  D.  Jaksch1, 2
+                                1Clarendon  Laboratory,  Department  of  Physics,  University  of  Oxford,
+                                            Parks  Road,  Oxford,  OX1  3PU,  United  Kingdom
+          2Centre  for  Quantum  Technologies,  National  University  of  Singapore,  3  Science  Drive  2,  Singapore  117543
+                                                             (Dated:  April 1, 2022)
+                  We  study  the  suitability  of  correlator  product  states  for  describing  ground-state  properties  of
+                two-dimensional spin models.  Our ansatz for the many-body wave function takes the form of either
+                plaquette or bond correlator product states and the energy is optimized by varying the correlators
+                using Monte Carlo minimization.  For the Ising model we ﬁnd that plaquette correlators are best
+                for estimating the energy while bond correlators capture the expected long-range correlations and
+                critical behavior of the system more faithfully.  For the antiferromagnetic Heisenberg model, how-
+                ever,  plaquettes outperform bond correlators at describing both local and long-range correlations
+                because  of  the  substantially  larger  number  of  local  parameters  they  contain.   These  observations
+                have quantitative implications for the application of correlator product states to other more com-
+                plex  systems,  and  they  give  important  heuristic  insights:  in  particular  the  necessity  of  carefully
+                tailoring the choice of correlators to the system considered, and its interactions and symmetries.
+
+
+                    I.    INTRODUCTION                                       tree  networks  (TTNs)13  utilize  a  hierarchical  structure
+                                                                             where the tensors are interconnected by bonds according
+                        A.    Background                                     to a tree pattern, and can be contracted exactly and eﬃ-
+                                                                             ciently.  Like PEPS, these methods scale as a high degree
+                                                                             polynomial.
+  Modeling strongly correlated systems exactly for more
+than a few particles is not possible due to the rapid in-
+crease in the size of the Hilbert space with their number.
+However, there has been much success recently in using
+tensor network methods to numerically simulate strongly                         An   alternative   less   computationally   expensive   ap-
+correlated systems.1 These approaches allow states with                      proach  to  represent  two-dimensional  systems  is  to  con-
+suitable properties, such as obeying an area law for their                   sider classes of states that while not being eﬃciently con-
+entanglement  entropy,2  to  be  eﬃciently  represented  by                  tractible  exactly,  are  eﬃciently  and  exactly  samplable,
+a network of tensors.  They also provide eﬃcient meth-                       i.e.  for  any  given  conﬁguration  the  amplitude  can  be
+ods of ‘contracting’ the network to allow expectation val-                   found exactly.  The tensor network formalism provides a
+ues of operators, or more basically wave function ampli-                     powerful framework from which to devise new and physi-
+tudes,  to  be  calculated.   In  particular,  matrix  product               cally tailored ans¨atze with these properties for which the
+states (MPS) can be used to accurately describe large sys-                   closest approximate ground state can be found using vari-
+tems in one dimension and can be exactly and eﬃciently                       ational Monte Carlo methods.  For example, string bond
+contracted.3 Crucially this means that expectation values                    states use a product of overlapping MPS ‘strings’ and ac-
+can be calculated in a number of steps that only grows                       quire their exact samplability from the contractibility of
+as  a  low  degree  polynomial  with  system  size  and  ten-                the underlying MPS.14  An alternative ansatz is formed
+sor  size.   This  has  been  crucial  for  the  success  of  MPS            by  building  the  wave  function  using  superpositions  of
+based algorithms like the density-matrix renormalization                     all  possible  coverings  of  singlets  i.e.  resonating  valence
+group,4 and time-evolving block decimation.5 Tensor net-                     bond (RVB) states15–18, and it has been shown that RVB
+works  can  be  extended  to  higher  dimensions  using  the                 states have a PEPS description.19 Recently a new ansatz
+projected  entangled  pair  states  (PEPS)  construction,6                   within this class has been proposed for simulating lattice
+but unlike MPS these do not permit eﬃcient exact con-                        systems:  so-called correlator product states,20,21  or en-
+traction.  Approximate contraction procedures in two di-                     tangled  plaquette  states,22–25  which  are  equivalent  and
+mensions,  such  as  those  based  on  MPS  methods,1,7  or                  are hereafter referred to as CPS. A similar approach was
+tensor  renormalisation  group  (TRG),8–10  must  be  em-                    also proposed in some earlier works.26  Correlator prod-
+ployed at the cost of having a much less favorable, though                   uct  states  can  be  thought  of  as  a  more  basic  form  of
+polynomial,  scaling.  Recently a procedure for perform-                     tensor  network  states,  where  correlations  between  sites
+ing PEPS simulations combining TRG and Monte Carlo                           are encoded explicitly in “correlator” building blocks so
+sampling has been proposed, and it shows promising re-                       that the amplitude for each conﬁguration is given by a
+sults  for  treating  large  bond  dimensions.11  In  contrast               product of their scalar elements.  They provide a slightly
+to  the  PEPS  construction,  both  the  multiscale  entan-                  simpler ansatz than string bond states, but with similar
+glement  renormalisation  ansatz  (MERA)12  and  tensor                      power and properties.20
+                                                                                                                                                  2
+
+                         B.    Motivation                                   order, which provide useful benchmarks of their eﬀective-
+                                                                            ness.   Our  observations  provide  insight  of  quantitative
+  The  CPS  construction  has  been  applied  to  a  variety                and heuristic value into the accuracy and applicability of
+of models, and in all cases the energies found compared                     the CPS approach.
+well with those found using other methods,  e.g. PEPS,
+MPS, stochastic series expansion (SSE), but with a much                                     C.    Outline and main results
+reduced computational cost.  As we will discuss in detail
+below,  the  CPS  description  is  incredibly  versatile,  and
+the  correlator  type  can  be  varied  without  adversely  af-                In this paper, we investigate diﬀerent correlator types,
+fecting the complexity of the calculation.  Thus, the type                  with the aim of identifying those that are most eﬀective
+of correlator can be chosen to best match the properties                    at  capturing  the  behavior  of  the  system,  and  ﬁnd  that
+or symmetries of the system.  It is also possible to go be-                 the  optimum  correlator  type  is  strongly  dependent  on
+yond PEPS, which are composed of short ranged bonds,                        the physical properties of the system.  In section II, we
+and  consider  CPS  that  contain  long  ranged  bonds  and                 describe  the  diﬀerent  correlators  types  and  outline  the
+that are area-law violating.2                                               methods used to determine the ground state properties.
+  In previous work, the estimated ground state energy as                    In section III we examine the eﬀectiveness of the diﬀerent
+a function of the plaquette size has been determined.22                     correlator types at describing the long range order and
+What has so far been lacking is a systematic study of the                   critical  phenomena  by  applying  them  to  the  quantum
+relative behavior of diﬀerent correlator types for describ-                 transverse  Ising  model  (TIM)  on  a  square  lattice.   We
+ing  the  important  physical  properties  of  diﬀerent  sys-               ﬁnd that bond correlators are better able to predict the
+tems.  In particular bond correlators,  where correlators                   critical point and represent expected long range correla-
+are arranged to connect pairs of sites across the lattice,                  tions than plaquette correlators for the two-dimensional
+have  not  been  studied  in  any  detail.   Bond  correlators              TIM, where bond correlators allow a larger range of sites
+allow the possibility to directly encode long-range corre-                  to be covered for a given number of parameters and com-
+lations between distant sites using a very small number                     putational eﬀort.  In section IV we extend the treatment
+of parameters.  This is not possible with plaquette cor-                    to  diﬀerent  lattice  geometries,  ﬁnding  similar  behavior
+relators, due to the exponential increase in the number                     for the performance of the two correlator types.  In sec-
+of  correlator  elements  with  plaquette  size,  or  with  ma-             tion V we investigate the ability of plaquette and bond
+trix product states, where distant correlations are medi-                   correlators to describe a more complex type of long range
+ated by intermediate nearest neighbor bonds.  However,                      order  and  antiferromagnetism  by  applying  them  to  the
+plaquette correlators do provide a more straightforward                     antiferromagnetic  Heisenberg  model  (AFHM).  We  ﬁnd
+ansatz that imposes a less rigid short ranged structure.                    that plaquette correlators are more successful at describ-
+It is thus interesting to investigate what eﬀect the choice                 ing the AFHM, since they provide a much larger number
+of correlator product ansatz has on the ability to describe                 of local parameters to better capture the complicated lo-
+systems that possess long-range correlations,  as well as                   cal structure encoding the antiferromagnetic order in this
+the diﬃculties they may present during minimization.                        system.  Finally, we conclude and summarize the results
+  The CPS construction seems promising for describing a                     in section VI.
+wide variety of spin models, and modeling these systems
+could provide insights for cold-atom simulations of quan-
+tum magnetism.27,28  In previous works it has also been                                               II.    METHOD
+noted that certain important states such as the Laugh-
+lin wave function,29 which cannot be eﬃciently described                       The  exact  and  eﬃcient  samplability  of  CPS  makes
+with other types of tensor network states,30 can have an                    them  ideal  for  variational  minimization  (for  details  of
+exact CPS description when bond correlators between all                     the exact-eﬃcient samplability of CPS see appendix A).
+sites  are  included.20  This  illustrates  that  bond  correla-            Previously  CPS  have  been  minimized  using  a  general-
+tors can eﬃciently describe complex topological systems,                    ized eigenvalue method,20 and a deterministic method.21
+and  may  be  able  to  describe  other  fractional  quantum                Here we use a Monte Carlo based stochastic minimiza-
+Hall states.31 To aid future studies which will apply the                   tion method to determine the ground state,15 which has
+CPS  ansatz  to  more  complicated  systems,  in  this  work                previously been successfully applied to one-dimensional
+we test their eﬀectiveness using systems whose behavior                     systems represented by matrix product states.33 The cor-
+is well-known.  We examine in detail the performance of                     relator elements that best approximate the ground state
+diﬀerent CPS ans¨atze, but note that there is no guarantee                  are found by estimating the derivative of the energy with
+that the state with the lowest estimate of the energy bet-                  respect  to  each  correlator  element,  and  then  updating
+ter reproduces any properties of the ground state, aside                    each correlator element according to the direction of the
+from of course energy, better than another with a higher                    derivative  with  a  random  step  size.   This  allows  mini-
+energy  estimate.32  Therefore,  as  well  as  estimating  the              mization using only the ﬁrst derivative of the energy (so
+ground state energy, we also investigate the critical be-                   requiring fewer computation steps), and ameliorates the
+havior, the long-range correlations and antiferromagnetic                   error  associated  with  updating  the  correlator  elements.
+                                                                                                                                                      3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  1.   (Color  online)  Illustration  of  the  CPS  ansatz  for  a
+state|ψ⟩ describing a simple 2×2 system with open boundary
+conditions.  The local states si  are those of a spin- 12  system.
+Each  correlator Ci,j  represents  the  amplitudes  for  diﬀerent
+conﬁgurations of spins on two sites i,j.  The four-site system
+has  a  total  of  sixteen  basis  states,  with  the  weight  for  an
+example basis state W (↑↓↓↑) =C1,2↑↓ C1,3↑↓ C2,4↓↑ C3,4↓↑ .
+
+
+
+Precise details of this numerical method are described in
+appendix B.
+
+                                                                              FIG. 2.  (Color online) Illustration of the diﬀerent correlator
+                       A.    System set-up                                    types used.  The blue circles represent lattice sites, and only
+                                                                              correlators  that  link  these  3× 3  sites  are  represented.   (a)
+  We consider a system with N  sites where each site i                        Nearest neighbor (n. n.)  bond correlators.  (b) Bond correla-
+has an identical local Hilbert space spanned by states|si⟩.                   tors with rmax = 1.  (c) Bond correlators with rmax = 2.  (d)
+                                                                              2× 2 plaquette correlators.
+The full Hilbert space of the system is then spanned by
+states|s⟩ =|s1⟩⊗|s2⟩⊗··· where we term s = (s1,s2,··· )
+the  conﬁguration  of  the  state.    The  many-body  wave
+function is|ψ⟩ =∑sW (s)|s⟩, where W (s) is the ampli-                         calculated eﬃciently and exactly for any conﬁguration s.
+tude or weight of a given conﬁguration s.  In this work we                    This allows the wave function to be eﬃciently sampled,
+will for simplicity consider only spin- 12  systems, but the                  so that Monte Carlo methods can be used to determine
+methods used can be applied straightforwardly to lattice                      expectation values and minimize the wave function.  The
+systems possessing a larger on-site dimension.                                ﬂexibility and exact-eﬃcient samplability of CPS is de-
+  In the correlator product state description, the weight                     scribed further in appendix A.
+W (s) is given by the product of correlator elementsC{i}s{i}
+over the lattice
+                                                                                                     B.    Correlator types
+                         W (s) =∏       C{i}s{i},                          (1)
+                                    {i}                                          In the following, we study the ground states using dif-
+where  each  correlator  element  is  a c-number  that  de-                   ferent types of correlator, and compare their properties.
+scribes  the  amplitude  of  a  conﬁguration s{i}  of  a  sub-                We  use  periodic  boundary  conditions  with  the  transla-
+group of sites{i}.  The wave function in the CPS repre-                       tional invariance of the system allowing one correlator of
+sentation is given by                                                         each type to describe the entire system.
+                               ∏                                                 The  types  of  correlators  used  for  square  lattices  are
+                  |ψ⟩ =∑           C{i}s{i}|s1···sL⟩.                 (2)     illustrated in Fig. 2.  Nearest-neighbor (n. n.)  bond cor-
+                          {s}  {i}                                            relators,  with  one  correlator  for  the vertical bonds  and
+                                                                              one correlator for the horizontal bonds as shown in Fig.
+We illustrate this in Fig. 1, for the case where the sub-                     2(a), are the simplest correlator types used.  This gives a
+group of sites is a nearest neighbor pair i.e. ‘bond’ corre-                  description of the ground state using only eight param-
+lators, for a 2× 2 system.                                                    eters.   We  also  use  bond  correlators  with  longer  range
+  This compact description of a state can be extended to                      bonds.    In  general  we  term  a  bond  correlator  of  size
+any form of correlator, for example each correlator could                     rmax  as including all bond vectors up to the maximum
+represent four sites in a plaquette, or a string of a given                   range ∆rmax = (rmax,rmax) i.e. it includes all the diag-
+number  of  sites.   One  advantage  of  using  CPS  is  that                 onal bonds as well as bonds along the lattice axes.  Fig-
+the  wave  function  amplitude  is  a  simple  product  of c-                 ures 2(b) and (c) show the set-up with correlators of size
+numbers.  Unlike with PEPS, the amplitudeW (s) can be                         rmax = 1 and rmax = 2 respectively, and in the following
+                                                                                                                                                 4
+
+calculations we use correlators up to rmax = 8.  For cor-                       III.    LONG RANGE CORRELATIONS AND
+relators of sizermax, the number of correlator elements is                        CRITICAL BEHAVIOR: THE QUANTUM
+8rmax(rmax + 1).  To calculate the energy, the number of                      TRANSVERSE ISING MODEL ON A SQUARE
+computational steps scales as O(N 2r2max), and the only                                                  LATTICE
+part of the calculation that depends on the correlator size
+and type is the calculation the correlator fraction given                      As an ideal test case for examining diﬀerent correlator
+in equation (B2).                                                           types, we consider the TIM on an L×L square lattice,
+  We  also  use  plaquette  correlators,  with  the  smallest               described by the Hamiltonian
+2× 2  plaquette  illustrated  in  Fig.  2(d),  up  to  a  size  of                          L∑
+4× 4 plaquettes.  The correlators are set up so that they                    H =−J               (σ[i,j]z  σ[i+1,j]z        +σ[i,j]z  σ[i,j+1]z        +gσ[i,j]x    ),  (3)
+are displaced from one another by one site and overlap                                  i=1,j=1
+one another.  In general, the greater the overlap between
+the correlators the more accurate the description of the                    where J >  0  is  the  coupling, i  and j  denote  the  lat-
+ground state.  The number of elements in an n×n cor-                        tice index in the two perpendicular directions, σ[i,j]z(x,y)  is
+relator scales as 2n2, so the memory requirements for a                     the Pauli z(x,y) operator for spin (i,j), and g is the di-
+given plaquette correlator size scale much faster than for                  mensionless transverse magnetic ﬁeld.  We consider this
+bond correlators.  However the number of computational                      model  because  it  is  one  of  the  archetypal  systems  that
+steps required to calculate the energy isO(N 2n4), which                    exhibits a quantum phase transition at a ﬁnite magnetic
+is a mild polynomial scaling and grows much more slowly                     ﬁeld.34  The system moves from an ordered ferromagnet
+than the number of correlator elements.  The reason for                     in the z  direction at g  = 0 to a state disordered in the
+this is that calculating an oﬀ-diagonal expectation value                   z  direction and aligned in the x direction when g≫ 1.
+only involves picking out the correct correlator element                    As the system approaches criticality atg =gc, the corre-
+for the subgroup of sites spanned by a correlator.  As a                    lation length diverges, and the system becomes gapless,
+result it depends on the number of sites spanned by the                     making a numerical description of the state challenging.
+correlator  and  the  number  of  correlators  that  fall  on  a            The critical point in the thermodynamic limit, found us-
+given site, and not on the number of elements.  Note that                   ing a ﬁnite-size scaling analysis,35  is gc≈ 3.044,  where
+calculation  of  the  energy  derivative  formally  requires  a             the  pseudo-critical  point36  was  deﬁned  using  a  careful
+number of steps that does scale with the number of cor-                     extrapolation of the ratio of the energy gap between con-
+relator elements, however in practice this part of the cal-                 secutive system sizes.37
+culation is fast compared to estimating the energy itself                      By applying the CPS ansatz to this system, we inves-
+and it is not rate limiting.  Thus plaquette correlators al-                tigate its performance at describing the behavior of sev-
+low the use of many more parameters for describing the                      eral important physical quantities as the transverse mag-
+system with only a modest increase in computational ef-                     netic ﬁeld is varied.  We focus in particular at modeling
+fort, although in our calculations their size is ultimately                 the  long-range  correlations  close  to  the  pseudo-critical
+limited to 4× 4 by memory requirements.                                     point, and compare with the many previous studies per-
+  Comparing the computation time for correlator types,                      formed using other numerical and (approximate) analyt-
+a  calculation  using  3× 3  plaquette  correlators  has  ap-               ical methods.  This system is thus a highly useful bench-
+proximately the same number of computation steps as for                     mark of the method for demonstrating both the eﬀective-
+bond correlators up to rmax = 4, and a calculation using                    ness and limitations of the CPS approach.
+4× 4 plaquette correlators has approximately the same
+number of computation steps as for bond correlators up
+tormax = 8.  However, when comparing the performance                                                   A.    Energy
+of diﬀerent correlator types, it is worth considering the
+three  main  diﬀerences  between  them:   (i)  The  number                     The energy and its derivative, as well as other observ-
+of sites that can be reached from a given site using the                    ables, are calculated using the algorithm described in ap-
+correlator: rmax  = 1 is equivalent to a 2× 2 plaquette,                    pendix B. Note that for all correlator types we restrict to
+rmax = 2 is equivalent to a 3× 3 plaquette, andrmax = 3                     only real parameters without any loss of generality, since
+is equivalent to a 4×4 plaquette.  (ii) The computational                   for this model the ground state can be constructed using
+eﬀort:  for a given number of spanned sites, our routines                   real, positive weights for all conﬁgurations.  We ﬁrst cal-
+for bond correlators are 2, 3.5 and 5.5 times faster than                   culate the energy at a value of the magnetic ﬁeld close
+for plaquette correlators respectively.  (iii) The number                   to  the  critical  point  for  two  systems.   The  largest  sys-
+of correlator elements: the number of correlator elements                   tem that has been solved numerically exactly is a 6× 6
+for a given number of sites spanned is far smaller for bond                 system,35  and  so  provides  a  good  comparison  for  how
+correlators.   In  addition  to  the  reduction  in  computa-               well  the  method  is  working.   This  system  size  has  also
+tional eﬀort, this makes it possible to span far more sites                 been  solved  using  TTNs,13  so  we  also  compare  the  ac-
+using bond correlators.  The more fragmented structure                      curacy  of  the  CPS  method  to  those  results.   The  en-
+of  bond  correlators  also  permits  diﬀerent  minimization                ergy  of  the  ground  state  found  using  diﬀerent  correla-
+strategies as described in more detail in appendix B.                       tor types is shown in Table I. The error, deﬁned as the
+                                                                                                                                                    5
+
+  Correlator type     No.  of elements       Energy          Error
+    n. n. bonds                8          −3.2348(4)      13× 10−3
+      rmax = 1                16          −3.2384(3)       9× 10−3
+      rmax = 2                48          −3.2457(3)       2× 10−3
+      rmax = 3                96          −3.2465(2)       1× 10−3
+  2× 2 plaquettes             16          −3.2387(4)       9× 10−3
+  3× 3 plaquettes             512         −3.2463(2)       1× 10−3
+  4× 4 plaquettes           65,536        −3.24725(5)      2× 10−5
+
+
+TABLE I. Energy per site in units ofJ found using stochastic
+minimization for the two-dimensional TIM in a 6× 6 system
+for diﬀerent correlator types.  Results are compared with ex-
+act results at g  = 3.05266, which has been calculated to be
+the  pseudo-critical  point  in  a  6× 6  system,  with  a  ground
+state energy of−3.2472744···  (Ref. 35).
+                                                                             FIG. 3.  (Color online) Diﬀerence in energy between ground
+        Correlator type      No.  of elements       Energy                   state calculated using nearest-neighbor bond correlators, and
+                                                                             ground state calculated using 4×4 plaquette correlators.  The
+           n. n. bonds                8          −3.2325(1)                  dashed  line  indicates  the  critical  magnetic  ﬁeld  found  by  a
+            rmax = 1                 16          −3.2357(1)                  ﬁnite-size scaling analysis (Ref. 35),  and the dotted line in-
+            rmax = 2                 48          −3.23815(8)                 dicates the peak of the energy diﬀerence at g = 3.17 — this
+            rmax = 3                 96          −3.23865(5)                 is approximately midway between the pseudo-critical points
+                                                                             found with nearest-neighbor bond and 4× 4 plaquette corre-
+            rmax = 5                240          −3.23866(7)                 lators.
+            rmax = 8                576          −3.23882(7)
+        2× 2 plaquettes              16          −3.23599(9)
+        3× 3 plaquettes             512          −3.23864(4)                 to cutting through the energy landscape of the parame-
+        4× 4 plaquettes           65,536         −3.23903(5)                 ter space, dividing it into separated minima.38 However,
+                                                                             even though a larger span of sites is found to be needed
+TABLE II. Energy per site in units ofJ found using stochastic                to minimize to a given energy with bond correlators, the
+minimization for the two-dimensional TIM in a 31×31 system                   number  of  parameters  required  is  still  far  smaller  than
+for diﬀerent correlator types at g = 3.05.                                   for plaquettes substantially reducing the computational
+                                                                             eﬀort.
+                                                                                We also investigate how the choice of correlator aﬀects
+diﬀerence between the energy estimated using CPS and                         the energy at diﬀerent values of the transverse magnetic
+the exact ground state energy, is also displayed.  As ex-                    ﬁeldg.  Figure 3 shows the diﬀerence between the energy
+pected,  we  ﬁnd  that  the  energy  converges  to  the  exact               calculated  using  n.  n.  bond  correlators  (which  give  the
+value  for  increasing  correlator  size.   In  comparison,  for             highest  estimated  ground  state  energy)  and  the  energy
+TTNs, around 107 parameters are required to reduce the                       calculated using 4× 4 plaquette correlators (which give
+error to 2× 10−5.13  We also apply the CPS method to                         the lowest estimated ground state energy), for diﬀerent
+much larger systems.  In Table II we show the minimized                      values  of  the  transverse  magnetic  ﬁeld g.   There  is  not
+energy in a 31× 31 system at g = 3.05, which is close to                     much diﬀerence between the two values for|g−gc|≫ 1,
+the pseudo-critical point.                                                   but  the  energy  diﬀerence  increases  when g ≈ gc.   Far
+  We  ﬁnd  that  even  though  plaquette  correlators  have                  from  criticality,  when  the  correlations  are  expected  to
+more  elements,  the  energy  convergence  is  more  well-                   be short range, the energy can be calculated accurately
+behaved  than  for  bond  correlators.   In  line  with  com-                using a small number of parameters, however as the cor-
+monly known properties of non-convex optimization, it is                     relation length increases a larger number of parameters
+likely that having a larger number of parameters is ben-                     are needed to describe the system accurately.  The max-
+eﬁcial when there is a foliated energy landscape since it                    imum  energy  diﬀerence  is  still  small  (<  1%),  however
+allows the optimization more freedom in ﬁnding the min-                      this can lead to large diﬀerences in the properties of the
+imum energy state.  Conversely constraining the number                       state due to the large number of low-lying excited states
+of parameters for such long range bonds tends to result in                   combined with a vanishing gap asgc is approached.  This
+numerous local minima giving a more diﬃcult minimiza-                        is  a  general  problem  with  using  a  variational  approach
+tion problem.  For example in a previous work minimiz-                       to  describe  critical  systems.   The  investigation  of  these
+ing over a similar class of many-body states, it was found                   properties is described in the following sections, and we
+that the enforcement of certain symmetries increased the                     ﬁnd  that  choosing  an  ansatz  with  a  suitable  structure
+diﬃculty  of  ﬁnding  a  good  state,  since  this  amounted                 helps to better describe some important physical prop-
+                                                                                                                                                   6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                             FIG. 5.  (Color online) Absolute magnetization [(a) and (b)]
+FIG.  4.   (Color  online)  Absolute  magnetization⟨|σz|⟩  as  a             and  transverse  magnetization  [(c)  and  (d)]  as  a  function  of
+function of transverse magnetic ﬁeld g  in an L×L system,                    transverse magnetic ﬁeld in a 31× 31 system, for the ground
+for the ground state found using 2× 2 plaquette correlators.                 state found using diﬀerent sized plaquette correlators [(a) and
+The pseudo-critical point occurs at g≈ 3.15.  Inset: ⟨|σz|⟩                  (c)] and bond correlators [(b) and (d)].  The dashed line indi-
+at  constant g > gc  as  a  function  of L,  both  axes  having  a           cates the critical magnetic ﬁeld found by a ﬁnite-size scaling
+logarithmic scale,  with a ﬁt of the form⟨|σz|⟩∝ L−b.  The                   analysis in Ref. 35, which occurs at gc = 3.044.
+data was ﬁtted with b = 1.0.
+
+
+erties of the ground state even close to criticality.  Even                  data  ﬁt  an  inverse  scaling  with  system  size,  indicating
+though formally the energy found using bond correlators                      that the magnetization decays to zero for g > gc  in an
+is larger the structure of the ansatz seems to favor those                   inﬁnite system.  While the behavior found for 2× 2 cor-
+states that possess long-range correlations.                                 relators is not quantitatively precise (the pseudo-critical
+                                                                             point occurs at g≈ 3.15 rather than at g = 3.044), it is
+                                                                             simple and oﬀers a computationally aﬀordable means of
+                     B.    Transition point                                  approximately  locating  a  critical  point  once  the  appro-
+                                                                             priate local order parameters signifying it are known.
+  We investigate the position of the pseudo-critical point                      As described in section III A, we ﬁnd that larger cor-
+in the system by examining the local order parameters.                       relators are better able to minimize the energy.  Figure
+Speciﬁcally, we calculate both the transverse magnetiza-                     5 shows how the behavior of the local order parameter
+tion⟨σx⟩, and the absolute magnetization⟨|σz|⟩, deﬁned                       ⟨|σz|⟩ and the transverse magnetization⟨σx⟩ depend on
+as the expectation of the absolute value of the average of                   the correlator type and size.  The position of gc, the crit-
+all L×L spins, i.e. it quantiﬁes how well the spins are                      ical point found by a ﬁnite-size scaling analysis,35 is also
+aligned  with  one  another  (N.B.⟨σz⟩  is  zero  due  to  the               indicated.  The plots of the absolute magnetization⟨|σz|⟩
+global Z2 symmetry of the system).  Figure 4 shows the                       shown in Figures 5(a) and (b) show that as the correlator
+results for the absolute magnetization⟨|σz|⟩ as a function                   size increases, the calculated pseudo-critical point moves
+of transverse magnetic ﬁeld using 2× 2 plaquette corre-                      closer togc for both plaquette and bond correlators.  The
+lators for a number ofL×L system sizes.  The error bars                      transverse magnetization (shown in Figures 5(c) and (d))
+for each point, where the error is given as the standard                     displays the expected ‘knee’ at the pseudo-critical point,
+deviation  of  the G  diﬀerent  bins  (see  appendix  B),  are               which again moves closer to gc as the correlator size in-
+smaller than the marker for the data point.                                  creases. The magnetization close togc has not completely
+  As expected,  we ﬁnd a sharp drop in the magnetiza-                        converged for the larger plaquette correlators in our cal-
+tion at aroundg = 3.05 and the change in magnetization                       culations:  the diﬀerence in⟨σx⟩ for the 4× 4 plaquette
+becomes  steeper  as  the  system  size  increases.   We  also               correlator  and  the  3× 3  plaquette  correlator  is  0.003.
+ﬁnd that the small non-zero magnetization forg>gc de-                        Comparing this with the convergence found using TTNs,
+creases as the system size increases: forL = 51, the mag-                    for a 10×10 system, the diﬀerence in the transverse mag-
+netization at g = 4 is⟨|σz|⟩≈ 0.022.  The inset in Fig. 4                    netization for∼ 106  parameters and∼ 107  parameters
+shows the magnetization as a function of lattice size for                    is around 0.002.13  We see some scatter in the behavior
+diﬀerent ﬁxed values of g>gc, with a ﬁt to a power law                       of both the absolute and transverse magnetization calcu-
+decay of the magnetization, i.e.⟨|σz|⟩g>gc  = aL−b.  The                     lated using bond correlators, owing to the more diﬃcult
+                                                                                                                                                    7
+
+                                                                             range,  the tensor network representation is likely to be
+                                                                             able to model the system well, with a number of param-
+                                                                             eters exponentially smaller than the Hilbert space size.
+                                                                             When  the  long-range  correlations  approach  polynomial
+                                                                             decay,  however,  it can be diﬃcult to model the system
+                                                                             accurately using these methods, and a larger number of
+                                                                             parameters are required to describe the entanglement in
+                                                                             the system.  Conversely, the success of MERA and TTNs
+                                                                             is based on the logarithmic rather than linear scaling of
+                                                                             the distance in the network between two points a given
+                                                                             distance apart,12,13,39,40 and this ability to describe long
+                                                                             range correlations can dramatically aid performance.
+                                                                                To investigate how the success of the CPS description
+                                                                             is related to the ability to describe long range correlations
+                                                                             we calculate the connected two point correlation function
+                                                                             given by
+
+                                                                                        Cx,y =⟨σ[0,0]z  σ[x,y]z ⟩−⟨|σ[0,0]z |⟩⟨|σ[x,y]z |⟩,         (4)
+
+                                                                             for a wave function that has been minimized at diﬀerent
+                                                                             values of the transverse magnetic ﬁeld and for diﬀerent
+                                                                             correlator  types.   The  connected  two  point  correlation
+                                                                             function Cx,y  describes  the  probability  of  two  spins  on
+                                                                             separated sites being aligned with one another, and can
+                                                                             only be non-zero if entanglement exists between these two
+                                                                             sites in the underlying ground state.  When the system
+                                                                             is close to the pseudo-critical point, it possesses its max-
+FIG. 6.  (Color online) The connected two-point correlation                  imum correlation lengthξ, and the system is the hardest
+function plotted using a logarithmic color scale in a 31× 31                 to simulate numerically.
+system at g = 3.05 found using (a) n. n. correlators and (b)                    We  calculate  the  average  connected  two-point  corre-
+bond correlators with rmax  = 8.  (c) Correlation length as a                lation  function  in  a  31× 31  system.   Figures  6(a)  and
+function of g  for diﬀerent correlator types,  bond correlators              6(b)  show  a  plot  of Cx,y  for  n.  n.  bonds  and  bonds
+are open circles, plaquette correlators are closed circles.  See             with rmax  =  8  respectively.   These  show  that  the  cor-
+Fig. 5 for full legends.  The dashed line indicates the critical             relations grow substantially with only a moderate bond
+magnetic ﬁeld found by a ﬁnite-size scaling analysis (Ref. 35).              length increase.  We also determine the correlation func-
+                                                                             tion Cl  = Cx,y  as  a  function  of  distance l  between  the
+                                                                             central  point  (0, 0)  and  the  point  (x,y)  and  calculate
+                                                                             the correlation length ξ by ﬁtting to an exponential de-
+minimization, which means that the convergence cannot                        cay Cl  =  exp(−l/ξ)  for  diﬀerent  correlator  types.   We
+be accurately determined.  However, despite this noise it                    plot this as a function of transverse magnetic ﬁeld g  in
+is clear from our results that bond correlators display a                    Fig. 6(c) and the behavior illustrates the longer reach of
+pseudo-critical point much closer to that found in Ref.  35                  bonds.  We see a peak in the correlation length, consis-
+forrmax≥ 5 as indicated by both the absolute and trans-                      tent with the transition point seen in the magnetization.
+verse magnetization.  This suggests that bond correlators                    This  peak  becomes  sharper  and  moves  from g ∼  3.15
+are capturing the critical behavior of the local order pa-                   for  smaller  bond  correlators  and  plaquette  correlators
+rameters in the TIM better.  It is perhaps surprising that                   to g ∼  3.05  for  the  largest  bond  correlators,  which  is
+the energy density is better described by plaquette cor-                     closer to the predicted value in the thermodynamic limit.
+relators, while the behavior of the local order parameter                    However, even with the largest bond size, the correlation
+is  qualitatively  better  with  bond  correlators.   We  next               length does not exceed signiﬁcantly more than a single
+study the performance of plaquette and bond correlators                      lattice site, and thus seem to poorly model the true di-
+at describing the long-range correlations, to provide some                   vergence in this property.  It is clear that using nearest-
+further insights.                                                            neighbor bonds to describe the system discards much of
+                                                                             the information about long-range correlations in the sys-
+                C.    Long-range correlations                                tem.  The increasing size of the peak gives some indica-
+                                                                             tion of a slowly growing divergence, with bond correlators
+                                                                             having rmax = 8 showing the largest correlation length.
+  The success of the MPS and PEPS-type tensor network                           The above results show that bond correlators are not
+approach is intimately connected with the decay of cor-                      only better for capturing the signatures of critical behav-
+relations in the system.  When the correlations are short                    ior as reﬂected in the local order parameters, they are also
+                                                                                                                                                      8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                              FIG. 8.  (Color online) Absolute magnetization as a function
+                                                                              of  transverse  magnetic  ﬁeld  for  lattices  with  diﬀerent  num-
+                                                                              bers  of  sites N  in  (a)  a  triangular  lattice  with  the  ground
+                                                                              state  found  using  four-site  plaquette  correlators  and  (b)  a
+                                                                              hexagonal lattice with the ground state found using six-site
+                                                                              plaquette correlators.  The dotted line in both ﬁgures shows
+                                                                              the position of the critical point calculated using a ﬁnite-size
+                                                                              scaling analysis (Ref. 41).
+FIG.  7.   (Color  online)  Correlators  used  in  triangular  and
+hexagonal lattice geometries.  (a) Four-site plaquette correla-
+tors on a triangular lattice.  (b) n. n.  bond correlators on a               tion  method  to  triangular  and  hexagonal  lattices  using
+triangular lattice.  (c)rmax = 1 bond correlators on a triangu-               the correlator types illustrated in Fig. 7.  The behavior
+lar lattice.  (d) Six-site plaquette correlators on a hexagonal               of the system is expected to be qualitatively the same for
+lattice.
+                                                                              the square lattice, with the critical magnetic ﬁeld shifted
+                                                                              due  to  the  diﬀerent  coordination  numbers.   For  hexag-
+                                                                              onal  and  triangular  lattices,  ﬁnite-size  scaling  analysis
+better  at  capturing  the  long-range  correlations  despite                 predicts gc = 2.13 and gc = 4.77 respectively.41  We cal-
+having  a  larger  energy  estimate  than  plaquettes.   Note                 culate the absolute magnetization as a function of trans-
+that it is not uncommon for a state with a higher energy                      verse magnetic ﬁeld for the smaller plaquette correlators,
+to  represent  other  properties  of  the  ground  state  more                for  diﬀerent  lattice  sizes,  and  the  results  are  shown  in
+accurately  than  that  with  the  lower  energy  estimate.32                 Fig. 8.  We see the expected behavior, with the pseudo-
+For this reason it is important that the choice of ansatz                     critical point shifted to a higher magnetic ﬁeld for small
+should try to reﬂect some expected underlying properties                      plaquette correlators, and ﬁnd that the value of the ab-
+of the ground state and that the results, beyond just en-                     solute magnetization at g≫ gc  decreases for increasing
+ergy, need to be carefully examined (as in our work).  The                    lattice size L.
+energy of a given state depends entirely on short-range                          As  with  the  square  lattice,  we  calculate  energy  close
+correlations.  Plaquette correlators have a large number                      to the pseudo-critical point, and we ﬁnd that plaquette
+of  parameters  to  describe  the  short-range  interactions,                 correlators  give  the  lowest  energy.   For  example,  for  a
+while the comparatively small number of parameters for                        triangular lattice with 400 sites at g  = 4.77 the energy
+bond correlators limit the accuracy to which it can de-                       found using 4× 4 plaquettes is−4.9899(1)J, while with
+scribe  the  energy.   However  the  structure  of  bond  cor-                bonds  having rmax  =  5  the  minimum  energy  is  found
+relators  allows  an  eﬃcient  description  of  any  prevalent                to  be−4.9895(2)J.   Also  as  in  square  lattices  we  ﬁnd
+long-range correlations since it provides direct bonds be-                    that despite this, bond correlators seem to be better for
+tween more distant lattice sites than can be reached with                     determining the critical behavior of the system.  Figure
+plaquette  correlators.   Although  the  calculated  correla-                 9(a)  shows  the  absolute  magnetization  as  a  function  of
+tion length is still not more than two lattice sites close to                 transverse  magnetic  ﬁeld  for  diﬀerent  correlator  types.
+the pseudo-critical point, it is for this reason that bond                    As with the square lattice, the longer range of the bond
+correlators are better able to describe the longer ranged                     correlators predict a pseudo-critical point that is closer
+properties of the Ising ground state, as found in this in-                    to the critical point (although once again more scatter is
+vestigation.                                                                  evident).  The correlation length as a function of trans-
+                                                                              verse magnetic ﬁeld in shown in Fig. 9(b).  Again, we ﬁnd
+                                                                              that the largest correlation length for bond correlators,
+IV.    DIFFERENT GEOMETRIES: ISING MODEL                                      and the position of the pseudo-critical point is consistent
+       ON TRIANGULAR AND HEXAGONAL                                            with that predicted by the local order parameter.
+                            LATTICES                                             The  numerical  calculations  indicate  that  the  results
+                                                                              found for the TIM are not dependent on the lattice ge-
+  To generalize the above conclusions to diﬀerent lattice                     ometry chosen.  For all the geometries investigated it is
+geometries, we also apply the CPS ansatz and minimiza-                        found that the longer ranged bond correlators predict a
+                                                                                                                                                     9
+
+                                                                             is described by the Hamiltonian
+
+                                                                                                 L∑
+                                                                                   H0 =J              S[i,j]· S[i+1,j] + S[i,j]· S[i,j+1],       (5)
+                                                                                             i=1,j=1
+
+                                                                             where S =  12(σx,σy,σz) is the spin- 12  operator.  It cor-
+                                                                             responds  to  the  half-ﬁlled  band  limit  of  the  Hubbard
+                                                                             model, and is assumed to describe the antiferromagnetic
+                                                                             undoped  insulator  La2CuO4  as  well  as  other  undoped
+                                                                             copper oxide materials.42
+                                                                                For a pair of spins,  the ground state of H0  is simply
+                                                                             a  spin  singlet.   However,  due  to  the  monogamy  of  en-
+                                                                             tanglement, each spin cannot be in a singlet state with
+                                                                             more than one neighbor, and the ground state forN spins
+                                                                             has to satisfy both local minimization and global trans-
+                                                                             lational  symmetries  giving  a  highly  complicated  super-
+                                                                             position  state.7  As  a  result  of  this,  it  is  predicted  that
+                                                                             long-range  order  arises.43  This  is  characterized  by  the
+                                                                             two-point correlation function for the total spin⟨S[a]·S[b]⟩
+                                                                             and the staggered magnetization, which is reduced from
+                                                                             the N´eel, or classical, value by quantum ﬂuctuations.42
+                                                                                The AFHM has also already been treated using plaque-
+                                                                             tte type correlators,20,22 but here we extend that descrip-
+                                                                             tion by comparing them with bond correlators, and ex-
+                                                                             amine which correlator type better captures the expected
+                                                                             long-range order.  The results obtained here are also com-
+                                                                             pared with those found using SSE, which give the cur-
+                                                                             rent best estimate.44 This system has been treated using
+                                                                             a resonating-valence bond (RVB) picture, by considering
+FIG. 9.  (Color online) (a) Absolute magnetization as a func-                states that are superpositions of all possible coverings of
+tion of transverse magnetic ﬁeld in a 400-site triangular lat-               singlets  on  the  sites.15–18  The  latest  study18  gives  esti-
+tice, for the ground state found using diﬀerent-sized plaquette              mates  of  the  energy  and  staggered  magnetization  that
+correlators (closed circles) and bond correlators (open circles).            agree well with those found using SSE.
+(b)  Correlation  length  as  a  function  of  transverse  magnetic             We  restrict  to  conﬁgurations  with  an  equal  number
+ﬁeld found using diﬀerent-sized plaquette correlators (closed                of  up  and  down  spins,  and  move  between  conﬁgura-
+circles) and bond correlators (open circles). The dotted line in             tions  by  ﬂipping  a  pair  of  opposing  spins  (so  that  the
+both ﬁgures shows the position of the critical point calculated
+using a ﬁnite-size scaling analysis (Ref. 41).                               net  magnetization  is  unchanged).    This  can  be  done
+                                                                             since  the  ground  state  exists  in  the  spin  sector  having
+                                                                             ∑
+                                                                                 i,jσ[i,j]z      =  0.45  We  assume  real,  positive  correlators
+                                                                             and use the Marshall-sign rule to determine the correct
+critical point closer to that calculated in previous works,                  sign  for  each  conﬁguration.45  Otherwise  we  apply  the
+and can better describe the long-range correlations that                     same  minimization  routine  as  used  above  for  the  TIM.
+are expected close to criticality, despite the lower mini-                   The ground state energy was found for diﬀerent plaque-
+mized energy found using plaquette correlators.                              tte types and lattice sizes, and the results for a 14× 14
+                                                                             lattice are shown in Table III.
+                                                                                For  plaquette  correlators,  the  energies  obtained  are
+                                                                             consistent  with  previous  calculations.20,22  We  see  that
+                                                                             plaquette  correlators  are  able  to  minimize  the  energy
+   V.    ANTIFERROMAGNETIC ORDER: THE                                        much better than bond correlators, and that the discrep-
+                   HEISENBERG MODEL                                          ancy between the correlator types is larger than with the
+                                                                             TIM.  For  example,  for L  =  14,  even  3× 3  correlators
+                                                                             are better able to minimize the ground state energy than
+  To examine how plaquette and bond correlators com-                         bonds  with rmax  =  7,  where  bonds  are  long  enough  to
+pare when describing very diﬀerent physics, we also in-                      couple every pair of sites on the lattice,  and where the
+vestigate the AFHM on a square lattice.  This system is                      number of parameters is comparable.  Thus the relative
+more challenging to describe than the TIM, as it exhibits                    behavior  of  bond  correlators  with  respect  to  plaquette
+richer behavior owing to its symmetry and antiferromag-                      correlators is worse than with the TIM. This is likely to
+netism.  The antiferromagnetic spin- 12  Heisenberg model                    be as a result of a more complicated energy landscape for
+                                                                                                                                                   10
+
+         Correlator type     No.  of elements.      Energy
+             rmax = 1                 16          −0.6560(3)
+             rmax = 2                 48          −0.6627(3)
+             rmax = 3                 96          −0.6641(2)
+             rmax = 4                160          −0.6646(1)
+             rmax = 5                240          −0.6648(3)
+             rmax = 6                336          −0.6647(2)
+             rmax = 7                504          −0.6649(3)
+        2× 2 plaquettes               16          −0.6567(3)
+        3× 3 plaquettes              512          −0.6662(2)
+        4× 4 plaquettes            65,536         −0.6685(4)                 FIG.  10.   (Color  online)  Staggered  magnetization  found  us-
+                                                                             ing  diﬀerent  plaquette  types  against  the  inverse  of  the  lat-
+                                                                             tice  size L.   (a)  shows  the  staggered  magnetization M21  =
+TABLE III. Energy per siteE/J found using stochastic min-                    CL/2,L/2 and (b) shows the staggered magnetizationM22 (L) =
+imization  for  the  AFHM  in  a  14× 14  system  for  diﬀerent               1
+correlator  types.    The  result  from  using  a  SSE  is E/J  =            denotes  the  staggered  magnetization  in  the  thermodynamicL2 ∑i,j(−1)i+jCi,j.    In  both  plots  the  black  dashed  line
+−0.670222(7) (Ref. 44).                                                      limit found using SSE (Ref. 44).
+
+
+the AFHM than for the TIM, such that the fragmented
+structure imposed by the bond correlators makes it dif-                      to  zero  while  the x,y  correlations  remain  ﬁnite.   This
+ﬁcult to describe the ground state.  Consistent with the                     is  likely  to  be  due  to  the  preferential  treatment  of  the
+RVB  picture,  it  therefore  appears  that  having  a  large                z  axis  in  the  Monte  Carlo  method  and  inherent  in  the
+number of local parameters is more important to accu-                        CPS correlator elements, i.e. the chosen basis.  We also
+rately  describe  the  ground  state  of  this  model  than  to              ﬁnd  that  very  small  changes  in  the  estimated  ground
+provide longer-ranged parameters.  This is further high-                     state energy can lead to large diﬀerences in the estimated
+lighted by the fact that the energy estimated using bond                     staggered  magnetization.   The  results  of  these  calcula-
+correlators with rmax  = 4 is the same (within error) as                     tions  are  shown  in  Fig.  10.   In  contrast  to  the  results
+the energy estimated withrmax = 7, so the improvement                        in  previous  sections  where  bond  correlators  performed
+with increasing bond size is seen to saturate.                               better, we ﬁnd that plaquette correlators provide a bet-
+  As with the TIM, we also investigate how well the cor-                     ter  estimate  of  the  long-range  order,  with  an  extrapo-
+relations are described by the diﬀerent correlator types                     lated value of M1(∞) = 0.33(1) and M2(∞) = 0.322(7)
+by  calculating  the  staggered  magnetization.   The  stag-                 found  using  4× 4  plaquette  correlators  closest  to  the
+gered  magnetization has  been  previously calculated  us-                   value M(∞)  =  0.3070(3)  found  using  stochastic  series
+ing a variety of tensor network methods,8,46–48 including                    expansion.44  The value found in a previous study using
+correlator product states.22 It has been found to be chal-                   the RVB basis is M(∞) = 0.30743(1).18 Unlike with the
+lenging to determine accurately, with the estimated value                    TIM, we ﬁnd that it is not the range of the correlators
+in general being larger than the value found using SSE.44                    that determines the accuracy with which correlations can
+The staggered magnetizationM1(L) can be deﬁned using                         be represented, but instead seems to be the number of lo-
+the two-point correlation function at the furthest point                     cal parameters.  Note that although the RVB model has
+out in the lattice:49                                                        a similar pairwise structure to bond correlators, the de-
+          M 21 (L) =CL/2,L/2 =⟨S[0,0]· S[L/2,L/2]⟩.        (6)               scription used here is not equivalent to the RVB model,
+                                                                             which  does  seem  better  able  to  represent  the  ground
+An alternative deﬁnition for the staggered magnetization                     state.   This  is  most  likely  due  to  the  singlet  structure
+is:49                                                                        of the RVB model, which can preserve the symmetry be-
+                 M 22 (L) =   1   ∑(−1)i+jCi,j.                 (7)          tween the three spin axes exactly.  The relative behavior
+                              L2                                             of bond and plaquette correlators is consistent with the
+                                   i,j                                       minimized energy, and highlights the importance in the
+These scale to the (same) staggered magnetization in the                     Heisenberg model of describing accurately the more com-
+thermodynamic  limit M(∞).   The  scaling  behavior  of                      plicated local correlations between multiple nearby spins
+M1,2  has  been  predicted  using  chiral  perturbation  the-                in the three spin axes.
+ory  and  spin-wave  theory,  and  is  given  by M 21,2(L)  =
+M(∞)2 +b1,2/L +··· .44,50,51                                                            VI.    SUMMARY AND OUTLOOK
+  We  calculate  the  two-point  correlation  function,  and
+similar  to  a  previous  work,11  it  is  found  that  the z-
+component  of  the  correlations  departs  from  the x,y-                       We have investigated the performance of the most com-
+component of the correlations — the z correlations tend                      mon forms of correlator product states for describing the
+                                                                                                                                                   11
+
+ground state of the TIM in various two-dimensional ge-                        Appendix A: Exact and eﬃciently samplable tensor
+ometries.   Even  correlators  with  a  small  number  of  pa-                                         network states
+rameters (16 parameters for the 2× 2 plaquette correla-
+tor) can describe the qualitative behavior of large systems                     For the case of n. n. bond correlators, the resulting CPS
+(up to 51× 51 spins).  Increasing the correlator size to                     is in fact equivalent to an MPS with internal dimension
+4× 4  site  plaquettes  or  bonds  with rmax ≥  3  provides                  χ  equal  to  the  physical  dimension d.20  Note  that  this
+accurate results for up toL = 31 (and in principle larger                    equivalence  does  not  hold  in  the  reverse  direction,  i.e.
+systems  could  be  studied).   We  have  also  found  that,                 not all MPS with χ =d are equivalent to a CPS. Corre-
+despite having a slightly larger minimized energy, bond                      lator product states can be thought of as a special class
+correlators are more successful than plaquette correlators                   of matrix product states that can be factorized using the
+at  describing  critical  behavior,  such  as  the  long-ranged              copy tensor (also known as the diagonal in category the-
+correlations,  whilst  using  a  smaller  number  of  param-                 ory, the COPY-gate or the COPY-dot in circuits).55 The
+eters  and  having  a  faster  computation  time.   We  have                 copy  tensor  copies  a  chosen  set  of  physical  basis  states
+also investigated the AFHM in a square lattice.  Results                     e.g.|x⟩ where x =↑,↓, and subsequently breaks up into
+with plaquette correlators are comparable with previous                      disconnected states.  This is essential for such states to
+works,22  and we have found that,  unlike the TIM, pla-                      be eﬃciently and exactly sampled.
+quette  correlators  are  better  able  to  describe  both  the
+energy and the long range behavior of the ground state.
+  The  system  sizes  reached  here  are  comparable  with
+experimental  cold-atom  lattice  systems,  and  the  abil-
+ity   to   eﬃciently   model   spin   systems   is   useful   for
+rapidly  progressing  cold-atom  simulations  of  quantum
+magnetism.27,28  A  general  result  for  the  optimal  corre-
+lator structure for a given system is not straightforward
+to deduce, but our ﬁndings still provide useful insights for
+applications to condensed matter systems.  For example,
+we would expect plaquette correlators to be the optimal
+choice  for  the J1− J2  model  studied  in  Ref.   22  and
+for the Fermi-Hubbard model.  However, we may expect
+bond correlators to perform better for the Bose-Hubbard
+model, where the choice of the local Fock basis may al-
+low a good description of the ground state with a smaller
+number of local parameters, or in spin-systems which are
+highly anisotropic like the TIM. In addition, the Laugh-
+lin wave function29  has an exact CPS description using
+bond correlators.20                                                          FIG.  11.   (Color  online)  Illustration  of  the  equivalence  be-
+  It  may  be  that  an  optimal  CPS  ansatz  consists  of  a               tween matrix product states and correlator product states for
+hybrid of bond and plaquette correlators, such as strings                    the simple case of bond correlators, when the dimension of the
+of sites (in a similar set up to string bond states) linking                 correlators is the same as the physical dimension:  (a) Shows
+all sites on the lattice, or extended rectangular plaquette                  the correlators connected by copy tensors (black dots), which
+correlators.  This would provide a larger number of local                    is equivalent to an MPS where (i) each MPS tensor (dashed
+parameters while still allowing the correlators to have a                    ellipse) is formed by the copy tensor and the neighboring cor-
+long range.  In further work,52  the CPS description will                    relator or (ii) each correlator is ‘split’ (e.g.  using a singular
+be applied to other systems, such as the Bose-Hubbard                        value decomposition) and each MPS tensor (dashed box) is
+model in the presence of an artiﬁcial magnetic ﬁeld,53 in                    formed  from  a  copy  tensor  and  the  adjacent  correlator  fac-
+the regime where the fractional quantum Hall states are                      tors; (b) this can be factorized, breaking up the connections
+predicted to occur.54                                                        while ensuring the same conﬁguration is present on neighbor-
+                                                                             ing  correlators;  (c)  this  gives  a  product  of  scalar  correlator
+                                                                             elements.
+
+
+             VII.    ACKNOWLEDGEMENTS                                           This is illustrated in Fig. 11(a), where the copy tensor
+                                                                             is  represented  using  a  black  dot,  while  the  large  circle
+  SA thanks Vlatko Vedral and Nigel Cooper for useful                        represents  a  matrix  formed  of  the  correlator  elements.
+discussions.   This  work  was  supported  by  the  UK  EP-                  The  copy  tensor  has  one  input  (the  physical  leg)  and
+SRC through project EP/J010529/1 and by the ESF pro-                         multiple outputs (two for the case of bond correlators in
+gram EuroQUAM (EPSRC grant EP/E041612/1).  SRC                               one dimension).  This network is equivalent to an MPS,
+and DJ thank the National Research Foundation and the                        where  each  matrix  in  the  network  can  be  formed  from
+Ministry of Education of Singapore for support.                              the correlators and copy tensors.  The copy tensor acts
+                                                                                                                                                   12
+
+                                                                             systems that do not obey an area law.
+
+
+
+                                                                                           Appendix B: Numerical methods
+
+                                                                                          1.    Calculating expectation values
+
+FIG.  12.    (a)  The  copy  tensor  copies  computational  basis               Expectation values of the energy and other operators
+states and subsequently breaks up into disconnected states.                  are determined from a CPS by using Monte Carlo impor-
+(b) A generic PEPS in which we expose a single generic rank-                 tance sampling.  The energy E is given by
+5 tensor.  This tensor network can neither be contracted nor                                            ∑
+sampled  exactly  and  eﬃciently.   However,  if  the  tensor  has                 E =⟨ψ|H|ψ⟩ =            s,s′W∗(s′)⟨s′|H|s⟩W (s)∑
+internal  structure  exploiting  the  copy  tensor  then  eﬃcient
+sampling becomes possible.  (c) The tensor breaks up into a                                                          s|W (s)|2     ,       (B1)
+vertical and a horizontal rank-3 tensor joined by the COPY-                  where we assume that the wave function is not normal-
+dot.   Upon  sampling  computational  basis  states  the  result-            ized, as is generally the case when using CPS. The energy
+ing contraction reduces to many isolated MPS, each of which                  can be expressed as a weighted sum E  = ∑
+are exactly contractible, for each row and column of the lat-                                                                           sP (s)E(s)
+tice.  This type of state is known as a string-bond state and                which is as a sum over conﬁgurations of the product of
+can  be  readily  generalized  (Ref.  14).   (d)  An  even  simpler          the local energy E(s) and the probability P (s), given by
+case is to break the tensor up into four rank-2 tensors joined
+by a copy tensor forming a nearest-neighbor bond correlator-
+product state. (e) Plaquette correlators, which are outside the                 E(s) =∑        W∗(s′)                         ∑
+PEPS class, join up overlapping tensors (in this case rank-4                                   W∗(s)⟨s′|H|s⟩,P (s) = |W (s)|2s|W (s)|2.   (B2)
+ones describing a 2×2 plaquette) for each plaquette.  Eﬃcient                              s′
+sampling is again possible due to the copy tensor.                              By replacing the Hamiltonian H  with any operator O
+                                                                             its expectation value⟨ψ|O|ψ⟩ can be similarly computed.
+by taking the value of the physical leg in the chosen basis                  For  example,  for  the  TIM  described  in  section  III,  cal-
+and  copying  it  to  all  its  legs.   As  shown  in  Fig.  11(b)           culation  of  the  interaction  energy  terms σ[i,j]z  σ[i+1,j]z         is
+this  acts  to  break  up  the  bonds  between  the  matrices                straightforward since the operators are diagonal:  the lo-
+while ensuring that neighboring matrices are contracted                      cal energy Ezz(s) is given by
+according to the same physical index on a pair of virtual                                           L∑
+legs.  The result of this is a product of scalars, shown in                       Ezz(s) =−              (s[i,j]s[i+1,j] +s[i,j]s[i,j+1]),     (B3)
+Fig. 11(c), which are the correlators for the given input
+conﬁguration used.                                                                               i=1,j=1
+  In two dimensions, correlator product states can also                      where s[i,j] =±1.  In a translationally invariant system,
+be considered to be equivalent to a special case of PEPS                     the  sum  over  all  sites  can  be  dispensed  with  and  the
+— in this case the copy tensor copies the physical index                     exchange  energy  simply  taken  with  respect  to  the  ﬁrst
+to four diﬀerent correlator matrices.  String bond states                    (or any other) spin and its neighbors.
+are another special factorization of PEPS where the con-                        To calculate the transverse energy terms gσ[i]x , we use
+tractible  components  are  themselves  MPS,  rather  than
+a correlator matrix.14  States such as these can then be                     σx =σ+ +σ−.  The only non-zero terms of the energy es-
+sampled exactly-eﬃciently, as they consist of product of                     timatorE(s) =∑s′ W (s′)W (s)⟨s′|H|s⟩, are those for which s′
+scalar values, each scalar value only depending on a small                   diﬀers from s by a single spin-ﬂip, so the local transverse
+number of physical indices.  This is illustrated in Fig. 12.                 energy is given by
+  Since the MPS representation is exhaustive, every cor-
+relator product  state has  an equivalent matrix  product                                                          L∑   W (s′ij)
+state.  For certain systems, however, it may be far more                                         Ex(s) =−                 W (s) .                 (B4)
+eﬃcient to use the CPS representation.  For example, in                                                        i=1,j=1
+the MPS representation long-range correlations are me-
+diated by the bonds between neighboring sites.  Thus, in                     where  s′ij   denotes   that   the   spin   on   site   (i,j)   has
+general, a very large bond-dimension may be needed be-                       been ﬂipped.33 The absolute magnetization⟨|σz|⟩ of the
+tween  neighboring  tensors  to  capture  the  entanglement                  ground state can also be calculated.  Note that the ex-
+between sites spaced by a large distance.  However, using                    pectation  value  of  the  magnetization⟨σz⟩  is  always  be
+CPS  it  is  possible  to  include  a  correlator  directly  be-             zero, since the global Z2 symmetry of the system means
+tween distant sites,  describing the entanglement with a                     the ground state forms equal superpositions of conﬁgura-
+small bond dimension since the bond directly links the                       tions with all spins ﬂipped.  However, the absolute mag-
+two  sites.   Correlator  product  states  can  thus  describe               netization quantiﬁes how well the spins are aligned with
+                                                                                                                                                   13
+
+one another, and is found by summing the local absolute                      is the number of times the correlatorC{i}s{i} appears in the
+magnetization                                                                product for the correlator amplitude for conﬁguration s.
+                                   ⏐⏐⏐⏐⏐⏐          ⏐⏐⏐⏐⏐⏐.                (B5)  Following  the  procedure  in  Ref.   33,  the  expectation
+                                        L∑                                   value of the derivative is calculated in the same way that
+                  |σz(s)| =   1L2            s[i,j]                          other operators are calculated forF  sweeps in a bin, and
+                                    i=1,j=1                                  the derivatives for all correlators are calculated simulta-
+  The  probability  of  a  given  conﬁguration  is  never  ex-               neously.  After this every correlator is updated according
+plicitly calculated using equation (B2).  Instead, the con-                  to
+ﬁgurations are visited according to importance sampling,                                                               (          )∗
+using the Metropolis Algorithm.56 New conﬁgurations s′                                C{i}s{i}→C{i}s{i}− rδ(k)sign          ∂E         ,          (B8)
+are generated by randomly ﬂipping spins according to the                                                                  ∂C{i}s{i}
+calculated acceptance probability|W (s′)/W (s)|2.  There                     where r is a random number between 0 and 1, and δ(k)
+are a total ofF×N spin ﬂips per bin, where we callF the                      is the step-size for a given iteration k.  Unlike the New-
+number of sweeps per bin, and N  is the number of spins                      ton method, the second derivative is not required, con-
+(since we visit each spin sequentially in a given sweep).                    siderably  simplifying  the  calculation.   This  method  has
+As is typical, we also ﬁrst perform a few warm-up sweeps
+that  do  not  contribute  to  the  estimates  to  ensure  that              been found to give better convergence than the Newton
+the  random  walk  through  conﬁguration  space  starts  in                  method,  since  it  avoids  the  sizable  statistical  errors  in
+an equilibrium position, and also sample the local expec-                    the  second  derivative  and  also  because  it  does  not  ex-
+tation value only every sth sweep, where s is the sample                     actly follow the direction of steepest decent which can be
+rate∼ 10, to allow a larger portion of the conﬁguration                      more eﬃcient.15
+space to be visited and to ensure that the conﬁgurations                        To achieve convergence, F , the number of sweeps in a
+that are sampled are independent from one another.                           bin is increased every iteration, and the step size δ(k) is
+  At no point during the calculation is knowledge of the                     reduced.  For every iteration k, F  is given by F0k,  and
+normalization  of  the  wave  function  needed.   The  most                  the number of bins is increased asG =G0k per iteration
+time-consuming step in the calculation is determining the                    to slow the cooling rate, where typicallyF0 andG0∼  10.
+correlator fraction W (s′)/W (s).  Since the conﬁguration                    The step size is reduced per iteration as δ =δ0k−η.  We
+weight is given by a simple product of numbers, to calcu-                    ﬁnd best results with η between 0.75 and 0.9.  After an
+late this fraction only the correlators that represent the                   initial  run  with  a  relatively  large  step  size  to  get  close
+sites where the conﬁgurations have changed are required.                     to the minimum, the resulting correlators are then used
+If the Hamiltonian is local then there are only a few con-                   as a starting point for a new run of iterations (i.e. k  is
+ﬁgurations s′ that have a non-zero matrix element in the                     reset) where F0 and G0 remain unchanged, but δ0 is de-
+local energy, so only a few correlator fraction terms need                   creased.  Depending on the system parameters this can
+to be calculated for each contribution to the energy.                        reduce  the  energy  further,  while  for  other  regimes  (i.e.
+                                                                             away from criticality) the energy has already converged
+                                                                             after the ﬁrst run.  After the minimization is complete,
+                   2.    Energy minimization                                 the procedure is repeated for a single iteration with zero
+                                                                             step size and large F  and G, to obtain an accurate esti-
+  The correlator elements that minimize the energy are                       mate of the expectation values.
+found using a stochastic minimization method which re-                          For bond correlators with rmax < 3 and for 2× 2 pla-
+quires only the sign of the ﬁrst derivative of the energy                    quette  correlators,  we  start  with  a  uniform  state,  and
+with respect to the correlator elements.15 Speciﬁcally, the                  perform  initial  minimization  with F0  =  10, G0  =  10,
+ﬁrst derivative is given by                                                  δ0 = 0.02, η = 0.9 for 25 iterations.  For 3× 3 and 4× 4
+                                                                             plaquette  correlators,  the  initial  correlator  is  built  us-
+               ∂E     = 2(⟨∆{i}s{i}E⟩−⟨∆{i}s{i}⟩⟨E⟩),         (B6)           ing the 2× 2 plaquette correlator that results from the
+             ∂C{i}s{i}                                                       ﬁrst  round  of  minimization.   For  bond  correlators  with
+                                                                             rmax ≥  3,  we  build  approximate  new  correlators  using
+where ∆{i}s{i}(s) is given by                                                the shorter range correlator elements distributed among
+                                                                             all bond lengths.  For all correlator types,  the iteration
+                                          ∂W (s)                             counter  is  then  reset,  and  the  minimization  procedure
+                    ∆{i}s{i}(s) =     1W (s)∂C{i}s{i}             (B7)       is  performed  again  using  the  minimized  correlator  as  a
+                                                                             starting point, and δ0 = 0.005 for 30–40 iterations (until
+This is trivial to compute, sinceW (s) is simply a product                   convergence is obtained).  Accurate estimations of the ex-
+of the diﬀerent correlators C.  If each correlator is only                   pectation values are then obtained by performing a ﬁnal
+used once ∆{i}s{i}(s) = 1/C{i}s{i}, whereas if the same corre-               calculation with one iteration having a much larger num-
+lator is used for multiple sites (e.g.  in a translationally                 ber of sweeps per bin (for exampleF  = 10, 000,G = 100,
+                                                                             δ  =  0).   A  typical  minimization  routine  for  plaquette
+invariant system) then ∆{i}s{i}(s) =b{i}/C{i}s{i}, where b{i}                correlators is shown in Fig. 13.
+                                                                                                                                                           14
+
+                                                                                     For bond correlators, the best results are found when
+                                                                                  the  step  size δ  is  a  function  of  bond  length  as  well  as
+                                                                                  iteration  number k.   For  each  bond  in  the  correlator,
+                                                                                  we  deﬁne  the  radius r  as  the  maximum  displacement
+                                                                                  along  one  of  the  lattice  indices,  and  scale  the  step  size
+                                                                                  as δ(r,k) =δ(k)r−0.75.  For the ﬁrst round of minimiza-
+                                                                                  tion we minimize the bonds for a given radius separately
+                                                                                  in sequence,  while in the second round of iterations all
+                                                                                  correlator elements are updated simultaneously.
+
+
+
+
+
+
+
+
+FIG.  13.   (Color  online)  Energy  during  minimization  of  the
+plaquette correlators for the two-dimensional TIM in a 31 by
+31 system with g = 3.05 (see section III).  The  initial  mini-
+mization routine is performed withδ = 0.02 for 25 iterations,
+followed by a further round of minimization with δ0 = 0.005
+for 30 iterations (although not shown, for 4× 4 plaquette cor-
+relators the further round of minimization has 40 iterations)
+.
+
+
+
+
+
+
+
+ ∗  s.al-assam1@physics.ox.ac.uk                                                     80, 235127 (2009).
+ 1  J.  I.  Cirac  and  F.  Verstraete,  J.  Phys.  A:  Math.  Theor.,            14  N.  Schuch,  M.  M.  Wolf,  F.  Verstraete,   and  J.  I.  Cirac,
+   42, 504004 (2009).                                                                Phys. Rev. Lett., 100, 040501 (2008).
+ 2  M. B. Plenio, J. Eisert, J. Dreißig,  and M. Cramer, Phys.                    15  J.  Lou  and  A.  W.  Sandvik,  Phys.  Rev.  B,  76,  104432
+   Rev. Lett., 94, 060503 (2005);  J. Eisert, M. Cramer,  and                        (2007).
+   M. B. Plenio, Rev. Mod. Phys., 82, 277 (2010).                                 16  S.  Liang,  B.  Doucot,   and  P.  W.  Anderson,  Phys.  Rev.
+ 3  F.  Verstraete  and  J.  I.  Cirac,  Phys.  Rev.  B, 73,  094423                 Lett., 61, 365 (1988).
+   (2006).                                                                        17  A. W. Sandvik, Phys. Rev. Lett., 95, 207203 (2005).
+ 4  S. R. White, Phys. Rev. Lett., 69, 2863 (1992);  Phys. Rev.                   18  A. W. Sandvik and H. G. Evertz, Phys. Rev. B, 82, 024407
+   B, 48, 10345 (1993);  U. Schollw¨ock, Rev. Mod. Phys., 77,                        (2010) .
+   259 (2005);  Ann. Phys., 326, 96  (2011);  M. J. Hartmann,                     19  F.  Verstraete,  M.  M.  Wolf,  D.  Perez-Garcia,    and  J.  I.
+   J. Prior, S. R. Clark,  and M. B. Plenio, Phys. Rev. Lett.,                       Cirac, Phys. Rev. Lett., 96, 220601 (2006).
+   102, 057202 (2009).                                                            20  H. J. Changlani, J. M. Kinder, C. J. Umrigar,  and G. K.-
+ 5  G. Vidal, Phys. Rev. Lett., 91, 147902 (2003); 93, 040502                        L. Chan, Phys. Rev. B, 80, 245116 (2009).
+   (2004);   S.  R.  Clark  and  D.  Jaksch,  Phys.  Rev.  A,  70,                21  E. Neuscamman, H. Changlani, J. Kinder,   and G. K.-L.
+   043612 (2004).                                                                    Chan, e-print arXiv:1008.4945.
+ 6  F.   Verstraete   and   J.   I.   Cirac,   e-print   arXiv:cond-              22  F. Mezzacapo, N. Schuch, M. Boninsegni,  and J. I. Cirac,
+   mat/0407066;   V.  Murg,  F.  Verstraete,   and  J.  I.  Cirac,                   New J. Phys., 11, 083026 (2009).
+   Phys. Rev. A, 75, 033605 (2007).                                               23  F. Mezzacapo and J. I. Cirac, New J. Phys., 12, 103039
+ 7  F. Verstraete, V. Murg,   and J. I. Cirac, Adv. Phys., 57,                       (2010).
+   143 (2008).                                                                    24  F. Mezzacapo, Phys. Rev. B, 83, 115111 (2011).
+ 8  H. C. Jiang, Z. Y. Weng,  and T. Xiang, Phys. Rev. Lett.,                     25  F. Mezzacapo and M. Boninsegni, e-print arXiv:1109.3681.
+   101, 090603 (2008).                                                            26  M. P. Nightingale and H. W. J. Bl¨ote, Phys. Rev. B, 33,
+ 9  Z.  Y.  Xie,  H.  C.  Jiang,  Q.  N.  Chen,  Z.  Y.  Weng,   and                 659 (1986);  D. A. Huse and V. Elser, Phys. Rev. Lett., 60,
+   T. Xiang, Phys. Rev. Lett., 103, 160601 (2009).                                   2531 (1988);  Y. Nishio,  N. Maeshima,  A. Gendiar,   and
+10  Z.-C. Gu,  M. Levin,   and X.-G. Wen, Phys. Rev. B, 78,                          T. Nishino, , e-print arXiv:cond-mat/0401115;  T. Nishino,
+   205116 (2008).                                                                    K.  Okunishi,  Y.  Hieida,  N.  Maeshima,   and  Y.  Akutsu,
+11  L. Wang, I. Pizorn,  and F. Verstraete, Phys. Rev. B, 83,                        Nuclear Physics B, 575, 504  (2000).
+   134421 (2011).                                                                 27  J. Simon, W. S. Bakr, R. Ma, M. E. Tai, P. M. Preiss,  and
+12  G.  Vidal,  Phys.  Rev.  Lett.,  101,  110501  (2008);     in                    M. Greiner, Nature, 472, 307 (2011).
+   Understanding   Quantum   Phase   Transitions,  edited  by                     28  G.-B. Jo, Y.-R. Lee, J.-H. Choi, C. A. Christensen, T. H.
+   L. D. Carr (Taylor & Francis, Boca Raton, 2010), e-print                          Kim, J. H. Thywissen, D. E. Pritchard,  and W. Ketterle,
+   arXiv:0912.1651.                                                                  Science, 325, 1521 (2009).
+13  L. Tagliacozzo, G. Evenbly,   and G. Vidal, Phys. Rev. B,                     29  R. B. Laughlin, Phys. Rev. Lett., 50, 1395 (1983).
+                                                                                                                                                           15
+
+
+30  S. Iblisdir, J. I. Latorre,   and R. Or´us, Phys. Rev. Lett.,                    Rev.  B, 39,  2344  (1989);   A.  V.  Chubukov,  S.  Sachdev,
+   98, 060402 (2007).                                                                and J. Ye, 49, 11919 (1994).
+31  Z. F. Ezawa, Quantum Hall Eﬀects:  Field Theoretical Ap-                      44  A. W. Sandvik, Phys. Rev. B, 56, 11678 (1997).
+   proach and Related Topics, 1st ed. (Cambridge University                       45  W. Marshall, Proc. R. Soc. London Ser. A, 232, 48 (1955).
+   Press, 1999).                                                                  46  Z.-C. Gu,  M. Levin,   and X.-G. Wen, Phys. Rev. B, 78,
+32  See  for  example  pages  767–769  of  A.  Messiah,  Quantum                     205116 (2008).
+   Mechanics,  Vol.  II  (North-Holland  Publishing  Company,                     47  B. Bauer, G. Vidal,  and M. Troyer, J. Stat. Mech., 2009,
+   1970).                                                                            P09006 (2009).
+33  A. W. Sandvik and G. Vidal, Phys. Rev. Lett., 99, 220602                      48  H. H. Zhao, Z. Y. Xie, Q. N. Chen, Z. C. Wei, J. W. Cai,
+   (2007).                                                                           and T. Xiang, Phys. Rev. B, 81, 174411 (2010).
+34  S.  Sachdev,  Quantum  phase  transitions,  1st  ed.  (Cam-                   49  J.  D.  Reger  and  A.  P.  Young,  Phys.  Rev.  B,  37,  5978
+   bridge University Press, 2000).                                                   (1988).
+35  C. J. Hamer, J. Phys. A, 33, 6683 (2000).                                     50  P.  Hasenfratz  and  F.  Niedermayer,  Z.  Phys.  B,  92,  91
+36  The  pseudo-critical  point  in  a  ﬁnite-size  anomaly,  where                  (1993).
+   evidence of the critical point in the thermodynamic limit                      51  D. A. Huse, Phys. Rev. B, 37, 2380 (1988).
+   can be observed in a ﬁnite-sized system.                                       52  S. Al-Assam, S. R. Clark, C. J. Foot,   and D. Jaksch, In
+37  M. N. Barber, in Phase Transitions and Critical Phenom-                          preparation.
+   ena, Vol. 8, edited by C. Domb and J. L. Lebowitz (New                         53  N. R. Cooper, Adv. Phys., 57, 539 (2008);  A. L. Fetter,
+   York:  Academic, 1983).                                                           Rev. Mod. Phys., 81, 647 (2009);  J. Dalibard, F. Gerbier,
+38  S. Anders, H. J. Briegel,   and W. D¨ur, New J. Phys., 9,                        G.  Juzeli¯unas,   and  P.  ¨Ohberg,  e-print  arXiv:1008.5378;
+   361 (2007).                                                                       R. A. Williams, S. Al-Assam,  and C. J. Foot, Phys. Rev.
+39  V. Giovannetti, S. Montangero,  and R. Fazio, Phys. Rev.                         Lett., 104, 050404 (2010).
+   Lett., 101, 180503 (2008).                                                     54  A. S. Sorensen, E. Demler,   and M. D. Lukin, Phys. Rev.
+40  P.  Silvi,  V.  Giovannetti,  S.  Montangero,  M.  Rizzi,  J.  I.                Lett., 94, 086803 (2005);  R. N. Palmer and D. Jaksch, 96,
+   Cirac,  and R. Fazio, Phys. Rev. A, 81, 062335 (2010).                            180407 (2006);  G. Moller and N. R. Cooper, 103, 105303
+41  J.  Oitmaa,  C.  J.  Hamer,   and  Z.  Weihong,  J.  Phys.  A:                   (2009).
+   Math. Gen., 24, 2863 (1991).                                                   55  J.  D.  Biamonte,  S.  R.  Clark,    and  D.  Jaksch,  e-print
+42  E. Manousakis, Rev. Mod. Phys., 63, 1 (1991).                                    arXiv:1012.0531.
+43  S. Chakravarty, B. I. Halperin,   and D. R. Nelson, Phys.                     56  N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H.
+                                                                                     Teller,  and E. Teller, J. Chem. Phys., 21, 1087 (1953).

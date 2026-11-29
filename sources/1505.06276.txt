@@ -1,0 +1,433 @@
+           Variational Monte Carlo study of gapless spin liquid in the spin-1/2 XXZ
+                                   antiferromagnetic model on the kagome lattice
+
+                              Wen-Jun  Hu1,  Shou-Shu  Gong1,  Federico  Becca2,  and  D.  N.  Sheng1
+           1  Department  of  Physics  and  Astronomy,  California  State  University,  Northridge,  California  91330,  USA
+                         2  Democritos  National  Simulation  Center,  Istituto  Oﬃcina  dei  Materiali  del  CNR,
+                and  SISSA-International  School  for  Advanced  Studies,  Via  Bonomea  265,  I-34136  Trieste,  Italy
+
+                   By using the variational Monte Carlo technique, we study the spin-1/2 XXZ antiferromagnetic
+                model (with easy-plane anisotropy) on the kagome lattice.  A class of Gutzwiller projected fermionic
+                states  with  a  spin  Jastrow  factor  is  considered  to  describe  either  spin  liquids  (with U(1)  or Z2
+                symmetry)  or  magnetically  ordered  phases  (with q  =  (0, 0)  or q  =  (4π/3, 0)).   We  ﬁnd  that  the
+                magnetic  states  are  not  stable  in  the  thermodynamic  limit.   Moreover,  there  is  no  energy  gain
+                to break the gauge symmetry from U(1) to Z2  within the spin-liquid states,  as previously found
+                in  the  Heisenberg  model.   The  best  variational  wave  function  is  therefore  the U(1)  Dirac  state,
+                supplemented by the spin Jastrow factor.  Furthermore, a vanishing S = 2 spin gap is obtained at
+                the variational level, in the whole regime from the XY  to the Heisenberg model.
+
+                PACS numbers:  75.10.Jm, 75.10.Kt, 75.40.Mg, 75.50.Ee
+
+
+   Introduction.   Quantum  spin  liquids  with  topological                   the stabilization of the spin liquid or not. The inclusion of
+order and fractional excitations are exotic states of mat-                     an additional third-neighbor couplings21,30,32,33            or three-
+ter that do not show any local order down to zero tem-                         spin chiral interactions34 stabilizes a topological spin liq-
+perature.1  Their  importance  for  the  ﬁeld  of  correlated                  uid  with  spontaneously  time-reversal  symmetry  break-
+systems  is  directly  related  to  the  connection  to  uncon-                ing,35,36     which has been identiﬁed as theν = 1/2 bosonic
+ventional electron pairing, thus giving a clue to explain                      quantum Hall state.30,32,33         Recent DMRG studies found
+the mechanism of high-temperature superconductivity.2,3                        that  this  chiral  state  can  persist  also  by  changing  the
+In the last two decades, there have been intensive stud-                       magnetic anisotropy within the XXZ model.37,38     In this
+ies  suggesting  that  quantum  spin  liquids  might  be  sta-                 respect, the XXZ model with the only nearest-neighbor
+bilized at low temperatures in realistic two-dimensional                       interactions has not been thoroughly investigated.  Some
+frustrated  magnetic  systems.   The  spin-1/2  Heisenberg                     recent calculations have pointed out the possibility that
+antiferromagnetic model on the kagome lattice represents                       diﬀerent  magnetic  orders  are  favored  for  the XY   and
+one  of  the  most  promising  examples.4  From  the  exper-                   Heisenberg models, based upon order-by-disorder mech-
+imental  side,  the  so-called  Herbertsmithite  shows  very                   anisms.39,40      This  situation  should  take  place  for  large
+promising signatures for magnetically disordered phases                        enough  spin S,  while  for S  =  1/2  magnetically  disor-
+down to extremely low temperatures.5–8     Even more in-                       dered states should be expected.  Indeed, DMRG calcula-
+terestingly, many experimental probes suggested the ex-                        tions have suggested the existence of a spin-liquid phase;
+istence of gapless spin excitations; in particular, neutron                    however,  it  remains  unclear  if  there  is  a  phase  transi-
+scattering  measurements  highlighted  the  presence  of  a                    tion  between  the XY   and  the  Heisenberg  models  for
+broad continuum of excitations down to small energies.7,8                      S = 1/2.37,38     In particular, the XY  model could have a
+   For Herbertsmithite, it is widely believed that the gross                   vanishing-small spin gap, which is compatible with a gap-
+features can be captured by the spin-1/2 Heisenberg an-                        less quantum spin liquid in the thermodynamic limit.38
+tiferromagnet  on  the  kagome  lattice  with  the  nearest-                   Therefore,  the  spin  anisotropy  in  the  nearest-neighbor
+neighbor interactions only.  This model has been studied                       coupling  represents  a  very  promising  way  to  unveil  the
+by several analytical and numerical approaches in recent                       nature of the spin-liquid phase of the Heisenberg model.
+years, with contradicting outcomes.9–23    In particular, ac-                     In this paper, we consider the following Hamiltonian:
+curate  density-matrix  renormalization  group  (DMRG)                                              ∑                              ∑
+calculations  highlighted  the  possibility  that  the  ground                          H =Jxy          (SxiSxj  +SyiSyj ) +Jz          SziSzj,      (1)
+state can be a fully gappedZ2 topological spin liquid.16,17                                         ⟨ij⟩                           ⟨ij⟩
+A diﬀerent scenario has been put forward by using vari-
+ational Monte Carlo approaches based upon Gutzwiller                           where ⟨ij⟩  denotes  the  sum  over  the  nearest-neighbor
+projected fermionic state,10,11,24        which ﬁnd a gapless spin             pairs  of  sites,  and Si  =  (Sxi,Syi,Szi )  is  spin-1/2  opera-
+liquid with a competing ground-state energy.25,26                              tor at each site i.  In the following, we will set Jxy  = 1
+   In order to clarify the nature of the spin-liquid phase,                    as  the  energy  scale.   When Jz  =  1  (Jz  =  0),  Eq.  (1)
+several  authors  considered  the  eﬀect  of  diﬀerent  “per-                  reduces to the Heisenberg (XY ) model.  Here, we focus
+turbations”  to  the  nearest-neighbor  Heisenberg  model,                     on  the  region  with  0≤ Jz <  1,  and  study  the  stabil-
+the  most  obvious  one  being  a  second-neighbor  super-                     ity of diﬀerent variational wave functions including the
+exchange.20,27–31          However,  given the lack of the consis-             U(1) andZ2 spin liquids, as well as the magnetic ordered
+tent results,20,28,30,31            it is still not clear if this term helps   states (the isotropic Heisenberg model with Jz  = 1 has
+                                                                                                                                                    2
+
+                                                                                Magnetic states are deﬁned from:
+
+                                                                                        HMAG = ∑           tijc†i,σcj,σ +h∑       Mi· Si,        (3)
+                                                                                                    (i,j),σ                    i
+
+                                                                             where c†i,σ  (ci,σ)  creates  (destroys)  one  electron  at  site
+                                                                             i  with  spin σ.   We  ﬁnd  that  the  best  projected  state
+                                                                             within this class of wave functions has non-trivial hop-
+                                                                             ping  amplitudes,  which  deﬁne  a  magnetic  ﬂux  Φ  = π
+                                                                             across  hexagons  and  Φ  =  0  across  triangles,  see  Fig.1
+                                                                             (they  are  exactly  the  ones  that  deﬁne  the U(1)  Dirac
+                                                                             spin  liquid  in  Ref.10).   The  magnetic  order  is  deﬁned
+                                                                             by  the  (variational)  parameter h  and  the  vector  Mi
+                                                                             that  deﬁnes  the  periodicity;  here,  we  consider  copla-
+                                                                             nar states and restrict Mi  in the XY  plane, i.e., Mi =
+                                                                             (cos(ri· q +ηi), sin(ri· q +ηi), 0) (q is the pitch vector
+                                                                             and ηi  is the phase shift for sites within the same unit
+FIG. 1:   (Color online) (a) The mean-ﬁeld Ansatz of theU(1)                 cell).  In the following, we consider two antiferromagnetic
+Dirac state: black solid (dashed) bonds denote positive (nega-               patterns with q = (0, 0) and q = (4π/3, 0) (correspond-
+tive) hoppings (t1).  The unit cell is doubled to accommodate                ing to the√3×√3 order), see the insets of Fig.2.  With
+a magnetic ﬂux Φ =π across hexagons and Φ = 0 across tri-                    Mi  in the XY  plane,  the spin Jastrow factor correctly
+angles.  The same hopping amplitudes are also used to deﬁne                  describes the relevant spin ﬂuctuations around the clas-
+the magnetic wave function obtained from Eq. (3).  (b) The                   sical spin state.41  We would like to emphasize that the
+mean-ﬁeld  Ansatz  of  the Z2[0,π]β  state:  red  solid  (dashed)            existence of magnetic long-range order is directly related
+lines indicate positive (negative) next-nearest-neighbor hop-                to the presence of a ﬁnite parameter h in Eq. (3).
+pings (t2) and pairings (∆2).                                                   Instead, spin-liquid wave functions are deﬁned from:
+
+been thoroughly investigated in previous works11,25,26        ).                   HSL  = ∑           tijc†i,σcj,σ +∑[∆ijc†i,↑c†j,↓ +h.c.]
+The  main results  can be  summarized as  follow:  by  ap-                                    (i,j),σ                (i,j)∑
+plying an energy optimization, there is no signal for the                                 + µ∑       c†i,σci,σ + ∆0       [c†i,↑c†i,↓ +h.c.],      (4)
+stabilization of a gapped spin liquid; also the inclusion of                                      iσ                    i
+magnetic orders does not improve the U(1) Dirac state.                       where, in addition to the hopping terms, there is also a
+Instead, some energy gain can be obtained by including                       singlet pairing (∆ij = ∆ji); the on-site paring ∆0 and the
+a (short-range) Jastrow factor.  Then, we construct the                      chemical potentialµ are also considered.  It is possible to
+S = 2 state by exciting 4 spinons in the U(1) Dirac spin                     show that many diﬀerent spin liquids can be constructed,
+liquid and calculate the S = 2 spin gap at diﬀerent val-                     depending on the symmetries of tij  and ∆ij, which may
+ues  of Jz.   The  variational  results  are  compatible  with               have U(1) or Z2  gauge structure and gapped or gapless
+the conclusion that the same gapless spin liquid persists                    spinon spectrum.42 In this paper, we consider two kinds
+from Jz = 1 to Jz = 0.                                                       of spin liquids, namely the gapless U(1) Dirac state and
+  Method  and  variational  wave  functions.    Our  varia-
+tional wave functions are deﬁned as
+
+                        |Ψv⟩ =JsPG|Ψ0⟩,                          (2)
+
+where|Ψ0⟩ is an uncorrelated wave function that is ob-
+tained as the ground state of an auxiliary Hamiltonian
+(see below);PG =∏i(1−ni↑ni↓) is the Gutzwiller pro-
+jector, which enforces no double occupation on each site;
+Js  =  exp(1/2∑ijvijSziSzj )  is  the  spin  Jastrow  factor,
+vij  being  variational  parameters  that  depend  upon  the
+distance between sites i and j.  We would like to stress
+the  fact  that  such  a  Jastrow  term,  which  includes  the
+z  components of the spin operator,  does not break any                      FIG. 2:    (Color online) The ﬁnite size scaling of the varia-
+symmetry of the spin Hamiltonian in the easy-plane limit                     tional  parameter h  as  a  function  of  the  inverse  geometrical
+(Jz < 1), while it breaks the spinSU(2) symmetry for the                     diameter 1/L at diﬀerent values of Jz for the magnetic order
+Heisenberg model (Jz = 1).  Here, we consider two cases                      with q = (0, 0) (a) and the√3×√3 order (b).  The quadratic
+for the auxiliary (non-interacting) Hamiltonian that are                     ﬁtting is used for all cases.  The Ansatz for the magnetic order
+suitable for magnetic and spin-liquid wave functions.                        with q = (0, 0) and√3×√3 are also shown.
+                                                                                                                                                      3
+
+                                                                              which the variational state is constructed reduces to the
+                                                                              U(1)  Dirac  state  of  Ref.10.   Nevertheless,  the  param-
+                                                                              eters vij  of  the  spin  Jastrow  factor  remain  ﬁnite,  with
+                                                                              sizable  values  at  short-range  distances.   This  fact  gives
+                                                                              a  non-negligible  energy  gain  with  respect  to  the U(1)
+                                                                              Dirac state, especially close to the XY  limit, see Fig.3.
+                                                                              We  stress  that  the  presence  of  the  spin  Jastrow  factor
+                                                                              is just relevant to improve short-range observables, such
+                                                                              as the energy.  We mention that the spin Jastrow factor
+                                                                              gives  a  small  energy  gain  of  about  10−3Jxy  also  in  the
+                                                                              Heisenberg  case,  see  Fig.3(however,  in  this  case,  the
+                                                                              spin  Jastrow  factor  spoils  the  spin SU(2)  invariance  of
+                                                                              the Dirac spin liquid).
+                                                                                 We  now  move  to  study  the  possible  stabilization  of
+FIG. 3:    (Color online) Energies per site of the U(1) Dirac                 Z2  spin liquid states.  According to the classiﬁcation of
+spin  liquid  (green  diamonds)  compared  with  the  one  of  the            Ref.42, there is only one     Z2  gapped spin liquid that is
+magnetic state with q = (0, 0) (red circles) for diﬀerent values              directly connected to the U(1) Dirac spin liquid, the so-
+of Jz.  The U(1) Dirac state with spin Jastrow factor is also                 calledZ2[0,π]β state.  In Ref.11, the authors have shown
+reported (blue squares),  which corresponds to the magnetic                   that this gapped spin liquid cannot be stabilized in the
+state with a vanishing variational parameter h.                               Heisenberg model with Jz  = 1.  Here,  we would like to
+                                                                              extend the analysis to the case of the XXZ model.  The
+                                                                              variational  states  is  constructed  from  Eq.  (4),  and  the
+the gapped Z2[0,π]β  state, as shown in Fig.1.  We em-                        non-interacting wave function that deﬁnes the Z2[0,π]β
+phasize  that,  for Jz <  1,  a  spin  Jastrow  factor  can  be               state includes the nearest-neighbor t1, the next-nearest-
+also included, since the spin SU(2) symmetry is explic-                       neighbor t2  hoppings,  the  next-nearest-neighbor  paring
+itly broken by the XXZ Hamiltonian (1).                                       ∆2, which is responsible for the breaking fromU(1) toZ2
+  In general, suitable boundary conditions in the auxil-                      symmetry, a chemical potential µ, and the on-site pair-
+iary Hamiltonians are chosen, in order to have a unique                       ing ∆0, see Fig.1.  In the following, we do not consider
+mean-ﬁeld ground state|Ψ0⟩.  In order to fulﬁll the con-                      the spin Jastrow factor, which may improve the energy
+straint of one electron per site (imposed by the Gutzwiller                   but does not change the optimization of the variational
+projector) and to take into account the spin Jastrow fac-                     parameter ∆2.  The optimization is shown in Fig.4for
+tor, a Monte Carlo sampling is needed. Along the Markov                       Jz  = 0, 0.2, and 0.6 on the L = 16 cluster.  The result
+chain that deﬁne the numerical simulation, only conﬁgu-                       is that, as for the Heisenberg case, both ∆2 and ∆0 (not
+rations belonging to the physical Hilbert space are pro-                      shown  here)  go  to  zero  for  all  the  values  of Jz  consid-
+posed,  so  that  the  Gutzwiller  projector  is  exactly  im-                ered, even on ﬁnite clusters.  The vanishing Z2  parame-
+plemented.   To  optimize  the  variational  parameters  in                   ters indicates that, similar to what has been found in the
+both  the  auxiliary  Hamiltonians  and  the  spin  Jastrow
+factor,  we use the stochastic reconﬁguration (SR) opti-
+mization method to ﬁnd the energetically favored state
+in variational Monte Carlo scheme.43  The SR optimiza-
+tion method allows us to perform the optimization with
+many variational parameters, and to obtain an extremely
+accurate determination of variational parameters.
+  Results.   We  performed  the  variational  Monte  Carlo
+calculations on toric clusters withL×L× 3 sites and pe-
+riodic boundary conditions.  Let us start with magnetic
+states.  In  Fig.2,  we show the size  scaling of the mag-
+netic  order  parameter h  of  Eq.  (3)  for  both  the  states
+with q  =  (0, 0)  and√3×√3  order.   The  latter  one  is
+not frustrated by boundary conditions only when L is a
+multiple of 3.  First of all, we ﬁnd that a ﬁnite magnetic
+parameter h  of  Eq.(3)  can  be  stabilized  on  ﬁnite  clus-
+ters, and the two states have essentially the same energy
+within  10−4Jxy  for  all  the  cases  analyzed  here.   How-
+ever, the most important outcome is that h→ 0 in the                          FIG.  4:     (Color  online)  The  variational  parameter  ∆2  for
+thermodynamic limit (for both antiferromagnetic states),                      the Z2[0,π]β  spin liquid for Jz  = 0, 0.2, and 0.6 on L = 16
+indicating that no magnetic order can be stabilized in the                    cluster.  The variational energy per site as function of the SR
+XXZ model.  Therefore, the auxiliary Hamiltonian from                         iterations is shown in the inset.
+                                                                                                                                                    4
+
+                                                                             calculations in Ref.38.  Most importantly, the ﬁnite-size
+                                                                             scaling withL up to 20 clearly indicates a vanishing spin
+                                                                             gap for all values of Jz  considered here.  Therefore, our
+                                                                             analysis based upon Gutzwiller-projected states suggests
+                                                                             that the sameU(1) Dirac state with gapless spinon exci-
+                                                                             tations can be stabilized from Jz = 1 to Jz = 0.
+                                                                                Conclusions.   In  summary,  we  investigated  the  XXZ
+                                                                             model  on  the  kagome  lattice  by  using  the  variational
+                                                                             Monte  Carlo  technique  with  the  Gutzwiller  projected
+                                                                             fermionic  states.   We  have  studied  diﬀerent  variational
+                                                                             wave functions describing either magnetic states or spin-
+                                                                             liquid phases.  As previously obtained in the Heisenberg
+                                                                             model,11 the gapped Z2[0,π]β spin liquid cannot be sta-
+                                                                             bilized  for Jz <  1,  indicating  a  remarkable  stability  of
+                                                                             the gapless U(1) Dirac state.  Moreover,  the considera-
+FIG. 5:    (Color online) The ﬁnite size scaling of the S  = 2               tion of magnetic order does not give any energy gain in
+spin gap as a function of 1/L for diﬀerent values of Jz.  The                the thermodynamic limit, but a considerable energy gain
+results for Jz = 1 are from Ref.26.                                          can be obtained by the spin Jastrow factor.  The S = 2
+                                                                             spin  gap,  on  any  ﬁnite-size  clusters,  decreases  with  de-
+Heisenberg model,11  the gapped Z2[0,π]β  spin liquid is                     creasing  the  value  of Jz,  indicating  that  the  best  place
+not stable in the XXZ model.                                                 to ﬁnd a gapless spin liquid is most probably close to the
+  In summary, we obtain that the best variational state                      XY  limit.   This  outcome  agrees  with  a  recent  DMRG
+of  the  form  (2)  that  can  be  constructed  from  Eqs.  (3)              study38, which suggested that a critical state can be sta-
+and (4) is the  U(1) Dirac spin liquid, supplemented by a                    bilized near the XY kagome model.  In addition, we do
+short-range spin Jastrow factor.44                                           not ﬁnd any evidence for possible dimer states,  as also
+  In the following,  we compute the S  = 2 spin gap for                      suggested by DMRG calculations.37,38
+the U(1) Dirac state.  The S = 2 state is constructed by                        Finally, we would like to mention that the application
+changing boundary conditions, in order to have 4 spinons                     of few Lanczos steps to theU(1) Dirac spin liquid, as al-
+in an 8-fold degenerate single-particle level at the chem-                   ready done in recent works for the Heisenberg model,25,26
+ical potential; a unique mean-ﬁeld state is then obtained                    does not alter the results on theS = 2 gap, although the
+by  taking  all  these  spinons  with  the  same  spin.   This               large statistical errors forL = 8 do not allow us to obtain
+S  =  2  state  can  be  written  in  terms  of  a  single  deter-           as neat conclusions as in the Heisenberg model.44 In fact,
+minant,  which is particularly easy to be treated within                     even though the U(1) Dirac spin liquid remains the best
+our Monte Carlo sampling.  In the following, we do not                       variational state within the class of fermionic states that
+consider the spin Jastrow factor, since its inclusion does                   have  been  analyzed  here,  its  accuracy  slightly  deterio-
+not  modify  the  qualitative  picture.44  Similarly  to  what               rates when decreasing the value of Jz, which makes the
+has been done on the Heisenberg model,26 we obtain the                       zero-variance extrapolation harder than for the Heisen-
+S = 2 spin gap by computing separately the energies of                       berg case.
+the S  =  0  and S  =  2  states.   In  Fig.5,  we  report  the                 Acknowledgements.  We thank Y.  Iqbal for providing
+results  for Jz  =  0,  0.2,  and  0.6  (the  case  with Jz  =  1            us with the variational data for Jz  = 1,  and thank W.
+from Ref.26are also reported for comparison).  First of                      Zhu  for  providing  the  DMRG  data.    This  research  is
+all, we remark that, for each cluster size, the spin gap de-                 supported by the National Science Foundation through
+creases by decreasing the value ofJz, indicating that the                    grants DMR-1408560 (W.-J.H, D.N.S) and PREM DMR-
+anisotropy in the spin super-exchange tends to close the                     1205734  (S.S.G.),  and  by  the  Italian  MIUR  through
+ﬁnite-size gap.  This result is in agreement with DMRG                       PRIN 2010-11 (F.B.).
+
+
+
+
+
+
+
+ 1  L.  Balents,  Nature  (London)    464,  199  (2010),  URL                 4  P. A. Lee, Science 321, 1306 (2008).
+   http://www.nature.com/nature/journal/v464/n7286/                           5  P. Mendels, F. Bert, M. A. de Vries, A. Olariu, A. Harrison,
+   full/nature08917.html.                                                        F. Duc, J. C. Trombe, J. S. Lord, A. Amato, and C. Baines,
+ 2  P.  W.  Anderson,  Mater.  Res.  Bull.  8,  153  (1973),  URL                Phys.  Rev.  Lett. 98,  077204  (2007),  URL  http://link.
+   http://www.sciencedirect.com/science/article/pii/                             aps.org/doi/10.1103/PhysRevLett.98.077204.
+   0025540873901670.                                                          6  J. S. Helton, K. Matan, M. P. Shores, E. A. Nytko, B. M.
+ 3  P. A. Lee, N. Nagaosa, and X.-G. Wen, Rev. Mod. Phys.                        Bartlett,  Y.  Yoshida,  Y.  Takano,  A.  Suslov,  Y.  Qiu,  J.-
+   78, 17 (2006), URL http://link.aps.org/doi/10.1103/                           H.  Chung,  et  al.,  Phys.  Rev.  Lett.  98,  107204  (2007),
+   RevModPhys.78.17.                                                             URL   http://link.aps.org/doi/10.1103/PhysRevLett.
+                                                                                                                                                     5
+
+   98.107204.                                                                    020404 (2011), URL http://link.aps.org/doi/10.1103/
+ 7  M. A. de Vries,  J. R. Stewart,  P. P. Deen,  J. O. Piatek,                  PhysRevB.84.020404.
+   G. J. Nilsen, H. M. Rønnow, and A. Harrison, Phys. Rev.                    28  S. Yan, D. A. Huse, and S. R. White, Bulletin of the Amer-
+   Lett.  103,  237201  (2009),  URL  http://link.aps.org/                       ican Physical Society (2012).
+   doi/10.1103/PhysRevLett.103.237201.                                        29  Y.  Iqbal,  D.  Poilblanc,  and  F.  Becca,  Phys.  Rev.  B 91,
+ 8  T.-H.   Han,   J.   S.   Helton,   S.   Chu,   D.   G.   Nocera,             020402 (2015), URL http://link.aps.org/doi/10.1103/
+   J.   A.   Rodriguez-Rivera,    C.   Broholm,    and   Y.   S.                 PhysRevB.91.020402.
+   Lee,    Nature    (London)       492,    406    (2012),    URL             30  S.-S. Gong, W. Zhu, L. Balents, and D. N. Sheng, Phys.
+   http://www.nature.com/nature/journal/v492/n7429/                              Rev.  B 91,  075112  (2015),  URL  http://link.aps.org/
+   full/nature11659.html.                                                        doi/10.1103/PhysRevB.91.075112.
+ 9  F.   Wang   and   A.   Vishwanath,    Phys.   Rev.   B   74,              31  F. Kolley, S. Depenbrock, I. P. McCulloch, U. Schollw¨ock,
+   174423 (2006), URL http://link.aps.org/doi/10.1103/                           and V. Alba, Phys. Rev. B 91, 104418 (2015), URL http:
+   PhysRevB.74.174423.                                                           //link.aps.org/doi/10.1103/PhysRevB.91.104418.
+10  Y. Ran, M. Hermele, P. A. Lee, and X.-G. Wen, Phys. Rev.                  32  S.-S.  Gong,  W.  Zhu,  and  D.  Sheng,  Scientiﬁc  reports 4,
+   Lett. 98, 117205 (2007), URL http://link.aps.org/doi/                         6317  (2014),  URL  http://www.nature.com/srep/2014/
+   10.1103/PhysRevLett.98.117205.                                                140910/srep06317/full/srep06317.html.
+11  Y.  Iqbal,  F.  Becca,  and  D.  Poilblanc,  Phys.  Rev.  B 84,           33  Y.-C. He, D. N. Sheng, and Y. Chen, Phys. Rev. Lett. 112,
+   020407 (2011), URL http://link.aps.org/doi/10.1103/                           137202 (2014), URL http://link.aps.org/doi/10.1103/
+   PhysRevB.84.020407.                                                           PhysRevLett.112.137202.
+12  R.  R.  P.  Singh  and  D.  A.  Huse,   Phys.  Rev.  B  76,               34  B.  Bauer,  L.  Cincio,  B.  P.  Keller,  M.  Dolﬁ,  G.  Vidal,
+   180407 (2007), URL http://link.aps.org/doi/10.1103/                           S. Trebst, and A. W. W. Ludwig, Nature Communications
+   PhysRevB.76.180407.                                                           5,  5137  (2014),  URL  http://www.nature.com/ncomms/
+13  R.  R.  P.  Singh  and  D.  A.  Huse,   Phys.  Rev.  B  77,                  2014/141010/ncomms6137/abs/ncomms6137.html.
+   144415 (2008), URL http://link.aps.org/doi/10.1103/                        35  V.  Kalmeyer  and  R.  B.  Laughlin,  Phys.  Rev.  Lett.  59,
+   PhysRevB.77.144415.                                                           2095  (1987),  URL  http://link.aps.org/doi/10.1103/
+14  H. C. Jiang, Z. Y. Weng, and D. N. Sheng, Phys. Rev. Lett.                   PhysRevLett.59.2095.
+   101, 117203 (2008), URL http://link.aps.org/doi/10.                        36  X.  G.  Wen,  F.  Wilczek,  and  A.  Zee,  Phys.  Rev.  B  39,
+   1103/PhysRevLett.101.117203.                                                  11413  (1989),  URL  http://link.aps.org/doi/10.1103/
+15  G.   Evenbly   and   G.   Vidal,    Phys.   Rev.   Lett.   104,              PhysRevB.39.11413.
+   187203 (2010), URL http://link.aps.org/doi/10.1103/                        37  Y.-C.    He    and    Y.    Chen,    Phys.    Rev.    Lett.   114,
+   PhysRevLett.104.187203.                                                       037201 (2015), URL http://link.aps.org/doi/10.1103/
+16  S. Yan, D. A. Huse, and S. R. White, Science 332, 1173                       PhysRevLett.114.037201.
+   (2011), URL http://www.sciencemag.org/content/332/                         38  W. Zhu, S. S. Gong, and D. N. Sheng, Phys. Rev. B 92,
+   6034/1173.full.                                                               014424 (2015), URL http://link.aps.org/doi/10.1103/
+17  S. Depenbrock, I. P. McCulloch, and U. Schollw¨ock, Phys.                    PhysRevB.92.014424.
+   Rev.  Lett. 109,  067201  (2012),  URL  http://link.aps.                   39  A. L. Chernyshev and M. E. Zhitomirsky, Phys. Rev. Lett.
+   org/doi/10.1103/PhysRevLett.109.067201.                                       113, 237202 (2014), URL http://link.aps.org/doi/10.
+18  H. Nakano and T. Sakai, Journal of the Physical Society                      1103/PhysRevLett.113.237202.
+   of Japan 80, 053704 (2011), URL http://journals.jps.                       40  O. G¨otze and J. Richter, Phys. Rev. B 91, 104402 (2015),
+   jp/doi/abs/10.1143/JPSJ.80.053704.                                            URL   http://link.aps.org/doi/10.1103/PhysRevB.91.
+19  O. G¨otze, D. J. J. Farnell, R. F. Bishop, P. H. Y. Li, and                  104402.
+   J.  Richter,  Phys.  Rev.  B 84,  224428  (2011),  URL  http:              41  E. Manousakis, Rev. Mod. Phys. 63, 1 (1991), URL http:
+   //link.aps.org/doi/10.1103/PhysRevB.84.224428.                                //link.aps.org/doi/10.1103/RevModPhys.63.1.
+20  H.-C.  Jiang,  Z.  Wang,  and  L.  Balents,  Nature  Physics              42  Y.-M.  Lu,  Y.  Ran,  and  P.  A.  Lee,  Phys.  Rev.  B  83,
+   8,   902   (2012),   URL   http://www.nature.com/nphys/                       224413 (2011), URL http://link.aps.org/doi/10.1103/
+   journal/v8/n12/full/nphys2465.html.                                           PhysRevB.83.224413.
+21  L.  Messio,  B.  Bernu,  and  C.  Lhuillier,  Phys.  Rev.  Lett.          43  S.  Sorella,  Phys.  Rev.  B 71,  241103  (2005),  URL  http:
+   108, 207204 (2012), URL http://link.aps.org/doi/10.                           //link.aps.org/doi/10.1103/PhysRevB.71.241103.
+   1103/PhysRevLett.108.207204.                                               44  See Supplemental Material for more details.
+22  Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand, and
+   T. Xiang,  Phys. Rev. X 4,  011025 (2014),  URL  http://
+   link.aps.org/doi/10.1103/PhysRevX.4.011025.
+23  Y.-M. Lu, G. Y. Cho, and A. Vishwanath, arXiv preprint
+   arXiv:1403.0575 (2014).
+24  M.  Hermele,  Y.  Ran,  P.  A.  Lee,  and  X.-G.  Wen,  Phys.
+   Rev.  B 77,  224413  (2008),  URL  http://link.aps.org/
+   doi/10.1103/PhysRevB.77.224413.
+25  Y. Iqbal, F. Becca, S. Sorella, and D. Poilblanc, Phys. Rev.
+   B 87, 060405 (2013), URL http://link.aps.org/doi/10.
+   1103/PhysRevB.87.060405.
+26  Y.  Iqbal,  D.  Poilblanc,  and  F.  Becca,  Phys.  Rev.  B 89,
+   020407 (2014), URL http://link.aps.org/doi/10.1103/
+   PhysRevB.89.020407.
+27  T.   Tay   and   O.   I.   Motrunich,    Phys.   Rev.   B   84,
+                                                                                                                                                  6
+
+                                                                            |Ψp⟩ with energy Ep and variance σ2p, it is easy to prove
+                                                                            that Ep≈ Eex + const×σ2p, where Ep =⟨Ψp|H|Ψp⟩/N
+                                                                            and σ2p = (⟨Ψp|H2|Ψp⟩−⟨Ψp|H|Ψp⟩2)/N  are the energy
+                                                                            and  variance  per  site,  respectively.   Therefore,  the  ex-
+                                                                            act energyEex may be extracted by ﬁtting Ep vsσ2p, for
+                                                                            p = 0, 1, and 2.
+                                                                               Few Lanczos steps may be applied to the variational
+                                                                            states  with S  =  0  and S  =  2,  as  described  in  Eq.  (5),
+                                                                            allowing  a  zero-variance  extrapolation  of  the  energies.
+                                                                            Since this procedure is quite computational demanding,
+                                                                            we  only  consider  the XY   limit.   Let  us  start  by  dis-
+                                                                            cussing the results on a small system with L = 4.  For
+                                                                            S  =  0,  the p  =  2  state  has E  =−0.299204(2),  while,
+                                                                            by performing the zero-variance extrapolation, the esti-
+                                                                            mated energy isE =−0.30045(1), which is quite close to
+                                                                            the DMRG result E  =−0.301228 on long cylinder (see
+                                                                            Fig.7a).  For the    S  = 2 excitation, the p = 2 energy is
+                                                                            E  =−0.295072(2)  and  the  zero-variance  extrapolation
+                                                                            gives E  =−0.29668(3),  again very close to the DMRG
+                                                                            result of E  =−0.29744 (see Fig.7b).  Remarkably, the
+                                                                            extrapolated gap that we obtain agrees with the DMRG
+                                                                            one, indicating that there is an almost exact cancellation
+                                                                            error between the S = 0 and S = 2 energies.
+                                                                               All  energies  with p  =  0,  1,  and  2  Lanczos  steps  and
+FIG. 6:   (Color online) The parametersvij as function of the               their zero-variance extrapolation onL = 4, 6, and 8 clus-
+distance|i−j| for the L = 12 lattice at Jz = 0, 0.2, 0.6, and               ters are reported in TableIand Fig.7(a and b).  Com-
+1.0.  The black lines are guides for eye.                                   pared  to  the  Heisenberg  model  (Jz  =  1),26  the S  =  2
+                                                                            spin  gaps  on  ﬁnite  size  clusters  (L  =  4,  6,  and  8)  are
+                                                                            smaller (Fig.7(c)).  This is consistent with the DMRG
+                Supplemental Material                                       calculations.38 However, the variance in theXY  model is
+                                                                            almost twice time larger than the one in the Heisenberg
+The spin Jastrow factor– The inclusion of the spin Jas-                     model for each Lanczos step.  This fact indicates that the
+trow  factorJs  =  exp(1/2∑ijvijSziSzj )  gives  rise  to  a                U(1) Dirac state is less accurate to describe the ground
+considerable improvement of the U(1) Dirac state in the                     state when decreasing Jz.  Nevertheless,  the thermody-
+whole  region  0≤ Jz ≤  1,  as  we  discussed  in  the  main                namic extrapolation of theS = 2 gap is still possible, see
+text.   In  Fig.6,  we  show  the  optimized  parameters    vij             Fig.7(c).  Here, the large error bar of the    L = 8 cluster is
+as  function  of  the  distance|Ri−Rj|  between  the  sites                 entirely due to the large variances of theS = 0 andS = 2
+i  and j.   All  parameters  are  positive  and  decay  expo-               states, which makes a rather imprecise extrapolation of
+nentially with distance, indicating that the spin Jastrow                   zero variance.  By performing a ﬁt of the three sizes with
+factor is short range.  Moreover, the rate of decay seems                   L = 4, 6 and 8, which takes into account their error bar,
+to increase for|Ri−Rj|> 9.                                                  we obtain a vanishing S = 2 spin gap in the thermody-
+  The Lanczos steps– In the main part of the paper, we                      namic limit.  Taking into account all the statistical errors
+concentrate on variational wave functions as deﬁned by                      of the ﬁtting procedure, the largest possible value for the
+Eq. (2); moreover, in few cases, we also improve them by                    thermodynamic gap is about 0.05.
+applying a number p of Lanczos steps:                                          In the main text we have shown that, the spin Jastrow
+                         (        p∑          )                             factor improves the ground-state energy of the pureU(1)
+               |Ψp⟩ =      1 +       αmHm        |Ψv⟩,               (5)    Dirac state.  We have also performed the Lanczos steps
+                                m=1                                         on this wave function for the XY  model,  and obtained
+                                                                            the  smaller  variance  with p  =  0  and  1.   However,  the
+where αm   are p   additional   variational   parameters.                   p = 2 calculation is unstable:  with a small change in the
+Clearly,  whenever|Ψv⟩  is  not  orthogonal  to  the  exact                 p = 2 Lanczos parameters, the variance may have large
+ground state,|Ψp⟩ converges to it for large p.  Unfortu-                    variations, while the energy does not change much.  This
+nately,  on  large  sizes,  only  few  steps  can  be  eﬃciently            fact  may  indicate  that  there  are  many  low-lying  states
+aﬀorded:   here,  we  consider  the  case  with p  =  1  and                with competing energy for the XY  model.  Nevertheless,
+p  =  2  (p  =  0  corresponds  to  the  original  variational              on theL = 4 cluster, by performing a linear extrapolation
+wave  function).   Furthermore,  an  estimate  of  the  exact               with p  =  0  and  1  results,  we  get  the  DMRG  energies
+energy  may  be  obtained  by  the  variance  extrapolation.                within one error bar for both the ground state andS = 2
+Indeed, for a systematically convergent sequence of states                  excitation.
+                                                                                                                                                   7
+
+
+TABLE I:   Energies of the U(1) Dirac spin liquid (columns 2-5) and its S = 2 excitation (columns 6-9), with p = 0, 1, and 2
+Lanczos steps on diﬀerent clusters for the spin-1/2 XY  model.  The estimated energies of the S = 0 and S = 2 states by using
+the zero-variance extrapolation marked in bold.
+              p = 0       p = 1      p = 2      S = 0                                p = 0       p = 1      p = 2      S = 2
+L = 4   −0.2862336(7)−0.2966459(4)−0.299204(2) −0.30045(1)                     −0.2816427(7)−0.2923336(5)−0.295072(2) −0.29668(3)
+L = 6   −0.2858440(5)−0.2947757(7)−0.297948(1) −0.30024(5)                     −0.2843146(5)−0.2934122(6)−0.296711(2) −0.29921(5)
+L = 8   −0.2857821(6)−0.2934697(6)−0.296803(3)  −0.3002(1)                     −0.2850986(5) −0.292854(1) −0.296242(3)  −0.2998(2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7:   (Color online) Energies per site for theS = 0 ground state (a) andS = 2 excitation (b) versus the variance forJz = 0.
+The results with p = 0, 1, and 2 are reported for L = 4, 6, and 8.  The variance extrapolated results are shown.  The DMRG
+results on long cylinder with L = 4 are also reported.  (c) The S = 2 spin gap with p = 0 and extrapolation as a function of
+the inverse geometrical diameter (1/L) at Jz = 0.  The U(1) Dirac state with and without Jastrow factor are both considered.
+The results forJz = 1 are from Ref.26.  On     L = 4 cluster, the results for the spin gap obtained by diﬀerent wave functions are
+the same and equal to the one obtained by DMRG. For the XY  model, the upper bound of the S = 2 spin gap is 0.05 in the
+thermodynamic limit:  this is entirely due to the large statistical error on L = 8.

@@ -1,0 +1,309 @@
+              Predicting Quantum Potentials by Deep Neural Network and Metropolis Sampling
+
+                             Rui Hong,1  Peng-Fei Zhou,1  Bin Xi,2  Jie Hu,1  An-Chun Ji,1  and Shi-Ju Ran1,∗
+                                    1Department of Physics,  Capital Normal University,  Beijing 100048,  China
+                           2College of Physics Science and Technology, Yangzhou University, Yangzhou 225002, China
+                                                                  (Dated: August 10, 2021)
+                    The hybridizations of machine learning and quantum physics have caused essential impacts to the methodol-
+                 ogy in both ﬁelds.  Inspired by quantum potential neural network, we here propose to solve the potential in the
+                 Schr¨odinger equation provided the eigenstate, by combining Metropolis sampling with deep neural network,
+                 which we dub as Metropolis potential neural network (MPNN). A loss function is proposed to explicitly in-
+                 volve the energy in the optimization for its accurate evaluation.  Benchmarking on the harmonic oscillator and
+                 hydrogen atom,  MPNN shows excellent accuracy and stability on predicting not just the potential to satisfy
+                 the Schr¨odinger equation, but also the eigen-energy.  Our proposal could be potentially applied to the ab-initio
+                 simulations, and to inversely solving other partial differential equations in physics and beyond.
+
+
+                         I.    INTRODUCTION
+
+   In recent years, machine learning (ML) has been increas-
+ingly  applied  to  the  ﬁeld  of  quantum  physics  [1].   On  one
+hand, it provides alternative or more powerful tools to solve
+the  problems  that  are  challenging  for  the  conventional  ap-
+proaches. For instance, neural network (NN), which is widely
+accepted as the most powerful ML model, is utilized to design
+functional materials with much higher efﬁciency than human
+experts [2–7].  One popular way is to apply to ML model to
+ﬁt the relations between the experimental or numerical data
+and the target physical quantities. There are also some works
+that  are  directly  aimed  to  solve  physical  equations,  such  as
+Schr¨odinger equation [8–12] or those in the          ab-initio simula-
+tions  [13,14], using ML. For the strongly correlated systems,
+NN has also been used as efﬁcient state ansatz to solve the                         FIG.  1.   (Color  online)  The  illustration  of  the  main  procedures  of
+eigenstates of given Hamiltonians [15,16].                                          MPNN. With the potential Uθ(r) predicted by the neural network,
+   On the other hand, the hybridizations with ML bringpower-                        the target wave-function Ψ(r) is expected to be the eigenstate of the
+ful numerical tools to investigatethe inverse problems.These                        Hamiltonian  ˆH =−∇22   +V (r).
+problems are critical in many numerical and experimental se-
+tups,  such  as  designing  the  exchange-correlation  potentials
+in  the  ab-initio  simulations  of  material  [17, 18],  the  ana-
+lytic continuation of the imaginary Green’s function into the
+real frequency domain [19], and designing quantum simula-
+tors [20].One topic that currently attracts wide interests is
+to estimate the Hamiltonian given the states or their proper-                       predictions of quantum potential, which we dub as Metropo-
+ties [21–26]. Considering the quantum lattice models, for ex-                       lis potential neural network (MPNN).The goal is to estimate
+ample, it has been proposed to predict the coupling constants                       the potential in the continuous space.The data to train the NN
+from the measurements of the target states [27–29] or the lo-                       contain multiple coordinates with the labels as the expected
+cal reduced density matrices [30].  Sehanobish      et al consider                  values of the potential function. Metropolis sampling [32] al-
+the Schr¨odinger equation and propose the quantum potential                         lows to efﬁciently obtain the training data (see some appli-
+NN (QPNN) to predict the potential term provided the eigen                          cations of Metropolis sampling to ML and quantum compu-
+wave-function [31].These works indicatethe feasibility of us-                       tation in, e.g., [15,33–36], to name but a few) and evaluate
+ing ML to investigate quantum phenomena by reformulating                            the energies of the given wave-functions, same as the quan-
+the quantum mechanical systems as the solutions of certain                          tum Monte Carlo approaches [37–39].   A loss function that
+inverse problems.                                                                   explicitly involves the energy is proposed to characterize the
+   In this work, we propose to combine Metropolis sampling                          violation of the Schr¨odinger equation. The variational param-
+with deep NN to gain higher accuracy and efﬁciency on the                           eters in the NN are optimized by minimizing the loss function
+                                                                                    using back propagation [40]. Benchmarking on the harmonic
+                                                                                    oscillator and hydrogen atom,  MPNN exhibits higher accu-
+                                                                                    racy and stability on predicting the potential and evaluating
+∗ Corresponding author. Email:sjran@cnu.edu.cn
+                                                                                    the eigen-energy.
+                                                                                                                                                           2
+
+II.    BRIEF REVIEW ON QUANTUM POTENTIAL NEURAL                                     III.    METROPOLIS POTENTIAL NEURAL NETWORK
+                              NETWORK                                                                           METHOD
+
+   Consider the time-independent Schr¨odinger equation inD                          The MPNN method is illustrated in Fig.1.Our goal is solv-
+dimensions [                        ]                                            ing the potentialV (r) while knowingthe target wave-function
+                   −∇2                Ψ(r) =EΨ(r),                  (1)          Ψ(r) as the eigenstate of the Hamiltonian.   The ﬁrst step is
+                       2   +V (r)                                                samplingN  positions{rn} according to the probability dis-
+with the coordinates r = (x1,··· ,xD) and  ℏ                                     tribution
+                                                      m = 1 as the en-                                      P (r) =|Ψ(r)|2.                               (7)
+ergy scale.  Normally, the task is to solve the eigenstates and
+energies given the potentialV (r). Here, we considered an in-                    The sampling process can be implemented on a quantum plat-
+verse problem, which is to solve the potential so that the given                 form  if  one  can  make  sufﬁciently  many  copies  of  the  state
+wave-function Ψ(r) is the eigenstate of the Hamiltonian.                         Ψ(r),  or on a classical computer when Ψ(r) is analytically
+   In Ref. [31], the authors propose to use a deep neural net-                   or  numerically  accessible.Then  a  neural  network  (NN)  is
+work  named  as  quantum  potential  neural  network  (QPNN)                     applied  to  predict  the  values  of  potential  at  these  positions
+to predict the unknown potentialV (r).  In detail, the QPNN                      {Uθ(rn)}.
+maps the coordinates to the values of the potential, denoted as                     To estimate how the potential predicted by the NN satisﬁes
+Uθ(r) with θ the variational parameters of the QPNN. With a                      the Schr¨odinger equation, we deﬁne the loss function as mean-
+trial potential, a spatial-dependent energy is introduced as                     square error of the deviations that reads
+                   E(r) =−∇2Ψ(r)                                                                 vuu√
+                                  2Ψ(r)   +Uθ(r).                     (2)                             1   N∑  ⏐⏐⏐[ ˆHθΨ(r)]r=rn−  ˜EΨ(rn)⏐⏐⏐2
+or                                                                                          L =      N
+                                                                                                         n=1
+                  E′(r) =−∇2|Ψ(r)|2|Ψ(r)|   +Uθ(r).                    (3)                       +λ [Uθ(r0)−V (r0)]2,                                  (8)
+
+One can see thatE(r) andE′(r) is the same if Ψ(r) is real                        Since any global constant shift of the potential (i.e. V (r)←
+for any  r.   The authors of Ref. [31] proposed to use   E′(r),                  V (r) + const.)  would  only  cause  a  shift  on  the  energy,  a
+considering that the square root of the probability density is                   Lagrangian multiplier is added to ﬁx the constant.   In other
+much easier to access in experiments.                                            words, we need to know the value of the ground-true poten-
+   To characterize the extent of how the Schr¨odinger equation                   tial V (r0) at one certain coordinate  r0.   The λ is a tunable
+is satisﬁed, the loss function is deﬁned as∫                                     hyper-parameter to control the strength of this constraint.  In
+          L =       |∇E(r)|2dr + [Uθ(r0)−V (r0)]2,         (4)                    ˆHθ =−∇22   +Uθ, the kinetic energy can be estimated while
+                                                                                 knowing Ψ(r), andUθ is given by the NN.
+with  r0  a  given  coordinate  at  which  the  value  of  potential                InL, we explicitly evaluate the energy  ˜E of the target state
+V (r0) is previous known.   In the practical simulations,  one                   givenUθ(rn) as
+should  choose  a  ﬁnite  region  and  discretize  the  space  into                                       ∫                            N∑
+pieces with identical width. The loss function is then approx-                             ¯E =⟨ ˆH⟩ =        E(r)P (r)dr≃  1              E(rn),       (9)
+imated as                                                                                                                         N  n=1
+                 N∑
+         L =         |∇E(r)|2r=rn + [Uθ(r0)−V (r0)]2,        (5)                 withE(rn) given by Eq.  (2) and the positions {rn} sampled
+               n=1                                                               from the probability distribution P (r) in Eq.  (7).With the
+where{rn} are sampled randomly from the discretized posi-                        lossL→ 0, the NN would give a potentialUθ(rn)→ V (r)
+tions.                                                                           satisfying  the  Schr¨odinger  equation  (note V (r)  denotes  the
+   The  loss  minimally  takes L  =  0.   In  this  case,  one  has              “correct”  potential  that  we  expect  the  NN  to  give).   Mean-
+E(r)  = E  as  a  constant  independent  on  r,  and Uθ(r0)  =                   while, the constraint is satisﬁed, i.e.,|Uθ(r0)−V (r0)|→ 0,
+V (r0). Then Ψ(r) is strictly the eigenstate of the Hamiltonian                  withL→ 0.
+ˆHθ  =−∇22   +Uθ(r), withUθ(r0) given by the QPNN and
+E  the eigen-energy.  With a nonzero loss, one normally has                                         IV.    NUMERICAL RESULTS
+E as a function of the coordinates r, and possibly a deviation
+betweenUθ(r0) and its expected valueV (r0). In general,the                          To  benchmark  the  performance  of  MPNN,  we  take  the
+loss functionL in Eq. (5)characterizes how well the potential                    ground states of the hydrogen atom and 1D harmonic oscil-
+from the QPNN gives the target wave-function as an eigen-                        lator (HO) as examples.  Note for the hydrogen atom, we do
+state, and should be minimized.  The QPNN can be updated                         not use the spherical coordinate to transform the Schr¨odinger
+using the gradient decent method as                                              equation in three spatial dimensions to a 1D radial equation,
+                            θ← θ−η∂L                                             justto test the performance on predicting the 3D potentials.
+                                          ∂θ,                                (6)    To compare with QPNN, here we use the same architecture
+withη the learning rate.                                                         of the NN. There are three hidden layers in the NN, where the
+                                                                                                                                                                 3
+
+                           (a) Error of potential
+ε                                            QPNN       QPNN+MS       MPNN
+hydrogen (ground state)0.072    0.060    0.028
+1D HO (2nd excitation)0.042    0.016             0.006
+                                 (b) Energy
+ ¯E                                       Exact    QPNN    QPNN+MS    MPNN
+hydrogen (ground state)     -0.5      -0.486        -0.534         -0.493
+1D HO (2nd excitation)       2.5       2.474          2.519          2.506
+
+
+TABLE I. (a) The error of potentialε in Eq. (10) and (b) the energy¯E obtained by QPNN, QPNN with Metropolis sampling (MS)FIG.  2.(Color  online)  The  average  of  the  error  ε  [Eq.   (10)]  by
+                                                                 as an-             MPNN  and  QPNN  with  different  numbers  of  samples N  used  to
+other baseline for comparison, and MPNN. We take the ground state                   optimize NN. For each point in the curve,  we implement 10 inde-
+of the hydrogen atom and the second excited state of 1D harmonic                    pendent  simulations  to  obtain  the  average  and  the  variance  that  is
+oscillator (HO) as examples.The numbers of hidden variables in the                  O(10−3) or less (illustrated by the shadows).  The numbers of hid-
+three layers of the NN are taken as 32, 128, and 128, respectively,                 den variables in the three layers of the NN are taken as 128, 128, and
+same as those in Ref. [31]. See more details about the evaluations of               128, respectively.
+the error and energy for these three methods in the main text.
+
+number of the hidden variables in each layer is no more than                        QPNN+MS. Another potential advantage of using Metropolis
+128.  A residual channel is added between second and third                          sampling is that the positions with|Ψ(r)|→ 0 will be avoided
+layers.  We use Adam as the optimizer to control the learning                       since the probability of having these positions will be vanish-
+rateη [see Eq. (6)]. The testing set are sampled independently                      ing. For the nonzero{rn}, we haveE(rn) =E′(rn).
+from the training set.  In other words, the coordinates in the                         From our results, we do not see obvious improvement on
+testing set are different from those in the training set.                           evaluating the energy by introducing Metropolis sampling to
+   To  show  the  accuracy,  we  demonstrate  in  TableI(a)  the                    the  QPNN.  The  error  compared  with  the  exact  solution  is
+error of potential as                                                               around O(10−1).   One possible reason is that the energy is
+                                                                                    not explicitly involved in the loss function,  i.e.,  in the opti-
+                              N∑                                                    mization. The MPNN method gives the most accurate among
+                   ε =  1N        |Uθ(rn)−V (rn)|.                 (10)             these three approaches, with the error aroundO(10−3).
+                             n=1                                                       MPNN also shows its advantage on the sampling efﬁciency.
+We evaluateε by averagely taking 20× 20× 20 = 8000 coor-                            Fig.2demonstrates the average of the error    ε [Eq. (10)] with
+dinates{rn} inx,y,z∈ [−1, 1].Besides QPNN and MPNN,                                 different numbers of samplesN used to optimize NN. We im-
+we also test a modiﬁed version of QPNNby simply replacing                           plement 10 independent simulations to calculate the average
+the purely random sampling by Metropolis sampling, which                            and variance ofε for eachN.  Note the ﬂuctuations ofε are
+we denote as QPNN+MS. In speciﬁc, the coordinates{rn} to                            from the randomness in the initialization of the variational pa-
+evaluate the loss function in Eq.  (5) are randomly obtained                        rameters in the NN and the sampling processes. The variances
+according to the probability in Eq.  (7).  Other parts including                    are illustrated by the shadows, which are aroundO(10−3) or
+the NN are the same as the QPNN.For MPNN, we use the                                less.   With  a  same N,  MPNN  achieves  a  lower  error  than
+loss function given in Eq.  (8) where {rn} are also obtained                        QPNN.
+by Metropolis sampling.  Our results indicate thatone should                           There exist many local minimums of the loss function.  A
+explicitly involve the energy in the loss function as Eq. (8) to                    bad local minimum might give rise to an incorrect or inaccu-
+give full play to the advantages of Metropolis sampling.The                         rate energy, even if the value of the loss is small. Figs.3(a)-(d)
+lowest losses is stably obtained by MPNN for these two sys-                         show four differentUθ  that give the lossesL∼ O(10−5)−
+tems.                                                                               O(10−6) for the ground state of the hydrogen atom.  Figs.3
+   TableI (b)  shows  the  energies  by  QPNN,  QPNN  with                          (e) and (f) show the exact ground-state wave-function Ψ(r)
+Metropolis sampling, and MPNN. For QPNN, if Ψ(r) is an                              and the potentialV (r) =−  1|r|.  We ﬁxz = 0 to illustrate the
+eigenstate of  ˆHθ, one will have a zero loss and E(r) in Eq.                       x−y dependence of the potentials or wave-function.
+(2) as a constant.  Therefore, it is a reasonable evaluation of                        Compared with the expected potentialV (r), the best result
+the energy for QPNN using the average ofE(r) as                                     is obtained by the MPNN, illustrated in Fig.3(a). By chang-
+                                         N∑                                         ing the initialization strategy of the NN, say without multiply-
+                        ¯EQPNN =  1          E(rn).                       (11)      ing the initial θ withδ,one may obtaina different energy with
+                                    N                                               a similar loss, as shown in Fig.3(b).  Our simulation results
+                                        n=1                                         indicate an effective initialization strategy by letting the ini-
+A  more  reasonable  choice  to  evaluate  the  average  of  the                    tial potential be near the hyper-surface of V  =  0.  This can
+Hamiltonian⟨ ˆHθ⟩  for  Ψ(r),  for  which  the  correct  way  is                    be done by ﬁrst randomly initializing all θ in the NN and then
+to  calculate  a  weighted  average  as  Eq.   (9).   For  this  rea-               multiplying them with a small factor, e.g.,δ = 0.01.
+son, we use Metropolis sampling to get the positions{rn} in                            In  Fig.3(c),  we  set    λ   =   0, then  an  extra  degree  of
+                                                                                                                                                                4
+
+                                                                                   ter prediction is obtained since such data contribute more to
+                                                                                   the physical properties, such as the observables and the gra-
+                                                                                   dients in optimizing the NN, compared with those that have
+                                                                                   small|Ψ(r)|.
+                                                                                      The penalty termλ [Uθ(r0)−V (r0)]2 is to ﬁx the degrees
+                                                                                   of freedom with a global shift of the potential. The coefﬁcient
+                                                                                   determines how strictly we require the NN to give the correct
+                                                                                   value at the position r0.  Fig.4shows the error    ε in Eq.  (10)
+                                                                                   of the hydrogen atom with different values ofλ.  Forλ = 0,
+                                                                                   meaning we do not require Uθ(r0)  = V (r0),  the predicted
+                                                                                   potential can be shifted determined by the initial values of θ.
+                                                                                   Thus one cannot correctly give the energy  ¯E,  and the error
+FIG. 3.  (Color online) (a)-(d) show four different potentialsUθ(r)                ε  is  signiﬁcant.   But  the  loss  is  small  with L ∼ O(10−4).
+that approximately give the ground-state wave-function Ψ(r) of the                 This means without knowing the potential at some position,
+hydrogen  atom  with  the  losses L ≃ O(10−5)− O(10−6).   The                      we cannot uniquely give the eigen-energy of Ψ but can still
+potential in (a) is obtained by our MPNN, which gives the lowest loss              give the potentialUθ so that Ψ is the eigenstate of  ˆHθ.
+and the best estimation near the singular point r = 0. The numbers                    Asλ increases to certain extent, we are able to obtain the
+of hidden variables are taken as the same values as those in Fig.2.                expected potential V (r) with small ε.   Note the loss is still
+See more details of (a)-(d) in the main text.We show in (e) the target             small, which ﬂuctuates aroundL∼O(10−4)−O(10−5). In
+wave-function Ψ(r), and in (f) the exact potentialV (r) =−  1|r| .  In             such cases, we obtain accurate predictions of the eigen-energy
+all sub-ﬁgures, we ﬁxz = 0 to illustrate thex- andy-dependence of                   ¯E≃−0.5.
+the potentials or wave-function.
+
+                                                                                                                V.    SUMMARY
+
+                                                                                      The   hybridization   of   machine   learning   with   quantum
+                                                                                   physics brings new possibility to solve the important problems
+                                                                                   that are challenging using the conventional approaches. Stim-
+                                                                                   ulated by the quantum potential neural network, we consider
+                                                                                   to predict the potential in Schr¨odinger equation, with which
+                                                                                   the target state Ψ is the eigenstate of the Hamiltonian.  The
+                                                                                   Metropolis potential neural network (MPNN) is proposed to
+                                                                                   predict the potential by combining deep neural network and
+                                                                                   Metropolis sampling.  With the benchmark on the harmonic
+FIG. 4.  (Color online) The error of the potential [Eq.  (10)] and the             oscillator and hydrogen atom, MPNN exhibits excellent pre-
+loss [Eq.  (8)] with different values of the Lagrangian multiplier  λ.             cision and stability on both predicting the potential and eval-
+The insets show two examples of the predicted potential withz = 0.                 uating the eigen-energy. Our proposal can be readily general-
+We take the numbers of hidden variables to be the same values as                   ized to inversely solving the Schr¨odinger equation of multiple
+those in Fig.2.                                                                    electrons, and the differentiation equations for other physical
+                                                                                   problems.
+
+freedomwill  appear.   It  can  be  easily  seen  that  a  potential
+V′(r) =V (r)+C will be the solution of our inverse problem                                                 ACKNOWLEDGMENT
+for any constantC  ifV (r) is the solution.  The penalty term
+λ [Uθ(r0)−V (r0)]2 is to ﬁx this degrees of freedom to give                           This work was supported by NSFC (Grant No.  12004266,
+the correct energy.                                                                No.    11774300  No.    11834014  and  No.    11875195),  Bei-
+   Fig.3(d) shows the    Uθ obtained by the QPNN.The dom-                          jing  Natural  Science  Foundation  (No.    1192005  and  No.
+inant  error  isthe  data  that  are  taken  near  the  center  of  the            Z180013), Foundation of Beijing Education Committees (No.
+potential.   For  the  MPNN,  the  positions  with  larger|Ψ(r)|                   KM202010028013), and the key research project of Academy
+are taken more frequently in the Metropolis sampling.  Bet-                        for Multidisciplinary Studies, Capital Normal University.
+
+
+
+
+ [1]Giuseppe   Carleo,   Ignacio   Cirac,   Kyle   Cranmer,   Laurent                [2]Rampi  Ramprasad,  Rohit  Batra,  Ghanshyam  Pilania,  Arun
+      Daudet,  Maria  Schuld,  Naftali  Tishby,  Leslie  Vogt-Maranto,                   Mannodi-Kanakkithodi,  and Chiho Kim, “Machine learning in
+      and Lenka Zdeborov´a, “Machine learning and the physical sci-                      materials informatics:  recent applications and prospects,”npj
+      ences,”Reviews of Modern Physics  91, 045002 (2019).                               Computational Materials 3, 54 (2017).
+                                                                                                                                                                             5
+
+ [3]Keith T. Butler, Daniel W. Davies, Hugh Cartwright, Olexandr                          [20]Yi  Hong  Teoh,  Marina  Drygala,  Roger  G  Melko,    and  Ra-
+      Isayev,  and Aron Walsh, “Machine learning for molecular and                               jibul Islam, “Machine learning design of a trapped-ion quantum
+      materials science,”Nature  559, 547–555 (2018).                                            spin simulator,”Quantum Science and Technology   5, 024001
+ [4]Tian  Xie  and  Jeffrey  C.  Grossman,  “Crystal  Graph  Convolu-                            (2020).
+      tional Neural Networks for an Accurate and Interpretable Pre-                       [21]J       ¨org  Behler  and  Michele  Parrinello,  “Generalized  Neural-
+      diction  of Material  Properties,”Physical  Review Letters   120,                          Network    Representation    of    High-Dimensional    Potential-
+      145301 (2018).                                                                             Energy Surfaces,”Physical Review Letters  98, 146401 (2007).
+ [5]J.  E.  Gubernatis  and  T.  Lookman,  “Machine  learning  in  ma-                    [22]K. T. Sch       ¨utt, H. Glawe, F. Brockherde, A. Sanna, K. R. M¨uller,
+      terials design and discovery:  Examples from the present and                               and  E.  K.  U.  Gross,  “How  to  represent  crystal  structures  for
+      suggestions  for  the  future,”Phys.  Rev.  Materials   2  (2018),                         machine learning: Towards fast prediction of electronic proper-
+      10.1103/PhysRevMaterials.2.120301.                                                         ties,”Physical Review B  89, 205118 (2014).
+ [6]Hieu A. Doan, Garvit Agarwal, Hai Qian, Michael J. Counihan,                          [23]Bin  Jiang,  Jun  Li,   and  Hua  Guo,  “Potential  energy  surfaces
+      Joaqu´ın Rodr´ıguez-L´opez, Jeffrey S. Moore,  and Rajeev S. As-                           from high ﬁdelity ﬁtting of ab initio points:  the permutation
+      sary, “Quantum Chemistry-Informed Active Learning to Accel-                                invariant polynomial - neural network approach,”International
+      erate the Design and Discovery of Sustainable Energy Storage                               Reviews in Physical Chemistry 35, 479–506 (2016).
+      Materials,”Chemistry of Materials  32, 6338–6346 (2020).                            [24]Ganesh Hegde and R. Chris Bowen, “Machine-learned approxi-
+ [7]Xing-Yu Ma, Hou-Yi Lyu, Xue-Juan Dong, Zhen Zhang, Kuan-                                     mations to Density Functional Theory Hamiltonians,”Scientiﬁc
+      Rong Hao, Qing-Bo Yan,   and Gang Su, “Voting Data-Driven                                  Reports 7, 42669 (2017).
+      Regression Learning for Accelerating Discovery of Advanced                          [25]Noah  F.  Berthusen,  Yuriy  Sizyuk,  Mathias  S.  Scheurer,   and
+      Functional  Materials  and  Applications  to  Two-Dimensional                              Peter P. Orth, “Learning crystal ﬁeld parameters using convolu-
+      Ferroelectric  Materials,”The  Journal  of  Physical  Chemistry                            tional neural networks,”SciPost Phys.  11, 11 (2021).
+      Letters 12, 973–981 (2021).                                                         [26]Christian  Kokail,  Bhuvanesh  Sundar,  Torsten  V.  Zache,  An-
+ [8]Jiequn Han,  Linfeng Zhang,   and Weinan E, “Solving many-                                   dreas Elben, Benoˆıt Vermersch, Marcello Dalmonte, Rick van
+      electron  Schr¨odinger  equation  using  deep  neural  networks,”                          Bijnen,   and  Peter  Zoller,  “Quantum  Variational  Learning  of
+      Journal of Computational Physics 399, 108929 (2019).                                       the Entanglement Hamiltonian,”arXiv:2105.04317 [cond-mat,
+ [9]K. T. Sch     ¨utt, M. Gastegger, A. Tkatchenko, K.-R. M¨uller,  and                         physics:quant-ph]  (2021).
+      R. J. Maurer, “Unifying machine learning and quantum chem-                          [27]Tao Xin, Sirui Lu, Ningping Cao, Galit Anikeeva, Dawei Lu,
+      istry with a deep neural network for molecular wavefunctions,”                             Jun Li, Guilu Long,  and Bei Zeng, “Local-measurement-based
+      Nature Communications 10, 5024 (2019).                                                     quantum state tomography via neural networks,”npj Quantum
+[10]David Pfau, James S. Spencer, Alexander G. D. G. Matthews,                                   Information 5, 109 (2019).
+      and W. M. C. Foulkes, “Ab initio solution of the many-electron                      [28]Sheng-Tao Wang, Dong-Ling Deng,   and L-M Duan, “Hamil-
+      Schr¨odinger equation with deep neural networks,”Physical Re-                              tonian tomography for quantum many-body systems with arbi-
+      view Research 2, 033429 (2020).                                                            trary couplings,”New Journal of Physics  17, 093017 (2015).
+[11]Sergei  Manzhos,  “Machine  learning  for  the  solution  of  the                     [29]Eyal Bairey,  Itai Arad,   and Netanel H. Lindner, “Learning a
+      Schr¨odinger equation,”Machine Learning:  Science and Tech-                                local hamiltonian from local measurements,”Phys. Rev. Lett.
+      nology 1, 013002 (2020).                                                                   122, 020504 (2019).
+[12]Jan Hermann, Zeno Sch       ¨atzle,   and Frank No´e, “Deep-neural-                   [30]Xinran  Ma,  Z  C  Tu,   and  Shi-Ju  Ran,  “Deep  learning  quan-
+      network solution of the electronic Schr¨odinger equation,”Na-                              tum  states  for  hamiltonian  predictions,”  arXiv:2012.03019v1
+      ture Chemistry 12, 891–897 (2020).                                                         (2020).
+[13]Kevin  Ryczko,  David  Strubbe,    and  Isaac  Tamblyn,  “Deep                        [31]Arijit  Sehanobish,  Hector  H.  Corzo,  Onur  Kara,   and  David
+      Learning and Density Functional Theory,”Physical Review A                                  van Dijk, “Learning Potentials of Quantum Systems using Deep
+      100, 022512 (2019).                                                                        Neural Networks,” arXiv:2006.13297  (2021).
+[14]M. Michael Denner, Mark H. Fischer,  and Titus Neupert, “Ef-                          [32]Nicholas  Metropolis,   Arianna  W  Rosenbluth,   Marshall  N
+      ﬁcient Learning of a One-dimensional Density Functional The-                               Rosenbluth, Augusta H Teller,   and Edward Teller, “Equation
+      ory,”Physical Review Research  2, 033388 (2020).                                           of State Calculations by Fast Computing Machines,” .
+[15]Giuseppe  Carleo  and  Matthias  Troyer,  “Solving  the  quantum                      [33]E. M. Inack, G. E. Santoro, L. Dell’Anna,  and S. Pilati, “Pro-
+      many-body  problem  with  artiﬁcial  neural  networks,”Science                             jective quantum monte carlo simulations guided by unrestricted
+      355, 602–606 (2017).                                                                       neural network states,”Phys. Rev. B  98, 235145 (2018).
+[16]Ivan  Glasser,  Nicola  Pancotti,  Moritz  August,  Ivan  D.  Ro-                     [34]Alexandra Nagy and Vincenzo Savona, “Variational quantum
+      driguez,     and  J.  Ignacio  Cirac,  “Neural-Network  Quantum                            monte  carlo  method  with  a  neural-network  ansatz  for  open
+      States,  String-Bond  States,  and  Chiral  Topological  States,”                          quantum systems,”Phys. Rev. Lett.  122, 250501 (2019).
+      Physical Review X 8 (2018), 10.1103/PhysRevX.8.011006.                              [35]Kenny  Choo,  Titus  Neupert,    and  Giuseppe  Carleo,  “Two-
+[17]Daniel S. Jensen and Adam Wasserman, “Numerical methods                                      dimensional frustrated J1−J2  model studied with neural net-
+      for the inverse problem of density functional theory,”Interna-                             work quantum states,”Phys. Rev. B  100, 125124 (2019).
+      tional Journal of Quantum Chemistry 118, e25425 (2018).                             [36]P. A. M. Casares, Roberto Campos,  and M. A. Martin-Delgado,
+[18]Yi Zhang, A. Mesaros, K. Fujita, S. D. Edkins, M. H. Hamid-                                  “QFold:  Quantum Walks and Deep Learning to Solve Protein
+      ian, K. Ch’ng, H. Eisaki, S. Uchida, J. C. S´eamus Davis, Ehsan                            Folding,”arXiv:2101.10279  (2021).
+      Khatami,   and Eun-Ah Kim, “Machine learning in electronic-                         [37]B. A. Berg,        Markov Chain Monte Carlo Simulations and Their
+      quantum-matter  imaging  experiments,”Nature   570,  484–490                               Statistical Analysis (World Scientiﬁc, Singapore, 2004).
+      (2019).                                                                             [38]D.   P.   Landau   and   K.   Binder,         A   Guide   to   Monte   Carlo
+[19]Romain Fournier, Lei Wang, Oleg V. Yazyev,  and QuanSheng                                    Simulations   in   Statistical   Physics   (Cambridge   University
+      Wu, “Artiﬁcial neural network approach to the analytic contin-                             Press,Cambridge, UK, 2009).
+      uation problem,”Phys. Rev. Lett.  124, 056401 (2020).                               [39]W. M. C. Foulkes, L. Mitas, R. J. Needs,   and G. Rajagopal,
+                                                                                                 “Quantum  Monte  Carlo  simulations  of  solids,”Reviews  of
+                                                                                                                                                                             6
+
+      Modern Physics 73, 33–83 (2001).
+[40]Y.  Bengio  Goodfellow,  I.  and  A.  Courville,        Deep  Learning
+      (MIT Press, Cambridge, MA, 2016).

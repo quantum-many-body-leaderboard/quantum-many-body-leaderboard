@@ -1,0 +1,509 @@
+     Quantum phase diagram of spin-1 J1− J2 Heisenberg model on the square lattice: an inﬁnite
+                projected entangled-pair state and density matrix renormalization group study
+
+                                R. Haghshenas1,∗  Wang-Wei Lan2,  Shou-Shu Gong3,†  and D. N. Sheng1
+                   1Department of Physics and Astronomy, California State University, Northridge, California 91330, USA
+                                      2D´epartment de Physique,  Universit´e de Sherbrooke,  Qu´ebec,  Canada
+                                       3Department of Physics,  Beihang University,  Beijing,  100191,  China
+
+                   We study the spin-1 Heisenberg model on the square lattice with the antiferromagnetic nearest-neighborJ1
+                 and the next-nearest-neighborJ2 couplings by using the inﬁnite projected entangled-pair state (iPEPS) ansatz
+                 and density matrix renormalization group (DMRG) calculation. The iPEPS simulation, which studies the model
+                 directly in the thermodynamic limit, ﬁnds a crossing of the ground state from the N´eel magnetic state to the
+                 stripe magnetic state atJ2/J1≃ 0.549, showing a direct phase transition. In the ﬁnite-size DMRG calculation
+                 on the cylinder geometry up to the cylinder width Ly  =  10, we ﬁnd that around the same critical point the
+                 N´eel and the Stripe orders are strongly suppressed, which implies the absent of an intermediate phase.  Both
+                 calculations identify that the stripe order comes with a ﬁrst-order transition at J2/J1 ≃  0.549.  Our results
+                 indicate that unlike the spin-1/2J1−J2 square model, quantum ﬂuctuations in the spin-1 model may not be
+                 strong enough to stabilize an intermediate non-magnetic phase.
+
+                 PACS numbers: 75.40.Mg, 75.10.Jm, 75.10.Kt, 02.70.-c
+
+
+                        I.    INTRODUCTION                                        scale.  Classically, this model in the largeS limit has a N´eel
+                                                                                  and a stripe AFM phase separated atJ2 = 0.5. After consider-
+   Frustrated magnetic systems play a key role in understand-                     ing quantum ﬂuctuations, the early studies based on the mod-
+ing  the  exotic  phases  of  matter1,2  .    As  we  know,  frustra-             iﬁed spin-wave theory12,34     and Schwinger-Boson mean-ﬁeld
+tion can enhance quantum ﬂuctuations by posing incompat-                          theory35  predicted that quantum ﬂuctuations for the systems
+ibility  on  the  local  interaction  energy  to  be  simultaneously              with spin magnitude S >  0.7 are not strong enough to sta-
+satisﬁed, which may destroy magnetic long-range order and                         bilize a non-magnetic intermediate phase.  Thus, mean-ﬁeld
+lead the systems into novel quantum phases, such as valence-                      results  suggested  a  direct  phase  transition  from  the  N´eel  to
+bond solid (VBS)3–5    and quantum spin liquid6–8   .  In addition,               the stripe AFM phase for the spin-1 model.  This result was
+quantum phase transitions between such phases may defy the                        later conﬁrmed by the coupled cluster method, which found
+Ginzburg-Landau  theory—referred  to  the  deconﬁned  quan-                       a ﬁrst-order transition between the N´eel and stripe phase at
+tum criticality9—which makes the physics of frustrated quan-                      J2≃  0.5536.  Interestingly, the recent density matrix renor-
+tum magnetism a fascinating subject both in theoretical and                       malization group (DMRG) study37  challenged this result:  it
+experimental senses.  Among the various frustrated antiferro-                     predicted a non-magnetic phase in the small intermediate re-
+magnets, the spin-S J1−J2 square Heisenberg models10–13                           gion for 0.525 ≲ J2 ≲  0.555, and suggested that this non-
+are well-known examples and have stimulated extensive the-                        magnetic phase might be continuously connected to the limit
+oretical studies over the last two decades.  The competing in-                    of  the  decoupled  Haldane  spin  chains38  by  tuning  the  spa-
+teractions in such systems may stabilize a non-magnetic in-                       cial anisotropic couplingsJ1x andJ1y.  Such a non-magnetic
+termediate phase if quantum ﬂuctuations are not strongly sup-                     phase  in  spin-1  model  is  quite  interesting  not  only  because
+pressed10–13    .  One of the successful examples is the spin-1/2                 it goes beyond the physics in the mean-ﬁeld description, but
+J1−J2 model, in which a non-magnetic intermediate phase                           also because it might be related to the nematic non-magnetic
+has been identiﬁed by using different methods although the                        phase in the iron-based superconductor material FeSe26.
+nature of the phase is still controversial14–20    .                                 In this article, our main goal is to reexamine the phase di-
+   Meanwhile, the frustrated spin-1 square Heisenberg models                      agram of the spin-1 J1−J2  SHM based on the variational
+(SHM) are also typical for studying frustrated magnetism. Re-                     tensor-network ansatz and DMRG simulation39.  In previous
+cently, the studies on the magnetism of the iron-based super-                     studies, while the mean-ﬁeld calculation may not fully con-
+conductors have drawn extensive interests in investigating the                    sider quantum ﬂuctuations12,34,35       , the DMRG simulation may
+novel  quantum  phases,  particularly  the  non-magnetic  phase                   have difﬁculty to pin down the intermediate region as a non-
+with  lattice  nematic  order,  in  different  spin-1  SHMs21–33    .             magnetic phase due to the ﬁnite-size effects37. To this end, we
+Among the various models, the spin-1J1−J2 SHM is prob-                            use the state-of-the-art numerical methods to systematically
+ably the most fundamental model, which is deﬁned as                               study  the  model.   We  use  the U(1)-symmetric  inﬁnite  pro-
+                         ∑                    ∑                                   jected entangled-pair state (iPEPS) ansatz40,41     and theSU(2)-
+              H =J1           Si· Sj +J2             Si· Sj,                      symmetric  ﬁnite-size  DMRG  to  study  the  system  from  dif-
+                         ⟨i,j⟩               ⟨⟨i,j⟩⟩                              ferent limits:  the iPEPS is directly applied in the thermody-
+                                                                                  namic limit, signiﬁcantly diminishing possible ﬁnite-size ef-
+where⟨i,j⟩ and⟨⟨i,j⟩⟩ denote the nearest-neighbor and the                         fects; SU(2)-symmetric DMRG obtains accurate results on
+next-nearest-neighbor pairs, and J1  and J2  are both antifer-                    ﬁnite-size system.  In the iPEPS ansatz, the only control pa-
+romagnetic (AFM) couplings.  We set J1  =  1 as the energy                        rameter is the so-called bond dimensionD which controls en-
+                                                                                                                                                             2
+
+tanglement in the system. To simulate highly entangled states
+(larger bond dimensions), we implementU(1) symmetry into
+the  iPEPS  ansatz42.   We  expect  that  a  close  comparison  of
+these different approaches could substantially improve our un-
+derstanding of the intermediate regime.
+   In our iPEPS simulation, we use a hysteresis effect to ac-
+curately determine the quantum phase transition and its na-
+ture43.  We initialize the iPEPS ansatz with different types of
+wavefunctions to ﬁnd the lowest variational ground-state en-
+ergy.  It is found that either the N´eel or the stripe state pro-                 FIG.  1.   (Color  online)  Tensor-network  representation  of  a U(1)-
+vides  the  lowest  iPEPS  energy  throughout  the  coupling  pa-                 symmetric  iPEPS|ψ⟩.   (a)  The  iPEPS|ψ⟩  is  made  of  the U(1)-
+rameter range.  The energy of the N´eel and the stripe states                     invariant tensors{a,b,c,d} periodically repeated through the inﬁ-
+cross each other at the critical point J2≃  0.549, where the                      nite  square  lattice.  (b)  The  scalar  product⟨ψ|ψ⟩  is  calculated  by
+magnetic order parameters (deﬁned later) remain non-zero in                       using the so-called environment tensors{E1,··· ,E12} obtained by
+the D →∞ limit,  suggesting a ﬁrst-order phase transition                         CTMRG approach. The bond dimensionsD,χ controls accuracy of
+between the two magnetic order phases. We also observe that                       the iPEPS anstaz.
+the correlation length is unlikely to show a divergent behav-
+ior around the transition point, further supporting a ﬁrst-order
+transition.  In our DMRG calculation with the improved sys-                       determines the number of the variational parameters, hence,
+tem size for size-scaling analysis, we ﬁnd that the N´eel order                   controlling the accuracy of the iPEPS ansatz.   It also repre-
+could  persist  to J2 ≃  0.545  and  the  stripe  order  grows  up                sents the amount of entanglement, so that by increasing it even
+sharply at J2≃  0.55, showing a very narrow non-magnetic                          ‘highly entangled states’ could be accurately approximated45.
+regime, which is quite smaller than the previous DMRG re-                            In this paper, as shown in Fig.1(a), we use (up to) a         2× 2
+sult∼ 0.0337. The fast-shrinking intermediate regime, which                       unit cell iPEPS constructed from ﬁve-rank independent ten-
+is  observed  in  the  ﬁnite-size  scaling  with  increased  system               sors{a,b,c,d}.  We exploitU(1) symmetry, making all ten-
+size  in  the  DMRG  results,  may  suggest  the  vanishing  non-                 sors{a,b,c,d} to beU(1) invariant, to reach the larger bond
+magnetic phase. The non-magnetic phase with a strong lattice                      dimensions up toD∼ 946. We perform the optimization pro-
+nematicity in spin-1 models, which has been proposed for the                      cedure by using imaginary-time evolution in the class of the
+nematic paramagnetic phase of FeSe26, might be stabilized by                      iPEPS47
+considering other compting and/or frustrating interactions.
+   The paper is organized as follows.  We brieﬂy discuss the                                               |ψi+1⟩ =e−τH|ψi⟩,
+numerical methods and deﬁne the order parameters used in                          where|ψi+1⟩ at each step i is represented by an iPEPS—τ
+this paper in Sec.II. Our main numerical results are presented                    stand  for  imaginary  time.   A  ﬁrst-order  Trotter-Suzuki  de-
+in Sec.III. In Sec.III A, we compare the variational ground-                      composition48  is  used  to  efﬁciently  represent  the  imaginary
+state energy obtained by the numerical methods and discuss                        time-evolution operatore−τH. We also use the so-called full-
+the iPEPS results by studying the variational energy of com-                      update scheme20,49     to truncate the bond dimension:  at each
+petitive  ordered  states  and  behavior  of  the  spin  correlation              step, imaginary time-evolution operator increases the bond di-
+length.   In  Sec.III B,  we  provide  a  systematic  study  of  the              mension of virtual bonds, so a truncation procedure is needed
+nematic and magnetic order parameters and also discuss the                        to prevent from the exponential growth of the parameters.  In
+behavior of the gap by using DMRG. Finally, we summarize                          the case of the spin-1J1−J2 SHM, we ﬁnd that the computa-
+our ﬁndings in Sec.IV.                                                            tionally cheaper scheme, i.e., the simple update50–52    , does not
+
+                                                                                  give us accurate results, but, its output could be used as a good
+                            II.    METHODS                                        initial state for the full-update scheme.
+                                                                                     A corner transfer matrix renormalization group (CTMRG)
+                           A.    iPEPS anstaz                                     approach53–55     is used to evaluate the expectation values of ob-
+                                                                                  servables  and  also  to  obtain  the  so-called  environment  ten-
+   The iPEPS ansatz provides an efﬁcient variational method                       sors (needed within optimization procedure).   The accuracy
+to approximate the ground-state wave functions of the two-                        of CTMRG is controlled by the ‘boundary’ bond dimension
+dimensional spin systems in the thermodynamic limit44.  The                       of the environment tensors denoted byχ (see Fig.1(b)).  We
+iPEPS is made of some building-block tensors which are pe-                        always take χ large enough to diminish the error due to the
+riodically repeated through the inﬁnite 2D lattice. The tensors                   environment approximation:  for the largest bond dimension
+are connected to each other by the so-called virtual bonds to                     D = 9, it approximately requiresχ∼ 100 to make the rela-
+construct a geometrical pattern (usually) similar to the 2D lat-                  tive error of the ground-state energy negligible.
+tice.  The main idea is to variationally minimize the expecta-                       In order to recognize magnetically ordered phases, we cal-
+tion value of energy with respect to the tensors (variational pa-                 culate magnetic order parameter deﬁned by
+
+rameters) to eventually obtain an approximation of the ground                                 m = 1
+state. The bond dimension of the virtual bonds denoted byD                                           4(|⟨Sa⟩| +|⟨Sb⟩| +|⟨Sc⟩| +|⟨Sd⟩|),
+                                                                                                                                                            3
+
+where operator Sa is acting on tensora (analogous for other
+operators). Since the magnetically ordered states breakSU(2)
+symmetry, so we expect to obtain a non-zero value ofm in the
+D→∞ limit.
+   In  addition,  we  use  the  texture  of  the  local  bond J1  en-
+ergy  to  detect  the  lattice  symmetry  breaking,   as  deﬁned
+by  ∆Tx(y)  =  max(Ex(y))− min(Ex(y)),  and  ∆Tx−y   =
+max(Ey)−min(Ex). The order of taking maximum and min-
+imum is chosen to enlarge the order parameters; although, it
+does not signiﬁcantly affect the results.  The symbolsEx and
+Ey stand for the local bond energy in the unit cell for the hori-
+zontal and vertical directions—note for each virtual bond, we
+might  obtain  a  different  value  of Ex,y.   The  order  parame-
+ters ∆Tx−y and ∆Tx respectively detect rotational and trans-
+lational lattice symmetry breaking.   Similarly,  a ﬁnite value
+of ∆Tx−y,x in theD→∞ limit implies a lattice symmetry
+breaking.  By using the order parameters{m, ∆Tx−y,x}, we
+could  distinguish  between  different  types  of  ordered  states,
+such as N´eel, stripe, VBS and Haldane.
+   In  order  to  estimate  the  variational  energy  and  the  order
+parameters, we use a polynomial and linear ﬁt with bond di-
+mension 1/D,  respectively.   Our intuition to using such ex-
+trapolations is that it provides an accurate estimation of these
+quntities  at  point J2  =  0.   The  results  could  be  compared               FIG. 2.   (Color online) Comparing the ground-state energy obtained
+to  that  of  quantum  Monte-Carlo  method56,  as  at  this  point,              by iPEPS and DMRG. (a) The ground-state energy as a function of
+there is no sign problem.  For example, the relative error of                    1/D (1/Ly) atJ2 = 0.5 for iPEPS (DMRG). The DMRG data are
+our  estimation  of  the  magnetic  order  parameter  is  of  order              forLy = 4, 6, 8. The dashed lines represent polynomial ﬁt up to the
+∆m  = mD→∞−mMCmMC    <  10−2,  see  also  Ref.32for  similar                     fourth order.  (b) The ground-state energy as a function ofJ2.  The
+results.                                                                         sharp peak aroundJ2∼ 0.55 suggests a ﬁrst-order quantum phase
+   Finally, we utilize the spin-spin correlation functionCs(r)                   transition.  The order parameters{m, ∆Tx, ∆Tx−y} as a function
+and corresponding correlation lengthξs to distinguish a quan-                    of 1/D for (c)J2  = 0.5 and (d)J2  = 0.6.  They are respectively
+tum critical point (phase) from the ordered phases.  They are                    compatible with a N´eel and stripe AFM order. The insets (graphical
+deﬁned by                                                                        ﬁgures) show the pattern of the magnetization.
+
+             Cs(r) =⟨S(x,y)· S(x+r,y)⟩−⟨S(x,y)⟩2,
+
+             log(Cs(r)) = (−1ξs )r +const  r≫ 1.
+
+Usually, a ﬁnite bond dimensionD (usually) induces a ﬁnite
+correlation length57,58    , thus, to determine the true nature of the              In   order   to   detect   the   magnetic   orders,   we   calculate∑
+phases, we need to study the correlation length in the large-                    the   magnetic   order   parameter m2(q)    =      1N2s            i,j⟨Si ·
+D limit.  For a quantum critical point, by increasing D, one                     Sj⟩eiq·(ri−rj), whereNs is the summed total site number. For
+expects the correlation length to grow rapidly.  On the other                    the N´eel and the stripe AFM order, the order parameterm2(q)
+hand, for the ordered phases such as N´eel phase, it tends to a                  shows the peak at q = (π,π) and q = (0,π)/(π, 0), which
+ﬁnite value in the large-D limit.                                                are denoted asm2(π,π) andm2(0,π)/(π, 0).  For the stripe
+                                                                                 order,  since our cylinder geometry breaks lattice symmetry,
+                          B.    DMRG method                                      DMRG calculation selects the momentum at q = (0,π).  To
+                                                                                 obtain the order parameters with reduced boundary effects, we
+                                                                                 use the spin correlation functions of the middleLy×Ly sites
+   We implement DMRG59 for studying ﬁnite-size system. A                         on the RCLy-2Ly cylinder.
+rectangular cylinder (RC) geometry is used in our calculation,
+which has the periodic boundary conditions in they direction
+and the open boundary conditions in thex direction.  We de-                         We also deﬁne the bond nematic orderσ1 as the difference
+note the cylinder as RCLy-Lx, whereLy andLx are the num-                         between the horizontal and verticalJ1 bond energy, namely,
+bers of sites along the y- and x-directions,  respectively.   In                 σ1 =⟨Si·Si+ˆx⟩−⟨Si·Si+ˆy⟩ (i could be an any lattice site in
+order to obtain accurate results on wide cylinder withLy  up                     the bulk of cylinder as the translational symmetry shown be-
+to 10, we useSU(2)-symmetric DMRG60 by keeping as many                           low, ˆx and ˆy are the unit vectors along thex andy directions,
+as about 20000U(1)-equivalent states (6000SU(2) optimal                          respectively) to study the possible lattice rotational symmetry
+states). The truncation error is less than 1× 10−5.                              breaking.
+                                                                                                                                                               4
+
+                                                                                   always  gives  a  N´eel  state.   Similarly,  a  stripe  AFM  state  is
+                                                                                   established atJ2  = 0.6 as observed by the pattern of the lo-
+                                                                                   cal magnetic order (see the inset in Fig.2(d)),  the non-zero
+                                                                                   ∆Tx−y≃ 0.2, and the vanished ∆Tx.  Therefore, we estab-
+                                                                                   lish the N´eel phase and the stripe phase in the small and large
+                                                                                   J2 side, respectively.
+                                                                                      Next, we focus on the intermediate regime forJ2∼ 0.5−
+                                                                                   0.6.  We use the hysteresis analysis61  (see Ref.43) to study
+                                                                                   phase transitions in this regime.  The main idea is to initial-
+                                                                                   ize the iPEPS with different possible states and ﬁnd whether
+                                                                                   the energies cross each other.  The crossing of energy is con-
+                                                                                   sidered  as an  evidence  of  a quantum  phase  transition.   Par-
+                                                                                   ticularly, if in the vicinity of this crossing the order parame-
+                                                                                   ters (strongly) remain non-zero, it indicates a ﬁrst-order phase
+                                                                                   transition.  In addition to the N´eel and stripe states, we also
+                                                                                   use the columnar VBS and the Haldane state—both of them
+                                                                                   could be competitive candidates for a paramagnetic interme-
+                                                                                   diate phase20,62    . The Haldane state can be obtained by simply
+                                                                                   setting J2  =  0 and J1y  =  0 (the nearest-neighbor coupling
+                                                                                   along they-direction), which results in a set of decoupled 1D
+                                                                                   Haldane chains.  The non-magnetic intermediate phase found
+                                                                                   in the previous DMRG calculation was proposed to be contin-
+                                                                                   uously connected to the Haldane phase37. The columnar VBS
+FIG. 3.  (Color online) A hysteresis analysis.  (a)-(c) are the iPEPS              state consists of staggered singlet bonds (connecting all two
+ground-state  energy  initialized  using  different  states  of  the  N´eel,       adjacent spins) along either thex or they directions.
+stripe, VBS and Haldane atJ2 = 0.545, 0.548, 0.55.  (d) The mag-                      In   Figs.3(a-c),   we   have   plotted   the   iPEPS   ground-
+netic order parameterm forJ2 = 0.545, 0.55. A non-zero magnetic                    state   energy   initialized   with   different   states   at J2    =
+order parameter in the large-D  limit implies a ﬁrst-order quantum                 0.545, 0.548, 0.55.  ForJ2  = 0.545, the N´eel state gives the
+phase transition.  In stripe (N´eel) phase, due to hysteresis effect, the          lowest energy.  By increasingJ2, the energies get closer and,
+order parameterm with a N´ee (stripe) pattern remains metastable.                  atJ2 = 0.548, it is found that the N´eel and stripe states have
+                                                                                   almost the same energy—the N´eel state still has slightly lower
+                   III.    NUMERICAL RESULTS                                       energy in the large-D limit. Finally, atJ2 = 0.55, the energy
+                                                                                   of  the  stripe  state  obviously  becomes  the  lowest  one.   Our
+                           A.    iPEPS results                                     iPEPS results show that the energies of the N´eel and stripe
+                                                                                   state cross each other atJ2∼ 0.549.  In this region, the en-
+                                                                                   ergy of the Haldane state is always lower than the columnar
+   We start by comparing the ground-state energy obtained by                       VBS in the large-D limit; however, the columnar VBS and the
+the iPEPS and ﬁnite-size DMRG as shown in Figs.2(a,  b).                           Haldane state never have the lower energy than the magneti-
+The benchmark results agree quite well at the highly frustrated                    cally ordered states.
+pointJ2 = 0.5: the extrapolated values from a polynomial ﬁt
+reveal thatED→∞iPEPS ≃−1.507 andELy→∞DMRG ≃−1.506.  We
+ﬁnd that the best ﬁtting curves for the DMRG and the iPEPS
+energy are obtained by functionf(x) =a + bx2 + cX4 , where
+x  =   1D,   1Ly .   With growing J2,  we observe that the energy
+monotonically increases to J2∼  0.55 through a sharp peak
+and then it starts to decrease, which may suggest a ﬁrst-order
+quantum phase transition.
+   In Figs.2(c, d), we present the iPEPS results of the order
+parameters{m, ∆Tx, ∆Tx−y}  to  identify  the  nature  of  the
+ground state atJ2 = 0.5, 0.6—since ∆Ty behaves similar to
+∆Tx  in our results, we only show the latter.  For J2  =  0.5,
+we obtain a ﬁnite value of m ∼  0.48 in the large-D  limit,
+and its conﬁguration is compatible with an AFM N´eel state
+(see  the  inset,  the  graphical  ﬁgure).   The  order  parameters                FIG. 4. (Color online) Spin correlation function close to the quantum
+∆Tx, ∆Tx−y are strongly suppressed by increasingD, which                           phase transition point.  (a) Log-log plot of the spin-spin correlation
+agrees with a N´eel state. The N´eel state is strongly established                 function versus the site distancer.  (b) The correlation lengths as a
+at this point:  even if we initialize the iPEPS with a random                      function of bond dimensionD forJ2 = 0.5, 0.548. The dashed lines
+state or a stripe state,  the outcome of the iPEPS simulation                      are power-law ﬁtsξs∼Dα.
+                                                                                                                                                              5
+
+   We  study  the  magnetic  order  parameter m  to  investigate
+the type of the quantum phase transition where the energies
+cross.   As  shown  in  Fig.3(d),    m  shows  the  linear  decreas-
+ing  as  a  function  of 1/D:   we  obtain  quite  large  values  of
+the  magnetization  in  the  region J2 ∼  0.545− 0.55.   For
+both J2  =  0.545, 0.55, the N´eel and the stripe orders show
+m = 0.39, 0.43 in theD→∞ limit.  The non-zero magne-
+tization through the quantum phase transition implies a ﬁrst-
+order transition. Note, due to the hysteresis effect, in the vicin-
+ity of a ﬁrst-order quantum phase transition, the order param-
+eter m with a N´eel (stripe) pattern remain non-zero even in
+the stripe (N´eel) phase61.
+   Furthermore, we study the correlation function as another
+probe to investigate the quantum phase transition. In Fig.4(a),
+we demonstrate the log-log plot of the spin-spin correlation
+function C(r)  at J2  =  0.548  for  different  values  of  bond
+dimension D.   It  seems  that C(r)  would  have  an  exponen-
+tial fall-off, as it weakly depends on the bond dimensionD.
+To get more insight,  we compare the behavior of the corre-
+lation  lengths  at J2  =  0.549,  very  close  to  the  transition
+point, with the one deep inside the N´eel phase (at the point
+J2  = 0.50).  For a continuous quantum phase transition, one
+expectsξs to sharply grow as the system gets close to the crit-                   FIG. 5.  (Color online) Finite-size scaling of magnetic order param-
+ical  point.   We  plot ξs  as  a  function  of  bond  dimension D                eters on the RCLy-2Ly cylinders withLy = 4, 6, 8, 10.  (a) and (b)
+for J2  =  0.50, 0.549  in  Fig.4(b).   The  correlation  length                  are the N´eel and the stripe order parametersm2(π,π) andm2(0,π)
+illustrates  almost  the  same  behavior:   it  similarly  grows  as              versus 1/Ly, respectively.  The dashed lines are the polynomial ﬁts
+ξs∼ D0.35, which seems not to support a divergent correla-                        up to fourth orders.  (c) and (d) are the corresponding log-log plots
+tion length at the transition point but could be consistent with                  versusLy, where the dashed lines are guides to the eye.
+a ﬁrst-order transition.
+
+                                                                                  on the RC8-16 cylinder,  which is in the possible intermedi-
+                           B.    DMRG results                                     ate  regime.   We  can  see  that  although  the  open  boundaries
+                                                                                  of cylinder break lattice translational symmetry along thex-
+   Next, we demonstrate our DMRG results on the ﬁnite-Ly                          direction, the bond energy in the bulk of cylinder is quite uni-
+cylinder  system.   First  of  all,  we  show  the  magnetic  order               form.   We  also  ﬁnd  that  the  bond  energy  difference  on  the
+parameters m2(π,π) and m2(0,π) with Ly  from 4 to 10 in                           open edges decays quite fast to the uniform bulk value (not
+Figs.5(a, b). Through appropriate ﬁnite-size scaling, we ﬁnd                      shown here), indicating a very small boundary effect.  Thus,
+that the N´eel orderm2(π,π) could persist toJ2≃ 0.545. For                        the lattice translational symmetry is preserved in the interme-
+J2 > 0.55, the stripe orderm2(0,π) develops very fast with                        diate regime, which is different from the DMRG results of the
+growingJ2, as shown byJ2 = 0.552 in Fig.5(b). Compared                            spin-1J1−J2 honeycomb model, in which the system shows
+with the previous DMRG results based on the size-scaling up                       a strong tendency to form a plaquette VBS in the intermediate
+to the Ly  =  8 torus37, our analysis up to Ly  =  10 cylinder                    phase63.
+suggests a much smaller regime 0.545<J2 < 0.55 for a pos-                             Although  the  bond  energy  for J2  =  0.548  in  Fig.6(a)
+sible intermediate phase.  The log-log plots ofm2 versusLy                        preserves the translational symmetry, it shows a strong bond
+in Figs.5(c, d) also agree with the transition between different                  nematicity.   To investigate the possibility of the lattice rota-
+orders atJ2≃ 0.55, where the two magnetic orders change                           tional symmetry breaking, we study the bond nematic order
+their behaviors dramatically.   At J2  =  0.55,  both magnetic                    σ1, which is deﬁned asσ1 =⟨Si· Si+ˆx⟩−⟨Si· Si+ˆy⟩.  For
+order parameters seem to follow a critical behavior.  Such a                      the N´eel phase with q  =  (π,π), σ1  should be vanished; on
+critical-like behavior of order parameters could be consistent                    the  other  hand,  it  should  be  ﬁnite  in  the  stripe  phase  with
+with a continuous phase transition at J2 ≃  0.55.  Here,  we                      q = (0,π)/(π, 0).  In Fig.6(b), we show the ﬁnite-size scal-
+remark that the system size in our DMRG calculation is too                        ing of σ1  versus 1/Ly.  We should emphasize that although
+small for such a critical analyses. And previous studies36 and                    the cylinder geometry has already broken the latticeC4 rota-
+our results have already shown that the transition atJ2≃ 0.55                     tional symmetry, the size scaling has been shown, in different
+is a ﬁrst-order transition.                                                       phases, to be an effective way for determining whether the ne-
+   Since the different orders may break different lattice sym-                    matic order would be ﬁnite or not in the large-size limit30,31    .
+metries,  here  we  study  the  lattice  order  by  calculating  the              In the inset, we present the nematic orderσ1 versus different
+nearest-neighbor  bond  energy⟨Si· Sj⟩.    In  Fig.6(a),  we                      length Lx  with ﬁxed Ly.   We ﬁnd that σ1  is almost invari-
+show the nearest-neighbor J1  bond energy for J2  =  0.548                        ant with growingLx, which indicates small ﬁnite-size effects
+                                                                                                                                                             6
+
+along the x direction.  Although the results shown in the in-
+set  are  only  for J2  =  0.548,  it  holds  for  general J2.   For
+J2 ≲  0.545, σ1  decays fast and tends to vanish in the ther-
+modynamic  limit,  which  is  consistent  with  the  N´eel  phase.
+ForJ2≥ 0.55,σ1 goes to a ﬁnite value with increasingLy,
+which agrees with the stripe order breaking latticeC4 symme-
+try.  In the small intermediate regime such asJ2 = 0.548,σ1
+decreases with growing cylinder width; however, because of
+the system size limit, our DMRG results cannot determine the
+nematic order in the thermodynamic limit.
+   We also calculate the spin triplet gap of the system.  The
+triplet gap is deﬁned as ∆E  = E1−E0,  where E1  is the
+lowest-energy state in the total spinS  = 1 sector, andE0 is
+the ground state energy in the S  =  0 sector.   We calculate
+the gap by ﬁrst obtaining the ground state on the RCLy-2Ly
+cylinder, and then sweeping the middleLy×Ly  sites in the
+total spinS = 1 sector, avoiding the open edge excitations64.
+In Fig.7(a), we demonstrate the triplet gap with growing    J2                    FIG. 7. (Color online) Spin triplet gap on the ﬁnite-size systems. (a)
+on the RC4 and RC6 cylinders.  The gap grows sharply near                         The triplet gap versusJ2 on theLy = 4, 6 cylinders. (b) Finite-size
+J2≃ 0.55 on the ﬁnite-size systems, which seems to suggest                        scaling of the triplet gap versus 1/Ly  in the different phases.  The
+                                                                                  spin gap is obtained by sweeping the middle Ly×Ly  sites in the
+                                                                                  spin-1 sector based on the ground state of the RCLy-2Ly  cylinder.
+                                                                                  For the data atJ2 = 0.55, the gap is ﬁtted by using 1/Ly up to the
+                                                                                  second order.
+
+
+                                                                                  a ﬁnite gap.  Note that as the convergence challenge for tar-
+                                                                                  geting theS = 1 sector, we calculate the gap on theLy  = 8
+                                                                                  cylinder only for a fewJ2 points.  In Fig.7(b), we show the
+                                                                                  ﬁnite-size scaling of the gap for different J2.  For J2  =  0.2
+                                                                                  and 0.6, the fastly decreasing gap is consistent with the mag-
+                                                                                  netic orders spontaneously breaking spin rotational symmetry.
+                                                                                  ForJ2 = 0.55, the gap drops fast and seems to be consistent
+                                                                                  with vanishing in the large-size limit.  In our DMRG calcula-
+                                                                                  tion with the improved system size, the possible intermediate
+                                                                                  regime  shrinks  rapidly  compared  with  the  previous  DMRG
+                                                                                  result37, which suggests strong ﬁnite-size effects and may im-
+                                                                                  ply a direct phase transition between the two magnetic order
+                                                                                  phases that could be consistent with the vanished spin triplet
+                                                                                  gap.
+
+
+
+                                                                                                  IV.    SUMMARY AND DISCUSSION
+
+                                                                                     We  have  used  the  combined  numerical  methods  of  the
+                                                                                  iPEPS  ansatz  and SU(2)  DMRG  to  study  the  ground-state
+                                                                                  phase diagram of the spin-1J1−J2 Heisenberg model on the
+                                                                                  square lattice. While the iPEPS ansatz probs the nature of the
+                                                                                  quantum phase directly in the thermodynamic limit, DMRG
+                                                                                  obtains accurate results on a cylinder system with ﬁnite Ly.
+                                                                                  The ﬁnal data of the iPEPS and the DMRG calculations are
+                                                                                  respectively obtained by using the ﬁnite-D and ﬁnite-Ly scal-
+FIG. 6. (Color online) Lattice orders in the intermediate regime. (a)             ing.
+Nearest-neighbor J1  bond energy for J2  =  0.548 on the RC8-16                      In  our  iPEPS  simulation,  we  ﬁnd  that  the  lowest-energy
+cylinder. Here we show the middle 8× 8 sites. The numbers denote                  state  transits  from  the  N´eel  state  to  the  stripe  state  directly
+the J1  bond energy⟨Si· Sj⟩.  (b) Finite-size scaling of the lattice              at J2 ≃  0.549.   Even if the iPEPS ansatz is biased toward
+nematic  order  parameter σ1  for  different J2  couplings.   The  inset          the  competitive  paramagnetic  states  (Haldane  and  VBS),  it
+shows the weak dependence ofσ1 on the cylinder lengthLx.                          could not provide lower energy than the magnetically order
+                                                                                                                                                                        7
+
+states.   The correlation length near the transition appears to                         shown  that  the  non-magnetic  phase  in  the  isotropic  case
+be ﬁnite in the large-D limit, supporting a ﬁrst-order transi-                          (J1x = J1y) is unlikely, thus it would be interesting to study
+tion  between  the  two  magnetic  order  phases.   In  the  ﬁnite-                     whether  the  anisotropy  could  enhance  quantum  ﬂuctuations
+size DMRG calculation, our ﬁnite-size scaling analysis up to                            and open a paramagnetic phase in the intermediate regime.
+Ly  =  10 ﬁnds the previous proposed intermediate regime37
+shrinks rapidly with increasingLy; as such a dramatic change
+implies the vanished intermediate phase.  In our DMRG re-
+sults,  the stripe  order grows up sharply at J2 ≃  0.55,  also                                                 ACKNOWLEDGMENTS
+supporting a ﬁrst-order transition consistent with the iPEPS
+result.
+   Our study opens up the door to reexamine the phase dia-                                 The  research  was  partly  supported  by  National  Science
+gram of the spin-1J1x−J1y−J2 Heisenberg model on the                                    Foundation Grants PREM DMR-1205734 (R.H.), and by the
+square lattice, whereJ1x andJ1y  are the spacial anisotropic                            start-up  funding  from  Beihang  University  (S.S.G.).    Work
+nearest-neighbor  interactions.   While  the  Schwinger-Boson                           by  DNS  was  supported  by  the  Department  of  Energy,  Of-
+mean-ﬁeld theory predicted a ﬂuctuation-induced ﬁrst-order                              ﬁce of Basic Energy Sciences, Division of Materials Sciences
+transition between the N´eel and stripe phase, which only ter-                          and Engineering, under Contract No.  DE-AC02-76SF00515
+minates  at  a  tricritical  point  for  a  large  anisotropy  (J1y−                    through  SLAC  National  Accelerator  Laboratory.    We  have
+J1x)/J1y, previous DMRG results suggested a non-magnetic                                used  Uni1065  as  a  middleware  library  to  build  the  iPEPS
+phase  emerging  near  the  transition  line37.   Our  results  have                    ansatz.
+
+
+
+
+
+
+
+∗  reza.haghshenas@csun.edu                                                             14  Hong-Chen  Jiang,  Hong  Yao,   and  Leon  Balents,  “Spin  liquid
+†  shoushu.gong@buaa.edu.cn                                                                ground state of the spin- 1
+ 1  Leon Balents, “Spin liquids in frustrated magnets,”Nature   464,                                                     2 squareJ1-J2 heisenberg model,”Phys.
+                                                                                           Rev. B 86, 024424 (2012).
+   199–208 (2010).                                                                      15  Wen-Jun Hu, Federico Becca, Alberto Parola,  and Sandro Sorella,
+ 2  Lucile  Savary  and  Leon  Balents,  “Quantum  spin  liquids:  a  re-                  “Direct evidence for a gaplessZ2 spin liquid by frustrating n´eel
+   view,”Reports on Progress in Physics   80, 016502 (2016).                               antiferromagnetism,”Phys. Rev. B   88, 060402 (2013).
+ 3  Ian Afﬂeck, Tom Kennedy, Elliott H. Lieb,  and Hal Tasaki, “Rig-                    16  Ling Wang, Didier Poilblanc, Zheng-Cheng Gu, Xiao-Gang Wen,
+   orous results on valence-bond ground states in antiferromagnets,”                       and Frank Verstraete, “Constructing a gapless spin-liquid state for
+   Phys. Rev. Lett. 59, 799–802 (1987).                                                    the spin-1/2J1−J2 heisenberg model on a square lattice,”Phys.
+ 4  N.  Read  and  Subir  Sachdev,  “Valence-bond  and  spin-peierls                       Rev. Lett. 111, 037202 (2013).
+   ground  states  of  low-dimensional  quantum  antiferromagnets,”                     17  Shou-Shu  Gong,  Wei  Zhu,  D.  N.  Sheng,  Olexei  I.  Motrunich,
+   Phys. Rev. Lett. 62, 1694–1697 (1989).                                                  and Matthew P. A. Fisher, “Plaquette ordered phase and quantum
+ 5  N.  Read  and  Subir  Sachdev,  “Spin-peierls,  valence-bond  solid,                   phase  diagram  in  the  spin- 1
+                                                                                                                             2 J1−J2  square  heisenberg  model,”
+   and n´eel ground states of low-dimensional quantum antiferromag-                        Phys. Rev. Lett. 113, 027201 (2014).
+   nets,”Phys. Rev. B   42, 4568–4589 (1990).                                           18  Satoshi    Morita,    Ryui    Kaneko,        and    Masatoshi    Imada,
+ 6  P.W. Anderson, “Resonating valence bonds: A new kind of insu-                          “Quantum   spin   liquid   in   spin   1/2   j1j2   heisenberg   model
+   lator?”Materials Research Bulletin            8, 153 – 160 (1973).                      on   square   lattice:     Many-variable   variational   monte   carlo
+ 7  X. G. Wen and Q. Niu, “Ground-state degeneracy of the fractional                       study   combined   with   quantum-number   projections,”  Jour-
+   quantum  hall  states  in  the  presence  of  a  random  potential  and                 nal   of   the   Physical   Society   of   Japan   84,   024720   (2015),
+   on  high-genus  riemann  surfaces,”Phys.  Rev.  B   41,  9377–9396                      http://dx.doi.org/10.7566/JPSJ.84.024720.
+   (1990).                                                                              19  Ling Wang and Anders W Sandvik, “Critical level crossings in
+ 8  N.  Read  and  Subir  Sachdev,  “Large-N  expansion  for  frustrated                   the square-lattice spin-1/2J1−J2 heisenberg antiferromagnet,”
+   quantum  antiferromagnets,” Phys.  Rev.  Lett.    66,  1773–1776                        arXiv  (2017).
+   (1991).                                                                              20  R Haghshenas and DN Sheng, “TheU(1)-symmetric ipeps study
+ 9  T.    Senthil,     Ashvin    Vishwanath,     Leon    Balents,     Subir                of the spin-1/2 squareJ1−J2 heisenberg model,”arXiv preprint
+   Sachdev,      and   Matthew   P.   A.   Fisher,   “Deconﬁned   quan-                    arXiv:1711.07584  (2017).
+   tum    critical    points,”   Science      303,    1490–1494    (2004),              21  Cenke Xu, Markus M¨uller,  and Subir Sachdev, “Ising and spin or-
+   http://science.sciencemag.org/content/303/5663/1490.full.pdf.                           ders in the iron-based superconductors,”Phys. Rev. B   78, 020501
+10  L.  B.  IOFFE  and  A.  I.  LARKIN,  “Effective  action  of  a  two-                   (2008).
+   dimensional antiferromagnetic,”International Journal of Modern                       22  Qimiao  Si  and  Elihu  Abrahams,  “Strong  correlations  and  mag-
+   Physics B 02, 203–219 (1988).                                                           netic frustration in the high Tc  iron pnictides,”Phys. Rev. Lett.
+11  M. E. Zhitomirsky and Kazuo Ueda, “Valence-bond crystal phase                          101, 076401 (2008).
+   of a frustrated spin-1/2 square-lattice antiferromagnet,”Phys. Rev.                  23  Chen  Fang,  Hong  Yao,  Wei-Feng  Tsai,  JiangPing  Hu,     and
+   B 54, 9007–9010 (1996).                                                                 Steven A. Kivelson, “Theory of electron nematic order in lafeaso,”
+12  J. H. Xu and C. S. Ting, “Phase diagram of the frustrated square                       Phys. Rev. B 77, 224509 (2008).
+   heisenberg lattice based upon a modiﬁed spin-wave theory,”Phys.                      24  J. K. Glasbrenner, J. P. Velev,   and I. I. Mazin, “First-principles
+   Rev. B 42, 6861–6864 (1990).                                                            study of the minimal model of magnetic interactions in fe-based
+13  C. Bruder and F. Mila, “Spin waves and stability of magnetic order                     superconductors,”Phys. Rev. B   89, 064509 (2014).
+   in frustrated magnets,”EPL (Europhysics Letters)   17, 463 (1992).
+                                                                                                                                                                              8
+
+
+25  Rong Yu and Qimiao Si, “Antiferroquadrupolar and ising-nematic                            115144 (2013).
+   orders of a frustrated bilinear-biquadratic heisenberg model and                        44  F. Verstraete, V. Murg,  and J.I. Cirac, “Matrix product states, pro-
+   implications  for  the  magnetism  of  fese,”Phys.  Rev.  Lett.   115,                     jected entangled pair states, and variational renormalization group
+   116401 (2015).                                                                             methods  for  quantum  spin  systems,”Advances  in  Physics    57,
+26  Fa Wang,  Steven A Kivelson,   and Dung-Hai Lee, “Nematicity                              143–224 (2008),http://dx.doi.org/10.1080/14789940801912366.
+   and  quantum  paramagnetism  in  fese,”Nature  Physics   (2015),                        45  Jens Eisert, “Entanglement and tensor network states,”Modeling
+   10.1038/nphys3456.                                                                         and Simulation 3, 520 (2013).
+27  H.-H.  Lai,  W.-J.  Hu,  R.  Yu,   and  Q.  Si,  “Antiferroquadrupolar                 46  B.  Bauer,  P.  Corboz,  R.  Or´us,   and  M.  Troyer,  “Implementing
+   order and rotational symmetry breaking in a generalized bilinear-                          global abelian symmetries in projected entangled-pair state algo-
+   biquadratic  model  on  a  square  lattice,”  ArXiv  e-prints   (2016),                    rithms,”Phys. Rev. B   83, 125106 (2011).
+   arXiv:1603.03027 [cond-mat.str-el].                                                     47  Philippe  Corboz,  Jacob  Jordan,   and  Guifr´e  Vidal,  “Simulation
+28  Z.  Wang,  W.-J.  Hu,    and  A.  H.  Nevidomskyy,  “Spin  Ferro-                         of  fermionic  lattice  models  in  two  dimensions  with  projected
+   quadrupolar Order in the Nematic Phase of FeSe,” ArXiv e-prints                            entangled-pair states: Next-nearest neighbor hamiltonians,”Phys.
+   (2016),arXiv:1603.01596 [cond-mat.str-el].                                                 Rev. B 82, 245119 (2010).
+29  Hai-Feng Zhu, Hai-Yuan Cao, Yun Xie, Yu-Sheng Hou, Shiyou                              48  Masuo Suzuki, “Fractal decomposition of exponential operators
+   Chen,  Hongjun Xiang,   and Xin-Gao Gong, “Giant biquadratic                               with applications to many-body theories and monte carlo simula-
+   interaction-induced magnetic anisotropy in the iron-based super-                           tions,”Physics Letters A   146, 319 – 323 (1990).
+   conductorAxFe2−ySe2,”Phys. Rev. B   93, 024511 (2016).                                  49  Ho N. Phien, Johann A. Bengua, Hoang D. Tuan, Philippe Cor-
+30  W.-J. Hu, H.-H. Lai, S.-S. Gong, R. Yu, A. H. Nevidomskyy,  and                           boz,  and Rom´an Or´us, “Inﬁnite projected entangled pair states al-
+   Q. Si, “Frustrated magnetism and quantum transitions of nematic                            gorithm improved: Fast full update and gauge ﬁxing,”Phys. Rev.
+   phases in FeSe,” ArXiv e-prints  (2016),arXiv:1606.01235 [cond-                            B 92, 035142 (2015).
+   mat.str-el].                                                                            50  H. C. Jiang, Z. Y. Weng,  and T. Xiang, “Accurate determination
+31  Shou-Shu Gong, W. Zhu, D. N. Sheng,   and Kun Yang, “Possi-                               of tensor network state of quantum lattice models in two dimen-
+   ble nematic spin liquid in spin-1 antiferromagnetic system on the                          sions,”Phys. Rev. Lett.   101, 090603 (2008).
+   square lattice: Implications for the nematic paramagnetic state of                      51  Zheng-Cheng Gu, Michael Levin,  and Xiao-Gang Wen, “Tensor-
+   fese,”Phys. Rev. B   95, 205132 (2017).                                                    entanglement renormalization group approach as a uniﬁed method
+32  Ido Niesen and Philippe Corboz, “Emergent haldane phase in the                            for symmetry breaking and topological phase transitions,”Phys.
+   s  =  1 bilinear-biquadratic heisenberg model on the square lat-                           Rev. B 78, 205116 (2008).
+   tice,”Phys. Rev. B   95, 180404 (2017).                                                 52  Philippe  Corboz,  Rom´an  Or´us,  Bela  Bauer,   and  Guifr´e  Vidal,
+33  W.-J. Hu, S.-S. Gong, H.-H. Lai, H. Hu, Q. Si,   and A. H. Nev-                           “Simulation of strongly correlated fermions in two spatial dimen-
+   idomskyy, “Nematic Liquid Phase in a Frustrated Spin-1 System                              sions with fermionic projected entangled-pair states,”Phys. Rev.
+   on the Square Lattice,” ArXiv e-prints  (2017),arXiv:1711.06523.                           B 81, 165104 (2010).
+34  I. G. Gochev, “Spin-wave interaction effects in the n´eel phase of                     53  Tomotoshi   Nishino   and   Kouichi   Okunishi,   “Corner   transfer
+   the  j1-j2-j3 model,”Phys. Rev. B   51, 16421–16423 (1995).                                matrix   algorithm   for   classical   renormalization   group,” Jour-
+35  F. Mila, D. Poilblanc,   and C. Bruder, “Spin dynamics in a frus-                         nal  of  the  Physical  Society  of  Japan  66,  3040–3047  (1997),
+   trated  magnet  with  short-range  order,”Phys.  Rev.  B   43,  7891–                      https://doi.org/10.1143/JPSJ.66.3040.
+   7898 (1991).                                                                            54  Philippe Corboz, T. M. Rice,   and Matthias Troyer, “Competing
+36  R F Bishop, P H Y Li, R Darradi,  and J Richter, “The quantum                             states in thet-j model: Uniformd-wave state versus stripe state,”
+   J1−J′1−J2  spin-1/2 heisenberg model:  inﬂuence of the in-                                 Phys. Rev. Lett. 113, 046402 (2014).
+   terchain coupling on the ground-state magnetic ordering in two                          55  Yu-Kun  Huang,  Pochung  Chen,    and  Ying-Jer  Kao,  “Accurate
+   dimensions,”Journal of Physics:  Condensed Matter   20, 255251                             computation  of  low-temperature  thermodynamics  for  quantum
+   (2008).                                                                                    spin chains,”Phys. Rev. B   86, 235102 (2012).
+37  H. C. Jiang, F. Kr¨uger, J. E. Moore, D. N. Sheng, J. Zaanen,  and                     56  Munehisa  Matsumoto,  Chitoshi  Yasuda,  Synge  Todo,   and  Ha-
+   Z. Y. Weng, “Phase diagram of the frustrated spatially-anisotropic                         jime Takayama, “Ground-state phase diagram of quantum heisen-
+   s  =  1  antiferromagnet  on  a  square  lattice,”Phys.  Rev.  B   79,                     berg  antiferromagnets  on  the  anisotropic  dimerized  square  lat-
+   174409 (2009).                                                                             tice,”Phys. Rev. B   65, 014407 (2001).
+38  F. D. M. Haldane, “Nonlinear ﬁeld theory of large-spin heisenberg                      57  G. Evenbly and G. Vidal, “Tensor network states and geometry,”
+   antiferromagnets:  Semiclassically quantized solitons of the one-                          Journal of Statistical Physics 145, 891–918 (2011).
+   dimensional easy-axis n´eel state,”Phys. Rev. Lett.   50, 1153–1156                     58  F. Verstraete, M. M. Wolf, D. Perez-Garcia,  and J. I. Cirac, “Crit-
+   (1983).                                                                                    icality,  the  area  law,  and  the  computational  power  of  projected
+39  There is a similar study of the same spin-1J1−J2 square Heisen-                           entangled pair states,”Phys. Rev. Lett.   96, 220601 (2006).
+   berg model by J.-Y. Chen, S. Capponi, and D. Poilblanc, private                         59  Steven R. White, “Density matrix formulation for quantum renor-
+   communication.                                                                             malization groups,”Phys. Rev. Lett.   69, 2863–2866 (1992).
+40  J. Jordan, R. Or´us, G. Vidal, F. Verstraete,  and J. I. Cirac, “Clas-                 60  Ian P McCulloch and Mikl´os Gul´acsi, “The non-abelian density
+   sical  simulation  of  inﬁnite-size  quantum  lattice  systems  in  two                    matrix renormalization group algorithm,” EPL (Europhysics Let-
+   spatial dimensions,”Phys. Rev. Lett.   101, 250602 (2008).                                 ters) 57, 852 (2002).
+41  V. Murg, F. Verstraete,  and J. I. Cirac, “Exploring frustrated spin                   61  In case of a N´eel-to-Stripe ﬁrst-order phase transition, the order
+   systems using projected entangled pair states,”Phys. Rev. B   79,                          state directly cross each other, as at the critical point, both equally
+   195119 (2009).                                                                             exist. One expects that slightly above th critical point, in the Stripe
+42  Sukhwinder Singh, Robert N. C. Pfeifer,  and Guifr´e Vidal, “Ten-                         phase, the N´eel state would be a pseudo ground state:  a ﬁnite-D
+   sor network decompositions in the presence of a global symme-                              iPEPS ansatz initialized by the N´eel state probably fails to con-
+   try,”Phys. Rev. A   82, 050301 (2010).                                                     verge  to  the  Stripe  state.  This  effect  as  the  order  states  remain
+43  Philippe Corboz and Fr´ed´eric Mila, “Tensor network study of the                         metastable around the critical point is referred to a hysteresis ef-
+   shastry-sutherland model in zero magnetic ﬁeld,”Phys. Rev. B   87,                         fect.
+                                                                                                                                                                          9
+
+
+62  M. Sadrzadeh,  R. Haghshenas,  S. S. Jahromi,   and A. Langari,                         lattice,”Phys. Rev. B   92, 195110 (2015).
+   “Emergence  of  string  valence-bond-solid  state  in  the  frustrated                64  Simeng Yan, David A Huse,   and Steven R White, “Spin-liquid
+   J1−J2  transverse ﬁeld ising model on the square lattice,”Phys.                          ground state of the s= 1/2 kagome heisenberg antiferromagnet,”
+   Rev. B 94, 214419 (2016).                                                                Science 332, 1173–1176 (2011).
+63  Shou-Shu Gong,  Wei Zhu,   and D. N. Sheng, “Quantum phase                           65  Ying-Jer  Kao,  Yun-Da  Hsieh,   and  Pochung  Chen,  “Uni10:  an
+   diagram of the spin-1J1−J2 heisenberg model on the honeycomb                             open-source  library  for  tensor  network  algorithms,”Journal  of
+                                                                                            Physics: Conference Series 640, 012040 (2015).

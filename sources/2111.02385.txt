@@ -1,0 +1,2363 @@
+              Discovering hydrodynamic equations of many-body quantum systems
+
+                          Yaroslav  Kharkov,1  Oles  Shtanko,1,∗  Alireza  Seif,2  Przemyslaw  Bienias,1
+                         Mathias  Van  Regemortel,1  Mohammad  Hafezi,1  and  Alexey  V.  Gorshkov1
+                 1Joint  Quantum  Institute  and  Joint  Center  for  Quantum  Information  and  Computer  Science,
+                                NIST/University  of  Maryland,  College  Park,  Maryland  20742,  USA
+                      2Pritzker  School  of  Molecular  Engineering,  University  of  Chicago,  Chicago,  IL  60637
+
+                   Simulating and predicting dynamics of quantum many-body systems is extremely
+               challenging,  even  for  state-of-the-art  computational  methods,  due  to  the  spread  of
+               entanglement  across  the  system.   However,  in  the  long-wavelength  limit,  quantum
+               systems  often  admit  a  simpliﬁed  description,  which  involves  a  small  set  of  physical
+               observables  and  requires  only  a  few  parameters  such  as  sound  velocity  or  viscosity.
+               Unveiling the relationship between these hydrodynamic equations and the underlying
+               microscopic theory usually requires a great eﬀort by condensed matter theorists.  In
+               the present paper, we develop a new machine-learning framework for automated dis-
+               covery of eﬀective equations from a limited set of available data, thus bypassing com-
+               plicated analytical derivations.  The data can be generated from numerical simulations
+               or  come  from  experimental  quantum  simulator  platforms.   Using  integrable  models,
+               where direct comparisons can be made, we reproduce previously known hydrodynamic
+               equations, strikingly discover novel equations and provide their derivation whenever
+               possible.  We discover new hydrodynamic equations describing dynamics of interacting
+               systems,  for  which  the  derivation  remains  an  outstanding  challenge.   Our  approach
+               provides  a  new  interpretable  method  to  study  properties  of  quantum  materials  and
+               quantum simulators in non-perturbative regimes.
+
+
+  The  discovery  of  analytical  formulations  of  physical               tum systems represents a long-standing challenge, since
+laws requires profound research intuition combined with                    analytical techniques remain scarce and numerical meth-
+domain expertise and ingenuity,  hence,  ultimately rely-                  ods  have  a  limited  evolution  time  horizon.   While  for
+ing on human talent and insight.  Finding new ways to                      generic  quantum  evolution  there  is  no  way  around  the
+automate scientists’ thinking process by leveraging ma-                    curse  of  dimensionality  of  the  Hilbert  space,  in  many
+chine learning methods could signiﬁcantly accelerate re-                   physically relevant cases, the long-wavelength dynamics
+search progress.  Machine learning algorithms are already                  of  local  observables  can  be  described  by  a  small  set  of
+achieving superhuman performance across a broad range                      partial  diﬀerential  equations,  of  hydrodynamic  nature,
+of  industrial  applications  and  becoming  widely  utilized              respecting the fundamental conservation laws. Such solu-
+in various domains of science [1].  However, the potential                 tions are of immense importance, with applications rang-
+of machine learning as a tool for automated derivation of                  ing from quantum critical matter in solids [12,13] and
+previously  unknown  mathematical  models  or  equations                   ultracold atoms [14,15] to the quark-gluon plasma [16].
+from numerical simulations or experimental data remains                    Prominent successful examples of hydrodynamic models
+almost untapped.                                                           of many-body quantum systems include electron trans-
+  In  the  context  of  classical  physics,  machine  learning             port in graphene, where electron-electron interactions re-
+algorithms have been applied to extracting equations of                    sult in a viscous electron ﬂow [17–19], and a generalized
+classical mechanics from experimental data [2], rediscov-                  quantum  hydrodynamics  description  of  integrable  sys-
+ering physical concepts and conservation laws [3–7], and                   tems [20–24].  Analytical derivation from ﬁrst principles
+ﬁnding ordinary or partial diﬀerential equations describ-                  of such hydrodynamic equations is a formidable task, es-
+ing dynamics of complex classical systems/ﬂuids [8–11].                    pecially in non-perturbative regimes.
+The focus of these works was to demonstrate capabilities                      In this work, we employ symbolic regression methods
+of learning algorithms rather than discovering previously                  to deduce partial diﬀerential equations (PDEs) governing
+unknown equations.                                                         the evolution of physical observables in many-body quan-
+  Meanwhile,  the  power  of  symbolic-level  discovery  al-               tum systems.  In addition to reproducing well-established
+gorithms has not been explored in the quantum setting,                     equations  and  ﬁnding  semiclassical  approximations  of
+namely  in  the  context  of  quantum  many-body  trans-                   exact  equations,  our  algorithm  discovered  several  new
+port phenomena, where, as we show below, they can be                       PDEs, where the most striking results correspond to hy-
+most  fruitful  and  lead  to  new  nontrivial  analytical  re-            drodynamics in fermionic systems and in the Heisenberg
+sults.   Understanding  dynamics  of  many-particle  quan-                 spin  chain.   The  list  of  newly  discovered  equations,  as
+                                                                           well  as  the  schematic  workﬂow  of  hydrodynamic  PDE-
+                                                                           learning,  are  displayed  in  Fig.1.   The  spatiotemporal
+∗ Currently  at  IBM  Quantum,  MIT-IBM  Watson  AI  Lab,  Cam-            data  for  the  evolution  of  physical  observables  is  either
+  bridge MA, 02139 US                                                      generated  from  numerical  simulations  or  directly  taken
+                                                                                                                                                        2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  1.   Framework  for  data-driven  discovery  of  PDEs  in  many-body  quantum  systems  from  real-time  dynamics.   Data  for
+the evolution of physical observables (e.g. particle density ρ and velocity v) is obtained either from numerical simulations or
+directly from experimental measurements.  A general ansatz for an unknown PDE is constructed by performing long-wavelength
+expansion and considering leading order non-linear terms.  Compact PDEs are recovered by utilizing a combinations of symbolic
+regression algorithms.  If a priori knowledge of underlying symmetries is available, the candidate terms are preselected on the
+basis  of  global  symmetries,  e.g.  parity  (P )  or  time-reversal  (T )  symmetries.   While  scanning  across  values  of  the  penalty
+parameter λ0, we discover a frontier of PDEs with an increasing number of terms and a higher accuracy until we enter the
+overﬁt regime.  The list of previously unknown PDEs discovered with our algorithm is shown in the yellow box.  Example of
+the frontier of semiclassical hydrodynamic PDEs for a free fermion gas and newly discovered correction terms are presented in
+the dashed blue box.
+
+
+from experiment.  Next, we form a library of candidate                         ansatze [28–37], forecasting the dynamics of physical ob-
+terms from observables and their spatial derivatives.  In                      servables [38,39], experimental data processing and de-
+cases when a priori knowledge about global symmetries                          sign [40–45], and quantum computing and quantum to-
+of the system is available, we can signiﬁcantly reduce the                     mography [46–49].  Nevertheless, these examples were ei-
+size of the search space by considering only symmetry-                         ther limited to problems with a known solution,  or the
+preserving  terms.   Finally,  a  symbolic  sparse  regression                 solution provided by machine learning tools lacked inter-
+problem is solved by searching through a large number                          pretability and,  hence,  provided only limited analytical
+of combinations of terms in the PDE and reconstructing                         insight  into  the  underlying  physical  system.   Symbolic
+the Pareto frontier—a sequence of the best matching hy-                        regression-based  methods  oﬀer  a  solution  to  these  lim-
+drodynamic equations with progressively increasing com-                        itations  as  they  (1)  are  interpretable  by  construction,
+plexity.                                                                       (2)  provide  an  additional  insight  to  the  physics  of  the
+   Until  now  the  applications  of  machine  learning  to                    phenomena by recovering exact or approximate evolution
+quantum   problems   were   mostly   restricted   to   black-                  equations, (3) are robust to noise, (4) are data-eﬃcient
+box-type   neural-network   models.      The   list   of   use                 with  a  single  trajectory  being  suﬃcient  in  most  cases,
+cases  includes,   among  many  others,   identiﬁcation  of                    and (5) have a low computational cost for training and
+phases of matter [25–27],  neural-network wave function                        solving the evolution forward in time.
+                                                                                                                                                   3
+
+  Reconstruction   of   PDEs   via   sparse   regression.—                      Naively, setting aside the sparsity requirement, the re-
+Fundamental  equations  in  physics  usually  have  a  com-                  gression  problem  could  be  simply  solved  via  the  least-
+pact form and contain only a small number of relevant                        squares  method.   The  least  squares  regression  solution
+terms, thus following Occam’s razor principle.  Suppose                      will generally have no vanishing coeﬃcients suggesting a
+that we want to infer the PDE in the functional form                         PDE  containing  all  the  terms  presented  in  the  library,
+                  ut =F (u,ux,uxx,...,x,t),                   (1)            thus violating the assumption on model sparsity.  In ad-
+                                                                             dition, the least-squares problem is usually poorly condi-
+where u(t,x)  = ⟨O(t,x)⟩  is  a  scalar  observable  corre-                  tioned in the presence of nearly-collinear terms [9].  Most
+sponding  to  a  quantum  operator O,  and F  is  an  un-                    importantly, inactive nonlinear terms may induce a sig-
+known function that we are trying to learn. A PDE in the                     niﬁcant  bias  in  the  values  of  coeﬃcients  corresponding
+form of Eq. (1) is a natural ansatz in the long-wavelength                   to  the  true  terms.   Thus  naive  least-squares  regression,
+limit for the dynamics of many-body quantum systems                          when applied to nonlinear problems, will fail.
+with smooth initial conditions.  It is convenient to repre-                     Development of new symbolic regression algorithms is
+sent the functionF  as a linear combination of individual                    an  active  area  of  research,  see  e.g.  [7, 9, 52–55].   Se-
+terms, such that the terms could be nonlinear in u and                       quential Thresholding Ridge regression (STRidge) [9] is
+its spatial derivatives, e.g., uux, u2ux, (ux)2, uxuxx etc.,                 among  the  state-of-the-art  methods  for  symbolic  PDE-
+which span the library of candidate terms.  We convert                       learning and is closely related to the SINDy (Sparse Iden-
+the  PDE-learning  problem  to  a  sparse  regression  prob-                 tiﬁcation  of  Nonlinear  Dynamics)  algorithm  [8].   While
+lem following the general method proposed in Refs. [8,9].                    STRidge  [9]  has  demonstrated  strong  performance  for
+The dataset is given as a matrix of observables on the dis-                  certain PDE-learning tasks, we found that it is prone to
+cretized spatiotemporal grid u(ti,xj),  which we further                     getting stuck in local optima when applied to challeng-
+vectorize to form a single vector: U = vec[u(ti,xj)].  The                   ing nonlinear problems.  To overcome this diﬃculty, we
+library matrix Θ(U) is created by combiningM columns                         employ a rather straightforward BruteForce search algo-
+corresponding to candidate terms from F :                                    rithm, that combines exhaustive combinatorial search for
+                                                                             relevant terms with linear regression.  As a scalable alter-
+           Θ(U) = [1   U   Ux   Uxx   UUx...].         (2)                   native to BruteForce, we propose a novel CrossEntropy
+                                                                             algorithm.  It is based, like BruteForce, on the minimiza-
+Thus the task of PDE learning is reduced to the identi-                      tion of the objective function in Eq. (3) and relies on the
+ﬁcation of active terms in the library and extraction of                     sampling-based  cross-entropy  method  for  combinatorial
+the values of the corresponding coeﬃcients.                                  optimization  [56, 57].   We  ﬁnd  that  CrossEntropy  and
+  The PDE identiﬁcation problem could be rewritten as                        BruteForce produce the most reliable results in our tests
+a minimization problem for the following objective func-                     and use them as primary PDE-reconstruction tools.
+tion:                                                                           Interacting spins.—One of the paradigmatic examples
+             L(ξ) =||Ut− Θ(U)·ξ||2 +λ0||ξ||0,            (3)                 of  many-body  dynamics  is  the  one-dimensional  XXZ
+             ξbest = argminξL(ξ),                                    (4)     spin model, which is of great interest for realizing mod-
+                                                                             els  of  quantum  magnetism  using  quantum  simulators,
+where ξ ∈  CM  is  the  vector  of  regression  coeﬃcients.                  such as ultracold atoms in optical lattices [58], Rydberg
+The  objective  function  is  given  by  the  sum  of  an  er-               atoms  [59],  cold  polar  molecules  [60],  superconducting
+ror  term  and  an L0  penalty  term  (proportional  to  the                 qubits [61] and trapped ions [62].  We focus on the ferro-
+number of non-zero terms), which promotes sparse solu-                       magnetic XXZ chain described by the Hamiltonian[      ]
+tions, i.e. parsimonious solutions with a small number of                     HS =−∑          SxiSxi+1 +SyiSyi+1 + ∆SziSzi+1        +∑      BiSzi,
+nonzero terms.  The presence of theL0 penalty in Eq. (3)                                  i                                              i
+results in a non-convex optimization landscape, and the                                                                                          (5)
+optimization problem (3) is NP-hard in the general case                      where ∆ is the anisotropy parameter, Bi are local mag-
+due to an exponential growth with M  of the total num-                       netic ﬁelds,Sµ=x,y,zi           =σµi/2 is the spin operator, andσµi
+ber  of  linear  combinations  of  terms  [50, 51].   However,               are  Pauli  matrices  associated  with  spin i.   The  ground
+the hydrodynamic nature of PDE ansatze, in conjunction                       state phase diagram of the XXZ model without a mag-
+with symmetry-based analysis, leads to a rather limited                      netic  ﬁeld  is  controlled  by  the  value  of  the  anisotropy
+library, and the search remains within reach for most of                     parameter:  ∆< 1 corresponds to aU(1)-symmetric gap-
+the problems considered.  While the convex relaxation of                     less phase, whereas, for ∆> 1, the system is in a gapped
+the optimization problem (3) with an  L1 penalty instead                     Ising phase. The spin dynamics in the general case can be
+of the L0 penalty makes the problem tractable, such an                       described by a system of interacting magnons, such that
+approach results in poor PDE reconstruction quality of                       the total magnetization is conserved.  In spite of the fact
+nonlinear  equations  when  there  are  strong  correlations                 that the XXZ model (5) is integrable by Bethe ansatz, the
+between columns of the matrix Θ [9].  The average-case                       derivation of closed-form equations describing dynamics
+hardness of the optimization problem (3) over the set of                     of observables is a notoriously diﬃcult task in many phys-
+physically relevant PDEs remains an open question and                        ically interesting cases [63].  Although our PDE-learning
+a subject for future research.                                               methodology  is  applicable  beyond  integrable  quantum
+                                                                                                                                                   4
+
+models,  integrability  helps  benchmarking  symbolic  re-
+gression algorithms against known analytical solutions.
+  In  order  to  illustrate  the  methodology  of  PDE  re-
+construction,  we  start  with  the  quench  dynamics  of  a
+wave  packet  in  the  single-magnon  excitation  sector  of
+the  XXZ  model.     The  initial  state |ψ0⟩  is  prepared
+by  deforming  a  ferromagnetic  product  state: |ψ0⟩  =
+∑                      ∏
+   nf(n)|θn,φn⟩n         j⁄=n|↓⟩j,  where|θi,φi⟩  is  a  rotated
+spin  state  at  site i,  parametrized  by  two  Bloch  angles
+θi, φi,  and f(n)  corresponds  to  an  envelope  function,
+such  that  the  Bloch  angles  and  the  wave  packet  enve-
+lope  are  smoothly  varying  across  the  spin  chain.   We
+choose the physical observable of interest to beu(t,xi) =
+1
+2 (⟨σxi (t)⟩ +i⟨σyi (t)⟩).  In the continuum limit, the com-
+plex ﬁeld u(t,x) satisﬁes (see Supplementary Material)
+                                                                             FIG.  2.     Quench  evolution  of  the  onsite  magnetization
+     i∂tu + 12∂2xu + (1− ∆)u +B(x)u +O(∂4xu) = 0,  (6)                       u(t,x) =⟨Sz(t,x)⟩ in XXZ model for the domain-wall initial
+                                                                             state:  (a, b) ∆ = 0 (exact) and (c, d) ∆ = 0.5 (TEBD sim-
+                                                                             ulations).  The solutions of the recovered PDE (9) are shown
+where B(x)  is  the  continuous  version  of  the  magnetic                  with the red dashed line.  The horizontal black dashed line at
+ﬁelds Bi.  The gradient expansion in Eq. (6) stems from                      time t0 in (a,c) separates the portion of the data t≥t0 that
+the Taylor expansion of the tight-binding kinetic-energy                     was used for PDE-reconstruction.  The four curves in panels
+operator cos(i∂x) = 1 +∂2x/2 +∂4x/24 +....  Note that                        (b,d) correspond to the four evolution times labeled in (a,c).
+Eq. (6) is valid for both ferromagnetic and antiferromag-
+netic XXZ models as long as the initial state corresponds                    continuum limit is governed by the following PDE [64]
+to a superposition of a ferromagnetic product state and                                     (2π     )
+a single spin ﬂip.
+  In order to learn PDE (6), we construct a dataset by                         ut +ζ0 sin      P u    ux = 0;  u(t,xi) =⟨ψ(t)|Szi|ψ(t)⟩,
+exactly solving the Schr¨odinger equation for the Hamilto-                                                                                       (8)
+nian (5) in the single-magnon subspace, where the initial                    for  the  values  of  the  anisotropy  parameter  satisfying
+state is prepared by imposing a Gaussian envelope proﬁle                     ∆ = cos (πQ/P ) with Q,P∈ Z being coprime integers,
+f(n).  We limit our search to a set of ten candidate terms                   and ζ0  = √1− ∆2/ sin(π/P ).   Equation  (8)  could  be
+as follows: ut = F (1,u,∂nxu,u∂nxu), where n = 1,..., 4.                     interpreted as the continuity equation representing con-
+Applying our PDE-learning algorithm to a quench prob-                        servation  of  total  longitudinal  magnetization.   To  learn
+lem with Bi = 0 for all i and ∆ = 0.5, we arrive at the                      Eq.  (8)  with  ∆  =  0,  we  map  the  XXZ  Hamiltonian  to
+following equation:                                                          non-interacting  fermions  via  the  Jordan-Wigner  trans-
+                i∂tu + 0.495uxx + 0.499u = 0.                (7)             formation, allowing us to simulate the dynamics exactly
+                                                                             for large system sizes.  On the other hand, in the inter-
+The  inferred  PDE  (7)  corresponds  to  a  ﬁxed  nonzero                   acting regime (∆⁄= 0), we apply the time evolving block
+value of the penalty constantλ0 = 10−3, and when scan-                       decimation (TEBD) algorithm to generate data for sys-
+ning across the values of the penalty parameter our al-                      tems  up  to  a  few  hundreds  of  lattice  sites.   Next,  we
+gorithm  ﬁnds  a  frontier  of  equations  matching  the  ex-                apply our PDE reconstruction method with the penalty
+act  gradient  expansion  in  (6).    Although  the  analyti-                coeﬃcientλ0 = 10−6 looking for an equation of the form
+cal derivation of Eq. (6) is straightforward, we ﬁrst dis-                   ut =F (∂nxu,un∂xu), n = 1... 5.  As a result, from data
+covered  it  using  the  PDE-learning  algorithm  and  then                  shown in Fig.2(a, c), we obtain
+retrospectively  derived  the  equation.    A  reader  inter-                             ut +a1uux +a2u3ux +a3u5ux = 0.            (9)
+ested  in  more  examples  of  PDE-learning  in  the  con-                   First, we consider the non-interacting case, ∆→ 0, that
+text  of  single-magnon  dynamics  in  the  XXZ  model—                      results in the values of extracted coeﬃcients equal toa1 =
+examples featuring a conﬁning potential B(x) and long-                       3.135, a2  =−5.056,  and a3  =  1.92.   These  values  can
+range interactions—can ﬁnd them in the Supplementary                         be compared to corresponding values obtained from the
+Material.                                                                    Taylor expansion of Eq. (8):
+  Now  we  turn  to  nontrivial  test  cases  where  the  ana-
+lytical derivation of evolution PDEs is more challenging.                     ut =− sin(πu)ux≈−πuux + π3
+One such problem is the quench dynamics of onsite mag-                                                              3!u3ux− π55!u5ux +...,
+netization  in  the  XXZ  model  for  a  domain-wall  initial                                                                                  (10)
+state|ψ0⟩  = | ↓ ... ↓⟩⊗| ↑ ... ↑⟩.   As  it  has  been                      which is in an excellent agreement with the values of co-
+analytically  shown,  the  magnetization  dynamics  in  the                  eﬃcients ai  in (9).  Second,  if we use TEBD data from
+                                                                                                                                                   5
+
+                                                                             microscopic  derivation  of  dynamical  equations  of  KPZ-
+                                                                             type remains an outstanding theoretical challenge.
+                                                                                Fermion hydrodynamics.—Another class of many-body
+                                                                             quantum  systems  exhibiting  hydrodynamic  behavior  is
+                                                                             itinerant fermions.  Let us ﬁrst consider a system of free
+                                                                             fermions described by the tight-binding Hamiltonian
+
+                                                                                    Hf =−J∑(c†ici+1 +c†i+1ci)−µ∑                   c†ici.        (12)
+FIG. 3.  Evolution of a high-temperature domain-wall state in                                    i                              i
+the XXZ model at the isotropic point, ∆ = 1. Comparison be-
+tween tDMRG data for local magnetizationu =µ−1⟨Sz(t,x)⟩                      The   physical   observables   of   interest   are   the   parti-
+and  the  solution  of  the  discovered  PDE  (11)  denoted  as              cle   density ρ(t,i)   = ⟨c†ici⟩   and   velocity v(t,i)   =
+upde(t,x).  tDMRG data is taken from Ref. [67].                              2Jℑ⟨c†i+1ci⟩/ρ(t,i).     We  assume  that  the  density  of
+                                                                             fermions   is   small,   so   that   the   dispersion   is   well-
+Fig.2(c) corresponding to ∆ = 0   .5, we obtain a1 = 2.1,                    approximated by parabolic dispersion.  In the semiclas-
+a2  =−1.67, a3  = 0, matching the values of coeﬃcients                       sical approximation, the dynamics of free fermions with
+from the Taylor expansion of the theoretically expected                      quadratic dispersion εk =k2/2m is governed by the sys-
+PDEut + sin (2π/3u)ux = 0, which follows from Eq. (8).                       tem of hydrodynamic equations  [22]:
+
+The  proposed  method  not  only  discovers  the  relevant                         ρt + (ρv)x = 0,  vt +vvx =−  1
+terms  in  the  PDEs,  but  also  accurately  identiﬁes  their                                                             mρ∂xP (ρ).        (13)
+coeﬃcients, and hence can be used as a method for pa-
+rameter estimation in cases when the theoretical form of                     The ﬁrst equation is the continuity equation for the den-
+the PDE is known.                                                            sity  and  represents  the  conservation  of  the  total  num-
+  Next,  we  focus  on  the  problem  where  the  analytical                 ber  of  fermions.   The  second  equation  (for  the  veloc-
+form of the PDE remains unknown.  Let us consider the                        ity)  has  the  form  of  a  classical  Euler  equation  for  a
+problem where the initial state is the high-temperature                      barotropic compressible liquid ﬂow, where the last term
+domain  wall  state,  which  is  qualitatively  diﬀerent  from               is given by the “Pauli pressure”P (ρ) =π2ρ3/(3m).  The
+the  zero-temperature  case  discussed  above.   The  initial                key assumption behind the hydrodynamic model (13) is
+state is prepared by combining left and right reservoirs                     the semiclassical approximation|dλF (x)/dx|≪ 1, where
+(L  and R)  having  opposite  directions  of  the  longitu-                  λF (x) = 2π/kF (x) is the local de Broglie wavelength and
+dinal  magnetic  ﬁeld,  so  that  the  density  matrix  reads                kF (x) is the local Fermi-momentum.  At the same time,
+ρ(t  =  0)  = ρR⊗ρL,  where  the  thermal  state  for  the                   the relative amplitude of the density perturbation is not
+right  (left)  subsystem  is ρR(L) ∝  exp (±µ∑i∈R(L)σzi ),                   required to be small for the validity of the hydrodynamic
+andµ≪ 1 is the inverse temperature of the initial Gibbs                      model.  To study fermion dynamics we prepare the ini-
+state.  For the mixed initial state, the spin dynamics is                    tial state as the ground state of Hf +V (x), where V (x)
+ballistic in the gapless phase ∆< 1, superdiﬀusive at the                    is a local Gaussian potential,  and quench the potential
+isotropic point ∆ = 1, and diﬀusive in the gapped phase                      to  zero  at t >  0.   By  tuning  the  strength  of  the  Gaus-
+∆> 1  [65].  In contrast, for the zero-temperature initial                   sian potential, we intentionally set the amplitude of the
+state, the dynamics is frozen in the gapped phase.  Fol-                     hump in the density proﬁle to be large in order to have
+lowing Ref. [66], we deﬁne a rescaled longitudinal magne-                    a  higher  sensitivity  to  nonlinear  eﬀects.   Considering  a
+tizationu(t,x) =⟨Sz(t,x)⟩/µ.  Using data from Ref. [67],                     generic ansatz with candidate terms drawn from TableI,
+our algorithm rediscovered an eﬀective diﬀusion equation                     we recover the following hydrodynamic PDEs forJ = 0.5
+in the gapped phase, ut  = D(∆)uxx, with the diﬀusion                        (data are shown in Fig.1):
+constant  being  a  function  of  the  anisotropy  parameter                              {
+∆; this form of the PDE agrees with the conclusions of                                       ρt + 1.006ρvx + 1.0007vρx = 0,
+Ref.  [66].   At  the  isotropic  point  ∆  =  1,  we  found  the                            vt + 0.97vvx + 9.45ρρx = 0,                    (14)
+following deterministic PDE that matches the data with                       which is in good agreement with the expected semiclas-
+remarkable accuracy (see Fig.3):                                             sical  equations  (13)  for   m  =  1/(2J)  =  1  (note  that
+         ut +auux =Duxx,  a≈ 0.24, D≈ 1.90.     (11)                         π2≈  9.869).   The  recovered  hydrodynamic  model  (14)
+                                                                             works surprisingly well up to the timetc of the formation
+The discovered Eq. (11) has the form of a viscous Burg-                      of the “gradient catastrophe” [69,70], see Fig.4(a).  For
+ers’ equation and can be interpreted as a noise-averaged                     t≥tc, the hydrodynamic model (13) does not apply be-
+stochastic Burgers’ equation, which is in turn equivalent                    cause the semiclassical approximation breaks down [69].
+to a noise-averaged Kardar-Parisi-Zhang (KPZ) equation                       The deviation of the recovered coeﬃcients in the second
+for a ﬁeldh(t,x) after a variable substitutionu =hx (us-                     line of Eq. (14) from theoretical values is due to higher-
+ing the notation of Ref. [68]).  Although KPZ scaling at                     order terms in the expansion of the tight-binding fermion
+the critical point was empirically found in Ref. [67], the                   dispersion, while the continuity equation in the ﬁrst line
+                                                                                                                                                     6
+
+                                                                              the best of our knowledge, such corrections to the free-
+                                                                              fermion Euler equation were not previously considered.
+                                                                              With CrossEntropy and BruteForce algorithms, we were
+                                                                              able to discover new correction terms:
+
+                                                                                vt +vvx + π2m2ρρx≈b1ρ3ρx +b2v2ρρx +b3ρ2vvx.  (15)
+
+                                                                              Analytical derivation of the form of the correction terms
+                                                                              and of the values of the corresponding coeﬃcients is non-
+                                                                              trivial (see Supplementary Material), while the algorithm
+                                                                              readily discovers them.  The coeﬃcients bi  are positive,
+FIG.  4.   Hydrodynamics  in  a  non-interacting  fermion  gas:               and the terms on the rhs of Eq. (15) are in fact responsi-
+comparison of the exact evolution of fermion density ρ(t,x)                   ble for the shift of the values of extracted coeﬃcients in
+in the tight-binding model and the solutions of the recovered                 (14) relative to the Euler equation for free fermions with
+hydrodynamic system of PDEs [Eqs. (14,16)].  (a) Nearest-                     a  parabolic  dispersion,  given  in  Eq.  (13).   One  should
+neighbor hopping only (J2 = 0), (b) fermion hydrodynamics                     note that the discovery of subtle nonlinear corrections is
+in theJ1−J2 model at the critical (Lifshitz) point correspond-                possible  only  at  the  cost  of  increasing  the  precision  of
+ing to quartic dispersionεk =βk4/4.  The evolution times are                  the input data by reﬁning the spatiotemporal grid of the
+(a)J1t = (0, 125, 250, 375) and (b)J1t = (0, 1250, 2500, 3750).               dataset.
+Number of lattice sites is L = 1000.                                             For the next step, we extend the noninteracting tight-
+                                                                              binding  model  (12)  by  adding  next-nearest  neighbor
+of  Eq.  (14)  is  basically  exact.   In  addition  to  the  iden-           hopping  terms  to  yield  the  so-called J1− J2  model.
+tiﬁcation of non-linear equations, our method is able to                      Fermion  hydrodynamics  in  such  a  model  has  not  been
+recover linearized approximations of exact equations, by-                     previously  studied.    The  dispersion  of  fermions  reads
+passing analytical derivations. If we create an initial state                 εk =−2J1 cos (k)− 2J2 cos (2k).  In the long-wavelength
+with a small variation of the fermion densityρ =ρ0 +δρ,                       limit, we can perform expansion up to fourth order in k:
+where δρ/ρ0 ≪  1,  our  algorithm  recovers  a  linearized                    εk  = ε0 + αk22   + βk44   +O(k6),  where α  =  2(J1 + 4J2),
+form of Euler equations, which could be reduced to the                        β  = −(J13  +  163J2).   By  tuning  the  ratio  of  the  hop-
+wave equation δρtt−v2Fδρxx = 0, where vF  =πρ0 is the                         pings J2/J1, one can set the coeﬃcient α in front of the
+wave speed, which coincides with the Fermi velocity.                          quadratic  term  to  zero  or  even  change  the  sign,  while
+                                                                              keeping β positive.  The critical point α = 0 is a Lifshitz
+                                                                              point where the Fermi surface changes the topology:  a
+TABLE  I.  Candidate  terms  for  the  rhs  of  Euler  equation               single Fermi pocket at α > 0 splits into two pockets at
+vt  = G(·).   The  library  of  candidate  terms  is  constructed             α < 0 [71].  By taking symmetry-allowed terms, i.e. the
+by  considering  an  expansion  in  powers  of  fermion  density,             last row of TableI, the PDE-learning algorithm discov-
+fermion  velocity,  and  their  spatial  derivatives:   we  include           ered the following equation forJ1 = 0.5 andJ2 =−0.125
+terms  up  to  quadratic  order  in v  (vm  with m ∈  [0, 1, 2])              (corresponding to the Lifshitz critical point α = 0):
+and  up  to  ﬁfth  order  in ρ  (ρn  with n∈  [0, 1,..., 5]),  with                            vt + 4.98vvx + 225.7ρ5ρx≈ 0.               (16)
+spatial derivatives up to the second order.  Only symmetry-
+allowed terms are selected,  i.e. the last row,  which contains               The hydrodynamic equation at the Lifshitz critical point
+terms  that  have  the  following  signature  with  respect  to P -           reads (see derivation in the Supplementary Material)
+and T -inversion transformations:  (P,T ) = (−, +).  Exploit-
+ing global symmetries in the PDE search is one of our novel                               vt+5vvx−v2(logρ)x +β2π6ρ5ρx≈ 0,        (17)
+contributions that leads to a signiﬁcant reduction of the size of             which,  to the best of our knowledge,  has not been pre-
+the candidate-terms library, thus facilitating the optimization               viously reported.  Eq. (17) is derived by performing an
+problem.
+                  Candidate terms                   P   T  Select             expansion inv/vF , wherevF∝βρ3 is the Fermi velocity,
+      ρn, ρnv2, ρnρxx, ρnv2ρxx, ρnρ2x, ρnv2x        +   +    ×                and  keeping  only  the  leading  terms.   The  PDE  discov-
+                  ρnvxx, ρnv, ρxvx                   -  -    ×                ery algorithm missed the term v2(logρ)x.  However, this
+                  vx, ρvx, ρ2vx, ...                +   -    ×                term is negligible in the regime of parameters considered,
+        ρnρx, ρnvvx, v2ρnρx, ρx/ρ,v2ρx/ρ             -  +    ✓                and it does not aﬀect the solution of the PDE, see Fig.
+                                                                              4(b).  As in the case of the fermionic gas with quadratic
+                                                                              dispersion, the solution of the hydrodynamic PDE (17)
+                                                                              develops a gradient catastrophe instability at large evo-
+  Semiclassical equations of fermion hydrodynamics (13)                       lution times, that marks a breakdown of the semiclassical
+are derived within the assumption of a quadratic disper-                      approximation.
+sion. Therefore, more accurate equations can be obtained                         Now we turn to the problem of the interacting Fermi-
+by  accounting  for  higher  order  terms  in  the  Taylor  ex-               Hubbard model, adding to Eq. (12) fermion-fermion in-
+pansion of the tight-binding dispersion ε(k)∝ cosk.  To                       teractions in the formVint =U∑inini+1+U2∑inini+2,
+                                                                                                                                                    7
+
+where U   and U2  are  the  nearest-neighbor  and  next-                     was measured.  The system of bosons could be described
+nearest-neighbor  couplings,  respectively.   Next-nearest-                  by  a  Lieb-Liniger  interacting  gas  with  a  contact  repul-
+neighbor  couplings  break  integrability  of  the  Fermi-                   sion [75].  The original data has suﬃcient spatial resolu-
+Hubbard  model,  resulting  in  generic  hydrodynamic  be-                   tion, but contains only a few time-points.  We performed
+haviour.  Similar to the case of non-interacting fermion                     additional data preprocessing (noise ﬁltering and inter-
+systems, we prepare the initial state as the ground state                    polation) to obtain the necessary resolution to approxi-
+of the Fermi-Hubbard model in the presence of an exter-                      mate derivatives with suﬃcient precision,  see details in
+nal localized potential.  By employing our PDE-learning                      Supplementary Material.
+framework,  we  discover  that  fermion  dynamics  agrees                       The PDE discovery algorithm ﬁnds the following equa-
+with  the  Navier-Stokes-like  equation  for  the  velocity  in              tion
+the form                                                                                      vt +vvx =−T (logρ)x +νvxx,              (20)
+                     vt +vvx +κρρx =νvxx                    (18)
+combined  with  the  continuity  equation  for  the  fermion                 where  we  used P -symmetric  candidate  terms  from  Ta-
+density,  where κ >  0  is  the  coeﬃcient  accounting  for                  bleI.  The  comparison  between  the  experimental  data
+the renormalization of the pressure term,  and ν≥ 0 is                       and  the  solution  of  the  recovered  PDE  (20)  are  shown
+an  emergent  eﬀective  viscosity  originating  from  short-                 in  Fig.6.   The  ﬁrst  term  on  the  rhs  of  Eq.  (20)  has
+range  interactions.    In  Fig.5(a,b),  we  compare  solu-                  the  form  of  a  thermal  pressure  of  an  ideal  Bolzmann
+tions of Eq. (18) with TEBD simulations.  We ﬁnd that                        gas, P (ρ)  = Tρ  with  temperature T .   Hence,  we  con-
+the  extracted  pressure  term κ(U)  in  the  model  with                    clude  that  the  experimentally  realized  Lieb-Liniger  gas
+nearest-neighbor  interactions  (U2   =   0)  depends  uni-                  behaves as an ideal thermal gas.  The viscosity-type con-
+versally  on  the  coupling  constant,  showing  agreement                   tributionνvxx in Eq. (20) can be interpreted as an eﬀec-
+with  the  Tomonaga-Luttinger  theory  [72]  in  the  region                 tive long-wavelength phenomenological term arising from
+U/J ≲ 1, see Fig.5(c).  Simultaneously, the role of vis-                     short-range  interactions  between  bosons.    The  viscos-
+cosity is more complicated and depends on the evolution                      ity term regularizes the gradient catastrophe instability,
+time.   For  short  times,  the  system  is  well-described  in              commonly  occurring  in  the  nonlinear  Euler-type  equa-
+terms of an ideal Euler liquid, ν = 0, which means that                      tions of quantum hydrodynamics for ideal liquid ﬂow [70].
+the algorithm does not favor the viscous term for the val-                   Thus the viscosity term signiﬁcantly extends the domain
+ues of the penalty constantλ0 & 10−3 for evolution times                     of validity of conventional hydrodynamics and results in
+Jt ≲ 10. In contrast, for longer times, the eﬀect of viscos-                 a  much  better  agreement  with  experimental  data.   Im-
+ity becomes comparable to other terms, and ν saturates                       portantly, the reconstructed PDE (20) is diﬀerent from a
+to a universal value at late times (see Supplementary Ma-                    widely-used conventional hydrodynamic model, based on
+terial).   Notably,  a  similar  Navier-Stokes-like  term  was               the Gross-Pitaevskii equation,  where the pressure term
+recently discovered in interacting 1D fermionic systems                      P (ρ)∝ ρ2  originates  from  the|ψ|4  interaction,  rather
+within the generalized hydrodynamics framework [73].                         than  from  thermal  eﬀects  [76].   Based  on  the  values  of
+  Analysis of experimental data.—Our methodology for                         the extracted coeﬃcient T , we estimate the temperature
+reconstructing  PDEs  can  be  directly  applied  to  study                  of the boson gas: T ≈ 0.05µK.  We would like to note
+quantum  hydrodynamic  regimes  in  quench-type  exper-                      that the predictions of conventional and generalized hy-
+iments with systems including ultracold atoms, trapped                       drodynamics  coincide  at  short  times,  whereas,  at  long
+ions,  and  superconducting  circuits.    In  an  experimen-                 evolution times, the generalized hydrodynamics descrip-
+tal  setting,  it  is  quite  common  that  some  physical  ob-              tion should be more accurate.  In the future, our PDE-
+servables cannot be directly measured.  For example, in                      learning  method  could  be  extended  to  handle  integro-
+ultracold-atom experiments, the evolution of atomic den-                     diﬀerential equations, thus providing a direct connection
+sity is obtained via optical absorption measurements, but                    to  the  generalized  hydrodynamics  framework  for  quan-
+the velocity ﬁeld is not directly accessible.  This limita-                  tum integrable systems [77].
+tion can be overcome by leveraging the continuity equa-                         Albeit the proposed PDE-learning method for the dis-
+tion that provides a relationship between density and ve-                    covery of hydrodynamic equations in many-body quan-
+locity.   We  reconstruct  velocity  ﬁeld  data v(t, x)  from                tum  systems  is  very  powerful,  it  has  certain  limita-
+density  data ρ(t,x)  by  integrating  the  continuity  equa-                tions.    The  major  problem  is  that  closed-form  PDEs
+tion:                                                                        for  the  chosen  set  of  physical  observables  might  not
+                                    ∫ x                                      exist   at   all.       A   well-known   example   is   the   Bo-
+             v(t,x) =−    1                                                  goliubov–Born–Green–Kirkwood–Yvon  chain  of  kinetic
+                           ρ(t,x)    −∞ dx′∂tρ(t,x′).          (19)          equations  for  the n-point  correlation  functions.     For
+                                                                             generic interacting quantum systems, when starting with
+  We test our PDE-learning algorithm using experimen-                        arbitrary  initial  states,  this  chain  may  continue  indeﬁ-
+tal data corresponding to the quench expansion of a 1D                       nitely,  involving  higher-order  correlation  functions  [78].
+gas  of  interacting  bosons  on  an  atom  chip  [74].    The               In  this  case,  one  can  still  approximately  close  the  ki-
+atoms were conﬁned in a double-well potential and,  af-                      netic  chain  of  equations,  and  the  PDE-learning  frame-
+ter releasing the potential,  the evolution of gas density                   work oﬀers a new powerful tool to ﬁnd such approximate
+                                                                                                                                                     8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.  Hydrodynamics in the 1D Fermi-Hubbard model.  (a, b) Comparison between TEBD simulations (crosses, U/J  = 2,
+U2/J = 2) and solutions of the discovered hydrodynamic PDE (18).  Solid blue line shows the solution of the Euler-ﬂuid PDE
+(ν  =  0),  and  solid  red  line  corresponds  to  the  solution  of  the  viscous  Navier-Stokes  PDE  (ν >  0).   (c)  Dependence  of  the
+Pauli pressure renormalization parameter κ(U) on the fermion-fermion interaction strength U  in the Fermi-Hubbard model
+with nearest-neighbor interactions (U2 = 0); hereκ0≡κ(U = 0).  Tomonaga-Luttinger (T-L) theory prediction [72] for  κ(U) is
+shown with the dashed black line.
+
+
+                                                                              developed  a  new  framework  for  symbolic  regression-
+                                                                              based PDE-learning and applied it to a variety of non-
+                                                                              equilibrium quantum problems.  Our algorithm is able to
+                                                                              ﬁnd  analytical  forms  of  dynamical  PDEs  directly  from
+                                                                              raw  data  by  discovering  the  long-wavelength  limit  of
+                                                                              exact  or  approximate  semiclassical  equations,  thus  cir-
+                                                                              cumventing their analytical derivation.  First, we bench-
+                                                                              marked our method on problems where exact evolution
+                                                                              PDEs  were  known.   Second,  we  discovered  new  PDEs
+                                                                              that we were then able to derive analytically.  Third, we
+                                                                              discovered new PDEs whose analytical derivation is still
+                                                                              an open problem.
+                                                                                 While we demonstrated our method in 1D, it applies in
+FIG. 6.  PDE-reconstruction from experimental data for the                    any dimension.  Our work thus opens up new avenues for
+expansion of an interacting boson gas on an atom chip from                    machine-assisted  discovery  of  hydrodynamic-type  equa-
+a double-well potential [74].  Thick shadowed lines show ex-                  tions in a wide range of many-body quantum systems, in-
+perimental  data  for  atom  density  (uniformly  spaced  within              cluding ultracold atoms [58,59], trapped ions [62], super-
+the time interval [0, 45] ms),  while solid lines correspond to               conducting circuits [61], critical phenomena in solids [82],
+the  solution  of  the  inferred  PDE  (20)  and  the  dashed  lines          and hydrodynamics in graphene [17].  In particular, our
+show  the  post-processed  (smoothed)  data  used  for  training              method can be used to ﬁnd approximate solutions to the
+our PDE-learning algorithm.  We added vertical displacement                   closure problem for a hierarchy of quantum kinetic equa-
+to density proﬁles at each time step for visualization purposes               tions, discover conservation laws in many-body quantum
+(black horizontal dashes).  The vertical scale for the density                systems, and uncover PDEs in open systems with a com-
+is in arbitrary units.
+                                                                              plex bath environment.  Closed-form PDEs for physical
+                                                                              observables naturally arise in a semiclassical limit, such
+closures.  Although a number of works investigated the                        as  the  large  spin  limit  of  the  XXZ  model.    Thus  the
+closure of a hierarchical cumulant expansion in a similar                     PDE-learning framework can be fruitful for studying the
+context, they were based on rather ad-hoc assumptions                         quantum-classical correspondence.  The presented PDE-
+on the properties of the quantum state [79–81],  and as                       learning  approach  is  especially  powerful  in  the  case  of
+a result are not applicable in non-perturbative regimes.                      strongly interacting quantum systems, where theoretical
+In  contrast,  the  PDE-learning  method  proposed  in  the                   tools  based  on  perturbative  calculations  are  no  longer
+current paper could be used to approximately solve the                        applicable.  Symbolic PDE-learning approaches can serve
+closure problem for strongly-interacting systems, and we                      as a guide for theorists deriving eﬀective long-wavelength
+reserve this for future work.                                                 descriptions.  Furthermore, experimentalists could utilize
+                                                                              this  approach  to  ﬁnd  the  best-matching  hydrodynamic
+  Conclusions  and  outlook.—In  the  present  paper,  we                     model to describe the observed dynamics in a many-body
+                                                                                                                                                         9
+
+quantum  experiment  or  enhance  parameter  estimation                         P.B., and A.V.G. acknowledge funding by the DoE ASCR
+in  case  a  theoretical  PDE  for  the  dynamics  is  already                  Accelerated  Research  in  Quantum  Computing  program
+known.   Finally,  it  would  be  interesting  to  prove  rigor-                (award No. DE-SC0020312), U.S. Department of Energy
+ous classical and quantum complexity results on ﬁnding                          Award No. DE-SC0019449, NSF PFCQC program, DoE
+hydrodynamic equations for any given Hamiltonian with                           ASCR  Quantum  Testbed  Pathﬁnder  program  (award
+and without access to data.                                                     No.  DE-SC0019040),  DoE  Quantum  Systems  Accelera-
+   Acknowledgements.—We are grateful to M. Ljubotina                            tor, AFOSR, AFOSR MURI, ARO MURI, DARPA SA-
+for providing high-precision tDMRG data for the evolu-                          VaNT ADVENT. A.S., M.V.R. and M.H. were sponsored
+tion for a thermal domain wall initial state in the XXZ                         by  ARO  W911NF-15-1-0397,W911NF2010232,  AFOSR
+model.  We thank J. Dubail and M. Schemmer for shar-                            FA9550-19-1-0399, QSA-DOE, Simons foundation.  A.S.
+ing  experimental  data  for  the  Bose  gas  hydrodynamics                     is supported by a Chicago Prize Postdoctoral Fellowship
+on an atom chip.  We thank Samuel Rudy and Brayden                              in Theoretical Quantum Science.
+Ware for useful discussions and comments.  Y.K.,  O.S.,
+
+
+
+
+
+ [1]G. Carleo,      et al., Machine learning and the physical sci-              [16]P. K. Kovtun,  D. T. Son,  A. O. Starinets,  Viscosity in
+     ences, Rev. Mod. Phys. 91, 045002 (2019).                                        strongly  interacting  quantum  ﬁeld  theories  from  black
+ [2]M. Schmidt, H. Lipson, Distilling free-form natural laws                          hole physics, Phys. Rev. Lett. 94, 111601 (2005).
+     from experimental data, Science 324, 81–85 (2009).                         [17]L. Levitov, G. Falkovich, Electron viscosity, current vor-
+ [3]R.  Iten,  T.  Metger,  H.  Wilming,  L.  Del  Rio,  R.  Ren-                     tices and negative nonlocal resistance in graphene,  Nat.
+     ner, Discovering physical concepts with neural networks,                         Phys. 12, 672–676 (2016).
+     Phys. Rev. Lett. 124, 010508 (2020).                                       [18]D.  Bandurin,         et  al.,  Negative  local  resistance  caused
+ [4]A.  Seif,  M.  Hafezi,  C.  Jarzynski,  Machine  learning  the                    by viscous electron backﬂow in graphene,  Science  351,
+     thermodynamic  arrow  of  time,  Nat.  Phys. 17,  105–113                        1055–1058 (2016).
+     (2021).                                                                    [19]B. Narozhny, I. Gornyi, M. Titov, M. Sch¨utt, A. Mirlin,
+ [5]R. Bondesan, A. Lamacraft, Learning symmetries of clas-                           Hydrodynamics in graphene:  Linear-response transport,
+     sical integrable systems, arXiv:1906.04645  (2019).                              Phys. Rev. B 91, 035414 (2015).
+ [6]S. J. Wetzel, R. G. Melko, J. Scott, M. Panju, V. Ganesh,                   [20]V. B. Bulchandani, R. Vasseur, C. Karrasch, J. E. Moore,
+     Discovering symmetry invariants and conserved quanti-                            Solvable hydrodynamics of quantum integrable systems,
+     ties by interpreting siamese neural networks, Phys. Rev.                         Phys. Rev. Lett. 119, 220604 (2017).
+     Research 2, 033499 (2020).                                                 [21]O. A. Castro-Alvaredo, B. Doyon, T. Yoshimura, Emer-
+ [7]S.-M.  Udrescu,  M.  Tegmark,  AI-Feynman:   A  physics-                          gent hydrodynamics in integrable quantum systems out
+     inspired  method  for  symbolic  regression,   Sci.  Adv.  6                     of equilibrium, Phys. Rev. X  6, 041065 (2016).
+     (2020).                                                                    [22]E. Bettelheim,  A. G. Abanov,  P. B. Wiegmann,  Quan-
+ [8]S.  L.  Brunton,  J.  L.  Proctor,  J.  N.  Kutz,  Discovering                    tum hydrodynamics and nonlinear diﬀerential equations
+     governing equations from data by sparse identiﬁcation of                         for degenerate fermi gas,  J.  Phys.  A:  Math.  Theor. 41,
+     nonlinear dynamical systems,  Proc.  Natl.  Acad.  Sci.  U.                      392003 (2008).
+     S. A. 113, 3932–3937 (2016).                                               [23]P. Ruggiero, P. Calabrese, B. Doyon, J. Dubail, Quantum
+ [9]S.  H.  Rudy,  S.  L.  Brunton,  J.  L.  Proctor,  J.  N.  Kutz,                  generalized hydrodynamics, Phys. Rev. Lett. 124, 140603
+     Data-driven  discovery  of  partial  diﬀerential  equations,                     (2020).
+     Sci. Adv. 3, e1602614 (2017).                                              [24]M. Borsi, B. Pozsgay, L. Pristy´ak, Current operators in
+[10]K.  Kaheman,  J.  N.  Kutz,  S.  L.  Brunton,  SINDy-PI:  a                       Bethe  ansatz  and  generalized  hydrodynamics:   An  ex-
+     robust algorithm for parallel implicit sparse identiﬁcation                      act quantum-classical correspondence, Phys. Rev. X  10,
+     of  nonlinear  dynamics,  Proc.  R.  Soc.  A 476,  20200279                      011054 (2020).
+     (2020).                                                                    [25]J. F. Rodriguez-Nieva, M. S. Scheurer, Identifying topo-
+[11]H.  Schaeﬀer,  Learning  partial  diﬀerential  equations  via                     logical  order  through  unsupervised  machine  learning,
+     data discovery and sparse optimization, Proc. R. Soc. A                          Nat. Phys. 15, 790–795 (2019).
+     473, 20160446 (2017).                                                      [26]J. Carrasquilla, R. G. Melko, Machine learning phases of
+[12]J. Custers,        et  al., The break-up of heavy electrons at a                  matter, Nat. Phys. 13, 431–434 (2017).
+     quantum critical point, Nature 424, 524–527 (2003).                        [27]E. P. Van Nieuwenburg, Y.-H. Liu, S. D. Huber, Learning
+[13]H. v. L¨ohneysen, A. Rosch, M. Vojta, P. W¨olﬂe, Fermi-                           phase transitions by confusion,  Nat.  Phys. 13,  435–439
+     liquid  instabilities  at  magnetic  quantum  phase  transi-                     (2017).
+     tions, Rev. Mod. Phys. 79, 1015–1075 (2007).                               [28]G. Carleo, M. Troyer, Solving the quantum many-body
+[14]I.  Bloch,  J.  Dalibard,  W.  Zwerger,  Many-body  physics                       problem  with  artiﬁcial  neural  networks,  Science  355,
+     with  ultracold  gases,   Rev.   Mod.   Phys.  80,   885–964                     602–606 (2017).
+     (2008).                                                                    [29]O.  Sharir,  Y.  Levine,  N.  Wies,  G.  Carleo,  A.  Shashua,
+[15]M.  Greiner,  O.  Mandel,  T.  Esslinger,  T.  W.  H¨ansch,                       Deep  autoregressive  models  for  the  eﬃcient  variational
+     I. Bloch, Quantum phase transition from a superﬂuid to                           simulation of many-body quantum systems,  Phys.  Rev.
+     a Mott insulator in a gas of ultracold atoms, Nature 415,                        Lett. 124, 020503 (2020).
+     39–44 (2002).                                                              [30]K. Choo, T. Neupert, G. Carleo, Two-dimensional frus-
+                                                                                                                                                               10
+
+     trated J1−J2 model studied with neural network quan-                           [55]A. A. R. AlMomani, J. Sun, E. Bollt, How entropic re-
+     tum states, Phys. Rev. B 100, 125124 (2019).                                        gression beats the outliers problem in nonlinear system
+[31]M. Hibat-Allah, M. Ganahl, L. E. Hayward, R. G. Melko,                               identiﬁcation, Chaos 30, 013107 (2020).
+     J.  Carrasquilla,  Recurrent  neural  network  wave  func-                     [56]R.  Rubinstein,  The  cross-entropy  method  for  combina-
+     tions, Phys. Rev. Research 2, 023358 (2020).                                        torial  and  continuous  optimization,  Methodol.  Comput.
+[32]Y. Levine,  O. Sharir,  N. Cohen,  A. Shashua,  Quantum                              Appl. Probab. 1, 127–190 (1999).
+     entanglement in deep learning architectures,  Phys.  Rev.                      [57]P.-T. De Boer,  D. P. Kroese,  S. Mannor,  R. Y. Rubin-
+     Lett. 122, 065301 (2019).                                                           stein, A tutorial on the cross-entropy method, Ann. Oper.
+[33]J.  Carrasquilla,  Machine  learning  for  quantum  matter,                          Res. 134, 19–67 (2005).
+     Adv. Phys.:  X  5, 1797528 (2020).                                             [58]C. Gross, I. Bloch, Quantum simulations with ultracold
+[34]G. Carleo,        et al., Machine learning and the physical sci-                     atoms in optical lattices, Science 357, 995–1001 (2017).
+     ences, Rev. Mod. Phys. 91, 045002 (2019).                                      [59]H. Bernien,       et al., Probing many-body dynamics on a 51-
+[35]V.  Dunjko,  H.  J.  Briegel,  Machine  learning  &  artiﬁcial                       atom quantum simulator, Nature 551, 579–584 (2017).
+     intelligence in the quantum domain:  a review of recent                        [60]K. R. Hazzard, S. R. Manmana, M. Foss-Feig, A. M. Rey,
+     progress, Rep. Prog. Phys. 81, 074001 (2018).                                       Far-from-equilibrium quantum magnetism with ultracold
+[36]N.  Mohseni,  T.  F¨osel,  L.  Guo,  C.  Navarrete-Benlloch,                         polar molecules, Phys. Rev. Lett. 110, 075301 (2013).
+     F. Marquardt, Deep learning of quantum many-body dy-                           [61]I. Aleiner,        et  al., Accurately computing electronic prop-
+     namics via random driving, arXiv:2105.00352  (2021).                                erties of materials using eigenenergies, arXiv:2012.00921
+[37]P. P. Mazza,        et  al., Machine learning time-local genera-                     (2020).
+     tors of open quantum dynamics, Phys. Rev. Research 3,                          [62]C.  Monroe,        et  al.,  Programmable  quantum  simulations
+     023084 (2021).                                                                      of spin systems with trapped ions,  Rev.  Mod.  Phys. 93,
+[38]I.  Luchnikov,  S.  Vintskevich,  D.  Grigoriev,  S.  Filip-                         025001 (2021).
+     pov, Machine learning non-markovian quantum dynam-                             [63]T. Giamarchi,        Quantum  physics  in  one  dimension, vol.
+     ics, Phys. Rev. Lett. 124, 140502 (2020).                                           121 (Clarendon press, 2003).
+[39]L. Banchi, E. Grant, A. Rocchetto, S. Severini, Modelling                       [64]M. Collura, A. De Luca, J. Viti, Analytic solution of the
+     non-Markovian quantum processes with recurrent neural                               domain-wall nonequilibrium stationary state, Phys. Rev.
+     networks, New J. Phys. 20, 123030 (2018).                                           B 97, 081111 (2018).
+[40]A.  Bohrdt,        et  al.,  Classifying  snapshots  of  the  doped             [65]B.  Bertini,        et  al.,  Finite-temperature  transport  in  one-
+     Hubbard  model  with  machine  learning,  Nat.  Phys. 15,                           dimensional  quantum  lattice  models,  Rev.  Mod.  Phys.
+     921–924 (2019).                                                                     93, 025003 (2021).
+[41]B. S. Rem,       et al., Identifying quantum phase transitions                  [66]M.  Ljubotina,  M.        ˇZnidariˇc,  T.  Prosen,  Spin  diﬀusion
+     using  artiﬁcial  neural  networks  on  experimental  data,                         from an inhomogeneous quench in an integrable system,
+     Nat. Phys. 15, 917–920 (2019).                                                      Nat. Commun. 8, 1–6 (2017).
+[42]Y. Zhang,       et al., Machine learning in electronic-quantum-                 [67]M.  Ljubotina,  M.        ˇZnidariˇc,  T.  Prosen,  Kardar-Parisi-
+     matter   imaging   experiments,    Nature   570,   484–490                          Zhang physics in the quantum Heisenberg magnet, Phys.
+     (2019).                                                                             Rev. Lett. 122, 210602 (2019).
+[43]S.  S.  Kalantre,        et  al.,  Machine  learning  techniques  for           [68]M. Kardar, G. Parisi, Y.-C. Zhang, Dynamic scaling of
+     state recognition and auto-tuning in quantum dots,  npj                             growing interfaces, Phys. Rev. Lett. 56, 889 (1986).
+     Quantum Inf. 5, 1–10 (2019).                                                   [69]I. V. Protopopov, D. B. Gutman, P. Schmitteckert, A. D.
+[44]A. A. Melnikov,       et al., Active learning machine learns to                      Mirlin,  Dynamics  of  waves  in  one-dimensional  electron
+     create new quantum experiments, Proc. Natl. Acad. Sci.                              systems:  Density oscillations driven by population inver-
+     U. S. A. 115, 1221–1226 (2018).                                                     sion, Phys. Rev. B 87, 045112 (2013).
+[45]M.   Krenn,   M.   Malik,   R.   Fickler,   R.   Lapkiewicz,                    [70]G.  B.  Whitham,        Linear  and  nonlinear  waves,  vol.  42
+     A. Zeilinger, Automated search for new quantum exper-                               (John Wiley & Sons, 2011).
+     iments, Phys. Rev. Lett. 116, 090405 (2016).                                   [71]G. Volovik, Topological Lifshitz transitions,        Low  Temp.
+[46]G. Torlai,        et  al., Neural-network quantum state tomog-                       Phys. 43, 47–55 (2017).
+     raphy, Nat. Phys. 14, 447–450 (2018).                                          [72]A. M. Tsvelik,       Quantum ﬁeld theory in condensed matter
+[47]I. Agresti,       et al., Pattern recognition techniques for boson                   physics  (Cambridge university press, 2007).
+     sampling validation, Phys. Rev. X  9, 011013 (2019).                           [73]J. De Nardis, D. Bernard, B. Doyon, Hydrodynamic dif-
+[48]G.  Torlai,  R.  G.  Melko,  Neural  decoder  for  topological                       fusion in integrable systems, Phys. Rev. Lett. 121, 160603
+     codes, Phys. Rev. Lett. 119, 030501 (2017).                                         (2018).
+[49]P. Bienias, A. Seif, M. Hafezi, Meta Hamiltonian learn-                         [74]M. Schemmer, I. Bouchoule, B. Doyon, J. Dubail, Gener-
+     ing, arXiv:2104.04453  (2021).                                                      alized hydrodynamics on an atom chip, Phys. Rev. Lett.
+[50]B. K. Natarajan, Sparse approximate solutions to linear                              122, 090601 (2019).
+     systems, SIAM J. Comput. 24, 227–234 (1995).                                   [75]E. H. Lieb, W. Liniger, Exact analysis of an interacting
+[51]T.  T.  Nguyen,  C.  Soussen,  J.  Idier,  E.-H.  Djermoune,                         Bose gas. I. The general solution and the ground state,
+     2019  13th  International  conference  on  Sampling  Theory                         Phys. Rev. 130, 1605 (1963).
+     and Applications (SampTA) (2019), pp. 1–4.                                     [76]F.  Dalfovo,  S.  Giorgini,  L.  P.  Pitaevskii,  S.  Stringari,
+[52]R. Dubˇc´akov´a, Eureqa:  software review (2011).                                    Theory  of  bose-einstein  condensation  in  trapped  gases,
+[53]B. K. Petersen,       et al., Deep symbolic regression: Recover-                     Rev. Mod. Phys. 71, 463–512 (1999).
+     ing mathematical expressions from data via risk-seeking                        [77]O. A. Castro-Alvaredo, B. Doyon, T. Yoshimura, Emer-
+     policy gradients, arXiv:1912.04871  (2019).                                         gent hydrodynamics in integrable quantum systems out
+[54]D.  A.  Messenger,  D.  M.  Bortz,  Weak  sindy  for  partial                        of equilibrium, Phys. Rev. X  6, 041065 (2016).
+     diﬀerential equations, J. Comput. Phys. p. 110525 (2021).                      [78]G.  Stefanucci,  R.  van  Leeuwen,        Nonequilibrium  Many-
+                                                                                                                                                               11
+
+     Body Theory of Quantum Systems:  A Modern Introduc-                                 long-range quantum magnet, arXiv:2107.00033  (2021).
+     tion (Cambridge University Press, 2013).                                       [86]S.  Gopalakrishnan,  R.  Vasseur,  Kinetic  theory  of  spin
+[79]N.  Proukakis,  Self-consistent  quantum  kinetics  of  con-                         diﬀusion  and  superdiﬀusion  in  XXZ  spin  chains,  Phys.
+     densate  and  non-condensate  via  a  coupled  equation  of                         Rev. Lett. 122, 127202 (2019).
+     motion formalism,  J.  Phys.  B:  At.  Mol.  Opt.  Phys. 34,                   [87]J. De Nardis, S. Gopalakrishnan, E. Ilievski, R. Vasseur,
+     4737 (2001).                                                                        Superdiﬀusion from emergent classical solitons in quan-
+[80]W.   Casteels,   S.   Finazzi,   A.   Le   Boite,   F.   Storme,                     tum spin chains, Phys. Rev. Lett. 125, 070601 (2020).
+     C.  Ciuti,  Truncated  correlation  hierarchy  schemes  for                    [88]S. Godunov,  A diﬀerence scheme for numerical compu-
+     driven-dissipative multimode quantum systems,  New  J.                              tation of discontinuous solutions of ﬂuid dynamics, Mat.
+     Phys. 18, 093007 (2016).                                                            Sb 47, 271–306 (1959).
+[81]V. Colussi,        et  al., Cumulant theory of the unitary Bose                 [89]I.  Yashchuk,         ICLR  2020  Workshop  on  Integration  of
+     gas:  Prethermal and Eﬁmovian dynamics, Phys. Rev. A                                Deep Neural Models and Diﬀerential Equations  (2020).
+     102, 063314 (2020).                                                            [90]E.  Fradkin,        Field  theories  of  condensed  matter  physics
+[82]S.  Sachdev,  Quantum  phase  transitions,         Handbook  of                      (Cambridge University Press, 2013).
+     Magnetism and Advanced Magnetic Materials  (2007).                             [91]J.  Hauschild,  F.  Pollmann,  Eﬃcient  numerical  simula-
+[83]M.  F.  Maghrebi,  Z.-X.  Gong,  A.  V.  Gorshkov,  Contin-                          tions  with  Tensor  Networks:   Tensor  Network  Python
+     uous  symmetry  breaking  in  1d  long-range  interacting                           (TeNPy),  SciPost  Phys.  Lect.  Notes  p.  5  (2018).  Code
+     quantum systems, Phys. Rev. Lett. 119, 023001 (2017).                               available from https://github.com/tenpy/tenpy.
+[84]Z.-X.  Gong,        et  al.,  Kaleidoscope  of  quantum  phases  in             [92]A. Savitzky, M. J. Golay, Smoothing and diﬀerentiation
+     a long-range interacting spin-1 chain,  Phys.  Rev.  B  93,                         of  data  by  simpliﬁed  least  squares  procedures.,  Anal.
+     205115 (2016).                                                                      Chem. 36, 1627–1639 (1964).
+[85]M. Joshi,       et al., Observing emergent hydrodynamics in a
+                                                                                                                                                                   12
+
+     Supplementary Material for “Discovering hydrodynamic equations of many-bodyquantum systems”
+
+
+
+
+
+                                                                         CONTENTS
+
+  I.  Details of sparse regression algorithms                                                                                                 12
+      A.  BruteForce algorithm                                                                                                                                      12
+      B.  CrossEntropy algorithm                                                                                                                                  13
+      C.  Sequential Thresholding and Ridge regression (STRidge)                                                              14
+      D.  LASSO regression                                                                                                                                            14
+      E.  Summary of PDE-reconstruction results for various sparse selection algorithms                           14
+
+ II.  PDE-learning of quench dynamics in the XXZ model:  analytical derivations and additional examples15
+      A.  Magnon dynamics in the nearest-neighbor XXZ model                                                                              16
+      B.  Numerical schemes for the approximation of derivatives                                                                             18
+      C.  Magnon dynamics in the long-range XXZ model                                                                                       19
+      D.  Dynamics of a domain-wall initial state in the XXZ spin chain                                                               21
+
+III.  PDE-learning of hydrodynamic equations in fermionic systems:  additional details                                   25
+      A.  PDE-learning of bosonization equations:  Semiclassical regime of hydrodynamics of non-interacting
+           fermions                                                                                                                                                           25
+      B.  Corrections to hydrodynamic equations due to the tight-binding dispersion                                         28
+      C.  Fermion hydrodynamics at the Lifshitz transition                                                                           29
+      D.  Fermion current and velocity in lattice simulations                                                                            30
+      E.  Global symmetries and term preselection                                                                                     31
+      F.  Learning of hydrodynamic PDEs from partial observations                                                                  32
+      G.  Could the evolution of the density of non-interacting fermions be described by a single PDE?           33
+      H.  Hydrodynamics of interacting fermions:  emergent Euler and Navier-Stokes equations                   33
+       I.  Analysis of an emergent Navier-Stokes equation and the viscosity coeﬃcient                                               35
+
+IV.  Details of numerical simulations                                                                                                                           36
+      A.  Error analysis                                                                                                                                                  36
+
+ V.  Details of PDE-learning from experimental data:  interacting bosons on an atom chip                                  38
+
+
+                                     I.    DETAILS OF SPARSE REGRESSION ALGORITHMS
+
+   In this Section of the Supplementary Material, we discuss algorithms for the optimization of the non-convex objective
+function for the sparse regression problem:
+
+                                                      L =||Ut− Θ(U, Ux,...)·ξ||2 +λ0||ξ||0.                                                     (S1)
+
+In SectionsI AandI B, we provide additional details, including the pseudocode, of the brute-force algorithm and the
+cross-entropy algorithm, respectively.  In SectionsI CandI D, we brieﬂy discuss two other popular sparse-regression
+methods: Sequential Thresholding and Ridge regression (STRidge) and least absolute shrinkage and selection operator
+(LASSO) regression.
+
+
+                                                               A.    BruteForce algorithm
+
+   The  brute-force  algorithm  (BruteForce)  for  PDE-learning  consists  of  two  stages  (see  AlgorithmI Abelow):  (i)
+looping over all possible combinations of terms from the dictionary, (ii) for the selected terms, reconstruct coeﬃcients
+via linear regression and evaluate the objective function (S1).  Finally, the algorithm returns coeﬃcients that minimize
+the objective functionL. Although this algorithm has exponential complexity when increasing the number of candidate
+terms,  it could still be used in practice in a lot of cases.  The largest problem instance we were able to solve with
+BruteForce contained M = 20 candidate terms (see TableSI, Problems #9, #10).
+                                                                                                                                             13
+
+Algorithm 1 BruteForce algorithm for sparse selection of PDE terms
+ 1:  function BruteForceL0(Ut, DnxU, λ0)
+ 2:      for nonzero indexes∈ all 2M  combinations of M  terms in the dictionary Θ do     ⊿ Iterate over term combinations
+ 3:             ˜Θ = Θ[:, nonzero indexes]                                ⊿ Select columns in the dictionary matrix
+ 4:     ξ = ( ˜Θ† ˜Θ)−1 ˜Θ†Ut                          ⊿ Perform linear regression to extract nonzero coeﬃcients
+ 5:    L←||Ut− ˜Θ(U,DnxU)·ξ||2 +λ0||ξ||0                                ⊿ Evaluate objective function
+ 6:           ifL<Lbest then                                             ⊿ Objective function improved
+ 7:     Lbest←L
+ 8:        ξbest←ξ
+ 9:      return ξbest
+
+
+
+
+
+
+
+                                                     B.    CrossEntropy algorithm
+
+
+  As a scalable alternative to the BruteForce method, we propose a sampling-based algorithm which we call CrossEn-
+tropy, see Algorithm2.  CrossEntropy is conceptually similar to BruteForce, but, instead of performing an exhaustive
+search  over  2M  combinations  of  terms,  it  relies  on  the  Cross-Entropy  method  (CEM)  [56, 57]  as  a  subroutine  for
+combinatorial optimization (term selection) of a “black-box” functionL.  CEM is a heuristic method that shows reli-
+able practical performance for hard optimization problems (e.g. the travelling salesman problem), is computationally
+eﬃcient and is relatively simple in implementation.  The CEM algorithm is analogous to a derivative-free evolutionary
+algorithm with a Monte-Carlo-like update rule.  The key steps in the algorithm are
+
+
+
+    • Initialize a weights vector ⃗W  = (W1,...,WM) with zero values.  The weights deﬁne the probability of a term
+       being present via the Bolzmann distribution (SoftMax policy).
+
+
+
+
+    • Create a population of weights vectors, independently update vector elements in the population by adding i.i.d.
+       Gaussian ﬂuctuations.
+
+
+
+
+    • In order to estimate the value of the objective functionL in each population, we perform a series of rollouts for
+       a given vector of SoftMax weights.  In each rollout, the indexes of nonzero terms are sampled using the SoftMax
+       policy.  The coeﬃcients ξ of non-zero terms are recovered via linear regression and then used for the evaluation
+       of the objective functionL.
+
+
+
+
+    • Select top performing (“elite”) candidates in the population (e.g. top 1%) according to the objective function
+       L.
+
+
+
+
+    • Update the current weights vector by taking element-wise mean of the elite weights array.
+
+
+
+The  largest  problem  we  were  able  to  solve  with  the  CrossEntropy  algorithm  contained M  =  45  terms  (see  Ta-
+bleSI,  Problems  #11,  #12).   Typical  values  of  hyperparameters  we  used  in  our  PDE-learning  experiments  are:
+number  of  rollouts = 100, batch  size = 100, elite  fraction = 1%.
+                                                                                                                                          14
+
+Algorithm 2 Sparse selection algorithm based on the Cross Entropy method for combinatorial optimization
+ 1:  function SoftMaxPolicy(⃗W )
+ 2:      for i in 1,...,M do
+ 3:     pi← exp (Wi)/∑Mj=1 exp (Wj)                         ⊿ Get term probabilities from weights vector ⃗W
+ 4:     indx[i]∼Bernoulli(pi)                    ⊿ Sample indices of nonzero terms from Bernoulli distribution
+ 5:      return indx                                          ⊿ Return vector of indexes of nonzero terms
+ 6:  function EstimateBestLossAndCoefs(⃗W, Ut,DnxU, numrollouts,λ0)
+ 7:      for rollout in 1,...,numrollouts do   ⊿ Perform sampling of indexes of non-zero terms and estimate min loss for a
+    ﬁxed vector of SoftMax weights
+ 8:     indx← SoftMaxPolicy(⃗W )
+ 9:             ˜Θ = Θ[:,indx]                                        ⊿ Select columns in the dictionary matrix
+10:     ξ[indxs] = ( ˜Θ† ˜Θ)−1 ˜Θ†Ut                      ⊿ Perform linear regression to extract nonzero coeﬃcients
+11:     ξ[∼indx]← 0                                   ⊿ Assign zero values to the remaining coeﬃcients
+12:    L←||Ut− ˜Θ(U)·ξ||2 +λ0||ξ||0                                  ⊿ Compute current loss function
+13:           ifL<Lbest then                                  ⊿ Check if the objective function has improved
+14:     Lbest←L
+15:        ξbest←ξ
+16:      returnLbest, ξbest
+17:  function TrainCEM(elitefrac, batchsize, numrollouts)
+18:   ⃗Wpopul← [batchsize×M]                           ⊿ Initialize array of weights for the CEM population
+19:      for iter in 1,...,niter do
+20:           for b in 1,...,batchsize do
+21:        ⃗dW∼N (0,σW )             ⊿ Update weights in each batch by adding vector of i.i.d. Gaussian variables
+22:        ⃗Wpopul[b] = ⃗W + ⃗dW
+23:     Lpopul[b], ξ← EstimateBestLossAndCoefs(⃗Wpopul[b], numrollouts)
+24:     indxelite←argsort(Lpopul)[:elitefrac×batchsize]    ⊿ Select elite weights, e.g. 1% of top performing weights
+    samples from the population
+25:      ⃗Welite← ⃗Wpopul[indxelite]
+26:      ⃗W←mean(⃗Welite)
+27:     σW←std(⃗Welite)
+28:      return ⃗W
+29:  function CrossEntropyL0(Ut, DnxU, λ0, elitefrac = 0.01, numrollouts, batchsize, niter)
+30:   ⃗W← TrainCEM(elitefrac,batchsize,numrollouts)
+31:  Lbest, ξbest← EstimateBestLossAndCoefs(⃗W, Ut,DnxU, numrollouts,λ0)
+32:      return ξbest
+
+
+
+                              C.    Sequential Thresholding and Ridge regression (STRidge)
+
+  STRidge  is  a  heuristic  algorithm  for  the  least-squares  sparse  regression  problem  in  the  presence  of L0  and L2
+penalty  terms  and  is  based  on  an  annealing-like  schedule  for  thresholding  of  non-zero  regression  coeﬃcients.   See
+description and pseudocode in Ref.9.
+
+
+
+
+                                                       D.    LASSO regression
+
+  A commonly used approach to promote sparsity is to consider convex relaxation of the original problem (S1) by using
+L1 regularization instead ofL0.  This method is known as LASSO regression:L =||Ut− Θ(U, Ux,...)·ξ||22 +λ1||ξ||1.
+However, LASSO tends to have diﬃculty ﬁnding a sparse basis when the data matrix Θ has high correlations between
+columns (which could be the case for nonlinear terms in Θ), which results in a poor PDE reconstruction quality [9].
+
+
+
+                E.    Summary of PDE-reconstruction results for various sparse selection algorithms
+
+  In this subsection, we present a short summary (see tableSI) of the PDE-learning problems considered in the main
+text and the performance of three algorithms for term selection:  BruteForce, STRidge, and CrossEntropy.
+                                                                                                                                              15
+
+
+TABLE SI. Performance of sparse selection algorithms on the problems considered in the main text.  Successful reconstruction
+of an entire sequence of PDEs is marked as (✓), failure is marked as (×), and partial success—when only some PDEs depending
+on the value ofλ0 were correctly identiﬁed—is marked as (±).  In the problem list column, “fermion hydro.”  stands for “fermion
+hydrodynamics”, while “extended lib.”  refers to an extended library of candidate terms.
+                   Problem                      BruteForce     STRidge    CrossEntropy     Candidate Terms
+ 1        Single magnon, B(x) = 0                    ✓             ✓             ✓         1, ∂nxu, u∂nxu,
+                                                                                           n∈ [1,.., 4]
+ 2  Single magnon, B(x) =B0(x−x0)2                   ✓             ✓             ✓         1, ∂nxu, (x−x0)nu, n∈ [1,.., 4]
+ 3       Domain wall, XXZ (∆ = 0),                   ✓             ✓             ✓         ∂nxu, um∂xu n∈ [1,.., 4], m∈ [1,.., 5]
+               zero temperature
+ 4       Domain wall, XXZ (∆ = 0),                   ✓             ×             ✓         ∂nxu, um∂xu, sin (2πu/P )ux
+      zero temperature (extended lib.)                                                     n∈ [1,.., 4], m∈ [1,.., 5], P∈ [1,.., 10]
+
+ 5    Domain wall, XXZ (∆/J = 0.5),                  ✓             ±             ✓         ∂nxu, um∂x, n∈ [1,.., 4], m∈ [1,.., 5]
+               zero temperature
+ 6    Domain wall, XXZ (∆/J = 0.5),                  ✓             ±             ✓         ∂nxu, um∂xu, sin (2πu/P )ux
+      zero temperature (extended lib.)                                                     n∈ [1,.., 4], m∈ [1,.., 5], P∈ [1,.., 10]
+
+ 7     Domain wall, XXZ (∆/J = 1),                   ✓             ✓             ✓         ut =−∂xJ (u),
+            high-temperature state                                                         J (u): un, un∂xu, un∂2xu, n∈ [1,.., 5]
+
+ 8     Domain wall, XXZ (∆/J = 2),                   ✓             ✓             ✓         ut =−∂xJ (u),
+            high-temperature state                                                         J (u): un, un∂xu, un∂2xu, n∈ [1,.., 5]
+
+ 9              Fermion hydro.,                      ✓             ×             ✓         TableSII(   P,T ) = (−, +)
+           U = 0 (J1 = 0.5, J2 = 0)
+10              Fermion hydro.,                      ✓             ×             ✓         TableSII(   P,T ) = (−, +)
+       U = 0 (J1 = 0.5, J2 =−0.125)
+11     Fermion hydro.  (extended lib.),        not tractable       ×             ✓         all terms from TableSII
+           U = 0 (J1 = 0.5, J2 = 0)
+12     Fermion hydro.  (extended lib.),        not tractable       ×             ✓         all terms from TableSII
+       U = 0 (J1 = 0.5, J2 =−0.125)
+13              Fermion hydro.,                not tractable       ×             ✓         TableSII(   P,T ) = (−,· )
+         U/J = 4 (J1 = 0.5, J2 = 0)
+
+
+
+
+
+
+
+
+II.    PDE-LEARNING OF QUENCH DYNAMICS IN THE XXZ MODEL: ANALYTICAL DERIVATIONS
+                                                 AND ADDITIONAL EXAMPLES
+
+  In this Section,  we derive closed-form PDEs presented in the main text describing long-wavelength dynamics of
+excitations in the low-energy sector of the XXZ model.  We provide additional details of PDE-learning methodology
+and discuss numerical schemes to calculate spatiotemporal derivatives from the data.
+  We consider  the following  benchmarking cases:  (i) single-magnon  dynamics in  the nearest-neighbor  XXZ model
+with/without an external magnetic ﬁeld [SectionII A], (ii) non-local PDEs for single-magnon dynamics in the long-
+range  XXZ  model  [SectionII C],  (iii)  evolution  of  a  domain-wall  initial  state  corresponding  to  a  zero  temperature
+product state and to a high-temperature Gibbs state [SectionII D]. Cases (i) and (iii) were considered in the main
+text, whereas, for case (ii), we introduce a new model—the long-range interacting XXZ spin chain—and show how
+our PDE-learning method can be extended to systems with power-law-decaying interactions.
+                                                                                                                                                    16
+
+                                  A.    Magnon dynamics in the nearest-neighbor XXZ model
+
+  In this subsection, we consider quench dynamics of the XXZ spin chain in the single-magnon excitation sector and
+provide an analytical derivation of Eq. (6) from the main text.
+  The Hamiltonian of the XXZ model reads
+                                         H =∑        [J(SxiSxi+1 +Sy            ) + ∆SziSzi+1 +BiSzi       ],                                            (S2)
+                                                                         iSyi+1
+                                                  i
+where Sµi   = σµi/2  are  spin  operators, σµi   are  standard  Pauli  operators  associated  with  the ith  spin  polarization,
+and  coeﬃcients J,  ∆,  and B  are  real  parameters.   In  our  simulations  we  set  periodic  boundary  conditions  in  the
+Hamiltonian (S2).
+  The initial state|ψ0⟩ is prepared as a wave packet in the single-magnon excitation sector over the ferromagnetic
+product state:
+                    |ψ0⟩ =∑f(n)U(θn,φn)|↓⟩n                ∏   |↓⟩j =     1√     ∑e−(n−x0)2/σ2+ik0n|θn,φn⟩n             ∏    |↓⟩j,                  (S3)
+
+                              n                           j⁄=n             πσ2    n                                     j⁄=n
+
+wheref(n) is Gaussian wave-packet envelope function corresponding to momentumk0 and centered around coordinate
+x0.  HereU(θn,φn) is an SU(2) unitary rotation operator acting as
+
+                                  |θn,φn⟩ =U(θn,φn)|↓⟩n = cos (θn/2)|↑⟩n + sin (θn/2)eiφn|↓⟩n.                                    (S4)
+
+  We introduce the following complex-valued function u(t,x).  At the sites of the spin chain, xi≡ia, where a is the
+lattice spacing, we set the value of the function to
+
+                                                u(t,xi) =⟨S+i  (t)⟩ = 12[⟨σxi (t)⟩ +i⟨σyi (t)⟩],                                                     (S5)
+
+whereS+i   =Sxi  +iSyi  =  12(σxi +iσyi ) is the spin raising operator,O(t) = exp (iHt)O exp (−iHt) is the time-dependent
+operator in the Heisenberg picture, and⟨O⟩≡⟨ψ0|O|ψ0⟩ is the expectation value taken in the initial state.
+  To derive the equations of motion, we use the canonical commutation relations for the spin operators,
+
+                                       [S+i  (t),S−j (t)] = 2δijSzi (t),    [S+i  (t),Szj (t)] =−δijS+i  (t).                                         (S6)
+
+Calculating the time derivative of the observable of interest in the Heisenberg representation, we obtain
+                                        (                                         )     (                                           )
+ i∂t⟨S+i  (t)⟩ =⟨[S+i  (t),H]⟩ =J         ⟨S+i−1(t)Szi (t)⟩ +⟨S+i+1(t)Szi (t)⟩      −∆    ⟨S+i  (t)Szi+1(t)⟩ +⟨S+i  (t)Szi−1(t)⟩     −Bi⟨S+i  (t)⟩.
+                                                                                                                                                  (S7)
+The  right-hand  side  of  Eq.  (S7)  depends  on  two-point  same-time  correlation  functions  of  the  type  ⟨S+i  (t)Szj (t)⟩.
+Therefore,  for a generic initial state,  the time derivative could not be expressed via u(t,xi) only.  However,  in the
+case of initial states in the form of Eq. (S3), i.e. a superposition of a zero-magnon state and a one-magnon state—
+|ψ0⟩ =|ψ0,m=0⟩ +|ψ0,m=1⟩ where|ψm=0⟩ =|↓⟩⊗L—the equation can be simpliﬁed.  Projecting the r.h.s. terms in
+Eq. (S7) onto the span of  |ψ0,m=0⟩ and|ψ0,m=1⟩), we obtain
+                                       ⟨ψ0,m=1|S+i  (t)|ψ0,m=0⟩ =u(t,xi),                                                                             (S8)
+
+                                       ⟨S+i  (t)Szj (t)⟩ =⟨ψ0,m=1|S+i  (t)Szj (t)|ψ0,m=0⟩ = 12u(t,xi).                                         (S9)
+
+As a result, we arrive at the following closed equation:
+                                                      (                             )
+                                   i∂tu(t,xi) = J2      u(t,xi+1) +u(t,xi−1)         −∆u(t,xi)−Biu(t,xi).                                  (S10)
+
+Due to the linearity of dynamical equations, there is no dependence on the choice of the envelope function f(n) for
+the initial state [see Eq. (S3)].
+  We would like to note that the simple closed form of Eq. (S10) is due to the speciﬁc choice of observable   u =⟨S+i  (t)⟩.
+Another natural choice of initial condition and observable is
+                                                                     ∏
+                                           |ψ0⟩ =∑       f(n)|↑⟩n         |↓⟩j,        ˜u(t,i) =⟨Szi (t)⟩.                                            (S11)
+                                                     n               j⁄=n
+                                                                                                                                                      17
+
+The initial state in Eq. (S11) has a conventional form of a single-magnon excitation, whereas Eq. (S3) corresponds
+to  a  superposition  of  a  single-magnon  and  a  ferromagnetic  ground  state.   However,  in  the  former  case,  the  onsite
+z-magnetization  alone  does  not  contain  enough  information  to  predict  its  evolution  at  later  times,  hence,  for  this
+choice of observable ˜u(t,x), a simple self-contained PDE does not exist.
+   Now we consider the long-wavelength limit of Eq. (S10).  We assume that   u(t,x) is a smooth interpolation of integer-
+valued points.  We also consider B(x) as a smooth interpolation for the local magnetic ﬁeld such that B(xi) = Bi.
+The continuous form of Eq.  (S10) reads
+
+                                                      i∂tu =J cos (i∂x)u− ∆u−B(x)u.                                                        (S12)
+
+Next,  we  assume  that  the  magnetic  ﬁeld  and  the  observables  of  the  spin  system  change  slowly  in  space,  with  the
+smallest-scale  variations  characterized  by  a  length-scale λ≫  1,  implying  that|∂nxu|,|∂nxB|≤O(λ−n).   Then  the
+dynamics of the complex function u(t,x) can be approximated as
+
+                                               i∂tu = J2∂2xu + (J− ∆)u−B(x)u +O(λ−4).                                                (S13)
+
+Notably, Eq. (S13) has the form of the single-particle Schr¨odinger equation in an external potential generated by the
+longitudinal magnetic ﬁeld B(x).  Although formally the derivation of Eq. (S13) does not require the magnetic ﬁeld
+proﬁle B(x)  to  have  small  spatial  gradients,  such  a  condition  could  be  important  to  guarantee  smoothness  of  the
+solution u(t,x) during the evolution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S1. Propagation of a wave packet in the XXZ spin chain, with ∆/J = 0.5 (exact diagonalization). The initial state|ψ0⟩ cor-
+responds to a superposition of a single-magnon excitation and a ferromagnetic state:|ψ0⟩ =A∑ne−(n−x0)2/σ2|+⟩n∏j⁄=n|↓⟩j,
+where|+⟩n =    1√2(|↑⟩n +|↓⟩n).  Periodic boundary conditions are imposed.  The parameters are:  total number of lattice sites
+L = 100, J  =−1, σ  = 5, and number of time steps Nt  = 2000.  Panels (a, b) correspond toℜ[u] =⟨Sx(t,x)⟩, while panel
+(c) corresponds toℑ[u] =⟨Sy(t,x)⟩.  Solid lines display the exact evolution, while dashed lines show the solution of the PDE
+(S15).  The evolution times in (b, c) are labeled in panel (a).  (d) Diﬀerence between the exact solution and the solution of the
+inferred PDE.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S2.  Propagation of a wave packet in the XXZ spin chain, with ∆/J  = 0.5, in the presence of a parabolic longitudinal
+magnetic ﬁeldBi =B0 (i−x0)2 (exact diagonalization). The initial state is the same as in Fig.S1, periodic boundary conditions
+are imposed, B0 = 5× 10−4, and the number of time steps is Nt = 4000.  Panels (a, b) correspond to the input data for our
+algorithm:ℜ[u] =⟨Sx(t,x)⟩ andℑ[u] =⟨Sy(t,x)⟩.  (c) Diﬀerence between the exact solution and the solution of the recovered
+PDE (S17).
+                                                                                                                                                  18
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S3.  Number of terms on the rhs of the reconstructed PDE ut  = F (·), Eq. (S14), found with BruteForce algorithm vs
+the L0  penalty constant λ0.  (a) Quench dynamics in the XXZ model in the single-magnon sector,  with ∆/J  = 0.5,  for (a)
+B(x) = 0, see Fig.S1, and (b) inhomogeneous magnetic ﬁeld     B(x) =B0e−(x−x0)2/σ2.  The “underﬁt” region corresponds to the
+range of λ0, where the number of terms in the inferred PDE is underestimated, whereas in the “overﬁt” region our algorithm
+ﬁnds spurious terms that are not present in the true PDE. Spatial derivatives were calculated using the spectral method [see
+SectionII B].
+
+
+  First, we consider dynamics of a single magnon in the XXZ model in the case of zero magnetic ﬁeld, Bi = 0.  For
+instance, if we choose the following library of candidate terms,
+
+                                   ut =F (1,u,ux,uxx,uxxx,uxxxx,u2,uux,uuxx,uuxxx,uuxxxx),                                   (S14)
+
+and,  using  the  data  shown  in  Fig.S1,  we  obtain  the  following  PDE  with  the  BruteForce  algorithm  for  the  case
+∆/J = 0.5 and the penalty constant λ0 = 10−3:
+
+                                                       iut + 0.4999uxx + 0.4997u = 0.                                                           (S15)
+
+The temporal and spatial derivatives in Eq. (S15) were computed from data using the second-order ﬁnite-diﬀerence
+scheme,  see  details  in  Sec.II B.  We  included  nonlinear  terms  up  to  the  second  order  in    u  to  the  candidate  terms
+dictionary (S14) in order to perform a consistency check of the sparse selection algorithm.
+  Now we consider single-magnon dynamics in the presence of an external longitudinal magnetic ﬁeld.  We impose
+a parabolic magnetic ﬁeld Bi  = B0(xi−x0)2, where x0  = L/2.  Post-quench dynamics is conﬁned by the trapping
+potential,  and the evolution of the observable u(t,x) is shown in Fig.S2.  Recovering the PDE from the following
+ansatz,
+
+                         ut =F (u,ux,uxx,uxxx,uxxxx, ¯x, ¯x2, ¯x3, ¯x4, ¯xu, ¯x2u, ¯x3u, ¯x4u),        ¯x =x−x0,                       (S16)
+
+using data corresponding to Fig.S2(∆    /J  = 0.5, B0  = 5· 10−4) with the BruteForce, CrossEntropy, and STRidge
+algorithms, we obtain
+
+                                       iut =−0.4998uxx− 0.4999u + 4.998· 10−4 (x−x0)2u.                                         (S17)
+
+The extracted PDE in Eq. (S17) matches with high precision the expected Eq. (S13).  In Eq. (S17), we again used
+the ﬁnite-diﬀerence approximation of the derivatives, see Sec.II B. The frontiers of reconstructed PDEs as a function
+of penalty parameter λ0 corresponding to the cases of single-magnon dynamics with/without the conﬁning magnetic
+ﬁeld are shown in Fig.S3.
+
+
+
+                                 B.    Numerical schemes for the approximation of derivatives
+
+  In this subsection, we discuss approximation schemes for computing derivatives from data and comment on how
+these numerical schemes aﬀect recovered PDEs.
+  For the purposes of reconstructing Eq. (S15), we employed the standard second-order ﬁnite diﬀerence scheme when
+                                                                                                                                                   19
+
+calculating temporal ∂tu and spatial ∂nxu derivatives from data:
+
+                                     ut(t,x) = u(t +dt,x)−u(t−dt,x)2dt                  +O(dt2),                                                          (S18)
+
+                                     ux(t,x) = u(t,x +dx)−u(t,x−dx)2dx                   +O(dx2),                                                       (S19)
+
+                                     uxx(t,x) = u(t,x +dx) +u(t,x−dx)− 2u(t,x)dx2                           +O(dx2).                                     (S20)
+
+One can notice that the coeﬃcients in the inferred PDE in Eq. (S15) are very close to the exact theoretical values. Such
+high precision of the recovered coeﬃcients could be surprising at ﬁrst glance, given that the PDE in Eq. (S13) contains
+corrections with higher-order spatial derivatives.  In fact, when using the second-order ﬁnite diﬀerence scheme (S20),
+the ﬁnite diﬀerence discretization of PDE (S13) coincides with the exact diﬀerential-diﬀerence equation (S10).  The
+reconstruction error of the coeﬃcients, when considering the second-order ﬁnite diﬀerence scheme, could be estimated
+as δξ∼O(dt2 +dx2).
+  The spectral (Fourier) method for the calculation of spatial derivatives ux anduxx could be used as an alternative
+method to the ﬁnite diﬀerence schemes (S19,S20) when periodic boundary conditions are imposed:
+                                                                     (                 )                   L−1∑
+                    ∂nxu(t,x) = iFFT [(iq)nˆu(t,q)],        ˆu         t,qm = 2πmL        = FFT(u) =            eiqmju(t,xj),                 (S21)
+                                                                                                           j=0
+where FFT (iFFT) denotes Fast Fourier Transform (inverse Fast Fourier Transform).  Taylor expansion of the “kinetic
+term“ cosq = 1− q22!  + q44!  +... in Eq. (S12) results in the following correction to the evolution PDE:
+
+                                              iut≈ J2uxx + J24uxxxx + (J− ∆)u−B(x)u.                                                 (S22)
+
+Applying the spectral method for the calculation of spatial derivatives from data [shown in Fig.S1] resulted in the
+following reconstructed PDE (parameters of the XXZ model are J =−1, ∆/J = 0.5, B(x) = 0):
+
+                                                         iut + 0.495uxx + 0.5u = 0.                                                               (S23)
+
+The STRidge algorithm turned out to be insensitive to the forth-order derivative term uxxxx  and missed it during
+reconstruction.  Performing a full search over all possible combinations of M = 10 terms in F (·) and scanning across
+a range of values for the L0 penalty factor λ0, we were able to recover, at λ0 = 10−4, the expected form of the PDE
+that includes the forth-order derivative term:
+
+                                                iut + 0.4996uxx + 0.041uxxxx + 0.499 = 0,                                                   (S24)
+
+where  we  again  used  the  spectral  method  to  compute  spatial  derivatives  from  data.   As  displayed  in  Fig.S3,  as
+we decrease the strength of the L0  penalty term,  we obtain a “staircase” of PDEs,  which reproduces the gradient
+expansion of the exact PDE (S12).  Note, that each additional term in the inferred PDE persists over a ﬁnite range of
+λ0 values.  By increasing the precision of the input dataset (reﬁning the spatiotemporal grid), it is possible in principle
+to recover higher-order derivative terms originating from the tight-binding dispersion∝ cos (i∂x).
+  Generally,  the reconstructed PDE could be slightly sensitive to the choice of the numerical scheme used for the
+calculation of temporal and spatial derivatives, as shown in the examples above.  However, such dependence will mostly
+appear in the high-order gradient terms.  It is worth noting that ﬁnite diﬀerence schemes could be used to recover
+diﬀerential-diﬀerence equations instead of PDEs [e.g. Eq. (S10)] even when the envelope function is not smooth and
+the continuous approximation is not valid.
+
+
+                                      C.    Magnon dynamics in the long-range XXZ model
+
+  In this subsection, we consider the one-dimensional XXZ model with power-law-decaying spin-spin interactions,
+                                                             1     (                      ) + ∆SziSzj)
+                                           H =−∑         |i−j|α      J(SxiSxj  +SyiSyj                    ,                                             (S25)
+                                                    i>j
+
+where α is a power-law exponent, and spin operators are deﬁned as in Eq. (S2).  We will assume that   α> 1, so that
+the Hamiltonian (S25) has a well-deﬁned thermodynamic limit.
+                                                                                                                                                 20
+
+  The phase diagram for the model in Eq. (S25) for   J = 1 was obtained in Ref.83.  Depending on the value of ∆, the
+ground state of the model (S25) can be in (i) the ferromagnetic phase for ∆   > 1, or (ii) the antiferromagnetic phase
+for large α-dependent values ∆ < 0, or (iii) the XY phase (Tomonaga-Luttinger liquid) with algebraically decaying
+correlations  (and  characterized  by  the  conformal  charge c  =  1),  or  (iv)  the  continuous  symmetry  breaking  phase
+for intermediate values of ∆ and small power-law exponents α.  The continuous symmetry breaking phase, which is
+generally forbidden by the Mermin-Wagner theorem in the case of low dimensional systems with local interactions,
+arises as a consequence of the long-range interactions.  The phase boundary between the ferromagnetic phase and
+either the XY or the continuous symmetry breaking phase corresponds to a ﬁrst-order phase transition.  Here, we will
+be considering only excitations in the ferromagnetic phase.
+  The exact form of evolution equations for the observable u(t,xi) =⟨S+i  (t)⟩ has the form
+                                                         ∑        1                                      1
+                                   i∂tu(t,xi) =−J2            |i−j|αu(t,xj) + ∆2u(t,xi)∑              |i−j|α.                                    (S26)
+                                                         j⁄=i                                    j⁄=i
+In the continuous limit, the evolution PDE reads [84]
+
+                                                                                     ∞∑  1− cos (ˆqn)
+                                          iut =JD(i∂x)u +cu, D(ˆq) :=                         nα   ,                                             (S27)
+                                                                                   n=1
+where the constantc = (∆−J)∑∞n=1n−α = (∆−J)ζ(α), whereζ(α) is the Riemann zeta function.  It is convenient to
+formulate the PDE-learning problem in the time-momentum (t,q) representation instead of the (t,x) representation
+by considering the Fourier components
+
+                                                                    L−1∑
+                                                        ˆu(t,q) :=       u(t,xj)e−iqxj.                                                              (S28)
+                                                                     j=0
+Then, the equation of the Fourier component has the form
+
+                                                       iˆut =JD(q)ˆu(t,q) +cˆu(t,q),                                                             (S29)
+
+where the operatorD(q) for non-integer α has the long-wavelength expansion
+                                                      [π           ]
+                    D(q) =Mα− Γ(1−α) cos                2 (α− 1)    |q|α−1 +  12!ζ(α− 2)q2−  14!ζ(α− 4)q4 +O(q6),                 (S30)
+
+where
+                                             { (−1)n+1
+                                     Mα =         (2n)! q2n log|q|,  α = 2n + 1,  n∈ Z,  n≥ 1,
+                                                0,                            other α> 1.                                                                  (S31)
+
+In the case of integerα, new additional logarithmic terms will appear∼|q|α−1 log|q| (for odd integerα = 3, 5,...) in
+the expression in Eq. (S30). Indeed, logarithmic terms at odd integer values of   α appear when accounting for the singu-( 1
+larity of the zeta functionζ(1+ϵ) =  1ϵ +γE +O(ϵ) and the Gamma function Γ(−n+ϵ) =  (−1)nn!                            ϵ +ψ1(n + 1) +O(ϵ)),
+where ψ1(z) = Γ′(z)/Γ(z) is the digamma function, ψ1(n) =∑n−1k=1  1k−γE.  Considering α = 2n + 1 +ϵ and taking
+the limit ϵ→ 0 gives the following contribution  (−1)n+1(2n)! q2n log|q| that comes from the singular  1ϵ  terms.
+  We deﬁne the candidate terms library as
+
+                                      ∂tˆu =F (ˆu,q2ˆu,q4ˆu,|q|µˆu, log|q|ˆu,q2 log|q|ˆu,q4 log|q|ˆu),                                        (S32)
+
+whereµ is a free parameter subject to tuning.  Next, we sequentially perform optimization of theL2 +L0 loss function
+using a three-step procedure: (1) perform sparse selection of the most relevant candidate terms (e.g. brute force search
+with an L0  penalty term or STRidge algorithm),  (2) get coeﬃcients for each term in the library via least-squares
+regression, (3) run several steps of optimization (using the Powell line search algorithm) to ﬁnd the best value for the
+parameter β.  Steps (1), (2), and (3) are repeated in a loop.
+  The above-described algorithm,  for the case α = 3,  ∆/J  = 0.9, J  =−1 and initial conditions corresponding to
+Fig. (S4), results in the following reconstructed equation:
+                              ∫ ∞       ∫ ∞                                            )
+                iut(t,x) +                          0.752|q|2.02 + 0.505q2 log|q|        eiq(x−x′)u(t,x′)− 0.12u(t,x) = 0,            (S33)
+                               −∞dq      −∞dx′(
+                                                                                                                                                21
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  S4.   Magnon  wave  packet  propagation  in  the  long  range  XXZ  model  (L  =  400,  ∆/J  =  0.9),  exact  vs  reconstructed
+evolution:  (a, b) α = 3, (c, d) α = 2.5.  Panels (a,c) display the real partℜ[u(t,x)] of the input dataset, while panels (b,d)
+show the diﬀerence between the exact solution and the recovered non-local PDEs (S33,S35).
+
+
+which is in good agreement with the theoretically predicted equation up to aO(q4ˆu) correction term:
+                                   ∫ ∞       ∫ ∞                              )
+                      iut(t,x) +                         4q2 + 12q2 log|q|     eiq(x−x′)u(t,x′)− 0.1ζ(3)u(t,x) = 0,                   (S34)
+                                     −∞dq     −∞dx′(3
+
+whereζ(3)≈ 1.202...  Equations (S33,S34) are written in the integro-diﬀerential form since we performed conversion
+from the momentum representation to the coordinate representation in Eq. (S32).
+  In the case of non-integer α = 2.5, ∆/J = 0.9, J =−1, the reconstruction results in the equation
+                                  ∫ ∞       ∫ ∞
+                     iut + 1.68
+                                    −∞dq     −∞dx′|q|1.505eiq(x−x′)u(t,x′) + 0.72uxx(t,x)− 0.134u(t,x) = 0,                   (S35)
+
+that should be compared to the theoretically expected one from Eq. (S30):
+                             (     )∫ ∞        ∫ ∞                                         (1)
+               iut +   1√2Γ    −32                                                     2ζ    2   uxx(t,x) + 0.1ζ(5/2)u(t,x),          (S36)
+                                       −∞dq      −∞dx′|q|3/2eiq(x−x′)u(t,x′)− 1
+                   )≈ 1.671...,  1        )≈−0.7301..., and ζ(5/2)≈ 1.341...
+where   1√2Γ(− 32                   2ζ( 12
+  As an additional application of the reconstruction algorithm, from the inferred PDEs (S35,S33) for the observable
+u(t,x), one can extract physical parameters of the long-range XXZ model, including the power-law exponent α, by
+comparing coeﬃcients of the reconstructed PDE with the theoretical values.  Hydrodynamic behavior in a trapped-ion
+quantum simulator was recently measured experimentally [85].
+
+
+
+                            D.    Dynamics of a domain-wall initial state in the XXZ spin chain
+
+  In the main text, we showed how the PDE-learning approach allows one to recover evolution equations of a domain-
+wall  initial  state  in  the  XXZ  spin  chain  with  nearest-neighbor  couplings.   In  the  present  subsection,  we  provide
+additional details regarding our results for both the zero-temperature and the high-temperature initial states.  We
+also elaborate on previously known theoretical results.
+  The conservation of total magnetization along the z axis implies the continuity equation of the form
+
+                                               ∂tu +∂xJz(u) = 0,  u(t,x)≡⟨Sz(t,x)⟩.                                                   (S37)
+                                                                                                                                                    22
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S5.  (a) Evolution of a domain-wall initial state in the 1D XX model, ∆ = 0 (exact).  (b) Diﬀerence between the exact
+evolution of u(t,x) =⟨Sz(t,x)⟩ and the solution of the inferred PDE, Eq. (S42).  Total number of sites is    L = 2000.  Dashed
+line shows the starting time used for PDE reconstruction.
+
+
+The exact solution for the “domain-wall” initial state|ψ0⟩ =|↓⟩⊗L/2|↑⟩⊗L/2 in the thermodynamic limit L→∞ is
+given by [64]
+                                                                            (ζ   )
+                                                 ⟨Sz⟩ =     12π/P  arcsin     ζ0    ,                                                                        (S38)
+                                                                      [√                    (π  )]
+                                                   Jz =     12π/Pζ0        1− ζ2ζ20− cos      P     ,                                                    (S39)
+
+where ζ =x/t is the lightcone coordinate.  Here the coeﬃcients are given by γ = arccos (∆/J), ζ0 = sin (γ)/ sin(π                                    ),
+                                                                                                                                                   P
+and γ =πQ/P , where Q and P  are coprime integers.  Formally, the derivation of Eqs. (S38,S39) is restricted to the
+speciﬁc values of the anisotropy parameter,  such that Q/P  =  1π arccos (∆/J)∈ Q is a rational number.  However,
+if  1π arccos (∆/J) is an irrational number, the ratio Q/P  can be tuned to approximate the irrational number with a
+desired precision.  The overall sign in the expression for the current (S39) assumes the speciﬁc choice of boundary
+conditions at inﬁnity:⟨Sz⟩→±1/2 for x→±∞.  The evolution PDE could be simpliﬁed to the form
+                                                                        (2π     )
+                                                           ut +ζ0 sin      P u     ux = 0.                                                               (S40)
+
+
+  Using data obtained from numerical simulations of the dynamics of the XXZ spin chain, we perform PDE recon-
+struction.  Specifying, using the library of terms
+
+                                       ut =F (ux,uxx,uxxx,uxxxx,uux,u2ux,u3ux,u4ux,u5ux)                                        (S41)
+
+and the data presented in Fig.S5—obtained from numerical computation of the exact evolution for the case of the
+XX spin chain (∆ = 0—we obtain the following PDEs:
+
+                                      ut+3.12uux− 4.49u3ux = 0,    (λ0 = 10−4)                                                            (S42)
+                                      ut+3.135uux− 5.056u3ux + 1.92u5ux = 0,    (λ0 = 10−6).                                      (S43)
+
+The functional form (S41) is consistent with spin-current conservation (S37).  Coeﬃcients in Eq. (S40) are quite close
+to the theoretically expected ones, obtained via Taylor expansion of the sin(·) term up to the 5th order: ut +πu−
+π3
+3!u3ux + π55!u5ux≈ 0.
+  For the XXZ model with ∆/J = 2, we get (P,Q) = (3, 1), ζ0 = 1, and the corresponding PDE in the limit t→∞
+reads
+                                                                       (2π     )
+                                                            ut + sin      3 u    ux = 0.                                                                 (S44)
+
+PDE reconstruction from TEBD data shown in Fig.S6gives the following equation:
+
+                                                            ut +auux−bu3ux = 0,                                                                 (S45)
+                                                                                                                                                  23
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S6.  (a) Evolution of a domain wall initial state in the XXZ model, ∆/J  = 0.5 (TEBD). (b) Diﬀerence between exact
+evolution of magnetization and the solution of the inferred PDE, Eq. (S45).  The total number of sites is    L = 200.  Original
+TEBD data u(t,x) was smoothed along the x dimension by applying the Savitsky-Golay ﬁlter.  The MPS bond dimension was
+χ = 200.
+
+
+where a≈ 2.1, b≈ 1.67.  Knowing parameters (a,b) of the PDE allows one to extract the Hamiltonian parameter
+∆/J = cosγ directly from data:
+                                                             (2π)                 (2π)3
+                                                 ut≈−ζ0         P     uux + ζ03!     P       u3ux.                                                     (S46)
+
+Comparing Eqs. (S45) and (S46), we obtain
+                                 √   a                                                      √                    )
+                        P  = 2π      6b≈ 2.9,   ζ0 = aP2π ≈ 0.96,        ∆/J =                 1−ζ20 sin2(πP        ≈ 0.52.                      (S47)
+
+  Motivated by the theoretically expected form of the evolution equations (S38) and (S39), we could also try to search
+for a PDE of the form
+                                 (                                                   (2π     )          (2π     )         )
+                       ut =F       ux,uxx,uux,u2ux,u3ux,u4ux,u5ux, sin                  P1u    ux, sin     P2u    ux,...     ,                     (S48)
+
+where Pi  are  integers.   The  goal  of  such  a  test  is  to  see  if  the  PDE-learning  algorithm  would  be  able  to  identify
+a  concise  form  of  the  equation  and  ﬁnd  the  correct  value  of  ∆.   We  set  the  integer  parameter  to  be  in  the  range
+Pi∈{1, 2,..., 10}.   The  BruteForce  and  CrossEntropy  algorithms  were  able  to  recover  the  theoretically  expected
+equation from M = 19 terms:
+                                                                (2π     )
+                                              ut + 0.994 sin       3 u    ux = 0,    (λ0 = 10−3),                                                 (S49)
+
+which  immediately  gives  ∆/J ≈  0.5.   The  algorithm  ﬁnds  a  sparse  solution  and  favors  a  compact  form  with  the
+sin (·)  term  on  the  rhs,  as  opposed  to  the  truncated  Taylor  expansion  for  the  same  expression.   Interestingly,  the
+STRidge algorithm was not able to ﬁnd the correct solution for any value of the penalty parameter λ0.  This shows
+that STRidge, although reliable in most test cases, sometimes fails.
+  The example considered above corresponds to the spreading of the domain-wall initial state in the gapless phase
+of the XXZ model at zero temperature.  Interestingly, in the gapped phase, ∆/J > 1, equations (S38,S39) are not
+valid:  domain-wall evolution in the XXZ model freezes and the domain-wall spreading stops.  As a result, the PDE
+reconstruction  is  problematic  in  this  case.   On  the  other  hand,  for  high-temperature  mixed  initial  states,  the  spin
+dynamics is qualitatively diﬀerent.  The initial high-temperature state is prepared by combining two reservoirs with
+the opposite direction of the longitudinal magnetic ﬁeld,
+
+                                           ρ(t = 0) = exp (µ∑i∈Lσzi )                           j∈Rσzj )
+                                                                  ZL   ⊗ exp (−µ∑ZR     ,                                             (S50)
+where 0<µ≪ 1.
+  Using tDMRG data from Ref.66, we perform PDE reconstruction for ∆    /J = 2 and ∆/J = 1.  In the gapped phase
+(∆/J = 2) presented in Fig.S7, using ansatz
+
+                                      ut =F (ux,uxx,uxxx,uxxxx,uux,u2ux,u3ux,u4ux,u5ux),                                       (S51)
+                                                                                                                                                  24
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S7.  Evolution of a high-temperature domain-wall initial state in the XXZ spin chain in the gapped phase ∆/J = 2.  (a)
+Data (high-precision tDMRG) is reproduced from Ref.66.  The density matrix of the initial state is given by Eq. (S50).  The
+dashed horizontal line,t0, separates the portion of the datat≥t0 used for PDE-learning.  (b) Diﬀerence between tDMRG data
+and the solution of the recovered PDE (S52).  (c) Comparison between spatial derivatives    ∂xu(t,x), where u(t,x) corresponds
+to data or to the solution of the PDE at the maximum evolution time, tf = 200.
+
+
+we obtain the following equation for the rescaled magnetization u =µ−1⟨Sz⟩:
+
+                                                           ut=Duxx,  D≈ 0.64,                                                                 (S52)
+which agrees with the self-similar scaling law in the gapped phase,u(t,x) =f(x/√t), observed numerically in Ref.66.
+The value of the diﬀusion coeﬃcient is close to the theoretically predicted value D = 0.76 at inﬁnite temperature for
+∆/J  = 2. [86] In Fig.S7, we compare the tDMRG data and the solution of the reconstructed PDE, Eq. (S52); the
+agreement is excellent.
+  In spite of a number of recent papers on the topic [73,86,87], the full theoretical explanation of the properties of
+spin dynamics at the isotropic point ∆/J  = 1 is still lacking.  A superdiﬀusion behaviour at large times t≫ 1 was
+empirically observed in Ref.66,     u(x,t)∝ f(x/tη), with an anomalous scaling exponent η≈ 2/3.  Moreover, it was
+shown in Ref.67that the shape of the proﬁle of the magnetization     f(y =x/tη) asymptotically approaches the KPZ
+scaling function, thus revealing a connection between the KPZ equation and the eﬀective dynamics of magnetization
+in the Heisenberg model.  Following our PDE reconstruction methodology, we are interested in ﬁnding a closed-form
+evolution equation for u(t,x), where the rhs ut =F (·) does not have an explicit time dependence.  Using BruteForce,
+STRidge, and CrossEntropy algorithms (the list of candidate terms is shown in TableSII), we found the following
+equation that describes data with high precision:
+                                       ut+auux =Duxx,  a≈ 0.24, D≈ 1.90    (λ0 = 10−2),                                         (S53)
+which is known as Burgers’ equation.  A similar diﬀusion-type term was recently predicted in Ref.73for integrable
+1D models based on a generalized hydrodynamics approach.
+  It is natural to interpret the discovered equation (S53) as a noise-averaged stochastic Burgers’ equation:
+
+                                                       ut +auux =Duxx +∂xη(x,t),                                                            (S54)
+
+whereη(x,t) represents uncorrelated Gaussian noise,⟨η(x,t)⟩ = 0.  The stochastic Burgers’ equation is closely related
+to the 1D KPZ equation
+
+                                                       ht + a2(hx)2 =Dhxx +η(x,t)                                                            (S55)
+
+via the substitution u(t,x) = hx(t,x).  Therefore, our equation (S53) also demonstrates a connection between mag-
+netization dynamics in the Heisenberg model and the KPZ physics.  Interestingly, we found that the solution of the
+Burgers’ equation (S53) obeys a KPZ-type scaling law    u(x/t2/3) for late evolution times, see Fig.S8.  Although the
+KPZ scaling for the inferred deterministic equation (S53) is exhibited numerically with high accuracy, we were not
+able to prove analytically whether or not the solution of Burgers’ equation (S53) with the initial condition given by
+data admits asymptotic scaling u(x/t2/3) at t→∞.
+                                                                                                                                                 25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S8.  KPZ-scaling relation u = u(x/t2/3) of the solution of the inferred deterministic PDE (S53) for the magnetization
+dynamics in the high-temperature Heisenberg model (∆/J = 1) at late evolution times.  The KPZ scaling law has been observed
+numerically [67] and is anticipated theoretically. [86] The initial condition for the evolution of the PDE corresponds to tDMRG
+data at time t0 = 50 (dashed horizontal line in Fig.S7).     T  = 200 is the total evolution time [max(t)] in the tDMRG data.  We
+observe that the scaling relation for the solution of the PDE still holds for times t∈ [T, 3T ], which is beyond the time range
+presented in the dataset t∈ [0,T ].
+
+
+
+III.    PDE-LEARNING OF HYDRODYNAMIC EQUATIONS IN FERMIONIC SYSTEMS: ADDITIONAL
+                                                                   DETAILS
+
+  In this Section of the Supplementary Material, we provide details of PDE-learning in fermionic systems:  the 1D
+non-interacting  fermion  gas  and  the  strongly  interacting  Fermi-Hubbard  model.   In  SectionIII A,  we  give  a  quick
+overview of the analytical derivation of hydrodynamic equations describing dynamics in the free fermion gas in the
+semiclassical  approximation.   In  SectionIII B,  we  derive  correction  terms  to  the  hydrodynamic  equations  for  the
+free fermion gas—terms that stem from the non-parabolic (tight-binding) dispersion—both analytically and using our
+PDE-learning algorithm. In SectionIII C, we consider hydrodynamics of the non-interacting fermion gas in the vicinity
+of a Lifshitz critical point.  The salient feature of the Lifshitz critical point is the quartic fermion dispersion at small
+momenta, which results in an unusual hydrodynamic equation.  In SectionIII Dwe derive expression for the particle
+current and velocity a tight-binding model with additional next-nearest-neighbour hopping terms.  In SectionIII E, we
+discuss the global symmetry properties of the hydrodynamic equations and show how leveraging of these symmetries
+signiﬁcantly reduces the size of the search space of candidate PDEs.  In SectionIII F, we propose a method to perform
+PDE-reconstruction  from  partial  observations,  when  only  data  for  fermion  density  evolution  (but  not  velocity)  is
+available.  In SectionIII G, we derive a single second-order-in-time PDE that describes the evolution of density in a
+gas of free fermions.  In SectionIII H, we provide supplementary details on PDE-learning of hydrodynamics in the
+spinless  Fermi-Hubbard  model  and  summarize  our  ﬁndings  from  the  main  text.   In  particular,  we  discuss  in  more
+detail the connection between the discovered eﬀective Euler equation and the Tomonaga-Luttinger theory.  Finally, in
+SectionIII I, we discuss the emergent Navier-Stokes equation and the role of the discovered viscosity term.
+
+
+
+    A.    PDE-learning of bosonization equations:  Semiclassical regime of hydrodynamics of non-interacting
+                                                                    fermions
+
+  In this subsection, we provide details of the derivations of semiclassical hydrodynamic equations for a free-fermion
+gas.
+  We consider a 1D non-interacting gas of spinless fermions on a lattice described by the tight-binding Hamiltonian
+
+                                               H =−J∑(c†ici+1 +c†i+1ci) +∑                  Vic†ici,                                                   (S56)
+                                                            i                            i
+
+where ci  (c†i) are fermion annihilation (creation) operators at  lattice site i, J  is the hopping parameter,  and Vi  is
+the external potential.  The energy dispersion of free fermions in the low-density limit could be well-approximated
+as  parabolic: εk/2J  =− cos (k)≈−1 + k22  +O(k4).   The  dynamics  of  the  fermion  gas  with  parabolic  dispersion
+H  = ∑k k22mc†kck  in  the  Wentzel–Kramers–Brillouin  (WKB)  approximation  could  be  described  by  hydrodynamic
+                                                                                                                                                  26
+
+equations [22]:
+
+                                        ρt + (vρ)x = 0,                                                                                                       (S57)
+
+                                        vt +vvx =−  1mρ∂xP (ρ)−∂xV (x),   P (ρ) = π23mρ3.                                         (S58)
+
+Eq. (S57) is the continuity equation, which describes the conservation of the total number of fermions.  Eq. (S58) is
+the Euler equation describing barotropic compressible ﬂuid ﬂow.  HereP (ρ) is the Pauli pressure that could be derived
+from the textbook thermodynamic relationP (ρ) =ρ∂ρϵ(ρ)−ϵ(ρ), whereϵ(ρ) is the speciﬁc energy of the fermion gas
+(energy per unit volume):
+                                        ∫ kF   dk                              ∫ kF   dk   k2
+                              ρ(x) =           2π  = kF (x)π  ,   ϵ(ρ) =              2π  2m = k3F (x)6πm  = π2ρ36m ,                              (S59)
+                                         −kF                                    −kF
+
+where kF (x) is the local Fermi momentum.  The system of hydrodynamic equations   (S57,S58) can be diagonalized
+by introducing two Riemann invariantskR,L =mv±πρ corresponding to the local momenta of right- and left-movers:
+
+                                             ∂tkR + kRm∂xkR = 0,   ∂tkL + kLm∂xkL = 0,                                               (S60)
+
+where the eﬀective velocity of the right (left) movers is given by the group velocity of right (left) moving fermions
+vgr(x) =∂kεk =kR,L(x)/m. Eqs. (S60) are known as the Riemann-Hopf equations (or the inviscid Burgers’ equations).
+The Riemann-Hopf equations (S60) form a shock-wave singularity at ﬁnite time   tc, which is also known as the “gradient
+catastrophe”.  The semiclassical hydrodynamic equations remain valid only for evolution times t≤ tc.  The collapse
+time tc  depends  on  the  density  proﬁle  of  the  initial  state:  a  larger  amplitude  of  the  density  hump  corresponds  to
+a shorter tc  due to higher non-linearity.  The value of tc  can be computed by solving the Riemann-Hopf Eqs. (S60)
+separately for left- and right-moving modes using the method of characteristics,  see e.g. Ref.70.  For example, for
+a given initial condition kR(t = 0,x) = f(x), the collapse time tc  corresponds to the minimal (over all choices of ξ)
+positive value of the expression tc =− mf ′(ξ), which is tc =−   mminf ′(ξ)  (assuming that f′(ξ) takes negative values).  For
+the equilibrium initial state (zero initial velocity), the local Fermi momenta of right- and left-movers are proportional
+to the local fermion density, kR,L(t = 0,x) =±πρ0(x).  Thus, the singularity formation time is inversely proportional
+to the amplitude of the density hump in the initial state, tc =−mπ [min(∂xρ0(x))]−1, whereρ0(x) is the initial density
+proﬁle.
+  After  the  formation  of  the  shock  wave,  the  fermion  density  proﬁle ρ(t,x)  develops  quantum  ripples,  which  are
+not captured by semiclassical equations [69].  However, at   t > tc  the envelope of the density proﬁle, after averaging
+over quantum oscillations, can still can be computed from semiclassical equations by using specialized PDE solvers
+(e.g. Riemann solvers [88]), which allow one to propagate solutions beyond the shock-wave formation time.
+  It is instructive to provide an alternative derivation of the hydrodynamic system  (S57,S58), which will be straight-
+forward to generalize to other dispersion relations.  Taking the transport equation (S60) as a starting point, we can
+cast it in the form of hydrodynamic equations for the fermion density ρ and the velocity v by expressing ρ and v in
+terms of the local Fermi momenta of the left- and right-moving modes: ρ = ρ(kR,kL), v = v(kR,kL).  The fermion
+density and the current read
+                                ∫ kR   dk                                 ∫ kR   dk
+                           ρ =         2π  = kR−kL2π  ,  j≡ρv =                  2π∂kε(k) =   12π (ε(kR)−ε(kL)).                         (S61)
+                                  kL                                       kL
+
+Substituting the parabolic dispersion ε(k) = k2/2m into Eq. (S61), solving for the momenta of the left- and right-
+moving modes in terms of the fermion density and velocity, kR,L(ρ,v) =mv±πρ, and substituting into the transport
+equation (S60), we obtain
+
+                                            ∂t (mv±πρ) +  1m (mv±πρ)∂x (mv±πρ) = 0.                                              (S62)
+
+By adding and subtracting the (±) equations in (S62), we obtain the continuity and Euler equations, Eqs. (S57,S58).
+  Now let us consider the quench dynamics where the initial state is prepared by applying a smooth localized potential,
+e.g.
+
+                                                           V (x) =V0e−(x−x0)2/σ2,                                                                 (S63)
+                                                                                                                                                        27
+
+and then setting the potential to zero at t> 0.  The initial density proﬁle in the Thomas-Fermi approximation reads
+                                           ρTF (t = 0,x) =  1      √2(E−V (x)),   E = k2F (∞)
+                                                                 π                                      2m ,                                           (S64)
+which can be explicitly obtained from Eq. (S58) when setting    v→ 0 and integrating the rhs over x.
+   Our goal is to reconstruct hydrodynamic equations describing the evolution of ρ(t,x) andv(t,x) directly from data
+obtained via numerical simulations.  We search for hydrodynamic equations of the form
+
+                                           ρt =F (1,ρ,ρx,ρxx,v,vx,vxx,ρvx,vρx,vvx,ρρx,...),                                           (S65)
+                                           vt =G(1,ρ,ρx,ρxx,v,vx,vxx,ρvx,vρx,vvx,ρρx,...).                                          (S66)
+
+From  data  for  the  fermion  density  and  velocity  presented  in  Fig.S9,  we  reconstruct  the  system  of  hydrodynamic
+PDEs.  Both the BruteForce algorithm and the STRidge algorithm result in
+
+                                                         ρt+1.006ρvx + 1.0007vρx = 0,                                                            (S67)
+                                                         vt+0.97vvx + 9.45ρρx = 0,                                                                  (S68)
+
+which is very close to the expected Eqs. (S57,S58).  In Fig.S9, we also compare the data and the solution of the
+inferred system of PDEs (S67,S68).
+   Interestingly,  in  the  case  of  a  small  amplitude  of  the  initial  density  hump, δρ/ρ0≪  1,  our  PDE  reconstruction
+algorithm recovers the correct form of linearized Euler equations:
+                                                                {
+                                                                  ρt +ρ0vx≈ 0,
+                                                                  vt +π2ρ0ρx≈ 0.                                                                       (S69)
+
+These equations,  in turn,  imply the wave equation ρtt  = v2Fρxx,  with the wave speed equal to the Fermi velocity,
+vF  =πρ0.  For example, for the data presented in Fig. (S10), the BruteForce algorithm yields
+
+                                                        ρt≈−0.109vx,  vt≈−1.036ρx,                                                          (S70)
+
+which is in perfect agreement with the linearized system (S69) for    ρ0≈ 0.1.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S9.  Hydrodynamics in the 1D free-fermion system.  (a,c) Exact evolution of fermion density ρ(t,x) and velocity v(t,x) in
+the tight-binding model.  (b, d) The diﬀerence between the data and the solutions of recovered hydrodynamic PDEs  (S67,S68).
+Parameters of simulations:  number of lattice sites L = 1000, ﬁlling factor ν = 0.1, and initial potential V (x) =V0e−(x−x0)2/σ2
+with V0/J =−0.2, σ = 0.2L.  Periodic boundary conditions were imposed.  The data for the density and velocity is the same
+as in Fig. 1 of the main text.
+                                                                                                                                                28
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S10.  Regime of linearized hydrodynamics (δρ/ρ0≪ 1) in non-interacting fermion gas: data for the evolution of (a) fermion
+density and (b) fermion velocity.  PDE reconstruction results in the system of linearized hydrodynamic equations (S70).  The
+linearized system is equivalent to the wave equationρtt−v2Fρxx = 0, with the wave speed given by the Fermi velocityvF  =πρ0.
+The amplitude of the external potential is V0/J =−0.02.
+
+
+
+                   B.    Corrections to hydrodynamic equations due to the tight-binding dispersion
+
+  In  this  subsection,  we  consider  how  hydrodynamic  equations  (S57)  and  (S58)  are  modiﬁed  due  to  corrections(                      )
+generated by subleading terms in the expansion of the dispersion relationεk =−2J cos (k) = 2J                             −1 + k22 − k44!  +...
+and analytically derive these correction terms, which we discovered with our PDE-learning algorithm [see main text].
+  Following the steps from SectionIII A, we ﬁrst express the momenta of left- and right-movers via fermion density
+and velocity:                                                                                        ]
+                                            kR−kL                                                      ,                                              (S71)
+                                                2       =πρ,    kR +kL2       = sin−1[πρmvsinπρ
+where m = 1/(2J).  Since we are interested in ﬁnding corrections stemming from the deviation of the tight-binding
+dispersion from the parabolic dispersion in the limit kR,L≪ 1, we assume that the fermions occupy the bottom of
+the band, ρ≪ 1.  Furthermore, given that, to the leading order (i.e. in parabolic approximation), the momenta of
+right- and left- movers are kR,L =mv±πρ, the condition kR,L≪ 1 also implies that the fermion velocity should be
+small, mv≪ 1.
+  Solving for kR,L(ρ,v) from Eq.  (S71), we expand the solution in powers of   ρ and v.  Keeping the terms∝vn1ρn2
+with n1 +n2≤ 5, we obtain:             ]
+
+   kR,L =±πρ + sin−1[πρmvsinπρ            =±πρ +mv + (mv)36     + 3m540 v5 + π26 mvρ2 + π2m312 v3ρ2 + 7π4360mvρ4 +....     (S72)
+
+Dynamical equations for the momenta of the left- and right-movers read
+
+                                                       ∂tkR +  1m sin (kR)∂xkR = 0,                                                              (S73)
+
+                                                       ∂tkL +  1m sin (kL)∂xkL = 0.                                                              (S74)
+
+  First, taking the diﬀerence of Eqs. (S73,S74) and using the deﬁnition of particle current (S61),
+
+                                                      ρv =−   12mπ (coskR− coskL),                                                            (S75)
+
+one can recover the exact continuity equationρt + (ρv)x = 0, which remains valid to all orders in perturbation theory.
+Second, multiplying both sides of Eqs. (S73,S74) by sin (      kR,L), respectively, we obtain(kα)
+
+                                     −∂t cos (kα) +  1m∂x         2 − 14 sin (2kα)       = 0,  α =R,L.                                       (S76)
+
+Subtracting the two Eqs. (S76) for right- and left- movers and using (S75), we arrive at the dynamical equation for
+the density of momentum:                          (kR−kL                                     )
+
+                           (ρv)t =−    12πm2∂x           2  − sin (2kR)− sin (2kL)4             =
+                                                  (                                                             )
+                                     −    12πm2∂x   2m2πv2ρ + 2π33 ρ3− 2π33 m2v2ρ3− 2π515 ρ5 +...                  = 0,                         (S77)
+                                                                                                                                                 29
+
+where we performed Taylor expansion of sin (·) up to the ﬁfth order.  Substituting ρt =−(ρv)x  from the continuity
+equation, we obtain a modiﬁed Euler equation with additional correction terms:
+
+                                   vt +vvx + π2m2ρρx = 2π23 ρ2vvx +π2v2ρρx + π43m2ρ3ρx +....                                    (S78)
+
+  If we set ρ0≈ 0.1 and m = 1 (J = 0.5), which corresponds to the parameter regime used in Fig.S9, the signs and
+the magnitude of the corrections are in full agreement with the PDE (S68) extracted from direct simulations, as we
+will now discuss.  One can perform dimensional analysis of equation (S78) by noticing that, for our choice of units
+(we set the lattice spacing to unity), we have [v] =J, [ρ] = 1, [x] = 1, [t] =J−1.  We performed a BruteForce search
+of corrections to the rhs of the Euler equation by considering the symmetry allowed terms,  (P,T ) = (−, +),  from
+TableSII:
+                vt +vvx +π2ρρx =f(ρ2ρx,ρ3ρx,...,ρ5ρx,ρvvx,ρ2vvx,v2ρx,v2ρρx,..., (logρ)x,v2(logρ)x).            (S79)
+We found the following corrections using data shown in Fig.S9(a,c) [the dataset has the spatiotemporal resolution
+Nt,Nx = (103, 103)]:
+
+                    vt +vvx +π2ρρx≈ 1.003 2π23 ρ2vvx + 1.18π2v2ρρx + 0.967π43 ρ3ρx,        (λ0 = 10−5),                 (S80)
+
+which are in excellent agreement with the analytical result, Eq. (S78).  Moreover, starting from the generic ansatz
+vt =G(·), our algorithm was able to recover the entire series of terms, including the leading terms (vvx,ρρx) and the
+subleading corrections (ρ2vvx, v2ρρx, ρ3ρx):
+
+         vt =−1.008vvx− 0.9993π2ρρx = 1.10 2π23 ρ2vvx + 1.05π2v2ρρx + 0.96π43 ρ3ρx,        (λ0 = 10−6).           (S81)
+
+The  high  spatiotemporal  resolution  of  the  data  results  in  a  high  accuracy  of  the  reconstructed  coeﬃcients  of  the
+hydrodynamic equation (S81).
+
+
+                                     C.    Fermion hydrodynamics at the Lifshitz transition
+
+  In this subsection, we provide the analytical derivation of semiclassical hydrodynamic equations in a fermion gas
+with quartic dispersion and present additional details of PDE-learning.
+  Now we extend the tight-binding model (S56) by adding next-nearest-neighbor hopping terms:
+                                                   ∑                               ∑
+                                       H =−J1          (c†ici+1 +c†i+1ci)−J2           (c†ici+2 +c†i+2ci).                                        (S82)
+                                                     i                               i
+Fermion dispersion isεk =−2J1 cos (k)− 2J2 cos (2k).  In the long-wavelength limit, we can perform an expansion up
+to the fourth order in k:
+
+                                                      εk =ε0 + αk22   + βk44   +O(k6),                                                           (S83)
+
+where α = 2(J1 + 4J2) and β =−(J13  +  163J2).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  S11.   Fermion  hydrodynamics  at  the  Lifshitz  critical  point  (J2/J1  = −0.25),  which  is  characterized  by  the  quartic
+dispersion, εk≈ βk44  .  Panel (a) displays exact simulations of evolution of fermion density, while panel (b) shows the diﬀerence
+between the data and the solution of the recovered PDE (16).  The initial state corresponds to the ground state in the Gaussian-
+shaped potential Eq. (S63), with amplitude    V0/J  =−4· 10−3  and width σ = 0.1L.  At large times t & 6· 103, a shock wave
+starts to form, and the semiclassical hydrodynamic approximation breaks down.
+                                                                                                                                                  30
+
+  The hydrodynamic equation for the generalized dispersion with quadratic and quartic terms (S83) can be derived
+in analogy with Eq. (S60), considering separately right- and left-movers:
+
+                                  ∂tkR + (αkR +βk3R)∂xkR = 0,  ∂tkL + (αkL +βk3L)∂xkL = 0.                                  (S84)
+
+To derive the hydrodynamic equations, we proceed by analogy with SectionIII A. The expressions for the fermion
+density and current read:
+                   ∫ kR   dk                                        ∫ kR
+        ρ(t,x) =          2π  = kR−kL2π  ,  ρ(t,x)v(t,x) =                (αk +βk3)dk2π  = α4π (k2R−k2L) + β8π (k4R−k4L).          (S85)
+                     kL                                               kL
+From Eq. (S85) and Eq. (S84), we obtain the exact continuity equation:
+
+                                                                 ρt + (ρv)x = 0.                                                                        (S86)
+
+To express kR,L in terms of ρ and v, we need to solve the following system of equations:
+                                                                      [                     ]
+                                         ρ = kR−kL2π  ,  v = 12        α + β2 (k2R +k2L)      (kR +kL).                                           (S87)
+
+Unfortunately, in order to express kR,L in terms of hydrodynamic variables (ρ, v), one has to solve a qubic equation
+(S87).  To simplify the problem, we consider the limit    α→ 0, corresponding to the quartic dispersion εk  = βk4/4.
+Solving Eq. (S87) for    kR,L and expanding the solution as a Taylor series in powers of v/vF , we obtain
+
+                                                    kR,L =±πρ +  vβπ2ρ2 +O(v3/v3F ).                                                         (S88)
+
+Here vF  = ∂kεk|k=kF  = βπ3ρ3  is the Fermi velocity of a Fermi gas with quartic dispersion.  Substituting Eq. (S88)
+into Eq. (S84) and keeping terms up to the second-order in    v, we obtain
+
+                                                     vt+5vvx−v2ρxρ  +β2π6ρ5ρx = 0.                                                         (S89)
+
+The  initial  density  proﬁle  could  be  derived  in  the  Thomas-Fermi  approximation  by  imposing  a  condition  that  the
+Fermi energy is constant:
+                                                                          [ 4                ] 1
+                                                                                               4 .                                                       (S90)
+                                                   ρTF (t = 0,x) =  1π      β (E−V (x))
+
+We perform PDE reconstruction of the equation using the following dictionary of candidate terms:
+
+                       vt =G(ρ,ρx,ρρx,ρ2ρx,...,ρ5ρx,ρxx,v,vx,vxx,vvx,v2ρx, (logρ)x,v2(logρ)x,...),                    (S91)
+
+which contains terms up to order v2.  In order to constrain the search space, we remove terms that do not satisfy the
+P - and T -inversion symmetry constraint (P,T ) = (−, +).  Performing such preselection, we composed the dictionary
+G(·) consisting ofM = 20 candidate terms marked with a check in TableSII. The PDE recovered from data presented
+in Fig.S11(a) using the BruteForce and the CrossEntropy algorithms reads
+
+                                  vt≈−4.98vvx− 225.7ρ5ρx,    (J1 = 0.5, J2 =−0.125, β = 0.5).                                  (S92)
+
+The term∼v2ρx/ρ is missing in the recovered Eq. (S92); however, this term turns out to be negligible in the regime of
+parameters considered here.  In Fig.S11(b), we compare the solution of the inferred PDE (S92) with the original data.
+We ﬁnd that adding theL2 regularization termλ2 to the loss functionL =||Ut− Θ·ξ||2 +λ0||ξ||0 +λ2||ξ||22 stabilizes
+the regression problem in the presence of highly nonlinear terms.  Without L2  regularization,  we obtain extremely
+large values of the regression coeﬃcients ξ.  On the other hand, even very small value for the penalty constant, such
+as λ2 = 10−12, suﬃces.  Interestingly, the STRidge algorithm was not able to identify a correct PDE.
+
+
+                                    D.    Fermion current and velocity in lattice simulations
+
+  In this subsection we derive the expression for the particle current and velocity for the 1D tight-binding Hamiltonian
+with/without interactions.
+                                                                                                                                                  31
+
+  Let us consider a subsystem cut between the lattice sites i = i0− 1 and i = i0.  The current between these two
+parts is deﬁned via the particle number conservation, i.e.
+                                                               ⟨dNL⟩
+                                                       j :=−       dt      =−i⟨[H,NL]⟩                                                            (S93)
+
+where NL  = ∑i<i0c†ici  is  the  number  of  particles  to  the  left  from  the  cut, H  is  the  system’s  Hamiltonian,  and
+⟨...⟩  is  the  expectation  value.   We  consider  the  tight-binding  Hamiltonian  (S82)  with  the  nearest-neighbour  and
+next-nearest-neighbour hopping terms.  The particle current can be expressed as
+                               ⟨[                ]⟩        ⟨[                ]⟩        ⟨[                ]⟩        ⟨[                ]⟩
+    j(t,i0) =−i ∑          J1     c†ncn+1,c†ici     +J1       c†n+1cn,c†ici     +J2       c†ncn+2,c†ici     +J2       c†n+2cn,c†ici     .      (S94)
+                    i<i0,n
+The expectation value of the commutator reads
+                                 ⟨[            ]⟩                                     −⟨c†acb⟩, a<i0, b≥i0,
+                            ∑       c†acb,c†       =∑      (δib−δia)⟨c†acb⟩ =           ⟨c†acb⟩,  b<i0, a≥i0,                                 (S95)
+                                            ici                                     
+                            i<i0                      i<i0                              0,               otherwise.
+
+Thus, the current at the cut between the sites i− 1 and i has the following form
+
+               j(t,i) =iJ1 [Gi,i−1(t)−Gi−1,i(t)] +iJ2 [Gi,i−2(t)−Gi−2,i(t)] +iJ2 [Gi+1,i−1(t)−Gi−1,i+1(t)],           (S96)
+                    ⟨             ⟩
+whereGab(t) :=        c†b(t)ca(t)   is the single-particle density matrix. The fermion velocity is related to the particle current⟨⟩
+as v(t,i) = j(t,i)/ρ(t,i),  where ρ(t,i) =             c†ici   is the on-site fermion density.  We employ the expression (S96) to
+construct datasets for the fermion velocity ﬁeld for the PDE-learning algorithm both in the main text and throughout
+SectionIIIof the Supplementary Material.  Note, that the expression for the current (S96) remains unchanged in the
+presence of the Fermi-Hubbard-type interactions, e.g. Vint =U∑inini+1, since the interaction term Vint commutes
+with the fermion number operator ni =c†ici, and therefore does not contribute to the particle current in (S93).  We
+use this fact later in SectionsIII HandIII Iwhen performing PDE-learning of hydrodynamics of interacting fermions.
+
+
+                                           E.    Global symmetries and term preselection
+
+  Prior knowledge of global symmetries,  such as invariance with respect to time-reversal (T )/spatial-inversion (P )
+transformations, provides a powerful method to signiﬁcantly reduce the number of candidate terms in the dictionary.
+The transformation properties of the fermionic density and velocity are:
+
+                                          P (ρ) = 1,  T (ρ) = 1,  P (v) =−1,  T (v) =−1.                                            (S97)
+
+The summary of the preselection procedure for fermionic systems obeyingP - andT -inversion symmetries is presented
+in TableSII.
+
+
+TABLE  SII.  Example  of  candidate  terms  for  the  rhs  of  the  Euler  equation vt  = G(·),  Eq.  (S91).   Selected  terms  (see  last
+column) have the following signature with respect to P - and T -inversion:  (P,T ) = (−, +).
+                                                               Terms                          P  T   Select
+                                                   const, ρ, ρ2, ρ3, ..., ρ5, v2              +  +     ×
+                                                         ρx, ρρx, ... ρ5ρx                    -  +     ✓
+                                                  ρxx, ρρxx, ρ2ρxx, ..., v2ρxx                +  +     ×
+                                                            v2ρ, v2ρxx                        +  +     ×
+                                                     ρxvx, vxx, ρvxx, ρ2vxx                   -   -    ×
+                                                               ρ2x, v2x                       +  +     ×
+                                                          v, ρv, ρ2v, ρ3v                     -   -    ×
+                                                           vx, ρvx, ρ2vx                      +   -    ×
+                                                  vvx, ρvvx, ρ2vvx, ..., ρ5vvx                -  +     ✓
+                                         v2ρx, v2ρρx, ..., v2ρ5ρx, (logρ)x, v2(logρ)x         -  +     ✓
+                                                                                                                                                  32
+
+                               F.    Learning of hydrodynamic PDEs from partial observations
+
+  In an experimental setting, it is quite common that only some physical observables can be directly measured.  In this
+subsection, we propose two approaches for PDE-learning of hydrodynamic equations from partial observations, when
+only data for the evolution of density (but not velocity) is available.  Such a situtation is common in ultracold-atom
+experiments,  since it is relatively easy to measure the density of the atomic cloud via optical absorption,  but it is
+hard to directly measure the velocity ﬁeld of the atomic cloud in situ.
+  The evolution of density between diﬀerent time snapshots could be considered as a “movie” that contains information
+about particle velocity at each spatial point.  The velocity ﬁeld can then be extracted by integrating the continuity
+equation, Eq. (S57):
+                                                                            [∫ x               ]
+                                                  v(t,x) =−    1ρ(t,x)∂t                         .                                                      (S98)
+                                                                               −∞dyρ(t,y)
+The right-hand side of Eq. (S98) can be directly evaluated from the data at spatiotemporal points of interest.  After
+the extraction of the velocity ﬁeld v(t,x),  we can proceed with the standard PDE-reconstruction procedure of the
+hydrodynamic equation for the velocity, described in SectionIII A. Applying the method described above to the     ρ(t,x)
+data shown in Fig.S9, we reconstruct the Euler equation from the library of candidate terms     vt = G(·), Eq. (S66),
+using the BruteForce, CrossEntropy, and STRidge algorithms (all three algorithms leading to the same result),
+                                                         vt + 0.97vvx + 9.42ρρx = 0,                                                              (S99)
+which is in good agreement with the theoretically expected equation (S58) and nearly identical to Eq. (S68), where
+both density and velocity data were used for PDE learning.
+  The method presented above eﬃciently solves the problem of reconstructing the Euler equation for the velocity
+vt =G(·) from partial observations (only from the density dataρ(t,x)). However, this method has a few drawbacks. (i)
+The velocity reconstruction procedure via Eq. (S98) introduces additional numerical errors due to the ﬁnite-diﬀerence
+computation  of  the  time-derivative ∂t[...].   (ii)  The  situation  worsens  in  the  regions  when  the  density  approaches
+zero, ρ→ 0,  resulting in a vanishing denominator in Eq. (S98),  that ampliﬁes numerical errors.  (iii) The velocity
+reconstruction  trick  (S98)  works  only  if  the  continuity  equation  is  valid.   In  problems  where  the  total  number  of
+particles is not conserved (e.g. in the presence of three-body loss in cold-atom experiments), the continuity equation
+is no longer exact and has to be modiﬁed with appropriate loss terms.
+  Problem (ii) can be partially alleviated by the considering hydrodynamic equation for the particle current,
+                                                         (ρv)t + (ρv2)x =−∂xP (ρ),                                                             (S100)
+so that the we search for an unknown equation of the form (ρv)t = G(·).  We utilized this method in the main text
+for extracting PDEs from experimental data (boson gas expansion on an atom chip).
+  In addition, we propose a modiﬁed PDE learning method to address problems (ii) and (iii).  We assume that
+                                                    ρt=F (ξ1;ρ,v,ρx,ρxx,vx,vxx,...),                                                       (S101)
+                                                    vt=G(ξ2;ρ,v,ρx,ρxx,vx,vxx,...),                                                       (S102)
+where ξ1,2 are the coeﬃcients that parametrize functions F  and G.  We deﬁne the objective function as
+
+                 L(ξ1,2;ρ∗,λ0) = ∑          |ρ∗(tk,xi)− PDESolve(tk,xi,ρ0,v0,F (ξ1;·),G(ξ2;·),BC| +λ0||ξ2||0,            (S103)
+                                      tk,xi
+where ρ0  and v0  are the initial conditions at t = 0, BC  represents a set of boundary conditions, and ρ∗(tk,xi) are
+the data points for the density evaluated at the spatiotemporal grid{tk,xi}.  PDESolve(...) denotes a PDE solver
+that takes initial and boundary conditions and the coeﬃcients ξ1,2 parametrizing the unknown function f(ξ1,2;·) and
+outputs a solution ρpde at the grid points{tk,xi}.  We assume that we know the initial conditions for the velocity [in
+quench experiments with ultracold atoms, one usually has v(t = 0,x) = 0].  The goal is to ﬁnd a set of coeﬃcients
+ξ1,2 that minimize the objective function:
+                                                       ξ1,2 = arg min
+                                                                  ξ1,2    (L(ξ1,2;ρ∗,λ0)).                                                          (S104)
+Optimization of Eq. (S104) is more computationally costly compared to the sparse-regression methods discussed in
+Sec.I. The former approach requires (i) discrete optimization to ﬁnd optimal combinations of non-zero terms,  (ii)
+continuous  optimization  to  ﬁnd  optimal  values  of  PDE  coeﬃcients ξ1,2  (e.g.  by  gradient-descent  algorithm),  (iii)
+solution of the PDE forward in time for each optimization step in order to evaluate the current value of the objective
+function (S103).  Computational cost of this algorithm can be signiﬁcantly improved by combining PDE solvers and
+reverse mode automatic diﬀerentiation [89].
+                                                                                                                                                  33
+
+       G.    Could the evolution of the density of non-interacting fermions be described by a single PDE?
+
+  In this subsection, we address the following question:  is it possible to rewrite the coupled system of hydrodynamics
+equations describing fermion dynamics,
+                                                          {
+                                                            ρt + (ρv)x = 0,
+                                                            vt +vvx +π2ρρx = 0,                                                                 (S105)
+
+as a single closed form PDE for the fermion density?  The answer is positive, although surprisingly we did not ﬁnd
+such an equation in the literature.  We introduce an auxiliary variable w as:
+
+                                                                   ρv =−wt,                                                                          (S106)
+                                                                   ρ =wx,                                                                              (S107)
+
+so that the continuity equation is automatically satisﬁed.  Solving Eq. (S107), we obtain   w(t,x) =∫x0 dx′ρ(t,x′)+g(t),
+where it is easy to show that g(t) = const due to ﬁxed boundary conditions at x→±∞.  The physical meaning of
+w(t,x) is the number of fermions to the left of coordinatex. Expressing velocity from Eqs. (S106,S107) as        v =−wt/wx
+and substituting the result into the Euler equation (S105), we obtain
+                                                     (wt    )         (wt    )
+                                               −∂t      wx    + wtwx     wx
+                                                                               x +π2wxwxx = 0.                                                (S108)
+The resulting PDE (S108) is second-order in time and depends only on the fermion density    ρ(t,x) viaw. Unfortunately,
+Eq. (S108) has no transparent physical interpretation, to our knowledge.  Although PDE-learning methodology allows
+one  to  reconstruct  a  second-order-in-time  equation wtt  = F (wt,wx,wtx,...),  such  an  equation  would  be  hard  to
+interpret, compared to a conventional hydrodynamic system of equations for the density and the velocity.
+
+
+
+             H.    Hydrodynamics of interacting fermions:  emergent Euler and Navier-Stokes equations
+
+  While in previous subsections we considered hydrodynamics in a non-interacting fermion gas, here we focus on the
+case of interacting fermions described by the 1D spinless Fermi-Hubbard model:
+
+                                      H =−J∑(c†ici+1 +c†i+1ci) +U∑                    nini+1−µ∑c†ici,                                     (S109)
+                                                   i                               i                 i
+
+where U  is the interaction constant, and µ is the chemical potential of the fermion gas.
+  We perform a search of hydrodynamic-type equations for the fermion density and velocity using the following form
+of hydrodynamic equations:
+                                                  {
+                                                    ρt + (ρv)x = 0,
+                                                    vt +vvx =G(ρx,ρxx,vx,vxx,...),                                                        (S110)
+
+where  the  function G(·)  is  unknown.   We  use  a  truncated  library  of  terms  corresponding  to  TableSII,  where  the
+terms are preselected based on the P -parity transformation, P  =−1.  Using the BruteForce search algorithm (with
+λ0 = 10−2), we found the following Euler equation,
+
+                                                           vt +vvx +κ(U)ρρx = 0,                                                               (S111)
+
+describing the dynamics of interacting fermions.  We now provide the summary of our analysis, consolidate some of
+the statements from the main text, and expand on the connection between the discovered Euler/Navier-Stokes ﬂuid
+models and the Tomonaga-Luttinger theory:
+
+    • In the limit of vanishing interaction strengthU→ 0, the coeﬃcientκ approaches the valueκ≈π2/m2 = 4J2π2,
+       in agreement with the free-fermion theory for quadratic dispersion.  At the same time, minor deviations from
+       the  predicted  theoretical  value κ(U  =  0)≈  4J2π2  are  primarily  due  to  the  lattice  dispersion  corrections,  as
+       discussed in Sec.III B.
+                                                                                                                                                   34
+
+    • In the limit of small density perturbations, δρ≪ ρ0,  the viscosity term in Eq. (S111[]                   ) can be neglected,  and
+       the  density  dynamics  takes  the  form           ∂2t−v2eﬀ(U)∂2x      ρ(t,x)  =  0,  where veﬀ(U)  = √κ(U)  is  a  renormalized
+       quasiparticle velocity.  This equation can be derived independently in the framework of the Tomonaga-Luttinger
+       (T-L) theory[90], which predicts the renormalized velocity of the form
+
+                                                                           √
+                                                         veﬀ(U) =vF0          1 +  U2πvF0,                                                             (S112)
+
+
+       where vF0 =πρ0 is the Fermi velocity in the non-interacting limit.  Hence, given the relation between eﬀective
+       velocity and κ(U), the value of κ(U) in this regime must be close to κ(U) =κ(0)[1 +U/(2π2ρ0)].  Indeed, we
+       ﬁnd a quantitative agreement between extracted values ofκ(U) and the T-L prediction for interaction strengths
+       in  the  region U/J  ≲  1.   However,  in  the  strongly  interacting  regime, U/J ≫  1,  the  observed  values  of κ
+       signiﬁcantly deviate from the T-L theory (see Fig. 5 in the main text).  Notably,  the eﬀective hydrodynamic
+       model (S111) works even beyond the linearized regime for relatively large density perturbations in both weakly-
+       and strongly-interacting limits.
+
+
+    • Although the linearization of the discovered Euler equation (S111) is equivalent to the T-L theory, to the best
+       of our knowledge, the non-linear term κ(U)ρρx cannot be explicitly derived from the T-L theory.
+
+
+    • Larger  perturbations  and  longer-time  evolution  would  have  notable  features  that  cannot  be  captured  by  a
+       renormalized κ(U).  Lowering the penalty constant λ0 and extending the library of candidate terms, we found
+       that the deviations are well-captured by the equation
+
+                                                           vt +vvx +κρρx =νvxx.                                                               (S113)
+
+       Comparison  between  TEBD  data  and  the  solution  of  the  Navier-Stokes  model  (S113)  is  shown  in  Fig.S12.
+       The viscosity term on the right-hand side signiﬁcantly improves agreement with TEBD data at long evolution
+       times.  Despite the fact that the viscosity term violates time-reversal invariance of the eﬀective Navier-Stokes
+       model,  it  does  not  conﬂict  with  unitary  dynamics,  due  to  the  presence  of  relaxation  processes.   Short-range
+       interactions  result  in  the  entropy  ﬂow  from  small-scale  ﬂuid  cells  to  large-scale  structures,  by  analogy  with
+       classical  hydrodynamics.   More  accurate  analysis  shows  that  the  universal  value  of  viscosity  emerges  only  in
+       late-time dynamics, see Sec.III I. Notably, viscosity eﬀects are beyond linear T-L theory.
+
+
+    • We veriﬁed that both Euler and Navier-Stokes PDEs (S111,S113) remain accurate for various initial states, see
+       Fig.S13.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S12.  (a, b) TEBD data for the evolution of fermion density and velocity in the spinless Fermi-Hubbard model (S109).  (c)
+Diﬀerence between the solution of the reconstructed hydrodynamic PDE (“Navier-Stokes model”, Eq. (S113)) and the TEBD
+data (U/J = 4).  In our simulations, we ﬁxed the value of the chemical potential at µ/J =−2.
+                                                                                                                                                  35
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S13.  Hydrodynamics in the Fermi-Hubbard model (S109) in the strongly interacting regime,    U/J = 4.  (a, b) Evolution
+of fermion densityρ(t,x) and velocityv(t,x) for an asymmetric double peak initial density proﬁle.  This plot demonstrates that
+the discovered Euler and Navier-Stokes equations (S111,S113) remain valid for various initial conditions.
+
+
+
+                   I.    Analysis of an emergent Navier-Stokes equation and the viscosity coeﬃcient
+
+  In this subsection, we discuss an emergent viscosity term in the hydrodynamics of the 1D Fermi-Hubbard model in
+more detail and point out limitations of our analysis.
+  In order to break integrability of the spinless Fermi-Hubbard model and consider a more generic case,  we intro-
+duce  next-nearest-neighbor  fermion-fermion  interactions: H  = Hf +Vint.   Here Hf  is  a  tight-binding  Hamiltonian
+and  fermion-fermion  interaction  has  the  form Vint  = U∑inini+1 +U2∑inini+2.   Parameters U  and U2  are  the
+nearest-neighbor  and  the  next-nearest-neighbor  couplings,  respectively.   Remarkably,  the  hydrodynamic  equation
+(S111) remains valid in the presence of next-nearest-neighbor interactions:  see comparison between TEBD data and
+the solution of the PDE in Fig.S14.  In this case, the pressure renormalization coeﬃcient becomes a function of both
+coupling parameters: κ(U,U2).  Hence the  hydrodynamic  model (S111) is applicable to  a wide range of  models  of
+interacting fermions (e.g. the Fermi-Hubbard model with nearest-neighbor interactions, next-nearest-neighbor inter-
+actions, etc..).  Discovered Eq. (S111) for an ideal Euler ﬂuid works well for short evolution times.  However, we found
+that for longer evolution times, the viscous Navier-Stokes model (S113) becomes more accurate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S14.  Fermion hydrodynamics in the Fermi-Hubbard model with nearest-neighbor interaction strengthU and next-nearest-
+neighbor interaction strength U2.  Panels (a, c) show data for fermion density, and panels (b, d) show data for the velocity at
+the ﬁnal evolution time,tf = 60.  Parameters of the Fermi-Hubbard Hamiltonian are (a, b)U/J = 4,U2/J = 0, (c, d)U/J = 2,
+U2/J  =−1.   The  blue  and  red  solid  lines  correspond  to  the  discovered  Euler-like  equation  (S111)  and  Navier-Stokes-like
+equation (S113), respectively.
+                                                                                                                                               36
+
+  The viscosity term in Eq. (S113) discovered by our algorithm has an important qualitative role:  it prevents the
+formation  of  the  gradient  catastrophe.   We  found  that  the  viscosity  coeﬃcient  obtained  from  TEBD  data ν  could
+drift with time, see Fig.S15.  We extract the time dependence of the viscosity coeﬃcient by performing our PDE-
+reconstruction within a sliding temporal window [t, t+0.2T ], whereT  is the total evolution time.  At the beginning of
+the evolution, the eﬀect of the viscosity term is negligible, and the eﬀective dynamics is well-described by the inviscid
+Euler equation.  The viscosity coeﬃcient extracted from TEBD data is close to zero at the start of the evolution and
+grows with evolution time approaching a ﬁxed value ν∼ J  at long evolution times, t→∞.  We checked that the
+asymptotic value for the viscosity coeﬃcient remains stable to variations of the initial state (changing the amplitude
+of the external potential), see Fig.S15.  Generally, the value of the viscosity coeﬃcient will depend on the values of
+interaction constants U  and U2.  In the non-interacting limit U,U2→ 0, the viscosity coeﬃcient must vanish, ν→ 0.
+In  our  simulations,  the  magnitude  of  the  eﬀective  viscosity  term νvxx  is  much  smaller  compared  to  the  dominant
+pressure term κρρx, which aﬀects the precision of the extracted value of ν.  The saturation of the viscosity coeﬃcient
+ν(t→∞,U,U2)→const can be interpreted as an onset of local equilibration in the interacting fermion gas.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S15.  Time dependence of the extracted viscosity coeﬃcientν(U,U2,t) in the extended Fermi-Hubbard model with nearest-
+neighbor interactions (U/J =U2/J = 2).  Viscosity is extracted within the sliding time window [tstart,tstart + 0.2T ], where T
+is the total evolution time.  We present data for ﬁve initial conditions corresponding to diferent values of the amplitude of the
+Gaussian potential V0.  At large evolution times, the viscosity coeﬃcient saturates to a constant value ν(t→∞,U,U2)∼J.
+
+
+
+                                      IV.    DETAILS OF NUMERICAL SIMULATIONS
+
+  In the present Section, we provide additional details of numerical simulations for data generation.  In SectionIV A,
+we analyze the errors in the coeﬃcients of recovered PDEs and the dependence of the errors on the spatiotemporal
+resolution of the input data.
+  Simulations of dynamics in the 1D XX spin chain and the non-interacting fermion chain were performed by exact
+diagonalization of the single-particle density matrix,Gij(t) =⟨c†i(t)cj(t)⟩.  In the cases where single-magnon dynamics
+in the XXZ spin chain was considered, we exactly solved the Schr¨odinger equation in the single-magnon sector of the
+full Hamiltonian and computed the observables.
+  TEBD simulations for the dynamics of the domain-wall initial state in the XXZ model and for the dynamics in
+the interacting Fermi-Hubbard model were performed with the TenPy package [91].  The matrix-product-state (MPS)
+bond dimension was set to χ = 200.  We checked that an increase of the MPS bond dimension to χ = 300 resulted in
+a small change in the values of the recovered coeﬃcients of the hydrodynamic PDEs (< 0.1%).
+
+
+
+                                                            A.    Error analysis
+
+  In this subsection, we would like to comment on the sources of error in our PDE-reconstruction procedure.
+  The primary sources of error encountered in PDE-learning from numerical simulations are (i) errors in numerical
+schemes for the evaluation of high-order derivatives from data, (ii) numerical errors in the dataset (e.g. truncation
+errors  in  TEBD  simulations),  (iii)  physical-model  errors  originating  from  higher-order  corrections  to  the  approxi-
+mate PDE: corrections beyond the hydrodynamic approximation,  high-order terms in gradient expansion,  etc...  A
+substantial  amount  of  noise  in  the  data  can  confuse  the  sparse  regression  algorithm,  thereby  introducing  spurious
+terms and/or shifting the values of the extracted coeﬃcients.  Of course, experimental data is usually more noisy as
+compared to numerical simulations, thus aﬀecting the reliability of the recovered equations.
+                                                                                                                                                    37
+
+  Below we discuss the role of the spatiotemporal resolution on the quality of PDE reconstruction, see TableSIII.
+We found that leading semiclassical terms are robustly identiﬁed with our method, even for very “pixelated” data,
+see Fig.S16.
+
+
+
+
+TABLE SIII. Dependence of PDE reconstruction performance on the spatiotemporal resolution (Nt,Nx) of the dataset for the
+quench problem in the non-interacting fermion gas [see SectionsIII AandIII B]. While changing the resolution of the dataset,
+we keep the spatiotemporal extent (T,L) ﬁxed.  The candidate terms in the Euler equation vt  = G(·) are preselected based
+on  (P,T )  symmetry,  resulting  in M  =  20  terms,  see  TableSII.  The  leading  WKB  terms    vt +vvx +π2ρρx +...  =  0  were
+correctly identiﬁed by the BruteForce algorithm for the entire range of (Nt, Nx) presented.  When decreasing the number of
+spatiotemporal points some of the correction terms originating from the tigh-binding dispersion were misidentiﬁed, the number
+of misidentiﬁed terms (b1ρ3ρx,b2v2ρρx,b3ρ2vvx) is shown in the entries of the table.
+
+
+
+
+
+
+
+
+
+
+
+  Statistical  uncertainty  in  the  values  of  regression  coeﬃcients  could  be  estimated  if  the  covariance  matrix  of  the
+error term ϵ =y−Aξ is known, Σ = E[ϵϵT ].  However, for a given dataset, the residual term ϵ is a ﬁxed vector, and
+therefore its covariance is not known.  As an alternative approach to estimating the statistical error in ξ, we randomly
+select a subset of rows of the regression vector and the regression matrix:  we split data in 10 batches of equal size each
+containing 10% of the data points.  Next we ﬁnd the regression vector ξ for each batch and estimate the uncertainty
+in the regression coeﬃcients as an element-wise standard deviation of the values of ξ  across batches.  The resulting
+statistical error, as well as the empirical error|ξ−ξtrue| (deviation of recovered coeﬃcients from the exact theoretical
+values), is shown in Fig.S17, where      ξtrue are the theoretically expected coeﬃcients.  Comparing left and right panels
+of Fig.S17, we see that the statistical error remains signiﬁcantly lower compared to the empirical error.  Therefore,
+the uncertainties in the values of the regression coeﬃcients are primarily systematic and generated by noise in the
+numerically calculated derivatives, as well as by the mutual bias from higher-order nonlinear terms.
+
+  Additionally, we analyze the dependence of the reconstruction error on the choice of the upper cutoﬀ of the evolution
+time tf  in the dataset, see Fig.S18.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S16.  Fermion hydrodynamics (non-interacting fermions):  PDE-learning from low resolution data for (a) density and (b)
+velocity.  When signiﬁcantly decreasing data resolution to (Nt,Nx) = (10, 10), our algorithm was still able to identify the correct
+form of the hydrodynamic PDE, although the error in the values of the coeﬃcients became signiﬁcant: ρt+1.39ρvx+1.14vρx = 0
+(λ0 = 10−5), and vt + 1.94vvx + 10.3ρρx = 0 (λ0 = 10−4).
+                                                                                                                                                  38
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S17.  Dependence of the empirical error|ξ−ξtrue| on the dataset temporal resolution Nt in recovered coeﬃcients for the
+vvx  and ρρx  terms in the PDE vt  = ξvvxvvx +ξρρxρρx.  Here ξtrue  = (ξvvx,ξρρx) =−(1,π2) corresponds to the theoretical
+values of the coeﬃcients for the leading WKB terms.  Scattered points show empirical error in the coeﬃcients (a) ξvvx  and
+(b) ξρρx  for individual random batches of subsampled data.  This plot illustrates that the uncertainty in the reconstruction of
+coeﬃcients in nonlinear PDEs is primarily systematic, since the spread of the error distribution in batches is much smaller than
+the mean error for a ﬁxed value of Nt∈ [25, 1000].  The number of spatial points was ﬁxed at Nx = 1000.  The input dataset
+corresponds to Fig.S9.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S18.  (a) Dependence of the reconstruction error of the coeﬃcients of the leading WKB terms, vt =ξvvxvvx +ξρρxρρx, on
+the choice of the training time window.  The reconstruction error is deﬁned as|ξ−ξtrue|.  (b) Input data for the evolution of
+fermion density, ρ(t,x).  The solid horizontal black lines in (b) show the upper cutoﬀ tf  of the training window t∈ [0,tf].  At
+large values tf∼T , the reconstruction error ξvvx  and ξρρx  grows due to high spatial gradients of the density and the velocity
+(the “gradient catastrophe”).  The gradient catastrophe is a well-known feature of the semiclassical description of fermionic
+dynamics [69].
+
+
+
+V.    DETAILS OF PDE-LEARNING FROM EXPERIMENTAL DATA: INTERACTING BOSONS ON AN
+                                                                 ATOM CHIP
+
+  In  this  Section,  we  provide  details  of  PDE-learning  from  experimental  data,  including  details  of  data  post-
+processing/interpolation.
+  We process the experimental data as follows.  The data from Ref.74contains density proﬁles of the atomic cloud.
+The spatiotemporal resolution of the original data is [565×7].  The seven experimental snapshots at diﬀerent evolution
+times correspond to the time ranget∈ [0, 85] ms.  The total length of the 1D atomic cloud isL∼ 103µm.  The original
+post-processed experimental data contains high-frequency spatial noise resulting in negative values of the measured
+density ρ(t,x).   In  order  to  reconstruct  continuous  equations,  we  remove  the  spatial  noise  and  increase  the  time
+resolution.  We ﬁrst remove the high-frequency component of the spatial noise by applying a Gaussian ﬁlter with the
+variance parameterσx/L = 2.5×10−2 for each of the seven snapshots.  Next, to suppress the remaining low-frequency
+noise, we apply the Savitsky-Gollay [92] ﬁlter with a sliding window of length 41 and a polynomial of order 2.  Finally,
+we perform cubic 2D interpolation of the resulting data in order to increase resolution along the temporal dimension,
+which results in the ﬁnal dataset with spatiotemporal dimensions [200× 200].  The data for the particle velocity was
+reconstructed by leveraging the continuity equation, Eq. (S98)—the result is shown in Fig.S19(b).
+  The interpolation process may impact the precision of the learning process.  For example, the interpolated particle
+                                                                                                                                                           39
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S19.  (a, b) Post-processed experimental data [from Ref.74] for (a) density     ρ(t,x) and (b) particle current j(t,x) = ρv
+corresponding to boson cloud expansion on an atom chip from a double well potential.  Here tmax  = 85ms is the maximum
+evolution  time  in  the  experimental  dataset.   The  particle-current  data  was  reconstructed  from  the  density  data ρ(t,x)  by
+utilizing the continuity equation.  (c) Atom cloud density (in arbitrary units):  original unprocessed data (thick fading line),
+post-processed data (dashed line), and the solution of the inferred PDE (solid line, Eq. (20) in the main text).  The individual
+density  proﬁles  at  diﬀerent  times  were  shifted  vertically  relative  to  each  for  visualization  purposes  (black  horizontal  lines
+correspond to the origin of the vertical axis).  The seven density proﬁles in (c) correspond to evolution times labeled in (a).
+
+
+velocities  at  the  start  of  the  quench  (i.e. t  =  0)  are  non-zero,  see  Fig.S19(middle  panel).   In  contrast,  based  on
+the  experimental  quench  protocol,  we  expect  zero  particle  velocity  immediately  after  the  quench  of  the  conﬁning
+double-well potential.  This mismatch is a byproduct of insuﬃcient temporal resolution of the original data.  This
+issue, however, has a limited adverse impact since the inferred velocities at the initial times are not too large.  Also,
+while solving the inferred PDE forward, Fig.S19(c), we plugged      ρ(t = 0,x) =ρdata(0,x) and v(t = 0,x) = 0 as the
+initial conditions.

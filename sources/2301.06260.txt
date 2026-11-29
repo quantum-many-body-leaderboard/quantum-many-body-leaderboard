@@ -1,0 +1,1064 @@
+                            Quantum simulation of molecular response properties
+
+                  Ashutosh Kumar,1,∗  Ayush Asthana,2  Vibin Abraham,3  T. Daniel Crawford,2  Nicholas
+                     J. Mayhall,2  Yu Zhang,4,†  Lukasz Cincio,4  Sergei Tretiak,4, 5  and Pavel A. Dub6,‡
+                         1Theoretical  Division,  Los  Alamos  National  Laboratory,  New  Mexico,  87545,  USA
+                                2Department  of  Chemistry,  Virginia  Tech,  Blacksburg,  VA  24061,  USA
+                                        3Department  of  Chemistry,  University  of  Michigan,  USA
+                       4Theoretical  Division,  Los  Alamos  National  Laboratory,  Los  Alamos,  NM  87545,  USA
+            5Center for Integrated Nanotechnologies,  Los Alamos National Laboratory,  Los Alamos,  NM 87545,  USA
+                       6Chemistry  Division,  Los  Alamos  National  Laboratory,  Los  Alamos,  NM  87545,  USA
+
+                   Accurate modeling of the response of molecular systems to an external electromagnetic ﬁeld is
+                challenging on classical computers, especially in the regime of strong electronic correlation.  In this
+                paper, we develop a quantum linear response (qLR) theory to calculate molecular response properties
+                on  near-term  quantum  computers.   Inspired  by  the  recently  developed  variants  of  the  quantum
+                counterpart  of  equation  of  motion  (qEOM)  theory,  the  qLR  formalism  employs  “killer  condition”
+                satisfying excitation operator manifolds that oﬀers a number of theoretical advantages along with
+                reduced quantum resource requirements.  We also used the qEOM framework in this work to calculate
+                state-speciﬁc response properties.  Further, through noise-less quantum simulations, we show that
+                response properties calculated using the  qLR approach are more accurate than the ones obtained
+                from the classical coupled-cluster based linear response models due to the improved quality of the
+                ground-state wavefunction obtained using the ADAPT-VQE algorithm.
+
+
+                     I.    INTRODUCTION                                        These techniques are more suitable for the era of fault-
+                                                                               tolerant quantum computing.
+   The  ﬁeld  of  quantum  chemistry  has  made  signiﬁcant                       Most of the quantum computing applications in chem-
+progress  in  recent  decades  in  the  accurate  numerical                    istry have been focused on the estimation of ground and
+simulation  of  electronic  properties  of  a  wide  range  of                 excited-state energies with limited attention to molecular
+molecules  and  materials  [1–7].   However,  a  number  of                    response properties.  As the name suggests, these proper-
+challenges  still  remain.   The  computational  complexity                    ties capture the response of the electric dipole moment of
+of accurate electronic structure methods continues to be                       a molecule to an external ﬁeld.  For example, the molecu-
+quite  high,  especially  when  strong  electron  correlation                  lar polarizability is deﬁned as the ﬁrst-order response of
+eﬀects  are  involved,  where  the  numerical  evaluation  of                  its electronic charge distribution to an external electric
+the  ground  and  low-lying  excited  states  of  the  molec-                  ﬁeld.  Polarizabilities are at the origin of many chemical
+ular  Hamiltonian  may  scale  factorially  with  respect  to                  phenomena including electron scattering [44], electroneg-
+the  system  size  [8].   With  the  advent  of  quantum  de-                  ativity [45], softness and hardness [46], and they play an
+vices that exploit the quantum properties of superposi-                        important  role  in  biological  processes  such  as  protein-
+tion  and  entanglement,  one  can  map  the  exponentially                    ligand binding   [47].  When strong electric ﬁelds are in-
+increasing Hilbert space to a linearly scaling number of                       volved,  as  in  the  case  of  lasers,  higher-order  response
+qubits  [9].    The  quantum  hardware  in  the  NISQ  era,                    properties  such  as  hyper-polarizabilities  (second-order)
+however, suﬀers from a number of challenges like limited                       also  become  signiﬁcant.   These  quantities,  for  example,
+qubit connectivity, signiﬁcant gate-error rates, short co-                     deﬁne  the  suitabilitity  of  materials  for  nonlinear  opti-
+herence times, etc., which prevents us from realizing the                      cal applications [48].  Chiroptical properties are another
+promised “quantum advantage”.  The variational eigen-                          class of response properties that ﬁnds several applications
+solver  (VQE)  method  [10]  attempts  to  overcome  some                      in  the  pharmaceutical  industry.   More  than  half  of  the
+of  these  limitations  by  ensuring  shallow  quantum  cir-                   drugs currently in use are chiral [49], i.e.  the molecular
+cuits through a variational optimization of the quantum                        structure of these drugs has a unique three-dimensional
+circuit  parameters.   This  has  allowed  for  the  develop-                  handedness and thus exists in the form of left- and right-
+ment of a number of quantum algorithms for the simula-                         hand stereoisomers, also known as enantiomers. Within a
+tion of molecular ground [10–26] and excited states [27–                       chiral environment, the chemical properties of the enan-
+36].    Aside  from  the  VQE  method,  algorithms  based                      tiomers can be drastically diﬀerent.  This underscores the
+on  quantum  phase  estimation  [37, 38],  adiabatic  state                    importance of understanding the structure-activity rela-
+preparation [39,40], and Krylov subspace generation [41–                       tionship of these compounds [50]. Optical rotation, which
+43] have also been developed for molecular simulations.                        refers to the rotation of the plane of plane-polarized light
+                                                                               as it passes through a chiral medium, is a useful tool in
+                                                                               determining  the  absolute  conﬁguration  of  chiral  molec-
+∗ akumar1@lanl.gov                                                             ular systems.  Just like polarizabilities,  optical rotation
+† zhy@lanl.gov                                                                 can  be  characterized  as  the  ﬁrst-order  response  of  the
+‡ pdub@lanl.gov
+                                                                               electric dipole moment, but with respect to an external
+                                                                                                                                                     2
+
+magnetic ﬁeld.                                                               ergy diﬀerences.  The  q-sc-EOM approach developed by
+  The exact treatment of these response properties can                       us  recently  [36]  satisﬁes  the  “killer”  condition  by  mak-
+be  carried  out  by  the  sum-over-states  (SoS)  formal-                   ing use of the self-consistent excitation manifold [64] of
+ism [51], which involves explicit evaluation of all the ex-                  Mukherjee.  Further,  it transforms the generalized non-
+cited states associated with the molecular Hamiltonian.                      Hermitian eigenvalue problem of  qEOM into a Hermitian
+Consequently,  implementing the SoS approach for even                        eigenvalue problem, provides size-intensive energy diﬀer-
+medium-sized molecular systems can be challenging.  An                       ences,  and  is  expected  to  be  more  noise-resilient  com-
+alternative  approach  is  built  on  the  idea  of  expanding               pared  to  other  diagonalization-based  excited  state  ap-
+the  perturbed  wave  functions  in  a  determinantal  basis                 proaches.
+rather [51–54] thus, avoiding the explicit determination                        In this work, we develop a quantum counterpart of lin-
+of  the  excited  states.   In  classical  quantum  chemistry,               ear response formalism, namely qLR theory, to calculate
+coupled cluster (CC) response theory (RT), developed ex-                     molecular response properties such as polarizabilities, op-
+tensively by Koch, J¨orgensen, and co-workers [51,53,54]                     tical  rotation,  etc.,  on  near-term  quantum  computers.
+is one of the most promising approaches in this regard.                      We are mainly interested in calculating oﬀ-resonance re-
+Another  popular  approach  is  through  the  use  of  equa-                 sponse properties in this work.  It should be noted that
+tion of motion coupled cluster (EOM-CC) theory intro-                        the damped version of response theory[68] is used to cal-
+duced by Stanton and Bartlett [55].  Unlike the CC-RT                        culate resonant response properties in classical quantum
+formalism,  this  method  attempts  to  calculate  response                  chemistry and one can easily extend the qLR theory along
+properties  within  the  SoS  framework  based  on  excited                  similar  lines  to  simulate  such  properties  on  a  quantum
+states computed using EOM-CC. Green’s function based                         computer.  We also make use of the quantum equation-
+approaches  [56, 57]  are  yet  another  class  of  methods                  of-motion framework developed in Refs. [36] and [69] for
+which are frequently used to calculate molecular response                    quantum simulation of state-speciﬁc response properties
+properties.   It  should  be  noted  that  excitation  energies              like transition moments and excitation energies.
+and  transition  moments  generally  also  come  under  the                     This manuscript is structured as follows:  SectionII A
+purview of response properties.  Since both these proper-                    discusses  the  theoretical  formalism  for  the  qLR  theory.
+ties are state-speciﬁc,  they can be calculated eﬃciently                    SectionII Bintroduces  the  “killer  condition”  and  the
+by both CC-RT and EOM-CC based approaches.                                   two types of excitation operator manifolds, namely self-
+  Important   recent   developments   have   been   made                     consistent (sc) and projected (proj) operator manifolds
+in   computing   response   properties   on   a   quantum                    that  satisfy  this  condition,  and  derives  the  ﬁnal  work-
+computer[58–62].     The  variational  quantum  response                     ing  equations.   The  proposed  implementation  steps  are
+(VQR)    algorithm    developed    by    Huang    and    co-                 shown in sectionIIIwhile the computational details for
+workers  [58]  is  notable  in  this  regard.   The  VQR  ap-                all  the  calculations  in  this  paper  are  reported  in  sec-
+proach transforms the response formalism into an opti-                       tionIV. SectionVdiscusses the results obtained for H                               2,
+mization problem that minimizes a cost function using a                      LiH, H2O, chiral (H2)2 and linear H6 molecular systems.
+parameterized quantum circuit to calculate dipole polar-                     The key ﬁndings of this manuscript are summarized in
+izabilities and absorption spectra.  A number of recently                    sectionVI. For completeness, the Appendix (sectionsA
+developed quantum excited state methods like subspace-                       andB) presents some aspects of linear response theory
+search VQE (SS-VQE) [27], the orthogonal state reduc-                        and the theoretical framework of the qEOM method.
+tion  variational  eigensolver  (OSRVE)  [28],  and  varia-
+tional quantum deﬂation (VQD) [29,30] operate on sim-                                                   II.    THEORY
+ilar principles with appropriately designed cost functions
+for excited state energies.  Although these methods are                                        A.    Linear response theory
+promising, they suﬀer from challenges like increased cir-
+cuit complexity, and there may be additional challenges                         Molecular response theory captures the interaction of
+ﬁnding the global minimum in diﬀerent cost-function op-                      a molecule with an external electromagnetic ﬁeld based
+timization landscapes [63].  Alternatively, excited states                   on  the  time-dependent  perturbation  theory  framework,
+can  also  be  obtained  by  diagonalizing  the  Hamiltonian                 starting from the time-dependent Schr¨odinger equation
+in  a  subspace,  just  like  the  classical  EOM-CC  based
+approaches.   Quantum  equation  of  motion  (qEOM)  [35]                                          ˆH|Ψ0(t)⟩ = id
+and  quantum  subspace  expansion  (QSE)  [31–34]  meth-                                                            dt|Ψ0(t⟩).                     (1)
+ods  are  popular  examples  in  this  regard.   These  meth-                Using  perturbation  theory,  the  Hamiltonian  is  parti-
+ods have the same circuit complexity as the ground state                     tioned  into  a  zeroth-order  component,  which  describes
+but feature an increase in the number of measurements                        the molecule in the absence of any time-dependent ﬁeld,
+and higher body reduced density matrix (RDM) require-                        and a ﬁrst-order component, which is the semi-classical
+ments.  However, the  qEOM approach does not necessar-                       interaction  between  the  molecule  and  an  external  dy-
+ily satisfy the important “killer” or vacuum annihilation                    namic ﬁeld,
+condition [64,65] while the           QSE approach does not guar-                                   ˆH(t) =  ˆH(0) +  ˆH(1)(t).                      (2)
+antee the correct scaling (size-intensivity [66,67]) of en-
+                                                                                                                                                      3
+
+There  are  two  principal  formalisms  for  clalculating  re-                the  derivatives  of  the  time-averaged  quasi-energy  with
+sponse  properties.     The  ﬁrst  involves  the  expansion                   respect to external ﬁeld strength parameters.
+of  the  time-dependent  wavefunction  and  corresponding                     In  order  to  derive  the  response  equations,  we  consider
+expectation-value properties, such as the electric dipole                     the following time-dependent ansatz of the wavefunction
+moment,   in  orders  of  the  perturbation,   followed  by                   in the presence of an external ﬁeld,
+Fourier  transformation  to  the  frequency  domain,  yield-
+ing  order-by-order  property  tensors  such  as  the  po-                                            |Ψ0(t)⟩ =e ˆR(t)|Ψ0⟩,                       (6)
+larizability,   optical  activity  tensor,   etc.[51]  (See  Ap-
+pendixAfor  details.)   The  second  approach  identiﬁes                      where the  ˆR(t) is linear cluster operator of the following
+response  functions  as  derivatives  of  the  time-averaged                  form
+quasi-energy with respect to external ﬁeld strength pa-                                     ˆR(t) =  ˆR1(t) +  ˆR2(t) +  ˆR3(t) +....            (7)
+rameters [53,70].  We make use of the latter formalism
+in  this  work.   The  quasi-energy  formalism  was  ﬁrst  in-                The  ground  state |Ψ0⟩  here  is  the  optimized  ground
+troduced  by  Sasagane  [70]  and  later  reﬁned  by  H¨attig,                state  wavefunction  obtained  by  a  VQE  algorithm  on  a
+Christiansen and J¨orgensen [53].                                             quantum  computer.   We  deﬁne  the  operators   ˆRi  (i ∈
+  We can express the ﬁrst-order perturbation component                        {1, 2, 3,..})  using  second-quantized  excitation  and  de-
+of the Hamiltonian in Eq. (2) as a discrete sum of periodic                   excitation operators of ith rank as
+perturbations as
+                                                                                           ˆRi(t) =∑      [Aµi(t) ˆGµi +A∗               ],          (8)
+              j=N∑                                                                                                            µ†
+                                                                                                                                i (t) ˆGµ†i
+ˆH(1)(t) =          e−iωjt ˆH(1)(ωj),   ˆH(1)(ωj) =∑ϵY (ωj) ˆY,                                        µ
+
+             j=−N                                         Y
+                                                                     (3)      where   ˆGµi   and   ˆGµ†
+                                                                                                         i   refer  to  an  excitation  and  de-
+where  ˆY  is a frequency-independent operator describing                     excitation operator of rank i with the corresponding re-
+the interaction between the external ﬁeld and the molec-                      sponse amplitudes Aµi(t) and A∗µ†
+                                                                                                                          i (t), respectively.  The
+ular system and ϵY  is the frequency-dependent strength                       value  of i  can,  of  course,  range  from  1  to N,  where N
+parameter  associated  with  the  given  external  ﬁeld  (see                 is  the  number  of  electrons  in  the  system.   The  action
+Ref.53), while     N refers to the total number of monochro-                  of these operators on the reference wavefunction|0⟩ —
+matic  periodic  perturbations.    For  example,   ˆY   corre-                Hartree-Fock (HF) in our case — can be illustrated math-
+sponds to the dipole moment operator (⃗µ) when the per-                       ematically as
+turbation is an oscillating electric ﬁeld and is associated                                                ˆGµi|0⟩ =|µi⟩,
+with the magnetic moment operator (⃗m) in the case of
+an external magnetic ﬁeld.  This can be expressed in the                                                  ⟨0| ˆGµ†
+second quantized formalism as                                                                                    i  =⟨µi|,                             (9)
+                            ˆY  =Ypqa†paq,                              (4)   where|µi⟩  denotes  an  “excited”  Slater  determinant  of
+                                                                              ranki.  One can expand the Fourier components of these
+whereYpq  refers to⟨χp|⃗µi|χq⟩ withi∈{x,y,z} in the case                      response amplitudes in successive orders of the perturba-
+of an external electric ﬁeld and⟨χp|⃗mi|χq⟩ for a magnetic                    tion, just like in equation (A.2) in the Appendix.  It can
+ﬁeld.  The indices p, q denote the molecular orbitals and                     be  shown  that  solving  the  time-dependent  Schr¨odinger
+the operatorsa†p,aq are the usual fermionic creation and                      equation  is  equivalent  to  the  variational  minimization
+annihilation operators.  It should be noted that ⃗µi =−⃗ri                    of  the  time-averaged  quasi-energy  which  is  deﬁned  as∫T
+and ⃗mi =− 12(⃗r×⃗p)i, where⃗r and⃗p refer to the position                    {L(t)}T  =  1T     0   dtQ(t). [53] After expanding the quasi-
+and momentum vectors, respectively.  Thus, the summa-                         energy  in  diﬀerent  orders  of  the  perturbation  (L(t)  =
+tion  over  ˆY   in  Eq.  (3)  covers  all  the  possible  interac-           L(0)(t) +L(1)(t) +L(2)(t) +...),  the equations for solv-
+tions of the molecular system with a given external ﬁeld.                     ing frequency-dependent response amplitudes of diﬀerent
+To ensure that  ˆH(1)(t) stays Hermitian, the operator  ˆY                    orders can be obtained through the following equations,
+should be Hermitian as well, along with other necessary                                                ∂
+conditions such as, ω−j =−ωj  and ϵ∗Y (ωj) =ϵY (−ωj).
+  The central quantity in this quasi-energy formalism is                                          ∂A(m)µi  (ωj){L(n)(t)}T  = 0,                  (10)
+the time-dependent quasi-energy deﬁned as                                                               ∂
+                       (                            )                                             ∂A(m)∗
+    Q(t) =⟨Ψ0(t)|         ˆH(0) +  ˆH(1)(t)− i d       |Ψ0(t)⟩.     (5)                               µ†i    (ωj){L(n)(t)}T  = 0,
+                                                 dt                           where m≤n.  It should be noted that the response am-
+
+The  quasi-energy  can  be  seen  as  an  analogue  of  en-                   plitudes  satisfy  the  2n + 1  rule,  which  states  that  for
+ergy  in  the  time-dependent  domain.   By  invoking  the                    calculating  a  molecular  property  of  perturbation  order
+time-averaged time-dependent Hellmann-Feynman theo-                           2n+1, one needs only up to ordern wavefunction param-
+rem  [53],  one  can  obtain  response  functions  by  taking                 eters.  Thus, ﬁrst-order response amplitudes can provide
+                                                                                                                                                     4
+
+up to third-order properties such as hyperpolarizabilities.                   through a linear system of equations.  Furthermore, one
+Puttingm = 1,n = 2 in Eq. (10), one obtains the follow-                       can also get the values of excitation energies and tran-
+ing secular equation for ﬁrst-order response amplitudes                       sition  moments  for  a  given  excited  state  by  identifying
+associated with the perturbation operator ˆY  at frequency                    the  poles  and  evaluating  the  residues  of  the  linear  re-
+ωj                                                                            sponse function at poles, respectively [51].  It should be
+   [( M   Q        )         (   V     W        )][                ]          noted that the values of excitation energies (EEs),  ion-
+                      −ωj                              A(1)Y  (ωj)            ization  potentials  (IPs),  and  electronic  aﬃnities  (EAs)
+        Q∗  M∗                  −W∗ −V∗                B(1)                   calculated using the qLR approach should be identical to
+                                                          Y  (ωj)             the ones obtained from the  qEOM approach [51].  Please
+                                                        [   ZY    ](11)       refer  to  the  Appendix  (sectionB)  for  a  detailed  theo-
+                                                     =              ,         retical  background  of  the  qEOM  method.   In  an  earlier
+                                                           −Z∗Y               work [36], we have shown that the      qEOM method does not
+                                                                              necessarily satisfy the “killer condition”, leading to large
+where B(1)Y    = (A(1)Y  )†  and the elements of matrices M,                  errors for IPs and EAs even for small molecular systems.
+Q, V, W and vector GY are deﬁned as                                           Thus, one needs to make sure that the qLR approach also
+                                                                              compiles  with  the  “killer  condition”  in  order  to  obtain
+             Mµi,νj =⟨Ψ0|[ ˆGµ†                                               accurate molecular response properties.
+                                   i, [ˆH, ˆGνj]]|Ψ0⟩,               (12)
+              Vµi,νj =⟨Ψ0|[ ˆGµ†
+                                   i, ˆGνj]|Ψ0⟩,
+              Qµi,νj =−⟨Ψ0|[ ˆGµ†                                                 B.    Vacuum annihilation or “Killer” condition
+
+                                       i, [ˆH, ˆGν†j ]]|Ψ0⟩,
+              Wµi,νj =−⟨Ψ0|[ ˆGµ†                                                The vacuum annihilation condition (VAC) states that
+                                       i, ˆGν†j ]|Ψ0⟩
+                                                                              ground state cannot be de-excited since it is the lowest
+             ZY (µi) =⟨Ψ0| [ˆY, ˆGµi]|Ψ0⟩.                                    energy eigenstate, i.e.,
+  Finally, the response functions can be obtained by tak-                                                  ˆO†k|Ψ0⟩ = 0,                            (15)
+ing the derivative of the time-averaged quasi-energy of an                    where  ˆOk is a state-transfer operator such that its action
+appropriate order with respect to ﬁeld strengths.  For ex-                    on the ground state leads to the kth excited state,
+ample, the linear response function can be obtained as,
+                                                                                                         ˆOk|Ψ0⟩ =|Ψk⟩.                          (16)
+        ⟨⟨X;Y⟩⟩ωj =   ∂2{L(2)(t)}T∂εX (−ωj)∂εY (ωj)                   (13)    It  is  easy  to  see  that  the  VAC  is  satisﬁed  for  an  exact
+                       = ZX  · AY (ωj) + Z∗X  · BY (ωj),                      state-transfer operator [64,65,72–75] by writing it in a
+                                                                              projector form as
+whereZX(µi) =⟨Ψ0| [ˆX, ˆGµi]|Ψ0⟩ and  · refers to the dot                                               ˆOk =|Ψk⟩⟨Ψ0|.                         (17)
+product operation.  For exact electronic states, the linear                   The application of the adjoint of the exact state-transfer
+response  function  can  also  be  written  as  a  SoS  expres-               operator on the ground-state wavefunction produces null,
+sion [51],                                                                    i.e,
+
+     ⟨⟨X;Y⟩⟩ωj =∑          ⟨Ψ0|  ˆX|Ψk⟩⟨Ψk| ˆY|Ψ0⟩                                           ˆO†k|Ψ0⟩ =|Ψ0⟩⟨Ψk|Ψ0⟩ = 0 ∀ k,            (18)
+
+                      k>0             ωj−ωk                                   since the ground and excited state wavefunctions are al-
+                               ⟨Ψ0| ˆY|Ψk⟩⟨Ψk|  ˆX|Ψ0⟩             (14)       ways orthogonal to each other.  However, the VAC may
+                      −∑                 ωj +ωk     ,                         not be satisﬁed for approximate state-transfer operators.
+                         k>0                                                  For  instance,  the  VAC  is  not  necessarily  satisﬁed  for  a
+where⟨Ψk| refers to the wavefunction of the kth excited                       general  state-transfer  operator  deﬁned  in  the  qEOM  for-
+state  with  the  excitation  energy  of ωk.   Calculation  of                malism (see Eq. (B.2)), i.e.
+properties like speciﬁc rotation using the SoS formalism                         ˆO†              ∑    [(Ak)∗                          ]|Ψ0⟩⁄= 0.
+                                                                                   k|Ψ0⟩ =∑                   µ†i ˆGµ†i + (Bk)∗µi ˆGµi
+can be computationally prohibitive as thousands of elec-                                       i   µi
+tronic  excited  states  may  need  be  evaluated  to  ensure                                                                                     (19)
+convergence of eq. (14)[71].  However, the             SoS approach           This can lead to non-orthogonal ground and excited state
+has its own advantages as well, specially for resonant- and                   wavefunctions and produce large errors in charged exci-
+near-resonant  responses,  where  one  just  needs  only  ex-                 tation energies [36].Two distinct methods were proposed
+cited states within a desired spectral window.  The linear                    to satisfy the VAC for approximate state-transfer oper-
+response  approach  avoids  the  explicit  calculation  of  all               ators,  namely,  self-consistent operators [64] and projec-
+excited states by parametrizing the perturbation of the                       tion based approaches [65] (both discussed below) leading
+ground-state  wavefunction  in  the  presence  of  an  exter-                 to  two  diﬀerent  formalisms  for  estimating  excited-state
+nal ﬁeld through response amplitudes, which are solved                        properties.
+                                                                                                                                                     5
+
+                   1.    Self-consistent operators                            and the linear response function can be reformulated as
+
+  One way to ensure that the VAC is always satisﬁed is                         ⟨⟨X,Y⟩⟩ωY  =   1ωY ZscX  · (Msc(AY (ωY )− BY (ωY )).  (26)
+through the use of a self-consistent operator manifold in-
+stead of the manifold deﬁned using HF as the reference.
+This approach was originally introduced by Prasad and                                               2.    Projection operators
+Mukherjee  [64]  for  methods  with  unitary  parametriza-
+tion  of  ground-state  wavefunction.   The  self-consistent                     Surj´an and co-workers developed the projection oper-
+manifold  can  be  deﬁned  using  the  primitive  excitation                  ator technique [65] to ensure that the VAC is always sat-
+manifold ( ˆGµi∪  ˆG†µi) as                                                   isﬁed  while  calculating  molecular  ionization  potentials.
+                       ˆSµi = U(θ) ˆGµi U†(θ),                     (20)       The projected excitation operator ( ˆSµi) can be written
+                                                                              as
+where U(θ) refers to the unitary operator used to obtain                                             ˆSµi =  ˆGµi|Ψ0⟩⟨Ψ0|.                      (27)
+the ground-state wavefunction (|Ψ0⟩).
+  It can be seen that the application of the action of the                    For  non-number-conserving  operators  (which  appear  in
+adjoint of a general state transfer operator, deﬁned using                    ionization  potential  or  electron  aﬃnity  calculations),  it
+the operators from the self-consistent operator manifold,                     can  be  easily  seen  that  the  action  of  the  projected  de-
+on the ground-state wavefunction is zero, i.e.,                               excitation  operator  on  the  ground-state  wavefunction
+      O†k|Ψ0⟩ =∑(Ak)∗µ†                                                       vanishes, i.e.,
+                     µi        i U(θ) ˆG†µiU†(θ)U(θ)|0⟩
+                                                                   (21)                      ˆS†µi|Ψ0⟩ =|Ψ0⟩⟨Ψ0| ˆG†µi|Ψ0⟩ = 0.           (28)
+                 =∑(Ak)∗µ†
+                               i U(θ) ˆG†µi|0⟩ = 0,
+                     µi                                                       Fan and co-workers [69,77] recently made use of these
+as the regular de-excitation operator acting on the refer-                    operator manifolds within the framework of equation of
+ence wavefunction yields zero.  It should be noted that                       motion theory to calculate band structures on a quantum
+this  formalism  is  general  and  applies  to  any  wavefunc-                computer.   To  ensure  that  Eq.  (28)  also  holds  true  for
+tion ansatz where the ground state is obtained through                        number-conserving operators, we shift all the operators
+an action of a unitary operator acting on a starting state                    by their expectation values
+such  as  HF.  Similar  approaches  have  been  developed                                        ˆ¯Gµi =  ˆGµi−⟨Ψ0| ˆGµi|Ψ0⟩.                (29)
+for excited-state methods using unitary coupled cluster
+(UCC) theory [76].                                                            This can also be seen as a form of a normal ordering of
+  Use  of  the  self-consistent  operator  manifold  in  qEOM                 the operators with respect to a general reference wave-
+gives rise to the following simpliﬁed working equation                        function [78].  Just like the self-consistent formalism, this
+                         MscAk = E0kAk.                        (22)           approach is quite general and can be used with any wave-
+                                                                              function ansatz.  Using the shifted projected operators in
+where,                                                                        Eq. (B.5) (see AppendixB), one gets a generalized Her-
+   Mscµi,νj =⟨Ψ0| ˆGµ†                                                        mitian eigenvalue equation
+
+                        i U†(θ)ˆHU(θ) ˆGνj|Ψ0⟩−δµi,νj∗ E0.
+                                                                   (23)                           MprojAk = E0kVprojAk,                  (30)
+
+For more details, please refer to Ref. [36].                                  where
+  Using  the  self-consistent  operator  manifold,  the  re-
+sponse equations obtained in Eq. (11) are also simpliﬁed                                       Mprojµi,νj =⟨Ψ0| ˆ¯G†µi ˆH ˆ¯Gνj|Ψ0⟩,               (31)
+and can now be separated into two equations                                                     Vprojµi,νj =⟨Ψ0| ˆ¯G†µi ˆ¯Gνj|Ψ0⟩.
+               (Msc−ωY I)        AY (ωY ) =      ZscY,
+               (Msc +ωY I)       BY (ωY ) =      −Zsc∗Y ,            (24)     Eq.  (30)  looks  very  similar  to  the  one  obtained  in  the
+                                                                              QSE approach, except that the identity operator is not
+where ZscY (µi)  = ⟨Ψ0| U†(θ)ˆYU(θ) ˆGµi|Ψ0⟩.    However,                     involved in the operator pool.  Stated diﬀerently, unlike
+one can combine the above two equations into one single                       the QSE approach,  the ground-state wavefunction does
+equation,  in order to lower the computational costs in-                      not participate in the diagonalization procedure,  which
+volved.  For example, if we consider the perturbation to                      ensures size-intensive excitation energies.  However,  the
+be electric-dipole based, ZscY  is identical to Zsc∗Y   and we                evaluation of the overlap matrix makes it more suscepti-
+arrive at the following equation,                                             ble to noise [36], compared to the self-consistent operator
+  ((Msc)2−ω2Y I)(AY(ωY )− BY(ωY )) = 2∗ MscZscY,                              approach.
+                                                                   (25)          The equations for calculating the response amplitudes
+                                                                              is simpliﬁed as well when we make use of these shifted
+                                                                                                                                                 6
+
+projection operators.  Eq. (12) now can be decoupled into                   where
+two separate equations,                                                        Z′Y (0 +µi) =⟨0| (ˆI +  ˆGµi)†U†(θ)ˆYU(θ)(ˆI +  ˆGµi)|0⟩
+
+       (Mproj−ωY Vproj)         AY (ωY ) =         ZprojY                          Z′Y (µi) =⟨0| ˆG†µiU†(θ)ˆYU(θ) ˆGµi|0⟩
+       (Mproj +ωY Vproj)        BY (ωY ) =      −Zproj∗Y   ,        (32)
+                                                                                     Z′Y (0) =⟨0| U†(θ)ˆYU(θ)|0⟩.
+where ZprojY    (µi)   = ⟨Ψ0| ˆY ˆGµi|Ψ0⟩.     Of  course,   one                                                                              (37)
+can  combine  the  two  equations  into  a  single  one  and                The  element Z′Y (0)  can  be  computed  once  using  the
+obtain equations similar to the self-consistent approach                    ground  state  circuit,  while  the  other  two  elements  of
+[Eq.  (25)]  with  the  identity  matrix      I  replaced  by  the          Z′Y  needed  for ZY (µi)  can  be  evaluated  separately  for
+overlap matrix Vproj.                                                       each  element  of  the ZY  vector.   The  elements Z′Y (µi)
+
+                                                                            and Z′Y (0) can be computed by measuring the expecta-
+                                                                            tion value of operator  ˆY  using states|Ψµi⟩ (see Fig.1a
+       III.    PROPOSED IMPLEMENTATION                                      for  an  example)  and|Ψ0⟩,  respectively,  where|ΨX⟩  =
+                                                                            U(θ) ˆGX|0⟩.   The  element Z′Y (0 +µi)  can  be  evaluated
+  Here,   we  discuss  the  proposed  implementation  of                    by measuring expectation value of operator  ˆY  using state
+qLR(sc) and qLR(proj) methods on near-term quantum                          |Ψ0+µi⟩, which is prepared using a superposition of states
+computers.  The working equations of  qLR(sc) method                        |0⟩ and|Ψµi⟩ (see Fig.1bfor an example).
+are given in Eq. (25), which requires the evaluation of ma-                    In the case of  qLR(proj),  the matrices Mproj, Vproj
+trices Msc and ZscY on a quantum computer, after which                      and  the  vector ZprojY     in  Eq.  (32)  can  be  computed  us-
+the resulting equation is solved classically.  The creation                 ing an estimate of the reduced density matrices (RDMs)
+of the matrix Msc requires the creation of diagonal and                     using  the  prepared  ground  state.   Evaluation  of Mproj,
+oﬀ-diagonal terms deﬁned by Eq. (23).  The evaluation                       Vproj and ZY  will involve the estimation of up to 6-, 4-
+of  matrix Msc  can  be  carried  out  by  the  methods  dis-               and 3-body RDMs, respectively.  The scaling of the shot
+cussed in Ref. [36] without the use of any ancilla qubits.                  count is dominated by the estimation of the matrix M
+To  summarize,  the  diagonal  elements  can  be  evaluated                 which scales asO(N 12) for both qLR(sc) and qLR(proj)
+as expectation value of  ˆH using the pre-optimized circuit                 approaches, whereN is some measure of the system size.
+obtained  during  the  VQE  procedure  for  estimating  the                 These requirements may be reduced by utilizing commu-
+ground state wavefunction.  However, instead of the HF                      tators  which  lead  to  the  cancellations  of  uncontracted
+state, singly and doubly excited Slater determinants are                    terms  [79],  approximations  for  higher-body  RDMs  and
+now used as the reference, e.g.,                                            taking advantage of the high symmetry of the M matrix
+            M scµi,µi =⟨0| ˆG†µiU†(θ) ˆHU(θ) ˆGµi|0⟩.         (33)          (such as by the use of Krylov-subspace-based algorithms
+                                                                            like the Davidson method). The pathways to reduce com-
+The oﬀ-diagonal elements, for which popular algorithms                      putational complexity will be a topic of later studies.
+use the Hadamard test for evaluation, can be evaluated
+in a much simpler fashion using the relationship                                      IV.    COMPUTATIONAL DETAILS
+
+  Re[Mµi,µj] =Mµi+µj,µi+µj− Mµi,µi2  − Mµj,µj2  ,    (34)                      All the calculations in this work employ the STO-3G
+where the term Mµi+µj,µi+µj  is given by                                    basis  set.   The  second-quantized  Hamiltonian  is  gener-
+                                                                            ated  by  the  PySCF  [80]  software  package  and  trans-
+  Mµi+µj,µi+µj =                                                            formed  into  the  Pauli  representation  using  the  Jordon-
+                                                                            Wigner mapping function of the OpenFermion [81] pro-
+  ⟨0|   1√                                 √                                gram.   We  use  a  state-vector  simulator  to  test  the  ac-
+         2( ˆGµi +  ˆGµj)†U(θ)† ˆHU(θ)  12( ˆGµi +  ˆGµj)|0⟩.               curacy  of  the  methods  developed  in  this  work.    The
+                                                                 (35)       fermionic  ADAPT-VQE  method  [11]  is  employed  to  cal-
+                                                                            culate the ground-state wavefunction using an operator
+The creation of entanglement ( ˆGµi + ˆGµj)|0⟩ can be sim-                  pool composed of generalized singles and doubles excita-
+ply achieved by using a Hadamard gate along with a few                      tion operators.  Two classes of operator manifolds (self-
+CNOTs (maximum of seven CNOTs required).                                    consistent and projection operators that ensure that the
+  The  matrix  elements  of  vector ZY  can  be  similarly                  VAC is always satisﬁed) are referred in shorthand nota-
+computed.  All elements of this matrix are analogous to                     tion as  sc and  proj.  Thus, the  qEOM framework utiliz-
+the oﬀ-diagonal elements of matrix M.  It can be com-                       ing these operator manifolds are named as q-sc-EOM and
+puted using the relationship                                                q-proj-EOM.  Similarly,  we  name  the  quantum  formula-
+                                                                            tion of linear response theory (qLR) using these operator
+      ZscY (µi) =Z′Y (0 +µi)− Z′Y (µi)                                      manifolds as qLR(sc) and qLR(proj).  In this work, the
+                                         2  − Z′Y (0)2  ,        (36)       state-speciﬁc properties like excitation energies, oscillator
+                                                                                                                                                    7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  1.   Proposed  quantum  circuit  for  the  estimation  of  a  representative  element  of  the  Z′Y  vector  element  for  using  (a)
+an  excited  Slater  determinant  as  the  reference  state  and  (b)  an  entangled  state  involving  the  HF  state  and  excited  Slater
+determinants as the reference state.
+
+
+
+strengths,  and  rotational  strengths  are  evaluated  using                the qEOM approach in their work[62].  It should be noted
+the quantum equation of motion approaches (q-sc-EOM,                         that both q-sc-EOM and q-proj-EOM approaches satisfy
+q-proj-EOM) while dipole polarizabilities and speciﬁc ro-                    the killer condition which ensures that the ground and ex-
+tation  are  calculated  using  the  qLR  theory  (qLR(sc),                  cited states are always orthogonal to each other, leading
+qLR(proj)).  It should be noted that all these approaches                    to a reliable and accurate simulation of the excited state
+utilize the ground-state wavefunction obtained from the                      properties.  Figure2bplots the dynamic isotropic electric
+ADAPT-VQE algorithm with gradient convergence criteria                       dipole polarizability of the H2 molecule calculated at 589
+set to 10−3 Eh.  The code used for generating the data                       nm using the  qLR(sc) and  qLR(proj) approaches as a
+in this work can be found in Ref. [82].                                      function  of  the  inter-hydrogen  distance.   The  reference
+                                                                             values obtained using the sum-over-states approach uti-
+                                                                             lizing the FCI wavefunction are denoted as SoS(FCI) and
+                          V.    RESULTS                                      are plotted in gray.  The absolute percent errors of both
+                                                                             the  approaches  with  respect  to  the  reference  SoS(FCI)
+                               A.    H2                                      values are shown in a log plot in the upper panel of the
+                                                                             ﬁgure where the shaded region indicates errors below 1%.
+  The  excitation  energies  (EEs)  of  the  three  excited                  The isotropic polarizability is deﬁned as the negative of
+states of the H2 molecule using the STO-3G basis set are                     one-third  of  the  trace  of  the  electric-dipole  polarizabil-
+plotted  in  Fig.2afor  both            q-sc-EOM  and  q-proj-EOM            ity tensor.  It can be easily seen that both qLR(sc) and
+approaches as a function of the inter-hydrogen distance.                     qLR(proj)  approaches  produce  essentially  identical  re-
+The  reference  full  conﬁguration  interaction  (FCI)  EE                   sults, with errors always less than 10−6 %.
+values  are  plotted  in  grey,  and  the  deviations  in  the
+EE  values  from  the  reference  for  both  q-sc-EOM  and
+q-proj-EOM methods are shown in the upper panel.  It                                                        B.    LiH
+can be seen that the errors are less than 10−12 Eh across
+the entire potential energy curve.  This is not surprising                      Figure3adisplays the dynamic electric-dipole polariz-
+since the excitation manifold of singles and doubles used                    ability  of  the  LiH  molecule  calculated  at  589  nm  using
+in this work spans a complete space for the H2 molecule                      the SoS(FCI) approach as a function of the Li−H bond
+and hence, both the methods are exact for a given basis                      distance.  One can see the onset of resonance when the
+set.  TableIshows the excitation energy (   E0k), overlap                    Li−H distance is close to 2.7 and 3.4 ˚A. Unsurprisingly,
+between  the  ground  and  excited  states  (⟨0|k⟩)  and  the                the polarizability values approach inﬁnity from positive
+transition dipole moment in the z direction (⟨0|µz|k⟩) of                    and negative directions at these two points since the de-
+the H2 molecule at a bond length of 0.7 ˚A, obtained using                   nominator in Eq. (14) becomes an inﬁnitesimal quantity
+FCI, q-sc-EOM, q-proj-EOM and qEOM approaches.  One                          with both positive and negative signs around the point
+can see that q-sc-EOM and q-proj-EOM approaches yield                        of  resonance.   One  can  verify  this  from  ﬁg.3bwhere
+identical results to FCI but the qEOM method produces an                     the  excitation  energies  of  the  two  lowest-lying  excited
+incorrect value of the dipole transition moment for theS2                    states  of  the  LiH  molecule  are  plotted  as  a  function  of
+excited state.  The overlap between the ground state and                     the  Li−H  distance.   It  can  be  seen  that  the  excitation
+the S2  excited state is non-zero in the  qEOM formalism,                    energy of the ﬁrst singlet excited state (S1) is equal to
+leading to the spurious value of the dipole transition mo-                   the frequency of light (589 nm) around 2.7 and 3.4 ˚A. Of
+ment.  Rizzo and co-workers have also talked about the                       course, the triplet excited state is optically forbidden and
+issue of non-orthogonality of ground and excited states in                   does  not  contribute  to  the  polarizability  as  the  ground
+                                                                                                                                                          8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  (a) Excitation energies (Eh) of the H2 molecule calculated using q-sc-EOM and q-proj-EOM approaches as a function
+of the inter-hydrogen distance and (b) Isotropic dynamic electric-dipole polarizability of the H2 molecule calculated at 589 nm
+using the qLR(sc) and qLR(proj) approaches as a function of the inter-hydrogen distance.  The reference SoS(FCI) values are
+plotted in grey and the deviations from the reference are shown in the upper panels, where the shaded region indicates errors
+below 0.1 eV in (a) and below 1% in (b).
+
+
+TABLE  I.  Excitation  energy  (E0k  in Eh),  overlap  between  the  ground  and  excited  states  (⟨0|k⟩)  and  the  transition  dipole
+moment in the z direction (⟨0|µz|k⟩,ea0) for the excited states of the H2 molecule at the bond length of 0.7 ˚A obtained using
+FCI, q-sc-EOM, q-proj-EOM and qEOM approaches with the STO-3G basis set.
+
+
+States                         FCI                                       q-sc-EOM                                q-proj-EOM                                     qEOM
+
+               E0k  ⟨0|k⟩ ⟨0|µz|k⟩                 E0k  ⟨0|k⟩ ⟨0|µz|k⟩                 E0k  ⟨0|k⟩ ⟨0|µz|k⟩                 E0k  ⟨0|k⟩  ⟨0|µz|k⟩
+
+T0           0.6577        0             0       0.6577        0             0       0.6577        0             0       0.6577         0               0
+
+S1           1.0157        0         1.1441      1.0157        0         1.1441      1.0157        0         1.1441      1.0157         0           1.1441
+
+S2           1.7195        0             0       1.7195        0             0       1.7195        0             0       1.71950.1029-0.1362
+
+
+state  is  a  singlet,  resulting  in  a  zero  dipole  transition               ods with the errors from the qLR(proj) approach slightly
+moment.  One can describe response properties in near-                           lower in magnitude.
+resonance regions through the help of damped response
+theory [68].  However, this is beyond the scope of the cur-
+rent work where we are mostly concerned with calcula-                                                           C.    H2O
+tion of response properties in non-resonant regions.  Fig-
+ure4plots the dynamic electric-dipole polarizability of                             Figure5aplots the dynamic electric-dipole polarizabil-
+the LiH molecule calculated at 589 nm using the qLR(sc)                          ity of the H2O molecule calculated at 589 nm using the
+and  qLR(proj)  approaches  as  a  function  of  the  Li−H                       quantum (qLR(sc), qLR(proj)) and classical (CCSD-LR)
+distance in the three non-resonant regions of the poten-                         approaches as a function of the O−H bond distance.  The
+tial energy spectrum.  The reference SoS(FCI) values are                         reference values (SoS(FCI)) are plotted in grey and the
+plotted in grey and the deviations from the reference are                        absolute percent errors of all the three approaches with
+shown in the upper panel, where the shaded region indi-                          respect to the reference are shown in a  log plot in the
+cates errors below 1%.  It can be seen that the maximal                          upper panel of the ﬁgure where the shaded region indi-
+absolute percent error is less than 10−3% for both meth-                         cates errors below 1%.  One can see that when the O-H
+                                                                                                                                                 9
+
+                                                                            of the ground-state wavefunction under an external time-
+                                                                            dependent perturbation.  Thus, we can reduce the errors
+                                                                            in the quantum-response based approaches by including
+                                                                            only  a  small  set  of  higher-order  excitation  operators  in
+                                                                            the parametrization procedure due to the superior qual-
+                                                                            ity of the ground-state wavefunction.  The left-hand plot
+                                                                            in Fig.6acompares the UV-Vis absorption spectra of the
+                                                                            H2O molecule at equilibrium geometry generated using
+                                                                            FCI,  q-sc-EOM and  q-proj-EOM approaches.  The spec-
+                                                                            tra produced by q-sc-EOM and q-proj-EOM are indistin-
+                                                                            guishable from one another and are in qualitative agree-
+                                                                            ment with the FCI results.
+
+
+
+
+
+
+
+
+                                                                                                         D.    (H2)2
+
+
+                                                                               The  magnitude  of  the  optical  rotation  of  a  chiral
+                                                                            molecule is reﬂective of its detailed molecular structure
+                                                                            and also depends on the frequency of the incident light.
+                                                                            Optical rotation, when normalized for path length (dm)
+                                                                            and concentration (g/mL), gives the speciﬁc rotation [deg
+                                                                            dm−1(g/ml)−1]  of  the  chiral  medium.   Figure5bplots
+                                                                            the speciﬁc rotation of the (H2)2 molecular system calcu-
+                                                                            lated at 589 nm using both quantum and classical meth-
+                                                                            ods  (just  like  the  H2O  molecule)  as  a  function  of  the
+                                                                            H−H−H−H dihedral angle.  One can see that both the
+FIG. 3.  (a) Isotropic electric-dipole polarizability of the LiH            classical  (CCSD-LR)  and  quantum  methods  produce  re-
+molecule calculated at 589 nm using the SoS  (FCI) approach                 sults which are in qualitative agreement with the refer-
+and  (b)  Excitation  energies  of  the  two  lowest  lying  excited        ence SoS(FCI) values.  However, the errors produced by
+states of the LiH molecule, as a function of the Li-H distance.             the classical CCSD-LR method are much larger than those
+                                                                            of the quantum approaches across the entire dihedral an-
+                                                                            gle curve.  For example, when the dihedral angle is equal
+bond distance is less than 1.5 ˚A, the errors produced by                   to 100°, the errors in qLR(sc), qLR(proj) and CCSD-LR
+both quantum and classical approaches are close to 1%.                      approaches are 0.8%, 0.9% and 170%, respectively.  Fur-
+This is due to the fact that this region of the potential                   thermore, unlike the quantum approaches, the speciﬁc ro-
+energy  curve  is  characterized  by  weak  electron  correla-              tation curve produced by the CCSD-LR approach changes
+tion eﬀects.  As the O−H bond distance increases, strong                    sign  earlier  compared  to  the  reference  curve.   For  ex-
+correlation eﬀects become dominant and errors start to                      ample, the values of speciﬁc rotation at 100°  calculated
+increase. For example, at an O−H bond distance of 2.1 ˚A,                   using  SoS(FCI),  qLR(sc),  qLR(proj) and  CCSD-LR ap-
+the errors from qLR(sc), qLR(proj), and CCSD-LR meth-                       proaches are 13.8°, 13.7°, 13.6° and -9.6°, respectively.  It
+ods  are  close  to  4%,  5%  and  45%,  respectively.   Thus,              should be noted that the most important criterion for a
+the quantum equation-of-motion approaches result in an                      speciﬁc  rotation  calculation  is  getting  the  sign  correct.
+order of magnitude reduction in the absolute percent er-                    Thus,  the  quantum  approaches  oﬀer  a  clear  advantage
+ror compared to the classical  CCSD-LR method.  This is                     over their classical counterpart in this regard. Absorption
+due  to  the  diﬀerence  in  the  quality  of  the  underlying              spectra (ECD, VCD) of chiral molecules can shed more
+ground-state  wavefunction.   The  ADAPT-VQE  procedure                     light on the relationship between molecular structure and
+produces a ground-state wavefunction of similar quality                     the associated optical activity.  Figure6bcompares the
+to the FCI wavefunction, while the CCSD-LR method uti-                      ECD  absorption  spectrum  of  the  (H2)2  molecular  sys-
+lizes  a  CCSD  ground-state  wavefunction,  which  provides                tem (H−H−H−H dihedral angle = 100°) generated using
+a very poor description of the electronic structure prob-                   FCI, q-sc-EOM and q-proj-EOM approaches. Just like the
+lem in the strong-correlation domain.  It should be noted                   UV-Vis spectra of the H2O molecule, both q-sc-EOM and
+that  all  three  approaches  utilize  only  singles  and  dou-             q-proj-EOM approaches produce identical spectra, which
+bles excitation operators to describe the time evolution                    are in perfect agreement with the FCI values.
+                                                                                                                                                       10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  4.   Isotropic  dynamic  electric-dipole  polarizability  of  the  LiH  molecule  calculated  at  589  nm  using  the  qLR(sc)  and
+qLR(proj) approaches as a function of the Li−H distance in non-resonant regions (a), (b) and (c).  The reference  SoS  (FCI)
+values are plotted in grey, and the deviations from the reference are shown in the upper panel, where the shaded region indicates
+errors below 1%.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  5.   (a)  Isotropic  dynamic  electric-dipole  polarizability  of  the  H2O  molecule  calculated  at  589  nm  using  the  qLR(sc),
+qLR(proj) and  CCSD-LR approaches as a function of the O−H bond distance.  The reference  SoS(FCI) values are plotted in
+grey and the deviations from the reference are shown in the upper panel, where the shaded region indicates errors below 1%.
+(b) Speciﬁc rotation of the helical (H2)2 molecule calculated at 589 nm using the qLR(sc), qLR(proj) and CCSD-LR approaches
+as a function of the H−H−H−H dihedral angle.  The reference SoS(FCI) values are plotted in grey and the deviations from the
+reference are shown in the upper panel, where the shaded region indicates errors below 1%.
+
+
+                        E.    Noise analysis                                   cal errors (can be related to shot noise).  Errors in the
+                                                                               ground  state  amplitudes  (ˆσ)  in  any  physically  inspired
+   In  this  subsection  we  study  the  stability  of  qLR  for-              ansatz  can  impact  the  calculated  response  properties.
+malism  to  noise.   We  ﬁrst  investigate  the  propagation                   Figure7plots the absolute percent error in the isotropic
+of errors from the ground state VQE calculation to the                         electric-dipole polarizability of the H2 molecule at 589 nm
+isotropic electric-dipole polarizability of the H2 molecule                    for diﬀerent values of the errors (shown in green) in the
+by introducing an errorϵ to the ground state parameters                        optimized ground state parameter,  as a function of the
+(ˆσ), followed by a perturbative noise analysis to study the                   inter-hydrogen distance for the qLR(sc) and qLR(proj)
+robustness of the above proposed algorithms for statisti-                      approaches using the STO-3G basis set.  It can be seen
+                                                                                                                                                    11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.  (a) UV-Vis spectra of the H2O molecule (equilibrium geometry) and (b) ECD spectra of the (H2)2 molecular system
+(dihedral angle = 100°), calculated using the FCI, q-sc-EOM and q-proj-EOM approaches.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7.  Percent error in isotropic electric dipole polarizability            FIG. 8.  Percent error in isotropic electric dipole polarizabil-
+of  the  H2  molecule  at  589  nm  for  diﬀerent  values  of  errors         ity  of  the  H4  molecular  system  at  589  for  the  qLR(sc)  and
+(shown in green) in the optimized ground state parameter, as                  qLR(proj) approaches.
+a function of the inter-hydrogen distance for the qLR(sc) and
+qLR(proj) approaches.
+                                                                              within the given bounds shown on the x-axis. One can see
+                                                                              that the percent errors in the  qLR(proj) approach can
+that the percent errors in the isotropic electric-dipole po-                  be  much  larger  than  the  ones  obtained  in  the  qLR(sc)
+larizability are higher for every error value (10−1 to 10−5)                  method.  However, it cannot be concluded that this trend
+at larger inter-hydrogen distances.  For the induced error                    will be true for a general molecular system.
+of 10−3 in the ground state amplitudes, the percent error                        We also carried out a noise sensitivity analysis of state-
+is always less than 1%; while for 10−2, the percent error                     speciﬁc  response  properties  such  as  excitation  energies
+stays always below 10%.  In the perturbative noise anal-                      computed using the quantum equation-of-motion frame-
+ysis,  we introduce an error from a uniform distribution                      work  and  compared  it  with  the  QSE  approach.   In  ﬁg-
+within  an  error  range  (x  axis)  to  each  element  of  ma-               ure9a, we depict the sensitivity of the excitation energies
+trices M proj, V proj and vector Zproj in q-proj-EOM and                      of three lowest-lying excited states of a linear H6 molec-
+M sc and Zsc in q-sc-EOM [36].                                                ular system with a bond distance of 4 ˚A, computed us-
+  Figure8 plots   the   absolute   percent   error   in   the                 ing q-proj-EOM, q-sc-EOM and QSE approaches, employ-
+isotropic electric-dipole polarizability as a function of the                 ing the same perturbative noise formalism as discussed
+error bounds for H4 in a square planar geometry with a                        above.    One  can  see  that  both  QSE  and  q-proj-EOM
+bond length of 1.5 ˚A. Each data point is an average over                     methods are more sensitive to the noise compared with
+10,000 separate calculations with randomly selected noise                     the q-sc-EOM formalism.  Furthermore, the errors in the
+                                                                                                                                                   12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9.  Sensitivity of excitation energies calculated as a function of errors in matrix elements in  q-sc-EOM, q-proj-EOM and
+QSE. In (a), errors are introduced in all matrices that are expected to be measured on a quantum computer.  In (b), errors in
+the overlap matrix were not introduced in both q-proj-EOM and QSE approaches.
+
+
+q-proj-EOM approach are lower than that of the QSE ap-                       newly  developed  methods,   along  with  the  analogous
+proach.  It should be noted that the overlap matrix must                     quantum equation-of-motion (qEOM) variants (q-sc-EOM
+be  measured  on  a  quantum  computer  in  both  QSE  and                   and   q-proj-EOM)   to   evaluate   state-speciﬁc   response
+q-proj-EOM  approaches.  The  measured  overlap matrix                       properties  like  excitation  energies,  oscillator  strengths,
+with noise is then inverted to form an eigenvalue equa-                      and rotational strengths, which were then used to gener-
+tion, a process that is sensitive to noise as discussed in                   ate  UV-Vis  and  ECD  spectra.   Compared  to  the  clas-
+Ref. [36].  In ﬁgure9b, where we artiﬁcially eliminate all                   sical  CCSD  linear-response  (CCSD-LR)  theory,  we  ﬁnd
+the noise in the overlap matrices of QSE and q-proj-EOM                      the  quantum  methods  (without  noise)  signiﬁcantly  im-
+approaches, one can see very similar noise sensitivity of                    prove the accuracy of response properties near the strong
+all three approaches.  This demonstrates that the noise                      correlation  regions  due  to  the  better  quality  of  the
+sensitivity  of  q-proj-EOM  and  QSE  is  a  result  of  mea-               ground  state  wavefunction  obtained  from  the  quantum
+suring  the  noisy  overlap  matrix.    The  overlap  matrix                 approaches.   For  example,  for  the  chiral  (H2)2  molec-
+in the  q-sc-EOM approach on the other hand is exactly                       ular  system  studied  in  this  work,  the  speciﬁc  rotation
+known  (identity  matrix),  making  this  formalism  quite                   curve generated by the CCSD-LR theory changes sign ear-
+noise-resilient.  In future work, we plan to employ quan-                    lier than the reference curve.  This results in a wrong sign
+tum error mitigation strategies developed for VQE based                      of the speciﬁc rotation at some geometric conﬁgurations.
+algorithms[13,83–85], in conjunction with the                                  q-sc-EOMIn  contrast,  the  qLR  approaches  get  the  correct  sign  of
+and qLR(sc) formalisms, to bring down the errors even                        speciﬁc  rotation  at  every  geometric  conﬁguration,  with
+further.                                                                     much  smaller  errors  compared  to  the  reference  values.
+                                                                             Furthermore,  in  the  case  of  polarizabilities  of  the  H2O
+                                                                             molecule, the qLR approaches produced an order of mag-
+                    VI.    CONCLUSIONS                                       nitude reduction in the errors compared to the CCSD-LR
+                                                                             method  in  strongly  correlated  regions  of  the  potential
+  In this paper, we developed a new protocol for evalu-                      surface.  Since response properties can be quite sensitive
+ating molecular response properties on near-term quan-                       to the quality of basis sets, we envision a combination of
+tum computers based on the linear-response framework,                        the qLR approach with the transcorrelated Hamiltonian
+named as the quantum linear-response (qLR) theory.  In-                      formalism  [86]  in  the  future  to  obtain  highly  accurate
+spired  by  the  recent  work  [36, 69, 77],  we  make  use  of              properties using small basis sets.  Through this work, we
+Mukherjee’s  self-consistent  [64]  (     sc)  and  Surj´an’s  pro-          demonstrated that quantum simulation of response prop-
+jected [65] (     proj) excitation operator manifolds in con-                erties using near-term quantum computers can be useful
+junction with the  qLR formalism to make sure that the                       in chemical sciences if the eﬀects of noise are mitigated
+“killer  condition”  is  always  satisﬁed.     The  two  pro-                suﬃciently.
+posed formalisms, namely, qLR(sc) and qLR(proj), have
+been  used  for  the  evaluation  of  dipole  polarizabilities
+and  speciﬁc  rotations  of  small  molecular  systems  us-
+ing the ground-state wavefunction obtained through the
+fermionic  ADAPT-VQE  algorithm.    We  further  test  the
+                                                                                                                                                                 13
+                                                                                            ⟨⟨ ˆX; ˆH(1) (ω1), ˆH(1) (ω2)⟩⟩
+                             VII.    ACKNOWLEDGEMENT                                                                              refer   to   the   linear   and
+                  A.K., Y.Z., L.C., S.T., and P.A.D. thank the support                      quadratic response functions, respectively, and so on.  A
+               from the Laboratory Directed Research and Development                        response  function  of  a  given  order  in  the  presence  of  a
+               (LDRD)  program  of  Los  Alamos  National  Laboratory                       given external ﬁeld is associated with a speciﬁc physical
+               (LANL) under project number 20200056DR. LANL is op-                          phenomenon.   For  example,  if   ˆX  is  the  electric  dipole
+               erated by Triad National Security, LLC, for the National                     operator, ⃗µ,  and   ˆH(1)(ω)  corresponds  to  an  oscillating
+               Nuclear Security Administration of the U.S. Department                       electric ﬁeld, then the associated linear response function
+               of Energy (contract no.  89233218CNA000001).  A.A. and                       refers to the negative of the dynamic dipole polarizability
+               N.J.M.  would  like  to  acknowledge  U.S.  Department  of                   (α) of the molecule, e.g.,
+               Energy  Award  No.   DE-SC0019199.   T.D.C.  was  sup-                              ⟨⟨ ˆX;  ˆH(1)(ω)⟩⟩
+               ported by the U.S. National Science Foundation (grant                                                     =⟨⟨⃗µ;⃗µ⟩⟩(ω) =−α(ω).        (A.5)
+               CHE-2154753).                                                                If the perturbation is a magnetic ﬁeld instead, then the
+                                                                                            imaginary part of the associated linear response function
+                                           APPENDIX                                         gives the Rosenfeld tensor, the trace of which is related
+                                                                                            to the optical rotation of the molecular system,
+                A.    Expectation value picture of response functions                              ⟨⟨ ˆX;  ˆH(1)(ω)⟩⟩
+                                                                                                                         =⟨⟨⃗µ;⃗m⟩⟩(ω) =G′(ω),        (A.6)
+                  The ﬁrst-order component of the Hamiltonian can be                        where ⃗m corresponds to the magnetic moment operator.
+               decomposed into the Fourier components as
+
+                                              ∞∫
+                                 ˆH(1)(t) =      dω ˆH(1)(ω)e−iωt.            (A.1)
+                                                                                                     B.    Equation of motion (EOM) theory
+                                            −∞
+               In the spirit of perturbation theory, the wavefunction can                      The EOM formalism involves explicit evaluation of the
+               be expanded in diﬀerent orders of the perturbation as                        excited states and the corresponding excitation energies
+                               ⏐⏐⏐Ψ(0)⟩    ⏐⏐⏐Ψ(1)  ⟩     ⏐⏐⏐Ψ(2)  ⟩                        and  makes  use  of  the  sum  of  states  approach  (equa-
+                  |Ψ0(t)⟩ =       0     +     0  (t)   +     0  (t)   +...,   (A.2)         tion14)  to  calculate  response  properties.    The  wave-
+                                                                                            function for the kth excited state (|Ψk⟩) can be obtained
+               where  the  time-dependent  perturbed  wavefunction  of  a                   by  the  action  of  a  state-transfer  operator  ( ˆOk)  on  the
+               given  order  can  be  represented  in  terms  of  the  Fourier              ground-state wavefunction (|Ψ0⟩),
+               transforms  of  their  frequency-dependent  counterparts,
+               just like  (A.1),                                                                                      |Ψk⟩ =  ˆOk|Ψ0⟩,                        (B.1)
+                ⏐⏐⏐Ψ(1)  ⟩       ∞∫                      ⟩                                  where  ˆOk has the same basic form as the time-dependent
+
+                   0  (t)   =       dωe−iωt⏐⏐⏐Ψ(1)0  (ω)                        (A.3)       cluster operator (Eq. (7)) in the linear response formal-
+
+                              −∞∫ ∞        ∫ ∞                                              ism,
+                ⏐⏐⏐Ψ(2)  ⟩                                                          ⟩
+                   0  (t)   =                                           0  (ω1,ω2)     .                             N∑
+                                 −∞dω1      −∞dω2e−i(ω1+ω2)t⏐⏐⏐Ψ(2)                                          ˆOk =        ˆRki,
+                  One can arrive at the closed expressions for response                                             i=1  [Akµi ˆGµi +Bk          ],            (B.2)
+               functions  of  diﬀerent  orders  by  expanding  the  time-                                    ˆRki  =∑
+               dependent expectation value of a time-independent Her-                                                                    µ†i ˆGµ†i
+                                                                                                                      µ
+               mitian operator  ˆX in orders of the perturbation  ˆH(1)(t),
+               e.g.,                                                                        except that the coeﬃcients Akµi  and Bkµ†
+                                                                                                                                               i  are now time-
+                                                                                            independent  and  state-speciﬁc.   Assuming  the  ground-
+                                                                                            state wavefunction and the state-transfer operator to be
+                                                                                            exact,  the excitation energy associated with the transi-
+                                                                                            tion  from  ground  to  kth  excited  state  can  be  obtained
+                                                                                            through the application of a commutator of the Hamil-
+                                                                                            tonian and the corresponding state-transfer operator on
+                                                                                (A.4)       the ground-state wavefunction, which can be written as
+               where⟨ ˆX⟩(0) is the expectation value of the  ˆX  operator                            [ˆH, ˆOk]|Ψ0⟩ =  ˆH ˆOk|Ψ0⟩− ˆOk ˆH|Ψ0⟩,
+               with   respect   to   the   unperturbed   time-independent⟨⟨ ˆX;  ˆH(1)(ω)⟩⟩
+               ground-state     wavefunction,                                     and                                = (Ek− E0) ˆOk|Ψ0⟩.                 (B.3)
+
+
+
+                      ∫ ∞       ⟨⟨ ˆX;  ˆH(1)(ω)⟩⟩
+⟨ ˆX⟩(t) =⟨ ˆX⟩(0) +                                e−iωt +
+  ∫ ∞        ∫ ∞        −∞dω⟨⟨ ˆX; ˆH                 ⟩⟩
+1                                (1) (ω1), ˆH(1) (ω2)     e−i(ω1+ω2)t
+2   −∞dω1     −∞dω2
++...,
+                                                                                                                                                   14
+
+where  E0  and  Ek  are  the  energies  of  the  ground  and                  Eq.  (B.5),  one  can  calculate  transition  moments  which
+the kth excited state, respectively.  Here,  ˆH refers to the                 can  be  used  to  calculate  molecular  absorption  spectra.
+molecular Hamiltonian operator in the second-quantized                        For example, to generate the ultraviolet-visible (UV-Vis)
+form.  By projecting the above equation onto the kth ex-                      spectra  for  a  molecular  system,  one  needs  both  excita-
+cited state wavefunction, and assuming the vacuum an-                         tion energies and oscillator strengths (OS) corresponding
+nihilation condition holds true (see sec.II Bfor details),                    to diﬀerent excited states where the OS gives the prob-
+one can compute the excitation energy directly as                             ability of an electric dipole transition from the ground-
+                                                                              state to a given excited state.  Similarly, one can generate
+                                  k), [ˆH, ( ˆOk)]]|Ψ0⟩                       an ECD spectra for chiral molecules by calculating rota-
+                E0k =⟨Ψ0|[( ˆO†⟨Ψ0|[( ˆO†                                     tional strengths (RS) for diﬀerent excited states.  For the
+                                    k), ( ˆOk)]|Ψ0⟩  .           (B.4)        kth excited state, these quantities are deﬁned as
+
+It  can  be  seen  that  Eq.  (B.4)  has  a  parametric  de-                                           2
+pendence   on   the   excitation   (Akµi)   and   de-excitation                         OSk =∑         3E0k[⟨Ψ0|⃗µi|Ψk⟩⟨Ψk|⃗µi|Ψ0⟩
+amplitudes (Bk                                                                                      i
+                  µ†i ).  By doing a variational minimization                                          [⟨Ψ0|⃗µi|Ψk⟩⟨Ψk|⃗mi|Ψ0⟩            (B.6)
+of  the  equation  (δE0k   =  0),   one  can  arrive  at  the                           RSk =∑
+following secular equation to solve for these amplitudes,                                           i
+                                                                              where i ∈ {x,y,z}.    Equation  (B.5)  has  a  structure
+ ( M   Q       )( Ak      )          (   V     W        )( Ak      )          known as generalized Random-Phase approximation.  In
+                             = E0k                                    ,       the context of quantum chemistry, this eigenvalue prob-
+    Q∗  M∗           Bk                 −W∗ −V∗               Bk              lem is frequently solved for TDHF or TDDFT methods.
+                                                                  (B.5)       Of course, in TDHF (or TDDFT) approaches, only rank
+                                                                              one  excitations  and  de-excitations  are  considered  and
+where the expression for the matrix elements of M, Q,                         the  Hartee-Fock  (or  Kohn-Sham)  determinant  is  taken
+V  and W  are  the  same  as  of  Eq.  (12).   In  this  work,                as the reference wavefunction.  Just like in the case of the
+for computational convenience, we restrict the max rank                       TDHF/TDDFT formalism, one can encounter potential
+of  excitation  and  de-excitation  operators  to  two,  i.e.                 numerical  issues  while  solving  Eq.  (B.5)  as  it  is  not  a
+{i, j}∈{1, 2}.  One is able to achieve “quantum advan-                        generalized  Hermitian  eigenvalue  problem  [87].     One
+tage”  through  quantum  measurements  of  these  matrix                      can always reformulate this equation into a generalized
+elements since their classical evaluations will have a fac-                   Hermitian  eigenvalue  equation  to  solve  for  Ak± Bk
+torial scaling with respect to the system size for an exact                   instead,  but  the  M− Q  matrix  appearing  in  such  a
+ground-state wavefunction.                                                    formulation  would  need  to  be  strictly  positive-deﬁnite,
+  In this formalism, the ground-state wavefunction can                        which  might  not  be  always  guaranteed.   Moreover,  one
+be obtained in principle from any popular quantum al-                         needs  to  calculate  inverse  of  M± Q  matrices,  which
+gorithms.   However,  we  employ  the  ADAPT-VQE  pro-                        could  also  cause  potential  numerical  instabilities.   One
+cedure  to  obtain  the  ground  state  wavefunction  as  it                  possible  way  to  avoid  this  problem  is  by  employing
+produces compact quantum circuits.  Ollitrault and co-                        a   Tam-Dancoﬀ   (TDA)   [87]   like   approximation   and
+workers [35] developed and implemented this formalism                         neglecting  the  de-excitation  operators  altogether.   The
+on a quantum computer and named it as the “qEOM”                              QSE   method   does   employ   the   TDA   approximation
+method.   Once  the  measurements  are  done,  the  gener-                    but  also  includes  identity  in  its  operator  pool,  due  to
+alized eigenvalue equation can be solved to obtain exci-                      which  the  excitation  energies  obtained  from  QSE  are
+tation energies, which possess the favorable property of                      not size-intensive.
+size-intensivity.   Furthermore,  from  the  eigenvectors  of
+
+
+
+
+
+ [1]E.  Br¨andas  and  R.  Bartlett,      Advances  in  Quantum                    drogen chain with state-of-the-art many-body methods,
+     Chemistry  (Academic Press, 2022).                                            Phys. Rev. X. 7, 031059 (2017).
+ [2]F.  A.  Evangelista,  Perspective:  Multireference  coupled                [5]G. K.-L. Chan and S. Sharma, The density matrix renor-
+     cluster  theories  of  dynamical  electron  correlation,  J.                  malization  group  in  quantum  chemistry,  Annu.  Rev.
+     Chem. Phys. 149, 030901 (2018).                                               Phys. Chem. 62, 465 (2011).
+ [3]J.  Liu  and  L.  Cheng,  Relativistic  coupled-cluster  and               [6]N.  Mardirossian  and  M.  Head-Gordon,  Thirty  years  of
+     equation-of-motion  coupled-cluster  methods,  Wiley  In-                     density functional theory in computational chemistry: an
+     terdiscip. Rev. Comput. Mol. Sci. 11, e1536 (2021).                           overview and extensive assessment of 200 density func-
+ [4]M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,                          tionals, Mol. Phys. 115, 2315 (2017).
+     E. Gull, S. Guo, C. A. Jim´enez-Hoyos, T. N. Lan, J. Li,                  [7]G.  Liu,   C.  Zhang,   S.  M.  Ciborowski,   A.  Asthana,
+     F. Ma, et al., Towards the solution of the many-electron                      L.  Cheng,  and  K.  H.  Bowen,  Mapping  the  electronic
+     problem in real materials:  Equation of state of the hy-                      structure  of  the  uranium  (vi)  dinitride  molecule,  UN2,
+                                                                                                                                                            15
+
+     J. Phys. Chem. A 124, 6486 (2020).                                           [23]O. R. Meitei, B. T. Gard, G. S. Barron, D. P. Pappas,
+ [8]J.  M.  Montgomery  and  D.  A.  Mazziotti,  Strong  elec-                          S. E. Economou, E. Barnes, and N. J. Mayhall, Gate-free
+     tron   correlation   in   nitrogenase   cofactor,   femoco,J.                      state preparation for fast variational quantum eigensolver
+     Phys.  Chem.  A  122,  4988  (2018),  pMID:  29771514,                             simulations,Npj Quantum Inf.             7, 155 (2021).
+     https://doi.org/10.1021/acs.jpca.8b00941.                                    [24]N.  V.  Tkachenko,  J.  Sud,  Y.  Zhang,  S.  Tretiak,  P.  M.
+ [9]M.  A.  Nielsen  and  I.  Chuang,      Quantum  computation                         Anisimov, A. T. Arrasmith, P. J. Coles, L. Cincio, and
+     and quantum information  (Cambridge University Press,                              P.  A.  Dub,  Correlation-informed  permutation  of  qubits
+     2011).                                                                             for  reducing  ansatz  depth  in  the  variational  quantum
+[10]A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q.                              eigensolver, PRX Quantum 2, 020337 (2021).
+     Zhou,  P.  J.  Love,  A.  Aspuru-Guzik,  and  J.  L.  O’brien,               [25]Y. Zhang, L. Cincio, C. F. Negre, P. Czarnik, P. Coles,
+     A  variational  eigenvalue  solver  on  a  photonic  quantum                       P. M. Anisimov, S. M. Mniszewski, S. Tretiak, and P. A.
+     processor, Nat. Comm. 5, 1 (2014).                                                 Dub, Variational quantum eigensolver with reduced cir-
+[11]H. R. Grimsley,  S. E. Economou,  E. Barnes, and N. J.                              cuit complexity, Npj Quantum Inf. 8, 96 (2022).
+     Mayhall,  An  adaptive  variational  algorithm  for  exact                   [26]A.  Asthana,  C.  Liu,  O.  R.  Meitei,  S.  E.  Economou,
+     molecular  simulations  on  a  quantum  computer,  Nat.                            E. Barnes,  and N. J.  Mayhall,  Minimizing  state prepa-
+     Comm. 10, 1 (2019).                                                                ration times in pulse-level variational molecular simula-
+[12]H.  L.  Tang,  V.  Shkolnikov,  G.  S.  Barron,  H.  R.  Grim-                      tions, arXiv preprint arXiv:2203.06818  (2022).
+     sley,  N.  J.  Mayhall,  E.  Barnes,  and  S.  E.  Economou,                 [27]K.  M.  Nakanishi,  K.  Mitarai,  and  K.  Fujii,  Subspace-
+     qubit-adapt-vqe:  An  adaptive  algorithm  for  construct-                         search variational quantum eigensolver for excited states,
+     ing  hardware-eﬃcient  ans¨atze  on  a  quantum  processor,                        Phys. Rev. Res. 1, 033062 (2019).
+     PRX Quantum 2, 020310 (2021).                                                [28]Q.-X.   Xie,   S.   Liu,   and   Y.   Zhao,   Orthogonal   state
+[13]A.  Kandala,   A.  Mezzacapo,   K.  Temme,   M.  Takita,                            reduction  variational  eigensolver  for  the  excited-state
+     M. Brink, J. M. Chow, and J. M. Gambetta, Hardware-                                calculations  on  quantum  computers,J.  Chem.  The-
+     eﬃcient   variational   quantum   eigensolver   for   small                        ory   Comput.   18,   3737   (2022),   pMID:   35621354,
+     molecules   and   quantum   magnets,   Nature  549,   242                          https://doi.org/10.1021/acs.jctc.2c00159.
+     (2017).                                                                      [29]H.  H.  S.  Chan,  N.  Fitzpatrick,  J.  Segarra-Mart´ı,  M.  J.
+[14]W. J. Huggins, J. Lee, U. Baek, B. O’Gorman, and K. B.                              Bearpark, and D. P. Tew, Molecular excited state calcu-
+     Whaley,  A  non-orthogonal  variational  quantum  eigen-                           lations with adaptive wavefunctions on a quantum eigen-
+     solver, New J. Phys. 22, 073009 (2020).                                            solver emulation:  reducing circuit depth and separating
+[15]J. Lee, W. J. Huggins, M. Head-Gordon, and K. B. Wha-                               spin states, Phys. Chem. Chem. Phys. 23, 26438 (2021).
+     ley,  Generalized  unitary  coupled  cluster  wave  functions                [30]O. Higgott, D. Wang, and S. Brierley, Variational quan-
+     for quantum computation, J. Chem. Theory Comput. 15,                               tum  computation  of  excited  states,  Quantum  3,  156
+     311 (2018).                                                                        (2019).
+[16]I. G. Ryabinkin, T.-C. Yen, S. N. Genin, and A. F. Iz-                        [31]J.  I.  Colless,  V.  V.  Ramasesh,  D.  Dahlen,  M.  S.  Blok,
+     maylov, Qubit coupled cluster method:  a systematic ap-                            M. E. Kimchi-Schwartz, J. R. McClean, J. Carter, W. A.
+     proach to quantum chemistry on a quantum computer,                                 de Jong, and I. Siddiqi, Computation of molecular spec-
+     J. Chem. Theory Comput. 14, 6317 (2018).                                           tra on a quantum processor with an error-resilient algo-
+[17]P. J. O’Malley, R. Babbush, I. D. Kivlichan, J. Romero,                             rithm, Phys. Rev. X 8, 011021 (2018).
+     J.  R.  McClean,   R.  Barends,   J.  Kelly,   P.  Roushan,                  [32]J. R. McClean, Z. Jiang, N. C. Rubin, R. Babbush, and
+     A. Tranter, N. Ding, et al., Scalable quantum simulation                           H.  Neven,  Decoding  quantum  errors  with  subspace  ex-
+     of molecular energies, Phys. Rev. X 6, 031007 (2016).                              pansions, Nat. Comm. 11, 1 (2020).
+[18]Y.  Nam,  J.-S.  Chen,  N.  C.  Pisenti,  K.  Wright,  C.  De-                [33]T. Takeshita, N. C. Rubin, Z. Jiang, E. Lee, R. Babbush,
+     laney,  D. Maslov,  K. R. Brown,  S. Allen,  J. M. Amini,                          and J. R. McClean, Increasing the representation accu-
+     J. Apisdorf, et al., Ground-state energy estimation of the                         racy of quantum simulations of chemistry without extra
+     water molecule on a trapped-ion quantum computer, Npj                              quantum resources,Phys. Rev. X              10, 011004 (2020).
+     Quantum Inf. 6, 1 (2020).                                                    [34]J. R. McClean,  M. E. Kimchi-Schwartz,  J. Carter, and
+[19]A. J. McCaskey, Z. P. Parks, J. Jakowski, S. V. Moore,                              W. A. De Jong, Hybrid quantum-classical hierarchy for
+     T.  D.  Morris,  T.  S.  Humble,  and  R.  C.  Pooser,  Quan-                      mitigation of decoherence and determination of excited
+     tum  chemistry  as  a  benchmark  for  near-term  quantum                          states, Phys. Rev. A 95, 042308 (2017).
+     computers, Npj Quantum Inf. 5, 1 (2019).                                     [35]P. J. Ollitrault, A. Kandala, C.-F. Chen, P. K. Barkout-
+[20]C. Hempel, C. Maier, J. Romero, J. McClean, T. Monz,                                sos, A. Mezzacapo, M. Pistoia, S. Sheldon, S. Woerner,
+     H. Shen, P. Jurcevic, B. P. Lanyon, P. Love, R. Babbush,                           J. M. Gambetta, and I. Tavernelli, Quantum equation of
+     et al., Quantum chemistry calculations on a trapped-ion                            motion  for  computing  molecular  excitation  energies  on
+     quantum simulator, Phys. Rev. X 8, 031022 (2018).                                  a  noisy  quantum  processor,  Phys.  Rev.  Res. 2,  043140
+[21]Q.  Gao,  G.  O.  Jones,  M.  Motta,  M.  Sugawara,  H.  C.                         (2020).
+     Watanabe,  T.  Kobayashi,  E.  Watanabe,  Y.  Ohnishi,                       [36]A.  Asthana,   A.  Kumar,   V.  Abraham,   H.  Grimsley,
+     H. Nakamura, and N. Yamamoto, Applications of quan-                                Y.  Zhang,  L.  Cincio,  S.  Tretiak,  P.  A.  Dub,  S.  E.
+     tum computing for investigations of electronic transitions                         Economou,  E.  Barnes,  and  N.  J.  Mayhall,  Equation-
+     in phenylsulfonyl-carbazole tadf emitters, Npj Comput.                             of-motion   variational   quantum   eigensolver   method
+     Mater. 7, 1 (2021).                                                                for   computing   molecular   excitation   energies,   ioniza-
+[22]S. E. Smart and D. A. Mazziotti, Quantum solver of con-                             tion  potentials,  and  electron  aﬃnities,  arXiv  preprint
+     tracted eigenvalue equations for scalable molecular simu-                          arXiv:2206.10502  (2022).
+     lations on quantum computing devices, Phys. Rev. Lett.                       [37]D. S. Abrams and S. Lloyd, Quantum algorithm provid-
+     126, 070504 (2021).                                                                ing exponential speed increase for ﬁnding eigenvalues and
+                                                                                                                                                             16
+
+     eigenvectors, Phys. Rev. Lett. 83, 5162 (1999).                                     construction scheme for the polarization propagator for
+[38]A. Aspuru-Guzik, A. D. Dutoi, P. J. Love, and M. Head-                               the calculation of excited states, Wiley Interdiscip. Rev.
+     Gordon,  Simulated  quantum  computation  of  molecular                             Comput. Mol. Sci. 5, 82 (2015).
+     energies, Science 309, 1704 (2005).                                           [58]K. Huang, X. Cai, H. Li, Z.-Y. Ge, R. Hou, H. Li, T. Liu,
+[39]E. Farhi, J. Goldstone, S. Gutmann, J. Lapan, A. Lund-                               Y. Shi, C. Chen, D. Zheng, et al., Variational quantum
+     gren, and D. Preda, A quantum adiabatic evolution al-                               computation of molecular linear response properties on
+     gorithm applied to random instances of an np-complete                               a  superconducting  quantum  processor,  J.  Phys.  Chem.
+     problem, Science 292, 472 (2001).                                                   Lett. 13, 9114 (2022).
+[40]R. Babbush, P. J. Love, and A. Aspuru-Guzik, Adiabatic                         [59]X. Cai, W.-H. Fang, H. Fan, and Z. Li, Quantum compu-
+     quantum simulation of quantum chemistry, Sci. Rep. 4,                               tation of molecular response properties,Phys. Rev. Res.
+     1 (2014).                                                                           2, 033324 (2020).
+[41]N. V. Tkachenko,  Y. Zhang,  L. Cincio,  A. I. Boldyrev,                       [60]N.  Singh,  P.  Siwach,  P.  Arumugam,       et  al.,  A  quantum
+     S.  Tretiak,  and  P.  A.  Dub,  Quantum  davidson  algo-                           algorithm for the linear response of nuclei, arXiv preprint
+     rithm for excited states, arxiv preprint arXiv:2204.10741                           arXiv:2210.08757  (2022).
+     (2022).                                                                       [61]A.   Teplukhin,   B.   K.   Kendrick,   S.   M.   Mniszewski,
+[42]M. Motta, C. Sun, A. T. K. Tan, M. J. O’Rourke, E. Ye,                               Y.  Zhang,  A.  Kumar,  C.  F.  Negre,  P.  M.  Anisimov,
+     A. J. Minnich, F. G. S. L. Brand˜ao, and G. K.-L. Chan,                             S. Tretiak, and P. A. Dub, Computing molecular excited
+     Determining eigenstates and thermal states on a quan-                               states  on  a  d-wave  quantum  annealer,  Sci.  Rep.  11,  1
+     tum computer using quantum imaginary time evolution,                                (2021).
+     Nat. Phys. 16, 205 (2020).                                                    [62]J.   Rizzo,   F.   Libbi,   F.   Tacchino,   P.   J.   Ollitrault,
+[43]N. H. Stair, R. Huang, and F. A. Evangelista, A multiref-                            N. Marzari, and I. Tavernelli, One-particle green’s func-
+     erence quantum krylov algorithm for strongly correlated                             tions  from  the  quantum  equation  of  motion  algorithm,
+     electrons,J. Chem. Theory Comput.              16, 2236 (2020).                     arXiv preprint arXiv:2201.01826  (2022).
+[44]N. Lane, The theory of electron-molecule collisions, Rev.                      [63]M.  Cerezo,  A.  Sone,  T.  Volkoﬀ,  L.  Cincio,  and  P.  J.
+     Mod. Phys. 52, 29 (1980).                                                           Coles, Cost function dependent barren plateaus in shal-
+[45]A. Vela and J. L. Gazquez, A relationship between the                                low  parametrized  quantum  circuits,  Nat.  Comm. 12,  1
+     static  dipole  polarizability,  the  global  softness,  and  the                   (2021).
+     fukui function, J. Am. Chem. Soc. 112, 1490 (1990).                           [64]M. D. Prasad, S. Pal, and D. Mukherjee, Some aspects
+[46]S. Hati and D. Datta, Hardness and electric dipole polar-                            of self-consistent propagator theories, Phys. Rev. A 31,
+     izability. atoms and clusters,J. Phys. Chem.             98, 10451                  1287 (1985).
+     (1994),https://doi.org/10.1021/j100092a012.                                   [65]Z. Szekeres,       ´A. Szabados, M. K´allay, and P. R. Surj´an, On
+[47]H.  Guo,  N.  Gresh,  B.  P.  Roques,  and  D.  R.  Salahub,                         the “killer condition” in the equation-of-motion method:
+     Many-body   eﬀects   in   systems   of   peptide   hydrogen-                        ionization potentials from multi-reference wave functions,
+     bonded networks and their contributions to ligand bind-                             Phys. Chem. Chem. Phys. 3, 696 (2001).
+     ing:  a comparison of the performances of dft and polar-                      [66]M.  Nooijen*,  K.  Shamasundar,  and  D.  Mukherjee,  Re-
+     izable molecular mechanics, J. Phys. Chem. B 104, 9746                              ﬂections on size-extensivity,  size-consistency and gener-
+     (2000).                                                                             alized extensivity in many-body theory, Mol. Phys. 103,
+[48]G. H. Wagni`ere,       Linear and nonlinear optical properties                       2277 (2005).
+     of molecules  (Helvetica Chimica Acta, 1993).                                 [67]I.  Shavitt  and  R.  J.  Bartlett,        Many-body  methods  in
+[49]L. A. Nguyen,  H. He, and C. Pham-Huy, Chiral drugs:                                 chemistry  and  physics:  MBPT  and  coupled-cluster  the-
+     An overview, Int J Biomed Sci. 2, 85 (2006).                                        ory  (Cambridge university press, 2009).
+[50]T. D. Crawford, Ab initio calculation of molecular chi-                        [68]K.    Kristensen,    J.    Kauczor,    T.    Kjærgaard,    and
+     roptical properties, Theor. Chem. Acc. 115, 227 (2006).                             P.  Jørgensen,  Quasienergy  formulation  of  damped  re-
+[51]H. Koch and P. Jørgensen, Coupled cluster response func-                             sponse theory, J. Chem. Phys. 131, 044112 (2009).
+     tions, J. Chem. Phys. 93, 3333 (1990).                                        [69]Y. Fan,  J. Liu,  Z. Li, and J. Yang, Equation-of-motion
+[52]S.  Hirata,  S.  Ivanov,  R.  J.  Bartlett,  and  I.  Grabowski,                     theory to calculate accurate band structures with a quan-
+     Exact-exchange  time-dependent  density-functional  the-                            tum computer, J. Phys. Chem. Lett. 12, 8833 (2021).
+     ory for static and dynamic polarizabilities,Phys. Rev. A                      [70]K. Sasagane, F. Aiga, and R. Itoh, Higher-order response
+     71, 032507 (2005).                                                                  theory based on the quasienergy derivatives:  The deriva-
+[53]O. Christiansen, P. Jørgensen, and C. H¨attig, Response                              tion of the frequency-dependent polarizabilities and hy-
+     functions  from  fourier  component  variational  perturba-                         perpolarizabilities,J.  Chem.  Phys.                     99,  3738  (1993),
+     tion theory applied to a time-averaged quasienergy, Int.                            https://doi.org/10.1063/1.466123.
+     J. Quantum Chem. 68, 1 (1998).                                                [71]K. B. Wiberg, Y.-g. Wang, S. M. Wilson, P. H. Vaccaro,
+[54]T.  B. Pedersen and  H. Koch, Coupled cluster response                               and J. R. Cheeseman, Sum-over-states calculation of the
+     functions revisited, J. Chem. Phys. 106, 8059 (1997).                               speciﬁc  rotations  of  some  substituted  oxiranes,  chloro-
+[55]J. F. Stanton and R. J. Bartlett, The equation of motion                             propionitrile, ethane, and norbornenone, J. Phys. Chem.
+     coupled-cluster  method.  a  systematic  biorthogonal  ap-                          A 110, 13995 (2006).
+     proach to molecular excitation energies, transition prob-                     [72]F.  Mertins,  J.  Schirmer,  and  A.  Tarantelli,  Algebraic
+     abilities, and excited state properties,J. Chem. Phys.   98,                        propagator approaches and intermediate-state represen-
+     7029 (1993),https://doi.org/10.1063/1.464746.                                       tations.  ii.  the  equation-of-motion  methods  for  n,  n±1,
+[56]J.  Linderberg  and  Y.        ¨Ohrn,  Propagators  in  quantum                      and n±2 electrons, Phys. Rev. A 53, 2153 (1996).
+     chemistry  (John Wiley & Sons, 2004).                                         [73]B.   Weiner   and   O.   Goscinski,   Calculation   of   op-
+[57]A. Dreuw and M. Wormit, The algebraic diagrammatic                                   timal     generalized     antisymmetrized     geminal-power
+                                                                                                                                                             17
+
+     (projected—bardeen-cooper-schrieﬀer)    functions    and                            Fried,  C.  Gidney,  B.  Gimby,  P.  Gokhale,  T.  H¨aner,
+     their  associated  excitation  spectrum,  Phys.  Rev.  A 22,                        T. Hardikar, V. Havl´ıˇcek, O. Higgott, C. Huang, J. Izaac,
+     2374 (1980).                                                                        Z.  Jiang,  X.  Liu,  S.  McArdle,  M.  Neeley,  T.  O’Brien,
+[74]M.  Hodecker  and  A.  Dreuw,  Unitary  coupled  cluster                             B.  O’Gorman,  I.  Ozﬁdan,  M.  D.  Radin,  J.  Romero,
+     ground-and excited-state molecular properties, J. Chem.                             N.  P.  D.  Sawaya,  B.  Senjean,  K.  Setia,  S.  Sim,  D.  S.
+     Phys. 153, 084112 (2020).                                                           Steiger,   M.  Steudtner,   Q.  Sun,   W.  Sun,   D.  Wang,
+[75]S.  V.  Levchenko  and  A.  I.  Krylov,  Equation-of-motion                          F. Zhang, and R. Babbush, OpenFermion:  the electronic
+     spin-ﬂip  coupled-cluster  model  with  single  and  double                         structure package for quantum computers,Quantum Sci.
+     substitutions: Theory and application to cyclobutadiene,                            Technol. 5, 034014 (2020).
+     J. Chem. Phys. 120, 175 (2004).                                               [82]A.     Asthana,      H.     R.     Grimsley,      A.     Kumar,
+[76]J. Liu, A. Asthana, L. Cheng, and D. Mukherjee, Unitary                              V.    Abraham,    and    N.    J.    Mayhall,    Adapt-vqe:
+     coupled-cluster based self-consistent polarization propa-                           https://github.com/asthanaa/adapt-vqe, Github reposi-
+     gator theory:  A third-order formulation and pilot appli-                           tory  (2022).
+     cations, J. Chem. Phys. 148, 244110 (2018).                                   [83]R.  Sagastizabal,  X.  Bonet-Monroig,  M.  Singh,  M.  A.
+[77]J. Liu, Y. Fan, Z. Li, and J. Yang, Quantum algorithms                               Rol,  C.  C.  Bultink,  X.  Fu,  C.  H.  Price,  V.  P.  Os-
+     for electronic structures:  basis sets and boundary condi-                          troukh, N. Muthusubramanian, A. Bruno, M. Beekman,
+     tions,Chem. Soc. Rev.         51, 3263 (2022).                                      N.  Haider,  T.  E.  O’Brien,  and  L.  DiCarlo,  Experimen-
+[78]W.  Kutzelnigg,  K.  Shamasundar,  and  D.  Mukherjee,                               tal error mitigation via symmetry veriﬁcation in a vari-
+     Spinfree formulation of reduced density matrices, density                           ational quantum eigensolver,Phys. Rev. A     100, 010302
+     cumulants and generalised normal ordering, Mol. Phys.                               (2019).
+     108, 433 (2010).                                                              [84]K. Temme, S. Bravyi, and J. M. Gambetta, Error mitiga-
+[79]J.  Liu,  Z.  Li,  and  J.  Yang,  An  eﬃcient  adaptive  varia-                     tion for short-depth quantum circuits, Phys. Rev. Lett.
+     tional quantum solver of the schr¨odinger equation based                            119, 180509 (2017).
+     on reduced density matrices, J. Chem. Phys. 154, 244112                       [85]B. Koczor, Exponential error suppression for near-term
+     (2021).                                                                             quantum devices, Phys. Rev. X. 11, 031057 (2021).
+[80]Q.  Sun,  T.  C.  Berkelbach,  N.  S.  Blunt,  G.  H.  Booth,                  [86]A.  Kumar,  A.  Asthana,  C.  Masteran,  E.  F.  Valeev,
+     S. Guo, Z. Li, J. Liu, J. D. McClain, E. R. Sayfutyarova,                           Y. Zhang, L. Cincio, S. Tretiak, and P. A. Dub, Quantum
+     S. Sharma, et al., Pyscf:  the python-based simulations of                          simulation of molecular electronic states with a transcor-
+     chemistry  framework,  Wiley  Interdiscip.  Rev.  Comput.                           related hamiltonian:  Higher accuracy with fewer qubits,
+     Mol. Sci. 8, e1340 (2018).                                                          J. Chem. Theory Comput. 18, 5312 (2022).
+[81]J.   R.   McClean,   N.   C.   Rubin,   K.   J.   Sung,   I.   D.              [87]S. Hirata and M. Head-Gordon, Time-dependent density
+     Kivlichan,  X.  Bonet-Monroig,  Y.  Cao,  C.  Dai,  E.  S.                          functional  theory  within  the  tamm–dancoﬀ  approxima-
+                                                                                         tion,Chem. Phys. Lett.       314, 291 (1999).

@@ -1,0 +1,409 @@
+ Correlated valence bond state and its study of the spin-1/2 J1− J2 Antiferromagnetic
+                                          Heisenberg model on a square lattice
+
+                                                                 Ling  Wang1
+                             1Institute  for  Quantum  Information  and  Matter  and  Physics  Department,
+                                California  Institute  of  Technology,  Pasadena,  California  91125,  USA
+                                                         (Dated:  November 10, 2021)
+                  We propose a class of variational wavefunctions, namely the correlated valence bond states, for
+               the frustrated Hamiltonians in the paramagnetic phase.  This class of wavefunctions admits negative
+               amplitude and the same sublattice pairing when a bipartite lattice is considered, thus suﬀers from
+               the negative sign problem.  However if applied to small systems,  the sign problem is manageable
+               using the standard variational Monte Carlo method.  We optimize the wavefunctions for the J1−J2
+               Antiferromagnetic Heisenberg model on a square lattice in the coupling region J2/J1∈ [0.45 : 0.56]
+               for system sizesL = 4, 6, 8. To calculate the correlation functions and the order parameters for larger
+               systems, we make the extensive Monte Carlo samplings using the variational parameters optimized
+               at system size L = 8.  We ﬁnd that the paramagnetic phase is a gapless spin liquid in the entire
+               range of J2/J1∈ [0.45 : 0.56] with a gapless singlet excitation and a gaped triplet excitation.
+
+               PACS numbers:  75.10.Kt,75.10.Jm
+
+
+                    I.   INTRODUCTION                                       posed on the states on long cylinders found a diverging
+                                                                            dimer correlation length, and claimed a plaquette valence
+  TheJ1−J2 antiferromagnetic (AF) Heisenberg model                          bond solid (VBS) state as the ground state40.  These con-
+on a square lattice has attracted a lot of attention due to                 troversial results pose the question about the numerical
+its close relation to the disappearance of the AF order in                  convergence and the system size dependence41.
+high-Tc  superconducting  material1–5  and  its  possibility                   In  this  paper,  we  propose  a  novel  wavefunction  and
+of realizing the so called spin liquid state6–14.  The spin                 use the variational Monte Carlo (VMC) method to tackle
+liquids, deﬁned as lacking long range order and support-                    this system. As one knows, the key to a meaningful varia-
+ing strong quantum ﬂuctuation, have all the key proper-                     tional method is to have a good trial wavefunction.  Here,
+ties of the insulating state “nearby” to a superconduct-                    we take a resonating valence bond state approach.  The
+ing phase.  Hence a simple example of spin liquids,  the                    reasons  for  such  a  choice  are  the  following,  ﬁrst  of  all,
+resonating  valence  bond  (RVB)  state  was  proposed  to                  RVB states can describe a variety of phases including the
+describe high-Tc superconductivity1,2.  Spin liquids have                   spin liquids, the AF long range ordered states and the va-
+become the focus of research in modern condensed mat-                       lence bond solids15,19,20,42–47; second of all, recent devel-
+ter physics since the discovery of diﬀerent kinds of spin                   opment in PEPSs showed that a family of one parameter
+liquids in theory15–20.  Although the existence and sta-                    PEPSs  with  bond  dimension D  =  3,  which  described
+bility of spin liquids in realistic models and real material                the RVB state beyond the nearest neighbor pairing, can
+are still in question21–25.                                                 greatly lower the variational energy of this model com-
+                                                                            pared to that of the short range RVB state48.  We can
+  The  nature  of  the  ground  state  of  the J1− J2  AF                   imagine that with more build-in correlations and hence
+Heisenberg model in the intermediate coupling region has                    more variational parameters, the RVB states should ap-
+been debated6–12,16,17,26–39 for decades due to the highly                  proach the true ground state very well.
+frustrated nature of this model and is still a open ques-                      The simplest RVB ansatz on a bipartite lattice is the
+tion.    Recently,  several  numerical  works  revisited  this              valence bond amplitude product (AP) state,  where the
+model  using  novel  concept,  such  as  the  topological  en-              probability of having a valence bond of separation (x,y)
+tanglement entropy (TEE)13,  and new numerical tools,                       is independent of each other and is denoted as h(x,y)49.
+such as the projected entangled pair states (PEPSs)12,39.                   Consequently  the  bond  amplitudes h(x,y)  become  the
+Amazingly many of them have reached a consistent and                        variational  parameters  for  the  valence  bond  AP  states.
+the lowest ground state energy ever12–14,40, however their                  Simulations  based  on  this  variational  ansatz  has  been
+resulting ground states behave diversely.  A density ma-                    done43,44:  it was found that the amplitude h(1, 2) tends
+trix renormalization group (DMRG) study on long cylin-                      to be negative for J2/J1 ’ 0.4 in order to minimize the
+ders suggested a gaped Z2 spin liquids from the evidences                   energy within this variational subspace.  The place where
+of non-vanishing singlet and triplet gaps in the param-                     h(1, 2) changes sign signals the break down of the Mar-
+agnetic  phase  and  a  nonzero  TEE13.   The  Gutzwiller-                  shall’s sign rule50 and is very close to the proposed critical
+projected  BCS  wavefunction  study  indicated  a  gapless                  point where the AF long range order disappears.  It is in-
+spin  liquid  state  supported  by  the  existence  of  gapless             teresting to ask the question that does the onset of the
+triplet excitations at momenta (π, 0) and (0,π)14.  Most                    negative amplitude in the valence bond AP state indicate
+recently,  the  DMRG  study  with  SU(2)  symmetry  im-                     a phase transition to new states?  In this paper, we will
+                                                                                                                                                   2
+
+give our answer to this question from the correlated va-
+lence bond point of view.  Prior to our investigation, Lin
+et al.  introduced the so called correlated amplitude prod-
+uct (CAP) state, where an extra weight factor has been
+given to a pair of valence bonds47  in order to build the
+bond-bond  correlations  into  the  wavefunction,  however
+they have not yet applied the CAPs to the J1−J2  AF
+Heienberg model.  The goal of this paper is to simulate
+the ground state of theJ1−J2 AF Heisenberg model on
+square  lattice  using  the  correlated  valence  bond  states,
+whose deﬁnition will be clear in Sec II.
+  The  rest  of  this  paper  is  arranged  as  following:   in              FIG. 1:    On the left hand side of the reversible arrows, we
+Sec.  II,  we  deﬁne  the  correlated  valence  bond  states,                demonstrate  four  possible  short  bond  pairs  which  are  con-
+which have some similarity but are essentially diﬀerent                      nected  by  a  common  edge  in  the  lattice;  whereas  one  the
+from  the  CAPs47.   We  introduce  the  variational  Monte                  right hand side of the arrows, we show two other valence bond
+Carlo  method  and  the  optimization  strategy  for  this                   tilings of the four sites.  Blue dashed lines are the reference
+wavefunction in Sec. III. Upon optimization of the corre-                    edge.   The  ratios  mark  the  relative  amplitudes  of  the  short
+lated valence bond states by minimizing the ground state                     bonds and the correlated-bond-pairs in the wavefunction co-
+                                                                             eﬃcients.
+energies,  we  arrive  at  the  optimal  states.   In  Sec.  IV,
+We present the variational ground state energy and the
+ground  state  correlations  for  the  optimized  states.   In
+Sec. V, we discuss the advantages and limitation of this                        2.If  two  short  individual  bonds  are  sitting  next  to
+ansatz  and  conclude  for  the  nature  of  the  intermediate                      a common edge of the lattice, they are allowed to
+phase  of  the J1−J2  AF  Heisenberg  model  on  square                             quantum ﬂuctuate to any other valence bond tilings
+lattice.                                                                            on these four sites, and vice versa, as illustrated in
+                                                                                    Fig. 1. Each valence bond tiling of these four sites is
+                                                                                    associated with a amplitude marked as either 1, bi
+       II.   HAMILTONIAN AND THE TRIAL                                              or ci, where bi,ci (i = 1, 2, 3, 4) are the variational
+                      WAVEFUNCTION                                                  parameters.
+
+  The Hamiltonian of the J1−J2 AF Heisenberg model                              3.The  two  short  bonds  on  the  left  hand  side  of
+on a square lattice is given by                                                     the  reversible-arrow  in  Fig.  1  are  two  individual
+                       ∑                    ∑                                       bonds (uncorrelated), which can be randomly rear-
+             H =J1          Si· Sj +J2           Si· Sj,            (1)             ranged with all other uncorrelated short bonds into
+                       ⟨i,j⟩               ⟨⟨i,j⟩⟩                                  any  allowed  short  bond  product  state.   However
+where the ﬁrst summation runs over the NN pair⟨i,j⟩                                 the two correlated bonds together with the lattice
+and the second summation runs over the next NN (NNN)                                edge (in blue dash line) on the right hand side of
+pair⟨⟨i,j⟩⟩.                                                                        the reversible-arrow form a single object such that
+  An equal weight superposition of the short range RVB                              the  two  bonds  there  in  can  not  be  treated  inde-
+state  has  been  applied  as  a  trial  wavefunction  to  the                      pendently.   The  correlated-bond-pair  can  only  be
+ground  state  of  Hamiltonian  Eq.  (1)42,  but  the  varia-                       ﬂipped back to the two short bonds exactly shown
+tional energy is not good and it is nowhere close to the                            on the left hand side of the reversible-arrow.
+true  ground  state  at  any  coupling  ratio J2/J1.    One                  The  above  three  rules  together  form  a  statistical  me-
+step  forward  was  made  by  introducing  a  positive  am-                  chanic ensemble.  Before discussing the variational Monte
+plitude to an arbitrary ranged bipartite valence bond in                     Carlo  algorithm,  several  comments  are  along  the  line.
+the frame work of the valence bond AP states44; the re-                      We choose such a statistical ensemble as the trial wave-
+ported  best  thermodynamic  energy  at J2/J1  =  0.5  is                    function in order to address bond-bond correlations.  The
+EAP  =−0.49023(2) per site, which is still much higher                       amplitudes of the correlated-bond-pairs give extra factors
+than the DMRG studies40 and has left a lot of room for                       to the wavefunction coeﬃcients, and this ansatz goes be-
+improvement in the trial wavefunction.  Here we specu-                       yond the AP state.  The correlated-bond-pair amplitudes
+late that the bond-bond correlations may play a crucial                      serve as the variational parameters of the trial wavefunc-
+role than the individual long range bonds47.  Therefore,                     tion. We can easily translate this ansatz to a PEPS wave-
+we deﬁne a class of ansatze called the correlated valence                    function that describes qualitatively the same statistical
+bond states by a set of statistical rules:                                   ensemble.
+   1.Considering without the presence of the correlated                        We impose the translational and rotational symmetries
+       valence bond pairs, the ansatz is reduced to a short-                 to the wavefunction to reduce the number of variational
+       bond amplitude product state: the bond amplitude                      parameters.  This restriction is perfectly valid as long as
+       h(1, 0) =h(0, 1) = 1 and otherwise 0.                                 we work with ﬁnite size systems.  There are four distinct
+                                                                                                                                                  3
+
+                                                                            here⟨β|α⟩ is the overlap matrix element.  If both the co-
+                                                                            eﬃcientsψC(α) and the overlap matrix elements⟨β|α⟩ are
+                                                                            positive deﬁnite, we could use the standard valence bond
+                                                                            MC method43.  However our valence bond conﬁguration
+                                                                            |α⟩ allows valence bonds of the same sublattice pairing,
+                                                                            therefore the overlap matrix elements can be negative; in
+                                                                            addition,  the  correlated-bond-pair  amplitudes  can  take
+                                                                            negative values, which means the coeﬃcients ψC(α)  can
+                                                                            be  negative  too.   Thus  our  wavefunction  encounters  a
+                                                                            negative  sign  problem.   We  can  treat  it  in  a  standard
+                                                                            way by rewriting Eq. (3) as
+FIG. 2:  (a) The singlet sign convention for the wavefunction.                                        ∑
+(b) A transition graph for calculation of the overlap matrix                        ⟨Ψ| ˆO|Ψ⟩           C(α)C(β)|WC(α)C(β)|Sgn(W )Oαβ∑
+element⟨β|α⟩.   The  arrows  marked  for|α⟩  (in  black  lines)                                         ∑     C(α)C(β)|WC(α)C(β)|
+align with the sign convention, whereas for|β⟩ (in gray lines)                        ⟨Ψ|Ψ⟩     =         C(α)C(β)|WC(α)C(β)|Sgn(W )∑
+anti-align with the sign convention. ⟨β|α⟩ = (−1)nv2nl−N2 ,                                                   C(α)C(β)|WC(α)C(β)|
+wherenv is the number of arrows that violate the direction of                                    ≡ ⟨Sgn(W )Oαβ⟩|W|
+the ﬂow andnl is the number of loops in the transition graph.                                           ⟨Sgn(W )⟩|W|  ,                        (6)
+
+                                                                            where  Sgn(W )  denotes  the  sign  of  the  weight  Eq.  (4).
+arrangements of two short bonds that are connected by a                     We sample using the absolute value|WC(α)C(β)| (abbre-
+common lattice edge, as illuminated in Fig. 1, therefore                    viated as|W|) as the importance weight.  The operator
+eight  diﬀerent  correlated-bond-pairs  whose  amplitudes                   expectation value can be obtained by taking the ratio of
+are  denoted  by b1,b2,b3,b4  and c1,c2,c3,c4.   Hereafter,                 ⟨Sgn(W )Oαβ⟩|W| and⟨Sgn(W )⟩|W|.
+we  use  the  word  “correlated-bond-pair”  and  its  ampli-                   We  now  explain  how  to  calculate  the  overlap  matrix
+tude interchangeably.  Given these clariﬁcations, we can                    element⟨β|α⟩ and how to count the sign in Sgn(W ).  We
+write the trial wavefunction as following                                   ﬁx the sign convention for any valence bond in|α⟩:  for
+                                                                            the  AB  sublattice  pairing,  the  direction  of  the  valence
+                    4∏       4∏                                             bond is always pointing from the A sublattice to the B
+     |Ψ⟩ = ∑           bnbii    cncii |α⟩≡ ∑      ψC(α)|α⟩,      (2)        sublattice;  whereas  for  the  same  sublattice  pairing,  we
+             C(α)i=1        i=1             C(α)                            refer to the signs drawn in Fig. 2(a) as the convention.
+where C(α) is a compact pack of individual short bonds                      Given|α⟩ and|β⟩, the overlap matrix element for a tran-
+and correlated-bond-pairs on a lattice which produce a                      sition graph is (−1)nv2nl−N2 , where nl  is the number of
+valence  bond  tiling  conﬁguration |α⟩, nbi  (nci)  is  the                loops in the transition graph andnv is the number of sin-
+number ofbi (ci) in a compact packC(α).  Note that dif-                     glets that violate the direction of ﬂow that is arbitrarily
+ferent packingC(α) can generate the same valence bond                       chosen for each loop in the transition graph.  An exam-
+tiling conﬁguration|α⟩.                                                     ple of the transition graph is shown in Fig. 2(b).  Here
+                                                                            2−N/2  is  a  normalization  constant,  since  the  maximum
+                                                                            number  of  loops  in  a  transition  graph  is N/2.   The  to-
+    III.   THE VARIATIONAL MONTE CARLO                                      tal number of minus sign factors in the coeﬃcient ψC(α)
+                            METHOD                                          depends on the sign convention and the signs of the vari-
+                                                                            ational  parameters bi,ci.   Putting  all  signs  together  we
+  In this section, we ﬁrst brieﬂy describe the variational                  have Sgn(W) = Sgn(ψα)Sgn(ψβ)Sgn(⟨β|α⟩).
+valence bond Monte Carlo method, followed by the op-                           Next, we explain how to calculate the operator matrix
+timization method used to determine the optimal varia-                      element Oαβ.   Since  the  singlet  product  states|α⟩,|β⟩
+tional parameters.                                                          appear on both the numerator and the denominator, we
+  Given a variational wavefunction|Ψ⟩, the expectation                      can  choose  any  singlet  sign  convention  we  want  (those
+value of any operator  ˆO is written as                                     sign  factors  will  cancel  if  otherwise  choose  a  diﬀerence
+                          ∑                                                 sign convention). For any transition graph, we choose one
+           ⟨Ψ| ˆO|Ψ⟩         C(α)C(β)WC(α)C(β)Oαβ                           such that every loop hasA′B′A′B′···A′B′ structure, i.e.
+             ⟨Ψ|Ψ⟩   =       ∑                                              we choose the sign to be always pointing from A′ to B′.
+                                C(α)C(β)WC(α)C(β)  ,         (3)            Here  we  use A′,B′  to  diﬀerentiate  the A,B  sublattices
+with the importance sampling weight deﬁned as                               of  the  original  lattice  bipartition,  and A′  and B′  only
+                WC(α)C(β) =ψC(β)ψC(α)⟨β|α⟩,                (4)              have a relative meaning within each loop.  Therefore all
+                                                                            operator expectation values can be evaluated using the
+and the operator matrix element deﬁned as                                   same formulas as in the Ref.41  with the replacement of
+                                                                            A (B) by A′ (B′).
+                         Oαβ =⟨β| ˆO|α⟩                                        The MC sampling of wavefunction Eq. (2) takes two
+                                    ⟨β|α⟩ ,                           (5)   types  of  update.   The  ﬁrst  type  of  update  is  the  local
+                                                                                                                                                   4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                            FIG. 4:  The ground state energy error per site for the 4× 4
+                                                                            (green  circle),  6× 6  (green  dots) and  8× 8  (blue  triangles)
+                                                                            lattices, here the reference ground state energies for the 8× 8
+                                                                            lattice are taken from the DMRG results in Ref.40. Red square
+                                                                            is a comparison to the projected fermionic BCS wavefunction
+                                                                            for a 6× 6 lattice without Lanczos projection step14.
+FIG.  3:   Optimized  variational  parameters  for  system  sizes
+L  =  4, 6, 8  with  coupling  strength J2/J1 ∈  [0.45  :  0.56].
+Parmeters not shown here are optimized close to 0.
+                                                                            and update them according to43
+                                                                                                                           ((∂⟨E⟩)       )
+update.  We begin by randomly selecting a link from the                         a(t + 1) =a(t)−rδ(t + 1)× sign                   ∂a         ,     (8)
+lattice, one of the following cases will happen:                                                                                        t
+   1.if  the  link  is  not  occupied  by  any  singlets  and  it           where t  is  the  iteration  index, r  is  a  random  number
+       sits beside two individual short bonds, propose to                   r∈ [0, 1), and δ(t) = 0.01/t until the energy converges.
+       ﬂip randomly to one of the correlated-bond-pairs or                  The function formδ(t) is chosen heuristically43.  The op-
+       stay unchanged with the corresponding probability;                   timization results and correlation functions will be pre-
+                                                                            sented in the next section.
+   2.if the link belongs to a correlated-bond-pair and is
+       exactly sitting on the reference edge in blue dashed
+       lines in Fig. 1, propose to ﬂip to the two individ-                            IV.   THE VARIATIONAL RESULTS
+       ual short bonds or stay unchanged with the corre-
+       sponding probability;                                                   We present the well optimized variational parameters
+   3.for any other cases, abandon such a choice and it-                     for the wavefunction Eq. (2) for system sizesL = 4, 6, 8 at
+       erate.                                                               J2/J1∈ [0.45 : 0.56] in Fig. 3.  We ﬁnd strong size depen-
+                                                                            dence for the optimized variational parameters b1,b3,b4.
+If a local update is proposed, we accept or reject this lo-                 However,  parameters b2,c2  have  less  size  dependence.
+cal update with probabilityP  = min[2n′l−nl, 1], wheren′l                   Other parameters that are not shown in Fig. 3 are opti-
+is the number of loop in the trial transition graph.  The                   mized close to zero.  The absolute energy error per site
+second type of update is the loop update.  We randomly                      ∆E(L,J2) for sizesL = 4, 6 compared with the exact di-
+construct an allowed loop of alternating individual short                   agonalization (ED) results10 and for sizeL = 8 compared
+bonds and vacant lattice links, then we shift all individ-                  with the DMRG results40 are presented in Fig. 4. The ab-
+ual short bonds on that loop by one lattice space.  This                    solute errors are small, e.g., ∆E(4, 0.55J1)∼ 1.5×10−3J1
+rearrangement can always be proposed with probability                       and  ∆E(6, 0.55J1)∼  3× 10−3J1.   For  comparison,  we
+1, since all individual short bond have equal amplitudes,                   draw the Gutzwiller-projected BCS wavefunction results
+and it will keep all the correlated-bond-pairs untouched.                   without  Lanczos  projection14  in  the  same  frame:   at
+The loop update is accepted or rejected with probability                    L  =  6,J2  =  0.55J1,  our  absolute  energy  error  is  lower
+P  = min[2n′l−nl, 1] deﬁned above.                                          by about 40%.
+  We  use  variational  MC  to  calculate  the  derivative  of                 We take the optimized parameters from size L = 8 to
+the energy with respect to a variational parametera (a∈                     calculate the order parameters and the correlation func-
+{bi,ci}) as                                                                 tions for system sizes L > 8 until the average signs are
+                                                                            no longer manageable, because optimizing variational pa-
+                  ∂⟨E⟩                                                      rameters forL> 8 becomes not feasible.  We assume that
+                    ∂a   =⟨naa E⟩−⟨naa⟩⟨E⟩,                  (7)            the  correlation  functions  at  larger  sizes  will  not  be  too
+                                                                                                                                                  5
+
+                                                                            scale as M 2∼ 1/L2, which is expected for the exponen-
+                                                                            tially  decaying  spin  correlation  function  Eq.  (10).   The
+                                                                            dimer  order  parameter  follows  a  power  law  decay  with
+                                                                            system  size  as D2 ∼  1/Lβ  where β ≈  1.   Therefore,
+                                                                            we ﬁnd a  critical phase that has gapless singlet excita-
+                                                                            tions  and  gaped  triplet  excitations  within  the  range  of
+                                                                            J2/J1∈ [0.45 : 0.56].
+                                                                               We next make some connections to the results given by
+                                                                            previous work.  A large optimal parameter b1  is consis-
+                                                                            tent with the results of an enhanced spin-spin correlation
+                                                                            along thex andy axes shown in Ref.44.  A negative opti-
+                                                                            mal parameter b2 is consistent with the result of having
+                                                                            negative h(1, 2) in the simulation using an AP product
+                                                                            state43,44.  Our variational term c2  generates conﬁgura-
+                                                                            tion of parallel diagonal bond pair.  The parallel diagonal
+                                                                            bond pairs together with the short bonds, if contribute
+                                                                            with equal weights to the resonating wavefunction on a
+                                                                            square lattice, will give a Z2 spin liquid state20. Our opti-
+                                                                            mized wavefunction, which contains both the parallel di-
+                                                                            agonal bonds and the short bonds, does not behave like a
+                                                                            Z2 spin liquid, although it deviates from the special point
+                                                                            of equal weights superposition deﬁned in Ref.20.  We need
+                                                                            to do further investigation to answer why it fails to be a
+FIG. 5:  (a) The sublattice magnetization and (b) the dimer                 Z2 spin liquid.  The optimal parameter b3 at system size
+order  parameter  as  a  function  of  system  size  at J2/J1  =            L = 8 grows rapidly as a function ofJ2, whose eﬀect is to
+0.45, 0.5, 0.55  in  a  log-log  plot.   Power  law  functions M 2 ∼        increase the dimer-dimer correlation.  However given this
+1/Lα, D2∼ 1/Lβ  have been ﬁtted to the points for L≥ 10.                    optimized parameter strength, the eﬀect ofb3 will not in-
+                                                                            duce a quantum phase transition from a critical phase to
+                                                                            the VBS phase as predicted in Ref40, because the latter
+sensitive  to  the  variational  parameters  as  long  as  they             phase requires a very large value in b347.
+are within a reasonable range from the optimal values.                         Let us turn to the question that we asked earlier:  does
+  Let us ﬁrst deﬁne a set of order parameters.  The sub-                    a  negative  amplitude h(2, 1)  in  an  AP  state  indicate  a
+lattice magnetization is written as                                         phase transition?  From our example, the answer seems
+                                    ∑                                       to  be  NO.  The  critical  phase  presented  in  our  work  is
+                       M 2 =  1         C(r),                         (9)   simply a result of muting all the long range bonds in the
+                                N    r                                      AP state, as one increase the weights ofb2 andc2 from 0,
+                                                                            there are no signs of a phase transition from the critical
+where r  =  (x,y), C(r)  is  the  spin  correlation  function,              phase to either Z2 or VBS states.  Therefore we conclude
+and it is deﬁned as                                                         that the negative amplitudeh(2, 1) along in an AP state
+                                      N∑                                    could not trigger a phase transition.
+               C(r) = (−1)x+yN           Sri· Sri+r.             (10)
+                                     i=1
+                                                                                                  V.   CONCLUSION
+The dimer order parameter is deﬁned as
+                         D2 =D2x +D2y,                          (11)           Using the correlated valence bond state, we minimized
+                                                                            the ground state energy of theJ1−J2 antiferromagnetic
+where                                                                       (AF) Heisenberg model on a square lattice for a coupling
+                             N∑                                             ratio J2/J1∈ [0.45 : 0.56] by turning a few correlated-
+              Dx  =   1         (−1)xiSri· Sri+ex,             (12)         bond-pair amplitudes.  The energies are consistent with
+                        N     i                                             the exact diagonalization (ED) results on the 4× 4 and
+                             N∑                                             6×6 tori10 and the density matrix renormalization group
+              Dy  =   1         (−1)yiSri· Sri+ey,             (13)         (DMRG) results on the 8×8 torus40.  We applied the op-
+                        N     i                                             timal variational parameters from the 8×8 system to the
+                                                                            larger tori and studied their correlation functions using
+and ex = (1, 0), ey = (0, 1).                                               the valence bond Monte Carlo (MC) sampling method.
+  The sublattice magnetization and the dimer order pa-                      We found that within the optimized phase, the Neel or-
+rameter are presented in log-log plots in Fig. 5.  The sub-                 der parameter scales as the inverse of the volume, and the
+lattice magnetization at couplingsJ2/J1 = 0.45, 0.5, 0.55                   dimer  order  parameter  describing  the  columnar  or  pla-
+                                                                                                                                                         6
+
+quette valence bond solid (VBS) phases follows a power                          which one is the true ground state with the intermediate
+law decay with the system size L approximately as 1/L.                          coupling strength.
+These correlation functions indicate a critical phase with                         Acknowledgment– We thank J. Richter for providing us
+gapless singlet excitations and gaped triplet excitations                       the ED results.  We would like to thank O. Motrunich, F.
+in the entire range of J2/J1∈ [0.45 : 0.56].  Due to the                        Verstraete, K. Beach, A. Sandvik, Z.-C. Gu, S.-S. Gong,
+negative sign problem, we can not optimize even larger                          W.-J.  Hu  for  useful  discussion.   The  author  especially
+systems  or  further  increase  the  number  of  variational                    thanks  O.  Motrunich  for  reading  and  giving  comments
+parameters,  such  as  turn  on  the  individual  long  range                   on the manuscript.  This work was supported by the In-
+bonds.  Our simulation provide insights of how and when                         stitute  for  Quantum  Information  and  Matter,  an  NSF
+the critical phase can turn into a VBS or a Z2 spin liquid.                     Physics Frontiers Center with support of the Gordon and
+However  with  the  current  results,  we  can  not  conclude                   Betty Moore Foundation through Grant GBMF1250.
+
+
+
+
+
+
+
+ 1  P. W. Anderson, Resonating Valence Bonds:  A new kind                       16  X.-G. Wen, F. Wilczek and A. Zee, Chiral Spin States and
+   of Insulator?, Mat. Res. Bull. 8, 153 (1973).                                   Superconductivity, Phys. Rev. B 39, 11413(1989).
+ 2  P.  W.  Anderson,  The  Resonating  Valence  Bond  State                    17  X.-G.  Wen, Mean Field Theory of Spin Liquid States with
+   in  La2CuO4  and  Superconductivity,  Science  235,  4793                       Finite Energy Gaps and Topological Order, Phys. Rev. B
+   (1987).                                                                         44, 2664 (1991).
+ 3  M. Inui, S. Doniach and M. Gabay, Doping dependence of                      18  N.  Read  and  S.  Sachdev,  Large-N  expansion  for  frus-
+   antiferromagnetic correlations in high-temperature super-                       trated  quantum  antiferromagnets,  Phys.  Rev.  Lett.  66,
+   conductors, Phys. Rev. B 38, 6631 (1988).                                       1773 (1991).
+ 4  K.   B.   Lyons,   P.   A.   Fleury,   L.   F.   Schneemeyer   and          19  R. Moessner and S. L. Sondhi, Resonating Valence Bond
+   J. V. Waszczak, Spin Fluctuations and Superconductivity                         Phase  in  the  Triangular  Lattice  Quantum  Dimer  Model,
+   in Ba2YCu3O6+δ, Phys. Rev. Lett. 60, 732 (1988).                                Phys. Rev. Lett. 86, 1881 (2001).
+ 5  P. A. Lee, N.   Nagaosa and X. G.   Wen, Doping a Mott                      20  Hong   Yao,    and   S.   A.   Kivelson,    Exact   Spin   Liq-
+   insulator:  Physics of high-temperature superconductivity,                      uid   Ground   States   of   the   Quantum   Dimer   Model
+   Phys. Mod. Phys. 78, 17 (2006).                                                 on    the    Square    and    Honeycomb    Lattices,    (2011),
+ 6  P. Chandra and B.   Doucot, Possible spin-liquid state at                      arXiv:1112.1702(unpublished).
+   large S for the frustrated square Heisenberg lattice, Phys.                  21  J.  S.  Helton,  K.  Matan,  M.  P.  Shores,  E.  A.  Nytko,
+   Rev. B 38, 9335 (1988).                                                         B. M. Bartlett, Y. Yoshida, Y. Takano, A. Suslov, Y. Qiu,
+ 7  F.  Figueirido,  A.    Karlhede,  S.    Kivelson,  S.    Sondhi,               J.-H.  Chung,  D.  G.  Nocera  and  Y.  S.  Lee,  Spin  Dy-
+   M.   Rocek and D. S.   Rokhsar,  Exact diagonalization of                       namics  of  the  Spin-1/2  Kagome  Lattice  Antiferromagnet
+   ﬁnite frustrated spin-1/2 Heisenberg models, Phys. Rev. B                       ZnCu3(OH)6Cl1, Phys. Rev. Lett. 98, 107204 (2007).
+   41, 4619 (1990).                                                             22  S. Yamashita, Y. Nakazawa, M. Oguni, Y. Oshima, H. No-
+ 8  H. J.  Schulz, T. A. L.  Ziman and D.  Poilblanc, Magnetic                     jiri, Y. Shimizu, K. Miyagawa and K. Kanoda, Thermody-
+   Order  and  Disorder  in  the  Frustrated  Quantum  Heisen-                     namic properties of a spin-1/2 spin-liquid state in aκ-type
+   berg  Antiferromagnet  in  Two  Dimensions,  J.  Phys.  I 6,                    organic salt, Nature Physics 4, 459 (2008).
+   675 (1996).                                                                  23  M.   Yamashita,   N.   Nakata,   Y.   Senshu,   M.   Nagata,
+ 9  L. Capriotti, F.  Becca, A.  Parola and S.  Sorella, Resonat-                  H. M. Yamamoto, R. Kato, T. Shibauchi and Y. Matasuda,
+   ing Valence Bond Wave Functions for Strongly Frustrated                         Highly Mobile Gapless Excitations in a Two-Dimensional
+   Spin Systems, Phys. Rev. Lett. 87, 097201 (2001).                               Candidate   Quantum   Spin   Liquid,   Science  328,   1246
+10  J. Richter and J.  Schulenburg, The spin-1/2J1-J2 Heisen-                      (2010).
+   berg antiferromagnet on the square lattice:  Exact diago-                    24  Simeng Yan,  D. A. Huse,  and S. R.   White,  Spin-Liquid
+   nalization for N=40 spins, Eur. Phys. J. B 73, 117 (2010).                      Ground State of the S = 1/2 Kagome Heisenberg Antifer-
+11  T. Li, F. Becca, W. Hu and S. Sorella, Gapped spin-liquid                      romagnet, Science 332, 1173 (2011).
+   phase in the J1-J2 Heisenberg model by a bosonic resonat-                    25  S. Depenbrock, I. P. McCulloch and U. Schollwock, Nature
+   ing valence-bond ansatz , Phys. Rev. B 86, 075111 (2012).                       of  the  Spin  Liquid  Ground  State  of  the  S=1/2  Kagome
+12  L.  Wang,  Z.-C.  Gu,  F.  Verstraete  and  X.-G.  Wen,  Spin-                 Heisenberg Model , Phys. Rev. Lett. 109, 067201 (2012).
+   liquid phase in spin-1/2 square J1−J2 Heisenberg model:                      26  M.  P.  Gelfand,  R.  R.  P.  Singh  and  D.  A.  Huse,  Zero-
+   A tensor product state approach , (2011), arXiv:1112.3331                       temperature ordering in two-dimensional frustrated quan-
+   (unpublished).                                                                  tum Heisenberg antiferromagnets, Phys. Rev. B 40, 10801
+13  H.-C.  Jiang,  H.  Yao  and  L.  Balents,  Spin  liquid  ground                (1989).
+   state  of  the  spin-1/2  square J1− J2  Heisenberg  model,                  27  A.  V.  Chubukov  and  Th.  Jolicoeur,  Dimer  stability  re-
+   Phys. Rev. B 86, 024424 (2012).                                                 gion in a frustrated quantum Heisenberg antiferromagnet,
+14  W.-J. Hu, F. Becca, A. Parola and S. Sorella, Direct ev-                       Phys. Rev. B 44, 12050 (1991).
+   idence  for  a  gapless  Z2  spin  liquid  by  frustrating  Ne  el           28  P. Chandra, P. Coleman and A. I. Larkin, Ising Transition
+   antiferromagnetism, Phys. Rev. B 88, 060402(R) (2013).                          in Frustrated Heisenberg Models, Phys. Rev. Lett. 64, 88
+15  V.  Kalmeyer  and  R.  B.  Laughlin,  Equivalence  of  the                     (1990).
+   resonating-valence-bond   and   fractional   quantum   Hall                  29  S. Sachdev and R. N. Bhatt, Bond-operator representation
+   states, Phys. Rev. Lett. 59, 2095 (1987).                                       of quantum spins:  Mean ﬁeld theory of frustrated quan-
+                                                                                                                                                             7
+
+   tum Heisenberg antiferromagnets, Phys. Rev. B 41, 9323                             Phase  Diagram  in  the  Spin-1/2 J1J2  Square  Heisenberg
+   (1990).                                                                            Model, Phys. Rev. Lett. 113, 027201 (2014).
+30  E.   Dagotto  and  A.   Moreo,  Phase  diagram  of  the  frus-                41  A.  W.  Sandvik,  Finite-size  scaling  and  boundary  eﬀects
+   trated  spin-1/2  Heisenberg  antiferromagnet  in  2  dimen-                       in two-dimensional valence-bond solids, Phys. Rev. B 85,
+   sions, Phys. Rev. Lett. 63, 2148 (1989).                                           134407 (2012).
+31  H.  J.   Schulz  and  T.  A.  L.   Ziman,  Finite-Size  Scaling               42  D. Poilblanc, N. Schuch, D. P`erez-Garc´ıa and J. I. Cirac,
+   for the Two-Dimensional Frustrated Quantum Heisenberg                              Topological  and  Entanglement  Properties  of  Resonating
+   Antiferromagnet, Europhys. Lett. 18, 355 (1992).                                   Valence  Bond  wavefunctions,  Phys.  Rev.  B  86,  014404
+32  T.    Einarsson  and  H.  J.    Schulz,  Direct  calculation  of                  (2012).
+   the spin stiﬀness in theJ1-J2 Heisenberg antiferromagnet,                      43  J. Lou and A. W. Sandvik Variational ground states of two-
+   Phys. Rev. B 51, 6151 (1995).                                                      dimensional  antiferromagnets  in  the  valence  bond  basis,
+33  L. Capriotti and S.  Sorella, Spontaneous Plaquette Dimer-                        Phys. Rev. B 76, 104432 (2007).
+   ization in theJ1-J2 Heisenberg Model, Phys. Rev. Lett. 84,                     44  X.  Zhang  and  K.  S.  D.  Beach  Resonating  valence  bond
+   3173 (2000).                                                                       trial wave functions with both static and dynamically de-
+34  J.  Sirker,  Z.   Weihong,  O.  P.   Sushkov  and  J.   Oitmaa,                   termined Marshall sign structure, Phys. Rev. B 87, 094420
+   J1-J2  model:   First-order  phase  transition  versus  decon-                     (2013).
+   ﬁnement of spinons, Phys. Rev. B 73, 184420 (2006).                            45  A.  F.  Albuquerque  and  F.  Alet,  Critical  correlations  for
+35  R.  Darradi,  O.    Derzhko,  R.    Zinke,  J.    Schulenburg,                    short-range valence-bond wavefunctions on the square lat-
+   S. E.  Kr¨uger and J.  Richter, Ground state phases of the                         tice, Phys. Rev. B 82, 180408R (2010).
+   spin-1/2 J1-J2  Heisenberg antiferromagnet on the square                       46  Y.  Tang,  A.  W.  Sandvik  and  C.  L.  Henley,  Properties
+   lattice: A high-order coupled cluster treatment, Phys. Rev.                        of resonating valence bond spin liquids and critical dimer
+   B 78, 214415 (2008).                                                               models, Phys. Rev. B 84, 174427 (2011).
+36  K. S. D. Beach,  Master equation approach to computing                        47  Y.-C. Lin, Y. Tang, J. Lou and A. W. Sandvik, Correlated
+   RVB bond amplitudes, Phys. Rev. B 79, 224431 (2009).                               valence-bond states, Phys. Rev. B 86, 144405 (2012).
+37  M. Mambrini, A.  L¨auchli, D.  Poilblanc and F.  Mila, Pla-                   48  L. Wang, D. Poilblanc, Z.-C. Gu, X.-G. Wen and F. Ver-
+   quette  valence-bond  crystal  in  the  frustrated  Heisenberg                     straete, Constructing a Gapless Spin-Liquid State for the
+   quantum antiferromagnet on the square lattice, Phys. Rev.                          Spin-1/2 J1−J2  Heisenberg Model on a Square Lattice,
+   B 74, 144422 (2006).                                                               Phys. Rev. Lett. 111, 037202 (2013).
+38  M. Arlego and W.  Brenig, Plaquette order in theJ1-J2-J3                      49  S. Liang, B. Doucot and P. W. Anderson, Some New Varia-
+   model: Series expansion analysis, Phys. Rev. B 78, 224415                          tional Resonating-Valence-Bond-Type Wave Functions for
+   (2008).                                                                            the  Spin-1/2  Antiferromagnetic  Heisenberg  Model  on  a
+39  V.  Murg,  F.  Verstraete  and  J.  I.   Cirac,  Exploring  frus-                 Square Lattice, Phys. Rev. Lett. 61, 365 (1988).
+   trated spin systems using projected entangled pair states,                     50  W.                  Marshall,                      Antiferromagnetism,
+   Phys. Rev. B 79, 195119 (2009).                                                    Proc. R. Soc. Lond. Ser. A 232, 48 (1955).
+40  S.-S.  Gong,  W.  Zhu,  D.  N.  Sheng,  O.  I.  Motrunich  and
+   M. P. A. Fisher, Plaquette Ordered Phase and Quantum

@@ -1,0 +1,1272 @@
+ Correlation-Enhanced Neural Networks as Interpretable Variational Quantum States
+
+                   Agnes Valenti,1  Eliska Greplova,1, 2  Netanel H. Lindner,3  and Sebastian D. Huber1
+                              1Institute  for  Theoretical  Physics,  ETH  Zurich,  CH-8093,  Switzerland
+               2Kavli Institute of Nanoscience,  Delft University of Technology,  2600 GA Delft,  The Netherlands
+                                        3Physics  Department,  Technion,  3200003  Haifa,  Israel
+                                                           (Dated:  March 10, 2021)
+                  Variational methods have proven to be excellent tools to approximate ground states of complex
+               many body Hamiltonians.  Generic tools like neural networks are extremely powerful, but their
+               parameters  are  not  necessarily  physically  motivated.   Thus,  an  eﬃcient  parametrization  of  the
+               wave-function can become challenging.  In this letter we introduce a neural-network based variational
+               ansatz that retains the ﬂexibility of these generic methods while allowing for a tunability with respect
+               to the relevant correlations governing the physics of the system.  We illustrate the success of this
+               approach on topological, long-range correlated and frustrated models.  Additionally, we introduce
+               compatible variational optimization methods for exploration of low-lying excited states without
+               symmetries that preserve the interpretability of the ansatz.
+
+
+  Studying many-body systems beyond analytically solv-                      sought-after wave function is not ensured.  As a conse-
+able Hamiltonians is a formidable challenge due to the                      quence, an exponential number of parameters might be
+exponential  growth  of  the  Hilbert  space  size  with  the               required to obtain high-accuracy wave-functions [35].  Es-
+number of particles.  While quantum Monte Carlo meth-                       pecially for applications such as the study of (topological)
+ods  oﬀer  an  unbiased  solution  to  that  challenge,  they               quantum  phase  transitions  or  identiﬁcation  of  excited
+are not applicable to systems exhibiting the notorious                      states,  this exponential scaling represents a signiﬁcant
+sign problem [1–3].  For models where numerically exact                     challenge.
+methods are not available, we can resort to variational                        Here we propose a novel variational ansatz that com-
+methods:  a clever parametrization of trial wave-functions                  bines advantages of both physically motivated and generic
+allows to capitalize on physical intuition.  This approach                  variational methods while, at the same time, combating
+has led to scientiﬁc breakthroughs such as the Bardeen-                     their limitations.  In particular, we design a neural net-
+Cooper-Schrieﬀer theory of superconductivity [4].  More                     work variational ansatz that is explicitly customizable to
+sophisticated approaches were developed based on the                        the form of the interactions in the considered system.  We
+same  principle  of  using  knowledge  about  the  system’s                 extend the energy functional describing an RBM by intro-
+physics to obtain an accurate parametrization.  Exam-                       ducing coupling terms reﬂecting physical intuition.  These
+ples include Slater-Jastrow [5, 6] or Gutzwiller-projected                  coupling terms correspond to correlations governing the
+wave functions [2, 7–11].  While these ans¨atze are able                    physics of the system under consideration.  Inclusion of
+to represent also highly correlated states parametrized in                  such correlators leads to a signiﬁcant increase in precision
+an interpretable way, their simplicity comes with limited                   and ﬂexibility of neural nets, while keeping the number
+variational freedom.                                                        of optimizable parameters minimal.  In particular, this
+  Instead of starting from a system-speciﬁc wave function,                  correlated RBM (cRBM) allows us to study topological
+other more universal approaches have been developed that                    phase transitions as well as long-range correlated mod-
+rely on a generic parametrization of a sub-manifold of the                  els that are outside the reach of quantum Monte Carlo
+Hilbert-space.  Typically, the size of the spanned sub-space                methods.  We show that cRBMs can capture ground and
+is controlled via a tuning parameter determining the num-                   low-energy excited states equally well:  we formulate a
+ber of optimizable variables and thereby the wave-function                  variational approach to obtain excited states without sym-
+accuracy.  An example of this class are tensor network                      metries that does not modify the structure of the ansatz
+states, that span a submanifold of the Hilbert space deter-                 and thus preserves the interpretablity of the variational
+mined by speciﬁc entanglement properties [12–15].  More                     wavefunction.
+recently, neural-network based variational ans¨atze have                       In this manuscript we demonstrate the power of the
+been brought forward, providing a ﬂexible wave-function                     cRBM  variational  ansatz  by  providing  a  complete  de-
+ansatz not limited by entanglement or dimensionality [16].                  scription  of  the  phase  diagram  of  a  model  showcasing
+Proposed architectures include Restricted Boltzmann Ma-                     topological transitions:  Kitaev’s toric model in the pres-
+chines (RBMs) [16] or feed-forward (convolutional) neural                   ence of magnetic ﬁelds [36–40].  We further demonstrate
+networks [17–20].  Neural network ans¨atze have been suc-                   the interpretability of our ansatz by linking the improved
+cessfully applied to a range of diﬀerent bosonic as well as                 accuracy of the correlation functions to the customized
+fermionic systems [19, 21–34].  While in principle highly                   physical  extension  of  the  energy  functional  on  a  long-
+expressive and eﬃciently trainable, previously proposed                     range correlated model, the transverse ﬁeld Ising model
+neural  network  architectures  suﬀer  from  the  fact  that                at criticality.  Finally, we evaluate the performance of the
+their parameters are often not physically motivated or                      ansatz on the antiferromagnetic Heisenberg model on a
+interpretable, such that an eﬃcient representation of the                   triangular lattice.  In particular, we show that introduc-
+                                                                                                                                                 2
+
+                                                                           by using either approximate methods such as advanced
+                                                                           perturbation theory or by resorting to a speciﬁc class of
+                                                                           variational wave functions in the form of inﬁnite projected
+                                                                           entangled pair states [41, 42, 45].  In what follows, we show
+                                                                           that the cRBM ansatz is able to capture the complete
+                                                                           phase diagram.
+                                                                              cRBM structure.  We introduce our proposed family of
+                                                                           variational wave functions and highlight the diﬀerences
+                                                                           to existing approaches.  After exposing how to tailor the
+                                                                           ansatz to a speciﬁc problem at hand we elaborate on how
+                                                                           to determine the variational parameters.
+                                                                              We consider a system ofN  spin-1/2 degrees of freedom.
+FIG. 1.  Left:  Conceptual phase diagram of the toric code.                In  Ref.   16,  Carleo  and  collaborators  have  introduced
+The red arrows show ﬁeld directions in which we probed the                 RBMs as a variational ansatz for such a system
+
+diagram and the coordinates denote the obtained positions of                  Ψ(s1,...,sN) =∑         exp[ERBM(Λ)],
+the phase transition.  The right panel shows the conceptual
+cRBM structure for a plaquette of the toric code model.  Blue                                      ⃗ρ
+and green neurons and their connections to the hidden layer                        ERBM(Λ) =∑         aksk+∑       bjρj +∑     Wk,jskρj,    (2)
+represent the added correlation terms.                                                             k            j          k,j
+
+ing coupling terms in the RBM ansatz can be used as a                      where the sk∈{−1, 1} represent the physical spins in a
+generic extension alternatively to increasing the hidden                   given basis and, in the language of RBMs, are termed
+neuron density.                                                            the visible layer.  The wavefunction ansatz Ψ(s1,...,sN)
+   Toric  code  model.   We  explain  the  main  properties                includes a sum over all possible values of the M  auxiliary
+of the cRBM ansatz on the perturbed toric code model                       spins ⃗ρ = (ρ1,...ρM), ρi∈{−1, 1}, denoted as the hidden
+with periodic boundary conditions [36] described by the                    layer.  The energy functional ERBM(Λ) can be understood
+Hamiltonian                                                                as  an  interaction  energy  between  classical  spins.   The
+                                                                           parametrization Λ = (a, b,W ) includes visible and hidden
+             H =−∑         As−∑       Bp +⃗h·∑⃗σi,            (1)          biases ak and bj  as well as weights Wk,j  connecting the
+                                                                           visible and hidden layer.
+                        s          p               i                          RBMs have been shown to represent exactly a wide
+where ⃗σi  denotes  the  Pauli  matrices ⃗σi  =  (σxi,σy                   class of topological states, including the unperturbed toric
+                                                               i,σzi ).    code  ground  state  [46].   Here,  we  investigate  to  which
+The stabilizer operatorsAs =∏i∈sσxi  andBp =∏i∈pσzi                        extent modiﬁcations of RBMs are able to capture both
+mutually  commute.   Vertices  (plaquettes)  of  a  square                 extensions of the toric code as in (1) as well as systems
+lattice are denoted by the subscriptss (p) andi runs over                  where no exact RBM representation exists for any point
+the edges, where spin-1/2 degrees of freedom are located.                  of the phase diagram.
+We apply a magnetic ﬁeld⃗h = (hx,hy,hz) uniformly on                          We modify the RBM ansatz by introducing correlators
+each spin.                                                                 to the energy functional  (2)   .  We achieve this by adding
+   For ⃗h = 0,  Hamiltonian (1)     corresponds to the well-               visible  neurons  to  the  ansatz  representing  correlations
+understood  toric  code,  where  in  the  ground  state  all               between  diﬀerent  spins.   Concretely,  the  modiﬁcation
+operators As and Bp yield an eigenvalue +1 [36].  This                     yields the energy functional
+phase possesses topological order characterized by a four-
+fold degenerate ground state on a torus.                                       E(Λ) =ERBM(Λ) +∑acorri  Ci +∑                 W corri,j Ciρj,    (3)
+   The applied magnetic ﬁelds induce a phase transition                                                  i               i,j
+out  of  the  topologically  protected  phase.   The  nature
+and position of this transition depends on the direction                   where Ci =sl...sk are products between spins chosen to
+of the applied ﬁeld.  While the magnetic ﬁelds hx  and                     reﬂect  dominant  terms  inﬂuencing  system’s  behaviour.
+hz  are responsible for a second-order topological phase                   The sum i runs over possible sets of spins entering the
+transition, a ﬁrst-oder phase transition occurs when the                   correlatorCi.  These additional visible neurons are accom-
+transverse ﬁeld hy dominates [41,42].                                      panied by their own biases and weights representing the
+   The phase diagram (see Fig.1) has been previously                       interactions with the auxiliary spins of the hidden layer
+explored by a variety of methods, but providing a uniﬁed                   as shown in Fig.1.
+approach capturing all features of this phase diagram has                     The type of correlators Ci =sl...sk that are added to
+proven to represent a particular challenge.  Numerically                   the visible layer determine the eﬃciency of the use of the
+exact quantum Monte Carlo methods are only applicable                      parameters in Λ.  Moreover, it is in the design of these
+to  ﬁelds ⃗h∝  (hx, 0,hz),  i.e.,  parallel  to  the  operators            correlators, where the power of the cRMBs in allowing
+As,Bp in (1) [   43, 44].  One can circumvent this restriction             for  the  use  of  prior  knowledge  about  the  structure  of
+                                                                                                                                                   3
+
+                                                                            we emphasize the scaling of the accuracy with the num-
+                                                                            ber of variational parameters.  To explore larger system
+                                                                            sizes we compare our wavefunction with state-of-the art
+                                                                            perturbation theory.
+                                                                               One can quantify the precision of the variational energy
+                                                                            Evar by comparing it with exact the valueEED obtained by
+                                                                            exact diagonalization (ED) of Hamiltonian (1) on small
+                                                                            lattices.   We  choose  a  lattice  with N  =  18  spins,  and
+                                                                            compare the relative error ν = (Evar−EED)/EED using a
+                                                                            standard RBM ansatz with α = 7, where α corresponds
+                                                                            to  the  number  of  hidden  neurons.   We  compare  it  to
+                                                                            an cRBM ansatz with the same amount of parameters
+                                                                            (corresponding  to α  =  2).   As  shown  in  Fig.2,    ν  of
+                                                                            the cRBM ansatz is several orders of magnitude lower
+                                                                            than the relative error obtained using the standard RBM
+                                                                            ansatz.  As shown in [47], here the variational energy of the
+                                                                            standard RBM ansatz cannot be signiﬁcantly improved by
+                                                                            increasing the hidden neuron density.  Hence, the addition
+FIG. 2.  Upper left:  relative error of the variational energy              of the correlator terms in (2) allows to explore the relevant
+ν versus the ﬁeld h for 18 spins.  Lower left:  the energy per              section of the Hilbert space more eﬃciently.
+spin  for  the  cRBM  ansatz  for  128  spins  is  shown  together             We examine the performance of our ansatz for larger
+with the energy per spin obtained via PCUT. Upper right:                    system sizes by comparing to state-of-the-art perturba-
+Wilson loop expectation values⟨W(m = 4)⟩ on the self-dual                   tion  theory  results  using  perturbative  continuous  uni-
+line for diﬀerent lattice sizes cross at the position of the phase          tary transformations (PCUT) [41, 45].  For a lattice with
+transition, the literature value obtained via continuous-time               N = 128 spins the variational and perturbative energies
+Monte Carlo [44] is marked with a grey dashed line.  Lower                  for the magnetic ﬁeld (h, 0, 0) are compared in Fig.2.  The
+right:⟨W (m = 4)⟩ for ﬁelds in (1, 0.2, 0.5)-direction.                     second-order phase transition for the chosen ﬁeld direction
+                                                                            is known to occur at hc = 0.3284 and the perturbation
+the wavefunction can be capitalized on.  In the spirit of                   theory we compare to in Fig.2is know to be reliable for
+conventional Jastrow-factor wave functions,  the choice                     h<hc.  Figure2conﬁrms that the variational energies
+Ci =slsk representing two spin correlators can improve                      match the perturbative energies well up to the second or-
+the wavefunction accuracy without an exponential growth                     der phase transition, while yielding more accurate results
+in the number of hidden neuron density.  Moreover, for                      outside of the topological phase.
+speciﬁc problems we can include more complex terms.  For                       We can now use the cRBM ansatz to detect topological
+example, in the case of the Hamiltonian (1) the relevance                   phase transitions.  In particular, we probe the toric code
+of plaquette operators can be mirrored on the level of the                  in arbitrary ﬁeld directions in order to recover the phase
+wavefunction by including toric code stabilizer operators                   diagram,  as  depicted  in  Fig1.   We  are  not  limited  to
+Cp =Bp =∏                                                                   speciﬁc ﬁeld directions as neither a sign problem occurs
+                 i∈psi in the energy functional.  These exten-              compared to Quantum Monte Carlo methods [44], nor
+sions are depicted in Fig.1.  In order to further reduce the                is the method restricted to a speciﬁc type of phase tran-
+number of parameters and achieve higher precision, we                       sition [41, 45, 52].  We demonstrate our results on the
+symmetrize the ansatz (3)    using translational symmetries                 self-dual line (h, 0,h) and a ray including a generic ﬁeld
+as  is usually  done [16].   The  details of  the  ansatz and               directions h(1, 0.2, 0.5).  Recovering the characteristics of
+imposed symmetries are further speciﬁed in [47].                            the self-dual line represents a particular challenge due to
+   We ﬁx the weights in Λ by minimizing the cost function                   an occurring multicritical point and a ﬁrst-order transi-
+C corresponding to the variational energy                                   tion line outside of the topological phase [43, 44].  We
+                                                                            detect the position of the topological phase transition in
+                      C :=⟨E⟩ =⟨Ψ|H|Ψ⟩⟨Ψ|Ψ⟩                          (4)    both cases using ﬁnite-size scaling analysis of the Wilson
+                                                                            loop
+using stochastic reconﬁguration,  introduced by Sorella                                                         m∏      m∏
+et al.  [48].  Expectation values are then calculated using                                     ⟨W (m)⟩ =⟨         As      Bp⟩,                   (5)
+variational Monte Carlo sampling [47–50].  Computations                                                         s       p
+using the standard RBM as comparison have been partly
+done with the help of the library NetKet [51].                              where m determines the size of the loop.
+   Results.  We now turn to the application of cRBMs to                        Fig.2shows the expectation value   ⟨W (m = 4)⟩ versus
+the investigation of the Hamiltonian (1).  First, we assess                 the magnitude of the applied ﬁeld for system sizes up
+the  accuracy  of  our  wavefunction  by  benchmarking  it                  to N = 128 spins.  The curves for diﬀerent system sizes
+against exact results for small system sizes.  In particular,               cross approximately at the position of the phase transition
+                                                                                                                                                   4
+
+                                                                             in a previous step.  The parameterκ tunes the strength of
+                                                                             the added constraint.  The excited state is then obtained
+                                                                             by minimizing the cost function using again stochastic re-
+                                                                             conﬁguration.  Extending the cost function while keeping
+                                                                             the wave function ansatz intact allows to fully capitalize
+                                                                             on the physically motivated ansatz as it preserves the
+                                                                             wave function structure.
+                                                                                We compute the gap between the ground state and the
+                                                                             ﬁrst excited state for the ﬁeldh(1, 0.2, 0.5), as depicted in
+                                                                             Fig.3.  The energy gap quantitatively matches the exact
+                                                                             diagonalization result for small system sizes.  Scaling of
+                                                                             the energy gap unravels the topological degeneracy:  the
+                                                                             gap scales with system size as e−L (see [47]).
+                                                                                We introduce a further generalization of the cost func-
+                                                                             tion that allows for targeting speciﬁc states and does not
+                                                                             rely on ground state ortogonalization.  In particular, when
+                                                                             considering a generic operator M, it is straightforward to
+                                                                             obtain the state with lowest variational energy fulﬁlling
+FIG. 3.  Upper panel:  The gap|E1−E0| to the ﬁrst excited                    the constraint⟨M⟩ =A by minimizing the cost function
+state is shown for the lattice sizes L  =  3, 4, 6.   For L  =  3,
+the gap obtained via ED is plotted as red line.  The phase                                                       ⏐⏐⏐⏐               ⏐⏐⏐⏐2
+transition occurs at the crossing of the gaps for diﬀerent lattice                         C =⟨Ψ|H|Ψ⟩             ⟨Ψ|M|Ψ⟩                        (7)
+sizes (inset).  Lower panel:  The four lowest-lying ground states                                 ⟨Ψ|Ψ⟩   +κ        ⟨Ψ|Ψ⟩ −A
+obtained via ED (lines) and with constrained cRBM (dots) for
+L = 3, the three colors correspond to the diﬀerent topological
+sectors.                                                                     for suﬃciently large weight κ and arbitrary constant A.
+                                                                             This constrained minimization allows us to “cherry-pick”
+which can be determined via a standard ﬁnite-size scaling                    for an eigenstate with certain physical quantities.  We
+analysis.  We estimate the phase transition on the self-                     can  e.g.   consider  the  four  lowest-lying  eigenstates  of
+dual  line  (h, 0,h)  to  occur  at h ∼  0.345,  which  is  in               the perturbed toric model.  Operators yielding diﬀerent
+accordance  to  literature  values  [44,  45],  see  [47].   For             expectation  values  for  the  four  states  can  straightfor-
+the ﬁeld direction h(1, 0.2, 0.5), we obtain a transition at                 wardly identiﬁed as loops Γ winding around the torus,
+h∼ 0.338.  This transition has not been determined in the                    as explained in [47].  Minimizing (7) with  M  = Γ for a
+literature previously.  We conﬁrm in [47] the found phase                    suﬃciently wide range of A and identifying eigenstates as
+transitions by computing the ﬁdelity, the overlap between                    the states with vanishing local energy variance or norm of
+two ground states with small diﬀerence in ﬁeld strength                      variational energy derivatives [2] allows to ﬁnd all lowest-
+that has been shown to scale to zero at the position of                      lying states of diﬀerent topological sectors without the
+a second-order quantum phase transition [53–56].  Long-                      need to iteratively orthogonalize.  Figure3depicts excited
+range entanglement in the topological phase is found by                      states found using this method and the cRBM ansatz for
+probing the Renyi entanglement entropy [57], see [47].                       the ﬁeld direction (0.5, 0, 1).  Higher excited states such
+   Excited states.  We have shown that our ansatz can rep-                   as anyonic excitations [36] can in principle be obtained
+resent the ground state of the studied topological model                     by suitable choice of operator M, e.g.  stabilizers.
+to high precision.  However, relevant physics such as the                       Transverse-ﬁeld  Ising  model.  We have shown on the
+splitting of topological degeneracies and excitations are                    example of the toric code, that introducing correlators
+encoded in the low-energy spectrum.  Obtaining excited                       tailored to the considered model to the energy functional
+states with unknown quantum number poses a general                           increases the precision of the neural-network ansatz by
+challenge for variational wavefunctions [20].  We propose                    several orders of magnitude.  Additionally, let us demon-
+here a generic solution to this challenge that preserves                     strate that the cRBM ansatz is also beneﬁcial in a more
+the cRBM structure and ﬂexibility of our ansatz.  In par-                    general sense:  we show that adding neurons representing
+ticular, we add the required orthogonality to the ground                     generic correlations into the visible layer (as in Eq. (3)   )
+state we have previously found as a constraint to the cost                   rather  than  the  hidden  layer  leads  to  a  more  eﬃcient
+function for the optimization of the wavefunction                            approximation of the sought-after wave function.  In par-
+                                                                             ticular, we compare the eﬀect of adding simple correlators
+                                                                             Ci,j =sisj  (with nearest-neighbor spins si andsj) to the
+              C =⟨Ψ|H|Ψ⟩⟨Ψ|Ψ⟩   +κ |⟨Ψ0|Ψ⟩|2⟨Ψ0|Ψ0⟩⟨Ψ|Ψ⟩,              (6)   eﬀect of increasing the hidden neuron density using the
+                                                                             example of the transverse-ﬁeld Ising model at the critical
+where|Ψ⟩ corresponds to the excited state to be optimized                    point [58,59].
+and|Ψ0⟩ is the ground state approximation determined                            The  transverse-ﬁeld  Ising  (TFI)  model  in  1D  is  de-
+                                                                                                                                               5
+
+                                                                           about the system can lead to signiﬁcant improvements in
+                                                                           precision of variational methods.  We introduced a corre-
+                                                                           lator RBM ansatz with physically tunable ﬂexibility and
+                                                                           we demonstrated its power on topological, long-range cor-
+                                                                           related and frustrated models.  In addition to formulating
+                                                                           the cRBM ansatz we introduced compatible variational
+                                                                           optimization techniques that allow for study of the low
+                                                                           energy spectrum.  An interesting additional pathway for
+                                                                           further  research  is  to  examine  how  much  further  tun-
+                                                                           ability  is  possible,  e.g.   by  combining  problem-speciﬁc
+                                                                           neural-network architectures with information obtained
+                                                                           via more conventional methods like perturbation theory,
+                                                                           renormalization group, or mean-ﬁeld methods [29].
+
+
+                                                                                            ACKNOWLEDGEMENTS
+FIG. 4.  1D TFI correlations: z-correlations andx-correlations
+obtained with an RBM (blue) and cRBM (green) ansatz are                       We are thankful for enlightening discussions with Eyal
+plotted as a function of the correlation distance for N = 22               Bairey and Giacomo Torlai.  We are grateful for ﬁnancial
+spins.                                                                     support from the Swiss National Science Foundation, the
+                                                                           NCCR QSIT. This work has received funding from the
+scribed by the Hamiltonian                                                 European Research Council under grant agreement no.
+                                                                           771503.
+                  H =−∑         σziσzj−h∑       σxi,                  (8)
+                           ⟨i,j⟩             i
+
+where the sum runs over all nearest neighbors in the chain.
+The parameterh tunes the strength of the transverse ﬁeld.
+At the critical point h = 1, the model exhibits long-range
+(algebraically decaying) spin-spin correlations [58,59].
+   In  the  standard  RBM  the  spin-spin  correlations  are
+encoded in the sum over hidden neurons that forces the
+correlations to take a speciﬁc form (for details see [47]).
+Using the cRBM extension, we are able to encode the
+spin-spin  correlations  in  the  visible  layer  allowing  for
+increased ﬂexibility of their representation.  We show that
+this  ﬂexible  encoding  captures  long  range  correlations
+arising in the TFI model.
+   To make a simple comparison, we consider ans¨atze with
+a small hidden neuron density.  In particular, we choose
+a  standard  symmetrized  RBM  ansatz[16]  with α  =  3
+hidden neurons and a cRBM with the same amount of
+parameters.   Figure4shows  the  spin-spin  correlation
+obtained for both variational wave functions.  For both
+x-and z-correlations,  the  cRBM  ansatz  provides  more
+accurate results.  The most striking improvement appears
+for long-range z-correlations, where z also corresponds to
+the choice of basis for the RBM (cRBM) ansatz.  In [47]
+we illustrate the above mentioned improvement for the
+antiferromagnetic Heisenberg model on a triangular lattice
+[8–11, 60–65] and we show that the improved accuracy of
+the cRBM ansatz can be further extended to frustrated
+systems.
+   Data availability.  In [66], we provide the code needed
+to calculate energies and topological quantities from a
+pre-trained cRBM wave-function.
+   Perspectives.  We showed that a combination of generic
+neural-network based ans¨atze and available knowledge
+                                                                                                                                              1
+
+   Supplementary material:  Correlation-Enhanced Neural Networks as InterpretableVariational Quantum States
+
+
+
+
+                                       I.    ARCHITECTURE DETAILS: TORIC CODE
+
+   We explain and physically motivate the details of the architecture of the cRBM ansatz employed for the perturbed
+toric code.  In particular, we begin by considering the toric code Hamiltonian (1)
+
+                                                         H =−∑As−∑                Bp,                                                                   (S1)
+                                                                    s          p
+
+whereAs =∏i∈sσxi  andBp =∏i∈pσzi .  When periodic boundary conditions are employed, the ground state (eigenstate
+of all stabilizer operators) is four-fold degenerate.  In particular, the topological sectors diﬀer by non-contractible loops:
+Let us consider the quantity Γ =∏i∈Lsi, whereL can be a horizontal or a vertical non-contractible loop as depicted in
+Fig.S1.  As [    C,H] = 0, the ground state manifold can be separated in four sectors with diﬀerent eigenvalues{λv,λh}
+of the vertical or horizontal loop.  Since{λv,λh} ={±1,±1}, there are four possible sectors corresponding to the four
+degenerate ground states.
+   In [46], an exact RBM representation of the toric code ground state has been given.  The RBM representation is
+constructed with a hidden layer, where each hidden neuron is associated with either a speciﬁc vertex or a speciﬁc
+plaquette.  In particular, the neuron is then connected to the spins associated to the vertex s or plaquette p with
+the weights Ws,i =iπ/2 for i∈s and Wp,i =iπ/4 for i∈p, respectively.  As there are in total as many stabilizers
+as physical spins, the hidden neuron density is equal to 1.  The toric code ground state is recovered when setting all
+biases equal to zero.  The obtained ground state corresponds to an equal superposition of the four topological sectors
+(the sign of a speciﬁc sector in the superposition diﬀers for diﬀerent lattice sizes).
+   We symmetrize the ansatz by imposing translational symmetries.  In the case of a toric code, the lattice can be
+separated into A-and B-lattice and therefore has a two-atomic basis.  In particular, we recall that a standard RBM
+ansatz can be factorized to
+
+                                     Ψ({s1,...sN}) = exp(∑          aksk)∏     cosh(∑Wk,jsk +bj).                                         (S2)
+                                                                 k          j          k
+
+As a consequence, spin-spin correlations are encoded in the structure of the occuring cosine hyperbolicus.  This property
+induces a restriction in the ﬂexibility of the ansatz to represent correlations.  Let us denote the group of translational
+symmetries by G and a group element by g∈G deﬁned by its action g :k→g(k) on a spin k.  Then, the symmetrized
+ansatz is given by
+
+                                                                                  α∏
+                            Ψsymm({s1,...sN}) = exp(∑            abs(k)sk)∏          cosh(∑     Wk,jsg(k) +bj),                              (S3)
+                                                              k             g∈Gj=1           k
+
+where bs(k) returns 0 (1) if the spin k is onA (B)-sublattice.  The parameter α denotes the number of hidden neurons.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                FIG. S1.  Examples of vertical and horizontal non-contractible loops Lv and Lh are depicted here.
+                                                                                                                                                     2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S2.  The structure of the cRBM ansatz:  In addition to the visible layer (yellow) an RBM would normally have, we add
+additional visible neurons (blue and green) capturing the relevant correlations in the system and connect them to the already
+existing hidden neurons (grey).
+
+
+The toric code can be consequently written as symmetrized RBM with α = 2 and the weights
+                                                              
+                                                                iπ/2    if j = 0 and k∈s0,
+                                                    Wk,j =    iπ/4    if j = 1 and k∈p0,                                                       (S4)
+                                                                0         else.
+
+Here, s0 and p0 correspond to an arbitrary vertex and plaquette.  As the ansatz is symmetric, the choice of s0 and p0
+does not matter.
+   The cRBM ansatz we choose includes generic correlators as well as correlators tailored to the toric code.  In particular,
+we include
+
+                                             Cbondk,l    =sksl, Cplaqp     =∏   sk, CloopL     = ∏    sk.                                                (S5)
+                                                                           k∈p                   k∈L
+
+Here, Cbondk,l     corresponds to the product of nearest-neighbour spins.  The correlator Cplaqp     consists of a product of all
+spins on the plaquette p, and non-contractible loops L are included with CloopL    .  The modiﬁcations are limited to the
+visible layer in order to preserve eﬃcient sampling.  The ansatz (only including bond- and plaquette correlators) is
+schematically depicted in Fig.S2.  Inserting the resulting energy functional into the symmetrized wave-function ansatz
+yields
+
+        ΨcRBM,0({s1,...sN}) = exp(∑abs(k)sk) exp(∑abondbsb(k,l)Cbondk,l   ) exp(∑                    aplaqCplaqp    ) exp(∑aloopbsL(L)CloopL    )
+                                             k                    ⟨kl⟩                           p                        L
+                  α∏
+        ×∏           cosh(bj +∑        Wk,jsg(k) +∑        W bondkl,j Cbondg(k),g(l) +∑W plaqp,j Cplaqg(p) +∑  W loopL,j Cloopg(L)),                      (S6)
+           g∈G  j=1                k                  ⟨k,l⟩                         p                      L
+
+where we deﬁne the action of the symmetry operator g on a set M  as the action of g on all spins inside M, i.e.
+
+                                                   Cplaqg(p)  :=∏  sg(k), Cloopg(L) := ∏     sg(k).                                                        (S7)
+                                                              k∈p                       k∈L
+In addition, there can be identiﬁed four distinct “bond-sublattices”, that are left invariant by the applied translational
+symmetry.  As a consequence, four biases associated to bond correlators remain when applying symmetries to the
+ansatz.  The map bsb(k,l) returns the respective sublattice of the bond between site k and l.  As any plaquette can
+obtained by applying a suitable translational symmetry operation g to another arbitrary plaquette, only one visible
+bias aplaq associated to plaquette correlators exists.  Concerning non-contractible loops, the map bsL(L) returns 0 (1)
+if the loop is horizontal (vertical).
+                                                                                                                                                     3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S3.  Variational energies of a cRBM ansatz during the optimization procedure for the magnetic ﬁeld (0.3, 0, 0) on a lattice
+with N = 18 spins.  The ground state energy obtained via exact diagonalization is depicted as grey dashed line.  The inset shows
+the relative error of the variational energy to the ground state energy with number of iterations.
+
+
+   Additional ﬂexibility is achieved by adding hidden neurons only connected to a certain type of visible neurons.  Here,
+we improve the representability of superpositions of the topological sectors by extending the ansatz to
+         ΨcRBM = ΨcRBM,0×∏               cosh(bvert + ∑            W vert.loop        )× cosh(bhoriz + ∑               W horiz.loop        ).
+                                                                      L,j   Cloopg(L)                                    L,j    Cloopg(L)
+                                    g∈G                   L∈Lvert                                            L∈Lhoriz
+
+The set of vertical (horizontal) non-contractible loops is denoted byLvert  (Lhoriz).  We have thus introduced two
+additional hidden neurons only connected to the visible neurons associated to non-contractible loops.
+   With chosen number of hidden neurons α, the total number of parameters of our ansatz therefore corresponds to
+11 + 2L + (1 + 2L + 7L2)α on a lattice with lengthL.  Throughout this manuscript, we chooseα = 2.  For the conducted
+simulations, we initialize the ansatz in the toric code ground state.  In addition, we add random small deviations on
+the parameters, as the pure toric code ground state (S4) represents a local minimum.
+
+
+                                               II.    OPTIMIZATION AND TRAINING
+
+                                                               A.    Optimization
+
+   We obtain the ground state wave function approximation by minimizing
+
+                                                                ⟨E⟩ =⟨Ψ|H|Ψ⟩⟨Ψ|Ψ⟩ .                                                                        (S8)
+
+As optimization procedure, we implement the method introduced by Sorella et al.  [48], which can be interpreted as
+eﬀective second order approximation to the imaginary time evolution method:  In every iteration step, the weights Λ
+(representing all network parameters) are updated as
+
+                                                             Λ→ Λ−ηS−1∇Λ⟨H⟩.                                                                    (S9)
+
+Here, η denotes the learning rate and second order eﬀects are included by the covariance matrix [50]
+
+                                                        Sk,k′ =⟨O∗kOk′⟩−⟨O∗k⟩⟨Ok′⟩.                                                             (S10)
+
+The variational derivatives of the neural network ansatz Ψ({s1,...sN}) := Ψ(S) with respect to the k-th variational
+parameter Λk are given by
+
+                                                           Ok(S) =     1Ψ(S)∂ΛkΨ(S).                                                                 (S11)
+                                                                                                                                                      4
+
+In addition, the force∇Λ⟨H⟩ can be reformulated as
+
+                                                     ∇Λk⟨H⟩ =⟨ElocO∗k⟩−⟨Eloc⟩⟨O∗k⟩,                                                         (S12)
+
+where the local energy Eloc is deﬁned as
+
+                                                              Eloc(S) =⟨S|H|Ψ⟩Ψ(S) .                                                                    (S13)
+
+In order to ensure that the inverse of the covariance matrix S−1 is well-deﬁned, we employ the explicit regularization
+S =S +ϵid.  Throughout our work, we have typically chosen the learning rate η in between 10−2 and 10−3, reducing
+the learning rate with number of iterations, and the regularization ϵ∼ 10−4.  We note here, that it can be beneﬁcial to
+decrease the regularization with number of iterations [2, 16].  Fig.S3shows an exemplary convergence plot for the
+cRBM ansatz applied on the toric code with magnetic ﬁeld (0.3, 0, 0).  We initialized the ansatz with the parameters
+speciﬁed in (S4) and additional small random noise.
+
+
+                                            B.    Eﬃcient calculation of expectation values
+
+   Expectation  values  of  an  operator M  with  respect  to  the  wave  function  ansatz  Ψ(S)  can  be  calculated  using
+variational Monte Carlo [2,49]
+                        ⟨Ψ|M|Ψ⟩                   ∑                                             ∑
+                          ⟨Ψ|Ψ⟩    =     1⟨Ψ|Ψ⟩                                         ⟨Ψ|Ψ⟩        Mloc(S)Ψ∗(S)Ψ(S),                     (S14)
+                                                 S,S′ Ψ∗(S)M(S,S′), Ψ(S′) =     1                 S
+
+where M(S,S′) denotes the matrix element⟨S|M|S′⟩ and
+
+                                                              Mloc(S) =⟨S|M|Ψ⟩Ψ(S) .                                                                   (S15)
+
+Reformulating eq.  (S14) as
+                                                                       ∑
+                                                       ⟨Ψ|M|Ψ⟩          S Mloc(S)|Ψ(S)|2∑
+                                                         ⟨Ψ|Ψ⟩    =
+                                                                             S|Ψ(S)|2   ,                                                          (S16)
+
+we see that the expectation value can be eﬃciently calculated sampling the quantity Mloc(S) over a Markov Chain
+with update probability
+
+                                                    p(Si→Si+1) = min{|Ψ(Si+1)|2|Ψ(Si)|2 , 1}.                                                       (S17)
+
+For the toric model, we include vertex-ﬂips and ﬂipping of non-contractible loops in addition to single spin-ﬂip updates
+in order to ensure ergodicity.
+
+
+                                                         C.    Variational derivatives
+
+   In order for the optimization described above to be feasible, it has to be possible to calculate the derivatives Ok(S)
+eﬃciently.  It has been shown in [16], that this statement holds for standard RBMs.  We show here, that introducing
+correlators does not increase the complexity of the variational derivatives.  Concretely, let us consider a generic cRBM
+ansatz of the form
+
+                                          Ψ(S) = exp(∑aksk +∑                 acorri  Ci)∏   cosh(θj(S)),
+                                                                           i              j
+                                          θj(S) =∑        Wk,jsk +∑         W corri,j Ci +bj.                                                              (S18)
+                                                       k                i
+                                                                                                                                                      5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S4.  RBM energies versus number of hidden neurons at hx = 0.3.  The ground state and ﬁrst excited state energy obtained
+using exact diagonalization are shown with grey dashed lines.
+
+
+The derivatives with respect to the network parameters are then gives by
+
+                                                        1
+                                                     Ψ(S)∂akΨ(S) =sk,                                                                                (S19)
+                                                        1
+                                                     Ψ(S)∂acorri    Ψ(S) =Ci,                                                                             (S20)
+                                                        1
+                                                     Ψ(S)∂bjΨ(S) = tanh(θj(S)),                                                                 (S21)
+                                                        1
+                                                     Ψ(S)∂Wk,jΨ(S) =sk tanh(θj(S)),                                                          (S22)
+                                                        1
+                                                     Ψ(S)∂W corri,j  Ψ(S) =Ci tanh(θj(S)).                                                        (S23)
+
+
+
+                           III.    ACCURACY OF RBM AND CRBM FOR THE TORIC CODE
+
+   In  this  section,  we  compare  in  detail  the  accuracies  of  the  RBM  and  cRBM  wave  functions  for  diﬀerent  ﬁeld
+directions of the toric code.  With the purpose to understand the inﬂuence of the ﬁeld directions to the accuracy of the
+wave-function ansatz, we examine the ﬁelds separately in x-, y- and z-direction on a small lattice with N = 18 spins.
+Simulations for the standard RBM were partly done with the help of the netket library [51].
+   a.    x-ﬁelds    We have shown in the main text, that cRBMs achieve precisions several orders of magnitude higher
+than RBMs for the toric code with ﬁelds in x-direction (see Fig.2).  In particular, we have compared an RBM and a
+cRBM with the same amount of parameters.  In addition, increasing the hidden neuron density of the RBM ansatz
+does not lead to a signiﬁcant increase in precision, as shown in Fig.S4for     hx = 0.3.  Instead, as explained in the main
+text it represents a more relevant extension of the spanned sub-space to introduce correlators.
+   b.    y-ﬁelds    We compare the energies of an RBM and a cRBM for ﬁelds in (0,hy, 0)-direction.  As shown in Fig.S5,
+cRBMs again pose a signiﬁcant improvement of the accuracy of the ansatz.  It is in addition remarkable, that the RBM
+ansatz hardly learns any eﬀect of the applied ﬁelds:  For the ground state of the pure toric code|Ψ0⟩, the variational
+energy⟨H⟩ is equal to 2L2 = 18 for any applied ﬁeld.  As we initialize the ansatz in the toric code ground state (plus
+small random deviations),⟨H⟩ = 18 after optimization for nonzero hy-ﬁelds corresponds to no net learning eﬀect.  As
+the ground state of the toric code with nonzero hy  ﬁelds corresponds to a superposition of diﬀerent topological sectors
+characterized by non-contractible loops, we deduce that including non-contractible loops as correlators mainly leads to
+the large improvement of the wave-function accuracy seen in Fig.S5for the cRBM. We tested again an increase of
+the hidden neuron density exemplary at hy = 0.2 for the RBM ansatz, and observed no signiﬁcant improvement (see
+Fig.S6).
+   c.    z-ﬁelds    Let us consider the Hamiltonian
+                                                     H =−∑         As−∑        Bp +hz     ∑σzi.                                                        (S24)
+
+
+                                                                s           p               i
+                                                                                                                                                6
+
+For small hz, we can approximate the Hamiltonian as [52]
+
+
+                                                                              hz/2 ∑    i≈H +const.                                        (S25)
+                                      HM =−∑          As−∑       Bp +∑e            i∈sσz
+
+                                                   s          p           s
+
+The ground state of the model can be exactly represented as an RBM, starting from the exact representation of the
+toric ground state and assigning visible biases with values ai =−hz.  As a consequence, an RBM ansatz yields a
+suitable approximation of the ground state of the original Hamiltonian H.  Introducing additional correlators therefore
+yields only small improvements, if only z-ﬁelds are present.
+
+
+
+                                                   IV.    TOPOLOGICAL PHASES
+
+  We probe the toric code phase diagram in diﬀerent ﬁeld directions and detect the topological phase transitions with
+a variety of methods.  In the main text, we have examined the ﬁnite-size scaling behaviour of Wilson loops for selected
+ﬁeld directions.  We note here, as system sizes accessible to variational Monte Carlo methods are typically limited,
+ﬁnite size scaling analysis yields expectedly phase transition values slightly larger than the actual position (comparing
+e.g.  the obtained transition around h∼ 0.345 on the self-dual line to literature values of h∼ 0.340 [44, 45]).  In this
+section, we consider diﬀerent methods and quantities in order to characterize the phase transitions and states in the
+respective phases further.
+  It has been shown, that the overlap between two ground states obtained at slightly varied ﬁeld (“ﬁdelity”) is a reliable
+tool to detect second-order symmetry-breaking quantum phase transitions [53, 54].  Numerical evidence suggests, that
+topological phase transitions can be detected as well by the ﬁdelity [55].  In particular, the ﬁdelity is given by
+
+
+                                                F(h) =    ⟨Ψh|Ψh+∆h⟩√⟨Ψh|Ψh⟩√⟨Ψh+∆h|Ψh+∆h⟩,                                                     (S26)
+
+
+where Ψh denotes the ground state of a Hamiltonian H(h).  At the position hC  of the phase transition, the two states
+diﬀer the most and the ﬁdelity hence scales to zero.
+  We calculate the ﬁdelity eﬃciently using a Monte Carlo Markov chain.  In particular, we reformulate Eq. (S26) as
+                                  ∑                                                       ∑   Ψh+∆h(S)
+                                  S  Ψ∗h(S)Ψh+∆h(S)                                        S    Ψh(S) |Ψh(S)|2
+        F(h) =     √∑                    √∑                               =  √∑                      ∑
+                                                                                                        |Ψh+∆h(S)|2
+                      S  Ψ∗h(S)Ψh(S)        S  Ψ∗h+∆h(S)Ψh+∆h(S)                 S  1·|Ψh(S)|2√      S     |Ψh(S)|2 |Ψh(S)|2.           (S27)
+
+
+A Markov chain with update probability p(Si→Si+1) = min(1,|Ψh(Si+1)|2/|Ψh(Si)|2) can be used to calculate the
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S5.  RBM, cRBM energies for (0,hy, 0) (left panel).  The relative error with respect to the ground state energy obtained via
+exact diagonalization is plotted on the right hand side.
+                                                                                                                                                       7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S6.  RBM energies versus number of hidden neurons at hy = 0.2.  The ground state and ﬁrst excited state energy obtained
+using exact diagonalization are shown with grey dashed lines.
+
+
+quantities
+                           ∑   Ψh+∆h(S)                           ∑                                    ∑   |Ψh+∆h(S)|2
+                            S    Ψh(S) |Ψh(S)|2                    S  1·|Ψh(S)|2                       S     |Ψh(S)|2 |Ψh(S)|2
+                   A1 =          ∑                                  ∑                                         ∑
+
+                                 S|Ψh(S)|2   ,  A2 =                 S|Ψh(S)|2    = 1,  A3 =                   S|Ψh(S)|2    .
+The ﬁdelity given in Eq.S27is then obtained as
+
+                                                                F(h) =   A1√A2√A3.                                                                     (S28)
+
+In order to account for a non-smooth gauge, we consider the norm of the ﬁdelity|F(h)|.  FigureS7shows the ﬁdelity on
+the self-dual line for a lattice of N = 128 spins as well as the ﬁdelity for the ﬁeld direction h(1, 0.2, 0.5).  The minimum
+in the ﬁdelity indicates the respective second-order topological phase transition.  We note here, that the ﬁdelity scales
+to zero at the position of the phase transition with increasing system size.  The critical ﬁeld strenght is in accordance
+to the position of the phase transition obtained via ﬁnite-size scaling analysis of the quantity W (m = 4), see Fig.2.
+   We have probed the model for a variety of diﬀerent ﬁeld directions, exemplary discussing the self-dual line and
+the ﬁeld direction h(1, 0.2, 0.5).  As another example, we show here the self-dual line for nonzero transverse ﬁeld, i.e.
+(h, 0.2,h).  The expectation values of the Wilson loop operator as well as the ﬁdelity are depicted in Fig.S8.  The
+estimated critical ﬁeld strength hC∼ 0.339 is slightly smaller than the critical ﬁeld strength for zero transverse ﬁeld.
+This result is in agreement with the qualitative observation in Ref. [41], that the critical ﬁeld strength on the self-dual
+line decreases for increasing transverse ﬁeld.
+   We further characterize the entanglement properties of the obtained states.  In particular, we consider the generalized
+Renyi entanglement entropies
+
+                                                           Sn(ρA) =     11−n ln[Tr(ρnA)]                                                               (S29)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                             FIG. S7.  Fidelities for the ﬁelds (h, 0,h) and (h, 0.2h, 0.5h) for N = 128 spins.
+                                                                                                                                            8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                 FIG. S8.  Wilson loops and ﬁdelity for the ﬁeld direction (h, 0.2,h).
+
+
+Here, ρA is the reduced density matrix of the ground state on a subsystem A, obtained by tracing out a subsystem B.
+A and B correspond to a bipartition of the lattice.  In the limit n→ 1, the van Neumann entanglement entropy is
+recovered
+
+                                                        S1(ρA) =−Tr(ρA lnρA).                                                                (S30)
+The Renyi entropy for n = 2 can be calculated eﬃciently via Variational Monte Carlo techniques.  In particular, S2 is
+given by
+                                 [   ∑               Ψ(SA2∪SB1)Ψ(SA1∪SB2)
+                  S2 =−12 ln                         Ψ(SA1∪SB1)Ψ(SA2∪SB2)|Ψ(SA1∪SB1)Ψ(SA2∪SB2)|2
+                                   SA1,SA2,SB1,SB2
+
+                                                           ×(1/   ∑                |Ψ(SA1∪SB1)Ψ(SA2∪SB2)|2)].                (S31)
+                                                                 SA1,SA2,SB1,SB2
+   Here, spin-conﬁgurations on sub-partition A (B) are denoted with subscript A (B).  A spin-conﬁguration on the
+whole lattice with the conﬁguration on subpartition A (B) corresponding toSA (SB) coincides withSA∪SB.  The
+second Renyi entropy can therefore be obtained by considering two copies of the lattice and the state|Ψ⟩⊗|Ψ⟩.  We
+construct a Markov chain with update probability
+
+                                         p(Si→Si+1) = min(1,|Ψ(S1,(i+1))Ψ(S2,(i+1))|2|Ψ(S1,(i))Ψ(S2,(i))|2    ),                                             (S32)
+
+whereS1 (S2) corresponds to the spin-conﬁguration on copy 1 (copy 2) of the lattice.  In each step, either copy 1 or
+copy 2 is chosen and a spin-update proposed.  Since the update probability factorizes, the eﬃciency of the computation
+is comparable to a standard Variational Monte Carlo calculation of any expectation value.  The obtained expression
+(S31) can be interpretated as the expectation value of a SWAP-operator, as detailed in Ref. [57].
+   We can derive expression (S31) by considering the reduced density matrix
+
+                                            ρA = ∑         ⟨SB|S⟩⟨S′|SB⟩Ψ∗(S)Ψ(S′)/N 2,                                                 (S33)
+                                                   S,S′,SB
+whereN  denotes the normalization of the state|Ψ⟩.  The sum runs over all possible spin-conﬁgurationsS,S′ on the
+whole lattice as well as all possible spin-conﬁgurationsSB  on partition B.  We reformulate expression (S33) as
+
+                                      ρA =  ∑           Ψ∗(SA∪SB)Ψ(S′A∪SB)|SA⟩⟨S′A|/N 2,
+                                             SA,S′A,SB
+whereSA (S′A) denotes a spin-conﬁguration on partition A.  Then,
+
+Tr(ρ2A)
+               ∑
+ =   1N 4                ⟨SA|SA1⟩⟨S′A1|Ψ∗(SA1∪SB1)Ψ(S′A1∪SB1)  ∑                            |SA2⟩⟨S′A2|SA⟩Ψ∗(SA2∪SB2)Ψ(S′A2∪SB2)
+         SA,SA1,S′A1,SB1                                                      SA2,S′A2,SB2
+ =   1         ∑          Ψ∗(SA1∪SB1)Ψ(SA2∪SB1)Ψ∗(SA2∪SB2)Ψ(SA1∪SB2).
+    N 4  SA1,A2,SB1,SB2
+                                                                                                                                                   9
+
+Inserting the obtained expression together with
+
+                        N 4 =∑       |Ψ(S1)|2∑|Ψ(S2)|2 =   ∑                          |Ψ(SA1∪SB1)Ψ(SA2∪SB2)|2                      (S34)
+                                 S1              S2                SA1,SB1,SA2,SB2
+
+into the deﬁnition S2 =−1/2 ln[Tr(ρ2A)] yields expression (S31).
+   We have computed the Renyi entropy S2 along the ﬁelds (h, 0,h) and (h, 0.2h, 0.5h) forN = 72 spins, as depicted in
+Fig.S9.  We observe, that the Renyi entanglement entropy is high in the topological phase, while approaching zero
+in the topologically trivial phase.  This result is in accordance with long-range entanglement emerging as property
+of topological order.  In addition, the calculation of the Renyi entropies explicitely shows, that the presented cRBM
+ansatz is able to capture the present long-range entanglement.
+
+
+                                          V.    OPTIMIZATION WITH CONSTRAINTS
+
+                                                 A.    Excited states:  Orthogonalizing
+
+   In this section, we detail the algorithm to obtain excited states presented in the main text.  As explained in App.II,
+the ground state is obtained by minimizing the quantity (“cost function”)
+
+                                                                 C(Λ) :=⟨H⟩.                                                                         (S35)
+
+In order to ﬁnd the ﬁrst excited state, we extend the cost function by including the orthogonality constraint to the
+ground state.  Given the ground state Ψ0 obtained in a ﬁrst variational optimization procedure, we deﬁne the modiﬁed
+cost function
+
+                                                  CE(Λ) =⟨Ψ|H|Ψ⟩⟨Ψ|Ψ⟩   +κ |⟨Ψ0|Ψ⟩|2⟨Ψ0|Ψ0⟩⟨Ψ|Ψ⟩.                                                      (S36)
+
+The parameter κ tunes the weight of the constraint.  More concretely, minimizing CE  yields the state with lowest
+possible energy orthogonal to the ground state if κ is suﬃciently large.  The minimization of the modiﬁed cost function
+is implemented straightforwardly.  In particular, the modiﬁcation appears in the computation of the derivative of the
+cost function in every natural gradient descent step.
+
+                                                            Λ→ Λ−ηS−1∇ΛCE.                                                                  (S37)
+
+Reformulating the cost function as
+
+
+                                             CE =⟨Ψ|H|Ψ⟩⟨Ψ|Ψ⟩   +κ⟨Ψ⏐⏐P⏐⏐Ψ⟩⟨Ψ|Ψ⟩ , P  =|Ψ0⟩⟨Ψ0|⟨Ψ0|Ψ0⟩,                                               (S38)
+
+the derivative with respect to the k-th network parameter is given by
+
+                                    ∂ΛkCE =⟨ElocO∗k⟩−⟨Eloc⟩⟨O∗k⟩ +κ(⟨PlocO∗k⟩−⟨Ploc⟩⟨O∗k⟩).                                    (S39)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                             FIG. S9.  Renyi entropies S2 for (h, 0,h) and (h, 0.2h, 0.5h) for N = 72 spins.
+                                                                                                                                                    10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S10.  The energies of the four lowest-lying states|Ψ0⟩, ..|Ψ3⟩ obtained via exact diagonalization on a lattice with N = 18
+spins are plotted for the ﬁeld directions (h, 0,h) and (h, 0.2h, 0.5h).  The energies of the ﬁrst excited state|Ψ1⟩ computed by
+optimizing a constrained cost function with a cRBM is in qualitative agreement with the exact diagonalization results.
+
+
+
+Here, Ploc is deﬁned as
+
+
+                                                               Ploc(S) =⟨S|P|Ψ⟩Ψ(S) .                                                                    (S40)
+
+
+The calculation of occuring expectation values containing Ploc is in direct analogy to the calculation of the ﬁdelityF
+discussed in Sec.IV.
+   We demonstrate the accuracy of the received ﬁrst excited state energies by comparison with exact diagonalization
+on a small lattice.  More speciﬁcally, the comparison of the ﬁrst excited state energy is depicted in Fig.S10for several
+ﬁeld directions, showing quantitative agreement.
+   We have examined the scaling of the energy gap in the main text of this work.  In particular, the magnitude of the
+energy gap ∆ between the ground state and the ﬁrst excited state has been shown to scale as ∆∼ exp(−L) in the
+topological phase of the toric model [36] yielding a degeneracy in the thermodynamic limit.  We verify this scaling in
+Fig.S11.  In particular, we determine the proportionality constant      a(h) at ﬁeld strength ∆(h) =a(h) exp(−L) using
+exact diagonalization for a lattice of N = 18 (L = 3) spins.  We plot a(h) exp(−L) together with the computed gap
+∆(h) for each simulated lattice size and thus demonstrate the exponential decrease with system size of the energy gap
+in the topological phase.  The position of the phase transition coincides with the crossing of the energy gaps of diﬀerent
+lattice size, as the decrease of the energy gap with increasing system size is a result of the ground state degeneracy in
+the thermodynamic limit, and thus only holds in the topological phase of the model.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S11.  The energy gap between the ground state and the ﬁrst excited state obtained with a cRBM ansatz is plotted for
+diﬀerent lattice sizes.  The exponential scaling of the magnitude of the gap in the topological phase is plotted with solid lines.
+The position of the phase transition is indicated via a grey dashed line.
+                                                                                                                                                  11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S12.  The diﬀerenceE(∆AB)/N−E(0)/N  of the variational energy constrained to ∆AB =⟨As−Bp⟩ for the ﬁeld strenghts
+h = 0.38 (upper panel) and h = 0.6 (lower panel) for two lattice sizes.  On the ﬁrst order transition line, the diﬀerence decreases
+with larger lattice size, in particular in the range (−0.5≤ ∆AB≤ 0.5) indicating the values of the parameter ∆AB in the two
+adjacent phases.
+
+
+                                         B.    Excited states:  Operator expectation values
+
+   In this section, we examine the variational optimization procedure in the presence of constraints on the wave function.
+In particular, we consider a (hermitian) operator M  and aim to ﬁnd the state with lowest variational energy fulﬁlling
+the constraint⟨M⟩ =A, where A is a (real) value.  It has been shown in the main text, that such an optimization can
+be used to “cherry-pick” for an excited state with approximately known physical quantities.  The procedure to obtain
+speciﬁc excited states consists of two steps:  (1) determining the appropriate operator.  Here, it is crucial that the
+operator is chosen such that no state with lower energy than the state of interest has a larger expectation value than the
+sought-after state (or, if states with larger expectation values and lower energies exist, no state with lower expectation
+value and lower energy should exist).  This condition ensures, that indeed an eigenstate and not a superposition of
+eigenstates is obtained.  (2) Optimizing for a large enough range of diﬀerent values of A.  The eigenstate(s) can be
+identiﬁed by considering the variance of the local energy or the norm of the local energy derivatives||∇⟨H⟩||.  Both
+quantities vanish for an eigenstate [2].
+   A constrained optimization might also be useful for the consideration of ﬁrst-order phase transitions, choosing M  to
+be the respective order parameter and therefore being able to identify an occuring level crossing.
+   We here detail the optimization procedure.  The ground state in general is obtained by minimizing the cost function
+C(Λ) (S35).  In order to impose the given constraint, we extend the cost function.  In particular, we consider the cost
+function of the form
+
+                                                       CM(Λ) :=⟨H⟩ +κ|⟨M⟩−A|2                                                            (S41)
+
+The added constraint|⟨M⟩−A|2 is minimal, when the expectation value of the hermitian operator M  is equal to the
+real value A.  The parameter κ tunes the weight of the constraint.  More concretely, minimizing CΛ yields the state
+with lowest possible energy fulﬁlling the constraint⟨M⟩ =A if κ is suﬃciently large.  The optimization algorithm is
+straightforwardly adapted.  More concretely, the weights are updated in each step by
+
+                                                            Λ→ Λ−ηS−1∇ΛCM.                                                                  (S42)
+
+The derivative of the cost function with respect to the k-th parameter is given as
+                                                                           (⟨Ψ|H|Ψ⟩
+                                                         ∂ΛkCM =∂Λk            ⟨Ψ|Ψ⟩   +κ⏐⏐⟨Ψ|M|Ψ⟩⟨Ψ|Ψ⟩ −A⏐⏐2)
+
+                               =⟨ElocO∗k⟩−⟨Eloc⟩⟨O∗k⟩ + 2κ(⟨Mloc⟩−A)(⟨MlocO∗k⟩−⟨Mloc⟩⟨O∗k⟩).                              (S43)
+
+Here, Mloc is deﬁned as
+
+                                                             Mloc(S) =⟨S|M|Ψ⟩Ψ(S) .                                                                   (S44)
+
+Updating the gradient descent step accordingly to Eq. (S43) thus results in a minimization of the generalized cost
+function CM.
+                                                                                                                                            12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    FIG. S13.  Triangular lattice, A-,B- and C-sublattices are indicated in blue, red and green.
+
+
+   In the main text, we have shown how the procedure can be used to obtain excited states.  We here additionally
+use the constrained optimization procedure to characterize a ﬁrst order quantum phase transition.  In particular, we
+examine the ﬁrst-order transition line on the self-dual line h(1, 0, 1) of the toric code.  Previous studies have shown,
+that a ﬁrst order transition from the vortex condensed to the charge condensed phase occurs on the self dual line in the
+regime 0.34<h< 0.418 [43, 44].  We examine the ﬁeld strengths h = 0.39 and h = 0.6 together with the expectation
+value ∆AB :=⟨As−Bp⟩.  In the charge-condensed phase, ∆AB < 0 whereas ∆AB > 0 in the vortex-condensed phase.
+The quantity thus serves as parameter deﬁning the present phase.  A ﬁrst-order transition is characterized by a phase
+coexistence.  In particular, we here expect in the thermodynamic limit a ground state degeneracy of two states with
+diﬀerent value of ∆AB.  However, for ﬁnite lattice size a diﬀerent (symmetric) state with ∆AB  = 0 might have a
+lower energy than the degeneracy of the two states with ∆AB⁄= 0.  When optimizing at h = 0.39 with the constraint
+∆AB⁄= 0, we expect the diﬀerence of the obtained variational energy to the ground state energy to decrease for
+larger lattice sizes such that degeneracy arises in the thermodynamic limit.  As an exemplary illustration, we plot
+the diﬀerence E(A)/N−E(0)/N  for two lattice sizes (N  = 32 and N  = 72 spins) for−1≤ A≤ 1.  Here, E(A) is
+the variational energy optimized under the constraint ∆AB =A.  FigureS12shows       E(A)/N−E(0)/N  for the cases
+h = 0.38 and h = 0.6.  The diﬀerence indeed decreases (for ∆AB in a certain range) on the ﬁrst-order transition line
+(h = 0.38), whereas no change in energy diﬀerence is observed outside of the ﬁrst-order transition line.
+
+
+                             VI.    HEISENBERG MODEL ON A TRIANGULAR LATTICE
+
+   We employ the cRBM ansatz for an example of a frustrated model, the antiferromagnetic Heisenberg model on a
+triangular lattice.
+   The Hamiltonian is given by
+
+                                                             H =J∑        ⃗σi·⃗σj,                                                                      (S45)
+                                                                     ⟨i,j⟩
+where J≥ 0 is the antiferromagnetic interaction strength and ⃗σ = (σx,σy,σz).  The sum is conducted over nearest-
+neighbors in the triangular lattice.  Periodic boundary conditions as detailed in [60] are employed.  Obtaining the
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. S14.  Relative error of the variational energies obtained with an RBM and cRBM anatz for the triangular Heisenberg
+model on a model with 36 spins.
+                                                                                                                                               13
+
+ground state wave function has been proven to be a formidable challenge due to the Quantum Monte Carlo sign
+problem induced by the frustration in the system.  In addition, variational ans¨atze have to overcome the diﬃculty to
+ﬁnd the nontrivial sign structure of the real ground state wave function [61].  The most accurate approximations of the
+ground state energy include the Green’s function Monte Carlo (GFMC) result of [62] and Gutzwiller-projected wave
+functions with Jastrow or RBM factor [29].
+   We compare the energies obtained using a standard RBM on a 6x6-cluster with the energies obtained using the
+modiﬁed cRBM ansatz.  In order to achieve better accuracies, the RBM is initialized in the 120◦ Neel state.  This
+classical state can be written as RBM by using the expression introduced in [63] and [64]:
+
+                                       |Ψ⟩Neel =∑       exp( ˜H0)|s⟩,      ˜H0 = 13πi(∑      si−∑      si)                                         (S46)
+                                                     s                                  i∈B        i∈C
+
+with|s⟩ a basis state in spin-z-basis andsi∈{−1, 1} the value of the spin inz-direction at lattice sitei.  The sublattices
+are denoted with A, B and C as illustrated in Fig.S13.  As a consequence,    |Ψ⟩Neel corresponds to an RBM with the
+parameters bj = 0, Wkj = 0 and visible biases
+                                                                1/3πi      if k∈B,
+
+                                                         ak =   −1/3πi    if k∈C,
+                                                                  0             else.
+
+We employ symmetries on the RBM ansatz compatible with the symmetries of the Neel state and the periodic boundary
+conditions detailed in [65]:  translational symmetry which keeps the sublattice invariant and C3v symmetry.  Due to the
+SU(2) symmetry of the Heisenberg Hamiltonian, a more accurate ground state wave function is obtained by restricting
+to the subspace with Sz = 0.  This constraint is enforced by restricting the Monte Carlo sampling to conﬁgurations
+with total z-magnetization∑sz = 0, only allowing (nearest-neighbor) spin-exchange updates.  The relative errors of
+the variational energies of the RBM ansatz are plotted in Fig.S14.  As parameters (hidden neurons) are increased,
+similar energies as the Gutzwiller-RBM ansatz are obtained.  We perform the simulations on a 6× 6- lattice and
+compare with exact diagonalization [62,65].
+   We compare the variational energies obtained with the RBM ansatz with a cRBM ansatz.  The cRBM ansatz includes
+physical as well as generic extensions.  In particular, we make use of the a correction introduced to the Neel state by
+Huse and Elser [64]
+
+                                                        |Ψ⟩Neel =∑       exp( ˜H0 +  ˜H1 +  ˜H2)|s⟩,                                               (S47)
+                                                                      s
+                                             ˜H1 =−∑       Ki,jsisj,     ˜H2 =iL∑        γijksisjsk,                                               (S48)
+
+                                                       i,j                          i,j,k
+
+where  ˜H1 and  ˜H2 correspond to two-body and three-body corrections, respectively.  In particular, exp( ˜H1) takes the
+form of the Jastrow factor.  The sum in the expression for  ˜H1 runs over nearest neighbors, while the sum in  ˜H2 runs
+over distinct triplets:  the sites i and k are second neighbours to one another while being both nearest neighbours of
+j.  The parameters Ki,j  and L determine the accuracy of the Huse-Elser wave function.  The value of the sign factor
+γijk = γkji =±1 changes sign under rotations by π/3 or π.  The corrections to the Neel state induce a signiﬁcant
+improvement in the wave function accuracy and consitute an early and simple approach to a variational wave function
+for the triangular Heisenberg antiferromagnet.
+   The Huse-Elser corrections can be naturally implemented as cRBM ansatz.  In particular, we introduce 2-body
+and 3-body correlators as in  ˜H1 and  ˜H2:  nearest-neighbor correlators Cb =sisj  and triplet correlators Ct =sisjsk.
+Here, the index b denotes the bond between site i and j and t marks the triplet deﬁned by i,j,k.  The Huse-Elser
+wavefunction can be recovered by choosing the biases onCb andCt appropriately.  In particular, the optimal parameters
+found in [64] correspond approximately to the biases
+
+                                                    abi,j =−1.458 , ati,j,k = 0.138 γijki,
+
+where abi,j  and ati,j,k  correspond to the biases related to the correlators Cb and Ct.  We found the inﬂuence of the
+triplet correlators to occur mainly in the biases and therefore set all weights connecting triplet correlators to hidden
+neurons equal to zero in order to reduce parameters.  The relative error of the variational energies obtained with such a
+cRBM are compared with the energies of an RBM ansatz in Fig.S14.  For the same amount of parameters, the cRBM
+ansatz provides signiﬁcantly lower energies.  In addition, the slope of the relative error curves with increasing number
+                                                                                                                                                        14
+
+of parameters is steeper for the cRBM, indicating that the extension of the spanned Hilbert sub-space is more eﬃcient
+when introducing correlators.
+
+
+
+
+
+ [1]David Ceperley and Berni Alder.  Quantum monte carlo.      Science, 231(4738):555–560, 1986.
+ [2]  Federico Becca and Sandro Sorella.  Quantum Monte Carlo approaches for correlated systems.  Cambridge University Press,
+     2017.
+ [3]  Matthias Troyer and Uwe-Jens Wiese.  Computational complexity and fundamental limitations to fermionic quantum monte
+     carlo simulations.  Physical review letters, 94(17):170201, 2005.
+ [4]  John Bardeen, Leon N Cooper, and John Robert Schrieﬀer.  Theory of superconductivity.  Physical review, 108(5):1175,
+     1957.
+ [5]Robert Jastrow.  Many-body problem with strong forces.      Physical Review, 98(5):1479, 1955.
+ [6]  Luboˇs Mit´aˇs and Richard M Martin. Quantum monte carlo of nitrogen:  atom, dimer, atomic, and molecular solids.  Physical
+     review letters, 72(15):2438, 1994.
+ [7]  Martin C Gutzwiller.  Eﬀect of correlation on the ferromagnetism of transition metals.  Physical Review Letters, 10(5):159,
+     1963.
+ [8]  DN Sheng, Olexei I Motrunich, and Matthew PA Fisher.  Spin bose-metal phase in a spin-1 2 model with ring exchange on
+     a two-leg triangular strip.  Physical Review B, 79(20):205112, 2009.
+ [9]  Yasir Iqbal, Federico Becca, and Didier Poilblanc.  Projected wave function study of z 2 spin liquids on the kagome lattice
+     for the spin-1 2 quantum heisenberg antiferromagnet.  Physical Review B, 84(2):020407, 2011.
+[10]  Shou-Shu Gong, DN Sheng, Olexei I Motrunich, and Matthew PA Fisher.  Phase diagram of the spin-1 2 j 1-j 2 heisenberg
+     model on a honeycomb lattice.  Physical Review B, 88(16):165138, 2013.
+[11]  Wen-Jun Hu, Shou-Shu Gong, Wei Zhu, and DN Sheng.  Competing spin-liquid states in the spin-1 2 heisenberg model on
+     the triangular lattice.  Physical Review B, 92(14):140403, 2015.
+[12]  Steven R White.  Density matrix formulation for quantum renormalization groups.  Physical review letters, 69(19):2863,
+     1992.
+[13]  Guifr´e Vidal. Eﬃcient classical simulation of slightly entangled quantum computations. Physical review letters, 91(14):147902,
+     2003.
+[14]Guifre Vidal.  Entanglement renormalization.       Physical review letters, 99(22):220405, 2007.
+[15]  Frank Verstraete, Michael M Wolf, David Perez-Garcia, and J Ignacio Cirac. Criticality, the area law, and the computational
+     power of projected entangled pair states.  Physical review letters, 96(22):220601, 2006.
+[16]Giuseppe Carleo and Matthias Troyer.  Solving the quantum many-body problem with artiﬁcial neural networks.        Science,
+     355(6325):602–606, 2017.
+[17]  Hiroki Saito. Solving the bose–hubbard model with machine learning. Journal of the Physical Society of Japan, 86(9):093001,
+     2017.
+[18]  Hiroki Saito and Masaya Kato.  Machine learning technique to ﬁnd quantum many-body ground states of bosons on a
+     lattice.  Journal of the Physical Society of Japan, 87(1):014001, 2018.
+[19]  Xiao Liang, Wen-Yuan Liu, Pei-Ze Lin, Guang-Can Guo, Yong-Sheng Zhang, and Lixin He.  Solving frustrated quantum
+     many-particle models with convolutional neural networks.  Physical Review B, 98(10):104426, 2018.
+[20]  Kenny  Choo,  Giuseppe  Carleo,  Nicolas  Regnault,  and  Titus  Neupert.   Symmetries  and  many-body  excitations  with
+     neural-network quantum states.  Physical review letters, 121(16):167204, 2018.
+[21]  Xun Gao and Lu-Ming Duan.  Eﬃcient representation of quantum many-body states with deep neural networks.  Nature
+     communications, 8(1):1–6, 2017.
+[22]  Yusuke Nomura, Andrew S Darmawan, Youhei Yamaji, and Masatoshi Imada.  Restricted boltzmann machine learning for
+     solving strongly correlated quantum systems.  Physical Review B, 96(20):205152, 2017.
+[23]  Jing Chen, Song Cheng, Haidong Xie, Lei Wang, and Tao Xiang.  Equivalence of restricted boltzmann machines and tensor
+     network states.  Physical Review B, 97(8):085104, 2018.
+[24]  Ivan Glasser, Nicola Pancotti, Moritz August, Ivan D Rodriguez, and J Ignacio Cirac.  Neural-network quantum states,
+     string-bond states, and chiral topological states.  Physical Review X, 8(1):011006, 2018.
+[25]  Giuseppe Carleo, Yusuke Nomura, and Masatoshi Imada.  Constructing exact representations of quantum many-body
+     systems with deep neural networks.  Nature communications, 9(1):1–11, 2018.
+[26]  Lorenzo Pastori, Raphael Kaubruegger, and Jan Carl Budich.  Generalized transfer matrix states from artiﬁcial neural
+     networks.  Physical Review B, 99(16):165123, 2019.
+[27]  Di Luo and Bryan K Clark. Backﬂow transformations via neural networks for quantum many-body wave functions.  Physical
+     review letters, 122(22):226401, 2019.
+[28]  Dmitrii Kochkov and Bryan K Clark.  Variational optimization in the ai era:  Computational graph states and supervised
+     wave-function optimization.  arXiv preprint arXiv:1811.12423, 2018.
+[29]  Francesco Ferrari, Federico Becca, and Juan Carrasquilla.  Neural gutzwiller-projected variational wave functions.  Physical
+     Review B, 100(12):125131, 2019.
+[30]  Dong-Ling Deng, Xiaopeng Li, and S Das Sarma.  Quantum entanglement in neural network states.  Physical Review X,
+     7(2):021021, 2017.
+                                                                                                                                                        15
+
+[31]  Nahuel Freitas, Giovanna Morigi, and Vedran Dunjko.  Neural network operations and susuki–trotter evolution of neural
+     network states.  International Journal of Quantum Information, 16(08):1840008, 2018.
+[32]  Zi Cai and Jinguo Liu.  Approximating quantum many-body wave functions using artiﬁcial neural networks.  Physical
+     Review B, 97(3):035116, 2018.
+[33]  Jiequn Han, Linfeng Zhang, and E Weinan. Solving many-electron schr¨odinger equation using deep neural networks.  Journal
+     of Computational Physics, 399:108929, 2019.
+[34]  Andrea Rocchetto,  Edward Grant,  Sergii Strelchuk,  Giuseppe Carleo,  and Simone Severini.   Learning hard quantum
+     distributions with variational autoencoders.  npj Quantum Information, 4(1):1–7, 2018.
+[35]  Tom Westerhout, Nikita Astrakhantsev, Konstantin S Tikhonov, Mikhail I Katsnelson, and Andrey A Bagrov. Generalization
+     properties of neural network approximations to frustrated magnet ground states.  Nature communications, 11(1):1–8, 2020.
+[36]A Yu Kitaev.  Fault-tolerant quantum computation by anyons.       Annals of Physics, 303(1):2–30, 2003.
+[37]Daniel Gottesman.  Stabilizer codes and quantum error correction.       arXiv preprint quant-ph/9705052, 1997.
+[38]Daniel A Lidar and Todd A Brun.       Quantum error correction.  Cambridge university press, 2013.
+[39]Daniel Gottesman.  Theory of fault-tolerant quantum computation.       Physical Review A, 57(1):127, 1998.
+[40]  Christian Kraglund Andersen, Ants Remm, Stefania Lazar, Sebastian Krinner, Nathan Lacroix, Graham J Norris, Mihai
+     Gabureac, Christopher Eichler, and Andreas Wallraﬀ.  Repeated quantum error detection in a surface code.  Nature Physics,
+     pages 1–6, 2020.
+[41]  S´ebastien Dusuel,  Michael Kamfor,  Rom´an Or´us,  Kai Phillip Schmidt,  and Julien Vidal.  Robustness of a perturbed
+     topological phase.  Physical review letters, 106(10):107203, 2011.
+[42]  Julien Vidal, Ronny Thomale, Kai Phillip Schmidt, and S´ebastien Dusuel.  Self-duality and bound states of the toric code
+     model in a transverse ﬁeld.  Physical Review B, 80(8):081104, 2009.
+[43]  IS Tupitsyn, Alexei Kitaev, NV Prokof’Ev, and PCE Stamp.  Topological multicritical point in the phase diagram of the
+     toric code model and three-dimensional lattice gauge higgs model.  Physical Review B, 82(8):085114, 2010.
+[44]  Fengcheng Wu, Youjin Deng, and Nikolay Prokof’ev.  Phase diagram of the toric code model in a parallel magnetic ﬁeld.
+     Physical Review B, 85(19):195104, 2012.
+[45]  Julien Vidal, S´ebastien Dusuel, and Kai Phillip Schmidt.  Low-energy eﬀective theory of the toric code model in a parallel
+     magnetic ﬁeld.  Physical Review B, 79(3):033109, 2009.
+[46]  Dong-Ling Deng, Xiaopeng Li, and S Das Sarma.  Machine learning topological states.  Physical Review B, 96(19):195145,
+     2017.
+[47]Supplementary information (appendix).
+[48]  Sandro Sorella, Michele Casula, and Dario Rocca.  Weak binding between two aromatic rings:  Feeling the van der waals
+     attraction by quantum monte carlo methods.  The Journal of chemical physics, 127(1):014105, 2007.
+[49]William Lauchlin McMillan.  Ground state of liquid he 4.       Physical Review, 138(2A):A442, 1965.
+[50]  Chae-Yeun Park and Michael J Kastoryano.  Geometry of learning neural quantum states.  Physical Review Research,
+     2(2):023232, 2020.
+[51]  Giuseppe Carleo, Kenny Choo, Damian Hofmann, James ET Smith, Tom Westerhout, Fabien Alet, Emily J Davis, Stavros
+     Efthymiou, Ivan Glasser, Sheng-Hsuan Lin, et al.  Netket:  a machine learning toolkit for many-body quantum systems.
+     SoftwareX, 10:100311, 2019.
+[52]  Claudio Castelnovo and Claudio Chamon.  Quantum topological phase transition at the microscopic level.  Physical Review
+     B, 77(5):054433, 2008.
+[53]  Paolo Zanardi and Nikola Paunkovi´c. Ground state overlap and quantum phase transitions. Physical Review E, 74(3):031123,
+     2006.
+[54]  Lorenzo Campos Venuti and Paolo Zanardi.  Quantum critical scaling of the geometric tensors.  Physical review letters,
+     99(9):095701, 2007.
+[55]  A Hamma, W Zhang, S Haas, and DA Lidar.  Entanglement, ﬁdelity, and topological entropy in a quantum phase transition
+     to topological order.  Physical Review B, 77(15):155111, 2008.
+[56]  Agnes Valenti, Evert van Nieuwenburg, Sebastian Huber, and Eliska Greplova.  Hamiltonian learning for quantum error
+     correction.  Physical Review Research, 1(3):033092, 2019.
+[57]  Matthew B Hastings, Iv´an Gonz´alez, Ann B Kallin, and Roger G Melko. Measuring renyi entanglement entropy in quantum
+     monte carlo simulations.  Physical review letters, 104(15):157201, 2010.
+[58]Subir Sachdev.  Quantum phase transitions.       Handbook of Magnetism and Advanced Magnetic Materials, 2007.
+[59]  Bikas K Chakrabarti, Amit Dutta, and Parongama Sen.  Quantum Ising phases and transitions in transverse Ising models,
+     volume 41.  Springer Science & Business Media, 2008.
+[60]  Pak Wo Leung and Karl J Runge.  Spin-1/2 quantum antiferromagnets on the triangular lattice.   Physical  Review  B,
+     47(10):5861, 1993.
+[61]  Yasir Iqbal, Wen-Jun Hu, Ronny Thomale, Didier Poilblanc, and Federico Becca.  Spin liquid nature in the heisenberg
+     J1−J2 triangular antiferromagnet.  Phys. Rev. B, 93:144411, Apr 2016.
+[62]  Luca Capriotti, Adolfo E. Trumper, and Sandro Sorella.  Long-range n´eel order in the triangular heisenberg model.  Phys.
+     Rev. Lett., 82:3899–3902, May 1999.
+[63]  Seiji Miyashita.  A variational study of the ground state of frustrated quantum spin models.  Journal of the Physical Society
+     of Japan, 53(1):44–47, 1984.
+[64]  David A Huse and Veit Elser.  Simple variational wave functions for two-dimensional heisenberg spin-1/2 antiferromagnets.
+     Physical review letters, 60(24):2531, 1988.
+[65]  HJ  Schulz,  TAL  Ziman,  and  Didier  Poilblanc.   Magnetic  order  and  disorder  in  the  frustrated  quantum  heisenberg
+                                                                                                                                                      16
+
+     antiferromagnet in two dimensions.  Journal de Physique I, 6(5):675–703, 1996.
+[66]  Agnes Valenti, Eliska Greplova, Netanel H. Lindner, and Sebastian D. Huber. crbm. https://github.com/cmt-qo/cm-cRBM,
+     2021.

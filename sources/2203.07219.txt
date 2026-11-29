@@ -1,0 +1,1061 @@
+Extending the reach of quantum computing for materials science with
+machine learning potentials
+          Julian Schuhmacher,1, 2  Guglielmo Mazzola,1, a)  Francesco Tacchino,1  Olga Dmitriyeva,3  Tai Bui,4  Shanshan
+          Huang,4 and Ivano Tavernelli1, b)
+          1)IBM Quantum, IBM Research – Zurich, 8803 R¨uschlikon, Switzerland
+          2)Institute for Theoretical Physics, ETH Z¨urich, 8093 Z¨urich, Switzerland
+          3)IBM Quantum, Yorktown Heights, NY, US
+          4)Applied Sciences, Innovation and Engineering, BP International Ltd., UK
+
+          (Dated:  15 March 2022)
+          Solving  electronic  structure  problems  represents  a  promising  ﬁeld  of  application  for  quantum  computers.
+          Currently, much eﬀort has been spent in devising and optimizing quantum algorithms for quantum chemistry
+          problems featuring up to hundreds of electrons.  While quantum algorithms can in principle outperform their
+          classical  equivalents,  the  polynomially  scaling  runtime,  with  the  number  of  constituents,  can  still  prevent
+          quantum simulations of large scale systems.  We propose a strategy to extend the scope of quantum computa-
+          tional methods to large scale simulations using a machine learning potential, trained on quantum simulation
+          data.  The challenge of applying machine learning potentials in today’s quantum setting arises from the sev-
+          eral sources of noise aﬀecting the quantum computations of electronic energies and forces.  We investigate the
+          trainability of a machine learning potential selecting various sources of noise:  statistical,  optimization and
+          hardware noise.  Finally, we construct the ﬁrst machine learning potential from data computed on actual IBM
+          Quantum processors for a hydrogen molecule.  This already would allow us to perform arbitrarily long and
+          stable molecular dynamics simulations, outperforming all current quantum approaches to molecular dynamics
+          and structure optimization.
+
+
+I.    INTRODUCTION                                                          the Hamiltonian16.  Moreover, the most promising varia-
+                                                                            tional circuit to represent chemical systems, the unitary
+  In  view  of  the  exponential  speed-up  that  can  be                   coupled cluster (UCC) ansatz, also feature a complexity
+achieved in solving electronic structure problems quan-                     ofO(N 4) gates, for the same reason.
+tum  computers  have  the  potential  to  revolutionize  the                   Much of the eﬀort spent so far has been focused on the
+ﬁeld  of  quantum  chemistry1–4   .   Substantial  experimen-               solution of medium-sized chemical systems, while virtu-
+tal and theoretical advances have been made in the last                     ally  no  attempts  have  been  made  to  propose  a  feasible
+years, both concerning the realization of quantum com-                      strategy for simulations of extended systems, central in
+puting platforms5–8   , and the development of new gener-                   materials science.
+ations of quantum algorithms9–12   .                                           Crucially, the asymptotic exponential speed-up that a
+  In  a  nutshell,  by  means  of  quantum  computers  one                  quantum computation can oﬀer, may not be suﬃcient to
+can  in  principle  accurately  solve  the  Schr¨odinger  equa-             simulate bulk systems.  While end-to-end resource esti-
+tion with an algorithm that scales polynomially in both,                    mates  conﬁrm  that  quantum  computers  equipped  with
+memory and runtime, while exact classical conﬁguration                      optimized  quantum  algorithms  can  perform  chemistry
+interaction methods scale exponentially with the system                     calculations  that  are  completely  unfeasible  for  current
+size.   All  the  various  quantum  algorithms  proposed  to                classical  solvers17,18    ,  theO(N 4)  scaling  can  still  repre-
+solve  this  problem,  from  eigenstate  projection  methods                sent a practical barrier to achieve quantum speed-up in
+using  quantum  phase  estimation2,13  ,  to  variational  ap-              ﬁrst-principle simulations of extended systems.
+proaches14,15    , feature aO(N 4) scaling whereN  is essen-                   For  instance,  approximate  classical  electronic  solvers
+tially the system size (or more speciﬁcally the number of                   like  Density  Functional  Theory  (DFT)19  or  quantum
+basis functions used to represent the system).                              Monte Carlo20,21    , which feature aO(N 2)−O(N 3) scal-
+  The  origin  of  this  scaling  is  the  number, O(N 4),  of              ing,  stand  at  the  edge  of  what  we  can  really  consider
+terms  present  in  an  electronic  Hamiltonian  in  second                 large  scale  simulations.   Indeed,  ﬁrst-principle  molecu-
+quantization4.   This  means  that  the  complexity  of  one                lar  dynamics  (MD)  simulations,  powered  by  DFT,  can
+Trotter step in the Hamiltonian evolution primitive also                    routinely tackle systems featuring an order of 103  elec-
+scales withO(N 4).  Concerning the variational approach,                    trons  on  picosecond  (ps)  time  scales.   These  sizes  and
+the  number  of  measurements  needed  to  compute  the                     timescales (not to speak of accuracy) are often not suﬃ-
+energy  necessarily  scales  with  the  number  of  terms  in               cient to realize a converged setup to study many physi-
+                                                                            cal systems, ranging from chemical reactions in solutions,
+                                                                            nucleation processes, and phase transitions.
+                                                                               On top of that, the quantum gate frequency is typically
+a)Electronic mail:gma@zurich.ibm.com                                        orders of magnitude slower than on a classical CPU17,22    .
+b)Electronic mail:ita@zurich.ibm.com
+                                                                            This means that a large prefactor should also be taken
+                                                                                                                                                    2
+
+into account when considering the runtime of a quantum                       II.    MACHINE LEARNING POTENTIALS
+algorithm.   All  in  all,  it  seems  unlikely  that  an  exact
+quantum powered electronic structure method, featuring                          Machine   learning   approaches   are   the   cornerstone
+a runtime ofO(N 4), will achieve large scale simulations                     in  many  technological  applications,  ranging  from  im-
+of bulk systems, whereas a classical approximate solver                      age/speech recognition, search and recommendation en-
+like DFT showing a better scaling,O(N 3), as well as a                       gines, to data detection and ﬁltering33.
+much better prefactor, struggles.                                               While in the past ML methods, due to their power of
+  Furthermore, the “time” dimension of the problem will                      compressing high-dimensional data into low-dimensional
+likely  constitute  a  major  bottleneck  for  ﬁrst-principle                representations34,35    ,  have  been  mostly  applied  to  data
+simulations  powered  by  quantum  electronic  structure                     science,  we  have  recently  witnessed  an  increased  inter-
+solvers, as much as it is for present classical ones.  An MD                 est for applications in the physical sciences, and partic-
+simulation implies that a sequence of electronic structure                   ularly in quantum mechanics28,36    .  For instance, several
+calculations needs to be performed serially23, each for a                    ML methods have been put forward to solve the many-
+new generated displacement, and the total runtime of the                     body Schr¨odinger equation (in a reinforcement learning
+numerical experiments also grows with nT , the number                        fashion)37–40    ,  to  learn  quantum  states  from  measure-
+of  time  steps.   Given  that  the  typical  integration  time              ments  (unsupervised  learning)41–44    ,  or  to  learn  mate-
+step  of  an  MD  simulation  for  molecular  systems  is  0.2               rials  or  chemical  properties  from  datasets  (supervised
+femtosecond (fs), nT  should be at least of order 104  for                   learning)28,29    .   The  general  idea  in  these  approaches  is
+a ps long dynamics.  However, that can still be too short                    to search large databases for non-trivial relationships be-
+to produce predictive results for many condensed matter                      tween  the  molecular  or  crystal  structures  (i.e.   atomic
+problems of interest.  For instance, phase transitions and                   positions and nuclear charges{R, Z}) and several proper-
+complex chemical reactions may take place on a timescale                     ties of interest.  These include, for instance, semiconduc-
+of nanoseconds or more.                                                      tor’s  band-gaps  and  dielectric  constants45,  atomization
+  Recently, machine learning (ML) solutions have been                        energies  of  organic  molecules46,47    ,  energy  formations  of
+put forward to overcome such size and timescale barriers                     crystals48, or the thermodynamic stability of solids and
+in  ﬁrst-principle  simulations  driven  by  DFT  electronic                 liquids49,50    .   To  do  so,  one  ﬁrst  performs  the  training
+solvers24–28    .  The last two years witnessed an exceptional               of  the  ML  algorithm  on  a  ﬁnite  subset  of  known  solu-
+increase in quantity and quality of ML-powered numeri-                       tions ({R, Z}→p), and then predicts the propertiesp of
+cal experiments, such that this approach is on the path                      interest for new, unseen structures, which diﬀer in com-
+to become a standard in materials science29–32    .                          position and geometry.
+                                                                                The construction of MLPs, ﬁrst pioneered by Blank et
+  In  this  manuscript,  we  propose  that  ﬁrst-principle                   al.51,  and  later  by  Behler  &  Parrinello52,53     falls  within
+quantum computing simulations of materials should fol-                       this class.
+low the same approach.  Namely, data coming from quan-                          In essence, the approach works as follows:  (i) one gen-
+tum  hardware  should  be  used  to  harvest  high-quality                   erates  a  training  dataset  of M  conﬁgurations {R, Z}.
+electronic structure datasets to generate a machine learn-                   Each  sample  contains  atomic  positions  (the  number  of
+ing potential (MLP), rather than to drive an MD trajec-                      atoms  in  the  sample  can  be  limited,  provided  that  in-
+tory directly.                                                               teractions are local in space), charges and the energy E
+  However, the combination of the two approaches is less                     (or forces f) calculated with an ab initio electronic struc-
+straightforward compared to the case where the dataset is                    ture method, such as DFT. (ii) The learning process con-
+generated through DFT calculations, as present quantum                       sists of generalizing the mapping{R, Z}→E to out-of-
+computation is subject to several forms of noise,  which                     sample conﬁgurations, bypassing the need of solving the
+will impact the quality of the dataset.  In this work, we                    electronic structure problem at each MD iteration, thus
+focus on three types of quantum noise:  (i) the statistical                  achieving a considerable speed-up in simulations.
+noise, closely connected to the problem of measurements                         As  a  result,  ﬁrst-principle  modelling  can  now  reach
+in quantum mechanics;  (ii) the variational optimization                     size and time scales, which were previously possible only
+noise,  which  is  inherent  to  variational  approaches;  and               with computationally cheap, but approximated, empiri-
+(iii)  the  hardware  noise,  which  originates  from  device                cal force-ﬁelds.  The technique has already been applied
+errors.                                                                      to several long-standing problems in materials modelling,
+                                                                             such as the phase diagram of liquid and solid water31,50    ,
+  The manuscript is structured as follows.  SectionIIre-                     silicon32,54    , and dense hydrogen30, to name a few.
+views the general idea of MLPs.  SectionIIIintroduces                           In  this  work,  we  adopt  the  MLP  approach  based  on
+the  general  concepts  for  quantum  electronic  structure                  a  neural-network  architecture52,  as  implemented  in  the
+calculations.   In  sectionIVwe  discuss  the  eﬀect  of  the                software package n2p2 (version:  2.1.1)55, in combination
+diﬀerent  noise  sources  on  quantum  computations.   Sec-                  with  a  training  based  on  a  quantum  computing  evalu-
+tionVprovides a brief description of the applied Neural-                     ation  of  the  electronic  structure.   Details  of  the  set-up
+Network force-ﬁeld approach. We present and discuss the                      will be outlined in Sect.V. Before moving already to this
+results in sectionVIand conclude in sectionVII.                              rather  technical  part,  let  us  discuss  ﬁrst  the  quantum
+                                                                                                                                                   3
+
+computing aspect of the work.                                               operators, multiplied by the respective scalar coeﬃcients
+                                                                            ck.  Each⟨ ˆPk⟩ value is obtained through sampling from
+                                                                            the prepared state|Ψ⟩ usingSk measurements, henceSk
+III.    QUANTUM COMPUTING FOR ELECTRONIC                                    repetitions of the same circuit (see Ref.58for details).
+STRUCTURE PROBLEMS                                                          The  statistical  error  associated  with  the  evaluation  of
+                                                                            ⟨ ˆPk⟩ decreases as 1/√Sk.
+  The starting point of most electronic structure prob-                        Finally, to construct a training dataset using the VQE
+lems  in  chemistry  or  materials  science  is  the  electronic            algorithm, one just needs to create the second quantized
+Hamiltonian written in the second quantized representa-                     Hamiltonian Eq. (1) for a set of generated atomic struc-
+tion3,4,56     ,                                                            tures{R, Z},  perform the fermion-to-qubit mapping to
+        ˆH(R) =∑                                                            generate the qubit Hamiltonian Eq. (2), and ﬁnally op-
+                       hrs(R) ˆa†rˆas                                    (1)timize a parameterized circuit|Ψ(θ({R,Z}))⟩ to obtain
+                    rs                                                      the energies of the atomic structures.
+                + 1  ∑    gpqrs(R) ˆa†pˆa†qˆarˆas +Enn(R),
+                   2 pqrs
+                                                                            IV.    ERROR SOURCES AND TRAINING WITH NOISY
+with hrs(R)  denoting  the  one-electron  integrals  and                    DATASETS
+gpqrs(R)  the  two-electron  integrals,  respectively.    The
+vector  of  nuclear  coordinates R  =  (R1,R2,...,RNI ) ∈                      The combination of VQE with ML for force-ﬁeld gen-
+R3NI  of NI  nuclei parameterizes the electronic Hamilto-                   eration would be trivial if not for the presence of error
+nian.  The operators ˆa†r (ˆar) represent the fermionic cre-                sources  that  are  absent  in  classical  DFT  calculations.
+ation (annihilation) operators for electrons in N  molec-                   These errors pertain only to the quantum nature of the
+ular spin-orbitals (MOs).  The term Enn(R) represents                       hardware, and while they can be systematically reduced,
+the classical nuclear repulsion energy.                                     some of them will remain ﬁnite, assuming practical set-
+  The implementation of Eq. (1) requires the translation                    ups.
+of  each  fermionic  operator  into  a  qubit  operator,  that                 In  this  manuscript,   we  consider  three  main  noise
+can  be  interpreted  by  a  quantum  computer.   This  can                 sources  that  can  aﬀect  the  quality  of  the  dataset  gen-
+be  achieved  by  several  fermion-to-qubit  mappings  such                 erated with a quantum computer.
+as the Jordan-Wigner or the Bravy-Kitaev mapping (we
+refer to standard reviews such as Refs3,4,56      for more de-
+tails).  After this mapping, the Hamiltonian operator has                   A.    Statistical noise in expectation values
+the following form
+
+                        K∑                                                     This type of noise is linked with the way observables
+                  ˆH =      ck ˆPk,     ck∈ R,                 (2)          are computed in the quantum setting. As discussed above
+
+                       k=1                                                  for the case of the energy, the expectation value of an op-
+                                                                            erator is computed as the sum of the expectation values
+where each N-qubit Pauli string  ˆPk is an element of the                   of its Pauli terms.  The variance becomes,
+setPN ={ˆp1⊗ ˆp2⊗···⊗ ˆpN| ˆpi∈{ˆI,  ˆX, ˆY, ˆZ}} (tensor
+products ofN single qubit Pauli operators). As discussed                                                     K∑
+above, the total number of Pauli terms scales asO(N 4).                                        Var [H] =         |ck|2 Var[ ˆPk],                  (4)
+  There exists several methods to solve for the ground                                                      k=1
+state of Eq. (1) using a quantum computer.  The method
+of  choice,  when  fault-tolerant  quantum  computers  will                 where Var[ ˆPk] =⟨P 2k⟩−⟨Pk⟩2 is the variance of the Pauli
+be available, is to perform quantum phase estimation to                     string  ˆPk.   It  is  easy  to  see  that  the  variance  is  always
+project  onto  eigenstates  of  the  Hamiltonian4,13,57      .   An-        ﬁnite, even if we consider the exact ground state of H.
+other  strategy  is  to  obtain  a  variational  approximation              Since the ground state is an eigenstate of the sum, but
+of the ground state using the variational quantum eigen-                    not of each single Pauli operatorPk, the total variance is
+solver (VQE)4,14  .  This heuristic method features param-                  always positive59. The error in the estimation is therefore
+eterized quantum circuits, deﬁned in terms of parametric                    given by
+gates. This generates a variational quantum state|Ψ(θ)⟩,                                              √
+often called  trial  state, deﬁned by the array of parame-                                   ϵstat =     ∑|ck|2Var( ˆPk)/Sk,                (5)
+tersθ.  The parameters are then optimized classically to
+reach the minimum for the energy                                                                           k
+
+                  E(θ) =⟨Ψ(θ)| ˆH(R)|Ψ(θ)⟩.                  (3)            where Sk  is the number of measurements,  used to esti-
+                                                                            mate thek-th term, with∑Kk=1Sk =M, andM the total
+  The expectation value in Eq. (3) is calculated as the                     number  of  measurements.   For  instance,  for  an  8  qubit
+sum  of  the  expectation  values⟨ ˆPk⟩  of  the  single  Pauli             Hamiltonian  operator  representing  the H2  molecule  at
+                                                                                                                                                    4
+
+equilibrium bond distance in the 6-31g basis set, the num-                   C.    Hardware noise
+ber  of  shots M  required  to  compute  the  energy  within
+chemical accuracy (1.6 mHa) is on the order of 10844  .                         In  the  era  of  noisy  quantum  devices,  errors  occur  in
+  As  of  today,  many  strategies  have  been  put  forward                 the  execution  of  a  quantum  circuit  on  actual  quantum
+to at least mitigate this issue44,60–69        .  To the best of our         processors.   As  a  result,  data  sets  prepared  via  quan-
+knowledge these methods can save at most three orders of                     tum computing methods will be aﬀected by inaccuracies
+magnitude in the number of shots44, but cannot remove                        even  in  the  ideal  case  of  a  perfect  choice  of  the  ansatz
+entirely the problem.                                                        (see Sec.IV Babove).  It is therefore important to assess
+  Without  loss  of  generality,  we  can  therefore  assume                 the possibility of successfully training a good MLP even
+that the expectation value of an operatorO decomposed                        in  the  presence  of  these  eﬀects.   Incoherent  errors  and
+as  a  sum  of  Pauli  terms  (Eq.  (2))  will  always  take  the            readout noise, which may increase ﬂuctuations and bias
+form                                                                         in the energy evaluations and can even hinder the opti-
+                       ⟨O⟩ =⟨O⟩true +ϵstat                        (6)        mization of VQE ansatzes72, are particularly important
+                                                                             in this context.
+even  if  the  exact  ground  state  can  be  represented  by                   Errors  belonging  to  the  ﬁrst  class,  namely  incoher-
+the  quantum circuit.  The  operators of  our interest  are                  ent  noise,  are  primarily  due  to  unwanted  and  uncon-
+the  energy E  and  the  set  of NI  atomic  forces  F  =                    trolled  interactions  between  qubits  and  their  environ-
+(F1, F2,..., FNI ),  that  can  also  be  decomposed  into                   ment  throughout  the  whole  computation.    These  for-
+Pauli strings and measured alongside the energy70.  This                     mally translate into ﬁnite relaxation and coherence times,
+labeling error needs to be taken into account when train-                    named T1  and T2  respectively,  which  essentially  corre-
+ing an ML model.                                                             spond to amplitude and phase damping eﬀects.
+  Finally, we notice that statistical errors in the expecta-                    Readout errors instead aﬀect the qubit measurement
+tion values of energy and forces are present also in some                    process: these may be modelled as bit ﬂip channels which
+classical electronic solvers like quantum Monte Carlo71.                     stochastically  produce  erroneous  assignments  while  the
+                                                                             state of a qubit is being probed.
+                                                                                Finally,  coherent  errors  may  also  arise  in  the  imple-
+B.    Variational and optimization error                                     mentation  of  single-  and  2-qubit  logic  gates,  primarily
+                                                                             due  to  imperfect  device  calibration  and  manipulation.
+  The second type of error we consider is the variational                    These  typically  result  in  systematic  inﬁdelities  of  the
+error.  This happens because the exact ground state gen-                     individual operations.
+erally lies outside the region of the Hilbert state that can
+be represented by the variational ansatz.                                       Two  observations  are  in  order.   On  the  one  hand,  it
+  So far, diﬀerent types of circuits have been employed in                   would seem cautious to expect that standard ML tech-
+quantum computing calculations.  They can be roughly                         niques will not be able by themselves to compensate for
+divided into two classes.  The ﬁrst class contains  chem-                    hardware noise, unless speciﬁcally designed for this pur-
+ically  inspired  circuits.  These circuits generally feature                pose73–75    :   as  a  result,  a  minimal  well  posed  target  is
+few variational parameters, but a fairly large depth, and                    to show trainability of an MLP up to an overall model
+therefore  are  still  unsuited  for  present  day’s  hardware.              error  –  with  respect  to  noiseless  exact  values  –  match-
+The most popular of them is the unitary coupled cluster                      ing as close as possible the characteristic inaccuracy in-
+(UCC) circuit4, with a depth growing asO(N 4), in the                        duced by noise on the training points. On the other hand,
+commonly used version where  the excitations are trun-                       one should also keep in mind that fast technological ad-
+cated at the second order (UCCSD).                                           vancements,  possibly in combination with error mitiga-
+  The   second   class   consists   of    hardware   eﬃcient                 tion techniques64,76–84        , will progressively reduce the im-
+ansatze15.  These circuits prepare entangled states while                    pact of hardware noise.  It is therefore interesting to in-
+minimizing the circuit depth.  They usually feature many                     vestigate the possible improvements that ML generated
+more variational parameters, therefore they oﬄoad part                       potentials could enjoy in the future, showing that their
+of the computational burden to the classical optimizer.                      quality could closely follow the increased accuracy of the
+  Indeed, even in the case when the exact ground state,                      available datasets.
+or a close approximation of it, is theoretically within the
+representability range of the ansatz,  suboptimal energy
+minimization can lead to poor results.  Eq.  (6) is thus                     V.    NEURAL-NETWORK FORCE FIELDS
+modiﬁed as
+                  ⟨O⟩ =⟨O⟩true +ϵstat +ϵvar                   (7)               In this paper,  we adopt the high-dimensional neural-
+                                                                             network potential (HDNNP) architecture of Behler and
+whereϵvar is the error coming from a non-ideal variational                   Parinello52 for the machine learning potential (MLP). For
+optimization.  In this work, we will study how this error                    the  general  motivation  and  the  description  of  this  ML
+depends  on  the  chosen  circuit  and  how  it  impacts  the                model we refer to a review by J¨org Behler53.  Here,  we
+training of an MLP.                                                          provide a detailed discussion of some non-trivial aspects
+                                                                                                                                                  5
+
+of  the  architecture,  which  are  also  important  to  repro-             VI.    RESULTS AND DISCUSSION
+duce our results.
+  We use the following procedure for the training of an                        We now present the results of the proposed HDNNP
+MLP.  (i)  Prepare  a  training  and  a  validation  dataset.               approach  trained  with  electronic  structure  calculations
+This should be done with VQE as explained in Sect.III.                      performed  with  a  quantum  algorithm,  and  aﬀected  by
+(ii) Fix the neural-network architecture (neural-network                    typical  noise  sources  compatible  with  near-term  quan-
+geometry, learning parameters, symmetry functions) (iii)                    tum computers.  We proceed systematically by analyzing
+Train an MLP using the training dataset.  (iv) Evaluate                     the impact of each diﬀerent noise source on quality of the
+the MLP on the validation dataset.  (v) Repeat steps (ii-                   predictions for a series of model systems.  For the statis-
+iv) for diﬀerent sets of hyperparameters.  (vi) Choose the                  tical error analysis, we start with the study of the eﬀect
+MLP with the lowest prediction error on the validation                      of  a  Gaussian  distributed  noise  model  on  the  energies
+dataset.                                                                    of forces evaluated for liquid and solid water.  We then
+  The prediction error is measured in terms of the root-                    proceed to the investigation of a smaller system, namely
+mean-square error  (RMSE), which is deﬁned for the en-                      a  single  water  molecule,  which  can  be  implemented  on
+ergy (E) as                                                                 today’s  quantum  devices  and  for  which  a  resource  as-
+                           vuu√                                             sessment is possible.  Finally,  we validate our approach
+                                1   Ns∑(EiMLP−EiRef)2         (8)           for  the  case  of  the  H2-H2  cluster,  where  the  sampling
+          RMSE(E) =            Ns                                           of intermolecular distances and orientations is required.
+                                   i=1                                      The analysis of the impact of the optimization errors on
+and for the forces (F) as                                                   the quality of the HDNNP predictions is investigated for
+                   vuu√                                                     the  same  water  molecule  system  introduced  above,  us-
+                           Ns∑        Nia∑(                     )2,         ing diﬀerent wavefunction ansaetze.  Finally, the eﬀect of
+  RMSE(F ) =           1         1          FiMLP,j− FiRef,j                hardware noise is investigated on the simpler molecular
+                      Ns   i=1  3Nia  j=1                                   system, namely H2, for which we can eﬃciently perform
+                                                                   (9)      the required sampling of the intramolecular distance both
+where the explicit dependence ofNia on the sample index                     in simulations and in hardware experiments.  Details on
+i  comes  from  the  fact  that  in  general  the  dataset  con-            the simulation parameters and system setups will be in-
+tains structures with diﬀerent number of atoms.  Notice                     troduced in order of appearance in the following sections.
+that  the  dataset  labels  are  normalized  as  explained  in
+AppendixA.                                                                  A.    Resilience against statistical noise
+  Another crucial  ingredient for  this procedure are  the
+symmetry  functions.    These  are  many-body  functions
+that capture, in a compact fashion, the structural infor-                   1.    A bulk system example:  liquid and solid water
+mation in the local environment of an atom.  The sym-
+metry functions values are the real inputs for the NN, in-                     The ﬁrst of our assessments concerns the trainability
+stead of the raw Cartesian coordinates of the atoms.  The                   of an MLP in the presence of the statistical noise alone
+main motivation behind this choice is that translational                    (seeIV A).  This  study  can  be  performed  already  in  a
+and rotational invariance can be easily implemented53.                      prototypical  bulk  system,  which  is  the  end  goal  of  the
+  In this work, we adopt so-called G2 andG3 symmetry                        whole technique.  Indeed, the statistical noise in the la-
+function classes.  The ﬁrst is a family of radial symmetry                  bels of the training dataset can be easily and rigorously
+functions made of two-body terms, while the second con-                     emulated by adding a Gaussian distributed random vari-
+tains also three-body terms, which are needed to encode                     able with zero mean.  For each structure in the training
+the tridimensional structure of an atomic conﬁguration.                     dataset the reference energy and forces are modiﬁed ac-
+We provide in AppendixBthe explicit functional form                         cording to
+of these functions, as well as other details needed to re-
+produce our settings.                                                                              E→E +N (0, ∆E)                       (10)
+  It is important to notice that one would like to avoid re-                                     Fµi →Fµi  +N (0, ∆F ),                    (11)
+dundancies in the symmetries function set.  In this work,
+we  ﬁrst  deﬁne  a  set  of  candidate  symmetry  functions,                whereE is the energy of the structure andFµi  is the force
+then select a small subset that still enables us to capture                 corresponding  to  atom i  and  component µ  ={x,y,z}.
+the  structural  information  of  a  given  dataset.   To  this             ∆E and ∆F  correspond to the variance of the statistical
+end, we adopt the automatic selection of symmetry func-                     noise  that  is  introduced  for  the  energy  and  the  forces,
+tions as proposed by Imbalzano et al.85, which is detailed                  respectively.
+in AppendixC.                                                                  In this study,  we consider a bulk water system.  The
+  However, in the case of the bulk systems of Sect.VI A                     dataset is taken from Ref.87and contains 7241 conﬁgu-
+which have already been studied in Refs30,86    , we adopt                  rations of ice and liquid water.  The energies and forces
+the  symmetry  functions  already  used  in  the  respective                were calculated with DFT using the RPBE functional88
+publications.                                                               with D3 corrections89.  The mean energy in the dataset
+                                                                                                                                                   6
+
+is  -694.47  eV/atom  with  a  standard  deviation  of  0.11                   In  terms  of  the  dependence  on  the  energy  noise,  the
+eV/atom.  The standard deviation of the forces is 1.225                     behaviour of the RMSE in the training with and with-
+eV/˚A. Here we follow the reasonable assumption that the                    out  using  the  forces  is  qualitatively  the  same,  with  an
+potential energy surface obtained with a DFT model is                       energy noise threshold of 10 meV/atom.  However, there
+in qualitative agreement with the exact one, and that the                   is a small advantage if the forces are used in the train-
+remaining diﬀerence does not play any role in this par-                     ing.  The calculation of the forces with VQE was already
+ticular assessment concerning the learnability of an MLP                    proposed  by  Sokolov  et  al.70.   However,  due  to  techni-
+from a noisy dataset.                                                       cal limitations and the fact that the training without the
+  We then use the noisy training datasets to ﬁt the MLPs                    forces is possible, we focus on the energy noise threshold
+and a noiseless validation dataset to assess their accuracy.                in the following discussion.
+The amount of noise in the energies and the forces is var-                     The next step is to assess the number of shots M  (see
+ied independently.  The values considered for the energy                    Sect.IV A) required to achieve the desired accuracy.  We
+noise  are{1000,  100,  10,  1,  0.1}  meV/atom.   For  the                 use the energy noise threshold of 10 meV/atom.
+force noise the values{10, 1, 0.1, 0.01, 0.001} eV/˚A are                      To  estimate  the  number  of  total  measurements M
+used.  As a reference also the training with no noise in the                to  reach  a  certain  accuracyE  in  the  energy  estimation
+energy and/or the force labels is considered.  The sym-                     of an N-qubit Hamiltonian we consider the probability
+metry  functions  are  taken  from  Ref.55.   The  resulting                p (δ<E)  that  the  deviation  of  the  energy  estimate  to
+prediction RMSE values of the trained MLPs are shown                        the  ground state  energy E0  is  smaller than  the  desired
+in Fig.1.                                                                   accuracy.  Following Ref.44, this probability is given by
+  First  of  all,  we  observe  that  the  prediction  accuracy                                                (                  )
+for the training on the dataset without noise (cell in the                                 p (δ<E) = Erf         E√S/2σ2 [H]         ,            (12)
+top right corner in the plots of Fig.1) is consistent with
+Ref.90(0.7 meV/atom for the energy and 0.036 eV/          ˚A                where S  = M/K  is  the  number  of  measurements  per
+for the forces).  Most importantly,  we notice that there                   Pauli operator  ˆPk andσ2 [H] is the measurement variance
+exists  a  limiting  value  of  ∆E  and  ∆F  below  which  the              of the Hamiltonian.  The estimate for the total number of
+prediction accuracy is as low as in the noiseless case.  The                measurements is then given by the number of measure-
+important consequence is that one is not forced to reduce                   ments that is required to reach p (δ<E)≈ 1.
+the statistical error bars in the dataset to zero, enabling                    A loose upper bound of the resource estimation pmax
+in principle a practical implementation of the method.                      can be obtained by determining the variance in the equa-
+                                                                            tion above with
+2.    A single water molecule                                                                                  (∑          )2
+                                                                                                 σ2max [H] =          |ck|     ,                  (13)
+  The goal of this section is to introduce a smaller sys-                                                          k
+tem,  a  single  water  molecule,  for  which  a  quantum  re-              where ck are the coeﬃcients of the qubit Hamiltonian in
+source assessment is feasible.  We will translate the error                 Eq. (2)    59.  However, a more realistic estimate should be
+threshold ∆E  into a quantum measurement resource es-                       performed by directly emulating the quantum measure-
+timate.  The single molecule conﬁgurations are extracted                    ments process,
+from the bulk water dataset used in the previous section.
+  We ﬁrst repeat the above assessment using simulated                                                         K∑
+noise.   Concerning  the  training,  we  select  20  symmetry                                   σ2qc [H] =       |ck|2σ2[ ˆPk],                  (14)
+functions  for  hydrogen  and  15  symmetry  functions  for                                                  k=1
+oxygen  with  the  CUR  feature  selection  method85  (see
+AppendixC). In this case, we also consider the possibility                  whereσ2[ ˆPk] is the variance of the samples obtained from
+to train the MLP  without  the use of the forces.  In this                  the measurement of the Pauli string  ˆPk.
+case,  it  is  interesting  to  also  assess  the  dependence  of              The water molecule consists of three atoms and there-
+the RMSE on the dataset size.  The results of both, the                     fore the desired accuracy to be inserted in the previous
+training with and without using the forces, are shown in                    formula isE = 30 meV, which is comparable with chem-
+Fig.2.  We observe qualitatively similar behavior as for                    ical accuracy (1.6 mHa≈ 43.5 meV).
+the bulk water.                                                                We then deﬁne the second quantized Hamiltonian us-
+  In view of the non-trivial computational cost of an elec-                 ing  the  molecular  orbitals  obtained  from  the  minimal
+tronic structure calculation on a quantum computer, we                      STO-3G  atomic  basis  set.   The  fermion-to-qubit  map-
+aim to reduce the number of conﬁgurations in the train-                     ping is then achieved using the parity mapping91.  This
+ing and validation dataset as much as possible, using the                   results in a Hamiltonian encoded on 12 qubits.  We fur-
+CUR decomposition85.  In Fig.2(right panel) we observe                      ther reduce this requirement down to 9 qubits by exploit-
+that we can reduce this number down to 100 conﬁgura-                        ing the mapping-speciﬁc two-qubit reduction, the planar
+tions in the training set, without a noticeable increase in                 structure of the molecule (this feature holds even in the
+the RMSE.                                                                   presence of distortions) as well as the freezing of the core
+                                                                                                                                                  7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ FIG. 1:  Bulk water system:  RMSE of the MLPs trained using noisy labels.  Left Energy RMSE as function of the
+  noise level (see text) aﬀecting the energy labels (x-axis) and the force labels (y-axis) in the training dataset.  The
+   standard noiseless case correspond to the top-right entry. Right Same assessment but targeting the MLP force
+                                                                     RMSE.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2:  Single water molecule:  Energy RMSE of the MLPs trained using noisy labels and diﬀerent training dataset
+ sizes. Left Energy RMSE as function of the noise level (see text) aﬀecting the energy labels (x-axis) and the force
+   labels (y-axis) in the training dataset.  Both, the energy and force labels are used for the training.  The training
+dataset contains 100 single water molecule structures. Right Energy RMSE as function of the noise level (see text)
+ aﬀecting the energy labels (x-axis) and the number of structures in the training dataset (y-axis).  Only the energy
+                                                      labels are used for the training.
+
+
+orbitals in the oxygen atom.  For a water molecule ran-                     orders of magnitude15,44,65,66,69,92                   .
+domly chosen from the used training dataset, the result-
+ing 9 qubit Hamiltonian is made ofK = 1027 Pauli string
+operators.                                                                  3.    H2-H2 cluster
+  The  probability p(δ < E)  that  the  deviation  of  the
+ground state energy estimate of the H2O molecule to the                        This  model  system  features  two  hydrogen  molecules,
+exact  ground  state  energy  is  less  thanE  =  30  meV  is               with intramolecular distances sampled from a Gaussian
+shown in Fig.3.                                                             distribution  having  mean µ  =  1.42  Bohr  and  standard
+  From  Fig.3,  we  observe  that  a  probability  of    p(δ <              deviation σ  = 0.03 Bohr.  The intermolecular distances
+E)≈ 1 is reached for a total number of about 1010 mea-                      are instead sampled from a skewed distribution with two
+surements.  However, advances in quantum measurement                        Gaussian  tails  of  diﬀerent  widths.   This  corresponds  to
+protocols are expected to improve this estimate by some                     distances  between  about  4.5  Bohr  and  10  Bohr  and  a
+                                                                                                                                                  8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  FIG. 3:  Probability of obtaining an energy estimate
+with a statistical error δ smaller thanE  as a function of
+the number of measurements.  HereE  is 30 meV for the                       FIG. 4:  H2-H2 cluster:  Energy RMSE as function of the
+     single water molecule model (see text), and the                         noise level (see text) aﬀecting the energy labels (x-axis)
+ probability reaches p≈ 1 when the number of shots is                          and the force labels (y-axis) in the training dataset.
+   about 1010 using the standard Pauli measurement
+ technique (blue line).  The upper bound as deﬁned in
+         Eq. (13) would exceed 10      12 (orange line).                       Clearly, the MLP is not supposed to improve upon the
+                                                                            level of theory at which the dataset has been computed.
+mean value of 6.0 Bohr. Their respective molecular orien-                   Therefore,  here we focus on the impact of unconverged
+tations are also sampled randomly.  This system is partic-                  variational  optimization  in  the  training.   For  instance,
+ularly challenging, since it is either unbounded or weakly                  an ansatz featuring many variational parameters can be
+bounded, depending on the level of theory93.                                more diﬃcult to optimize compared to others, thus pro-
+  We perform the same kind of assessment and investi-                       ducing a dataset with scattered labels.
+gate the RMSE on the energy and the forces as a func-                          We  compare  the  performance  of  UCCSD94  with  a
+tion of the strength of the artiﬁcially generated statistical               heuristic  ansatz,  the  so-called  RY-CNOT  circuit,  with
+noise.  We use a training dataset of 1000 conﬁgurations,                    linear connectivity and depth 24, meaning that the cir-
+and we compute the label using DFT, applying the PBE                        cuit  features  24  repeating  subunits  of  RY  single  qubit
+functional with D3 corrections.  The mean energy of the                     gates and a cascade of CNOT (or CX) gates, which rep-
+dataset is−15.8066 eV/atom with a standard deviation                        resent  an  entangling  block.   This  depth  was  necessary
+of 2.75 meV/atom.  The standard deviation in the force                      to  obtain  results  comparable  with  the  UCCSD  ansatz.
+labels is 0.318 eV/˚A.                                                      These results refer to the 9 qubit single water molecule
+  Fig.4shows qualitatively similar results as for the bulk                  model introduced above.  The UCCSD ansatz features 58
+water and the single water molecule cases.  However, this                   variational parameters with a total CNOT gate count of
+time  the  energy  noise  threshold  to  be  met  in  order  to             4056, while the heuristic ansatz contains 225 parameters
+get  an  RMSE  comparable  to  the  noiseless  label  case  is              but a less complex circuit, made of 192 CNOT gates.
+about  0.1  meV/atom.   This  target  is  more  demanding                      In Fig.5we observe that the MLP trained on datasets
+compared to the single water molecule case as the energy                    coming  from  the  two  diﬀerent  variational  circuits  give
+scale of the bounded cluster is also much smaller (about                    good results on the respective validation dataset, reach-
+1.9  meV/atom).   For  this  reason,  the  number  of  shots                ing  an  RMSE  of  0.212  meV/atom  and  21.2  meV/atom
+required  to  compute  the  energy  within  the  error  of  0.1             for the UCCSD and the heuristic ansatz, respectively.  As
+meV/atom is about 1012.                                                     expected, the UCCSD ansatz outperforms the heuristic
+                                                                            ansatz, since the circuit optimization proceeds smoothly
+                                                                            in that case.
+B.    Resilience against optimization errors                                   It is important to stress that the energies in the valida-
+                                                                            tion dataset, reported in the top panels of Fig.5(i.e.  on
+  In  this  section,  we  discuss  the  kind  of  error  we  can            the x-axis), are also computed with VQE, meaning that
+expect when using variational approaches for the calcu-                     they  are  also  aﬀected  by  the  same  optimization  errors.
+lation of energy expectation values.  More speciﬁcally, we                  As it will become clear in the following, this explains, for
+consider the case when the electronic structure calcula-                    the  most  part,  the  deviations  in  the  top-right  panel  of
+tions are not fully converged.  In particular, we test two                  Fig.5.
+types  of  variational  circuits:  the  unitary  couple  cluster               If  we  focus  on  the  heuristic  ansatz  and  compare  the
+ansatz and the heuristic ansatz.                                            energy  labels  obtained  by  VQE  with  the  MLP  predic-
+                                                                                                                                              9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ FIG. 5: Top MLP prediction on the validation dataset for a single water molecule model, where the energy labels
+ have been computed using VQE with the UCCSD ansatz (left) and the heuristic ansatz (right).  The VQE error is
+present also in the validation dataset labels.  In the bottom panels we plot both data series as a function of the exact
+ energy instead. Bottom left VQE energy labels for the validation dataset plotted against their exact values.  The
+   positive oﬀset shows the residual variational error of the ansatz, while the ﬂuctuations around it are due to the
+   optimization noise, namely the energy of some conﬁgurations is optimized better compared to others.  Bottom
+     right MLP energy predictions for the validation dataset plotted against their exact values.  While the MLP
+(correctly) cannot improve the average variational error of the ansatz, it strongly reduces the ﬂuctuations.  The data
+                                      of the bottom panels refer to the heuristic ansatz only.
+
+
+tions on the same validation dataset,  but using the ex-                  from noisy training and validation datasets, but the re-
+act energies as a benchmark, we observe that the MLP                      sulting MLP features a smoother energy landscape com-
+ﬁt  achieves  a  signiﬁcant  reduction  of  the  energy  vari-            pared to the direct VQE calculations.  This property is
+ance  (i.e,  less  scattered  points).    Indeed,  the  RMSE              obviously required in MD applications as an artiﬁcially
+of  the  validation  dataset  compared  to  the  exact  en-               corrugated potential implies unphysical, noisy, forces.
+ergy benchmark (obtained via exact diagonalization) is
+96.0± 63.9 meV/atom while the RMSE of the MLP on
+the same benchmark is 95.5± 32.1 meV/atom.  There-
+fore, not only we were able to train successfully an MLP
+                                                                                                                                                 10
+
+       Parameter                               Baseline value               respectively.  While this simpliﬁed scenario does not en-
+       Thermal relaxation time T1                   100 µs                  tirely reﬂect the actual experimental conditions – where
+       Dephasing time T2                            100 µs                  other  eﬀects  (e.g.,  coherent  control  and  calibration  er-
+       Qubit frequency                            4.77 GHz                  rors) and noise channels (including correlated multi-qubit
+       Qubit anharmonicity                       -0.334 GHz                 noise) may be present – it is nevertheless suﬃcient to cap-
+       Readout error (|0⟩ instead of  |1⟩)           4 %                    ture the dominant behavior of current noisy processors
+       Readout error (|1⟩ instead of  |0⟩)           2 %                    without  complicating  the  analysis.   The  baseline  value
+       1-qubit gate error*                          0.03 %
+       1-qubit gate time*                          35.6 ns                  for both T1 and T2 is 100 µs (see Tab.I). However, in
+       CX gate error                                 1 %                    simulations it is also possible to assess diﬀerent scenar-
+       CX gate time                                 430 ns                  ios  that  would  correspond  to  future  expected  technical
+     TABLE I: Baseline parameters for custom noise                          improvements in device fabrication.  To this end, we sys-
+  backend.  The values are either taken directly from a                     tematically increase T1 and T2 to investigate the eﬀect
+speciﬁc qubit (frequency and anharmonicity) or inspired                     of a future gate error reduction on the calculation of the
+  by an average of diﬀerent IBM Quantum devices (all                        energies.  More speciﬁcally, we extend T1 to a maximum
+                        remaining values).                                  value of 2 ms, which is a realistic prediction for the next
+*the RZ gate is applied virtually and therefore the gate error and          years according to recent hardware developments.
+                           time are both 0.                                    For  this  analysis,   we  randomly  create  20  training
+                                                                            datasets  and  one  validation  dataset  for  the  hydrogen
+                                                                            molecule,  each  with  20  conﬁgurations  characterized  by
+C.    Resilience against hardware noise                                     diﬀerent bond lengths.  Each molecular conﬁguration is
+                                                                            randomly rotated in space and features an intramolecu-
+  In this section, we assess the third type of errors, which                lar bond distance in the range [0.6,  4.2] Bohr.  The H2
+is due to the uncorrected hardware errors typical of state-                 wavefunction is encoded in the STO-3G basis set using
+of-the-art noisy quantum computers.  Similar to the vari-                   the parity mapping and the mapping speciﬁc two-qubit
+ational noise discussed in sectionVI A, we do not expect                    reduction,  which  results  in  a  Hamiltonian  on  2  qubits.
+the MLP to improve upon the energies calculated under                       The VQE calculations feature a simple variational ansatz
+the eﬀect of hardware noise.  Therefore, the focus in this                  tailored to the system, that contains only one variational
+section is on the eﬀect of hardware noise on the learned                    parameter and one CNOT gate.  For each dataset, we cal-
+MLP.                                                                        culate the energy of the conﬁgurations at diﬀerent levels
+  Our assessment includes both noisy simulation and real                    of the gate errors and train an MLP on each set of labels.
+hardware experiments.  Simulations are useful to investi-                   As  a  reference,  we  also  train  an  MLP  on  each  training
+gate diﬀerent levels of gate errors, also beyond the cur-                   dataset with noiseless energies.  In Fig.6, we report the
+rent  values.   Real  hardware  experiments  are  important                 energy RMSE at diﬀerent gate errors for the conﬁgura-
+as they include all possible sources of errors, beyond the                  tions in the validation dataset (solid blue line), the aver-
+ones considered in the simulations.                                         age energy RMSE of the MLP predictions (orange dots)
+                                                                            and the average energy RMSE of the reference (noiseless)
+                                                                            MLP predictions (dashed green line).  All RMSE values
+                                                                            are given with respect to energies obtained with noiseless
+1.    Noisy hardware simulations                                            VQE calculations.
+                                                                               We ﬁrst notice that the MLP predictions closely follow
+  We simulate the actual hardware noise using a custom                      the blue line (for noisy VQE), and we therefore conclude
+Qiskit95  noise model whose baseline parameters are de-                     that the MLPs faithfully learn the noisy potential energy
+rived from the calibration data of current IBM Quantum                      landscape.  As expected, reducing the gate error leads to
+backends.  The custom noisy backend consists of identical                   more  accurate  MLP  in  the  absolute  sense.   The  cross-
+qubits and identical gates, meaning each type of gate be-                   ing point, at which the error due to the gate noise gets
+haves identically on all qubits (I, RZ, SX, X) and all pairs                smaller than the model error of the MLP, is at about T1
+of qubits (CX). The parameters of the custom backend                        ≈ 1.75 ms.  Above this value, the MLP error saturates to
+are listed in Tab.I.                                                        the model error.
+  We speciﬁcally focus on two types of hardware noise:                         Some comments are in order:  on a positive take, these
+gate  error  and  readout  error.   To  make  the  full  anal-              results show that, in principle, even a ﬁnite gate noise can
+ysis  suited  for  hardware  calculations,  we  will  limit  our            produce  MLPs  which  are  as  accurate  as  the  best  MLP
+investigation  to  a  simpler  model,  namely  the  hydrogen                trained on noiseless data.  On the other side, the hydro-
+molecule, H2.                                                               gen molecule is one of the simplest systems we can study,
+  a.    Gate  error.    We  model  the  gate  error  using  co-             and  the  circuit  used  is  very  shallow.   Larger  molecules
+herence limited ﬁdelity for individual gates, i.e.  assum-                  will require much deeper circuits, and therefore, we ex-
+ing that the reported gate error is due solely to thermal                   pect that the eﬀect of the gate errors will increase signif-
+relaxation and dephasing eﬀects, parameterized with the                     icantly.  Therefore, this assessment represents a best-case
+thermal relaxation time T1 and the decoherence time T2,                     scenario  concerning MLP training on quantum data in
+                                                                                                                                                 11
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6:  Average energy RMSE at diﬀerent levels of gate                      FIG. 7:  Predicted hydrogen molecule dissociation path
+errors.  The gate errors are characterized by the thermal                        at diﬀerent levels of readout error assumed in the
+ relaxation time T1 and the dephasing time T2, which                          calculation of the reference energies.  The dashed lines
+  are set to the same value and varied simultaneously.                        show the predictions by the MLPs, the dots show the
+   The blue solid line shows the energy RMSE of the                          energies of the conﬁgurations in the validation datasets
+     validation conﬁgurations, where the energies are                        and the black line shows the dissociation path obtained
+ obtained at the corresponding level of gate errors and                        by exact diagonalization.  The baseline readout error
+   compared to the respective noiseless energies.  Each                      values used for the data in blue are listed in Tab.I. For
+    orange point is an average of 20 MLPs that were                           the data in orange, the readout error is reduced by a
+  trained on diﬀerent training datasets.  The error bars                                                factor of 100.
+shows one standard deviation of the energy predictions.
+ The green dashed line serves as a reference, and shows
+   the average energy RMSE of the MLP predictions                           leads to more accurate energy estimations and therefore
+     where no gate errors were present in the energy                        to more accurate MLPs.
+           calculations of the reference datasets.
+
+
+                                                                            2.    Hardware experiments
+the non fault-tolerant setting.
+  b.    Readout error.    The second type of error we sim-                     Finally, we also run experiments on IBM Quantum su-
+ulate is the readout error.  The baseline parameters for                    perconducting processors, where all actual error sources
+the readout errors are listed in tableI. The readout error                  are present. We run the hardware calculations for a train-
+is  best  probed  by  emulating  the  measurement  process.                 ing and validation dataset of the hydrogen molecule, each
+To highlight readout inaccuracies,  we suppress the sta-                    with  20  conﬁgurations.   For  each  conﬁguration  we  run
+tistical  ﬂuctuations  (see  Sec.IV A)  using  10            5  shots  per  4,  5  and  10  VQE  runs  on  the  IBM  Quantum  devices
+circuit to measure the energy.                                              ibmq   toronto, ibmq     bogota and ibmq      manila, respectively.
+  In this section, we simulate the readout error at base-                   All these quantum processors feature a quantum volume
+line level and at a level where the error is reduced by a                   of  32.   The  ﬁnal  energy  label  is  obtained  by  averaging
+factor of 100 to create a training and validation dataset                   over  the  diﬀerent  experiment  realizations,  after  exclud-
+of  the  hydrogen  molecule,  each  with  20  conﬁgurations.                ing clear unconverged runs.  Data measured on diﬀerent
+For demonstration purposes, we also train and evaluate                      devices  contribute  to  separate  datasets.   All  energy  ex-
+an  MLP  on  the  resulting  datasets.   Their  performance                 pectation values are computed with 8192 measurements
+is reported in Fig.7.  In the ﬁgure,  the black solid line                  (or shots).
+shows the exact energies of the hydrogen molecule disso-                       The  results  are  summarized  in  Fig.8.   The  plot  on
+ciation path, the dashed lines show the predictions of the                  the  left  reports  the  curves  obtained  with  ibmq          toronto
+trained MLPs, and the dots show the energies of the con-                    (blue)  and  ibmq     bogota  (orange),  while  the  plot  on  the
+ﬁgurations in the validation datasets.  The MLPs achieve                    right  shows  the  results  for  ibmq      manila  (blue).   In  all
+an energy RMSE of 19.7 meV/atom and 13.5 meV/atom                           cases, the predictions of the MLPs closely follow the data
+on  the  validation  dataset,  having  the  baseline  and  the              points of the training and validation dataset (cross and
+reduced  readout  error,  respectively.   Compared  to  the                 point markers, respectively).  The diﬀerence between the
+exact energy, they show an error of 607 meV/atom and                        curves is due to the diﬀerent properties of each device,
+210 meV/atom.  As expected, reducing the readout error                      with ibmq     bogota outperforming ibmq          toronto.
+                                                                                                                                               12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   FIG. 8: Left Prediction of hydrogen molecule dissociation path by an MLP that was trained and evaluated on
+ datasets obtained with the IBM Quantum devices ibmq                    toronto (blue) and ibmq        bogota (orange).  The energies in
+    the training and validation dataset are a ﬁltered average over 4 (5) VQE runs for ibmq                       toronto (ibmq      bogota).
+  Right Prediction of hydrogen molecule dissociation path by an MLP that was trained and evaluated on datasets
+obtain with the IBM Quantum device ibmq                manila using no readout error mitigation (blue) and using readout error
+  mitigation (orange).  The energies in the training and validation dataset are a ﬁltered average over 10 VQE runs.
+
+
+  With  ibmq     manila,  we  also  apply  measurement  error              VII.    CONCLUSIONS
+mitigation techniques; to this end, we apply the full cal-
+ibration matrix method96 on 10 additional VQE runs of                         We propose the usage of classical machine learning po-
+each selected conﬁguration, where the calibration matrix                   tentials (MLP) trained on quantum electronic structure
+is refreshed every 30 minutes.  To estimate the ﬁnal en-                   data to enable large-scale materials simulations. The mo-
+ergy of each conﬁguration, we apply the same procedure                     tivation behind this is quite simple:  while quantum com-
+as  described  above;  as  usual,  we  neglect  unconverged                puting algorithms can outperform their classical counter-
+VQE runs and average over the remaining energy mea-                        part for electronic structure problems, they still feature
+surements.  The energy estimates using the MLP trained                     a  polynomial  runtime  (possibly  with  a  large  prefactor)
+on the obtained datasets are shown in Fig.8in the panel                    that can still prevent applications to bulk materials.
+on the right.  We observe that the mitigated energies are                     MLPs have been successfully introduced in materials
+much closer to the exact energies, in agreement with the                   simulations powered by classical approximate electronic
+error simulation of sectionVI C 1 b.                                       structure  solvers,  enabling  truly  large-scale  and  equili-
+  We stress once more that the goal of training an MLP                     brated simulations30,32    .  Here, we assess the trainability
+from quantum data is not hardware error mitigation per                     of an MLP using quantum data obtained from a varia-
+se, but rather to obtain a smooth and re-usable interpola-                 tional calculation.  In particular, we study the impact of
+tion of the noisy data.  The computational gain compared                   three types of noise that are characteristic to the quan-
+to  the  straightforward  molecular  dynamics  approach  of                tum algorithm:  the statistical noise, the optimization er-
+Ref.70even when performed on the same single molecule,                     ror, and the hardware errors.
+is straightforward.  The standard method requires a new                       These errors impact the training and validation energy
+VQE calculation for each iteration, while the training of                  labels as
+an  MLP  in  this  speciﬁc  case  only  requires  orderO(10)
+single  point  VQE  runs.   Moreover,  in  Ref.70a  costly                                      Elabel =Etrue + ∆ +η                    (15)
+Lanczos error mitigation scheme was sometimes needed,
+making every single-point VQE calculationO(102) times                      where  ∆  is  a  systematic  error  and η  is  a  ﬂuctuation
+more expensive compared to the present work, where the                     around  this  oﬀset.   While  the  MLP  is  not  intended  to
+stability of the dynamics is ensured by the smoothness                     compensate  for  any  systematic  error  ∆,  it  can  greatly
+of the MLP surface.  Finally, this cost needs to be mul-                   mitigate  the  random  ﬂuctuations  aﬀecting  the  labels.
+tiplied by the total number of time steps of the MD. To                    These  may  arise  from  the  statistical  error  in  the  eval-
+summarize,  for a 100 fs simulation of the H2  molecule,                   uation of the energy and forces estimator, the VQE opti-
+assuming a time step of 0.2 fs, the total cost of a stable                 mization error that may aﬀect some dataset points more
+quantum-powered MLP simulation is now reduced by a                         than others, as well as any non-systematic component of
+factor of 105 compared to the straightforward approach.                    the hardware noise.
+                                                                                                                                                13
+
+  Here we use an MLP based on state-of-the-art neural-                      Appendix A: Dataset normalization
+network potentials, and show that there exist a threshold
+value for the noise strength, such that we can achieve a                      Normalizing  the  labels  in  the  training  dataset  is  a
+training as good as in the noiseless case.  The resulting                   common  practice  to  improve  the  training  of  a  Neural
+MLP features a smooth energy surface that would allow                       Network90.  In the case of a machine learning potential
+for stable molecular dynamics simulations or structural                     (MLP) the normalization deﬁnes internal units which are
+optimizations.                                                              independent of a physical unit system.  Fortunately the
+  We substantiate our research through the simulations                      normalization process is integrated into the training pro-
+of  the  separate  sources  of  noises.   We  ﬁnally  generate              cedure of  n2p255.  Given a dataset of atomic structures
+training  and  validation  datasets  using  actual  quantum                 with energy (E) and force (F) the normalization transfor-
+hardware  and  obtain  the  ﬁrst  MLP  trained  with  elec-                 mation is parameterized by three parameters, the mean
+tronic structure calculations using a real quantum com-                     energy  per  atom⟨E⟩,  a  conversion  factor  for  the  ener-
+puter.                                                                      gies cenergy = 1/σE  and a conversion factor for distances
+  While in our assessment we consider a neural-network                      clength =σF/σE, whereσE andσF are the standard devi-
+type of MLP, next research directions include the possi-                    ation of the energy and the forces, respectively.  Applying
+bility of using kernel-based models, which tend to have a                   the transformation
+better performance when only few training data is avail-
+able97.                                                                                           E∗i  = EiRef−Nia⟨e⟩σe    ,                     (A1)
+
+VIII.    ACKNOWLEDGEMENTS                                                                            F∗ = cenergyclengthFRef,                     (A2)
+
+                                                                            to  each  conﬁguration  in  the  dataset,  ensures  that  the
+  I.T. acknowledges the ﬁnancial support from the Swiss                     transformed  labels  (E∗,F∗)  have  zero  mean  and  unit
+National  Science  Foundation  (SNF)  through  the  grant                   standard  deviation90,  i.e. ⟨E∗⟩  =  0, σ∗E  =  1  and σ∗F
+No.  200021-179312.  IBM, the IBM logo,  and ibm.com                        = 1 (the forces should already have zero mean).
+are trademarks of International Business Machines Corp.,                      The  normalization  is  successful  as  long  as  we  input
+registered in many jurisdictions worldwide.  Other prod-                    both,  the  energies  and  the  forces.   However,  using  the
+uct  and  service  names  might  be  trademarks  of  IBM  or                VQE  algorithm  we  only  calculate  the  energy  of  the
+other companies.  The current list of IBM trademarks is                     atomic conﬁgurations and set all the forces to zero.  Con-
+available at https://www.ibm.com/legal/copytrade.                           cerning the training this is no issue,  as the training on
+                                                                            only the energy labels is supported by  n2p2.  However,
+                                                                            during the normalization process,  the conversion factor
+                                                                            for distances is set to clength  = 0 (σF  = 0).  This leads
+                                                                            to problems in subsequent steps of the training process.
+                                                                            Therefore, if the forces are not available for the normal-
+                                                                            ization process, we manually set clength = 1.
+
+
+                                                                            Appendix B: Symmetry functions
+
+                                                                              Two  types  of  symmetry  functions  are  used  in  this
+                                                                            manuscript.  The ﬁrst is the radial symmetry functions
+                                                                            class.  For an atom labelled with index i the radial sym-
+                                                                            metry function is deﬁned as
+
+                                                                                           Gi2 =∑e−η(Rij−Rs)2·fc(Rij),            (B1)
+                                                                                                    j
+                                                                            whereη determines the width andRs the position of the
+                                                                            Gaussian.
+                                                                              The cutoﬀ functionfc(Rij) ensures that the value and
+                                                                            the derivative of the symmetry function go to zero if the
+                                                                            distanceRij between the central atom and a neighboring
+                                                                            atom is bigger than the cutoﬀ radius Rc.
+                                                                              The cutoﬀ function that we used for the MLPs trained
+                                                                            in this paper is
+                                                                                           {
+                                                                               fc(Rij) =      tanh3 [1−Rij/Rc]    for Rij≤Rc
+                                                                                              0                               for Rij >Rc .    (B2)
+                                                                                                                                                 14
+
+A list of other cutoﬀ functions can be found in Ref.98.                     Ref.85and adopted in this work.  The algorithm is based
+  The second type of symmetry functions we consider are                     on  a  feature  selection  method,  called  the  CUR  decom-
+angular  symmetry  functions  which  are  a  sum  of  three-                position, which creates a low-rank approximation of the
+body terms.  It is deﬁned as                                                initial feature matrix X in terms of its columns and rows.
+                               ∑                                            The ﬁrst step of the procedure is the construction of a
+             Gi3 = 21−ζ∑            (1 +λ· cosθijk)ζ                        pool  of N  candidate  symmetry  functions{Φj}.   Given
+                            j  k⁄=j                                         a dataset of M  conﬁgurations{Ai},  the feature matrix
+
+                           ij+R2ik+R2jk)                                    is deﬁned as Xij  = Φj(Ai).  In the second step we then
+                 ×e−η(R2                                                    apply the feature selection to the columns (rows) of the
+                 ×fc(Rij)fc(Rik)fc(Rjk),                    (B3)            feature matrix to select a small subset of N′  symmetry
+                          (Rij·Rik  )                                       functions (M′  conﬁgurations) which capture the impor-
+where θijk  =  arccos       Rij·Rik    is  the  angle  between  the         tant structural information of the considered system.  Be-
+three atoms i, j and k.  The parameters determining the                     low the two steps are reviewed in more detail.
+shape of the function are η, λ and ζ.  The parameter η,                        The creation of candidate symmetry functions is done
+again, determines the width of the Gaussian part of the                     by generating values for the parameters that determine
+function.  The parameterλ can only take the values 1 and                    the shape of the symmetry functions.  For the radial sym-
+−1 which shifts the maximum of the cosine part either                       metry  functions G2  (Eq.  (B1))  two  parameter  sets  are
+to θijk = 0◦ or θijk = 180◦, respectively.  The parameter                   created.  In the ﬁrst set,  the Gaussians are centered at
+ζ determines the angular resolution.                                        the reference atom (Rs = 0) and have widths chosen ac-
+  Normalization Similarly to the labels also the input                      cording to
+to the NN is normalized.  This balances the impact of the                                                   (nm/n     )2
+diﬀerent symmetry functions on the ﬁrst hidden layer in                                              ηm =                 ,                       (C1)
+the NN.                                                                                                          rc
+  The normalization transformation is                                       where n is the number of desired parameters in this pa-
+                  Gscaledi        =   Gi−⟨Gi⟩                               rameters set and m = 0, 1,...n.  The second set of pa-
+                               Gi,max−Gi,min ,                (B4)          rameters is created in the following way
+which centers the symmetry functionsGi with their mean                                     Rs,m =  rcnm/n ,                                        (C2)
+⟨Gi⟩ and rescales them to the interval [−1, 1]90.                                           ηs,m =                   1
+  Forces The force component Fi,k  of atom i is calcu-                                                (Rs,n−m−Rs,n−m−1)2 ,            (C3)
+lated from the total energy by taking the derivative with
+respect  to  the  component k  of  the  position ⃗Ri  of  the               which creates a set of Gaussians that are narrow close to
+atom,                                                                       the reference atom and wider as the distance increases.
+                                                                               For the angular symmetry functionsG3 (Eq. (B3)) only
+                                         Natom∑  ∂Ei                        one  set  of  parameters  is  created.   The  values  for η  are
+              Fi,k =−∂ENNP∂Ri,k   =−            ∂Ri,k .           (B5)      chosen according to Eq. (C1),   λ takes the values{−1, 1}
+                                          i=1                               and for ζ a few values on a logarithmic scale are chosen,
+This expression can be evaluated by applying the chain                      e.g.{1, 4, 16}.
+rule,                                                                          The method to select the most important features of a
+                                 Nsym,i∑                                    feature matrix X has the following form
+                          Natom∑         ∂Ei    ∂Gij
+               Fi,k =−                   ∂Gij  ∂Ri,k ,            (B6)                               X≈ ~X = C U R,                       (C4)
+                           i=1    j=1                                       where C and R are matrices that consist of a subset of
+where Nsym,i  is  the  number  of  symmetry  functions  for                 columns and rows of the original feature matrix X.  We
+atom i  and Gij  the j-th  symmetry  function  of  atom i.                  execute the following steps for the selection of the subset
+The ﬁrst partial derivative is given by the functional form                 of columns (C).
+of the NN. The second partial derivative is given by the                         • Calculate the singular value decomposition (SVD)
+functional  form  of  the  symmetry  functions  and  can  be                        of X.
+calculated analytically.  For the two symmetry function                          • Calculate an importance score for each column c,
+types  given  above,  the  derivatives  can  be  found  in  the                                              k∑ (     )2 ,                       (C5)
+Supporting Information of Ref.98.                                                                    πc =         v(j)c
+
+                                                                                                            j=1
+Appendix C: Automatic selection of symmetry functions                               where v(j)c    is the c-th coordinate of the j-th right
+                                                                                    singular vector andk is the number of singular vec-
+  This  section  provides  a  short  review  of  the  method                        tors that are considered for the score.  A value of
+to automatically select symmetry functions proposed in                              k = 1 is proposed for an eﬃcient selection.
+                                                                                                                                                              15
+
+     • Pick column l with the highest importance score.                             3N.  Moll,  P.  Barkoutsos,  L.  S.  Bishop,  J.  M.  Chow,  A.  Cross,
+     • Orthogonalize the remaining columns in the feature                             D. J. Egger, S. Filipp, A. Fuhrer, J. M. Gambetta, M. Ganzhorn,
+       matrix X with respect to the l-th column Xl                                    A.  Kandala,  A.  Mezzacapo,  P.  M˜AŒller,  W.  Riess,  G.  Salis,
+                                                                                      J.  Smolin,  I.  Tavernelli,   and  K.  Temme,  “Quantum  optimiza-
+                                                                                      tion using variational algorithms on near-term quantum devices,”
+                Xj←Xj−Xl (Xl·Xj)/|Xl|2 .            (C6)                              Quantum Sci. Technol. 3, 030503 (2018).
+                                                                                    4Y.  Cao,  J.  Romero,  J.  P.  Olson,  M.  Degroote,  P.  D.  Johnson,
+     • Repeat the steps above on the orthogonalized ma-                               M. Kieferov´a, I. D. Kivlichan, T. Menke, B. Peropadre, N. P. D.
+       trix until the desired number of columns is reached                            Sawaya,  and et al., “Quantum chemistry in the age of quantum
+       or the error of the approximation (Eq. (C7)) is be-                          5P. Krantz, M. Kjaergaard, F. Yan, T. P. Orlando, S. Gustavsson,computing,”Chemical Reviews                    119, 10856–10915 (2019).
+       low a desired threshold.                                                       and W. D. Oliver, “A quantum engineer’s guide to superconduct-
+                                                                                      ing qubits,”Applied Physics Reviews             6, 021318 (2019).
+The  extracted  columns  form  the  matrix  C.   Similarly,                         6C. D. Bruzewicz, J. Chiaverini, R. McConnell,  and J. M. Sage,
+the  matrix  R  can  be  constructed  using  the  algorithm                           “Trapped-ion  quantum  computing:   Progress  and  challenges,”
+above to select a subset of columns from XT  (rows from                               Applied Physics Reviews 6, 021314 (2019).
+                                                                                    7A. Chatterjee, P. Stevenson, S. De Franceschi, A. Morello, N. P.
+X).   The  matrix U  then  is  deﬁned  as U  =  C+ X R+                               de Leon,  and F. Kuemmeth, “Semiconductor qubits in practice,”
+(+  indicates  the  pseudoinverse).   The  accuracy  of  the                          Nature Reviews Physics 3, 157–177 (2021).
+approximation is                                                                    8M.  Saﬀman,  T.  G.  Walker,   and  K.  Mølmer,  “Quantum  infor-
+                                                                                      mation  with  rydberg  atoms,”Rev.  Mod.  Phys.             82,  2313–2363
+                   ϵ =‖X− C U R‖F/‖X‖F .               (C7)                         9A. Montanaro, “Quantum algorithms:  an overview,” npj Quan-(2010).
+
+                                                                                      tum Information 2, 1–8 (2016).
+                                                                                   10B.  Bauer,  S.  Bravyi,  M.  Motta,   and  G.  K.-L.  Chan,  “Quan-
+Appendix D: Creating reference datasets                                               tum  algorithms  for  quantum  chemistry  and  quantum  materi-
+                                                                                      als science,”Chemical Reviews              120, 12685–12717 (2020), pMID:
+                                                                                      33090772,https://doi.org/10.1021/acs.chemrev.9b00829.
+                                                                                   11M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin, S. Endo,
+   For the bulk water we use a dataset that is already es-                            K. Fujii, J. R. McClean, K. Mitarai, X. Yuan, L. Cincio, et al.,
+tablished in the literature86,87,90        .  The dataset for the sin-                “Variational  quantum  algorithms,”  Nature  Reviews  Physics  3,
+gle water molecule is derived from the bulk water dataset                             625–644 (2021).
+by  extracting  H2O  atom  groups.    The  initial  training                       12K. Bharti, A. Cervera-Lierta, T. H. Kyaw, T. Haug, S. Alperin-
+dataset was then created by randomly selecting 1000 con-                              Lea,  A.  Anand,  M.  Degroote,  H.  Heimonen,  J.  S.  Kottmann,
+ﬁgurations from the extracted H2O conﬁgurations.  We                                  T. Menke, et al., “Noisy intermediate-scale quantum (nisq) algo-
+could further reduce the number of conﬁgurations by ap-                            13D. S. Abrams and S. Lloyd, “Quantum algorithm providing expo-rithms,” arXiv preprint arXiv:2101.08448  (2021).
+plying the CUR decomposition85  (see Sect.C) to select                                nential speed increase for ﬁnding eigenvalues and eigenvectors,”
+for a subset of the conﬁgurations.  We found that 100 is a                            Physical Review Letters 83, 5162 (1999).
+                                                                                   14A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q. Zhou,
+convenient dataset size.  The validation dataset is created                           P.  J.  Love,  A.  Aspuru-Guzik,    and  J.  L.  O’Brien,  “A  varia-
+in the same way, by choosing a diﬀerent (distinct) set of                             tional eigenvalue solver on a photonic quantum processor,”Na-
+extracted H2O conﬁgurations.                                                          ture Communications 5, 4213 (2014).
+                                                                                   15A.  Kandala,  A.  Mezzacapo,  K.  Temme,  M.  Takita,  M.  Brink,
+   We created our own reference datasets for the H2-H2                                J.  M.  Chow,    and  J.  M.  Gambetta,  “Hardware-eﬃcient  vari-
+cluster and the hydrogen molecule, H2.  For the creation                              ational  quantum  eigensolver  for  small  molecules  and  quantum
+of a reference dataset it is recommended to use the pro-                              magnets,”Nature                549, 242–246 (2017).
+                                                                                   16D. Wecker, M. B. Hastings,   and M. Troyer, “Progress towards
+cedure reviewed in Ref.53.  However, the considered sys-                              practical  quantum  variational  algorithms,”Phys.  Rev.  A                     92,
+tems are very simple, and we expect a suﬃcient coverage                               042303 (2015).
+of the conﬁguration space already from a random sam-                               17M. Reiher, N. Wiebe, K. M. Svore, D. Wecker,   and M. Troyer,
+pling.  In both cases, the H2-H2 cluster and the hydrogen                             “Elucidating reaction mechanisms on quantum computers,”Pro-
+molecule,  we  created  an  initial  dataset  with  1000  con-                        ceedings  of  the  National  Academy  of  Sciences  114,  7555–7560
+ﬁgurations.  We also tried to reduce the number of con-                               (2017).
+                                                                                   18V.  von  Burg,  G.  H.  Low,  T.  H¨aner,  D.  S.  Steiger,  M.  Reiher,
+ﬁgurations in the dataset with the CUR decomposition.                                 M. Roetteler,   and M. Troyer, “Quantum computing enhanced
+For the H2-H2 cluster the training accuracy got gradually                             computational   catalysis,”   arXiv   preprint   arXiv:2007.14460
+worse when reducing the number of conﬁgurations, so we                                (2020).
+                                                                                   19K. Burke, “Perspective on density functional theory,”The Jour-
+kept all the 1000 conﬁgurations in the training dataset.                              nal of Chemical Physics 136, 150901 (2012).
+In the case of the hydrogen molecule we found that 20                              20W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,   and  G.  Rajagopal,
+is a convenient dataset size.  For both systems the val-                              “Quantum monte carlo simulations of solids,”Rev. Mod. Phys.
+idation datasets are also created by randomly sampling                                73, 33–83 (2001).
+from the conﬁguration space of the respective system.                              21K. Nakano,  C. Attaccalite,  M. Barborini,  L. Capriotti,  M. Ca-
+                                                                                      sula, E. Coccia, M. Dagrada, C. Genovese, Y. Luo, G. Mazzola,
+ 1R. P. Feynman, “Simulating physics with computers,”                                 et al., “Turborvb:  A many-body toolkit for ab initio electronic
+                                                      Interna-                        simulations by quantum monte carlo,” The Journal of Chemical
+  tional Journal of Theoretical Physics 21, 467–488 (1982).                           Physics 152, 204121 (2020).
+ 2A. Aspuru-Guzik, A. D. Dutoi, P. J. Love,  and M. Head-Gordon,                   22C. Gidney and A. G. Fowler, “Eﬃcient magic state factories with
+  “Simulated  quantum  computation  of  molecular  energies,”  Sci-                   a  catalyzed   |ccz >  to  2|t >  transformation,”  Quantum  3,  135
+  ence 309, 1704–1707 (2005).
+                                                                                                                                                                        16
+
+
+  (2019).                                                                                  cise  measurement  of  quantum  observables  with  neural-network
+23M. P. Allen and D. J. Tildesley, Computer simulation of liquids                          estimators,”Physical Review Research                    2 (2020), 10.1103/phys-
+  (1987).                                                                                  revresearch.2.022060.
+24M.  Rupp,  “Machine  learning  for  quantum  mechanics  in  a  nut-                    45G. Pilania,  C. Wang,  X. Jiang,  S. Rajasekaran,   and R. Ram-
+  shell,” International Journal of Quantum Chemistry 115, 1058–                            prasad, “Accelerating materials property predictions using ma-
+  1073 (2015).                                                                             chine learning,” Scientiﬁc Reports 3, 2810 EP – (2013).
+25A. P. Bartok and G. Csanyi, “Gaussian approximation potentials:                        46M. Rupp, A. Tkatchenko, K.-R. M¨uller,  and O. A. von Lilienfeld,
+  A brief tutorial introduction,”International Journal of Quantum                          “Fast and accurate modeling of molecular atomization energies
+  Chemistry 115, 1051–1057 (2015).                                                         with machine learning,”Phys. Rev. Lett.                108, 058301 (2012).
+26J.  Behler,  “Perspective:  Machine  learning  potentials  for  atom-                  47R.  Ramakrishnan,   P.  O.  Dral,   M.  Rupp,     and  O.  A.  von
+  istic simulations,”The Journal of Chemical Physics                145, 170901            Lilienfeld, “Big data meets quantum chemistry approximations:
+  (2016).                                                                                  The δ-machine  learning  approach,”Journal  of  Chemical  The-
+27J.  Behler,  “Constructing  high-dimensional  neural  network  po-                       ory  and  Computation  11,  2087–2096  (2015),  pMID:  26574412,
+  tentials:  A tutorial review,”International Journal of Quantum                           http://dx.doi.org/10.1021/acs.jctc.5b00099.
+  Chemistry 115, 1032–1050 (2015).                                                       48F. A. Faber, A. Lindmaa, O. A. von Lilienfeld,  and R. Armiento,
+28F. No´e,  A. Tkatchenko,  K.-R. M¨uller,   and C. Clementi, “Ma-                         “Machine learning energies of 2 million elpasolite (abC2D6) crys-
+  chine learning for molecular simulation,” Annual review of phys-                         tals,”Phys. Rev. Lett.         117, 135502 (2016).
+  ical chemistry 71, 361–390 (2020).                                                     49J.  Schmidt,   J.  Shi,   P.  Borlido,   L.  Chen,   S.  Botti,     and
+29A.   P.   Bart´ok,   S.   De,   C.   Poelking,   N.   Bernstein,   J.   R.               M.   A.   L.   Marques,   “Predicting   the   thermodynamic   stabil-
+  Kermode,   G.   Cs´anyi,      and   M.   Ceriotti,   “Machine   learn-                   ity   of  solids  combining  density  functional  theory  and  ma-
+  ing    uniﬁes    the    modeling    of    materials    and    molecules,”                chine  learning,”Chemistry  of  Materials                29,  5090–5103  (2017),
+  Science      Advances      3      (2017),      10.1126/sciadv.1701816,                   http://dx.doi.org/10.1021/acs.chemmater.7b00156.
+  http://advances.sciencemag.org/content/3/12/e1701816.full.pdf.                         50B. Cheng, E. A. Engel, J. Behler, C. Dellago,   and M. Ceriotti,
+30B. Cheng, G. Mazzola, C. J. Pickard,  and M. Ceriotti, “Evidence                         “Ab initio thermodynamics of liquid and solid water,” Proceed-
+  for supercritical behaviour of high-pressure liquid hydrogen,”Na-                        ings of the National Academy of Sciences 116, 1110–1115 (2019).
+  ture 585, 217–220 (2020).                                                              51T. B.  Blank,  S. D.  Brown,  A.  W. Calhoun,   and  D. J. Doren,
+31T.  E.  Gartner,  L.  Zhang,  P.  M.  Piaggi,  R.  Car,  A.  Z.  Pana-                   “Neural network models of potential energy surfaces,” The Jour-
+  giotopoulos,     and  P.  G.  Debenedetti,  “Signatures  of  a  liq-                     nal of chemical physics 103, 4129–4137 (1995).
+  uid–liquid transition in an ab initio deep neural network model                        52J. Behler and M. Parrinello, “Generalized neural-network repre-
+  for water,”Proceedings of the National Academy of Sciences          117,                 sentation of high-dimensional potential-energy surfaces,”Phys.
+  26040–26046 (2020).                                                                      Rev. Lett. 98, 146401 (2007).
+32V.  L.  Deringer,  N.  Bernstein,  G.  Cs´anyi,  C.  Ben  Mahmoud,                     53J.  Behler,  “Constructing  high-dimensional  neural  network  po-
+  M. Ceriotti, M. Wilson, D. A. Drabold,  and S. R. Elliott, “Ori-                         tentials:  A tutorial review,”International Journal of Quantum
+  gins of structural and electronic transitions in disordered silicon,”                    Chemistry 115, 1032–1050 (2015).
+  Nature 589, 59–64 (2021).                                                              54L. Bonati and M. Parrinello, “Silicon liquid structure and crystal
+33I. Goodfellow, Y. Bengio,  and A. Courville, Deep Learning (MIT                          nucleation from ab initio deep metadynamics,”Phys. Rev. Lett.
+  Press, 2016) http://www.deeplearningbook.org.                                            121, 265701 (2018).
+34G. E. Hinton and R. R. Salakhutdinov, “Reducing the Dimen-                             55A.  Singraber,  mpbircher,  S.  Reeve,  D.  W.  Swenson,  J.  Lau-
+  sionality of Data with Neural Networks,”Science          313, 504–507                    ret,  and philippedavid,“Compphysvienna/n2p2: Version 2.1.1,”
+  (2006).                                                                                   (2021).
+35Y. LeCun, Y. Bengio,   and G. Hinton, “Deep learning,”Nature                           56P. K. Barkoutsos, J. F. Gonthier, I. Sokolov, N. Moll, G. Salis,
+  521, 436–444 (2015).                                                                     A. Fuhrer, M. Ganzhorn, D. J. Egger, M. Troyer, A. Mezzacapo,
+36G.   Carleo,   I.   Cirac,   K.   Cranmer,   L.   Daudet,   M.   Schuld,                 S. Filipp,  and I. Tavernelli, “Quantum algorithms for electronic
+  N. Tishby, L. Vogt-Maranto,  and L. Zdeborov´a, “Machine learn-                          structure calculations:  Particle-hole hamiltonian and optimized
+  ing and the physical sciences,” Reviews of Modern Physics 91,                            wave-function expansions,”Phys. Rev. A                    98, 022322 (2018).
+  045002 (2019).                                                                         57M.  A.  Nielsen  and  I.  L.  Chuang,  Quantum  Computation  and
+37G.  Carleo  and  M.  Troyer,  “Solving  the  quantum  many-body                          Quantum  Information:  10th  Anniversary  Edition  (Cambridge
+  problem with artiﬁcial neural networks,” Science 355, 602–606                            University Press, 2010).
+  (2017).                                                                                58A.  Kandala,  A.  Mezzacapo,  K.  Temme,  M.  Takita,  M.  Brink,
+38K.  Choo,  A.  Mezzacapo,    and  G.  Carleo,  “Fermionic  neural-                       J.  M.  Chow,    and  J.  M.  Gambetta,  “Hardware-eﬃcient  vari-
+  network  states  for  ab-initio  electronic  structure,”  Nature  com-                   ational  quantum  eigensolver  for  small  molecules  and  quantum
+  munications 11, 1–7 (2020).                                                              magnets,”Nature                549, 242–246 (2017).
+39D. Pfau, J. S. Spencer, A. G. Matthews,  and W. M. C. Foulkes,                         59D. Wecker, M. B. Hastings,   and M. Troyer, “Progress towards
+  “Ab  initio  solution  of  the  many-electron  schr¨odinger  equation                    practical  quantum  variational  algorithms,”Physical  Review  A
+  with deep neural networks,” Physical Review Research 2, 033429                           92 (2015), 10.1103/physreva.92.042303.
+  (2020).                                                                                60H.-Y. Huang, R. Kueng,  and J. Preskill, “Predicting many prop-
+40J. Hermann, Z. Sch¨atzle,  and F. No´e, “Deep-neural-network so-                         erties of a quantum system from very few measurements,”Nat.
+  lution of the electronic schr¨odinger equation,” Nature Chemistry                        Phys. 16, 1050–1057 (2020).
+  12, 891–897 (2020).                                                                    61C. Hadﬁeld, S. Bravyi, R. Raymond,  and A. Mezzacapo, “Mea-
+41G. Torlai, G. Mazzola, J. Carrasquilla, M. Troyer, R. Melko,  and                        surements of quantum Hamiltonians with locally-biased classical
+  G. Carleo, “Neural-network quantum state tomography,” Nature                             shadows,”  (2020),arXiv:2006.15788 [quant-ph].
+  Physics 14, 447 (2018).                                                                62A. Jena, S. Genin,  and M. Mosca, “Pauli Partitioning with Re-
+42B. S. Rem, N. K¨aming, M. Tarnowski, L. Asteria, N. Fl¨aschner,                          spect to Gate Sets,”  (2019),arXiv:1907.07859 [quant-ph].
+  C. Becker, K. Sengstock,  and C. Weitenberg, “Identifying quan-                        63T.-C.  Yen,  V.  Verteletskyi,    and  A.  F.  Izmaylov,  “Measuring
+  tum phase transitions using artiﬁcial neural networks on experi-                         all compatible operators in one series of a single-qubit measure-
+  mental data,” Nature Physics 15, 917–920 (2019).                                         ments using unitary transformations,”  (2019),arXiv:1907.09386
+43J.  F.  Rodriguez-Nieva  and  M.  S.  Scheurer,  “Identifying  topo-                     [quant-ph].
+  logical  order  through  unsupervised  machine  learning,”  Nature                     64W.  J.  Huggins,  J.  McClean,  N.  Rubin,  Z.  Jiang,  N.  Wiebe,
+  Physics 15, 790–795 (2019).                                                              K. B. Whaley,   and R. Babbush, “Eﬃcient and Noise Resilient
+44G.  Torlai,  G.  Mazzola,  G.  Carleo,    and  A.  Mezzacapo,  “Pre-                     Measurements for Quantum Chemistry on Near-Term Quantum
+                                                                                                                                                                        17
+
+
+  Computers,”  (2019),arXiv:1907.13117 [quant-ph].                                         tum devices,”Phys. Rev. X               11, 031057 (2021).
+65P. Gokhale, O. Angiuli, Y. Ding, K. Gui, T. Tomesh, M. Suchara,                        82J.  R.  McClean,  Z.  Jiang,  N.  C.  Rubin,  R.  Babbush,     and
+  M. Martonosi,  and F. T. Chong, “Minimizing State Preparations                           H. Neven, “Decoding quantum errors with subspace expansions,”
+  in Variational Quantum Eigensolver by Partitioning into Com-                             Nature Communications 11, 636 (2020).
+  muting Families,”  (2019),arXiv:1907.13623 [quant-ph].                                 83T. E. O’Brien, S. Polla, N. C. Rubin, W. J. Huggins, S. McArdle,
+66O.  Crawford,  B.  van  Straaten,  D.  Wang,  T.  Parks,  E.  Camp-                      S. Boixo, J. R. McClean,  and R. Babbush, “Error mitigation via
+  bell,   and S. Brierley, “Eﬃcient quantum measurement of Pauli                           veriﬁed phase estimation,”PRX Quantum                    2, 020317 (2021).
+  operators,”  (2019),arXiv:1908.06942 [quant-ph].                                       84Z. Chen et  al., “Exponential suppression of bit or phase errors
+67A. Zhao, A. Tranter, W. M. Kirby, S. F. Ung, A. Miyake,   and                            with cyclic error correction,” Nature 595, 383–387 (2021).
+  P. Love, “Measurement reduction in variational quantum algo-                           85G.  Imbalzano,  A.  Anelli,  D.  Giofr´e,  S.  Klees,  J.  Behler,   and
+  rithms,”  (2019),arXiv:1908.08067 [quant-ph].                                            M. Ceriotti, “Automatic selection of atomic ﬁngerprints and ref-
+68I.  Hamamura  and  T.  Imamichi,  “Eﬃcient  evaluation  of  quan-                        erence conﬁgurations for machine-learning potentials,”The Jour-
+  tum observables using entangled measurements,”npj Quantum                                nal of Chemical Physics 148, 241730 (2018).
+  Inform. 6, 56 (2020).                                                                  86T. Morawietz,  A. Singraber,  C. Dellago,   and J. Behler, “How
+69G.  Garc´ıa-P´erez,  M.  A.  Rossi,  B.  Sokolov,  F.  Tacchino,  P.  K.                 van  der  waals  interactions  determine  the  unique  properties  of
+  Barkoutsos,   G.  Mazzola,   I.  Tavernelli,     and  S.  Maniscalco,                    water,”Proceedings of the National Academy of Sciences          113,
+  “Learning to measure:  Adaptive informationally complete gen-                            8368–8373 (2016).
+  eralized measurements for quantum algorithms,”PRX Quantum                              87T. Morawietz and J. Behler,“Hdnnp training data set for h2o,”
+  2, 040342 (2021).                                                                         (2019).
+70I.  O.  Sokolov,  P.  K.  Barkoutsos,  L.  Moeller,  P.  Suchsland,                    88B. Hammer, L. B. Hansen,   and J. K. Nørskov, “Improved ad-
+  G.  Mazzola,     and  I.  Tavernelli,  “Microcanonical  and  ﬁnite-                      sorption energetics within density-functional theory using revised
+  temperature ab initio molecular dynamics simulations on quan-                            perdew-burke-ernzerhof  functionals,”Phys.  Rev.  B                     59,  7413–
+  tum computers,”Phys. Rev. Research                    3, 013125 (2021).                  7421 (1999).
+71A. Tirelli, G. Tenti, K. Nakano,   and S. Sorella, “High pressure                      89S. Grimme, J. Antony, S. Ehrlich,   and H. Krieg, “A consistent
+  hydrogen by machine learning and quantum monte carlo,” arXiv                             and accurate ab initio parametrization of density functional dis-
+  preprint arXiv:2112.11099  (2021).                                                       persion correction (dft-d) for the 94 elements h-pu,”The Journal
+72S. Wang, E. Fontana, M. Cerezo, K. Sharma, A. Sone, L. Cincio,                           of Chemical Physics 132, 154104 (2010).
+  and  P.  J.  Coles,  “Noise-induced  barren  plateaus  in  variational                 90A. Singraber, T. Morawietz, J. Behler,  and C. Dellago, “Parallel
+  quantum algorithms,”  (2020),arXiv:2007.14384 [quant-ph].                                multistream training of high-dimensional neural network poten-
+73C. Kim, K. D. Park,  and J.-K. Rhee, “Quantum error mitigation                           tials,”Journal of Chemical Theory and Computation          15, 3075–
+  with artiﬁcial neural network,”IEEE Access         8, 188853–188860                      3092 (2019), pMID: 30995035.
+  (2020).                                                                                91S. Bravyi, J. M. Gambetta, A. Mezzacapo,  and K. Temme, “Ta-
+74E.  R.  Bennewitz,   F.  Hopfmueller,   B.  Kulchytskyy,   J.  Car-                      pering  oﬀ  qubits  to  simulate  fermionic  hamiltonians,”   (2017),
+  rasquilla,  and P. Ronagh, “Neural error mitigation of near-term                         arXiv:1701.08213 [quant-ph].
+  quantum simulations,”  (2021),arXiv:2105.08086 [quant-ph].                             92A.  F.  Izmaylov,  T.-C.  Yen,  R.  A.  Lang,    and  V.  Vertelet-
+75L. Cincio, K. Rudinger, M. Sarovar,   and P. J. Coles, “Machine                          skyi, “Unitary partitioning approach to the measurement prob-
+  learning of noise-resilient quantum circuits,”PRX Quantum   2,                           lem in the Variational Quantum Eigensolver method,”   (2019),
+  010324 (2021).                                                                           arXiv:1907.09040 [quant-ph].
+76Y. Li and S. C. Benjamin, “Eﬃcient variational quantum simu-                           93R. J. Hinde, “A six-dimensional h2–h2 potential energy surface
+  lator incorporating active error minimization,”Phys. Rev. X                        7,    for bound state spectroscopy,”The Journal of Chemical Physics
+  021050 (2017).                                                                           128, 154308 (2008),https://doi.org/10.1063/1.2826340.
+77A.  Kandala,  K.  Temme,  A.  D.  C´orcoles,  A.  Mezzacapo,  J.  M.                   94Z. Cai, “Resource estimation for quantum variational simulations
+  Chow,  and J. M. Gambetta, “Error mitigation extends the com-                            of the hubbard model,”Phys. Rev. Applied        14, 014059 (2020).
+  putational  reach  of  a  noisy  quantum  processor,”Nature             567,           95H. Abraham et al.,“Qiskit: An open-source framework for quan-
+  491–495 (2019).                                                                          tum computing,”(2019).
+78S. Endo, S. C. Benjamin,   and Y. Li, “Practical quantum error                         96S.  Bravyi,  S.  Sheldon,  A.  Kandala,  D.  C.  Mckay,    and  J.  M.
+  mitigation for near-future applications,”Phys. Rev. X                      8, 031027     Gambetta, “Mitigating measurement errors in multiqubit exper-
+  (2018).                                                                                  iments,”Phys. Rev. A       103, 042605 (2021).
+79S.  Bravyi,  S.  Sheldon,  A.  Kandala,  D.  C.  Mckay,    and  J.  M.                 97O.   T.   Unke,   S.   Chmiela,   H.   E.   Sauceda,   M.   Gastegger,
+  Gambetta, “Mitigating measurement errors in multiqubit exper-                            I.   Poltavsky,    K.   T.   Sch¨utt,    A.   Tkatchenko,       and   K.-
+  iments,” Phys. Rev. A 103, 042605 (2021).                                                R.    M¨uller,    “Machine    learning    force    ﬁelds,”Chemical
+80P.  Suchsland,  F.  Tacchino,  M.  H.  Fischer,  T.  Neupert,  P.  K.                    Reviews     121,     10142–10186     (2021),     pMID:     33705118,
+  Barkoutsos,    and  I.  Tavernelli,  “Algorithmic  Error  Mitigation                     https://doi.org/10.1021/acs.chemrev.0c01111.
+  Scheme  for  Current  Quantum  Processors,”  Quantum  5,  492                          98A. Singraber, J. Behler,  and C. Dellago, “Library-based lammps
+  (2021).                                                                                  implementation of high-dimensional neural network potentials,”
+81B. Koczor, “Exponential error suppression for near-term quan-                            Journal  of  Chemical  Theory  and  Computation  15,  1827–1840
+                                                                                           (2019), pMID: 30677296

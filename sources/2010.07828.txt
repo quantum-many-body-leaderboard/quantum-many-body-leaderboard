@@ -1,0 +1,1168 @@
+ SciPost Physics                                                                                              Submission
+
+         for spin-1/2 Heisenberg antiferromagnets on the square latticeFinite-temperature symmetric tensor network
+
+
+                             Didier Poilblanc1*, Matthieu Mambrini1, Fabien Alet1
+
+1 Laboratoire de Physique Th´eorique, C.N.R.S. and Universit´e de Toulouse, 31062 Toulouse, France
+                                            * didier.poilblanc@gmail.com
+
+                                                   December 24, 2020
+
+                                                          Abstract
+            Within the tensor network framework, the (positive) thermal density operator can be approxi-
+       mated by a double layer of inﬁnite Projected Entangled Pair Operators (iPEPO) coupled via ancilla
+       degrees of freedom. To investigate the thermal properties of the spin-1/2 Heisenberg model on the
+       square lattice, we introduce a family of fully spin-SU(2) and lattice-C4v symmetric on-site tensors
+       (of bond dimensionsD  = 4 orD  = 7) and a plaquette-based Trotter-Suzuki decomposition of
+       the imaginary-time evolution operator. A variational optimization is performed on the plaquettes,
+       using a full (forD = 4) or simple (forD = 7) environment obtained from the single-site Corner
+       Transfer Matrix Renormalization Group ﬁxed point. The method is benchmarked by a comparison
+       to quantum Monte Carlo in the thermodynamic limit. Although the iPEPO spin correlation length
+       starts to deviate from the exact exponential growth for inverse-temperatureβ & 2, the behavior of
+       various observables turns out to be quite accurate once plotted w.r.t the inverse correlation length.
+       We also ﬁnd that a directT  = 0 variational energy optimization provides results in full agreement
+       with theβ→∞ limit of ﬁnite-temperature data, hence validating the imaginary-time evolution
+       procedure.  Extension of the method to frustrated models is described and preliminary results are
+       shown.
+
+1  Introduction
+
+The spin-1/2 Heisenberg antiferromagnet on the square lattice orders magnetically at zero temperature
+but, compared to the classical N´eel state, quantum ﬂuctuations induce a reduction of the order parame-
+ter [1]. The value of the staggered magnetization is about    60% of its classical counterpart (1/2) [2–5].
+At any non-zero temperature, Mermin-Wagner theorem implies the restoration of the full continuous
+spin-SU(2) symmetry but the magnetic correlation length diverges exponentially fast when approach-
+ing zero temperature [6]. These features have been well established by quantum Monte Carlo (QMC)
+simulations [2,4,7,8] which are free of any sign problem in the absence of magnetic frustration.
+    In the last decade, tensor network methods have brought considerable new insights in the under-
+standing of models of interacting quantum spins.   At zero temperature,  two-dimensional Projected
+Entangled Pair States (PEPS) have provided many valuable ansatze for groundstates satisfying the
+area-law of the entanglement entropy [9–13].  Although small deviations from the area-law are ex-
+pected [14,15], simple PEPS with small bond dimensions offer good approximate realizations of the
+symmetry-broken N´eel state [16,17]. However, describing SU(2)-symmetric groundstates with critical
+or even very long-range correlations remains an open challenge [18].
+    The implementation of ﬁnite-temperature tensor network algorithms in two-dimensions has been
+steadily developed and improved over the last ten years [19–22], and benchmarked on simple models
+as the quantum Ising model [20,21,23,24], the quantum compass model [25] or the Shastry-Sutherland
+Heisenberg model [26,27]. These methods are based on a parametrization of the thermal density oper-
+ator (TDO) in terms of a Projected Entangled Pair Operator (PEPO). Among the recent developments,
+
+                                                               1
+ SciPost Physics                                                                                        Submission
+
+
+the most efﬁcient framework uses a double-layer PEPO, instead of a single layer one, which naturally
+guarantees the positivity of the approximated TDO. The PEPO formalism also allows to construct
+the TDO via an imaginary-time evolution [28–31].  The method can be used directly in the thermo-
+dynamic limit with inﬁnite-PEPO (iPEPO). Its efﬁciency is remarkably good, provided the phase is
+gapped.  Here, our aim is to test this method in the more complex case of a gapless phase, with a
+diverging correlation length at low temperature.  Interesting new features of this work, which have
+not been explored before at ﬁnite temperature, are the implementation ofSU(2) spin andC4v lattice
+symmetric tensors, and plaquette-type update approaches.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure  1:  (a)  Elementary  SU(2)-symmetric C4v-symmetric  on-site  tensorA.   (b)  Thermal  density
+operator written as an (inﬁnite) double layer.  A thermal expectation value is obtained by applying
+local operators on the physical (blue) legs and tracing over all degrees of freedom.  (c) Construction
+of the rank-6 local tensor by contracting rank-5 and rank-3 SU(2)-symmetric tensors. The dotted line
+stands for the 4-dimensional internal space given by the direct sum of the singlet (spin 0) and triplet
+(spin 1) SU(2) multiplets.
+
+
+2  Symmetric iPEPO method
+
+2.1Thermal density operator framework
+The method is based on a simple tensor network approximation of the (unnormalized) thermal density
+operatorρ(β) = exp (−βH) at temperatureT  = 1/β, as depicted in Figs.1.  The building block of
+this construction is the rank-6 on-site tensorA of Fig.1(a) containing 4 virtual bonds of dimension
+D to be connected to the neighboring sites, a physical bond (in blue) carrying the d  =  2 spin-1/2
+
+                                                            2
+ SciPost Physics                                                                                            Submission
+
+
+
+Table 1: Numbers of elementary tensors in each of the tensor classes deﬁned by their virtual spacesV.
+The number of elementaryC4v-symmetric tensors are shown in the third column.  When the siteC4v
+point group symmetry is broken toCs, theND tensors are “split” intoN′D tensors (fourth column).
+ForD = 7, assuming “color” spin-1 exchange symmetry reduces the number of elementary tensors,
+as shown by the numbers in parenthesis.
+                                          V             D          ND           N′D
+                                          0          D = 1           1            1
+                                        0⊕ 1         D = 4           8           13
+                                     0⊕  12⊕ 1       D = 6          21           45
+                                     0⊕ 1⊕ 1         D = 7       49 (31)     115 (73)
+
+
+degrees of freedom and an ancilla bond (in red) of same dimension. The square lattice translation and
+point group symmetry can be enforced by assuming identicalC4v-symmetric tensors on every site. In
+addition, since spin SU(2)-symmetry is preserved at any ﬁnite temperature, we also enforce the SU(2)-
+symmetry at the level of the on-site tensor (see later for details). An inﬁnite Projected Entangled Pair
+Operator (iPEPO)L, i.e. a linear map from the (inﬁnite) physical space to the (inﬁnite) ancilla space,
+is obtained by contracting the tensor network over all virtual degrees of freedom1. The thermal density
+operator can then be approximated by a double layer of such iPEPOs,LLT , after contracting over all
+ancillas as shown in Fig.1(b).  It has been pointed out that such a construction naturally guarantees
+the  positivity  of  the  (approximate)  TDO.  Note  that  this  approximative  representation  of  the  TDO
+becomes more and more accurate for increasingly larger (virtual) bond dimensionD. With the iPEPO
+approximation of the TDO at hand, any thermal average can, in principle, be computed by applying
+a local operator (or a string of operators) on the (e.g.  top) physical layer and tracing over all top and
+bottom physical degrees of freedom.
+    Symmetric PEPO ansatz - Here, by enforcing the lattice and spin symmetries of the problem, we
+simplify the ansatz further since the on-site tensor can then be written as a linear superposition of a
+small numberND of (ﬁxed) symmetric tensorsTα,
+
+                                                            ND∑
+                                                 A(β) =          cα(β)Tα,                                                           (1)
+                                                           α=1
+wherecα(β) are real temperature-dependent coefﬁcients.  The temperature dependence of the TDO
+ρβ is therefore only encoded in the temperature dependence of the latter coefﬁcients.
+    The construction of symmetric PEPO is a generalization of the standard method introduced to de-
+rive symmetric Projected Entangled Pair State (PEPS) tensors [32]. In fact, as depicted in Fig.1(c), the
+family of tensorsTα can be obtained by contracting two families of PEPS tensors over their “physical”
+space 0⊕ 1.  The family of rank-5A tensors is constructed assuming spin-SU(2) andC4v symmetry
+w.r.t. exchange of the four virtual bonds (thick segments). There are two rank-3 tensors corresponding
+to each fusion outcomes – spin-0 or spin-1 – of the physical and ancilla degrees of freedom, and there-
+fore two independent subclasses ofA tensors obtained by contracting each of the two rank-3 tensors
+with the appropriate (matching) rank-5 tensors.
+    The families ofA tensors are deﬁned by the vector spaceV  of the virtual degrees of freedom
+written  as  a  direct  sum  of  SU(2)  irreducible  representations  (irreps).   At  inﬁnite  temperature,  i.e.
+β = 0, the unnormalized TDO reduces to the identity and the virtual space reduces to a single singlet
+
+   1To avoid the insertion of matrices on the lattice bonds, a 180o spin rotation is performed on one of the two sublattices.
+
+
+                                                              3
+ SciPost Physics                                                                                      Submission
+
+
+state,V0 = 0,D = 1. At non-zeroβ we increase the entanglement between sites by introducing more
+SU(2) spins intoV, and the physical Hilbert space becomes the direct sum of SU(2) multiplets such
+asV = 0⊕ 1 (D = 3),V = 0⊕ 12⊕ 1 (D = 6) orV = 0⊕ 1⊕ 1 (D = 7). The number ofC4v SU(2)
+symmetric tensorsTα in each class is shown in the third column of Table1.
+
+2.2Plaquette Trotter-Suzuki decomposition
+With the framework established, one needs a reliable method to obtain theβ-dependence of the co-
+efﬁcientscα(β).  We shall use here a Trotter-Suzuki decomposition.  The usual initial starting point
+consists in splitting the unnormalized TDO into a large numberNτ  of imaginary-time evolutionary
+steps,ρ(β) = [exp (−τH)]Nτ , whereτ  = β/Nτ  is a small imaginary-time step, and start from the
+inﬁnite-temperature i.e.β = 0 limit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 2:a-b (a) anda-b-c-d (b) checkerboard Trotter-Suzuki (TS) decomposition. Each plane corre-
+sponds to a given (imaginary) time step.
+
+    In our framework, assuming that, at a given temperature T  =  1/β, ρβ  is in the (approximate)
+iPEPO form,  the problem reduces to evaluate the action of the “inﬁnitesimal” propagator G(τ)  =
+exp(−τH), i.e. ρ(β +τ) = G(τ)ρ(β), and to approximate the result as a new iPEPO deﬁned by
+an updated tensorA(β +τ) corresponding to the set of coefﬁcients{cα(β +τ)}.  To realize this,
+in practice, one can rewrite the Hamiltonian asH  =∑aHa +∑bHb orH  =∑aH′a +∑bH′b +
+∑                                                                                                  2. Focussing
+   cH′c +∑dH′d, where{a},{b},{c} and{d}, are the sets of plaquettes depicted in Fig.
+on thea-b decomposition for the moment (which is legitimate if the Hamiltonian contains only nearest-
+neighbor interactions), we getG(τ)≃∏bGb(τ)∏aGa(τ), up to smallO(τ 2) Trotter errors.
+
+2.3Variational optimization of the plaquette ﬁdelity
+
+2.3.1First step:    a plaquettes
+Let us ﬁrst concentrate on the ﬁrst product term∏aGa(τ) ofG(τ). Since allGa plaquette propagators
+commute with each other, it is sufﬁcient to consider the action of one of them to obtain the new tensors
+on a single plaquette,  and then update the tensors on the whole lattice.   Following the notation of
+Fig.3(a,b), we can rewrite    Ga(τ) =G2 and approximateρ(β) =LLT . Up to a cyclic permutation of
+the operators (which does not change thermal expectation values) we obtainρ(β +τ) = (LG)(LG)T
+
+                                                          4
+ SciPost Physics                                                                                              Submission
+
+
+which we have to approximate asρ(β +τ)≃L′L′T , whereL′ is a single layer iPEPO which differs
+fromL only on the four sites of a single plaquette, by a newA′ tensor. Since the action of∏aGa(τ)
+breaks the square lattice C4v  symmetry into Cs (only the reﬂections w.r.t the a plaquette diagonals
+remain), theA′ tensor belongs to an enlarged class,
+
+                                                              N ′D∑
+                                            A′(β +τ) =            c′α(β +τ)T′α,                                                   (2)
+                                                             α=1
+where the new class dimensionsN′D are listed in the fourth column of Table1.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 3: (a) Elementary plaquette representation of the (half-) density operatorL. (b) Plaquette gate
+G. (c) TheL iPEPO operator can be viewed as a puriﬁed PEPS|L⟩.
+
+    Using the puriﬁed PEPS notation of Fig.3(c), one can deﬁne ﬁdelities (or “overlaps”) as  ⟨L|L′⟩ =
+Tr[LL′] or⟨L|G|L′⟩  =  Tr[LGL′], where the trace is performed on the ancilla degrees of freedom.
+Outside of the active 2× 2 plaquette, all ﬁdelities involve the same uniform tensor network of on-
+site C4v-symmetric double-layerAAT  tensor contracted over both physical and ancilla degrees of
+freedom.   We have used a single-site (symmetric) Corner Transfer Matrix Renormalization Group
+(CTMRG) [33–35], more speciﬁcally its single-site symmetric version [32], to contract the network
+around the active plaquette, resulting into a converged (so-called “ﬁxed-point”) SU(2)-symmetric en-
+vironment of adjustable bond dimensionχ, as shown e.g. in Fig.4(a).
+    Minimizing  the  distance‖G|L⟩−|L′⟩‖  betweenG|L⟩  and|L′⟩  is  equivalent  to  maximize  the
+(normalized) ﬁdelity
+
+                                                   O =ω1/[ω0ω2]1/2,                                                            (3)
+where the overlapsω0,ω1 andω2 are deﬁned as
+
+                                                   ω0   = ⟨L′|L′⟩,                                                                (4)
+                                                   ω1   = ⟨L|G|L′⟩,                                                              (5)
+                                                   ω2   = ⟨L|GG|L⟩,                                                            (6)
+
+and graphically represented in Fig.4. We have used a Conjuguate Gradient (CG) optimization routine
+to maximizeO w.r.t.  the set of coefﬁcients{c′α(β +τ)} deﬁning theA′ tensor located on the four
+sites of the 2× 2 plaquette of|L′⟩.
+
+                                                               5
+ SciPost Physics                                                                                        Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 4: (a) Graphical representation of the overlapsω0,ω1, andω2, obtained by using the CTMRG
+ﬁxed-point environment, and by contracting the operators Ω0 (b), Ω1 (c) and Ω2 (d), respectively, over
+the ancilla degrees of freedom and drawn in (a) using the same generic green box (e).
+
+
+2.3.22nd step:    b plaquettes
+Once the optimumA′ tensor is obtained on the 2× 2 plaquette, it is updated on all the other lattice
+sites. We then have to consider the new ﬁdelityO deﬁned on a 2× 2b plaquette by replacingA→A′
+andA′→A′′, in the bottom and top layers respectively, and optimize it w.r.t. the newCs-symmetric
+tensorA′′.  ApplyingG on ab plaquette, instead of ana plaquette, amounts in fact to rotate the four
+(bottom)A′ tensors by 180o. We know that, in the limitτ→ 0, the optimumA′′ tensor should become
+exactlyC4v-symmetric, and the small deviation fromC4v-symmetry is due to the non-commutativity
+ofGa andGb on neighboring plaquettes and, hence is part of the Trotter error. We can partially correct
+it by symmetrizing theA′′ tensor and update it on the whole lattice for the next Trotter step.
+
+2.3.3Full environment versus simpliﬁed environment
+At this stage, it is useful to specify how the overlapsωi are computed. As mentioned above, we use a
+single-site CTMRG algorithm to contract the network around the active plaquette.  This procedure is
+parametrized by the numberχ of (virtual) states kept at each step of truncation of the corner transfer
+matrix (see Ref. [32,35] for details). In the course of the imaginary-time evolution (TE), we have used
+a ﬁxedχ = χTE, typically set toD2 or 2D2, to compute with CTMRG the new convergedC andT
+environment tensors (see Fig.4(a)) at each Trotter step. For    D = 4, we have used a full environment
+(FE) scheme, meaning that the environment used to construct the ωi  overlaps retain all the χ2  and
+χ2D2 components of the ﬁxed-pointC andT  tensors.  In contrast, forD = 7, we used a simpliﬁed
+environment (SE) where we used only the largest weight of the ﬁxed-pointχ×χ corner matrix (and
+the correspondingD2 components of theT  tensor) to construct the environment.
+    Note however that, in both cases, i) the CTMRG involves all χ  = χTE  degrees of freedom on
+the bonds (in this sense the SE scheme is more elaborate than the simple update scheme [36] for
+which no CTMRG is performed) and ii) the same type of “brute force” variational optimization w.r.t.
+the components of theA′  (orA′′) tensor is performed via a CG algorithm,  necessitating repeated
+computations (a few thousand times at each Trotter step) of the overlapsωi.  Also, once theA′ and
+
+                                                            6
+ SciPost Physics                                                                                         Submission
+
+
+A′′  tensors have been optimized,  all observables (like the energy density) are computed using the
+full environment.  We point out that, to compute the overlap cost-function, one can also consider an
+intermediate case,  between the SE and the FE cases,  by considering a number χoverlap  of highest
+weights of the ﬁxed-point corner matrix between 1 (the SE case) andχTE  (the FE case), to build a
+simpliﬁed environment of theωi.  Note that we have not attempted to consider such an intermediate
+scheme so far, it is left for future studies on the frustrated model (see below).
+
+3  Results
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 5: (a) Mean energy vsβ = 1/T  computed usingV = 1⊕ 0,D = 4 (V = 1⊕ 0⊕ 1,D = 7),
+and FE (SE), and compared to QMC (on a cluster of size L  =  256).   The exact 1st order high-T
+behavior – linear inβ (green line) – is subtracted in (b) to magnify the scale and compare different
+imaginary-time evolution dynamics (see text) to the second order high-T correction and to QMC. The
+ﬁnite-temperature QMC data are to be considered in the thermodynamic limit forβ≤ 4 (see text).
+TheT  = 0 QMC data are taken from Ref. [4].
+
+
+3.1Heisenberg model and comparison to QMC
+We now focus on the spin-1/2 Heisenberg model on the square lattice,
+                                                 H =J1     ∑    Si· Sj                                                              (7)
+
+
+                                                           ⟨i,j⟩
+
+
+
+                                                            7
+ SciPost Physics                                                                                           Submission
+
+
+involving only an antiferromagnetic couplingJ1 (set to 1) between nearest-neighbor sites⟨i,j⟩, en-
+abling a direct comparison to quantum Monte Carlo (QMC) results.  In that case,  the simplest a-b
+Trotter-Suzuki decomposition of Fig.2(a) is possible, since all the Hamiltonian terms are contained
+within thea andb plaquettes. The QMC computations, which are statistically exact, are performed at
+non-zero temperature on ﬁnite albeit large samples of linear sizeL, thanks to the efﬁcient loop algo-
+rithm [37].  When the sample size  L is several times larger than the correlation lengthξ (one usually
+considersL> 6ξ), the QMC results can be considered to be in the thermodynamic limit, thus allowing
+to benchmark the iPEPO results.  QMC simulations are performed on systems of size up toL = 256
+(withN  =L2 spins), leading to the absence of ﬁnite-size effects down to inverse temperatureβ = 4
+(where ξ≃  40).  The correlation length ξ  is estimated from the second moment estimator [38,39]
+using a loop improved estimator [37,39].
+
+3.1.1Thermal energy density
+As a ﬁrst benchmark we computed the temperature dependence of the mean energy (per site), e  =
+⟨H⟩T/N  where the thermal average is deﬁned as usual as⟨···⟩T  =  Tr(ρβ··· )/Tr(ρβ), using the
+sameχ = χTE as for the overlapsωi.  The results are shown in Fig.5(a) for the two ans         ¨atze corre-
+sponding toD = 4 andD = 7, with small time steps for which Trotter errors are almost negligible.
+At high temperatures, say for β <  1.5, the iPEPO data follow very closely the QMC data2.  Note
+that,  already  for β >  0.5  strong  deviations  occur  w.r.t  second  order  high-temperature  expansion,
+e(β) =− 38J21β−   332J31β2 +o[β3], which is picked-up relatively well by our method.  This is clear
+from Fig.5(b) where the ﬁrst-order, linear in    β, contribution has been subtracted off to zoom in on
+the small energy difference:  aboveβ∼ 0.5 the iPEPO data deviate strongly from the second-order
+prediction while staying quite close to the exact QMC data. We believe that the small remaining devi-
+ations still observed forD = 7 in the range 0.5≤β≤ 1.5 are due to the approximate SE procedure
+used in that case to compute the ﬁdelity.  When lowering the temperature further, the energy density
+starts to saturate above the exact ground-state energyeQMC0  ≃−0.6694 (see Ref. [4]), around −0.636
+and−0.661 forD = 4 andD = 7, respectively.  Note that the ansatz with 0⊕  12⊕ 1 (D = 6) is not
+providing a signiﬁcant improvement compared toD = 4, so we shall not consider it further.
+
+3.1.2Spin correlation function and correlation length
+At any non-zero temperature, the spin-spin correlations are short-range (from Mermin-Wagner theo-
+rem) but it is known that the correlation length ξ associated to the long-distance exponential decay
+rises exponentially fast at (not so) large inverse-temperatureβ.  For example, atβ = 5 (respectively
+β  = 6),ξ is already beyond 120 (respectively 400) lattice spacings [6–8].  To investigate how good
+this feature is captured by our iPEPO approach we have computed the spin-spin correlation function
+C(|i−j|)  =⟨Si· Sj⟩ versus distance rij  =|i−j|,  and extracted the correlation length ξ  from
+an exponential ﬁt exp (−rij/ξ) of the long distance behavior3.  Although the tensor optimization is
+always realized atχ = χTE = D2, converged results for the correlations require larger values ofχ,
+as we have carefully checked.  Results for correlation functions obtained with D  =  4 and D  =  7
+are reported in Figs.6(a) and6(b), respectively.  Although, at distance       r  =  1, the spin correlation
+converges quickly with increasingβ, strong changes withβ occur at intermediate and long distances,
+reﬂecting the rapid increase of the correlation length.
+
+   2Within QMC, for β <  2 (β <  4),  ﬁnite size effects become negligible on  642  (2562) clusters,  and results in the
+thermodynamic limit are obtained.
+   3The correlation lengthξ can also be obtained from the spectrum of the transfer matrix, providing identical results.
+
+
+                                                             8
+ SciPost Physics                                                                                         Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 6:  (a) Spin correlation function versus distance in semi-log scales, forD = 4 (a) andD = 7
+(b) tensors optimized withχTE =D2. Exponential ﬁts of the long distance behavior (not shown) are
+indicated as dashed lines.  Converged QMC results are also shown, obtained on 64× 64 (β = 1, 1.5
+and 2 data displayed from bottom to top) (a) and 256× 256 systems (b).m2 corresponds to theT  = 0
+long-distance correlation.  (c) Scaling of the spin correlation length w.r.t. χ, for a few values of the
+temperature andD = 4, 7.  The largest available values ofχ are used in (a) and (b).  Extracted spin
+correlation lengths are plotted vsβ in (d), and compared to QMC. Note that in (b) and (d), the data for
+D = 7 andβ = 6 are not fully converged inχ.
+
+
+                                                            9
+ SciPost Physics                                                                                          Submission
+
+
+    As shown in Fig.6(c), showing the scaling of the correlation length    ξ with the environment di-
+mensionχ, larger values ofχ are needed for convergence at largerβ and at largerD as well. At high
+temperature,  the iPEPO correlation length reported in Fig.6(d) increases linearly with    β,  tracking
+very well the QMC results.  However, aboveβ∼ 2, the QMC correlation length shoots up while the
+D = 4 iPEPO correlation length starts to saturate around 7 lattice spacings.  Even for largerD = 7,
+deviations from QMC still occur quickly at intermediate β.   For example,  while the (exact) QMC
+correlation length atβ = 3 (β = 4) is around 12 (39) lattice spacings, we getξ≃ 4.2 (ξ≃ 5.6) and
+ξ≃ 5.5 (ξ≃ 9.2) forD = 4 andD = 7, respectively.
+    The  iPEPO  spin  correlations  at  short  and  intermediate  distances  have  been  directly  compared
+to QMC results, obtained on system sizes for which ﬁnite size effects are negligible.  As shown in
+Fig.6(a),  a good agreement with the    D  =  4 results is obtained up to β  =  1.5,  while signiﬁcant
+deviations occur atβ = 2. Even forD = 7, strong deviations occur aboveβ∼ 2, as seen in Fig.6(b)
+comparing results atβ  = 3 andβ  = 4.  Interestingly, we observe that QMC results atβ  = 3 agree
+with iPEPO results at β  =  4.   This suggests that one may deﬁne an effective inverse-temperature
+βeﬀ(β,D) < β such that local observables computed atβ approximately match their exact values at
+βeﬀ.  Of course, this would imply an equivalence between the two TDO (not only between speciﬁc
+observables) which is difﬁcult to prove.
+
+3.1.3Finite correlation length scaling
+Although the iPEPO correlation length deviates strongly from the exact behavior at intermediate and
+low temperatures, qualitative agreement between iPEPO and QMC still survives for some observables
+providing  one  considers  their  behaviors  w.r.t.   the  inverse  correlation  length  rather  than  w.r.t.   the
+inverse-temperature.  Such inverse correlation length scaling has been introduced as a powerful tool
+for zero-temperature symmetry-broken groundstates [40,41] and used recently to extract quantitatively
+the staggered magnetization curve of the frustrated quantum Heisenberg model [17]. Also, it has been
+applied to the case of second-order ﬁnite-temperature phase transitions associated to the spontaneous
+breaking of a discrete symmetry, as in the 2D quantum Ising model [42].
+    We investigate here whether the same concept still holds in the more challenging case of a zero-
+temperature phase transition associated to a continuous-symmetry breaking.  Fig.7(a) shows the be-
+havior of the mean energy versusξ-inverse where different temperature ranges have been considered
+for iPEPO and QMC,β∈ [1, 8] andβ∈ [1, 4], respectively. The QMC energy varies almost linearly
+withξ−1 in rough agreement with the iPEPO data.  Note that, although deviations do occur, such a
+qualitative agreement is nevertheless rather unexpected considering the very important mismatch of
+the correlation lengths at intermediate temperature.
+    We have also computed an estimator of the (zero-temperature) staggered magnetization mq  =∑             ∑
+|⟨ 1N   i exp(iq· ri) Si⟩0|, with q = (π,π), in terms of the spin structure factorSq =   1N                    ij exp(iq·
+rij)⟨Si· Sj⟩ =∑r = (−1)r⟨S0· Sr⟩. Whenβ→∞,Sq should diverge asξ2 i.e. as the area of (an-
+tiferromagnetically) correlated spins.  More precisely, if we crudely assume that spins are correlated,
+i.e.⟨S0· Sr⟩≃ (−1)r(mq)2, within a disk of radiusξ and that⟨S0· Sr⟩≃ 0 beyond, we then obtain
+
+                                                   mq≃Sq/π1/2ξ,                                                               (8)
+
+whenξ≫ 1. The quantity          mq =Sq/π1/2ξ on the right-hand side of (8) gives then a ﬁnite-temperature
+estimator of the (zero-temperature) staggered magnetization mq.   Note that,  because of the abrupt
+separation assumed between correlated and uncorrelated spins, the r.h.s is approximate, even in the
+β→∞ limit, and the exact relation between the two quantities should involve a numerical prefactor
+(close  to  1).   We  have  plotted    mq  versus 1/ξ  in  Fig.7(b)  and  compared  it  to  the  QMC  estimate.
+
+                                                            10
+ SciPost Physics                                                                                          Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 7: Energy (a) and magnetization estimator             mq (b) plotted versus the inverse of the spin corre-
+lation length, forD = 4 tensors optimized withχTE =D2. Large enough environment dimensionsχ
+are chosen to get converged results (in contrast to results obtained withχ =χTE, also shown). End-
+points obtained directly atT  = 0 (see text) are also included. QMC results in the thermodynamic limit
+are shown in the rangeβ∈ [1, 4], for comparison, as well as theT  = 0 magnetization [4] (horizontal
+dashed line in (b)). Similar results forD = 7 are also shown as circles in the inset of panel (a) and in
+panel (b).
+
+
+Although the agreement is still rough,  our data extrapolated to ξ−1  =  0 clearly indicates that the
+zero-temperature staggered magnetization is indeed ﬁnite.
+
+3.1.4Zero-temperature limit
+So far the optimization of the ﬁnite-T site tensorA has been performed via imaginary-time propa-
+gation.  An alternative method would involve the direct variational optimization of the free energy
+(per site)f  = e−Ts, wheres is the thermodynamic entropy per site.  Computings is a notoriously
+hard problem for tensor networks but, atT  = 0, it becomes feasible to minimize the thermal energy
+e =   1N Tr(Hρ(A)) which only involves the local tensorA to optimize upon.  We have accomplished
+this task using the same global optimization scheme as used for optimizing iPEPS [18,43]. Our    T  = 0
+result forD = 4 reveals a quite large spin correlation length, around 16 lattice spacings, as shown in
+Fig.6(c).  For    D = 7, our CTMRG failed to produce a SU(2)-invariant boundary, probably because
+the correlation length becomes very large in the course of the optimization inducing spontaneous sym-
+metry breaking. We have also included theT  = 0 data point obtained forD = 4 to Figs.7(a) showing
+that the ﬁnite-T data seem to approach, for larger and largerβ, theT  = 0 “end-point”. This provides
+a check that our imaginary-time propagation method remains reliable at low temperature in producing
+
+
+                                                            11
+ SciPost Physics                                                                                            Submission
+
+
+the optimal TDO within its variational manifold.
+    Note that, in Figs.7(a,b), we have not shown any QMC data beyond  β = 4, value ofβ at which
+ﬁnite size effects start to come into play on the largest 256× 256 cluster.  In the regimeβ≫ 1, one
+expects the energy to behave ase = e0 +Cβ3 [4,6,7] and then to approach the    T  = 0 limite0 as
+−1/ ln3 (ξ−1) i.e. with a vertical slope in Fig.7(a).
+
+3.2Extention to frustrated models
+Lastly, we introduce frustrating interactions. The Hamiltonian takes the form :
+                                       H =J1     ∑    Si· Sj +J2       ∑     Sk· Sl                                               (9)
+
+
+                                                 ⟨i,j⟩                ⟨⟨k,l⟩⟩
+
+where the antiferromagneticJ2 interaction couples all next-nearest-neighbor sites.  Due to the frus-
+tration, quantum Monte Carlo suffers from the sign problem and cannot provide precise results here.
+Recent Variational Monte Carlo [44], DMRG [45,46], ﬁnite PEPS [47] and iPEPS [17] calculations
+show that the (T  =  0) N´eel phase survives up to J2/J1 ≃  0.46(2),  where a second-order phase
+transition to a (possibly critical) spin liquid takes place [18,45–47].  We choose here       J2 = 0.5 (J1 is
+set to 1 as before), inside the spin liquid phase.
+    Since interactions occur on all plaquette diagonals, we now have to use thea-b-c-d TS decompo-
+sition of Fig.2(b)           4, i.e. write the inﬁnitesimal imaginary-time propagator as
+
+                              G(2τ)≃∏          Gd(τ)∏       Gc(τ)∏       Gb(τ)∏       Ga(τ),                                 (10)
+                                            d            c            b            a
+where the J1  couplings have been equally split between adjacent plaquettes.   Then,  in addition to
+the previous two ﬁrst steps associated to thea andb plaquettes, we now have to complete two more
+steps.  After the two ﬁrst steps, the optimizedA′′ tensor is approximatelyC2v-symmetric (instead of
+C4v-symmetric, because of the extra diagonal interactions) and we (partially) correct the deviation
+due to the Trotter error by symmetrizing it.  For thec plaquette, the (C2v-symmetrized)A′′ tensor is
+rotated by 90-degrees and the optimization of the ﬁdelity leads to a newA′′′ tensor, which is rotated
+by 180-degrees and used for thed plaquette.  We observed (forD = 7) that the last optimized tensor
+after these 4 steps is almostC4v-symmetric, as expected, and can be used (after exact symmetrization)
+in the single site CTMRG to compute the new environment. Note however that, forD = 4, the above
+procedure does not seem to provide reliable results.  We comment in AppendixAon the role of the
+bond dimension.
+    The temperature-dependance of the thermal energy versus the inverse-temperatureβ is shown in
+Fig.8for    D  =  7 using a Trotter step τ  =  1/16.  Furthermore, from the series expansion in β  up
+to 9th-order [48], we constructed several Pad      ´e approximants which show convergence up toβ≃ 2
+(we display the speciﬁc Pade [4, 5] approximant in Fig.8).   Even at the smallest    β,  for which the
+energy is linear inβ, we see deviations from the expected analytical predictions.  This suggests that
+our iPEPO ansatz is not optimal to approximate the TDO of the frustrated model (see AppendixA
+for more details).  We believe, either the dimensionD = 7 of the virtual space of the iPEPO is still
+not large enough or the analytical iPEPO form of the TDO itself is not appropriate.  In any case, we
+observe that, at largeβ, the thermal energy seems to slowly decrease towards the estimated groundstate
+energy [18,45] shown on the plot, rather than to exponentially saturate to a minimum value. This may
+be a signature of the critical nature of the spin liquid phase [18,45–47].
+
+   4We have checked that, forJ2 = 0, thea-b anda-b-c-d decoupling schemes give identical results.
+
+
+                                                             12
+ SciPost Physics                                                                                         Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 8: (a) Mean energy of theJ1−J2 model atJ2 = 0.5 vsβ = 1/T , computed usingV = 1⊕0⊕1
+(D = 7),χTE  = D2 and SE. The exact 1st order high-T behavior – linear inβ (blue dotted line) –
+and a Pad´e approximation (see text) are shown for comparison. The DMRG extrapolated [45] and the
+D = 7 iPEPS [18] groundstate energies (almost indistinguishable at this scale) are also shown.
+
+4  Conclusion and perspectives
+
+Within the last ten years, tensor network methods have become the state-of-the-art technique to deal
+with two-dimensional correlated lattice models, and frustrated quantum spins in particular, for which
+QMC is  inapplicable due to  the sign  problem.   Here,  we  have more speciﬁcally  examined the  ef-
+ﬁciency and the accuracy of tensor network techniques to compute ﬁnite-temperature properties in
+quantum spin systems with diverging correlation length at low temperature, a particularly challenging
+situation.  In addition, our goal was to explicitly preserve the symmetries of the problem, namely the
+lattice symmetry as well as the continuous spin-rotation (SU(2)) symmetry.  Thirdly, we wished to
+design a set up capable to deal with longer-range (frustrating) interactions.  Our symmetric iPEPO
+ansatz of the TDO, associated to a plaquette TS discretized time-evolution fulﬁls such requirements.
+This framework has ﬁrst been tested on the square lattice spin-1/2 Heisenberg model and confronted
+to large-scale QMC results (in the thermodynamic limit).  First, we found that our ansatz, despite its
+relatively small bond dimension, is capable to generate thermal states with large correlation length,
+of the order of 20 lattice spacings or even more.  Unfortunately, the rapid exponential growth of the
+Heisenberg model correlation length at low temperature is beyond the current ability of the method.
+Nevertheless, we showed that some observables (like the thermal energy or the staggered magnetiza-
+tion estimator) follow an approximate inverse-correlation length scaling, which could be of practical
+use for future investigations.
+    Our framework based on plaquette Trotterisation, allowed to also include antiferomagnetic cou-
+
+
+                                                            13
+ SciPost Physics                                                                                           Submission
+
+
+pling between next-nearest neighbor sites, and to investigate the long-time debatedJ1−J2 quantum
+spin model on the square lattice. Our preliminary results show a “proof of principle” that the technique
+can be used in such a case. However, we found that our iPEPO does not accurately capture the correct
+temperature behavior.  We believe a more entangled ansatz with increased bond dimension becomes
+necessary in the presence of magnetic frustration. This challenging issue is left for future studies.
+    Acknowledgements – DP acknowledges enlightening conversations with Sylvain Capponi, Philippe
+Corboz and Juraj Hasik, as well as support from the TNSTRONG ANR-16-CE30-0025 and TNTOP
+ANR-18-CE30-0026-01  grants  awarded  by  the  French  Research  Council.   This  work  was  granted
+access to the HPC resources of CALMIP and GENCI supercomputing centers under the allocation
+2017-P1231 and A0030500225, respectively. The QMC results were obtained using the looper appli-
+cation [39] of the ALPS project [49,50].
+
+References
+
+ [1]P. W. Anderson,      Concepts in Solids, WORLD SCIENTIFIC, doi:10.1142/3528(1997),                        https:
+      //www.worldscientific.com/doi/pdf/10.1142/3528.
+ [2]J. D. Reger and A. P. Young,      Monte Carlo simulations of the spin-1/2 Heisenberg antiferromag-
+      net on a square lattice, Phys. Rev. B 37, 5978 (1988), doi:10.1103/PhysRevB.37.5978.
+
+ [3]D. A. Huse and V. Elser,       Simple variational wave functions for two-dimensional Heisenberg
+      spin-1/2 antiferromagnets, Phys. Rev. Lett. 60, 2531 (1988), doi:10.1103/PhysRevLett.60.2531.
+
+ [4]A.  W.  Sandvik,         Finite-size  scaling  of  the  ground-state  parameters  of  the  two-dimensional
+      Heisenberg model, Phys. Rev. B 56, 11678 (1997), doi:10.1103/PhysRevB.56.11678.
+
+ [5]M.  Calandra  Buonaura  and  S.  Sorella,        Numerical  study  of  the  two-dimensional  Heisenberg
+      model using a Green function Monte Carlo technique with a ﬁxed number of walkers, Phys. Rev.
+      B 57, 11446 (1998), doi:10.1103/PhysRevB.57.11446.
+
+ [6]P. Hasenfratz and F. Niedermayer,        Finite size and temperature effects in the AF Heisenberg
+      model, Zeitschrift f¨ur Physik B Condensed Matter 92, 91 (1993), doi:10.1007/BF01309171.
+
+ [7]J.-K.   Kim   and   M.   Troyer,           Low   temperature   behavior   and   crossovers   of   the   square
+      lattice   quantum   Heisenberg   antiferromagnet,         Phys.   Rev.   Lett.   80,    2705   (1998),
+      doi:10.1103/PhysRevLett.80.2705.
+ [8]B.  B.  Beard,   R.  J.  Birgeneau,   M.  Greven  and  U.-J.  Wiese,          Square-lattice  Heisenberg
+      antiferromagnet  at  very  large  correlation  lengths,      Phys.  Rev.  Lett.  80,   1742  (1998),
+      doi:10.1103/PhysRevLett.80.1742.
+ [9]F. Verstraete and J. I. Cirac,       Renormalization algorithms for Quantum-Many Body Systems in
+      two and higher dimensions (2004), arXiv:cond-mat/0407066.
+[10]D. P       ´erez-Garc´ıa, F. Verstraete, J. I. Cirac and M. M. Wolf, PEPS as unique ground states of local
+      Hamiltonians, Quant. Inf. Comp. 8, 0650 (2008), doi:10.5555/2016976.2016982.
+[11]N.   Schuch,   M.   Wolf,   F.   Verstraete   and   J.   I.   Cirac,              Computational   Complexity   of
+      Projected   Entangled   Pair   States,        Physical   Review   Letters   98(14),   140506   (2007),
+      doi:10.1103/PhysRevLett.98.140506.
+
+                                                            14
+ SciPost Physics                                                                                                 Submission
+
+
+[12]M.   Wolf,   F.   Verstraete,   M.   Hastings   and   J.   I.   Cirac,             Area   Laws   in   Quantum   Sys-
+       tems:   Mutual  Information  and  Correlations,     Physical  Review  Letters  100(7),  5  (2008),
+       doi:10.1103/PhysRevLett.100.070502.
+
+[13]N.  Schuch,             Condensed  matter  applications  of  entanglement  theory,      In  Quantum  In-
+       formation   Processing:     Lecture   Notes,   Schriften   des   Forschungszentrums   J¨ulich.   Reihe
+       Schl¨usseltechnologien / Key Technologies, p. 29. 44th IFF Spring School, David P. DiVincenzo,
+       Forschungszentrum J¨ulich (2013), arXiv:1306.5551.
+
+[14]E.  Fradkin  and  J.  E.  Moore,            Entanglement  entropy  of  2d  conformal  quantum  critical
+       points:    Hearing  the  shape  of  a  quantum  drum,      Phys.  Rev.  Lett.  97,   050404  (2006),
+       doi:10.1103/PhysRevLett.97.050404.
+
+[15]H.   F.   Song,   N.   Laﬂorencie,   S.   Rachel   and   K.   Le   Hur,              Entanglement   entropy   of
+       the   two-dimensional   Heisenberg   antiferromagnet,       Phys.   Rev.   B   83,   224410   (2011),
+       doi:10.1103/PhysRevB.83.224410.
+
+[16]D.  Poilblanc,            Entanglement  hamiltonian  of  the  quantum  N´eel  state,     Journal  of  Statis-
+       tical  Mechanics:    Theory  and  Experiment  2014(10),   P10026  (2014),      doi:10.1088/1742-
+       5468/2014/10/p10026.
+
+[17]J. Hasik, D. Poilblanc and F. Becca,        Investigation of the N´eel phase of the frustrated Heisenberg
+       antiferromagnet by differentiable symmetric tensor networks (2020), arXiv:2009.02313.
+
+[18]D. Poilblanc and M. Mambrini,        Quantum critical phase with inﬁnite projected entangled paired
+       states, Phys. Rev. B 96, 014414 (2017), doi:10.1103/PhysRevB.96.014414.
+
+[19]W. Li, S.-J. Ran, S.-S. Gong, Y. Zhao, B. Xi, F. Ye and G. Su,        Linearized tensor renormalization
+       group  algorithm  for  the  calculation  of  thermodynamic  properties  of  quantum  lattice  models,
+       Phys. Rev. Lett. 106, 127202 (2011), doi:10.1103/PhysRevLett.106.127202.
+
+[20]P.  Czarnik,  L.  Cincio  and  J.  Dziarmaga,            Projected  entangled  pair  states  at  ﬁnite  tem-
+       perature:    Imaginary  time  evolution  with  ancillas,      Phys.  Rev.  B  86,   245101  (2012),
+       doi:10.1103/PhysRevB.86.245101.
+
+[21]P. Czarnik and J. Dziarmaga,        Projected entangled pair states at ﬁnite temperature: Iterative self-
+       consistent bond renormalization for exact imaginary time evolution,  Phys. Rev. B 92, 035120
+       (2015), doi:10.1103/PhysRevB.92.035120.
+
+[22]A.   Kshetrimayum,   M.   Rizzi,   J.   Eisert   and   R.   Or       ´us,       Tensor   network   annealing   al-
+       gorithm   for   two-dimensional   thermal   states,        Phys.   Rev.   Lett.   122,   070502   (2019),
+       doi:10.1103/PhysRevLett.122.070502.
+
+[23]P.   Czarnik   and   J.   Dziarmaga,               Time   evolution   of   an   inﬁnite   projected   entangled
+       pair   state:     An   algorithm   from   ﬁrst   principles,       Phys.   Rev.   B   98,   045110   (2018),
+       doi:10.1103/PhysRevB.98.045110.
+
+[24]P.   Czarnik,   J.   Dziarmaga   and   P.   Corboz,               Time   evolution   of   an   inﬁnite   projected
+       entangled   pair   state:     An   efﬁcient   algorithm,        Phys.   Rev.   B   99,   035115   (2019),
+       doi:10.1103/PhysRevB.99.035115.
+
+
+
+                                                                15
+ SciPost Physics                                                                                             Submission
+
+
+[25]P. Czarnik, J. Dziarmaga and A. M. Ole       ´s,  Variational tensor network renormalization in imag-
+      inary time:  Two-dimensional quantum compass model at ﬁnite temperature,  Phys. Rev. B 93,
+      184410 (2016), doi:10.1103/PhysRevB.93.184410.
+
+[26]A. Wietek, P. Corboz, S. Wessel, B. Normand, F. Mila and A. Honecker,        Thermodynamic prop-
+      erties of the Shastry-Sutherland model throughout the dimer-product phase, Phys. Rev. Research
+      1, 033038 (2019), doi:10.1103/PhysRevResearch.1.033038.
+
+[27]J. L. Jim       ´enez, S. P. G. Crone, E. Fogh, M. E. Zayed, R. Lortz, E. Pomjakushina, K. Conder,
+      A. M. L¨auchli,  L. Weber,  S. Wessel,  A. Honecker,  B. Normand et al.,   A quantum magnetic
+      analogue to the critical point of water (2020), 2009.14492.
+
+[28]G. Vidal,        Efﬁcient Classical Simulation of Slightly Entangled Quantum Computations, Physical
+      Review Letters 91(14), 4 (2003),  doi:10.1103/PhysRevLett.91.147902,                             arXiv:quant-ph/
+      0301063.
+
+[29]J.  Jordan,  R.  Or       ´us,  G.  Vidal,  F.  Verstraete  and  J.  I.  Cirac,    Classical  simulation  of  inﬁnite-
+      size quantum lattice systems in two spatial dimensions,   Phys. Rev. Lett. 101, 250602 (2008),
+      doi:10.1103/PhysRevLett.101.250602.
+
+[30]L. Wang and F. Verstraete,         Cluster update for tensor network states (2011),  arXiv:1110.
+      4362.
+
+[31]H. N. Phien, J. A. Bengua, H. D. Tuan, P. Corboz and R. Or       ´us, Inﬁnite projected entangled pair
+      states algorithm improved: Fast full update and gauge ﬁxing,  Phys. Rev. B 92, 035142 (2015),
+      doi:10.1103/PhysRevB.92.035142.
+
+[32]M.  Mambrini,  R.  Or       ´us  and  D.  Poilblanc,     Systematic  construction  of  spin  liquids  on  the
+      square lattice from tensor networks with SU(2) symmetry,   Phys. Rev. B 94,  205124 (2016),
+      doi:10.1103/PhysRevB.94.205124.
+
+[33]R. Baxter,        Variational approximations for square lattice models in statistical mechanics, J. Stat.
+      Phys. 19, 461–478 (1978), doi:10.1007/BF01011693.
+
+[34]T. Nishino, Y. Hieida, K. Okunishi, N. Maeshima, Y. Akutsu and A. Gendiar,        Two-dimensional
+      tensor  product  variational  formulation,    Progress  of  Theoretical  Physics  105,  409  (2001),
+      doi:10.1143/PTP.105.409.
+
+[35]R. Or       ´us and G. Vidal,   Simulation of two-dimensional quantum systems on an inﬁnite lattice
+      revisited:   Corner  transfer  matrix  for  tensor  contraction,    Phys.  Rev.  B  80,  094403  (2009),
+      doi:10.1103/PhysRevB.80.094403.
+
+[36]H.  C.  Jiang,  Z.  Y.  Weng  and  T.  Xiang,           Accurate  determination  of  tensor  network  state
+      of  quantum  lattice  models  in  two  dimensions,      Phys.  Rev.  Lett.  101,   090603  (2008),
+      doi:10.1103/PhysRevLett.101.090603.
+
+[37]H.   G.   Evertz,                The   loop   algorithm,          Advances   in   Physics   52(1),    1   (2003),
+      doi:10.1080/0001873021000049195.
+
+[38]F. Cooper, B. Freedman and D. Preston,         Solvingϕ41,2 ﬁeld theory with Monte Carlo,  Nuclear
+      Physics B 210(2), 210 (1982), doi:10.1016/0550-3213(82)90240-1.
+
+
+                                                             16
+ SciPost Physics                                                                                             Submission
+
+
+[39]S. Todo and K. Kato,        Cluster algorithms for general- S  quantum spin systems,  Phys. Rev. Lett.
+      87, 047203 (2001), doi:10.1103/PhysRevLett.87.047203.
+
+[40]M. Rader and A. M. L       ¨auchli, Finite correlation length scaling in lorentz-invariant gapless ipeps
+      wave functions, Phys. Rev. X 8, 031030 (2018), doi:10.1103/PhysRevX.8.031030.
+
+[41]P.   Corboz,   P.   Czarnik,   G.   Kapteijns   and   L.   Tagliacozzo,              Finite   correlation   length
+      scaling  with  inﬁnite  projected  entangled-pair  states,      Phys.  Rev.  X  8,   031031  (2018),
+      doi:10.1103/PhysRevX.8.031031.
+
+[42]P. Czarnik and P. Corboz,        Finite correlation length scaling with inﬁnite projected entangled pair
+      states at ﬁnite temperature, Phys. Rev. B 99, 245107 (2019), doi:10.1103/PhysRevB.99.245107.
+
+[43]P. Corboz,         Variational optimization with inﬁnite projected entangled-pair states,  Phys. Rev. B
+      94, 035133 (2016), doi:10.1103/PhysRevB.94.035133.
+
+[44]W.-J.   Hu,   F.   Becca,   A.   Parola   and   S.   Sorella,              Direct   evidence   for   a   gapless Z2
+      spin  liquid  by  frustrating  N´eel  antiferromagnetism,      Phys.  Rev.  B  88,   060402  (2013),
+      doi:10.1103/PhysRevB.88.060402.
+
+[45]S.-S. Gong, W. Zhu, D. N. Sheng, O. I. Motrunich and M. P. A. Fisher,        Plaquette ordered phase
+      and quantum phase diagram in the spin- 12 J1−J2 square Heisenberg model,  Phys. Rev. Lett.
+      113, 027201 (2014), doi:10.1103/PhysRevLett.113.027201.
+
+[46]L. Wang and A. W. Sandvik,          Critical level crossings and gapless spin liquid in the square-
+      lattice  spin-1/2 J1−J2  Heisenberg  antiferromagnet,   Phys.  Rev.  Lett.  121,  107202  (2018),
+      doi:10.1103/PhysRevLett.121.107202.
+
+[47]W.-Y. Liu,  S.-S. Gong,  Y.-B. Li,  D. Poilblanc,  W.-Q. Chen and Z.-C. Gu,          Gapless quantum
+      spin liquid and global phase diagram of the spin-1/2 J1-J2 square antiferromagnetic Heisenberg
+      model (2020), arXiv:2009.01821.
+
+[48]H.   Rosner,   R.   R.   P.   Singh,   W.   H.   Zheng,   J.   Oitmaa   and   W.   E.   Pickett,              High-
+      temperature  expansions  for  the J1− J2  Heisenberg  models:   Applications  to  ab  initio  cal-
+      culated  models  for Li2VOSiO4  and Li2VOGeO4,      Phys.  Rev.  B  67,   014416  (2003),
+      doi:10.1103/PhysRevB.67.014416.
+
+[49]A.  Albuquerque,  F.  Alet,  P.  Corboz,  P.  Dayal,  A.  Feiguin,  S.  Fuchs,  L.  Gamper,  E.  Gull,
+      S. G¨urtler,  A. Honecker,  R. Igarashi,  M. K¨orner et al.,   The alps project release 1.3:  Open-
+      source software for strongly correlated systems,  Journal of Magnetism and Magnetic Materials
+      310(2, Part 2), 1187 (2007), doi:https://doi.org/10.1016/j.jmmm.2006.10.304.
+
+[50]B. Bauer, L. D. Carr, H. G. Evertz, A. Feiguin, J. Freire, S. Fuchs, L. Gamper, J. Gukelberger,
+      E. Gull, S. Guertler, A. Hehn, R. Igarashi et al., The ALPS project release 2.0: open source soft-
+      ware for strongly correlated systems,  Journal of Statistical Mechanics: Theory and Experiment
+      2011(05), P05001 (2011), doi:10.1088/1742-5468/2011/05/p05001.
+
+
+
+
+
+
+
+                                                              17
+ SciPost Physics                                                                                              Submission
+
+
+A Decomposition of the    2× 1 and 2× 2 gate operators
+
+In the presence of a non-zero frustratingJ2 interaction, a 4-sites 2× 2 gate has to be used, in contrast
+to theJ2 = 0 case where the TS decomposition could be performed in terms of 2×1 units. We believe
+that there is a minimum bond dimensionD of the PEPO in order to obtain the correct high-temperature
+behaviore(β) =− 38(J21 +J22 )β. The minimumD value should be intrinsically connected to the bond
+dimension needed to decompose the 2× 1 (2× 2) gate operatorGklij  (Gklrsijmn) in terms of the product
+of two (four) rank-3 (rank-4) site tensors,
+
+                                                      D∑
+                                    Gklij (τ)   =         Tki;uTlj;u                                                                     (11)
+                                                     u=1
+                                                         D∑
+                                 Gklrsijmn(τ)   =                Tki;uvTlj;vwTrm;wxTsn;xu,                                    (12)
+                                                     u,v,w,x=1
+
+wherei,j,m,n (k,l,r,s) label the physical degrees of freedom on the bottom (top) – see Fig.3(b).
+Indeed, atβ = 0 (inﬁnite temperature), the TDO is justL =L0 =I⊗Ns and maximizing the ﬁdelity
+(3) amounts simply to ﬁnding for L′ a tensor product given by the r.h.s.  of (11) or (12) which best
+approximates (or exactly corresponds to)G.
+    We ﬁrst assumeJ2 = 0 and start from a 2× 1 gate. A simple singular value decomposition, gives
+D =d2 = 4 corresponding to a 1⊕ 0 virtual space and
+
+                                                      4∑
+                                            Gklij  =     (T0)ki;u∆uu′(T0)lj;u′,                                                 (13)
+                                                    u=1
+where T0  is a constant rank-3 tensor independent of the parameters τ  and J1  and ∆ is a diagonal
+positive matrix,                                                           
+                                                          x   0    0   0
+                                               ∆ =     0 x   0   0       ,                                                      (14)
+                                                          0    0 x   0
+                                                          0    0    0 y
+                       (   J1τ      )                         (   J1τ      )
+withx =  12e−J1τ8        e  2 − 1      andy  =  12e−J1τ8        e  2   + 3   .  The site tensorT  in (11) can then be
+expressed asT  =T0√∆ namely,
+                                               −√x/2     0       0  √y/2             
+                                     T  =        0          0 √x       0           .                                         (15)
+                                                 √0  √x     0         0
+                                                    x/2      0       0  √y/2
+
+When a 2× 2 gate is used (as in the main text), the decomposition (12) is not exact for   D = 4 but
+the optimized overlap is nevertheless very close to 1 as seen in Fig.9(a). It is relevant to compare the
+ﬁdelity to a reference obtained by choosingL′  =L0 i.e.Oref  = Tr(Gklrsijmn(τ))/Tr(Gklrsijmn(0)).  We
+see that the deviation 1−O is almost ﬁve order of magnitude smaller than 1−Oref.
+    We  now  turn  to J2 ⁄=  0  and,  for  simplicity,  we  choose J1  =  0.   As  shown  in  Fig.9(a),  the
+optimized ﬁdelity is very close to the reference one.  This proves that aD = 4 is not large enough to
+capture theβ→ 0 limit.  To provide further evidence, we have computed the energy of the isolated
+
+
+                                                              18
+ SciPost Physics                                                                                        Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 9: (a) Deviation of the maximized ﬁdelityO for the ﬁrstτ-step atβ = 0 computed on a 2× 2
+isolated plaquette. References (see text) are shown as× and +. (b) Energy per site obtained from the
+optimized site tensor on an isolated 2× 2 plaquette.
+
+
+
+
+
+
+
+
+
+
+                                                           19
+ SciPost Physics                                                                                           Submission
+
+
+2× 2 plaquette using the optimizedT  site tensor5.  ForJ2 = 0, we ﬁnd the exactτ→ 0 asymptotic
+behaviore(τ) =− 38J21τ, as shown in Fig.9(b).  In contrast, when    J2⁄= 0 andJ1  = 0, the energy
+deviates substantially from the expected behavior,e(τ) =− 38J22τ.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   5Taking the new environment around the plaquette into account does not change appreciably the results.
+
+
+                                                            20

@@ -1,0 +1,3354 @@
+                       Chemistry  of  the spin- 12  kagome  Heisenberg  antiferromagnet
+
+                                              Yuan  Yao,1  C.  J.  Umrigar,1  and  Veit  Elser1
+                1Laboratory  of  Atomic  and  Solid  State  Physics,  Cornell  University,  Ithaca,  NY  14853-2501,  USA
+                                                              (Dated:  June 29, 2020)
+
+                   We believe that a necessary ﬁrst step in understanding the ground state properties of the spin- 12
+                kagome  Heisenberg  antiferromagnet  is  a  better  understanding  of  this  model’s  very  large  number
+                of  low  energy  singlet  states.    A  description  of  the  low  energy  states  that  is  both  accurate  and
+                amenable for  numerical  work  may ultimately  prove to have greater  value than knowing only  what
+                these properties are, in particular when these turn on the delicate balance of many small energies.
+                We demonstrate how this program would be implemented using the basis of spin-singlet dimerized
+                states, though other bases that have been proposed may serve the same purpose.  The quality of a
+                basis is evaluated by its participation in all  the low energy singlets, not just the ground state.  From
+                an  experimental  perspective,  and  again  in  light  of  the  small  energy  scales  involved,  methods  that
+                can deliver all the low energy states promise more robust predictions than methods that only reﬁne
+                a fraction of these states.
+
+
+                     I.     INTRODUCTION                                       whether  we  have  a  comparably  good  understanding  of
+                                                                               the “chemistry” of this system of quantum spins.  Do we
+   In the past 30 years there has been a surge of interest                     know  of  a  basis  of  states  that  provide  an  accurate  rep-
+in  the  Heisenberg  antiferromagnet  with  spins  arranged                    resentation  of  the  low  energy  properties,  even  if  a  the-
+on  corner-sharing triangles  in  the  kagome  arrangement.                    ory for this representation may turn out to be hopelessly
+Publications are growing in proportion to their number,                        complex?  After all, there is no comprehensive theory of
+with currently over two papers being generated every day.                      the 18+ phases of ice other than the physics behind the
+What  may  have  started  as  idle  speculation  about  the                    interactions of water molecules (hydrogen bonds, etc.).
+origin  of  missing  entropy  in  a  system  of  adsorbed  He3
+atoms and their nuclear spins1,2, the KHA is now a lead-                          The  prevailing  strategy  for  developing  a  theory  of
+ing  candidate for  supporting exotic  order3,4,  a  driver in                 the  low  energy  KHA  physics  runs  counter  to  the  les-
+the  development of  numerical  methods5–8,  and  a  target                    son  of  ice  physics.    This  is  the  parton  (slave-fermion)
+for experimental realizations9–11.  This KHA paper does                        construction12, where instead of reducing the entropy of
+none  of  these  but  instead  oﬀers  a  fresh  theoretical  per-              the  relevant  states  it  is  doubled.    Notwithstanding  the
+spective along with modest numerical evidence support-                         constraint  imposed  to  restore  two  states  per  site,  this
+ing the new approach.                                                          approach is favored because the expanded Hilbert space
+   In condensed matter phenomena we are guided by the                          provides  relatively  direct  access  to  candidate  proposals
+Landau  paradigm,  where  the  low  energy  physics  is  de-                   for ground state order in the  mean ﬁeld approximation.
+rived  from  general  characteristics  of  the  ground  state.                 There is also general agreement that these proposals need
+This  strategy,  while  enormously  successful,  assumes  we                   to be investigated by other techniques, since the reliabil-
+have a ﬁrm grasp of the  “chemistry” of our system.  To                        ity  of  mean  ﬁeld  conclusions  are  questionable  when  the
+see what can go wrong, consider the case of the quantum                        associated “largeN” is only 2 in the original model.
+chemist who undertakes a study of the hydrogen-oxides,
+in  particular,  the  contentious  2-1  compound.    He/she                       As an alternative to the prevailing strategy we propose
+is  limited  to  studies  of  small  clusters,  and  is  frustrated            the following.  First, we shift the focus from divining the
+because  the  ground  state  properties  (structure  factor,                   KHA’s  ground state and  instead  consider  its  chemistry.
+phonon  spectrum,  etc.)   depend  sensitively  and  unpre-                    The chemistry might turn out to be very interesting, and
+dictably  on  system  size,  boundary  conditions,  pressure.                  may  even  have  greater  value  than  establishing  “ice-X”
+By going straight to the lowest energy properties of the                       as the ground state.  Second,  we apply  rigorous tests  to
+system, the researcher has failed to notice that the atoms                     show  that  a  proposed,  reduced-entropy  chemical  model
+single-mindedly  ﬁrst  form  H2O  molecules,  and  it  is  the                 reproduces the low energy physics.  Finally, the computa-
+quirky  interactions among these  constituents  that  is  re-                  tional eﬃciencies enabled by a validated chemical model
+sponsible  for  the  complex  behavior  of  the  bulk  com-                    give  us  access  to  potentially  messy  questions,  including
+pound.                                                                         the nature of the ground state.  One of the earliest mod-
+   Not meaning to imply a parallel between the KHA and                         els  of  the  KHA  chemistry  is  featured  as  an  example  of
+the essential molecules of life, it is at least worth asking                   the new approach.
+                                                                                                                                                         2
+
+
+
+                                             C                                  remain undisturbed).  Because the  “defect  triangle” de-
+                                                                                ﬁned by the intersection of the three semi-inﬁnite chains
+                                                                                does  not  have  a  singlet  pair,  it  fails  to  be  an  energy
+                                                                                eigenstate.   However,  starting  with  the  state  Ψ0  shown
+
+                                    A                                             Bin Figure 1 we can construct (by Lanczos) a sequence of
+                                                                                orthogonal  basis  states  Ψ1, Ψ2,...  generated  by  succes-
+                                                                                sive applications of H, each disrupting  the  dimerization
+FIG. 1.  Left:  Fragment of the husimi-cactus with a defect tri-                one step  further  down the  chain.  From these  we  obtain
+angle (center) in its dimerization.  The choice of dimers else-                 estimates Ed(0)  =  0.75, Ed(1)  =  0.5, Ed(2)  =  0.459,
+where (without defects) determines three semi-inﬁnite chains                    Ed(3) = 0.444, etc.  for the  defect  triangle energy as we
+of  (unshaded)  triangles  on  which  the  Hamiltonian  H  acts.                expand the basis.  Hao and Tchernyshyov15 showed that
+Right:  Interpretation by Hao  and Tchernyshyov15  of  the ac-                  these  converge  to Ed(∞)  =  0.378  and  established  that
+tion of H as translational motion of two spinons (in a distant                  the excitation is localized.  We should note that not only
+singlet  relationship) along the same chains (topologically)  as                can this energy be placed on any triangle of the husimi-
+in the diagram shown on the left.                                               cactus, but there are exponentially many (in the number
+                                                                                of triangles) ways for the three chains to meander through
+    II.     HUSIMI-CACTUS  AND  SPIN-SINGLET                                    the cactus.
+                              DIMERS                                               The  KHA  is  usually  described  as  a  “frustrated”  sys-
+                                                                                tem,  where  the  presence  of  triangles  defeats  the  N´eel
+   By not insisting on the perfect kagome topology we can                       alignment  of  classical  spins.    But  on  the  husimi  cac-
+better understand the chemistry of the KHA13.  The sim-                         tus,  with  the  help  of  the  spin-dimer  localized  basis,  we
+plest is to arrange the corner-sharing triangles not on the                     see  that  this  system  is  not  frustrated  at  all.    Though
+vertices of a honeycomb, but the vertices of an inﬁnite 3-                      Anderson16  long  ago  proposed  a  resonating  spin-dimer
+valent tree:  the husimi-cactus.  Writing the Hamiltonian                       (“valence bond”) basis for another classically frustrated
+(in general) as a shifted sum over spins on triangles,                          system,  the  triangular lattice,  we  believe  it  is  in  the  lo-
+          H = ∑      H∆,                                                         (1)calized  dimer  setting  that  this  basis  confers  an  advan-
+                                                                                tage  over  other  bases.   As  we  describe  below,  the  KHA
+                  ∆                                                             is  frustrated  in  a  very  diﬀerent  way,  and  in  contrast  to
+        H∆ =  1    (∑                              si ·sj  +  3
+                 2      i∈∆si)2 −  38  =   ∑                    4,      (2)     the husimi-cactus, by the fact that defect triangles of the
+                                           ⟨ij⟩∈∆                               kind described above are not excitations but imposed by
+we get a zero-energy ground state if we  can construct a                        topology.
+wave function where each triangle has total spin one-half.                         The work of Hao and Tchernyshyov (HT)15  advanced
+There  is  a  two  dimensional  space  of  spin-doublets  on  a                 the chemical understanding of the KHA in an important
+triangle, with special linear combinations corresponding                        way.  HT interpreted the defect triangle on the cactus as
+to two of the spins forming a singlet, leaving the remain-                      a  bound  state  of  two  spinons.   A  spinon  on  the  cactus,
+ing spin free to form a singlet with a spin on the adjacent                     where one spin is not dimerized and all other spins form
+corner-sharing triangle.                                                        dimers,  one  per  triangle,  is  another  zero  energy  state.
+   A  completely  spin-singlet  dimerized  husimi-cactus,  a                    There  is  no  zero  energy two-spinon state,  but  there  are
+ground  state  of  H,  is  an  instance  of  localization  in  the              positive energy states where two spinons are conﬁned to
+following  sense14.   Whereas  there  is  a  one-dimensional                    the same three-pronged set of triangles as the defect tri-
+continuum  of  ground states  on  any  one  triangle,  only  a                  angle  in  the  left  of  Figure  1.   A  basis  state  is  shown  in
+set  of  three  localized  settings  of  that  degree  of  freedom              the right panel and we see that the dimer environments
+allows the free spin to form a singlet with a spin on an ad-                    in which the spinons ﬁnd themselves are not eigenstates
+jacent triangle, and thereby allow this order to propagate                      at the triangles on which they reside.  The action of H in
+through the rest of the cactus.                                                 this case not only admixes further-neighbor singlets but
+   It  is  also  possible  to  localize  energy  on  the  husimi-               also generates translations of the spinons along the chain
+cactus13.  The relevant part of the husimi-cactus is shown                      of  triangles.   When  one  spinon  is  restricted  to  chain A,
+in  the  left  panel of Figure  1.  One  triangle  has all  three               the  other  spinon is  constrained to  move  along chains B
+of  its  spins  dimerized  with  spins  on  adjacent  triangles.                orC, etc.  Also, when the two spinons exchange position
+This triangle, and the 2-fold choice of dimers along each                       in this manner, HT noticed that the dimer wave function
+of  the  three  chains  of  triangles  emanating  from  it,  de-                changes  sign,  conferring  fermi  statistics  to  the  spinons.
+ﬁne  a  subsystem  upon  which  the  action  of  H  is  con-                    The spins of a spinon pair can be combined into a singlet
+ﬁned  (the  singlets  on  the  shaded  triangles  in  Figure  1                 or  triplet,  and  HT  ﬁnd  the  singlet  combination has  the
+                                                                                                                                                        3
+
+                                                                                     III.     CHARGE  NEUTRAL  SYSTEMS  AND
+                                                                                                               LOOPS
+
+                                                                                  Systems   with   nonextensive   boundary  are   topologi-
+      -1                          +3                          -4                  0                           +4cally  frustrated  and  have  positive  energy  (relative  to
+FIG.  2.   Fluxes  (arrows)  and  corresponding  charge  Q  of  the            the  husimi-cactus)  from  the  ﬁnite  density  of  charge-
+two  kinds  of  triangle  and  three  environments  of  a  spinon.             neutralizing defect triangles.  From their +3 charge rela-
+Black  vertices  not  in  a  dimer  are  dimerized  with  a  spin  on          tive to the −1 charge of defect-free triangles, we know the
+the adjacent triangle (not shown).                                             defect  triangle  concentration  is  ﬁxed  at  1/4.   The  pres-
+                                                                               ence of loops in the triangle network represents another
+                                                                               point  of  departure  from  the  husimi-cactus.   In  the  tree
+                                                                               topology, diﬀerent dimerized states (including ones with
+lower  energy,  binding  the  spinons  in  close  proximity  to                defects)  are  related  by  inﬁnite  chains  of  triangle  edges
+the  defect  triangle.  The  singlet to  triplet excitation en-                along  which  the  two  states  choose  a  diﬀerent  alternat-
+ergy, ∆E1 ≈ 0.0615, is very small and makes spinon un-                         ing  sequence  of  dimers.  By  contrast,  in  the  KHA  these
+binding a strong candidate for the unusually small ∆E1                         chains  can  be  ﬁnite  loops,  making  the  dimerized  states
+observed numerically for the KHA8,17,18.                                       nonorthogonal.   As  a  result,  the  Hamiltonian  now  not
+                                                                               only  “dresses”  the  environments  of  the  defect  triangles
+   Although the  husimi-cactus has the same local geom-                        but also mediates transitions in their positions.
+etry  as  kagome,  the  two  systems  deviate  in  an  impor-                     For  any  hexagon  in  the  triangle  graph  of  the  KHA,
+tant  way  with  respect  to  a  topological  property  of  the                and  any  dimerized  state,  there  is  a  unique  transition-
+spin-dimerized states.  For any dimerized state, including                     loop  to  another  dimerized  state  that  encircles  only  the
+states with spinons, there is a rule for assigning a ±1 ﬂux                    given  hexagon.   These  transition  loops  generate  all  the
+to  all the  edges  of  the  “triangle-graph” upon  which  the                 dimerized states, and from this we know their number is
+triangles  are  placed  (3-valent  tree,  honeycomb)13.   This                 2Nℓ,  where Nℓ  is  the  number  of  loops  (hexagons).   An
+gives the triangles a net charge, and the low energy “sin-                     early  proposal13  for  constructing  a  low  energy  eﬀective
+glet triangles” (H∆ = 0) all have charge -1.  The net ﬂux                      Hamiltonian for the KHA was based on the generalization
+entering the system, in a low energy state, must therefore                     where the hexagons in the triangle graph are replaced by
+grow in proportion to  the  enclosed number  of  triangles.                    polygons with s sides.  In such a system without bound-
+This is only possible in graphs, such as trees, where the                      ary, analogous to the KHA with periodic boundary con-
+number  of  edges  crossing  the  boundary  scales  with  the                  ditions,  the  (3-valent)  triangle  graph  has N∆  vertices,
+number of vertices interior to the boundary.                                   N  = (3/2)N∆ edges (spins),Nℓ = (2/s)N  polygons, and
+                                                                               lies in a surface of genus
+   The “arrow rules” for assigning ﬂuxes and correspond-                                                     (s       )Nℓ
+ing  charges Q  are  shown  in  Figure  2  for  the  two  kinds                                        g =     6 − 1      2   + 1                          (3)
+of triangle in a fully dimerized state, as well as the three
+kinds of triangle environments of an isolated spinon.  Ar-                     by Euler’s theorem.  The same rules for assigning charges
+rows  are  associated only  with  sites  that  have  spins  and                to vertices and ﬂuxes to  the  edges of the  triangle graph
+point toward the triangle that contains the spin’s dimer                       apply in this generalization, including the concentration
+partner.  In the case of spinons the charge is assigned to                     of defect  triangles, Nd  = N∆/4.  For s = 7  the  smallest
+triangle pairs by the net exiting ﬂux.  Of the zero energy                     system has 12 loops, 28 triangles and 42 spins.
+conﬁgurations,  the Q  =  −1  single  triangle  is  superior                      The s-gon  generalization  of  the  KHA  clariﬁes  its  re-
+to  the Q  =  −4  triangle-pair  because  it  minimizes  the                   lationship  to  the  husimi-cactus  model  and  disentangles
+accumulation of charge, when the system has nonexten-                          the  diagonal  and  oﬀ-diagonal  terms  for  the Nℓ  pseudo-
+sive boundary.  As sources of neutralizing countercharge,                      spin  variables  σ  in  the  eﬀective  Hamiltonian.   For  the
+the  contenders  are  the Q  =  +3  defect  triangle  and  the                 state withσz = +1 on all the polygons we may pick any
+Q  =  0  spinon  environment  named  the  “anti-kink”  by                      valid dimerization/arrow-assignment. Flipping a pseudo-
+HT15.  The former increases the charge (over theQ = −1                         spin corresponds to reversing the arrows on just its poly-
+background) by ∆Q = 4 at energy cost ∆E =Ed, while                             gon,  as  shown  in  Figure  3  for s  =  8.   The  ﬂux  out  of
+the  anti-kink  has  ∆Q   =   2  and  energy  equal  to  half                  a  polygon  varies  from  only  inward  arrows  to  any  even
+the  unbound  spinon-pair  energy,  ∆E  =  (Ed + ∆E1)/2.                       number  of  outward  arrows.    In  the  former  case  there
+Of  these,  the  defect  triangle  has  the  smaller  value  of                are two defect-free dimerizations with exact local energy
+∆E/∆Q, by an amount proportional to ∆E1.                                       degeneracy.   Otherwise,  alternating  out-arrows  give  the
+                                                                                                                                                        4
+
+                                                                               σzℓ  along  with  the σz  of  the  adjacent  loops  specify  the
+
+                                                      0.20                     existence  and  positions  of  all  the  defect  triangles  on ℓ.
+
+                                                      0.15                     Likewise, the resonance energiesTℓ  are a function of the
+
+
+                                                      0.10                     number and positions of the defect triangles around the
+                                                                               loop, which are speciﬁed by the adjacent σz.  For exam-
+
+                                                      0.054   6    8   10      ple,  when  there is  a  single  resonating defect  and s = 6,
+                                                                s              Tℓ = 0.029.
+                                                                                  The s-gon  generalization  of  the  KHA  has  helped  us
+FIG.  3.  Resonance  on  s-gons,  shown  for  s = 8,  is  generated            identify  relevant  small  energies  in  its  chemistry.   Shift-
+by  the  reversal  of  arrows  around  the  ring  (left  panel)  and           ing  H  as  in  (1)  to  make  the  ground state  energy lower-
+moves  a  defect  from  the  top  triangle  to  the  bottom  triangle          bounded  by  zero  (the  husimi-cactus  energy),  the  excess
+in the dimerization (center panel).  The ratio of the two lowest               energy  per  triangle  of  the  KHA  is  only  ∆E0/N∆   =
+singlet excitation energies, ∆E1→2/∆E1→3, is plotted on the                    0.09198.  This number can be compared to the energy of
+right as a function of s.                                                      a  1/4  concentration  of  defect  triangles, Ed/4  =  0.0945,
+
+                                                                               and is consistent with the observation that defect-defect
+locations  of  defect  triangles,  switching  roles  in  the  two              interactions (V ) and resonance gains (T ) are both small.
+states.    Resonance  now  splits  the  energies  of  the  two                 That ∆E0/N∆ itself is a small number should remind us
+dimerization  by  an  amount  we  expect  to  scale  as  their                 that  the  KHA  is  only  weakly  “frustrated”  in  the  basis
+overlap,  (1/2)s−d,  where d  ≤ s/2  is  the  number  of  de-                  of spin dimerized states.  Increasings quickly reduces T ,
+fects.  To show that we recover a two-level system in the                      and  the  ground  state  selects  dimer  conﬁgurations  that
+limit of large s, we numerically obtained the two lowest                       minimize  just  the  diagonal terms, V ,  which  remain  un-
+singlet  excitation  energies  for  the  case d = 1,  where  we                changed  and  small.   The  generalization  of  the  KHA  for
+Heisenberg-coupled the spins at thes-gon’s out-arrows to                       large s  is  also  interesting  insofar  as  spinons  are  out  of
+a  pair of spins  in the  polygon’s environment.  The  ratio                   the  picture.   Though  resonance  may  be  interpreted  as
+∆E1→2/∆E1→3, shown in Figure 3, decays exponentially                           the  unbinding  of spinon  pairs at  all the  defect  triangles
+with s and is already quite small for s = 6.  In absolute                      around ans-gon, and their subsequent recombination at
+terms,  the  resonance  energy  gain  of  the  two  lowest  sin-               the intervening out-arrow positions, the low energy states
+glets,T  = ∆E1→2/2 = 0.029, is also small for s = 6.                           are well described without any reference to spinons.  Fi-
+   Whereas resonance splitting disappears for larges, the                      nally,  whereas s → ∞  is  formally  the  husimi-cactus, on
+2Nℓ pseudo-spin states continue to acquire diﬀerent ener-                      which the dimerized states are truly localized, we should
+gies through the positions of the defect triangles.  Repeat-                   not expect  this  to  be  the  case for  any  ﬁnite s.  Dynam-
+ing the Lanczos defect triangle calculation on the husimi-                     ics/thermalization will  be  slow  at  large s  (even s  =  6),
+cactus, now for a pair, we ﬁnd the energy is lowest when                       but not frozen.
+the  pair  is  at  their  closest  separation  (one  intervening                  The program to analyze the KHA via the Hamiltonian
+triangle), but only by about V  = −0.01.  This is consis-                      Heﬀ  was abandoned when a  numerical study19  revealed
+tent with the high order dimerized-coupling perturbation                       that  including  higher  order  resonance  terms  brought  a
+theory calculation of Singh and Huse5.                                         qualitative change to the ground state properties.  Appar-
+   In  addition  to  learning  that  both  diagonal  and  oﬀ-                  entlys = 6 is not suﬃciently large for Heﬀ  to capture all
+diagonal  terms  of  the  eﬀective  Hamiltonian  Heﬀ   are                     details of the chemistry relevant for the ground state.  At
+small,  the  exercise  of  looking  at  the  model  for  general               the  lowest  level  of  resonance  a  translational  symmetry-
+s has shown us that the form of the Hamiltonian is com-                        broken  state  is  weakly  favored,  in  fact  the  same  state
+plicated.  Using Vℓ{σz}  to  denote  a  general function  on                   identiﬁed by the high order Heisenberg-coupling pertur-
+the  set  of z-pseudo-spins  on  the  loops  (polygons)  adja-                 bation analysis of Singh and Huse5.
+cent  to  loop ℓ,  on  which  we  have  pseudo-spin  σℓ,  the
+eﬀective Hamiltonian takes the following form,
+                                                                                  IV.     TESTING  THE  SPIN-DIMERIZED  BASIS
+       Heﬀ  = ∑(σz ℓ Vℓ{σz} +σxℓ Tℓ{σz}) + · · · ,     (4)
+                  ℓ                                                               To  make  progress  on  the  KHA  we  propose  setting
+where  the  omitted  terms  are  higher  order  in  the  num-                  aside,  for  now,  the  resolution  of  the  ground  state  and
+ber  of  ﬂipped  pseudo-spins.    The  ﬁrst  term  is  able  to                the  derivation  of  an  eﬀective  Hamiltonian,  and  instead
+count  the  number  of  nearest  defect  triangle  pairs,  each                shift the focus to the low energy “chemistry.” Numerical
+contributing V   ≈  −0.01.   This  is  because  every  near-                   studies do agree on two things:  (i) the triplet gap ∆E1 is
+est  defect  triangle  pair  has  an  associated  loop ℓ,  and                 small, but nonzero, and (ii) there are unusually many low
+                                                                                                                                                         5
+
+                                                                                interested in the low energy singlet states and therefore
+                                                                                keep the number of hexagons (elementary loops)Nℓ odd.
+                                                                                To study the dynamics of a single spinon one would use
+                                                                                systems with evenNℓ.  Since transition-loops around the
+                                                                                hexagons uniquely generate all the basis states, our basis
+                                                                                has  size  2Nℓ.   Finally,  by  taking  into  account  that  the
+FIG. 4.  First three bounded clusters with an even number of                    triangles on the  boundary  with  only  two corner-sharing
+spins, comprising 1, 3 and 5 hexagons.                                          neighbors always have chargeQ = 0 in a dimerized state,
+                                                                                it  is  easy  to  work  out,  from  charge  neutrality,  that  the
+energy  singlet  states.   Building  on  these  ﬁndings  might                  number of defect triangles Nd  satisﬁesNd = (Nℓ − 1)/2.
+proceed as follows.  First, we deﬁne “low energy singlet”                          Table 1 summarizes our results for the oddNℓ clusters
+as any state with energy below ∆E1.  Clearly, being able                        up  to  the Nℓ  =  5  cluster  with  34  sites.    For  the  two
+to determine the  number of low energy singlets, N0, for                        larger  clusters  we  used  a  custom-parallelized  version  of
+a  given small system,  would demonstrate  our command                          the Lanczos program20 to ﬁnd energy eigenstates up to at
+of  the  chemistry.   Also,  it  is  hard  to  imagine  how  that               least the ﬁrst spin triplet, with the energies converged to
+goal  can  be  achieved  without  at  the  same  time  having                   below 1×10−10.  The dimer basesD0 were optimized with
+the capability to construct good bases for the low energy                       respect toα, not to get the best ground state energy, but
+singlets.  We  evaluate a basis B, in its  representation of                    to  maximize  the  average  participation            p  of  the  singlets
+a low energy state Ψ, by its participation p = |PB(Ψ)|2,                        below  the  lowest  triplet.  Shown  also  are  results  for  the
+where PB  is the projection to the span ofB.  In systems                        augmented basesD1 of size 2×2Nℓ obtained by including
+small  enough  where  it  is  feasible  to  numerically  obtain                 states generated by a single application of H to D0.  We
+all the low energy singlets Ψ, a single number that quan-                       see that the values of       p remain large even for the largest
+tiﬁes its quality is the participation averaged over all Ψ,                     system.
+denoted    p.
+   We illustrate the new approach with the basis of dimer-                         Evidence  that  the  quality  of  our  bases  applies  uni-
+ized states, D0.  As  in two earlier studies13,19, we  reﬁne                    formly  to  all the  low energy  singlets  is  shown in  Figure
+this  basis  by  admixing  further-neighbor  singlets  gener-                   5.  The eﬀect of going from the basis D0  to the doubled
+ated  by  H  at  each  defect  triangle.    That  is,  for  each                basisD1 is a nearly uniform shift to higher participation
+near-neighbor  dimerized  state  Ψ  we  construct  the  (un-                    p.  A basis with high participation will also give an accu-
+normalized) basis state                                                         rate spectrum when the Hamiltonian is projected onto it.
+                     Ψ(α) = ∏(1 +αH∆)Ψ,                       (5)               This is shown in Figure 6, where points on the dashed di-
+                                 ∆                                              agonal correspond to perfect representation by the basis.
+where α is a variational parameter.  Fluctuations gener-                        When the scatter of points is nearly parallel to the diag-
+ated by a single application of H are responsible for most                      onal, it means the basis is doing a good job representing
+of  the  energy  reduction  of  an  undressed  defect  triangle                 the density of states.
+
+on  the  husimi-cactus.  When  there  are  multiple  defects,
+ﬂuctuations  to  this  order  are  independent  of  the  defect                                24 sites                               34 sites
+conﬁguration  because  defects  can  never  be  on  adjacent                       0.15                             0.15
+triangles.                                                                                                                                          D0
+   To  test  the  quality  of  our  basis  we  use  the  family  of                0.10                             0.10                            D1
+bounded  clusters  shown in  Figure  4,  where  the  triangle
+graph  is  comprised  of  the  union  of  an  odd  number  of                      0.05                             0.05
+hexagons.    From  a  chemical  perspective,  clusters  with
+boundary are better for testing the versatility of a basis                         0.00                             0.00
+and  avoid  the  artifact  of  short,  nonzero  winding  num-                         0.85                   1.00            0.80    0.85                  1.00
+ber  transition-loops,  when  small  systems  are  placed  on                                participation
+
+a  torus.   Not  being  focused  on  the  ground  state  of  the                FIG.  5.   Participation  p  of  all  the  singlets  below  the  lowest
+inﬁnite  system  is  another  reason  periodic  systems  hold                   triplet  state  in  the  bases  D0  and  D1.  The  bullseye  symbols
+less sway.                                                                      represent pairs of degenerate states allowed by the symmetry
+   Starting  with  the  cluster  built  on  one  hexagon  with                  of the Nℓ = 3 cluster.
+12 spins, it is easy to see that attaching another hexagon
+always adds an odd number of spins.  In this study we are
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                              0    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                  t
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                  e
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                            6
+
+
+TABLE I. Summary of results for the three systems in Figure 4 using the complete basis and the dimer bases D0  and D1.  Nℓ
+is  the number of  hexagon  loops,  Nd  the number of  defects,  ∆E0/N∆  the excess  energy  per triangle  (over the husimi-cactus),
+∆E1  the singlet-triplet  gap,  N0  the number of  singlet  states  below  the lowest  triplet,  α is a  variational  parameter,  and                  p the
+average participation.
+                                           complete basis                       D0                              D1
+                            Nℓ  Nd    ∆E0/N∆      ∆E1      N0          α        p      ∆E0/N∆         α         p      ∆E0/N∆
+                             1     0       0         0.259669   2     —      100.%         0          —      100.%         0
+                             3     1  0.028009  0.132053   7       -0.3961  90.9%  0.034501        -0.2745  95.2%  0.031055
+                             5     2  0.039642  0.098374  13       -0.4071  83.5%  0.046416        -0.2815  90.2%  0.042458
+
+
+                V.     ALTERNATIVE BASES                                                       24 sites                                34 sites
+                                                                                    0.25                            0.25
+
+                                                                                    0.20    D0                      0.20
+   To our knowledge, two other bases for the low energy                             0.15    D1                      0.15
+states  have  been  proposed.    Like  our  bases,  these  too                      0.10                            0.10
+were inspired by high degeneracy ground states for par-                             0.05                            0.05
+ticular  modiﬁcations  of  the  KHA  model.  Mila14,21  con-                        0.00                            0.00
+sidered  partitioning  the  Heisenberg  couplings  into  sets                           0       0.1      0.2           0.0      0.1     0.2
+of  strength J  and J ′,  such  that J ′  →  0  results  in  just                            basis energy
+the  kagome  “up-triangles” being  internally  coupled  and                      FIG. 6.  Energies of the lowest singlet states computed in the
+decoupled  from  each  other.     Perturbation  theory  for                      complete basis compared against their values in the bases D0
+J ′  ≪ J  is  complicated,  motivating  Mila  to  consider the                   and  D1.   The  gray  horizontal  line  shows  the  energy  of  the
+basis of singlet states obtained by forming singlet dimers                       lowest triplet state.
+of  the  spin-doublets  on  adjacent  “trimers”  of  kagome
+spins.   The  size  of  the  resulting  basis,  corresponding  to
+dimers  on  the  triangular  lattice  formed  by  the  kagome                    lated  in  a  trimerization.    The  12-site  system,  with  its
+up-triangles, grows as 1.154N, whereN  is the number of                          two  dimer  basis  states  (both  exact  ground  states),  has
+kagome spins.                                                                    11 permutation-inequivalent 3-colorings.
+   Preserving translational symmetry, in contrast to Mila,
+Changlani  and  co-workers22,23   modiﬁed  the  KHA  by
+moving  from  the  Heisenberg  point Jz/J⊥  =  1  to  the                         VI.     EVIDENCE  OF  A  LOW  ENERGY  SECTOR
+special  anisotropic  case Jz/J⊥  =  −1/2.    The  basis  is
+now given by  all tensor  products  of  three spin  states  in                      The small energy scales of the KHA make its  low en-
+the  familiar  120◦  relationship,  with  the  constraint  that                  ergy properties exceptionally sensitive to realities beyond
+adjacent kagome sites have diﬀerent spin states, or “col-                        the model (disorder, anisotropy, etc.), thereby complicat-
+ors.” The degeneracy of the zero z-magnetization sector                          ing eﬀorts to test ground state hypotheses through exper-
+is  believed  to  be  the  same  as  the  number  of  kagome  3-                 iment.  A more robust experimental indicator of kagome
+colorings,  1.134N,  and  it  is  this  sector  (after  projection               physics would be  evidence  of an unusually high concen-
+to  total spin  zero) that  is  of  interest for  the Heisenberg                 tration  of  states  at  low  energy.   The  “missing  entropy”
+model.                                                                           question that was raised 30 years ago1 did in fact receive
+   The trimerization and 3-coloring bases oﬀer a clear ad-                       a  satisfactory  resolution  in  the  He3  system9,  with  heat
+vantage  in economy  over our  husimi-cactus-inspired ba-                        capacity measurements at lower temperatures.  However,
+sis, which grows as 2N/3 = 1.260N.  However, the former                          Roger24  pointed  out  that  more  elaborate  spin  models,
+bases  break symmetries  of  the  KHA and  it  is  harder  to                    that  naturally  arise  in  ring-exchange  systems  like  solid
+make  the  case  they  have  the  precision  required  for  the                  He3, could also explain the observed double-peaked heat
+small energies in the model.  In general, the average par-                       capacity.
+ticipation    p of an incomplete  basis decays exponentially                        Without making assumptions about the nature of the
+with the number of spins.  It would be useful to know how                        ground  state  order,  Elstner  and  Young25  convincingly
+symmetry  breaking  compromises  bases  in  this  respect,                       showed there was indeed low energy structure in the KHA
+relative to a basis that does not.  Systems with boundary                        heat  capacity  by  combining  a  high  temperature  series
+(Fig.   4)  also  present  challenges.   At  boundaries,  down-                  with  the  spectra  of  small  systems  up  to  18  spins.   The
+triangle spins not also part of an up-triangle are left iso-                     current state-of-the-art along these lines is the study by
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                   !     "                                                                   #$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                   7
+
+Schnack and co-workers26 that ﬁnds evidence, using the                      dimerized  basis  has  the  nice  feature  that  the  Lanczos
+ﬁnite temperature Lanczos method on systems up to 42                        blocks are naturally near-sparse.  Matrix elements decay
+sites,  of  a  broad  heat  capacity  “shoulder”  that  extends             exponentially  in  the  number  of  ﬂipped  pseudo-spins  by
+to  two  orders  of  magnitude  below  the  temperature  of                 which  the  corresponding  basis  states  diﬀer.    By  limit-
+the  main peak.  While  there  is still much to be  resolved                ing  this  number,  though  more  generously  than  the  sin-
+experimentally  and  numerically  for  the  KHA,  the  gen-                 gle ﬂipped pseudo-spin of the early attempt at an eﬀec-
+eral  phenomenon  of  an  abundance  of  low  energy  states                tive Hamiltonian13, the memory growth can be managed.
+deserves  a  theoretical  explication.   The  development  of               This can be implemented by setting an absolute threshold
+high quality bases for the low energy states seems to us                    that the block matrix elements must exceed in magnitude
+as the ﬁrst logical step in that direction.                                 to be retained.
+
+
+
+  VII.     COMPUTATION  WITH  LOW  ENERGY                                                     ACKNOWLEDGEMENTS
+                              BASES
+                                                                               We  thank  Hitesh  Changlani,   Debanjan  Chowdhury
+  After control over the  quality of a low energy basis is                  and  David  Huse  for  helpful  discussions  on  the  content,
+demonstrated, through its  participation in a suﬃciently                    David Mermin for improving the presentation, and ded-
+large  set  of  energy  eigenstates  in  the  full  basis,  subse-          icate  this  work  to  the  memory  of  Chris  Henley.    This
+quent  calculations  can  take  advantage  of  the  economies               work was supported in part by the AFOSR under grant
+provided by the greatly reduced basis size.  However, size                  FA9550-18-1-0095  and  by  the  Molecular  Sciences  Soft-
+reductions generally incur extra costs, such as nonorthog-                  ware  Institute  under  U.S.  National  Science  Foundation
+onality  of  the  spin-dimerized  bases.   These  extra  costs              grant  ACI-1547580.   The  computations  were  performed
+and  their  growth  are  assessed  in  the  appendix  for  the              under  Google  Cloud  Platform’s  Research  Credits  pro-
+block-Lanczos method.  The latter is a general technique                    gram and at the Bridges cluster at the Pittsburgh Super-
+that can exploit the property of an initial basis being al-                 computing Center supported by NSF grant ACI-1445606.
+ready  reasonably  good,  so  that  far  fewer  iterations  are
+needed than in conventional Lanczos with random initial
+states.  The doubling of the basis in Sec.  IV, fromD0  to                    APPENDIX:  BLOCK-LANCZOS  FOR  THE  SPIN
+D1, is an example of a single block-Lanczos iteration.                                                DIMER  BASIS
+  The chief downside in the application of block-Lanczos
+to low energy bases is the rapid growth in memory with                         This appendix introduces notation and supports claims
+iterations.  This  is  mitigated  by  the  very  small memory               made  in  the  main  text  about  the  complexity  of  imple-
+requirement for the initial basis.  We illustrate this point                menting the block-Lanczos algorithm for the spin-dimer
+with the example of our spin-dimerized bases.  Consider a                   basis.   Block-Lanczos,  when  used  with  a  special  initial
+KHA system on the torus comprisingN  spins,Nℓ =N/3                          block, can take advantage of the “chemistry” of the sys-
+hexagon loops and Nd =Nℓ/2 defect triangles.  The ini-                      tem  and  deliver  good  results  with  far  fewer  iterations
+tial basis has M  =O(2Nℓ) states, each of which requires                    than  when  used  on  an  arbitrary initial  basis.  We  make
+memory for 4Nd  = 2Nℓ  elementary spin-dimerized states                     an eﬀort to distinguish those parts of the implementation
+by the 4-fold multiplication at each defect triangle in (5).                that are speciﬁc to the spin-dimer basis from those that
+Thankfully,  each  elementary  spin-dimerized  state  uses                  apply to bases more generally.
+only O(N)  memory  to  store  (symbolically)  the  match-                      Spin-dimerized  states,  from  the  perspective  of  com-
+ing of the  spin pairs.  Overall, the  initial basis therefore              putation,  are  best  understood  as  symbolic  objects.   An
+requiresO(M 2) =O(22N/3) memory, an exponential im-                         elementary  spin-dimerized  state  |φ⟩,  for  a  system  with
+provement over the complete basis.                                          an even number of spins N, is completely speciﬁed by a
+  The  blocks  in  the  block-Lanczos method  are M ×M                      matching δ  of the integers {1,...,N}, that is, a map on
+matrices  of  numbers  that  represent  H  in  the  block-tri-              this set with the properties δ(i) ⁄=i,δ2(i) =i :
+diagonalized form.  Storage of these blocks does not pose                              N∏                   ( |+⟩i |−⟩δ(i)  −  |−⟩i |+⟩δ(i) ).
+a  problem.    What  does  pose  a  problem  is  the  growth                   |φ⟩ =       sgn(δ(i) −i)
+in  the  number  of  (symbolic)  elementary  spin-dimerized                           i=1       21/4
+states  with  each  application  of  H.   When  the  Lanczos                                                                                    (6)
+blocks  are  kept  dense,  the  multiplication  factor  in  each            Here  |+⟩i  denotes  an  up-spin  at  site i,  etc.    To  store
+iteration  is M,  cancelling  the  memory  savings  over  the               this state in the symbolic sense we only need memory for
+full basis after just one iteration.  Fortunately, the spin-                the N  integers δ(1),...,δ(N).  A general spin-dimerized
+                                                                                                                                                        8
+
+state, given by a sum of K  elementary states                                  Nℓ = 2Nd  and the memory for an elementary dimerized
+                                  K∑                                           state is sub-exponential inN.  The Cholesky decomposi-
+                         |ψ⟩ =        αk |φk⟩,                             (7) tion,
+
+                                 k=1                                                                    (t0)†t0 = ( ~B0)† ~B0,                          (11)
+requires memory for KN  integers and K  complex num-                           of theM ×M matrix of inner products ⟨ψi|ψj⟩, deﬁnes an
+bers.                                                                          upper triangular matrix t0  with which we can construct
+   The  symbolic  representation  of  spin-dimerized  states                   an orthonormal basis by
+is  suﬃcient  for  both  of  the  operations  we  need  to  per-
+form:   acting  with  the  Hamiltonian  H  and  computing                                                 B0 =  ~B0 (t0)−1.                            (12)
+inner  products.   Inner  products  distribute  over  the  ele-
+mentary states and for these                                                      The  ﬁrst  block-Lanczos  iteration  is  deﬁned  by  the
+                                                                               equation
+                 ⟨φ1|φ2⟩ = (−1)r(δ1,δ2) 2c(δ1,δ2),                  (8)
+                                                                                                      HB0 =B0h0 +B1t1,                       (13)
+where the integersr andc are easily computed from the
+associated matchings δ1  and δ2.  The action of H on the                       where the lower-case M ×M  matrices h0  and t0  should
+elementary  dimerized  states  is  also  very  simple  and  in                 be  seen  as  forming  linear  combinations  of  the  columns
+fact  reminds  us  why  this  basis  was  chosen  in  the  ﬁrst                of  the  bases B0  and B1,  while  H  on  the  left  side  acts
+place.  Consider the term H∆ in H, where the triangle ∆                        symbolically on the columns ofB0.  BasisB1 is uniquely
+comprises spins (i,j,k) :                                                      deﬁned up to phases when we insist it is orthonormal and
+                                                                               orthogonal to B0.  Applying  these  properties to (13) we
+                   H∆ =  1                                                     obtain
+                            2(Pij +Pjk +Pki).                     (9)                               h0 = (B0)†(HB0)                               (14a)
+HerePij  exchanges the site labelsi andj in the product                                       (t1)†t1 = (HB0)†(HB0) − (h0)2              (14b)
+(6), etc.  Now if δ(i) =j, or δ(j) =k, or δ(k) =i in the                                           B1 = ((HB0) −B0h0)(t1)−1,            (14c)
+state |φ⟩, then H∆|φ⟩ = 0, and indeed the action of this
+part of H is very simple.  If none of these apply, then in                     where t1  is  upper-triangular, analogous to t0.  The  gen-
+the  case of  the  ﬁrst term we  may assume δ(i) = m ⁄= j                      eral block-Lanczos iterationi = 1, 2,...  is deﬁned by
+and δ(j)  = n  ⁄= i,  where m  ⁄= n.   The  action  of Pij
+on  |φ⟩  is  the  exchanges δ(i)  ↔ δ(j)  and δ(m)  ↔ δ(n)                                 HBi =Bi−1 (ti)† +Bihi +Bi+1ti+1,         (15)
+in  the  matching δ,  possibly  with  a  sign  change  applied
+to  the  amplitude  of  the  state.   In  the  worst  case,  when              where  the  ﬁrst  term  on  the  right  is  implied  by  the  her-
+no  triangles have  a  dimer  in  the  state  |φ⟩,  H|φ⟩  will  be             miticity  of  H.   Analogous  to  (14)  we  now  have  the  fol-
+a  sum  of  2N  elementary  dimerized  states,  where  2N  is                  lowing three steps in the iteration:
+just the number of Heisenberg couplings (exchange oper-                                      hi = (Bi)†(HBi)                                         (16a)
+ators) in a system ofN spins (assuming a system without                           (ti+1)†ti+1 = (HBi)†(HBi) − (hi)2 −ti(ti)†         (16b)
+boundary).  The  number  2N  is  therefore the  worst case
+growth factor, for each application of H, in the memory                                   Bi+1 = ((HBi) −Bihi −Bi−1 (ti)†)(ti+1)−1.
+requirement for general dimerized states.                                                                                                         (16c)
+   For  a  system  with  no  boundary  on  the  torus  and Nℓ                     We have already commented on the fact that the term
+loops  in  the  triangle  graph,  the  initial  basis  has M  =                HBi  in  the  block-Lanczos  recursion  has  a  hidden  com-
+2Nℓ−1  spin-dimerized  states  in  each  topological  sector.                  plexity  growth  coming  from  the  multiplication  of  the
+With a slight abuse of notation we deﬁne                                       number  of  symbolic  terms  in  the  columns  of Bi  when
+
+                       ~B0 = [ |ψ1⟩  · · ·  |ψM ⟩ ]                       (10) acted  upon  by  H.    Another,  and  more  serious  growth
+                                                                               in  complexity  is  associated  with  the  terms  where  a  ba-
+as   the   rectangular   matrix   of   basis   vectors,   the M                sis  is  right-multiplied  by  a  numerical  matrix,  such  as
+“columns”  of  which  are  understood  as  being  symbolic                     hi(ti+1)−1.   The  latter  is  a  dense M  ×M  matrix  and
+in  their  representation.   In  our  basis D0  for  the  KHA,                 will  in  the  worst  case  multiply  the  number  of  symbolic
+each |ψi⟩ is the result of applying the factor (1 +α H∆)                       terms in each column of Bi  by M.  This growth is much
+to each of the Nd  defect triangles of a single elementary                     more rapid than  the growth caused by  the  action of H,
+dimerized-state.  The  memory  requirement for  each col-                      and will impose a severe limit on the number of iterations
+umn of  ~B0  is therefore O(4Nd) =O(2Nℓ) =O(M), since                          unless mitigating measures are taken.
+                                                                                                                                                         9
+
+   We  can  use  the  prior  knowledge  that  the  matrices hi                  in the general recursion,ti  and hi.
+andti have a hierarchy of magnitudes to make the block-                            In  other  bases  (trimerization14,  3-coloring22),  whose
+Lanczos algorithm practical.  First consider the starting                       sizesM are smaller than the dimerized basis for the same
+(nonorthogonal) basis  ~B0.  The dimerizations in any two                       system  size,  the  growth  in  the  sizes  of  the  basis  states
+of its columns diﬀer by arrow-reversals on some number                          with Lanczos iteration will accordingly be less of a prob-
+of  the  hexagons  in  the  triangle  graph.   In  the  language                lem.  Even so, memory growth by a factorM per iteration
+of  the  eﬀective  Hamiltonian  for  pseudo-spins  (4),  two                    quickly becomes impractical and thresholding to impose
+columns  of  ~B0  diﬀer  by  some  number  of  ﬂipped  values                   sparsity is a necessity.  We note that the  spectra for the
+of σz.  The oﬀ-diagonal elements of ( ~B0)† ~B0  accordingly                    spin-dimerized basisD1 shown in Figure 6 correspond to
+decay exponentially with the  number of ﬂipped pseudo-                          no threshold (ǫ = ∞) andk = 1 Lanczos iterations, that
+spins  between the  two  states/columns.  Because an  ear-                      is,  where  the  Hamiltonian for  the  low energy singlets  is
+lier study19  showed that truncating the oﬀ-diagonal ele-                       represented by a block-tri-diagonalized matrix with dense
+ments at just one ﬂipped pseudo-spin was too severe, we                         blocks h0, h1  andt1.  Because our interest there was ba-
+should consider a parameterized truncation scheme that                          sis participation in the full basis, sparsity considerations
+admits oﬀ-diagonal elements for multiple ﬂipped pseudo-                         were not relevant.  In larger systems, when states cannot
+spins.  The simplest such scheme is to impose an absolute                       be reﬁned in the full basis, a low energy basis can still be
+thresholdǫ on the magnitude of the retained elements of                         assessed with  respect to  its  convergence to  an unknown
+the  Cholesky  factor t0  and  its  inverse,  thereby  control-                 spectrum.  The  computational cost  for  this  convergence
+ling its sparsity.  This limits the growth in the size of the                   will then depend both on the sparsity thresholdǫ of the
+columns of the orthonormal basis (12).  The same thresh-                        matrix blocks, as well as the number of Lanczos iterations
+old principle to control sparsity can be applied toh0 and,                      k.
+
+
+
+
+
+
+
+ 1  D. S. Greywall  and P. A. Busch,  Physical Review Letters                   13  V. Elser and C. Zeng, Physical Review B 48, 13647 (1993).
+   62, 1868 (1989).                                                             14  F. Mila, Physical Review Letters 81, 2356 (1998).
+
+ 2  V. Elser, Physical Review Letters 62, 2405 (1989).                          15  Z. Hao and O. Tchernyshyov, Physical Review Letters 103,
+ 3  S. Sachdev, Physical Review B 45, 12377 (1992).                                187203 (2009).
+
+ 4  M. Hastings, Physical Review B 63, 014413 (2000).                           16  P. W. Anderson, Materials Research Bulletin 8, 153 (1973).
+ 5  R. R. Singh and D. A. Huse, Physical Review B 76, 180407                    17  Y.  Iqbal,  D.  Poilblanc,  and  F.  Becca,  Physical  Review  B
+   (2007).                                                                         89, 020407 (R) (2014).
+ 6  D.  Poilblanc,  M.  Mambrini,  and  D.  Schwandt,  Physical                 18  Y.-C.  He,  M.  P.  Zaletel,  M.  Oshikawa,  and  F.  Pollmann,
+   Review B 81, 180402 (2010).                                                     Physical Review X 7, 031020 (2017).
+ 7  S.  Yan,  D.  A.  Huse,  and  S.  R.  White,  Science  332,  1173           19  C. Zeng and V. Elser, Physical Review B 51, 8318 (1995).
+   (2011).                                                                      20  Spectra:  C++  library  for  large  scale  eigenvalue  problems,
+ 8  A.  M.  L¨auchli,  J.  Sudan,  and  R.  Moessner,  Physical  Re-               https://spectralib.org.
+   view B 100, 155142 (2019).                                                   21  M.  Mambrini  and  F.  Mila,  The  European  Physical  Jour-
+ 9  H. Fukuyama, Journal of the Physical Society of Japan 77,                      nal  B-Condensed  Matter  and  Complex  Systems  17,  651
+   111013 (2008).                                                                  (2000).
+10  J.  Helton,  K.  Matan,  M.  Shores,  E.  Nytko,  B.  Bartlett,             22  H. J. Changlani, D. Kochkov, K. Kumar, B. K. Clark, and
+   Y.  Yoshida,  Y.  Takano,  A.  Suslov,  Y.  Qiu,  J.-H.  Chung,                 E. Fradkin, Physical Review Letters 120, 117202 (2018).
+   et al., Physical Review Letters 98, 107204 (2007).                           23  H. J. Changlani, S. Pujari, C.-M. Chung, and B. K. Clark,
+
+11  G.-B.  Jo,  J.  Guzman,  C.  K.  Thomas,  P.  Hosur,  A.  Vish-                Physical Review B 99, 104433 (2019).
+   wanath,  and  D.  M.  Stamper-Kurn,  Physical  Review  Let-                  24  M. Roger, Physical Review Letters 64, 297 (1990).
+   ters 108, 045305 (2012).                                                     25  N.  Elstner  and  A.  Young,  Physical  Review  B  50,  6871
+12  D.  Yoshioka,  in  Strong  Correlation  and  Superconductivity                 (1994).
+   (Springer, 1989), pp. 124–131.                                               26  J.  Schnack,  J.  Schulenburg,  and  J.  Richter,  Physical  Re-
+                                                                                   view B 98, 094423 (2018).

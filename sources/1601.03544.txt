@@ -1,0 +1,1633 @@
+The uniform electron gas
+
+         Pierre-Fran¸cois Loos1, a)  and Peter M. W. Gill1, b)
+        Research School of Chemistry, Australian National University, Canberra ACT 2601,
+        Australia
+
+        The uniform electron gas or UEG (also known as jellium) is one of the most funda-
+         mental models in condensed-matter physics and the cornerstone of the most popular
+         approximation  —  the  local-density  approximation  —  within  density-functional  the-
+         ory.  In this article, we provide a detailed review on the energetics of the UEG at high,
+         intermediate  and  low  densities,  and  in  one,  two  and  three  dimensions.   We  also  re-
+         port the best quantum Monte Carlo and symmetry-broken Hartree-Fock calculations
+         available in the literature for the UEG and discuss the phase diagrams of jellium.
+
+         Keywords:  uniform electron gas;  Wigner  crystal;  quantum  Monte Carlo;  phase  dia-
+         gram; density-functional theory
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+a)Electronic mail:  pf.loos@anu.edu.au; Corresponding author
+
+b)Electronic mail:  peter.gill@anu.edu.au
+
+
+                                                        1
+I.    INTRODUCTION
+
+
+   The  ﬁnal  decades  of  the  twentieth  century  witnessed  a  major  revolution  in  solid-state
+and  molecular  physics,  as  the  introduction  of  sophisticated  exchange-correlation  models1
+propelled density-functional theory (DFT) from qualitative to quantitative usefulness.  The
+apotheosis of this development was probably the award of the 1998 Nobel Prize for Chemistry
+to  Walter  Kohn2  and  John  Pople3  but  its  origins  can  be  traced  to  the  prescient  eﬀorts
+by  Thomas,  Fermi  and  Dirac,  more  than  70  years  earlier,  to  understand  the  behavior  of
+ensembles of electrons without explicitly constructing their full wave functions.
+
+   In  principle,  the  cornerstone  of  modern  DFT  is  the  Hohenberg-Kohn  theorem4  but,  in
+practice, it rests largely on the presumed similarity between the electronic behavior in a real
+system  and that in the hypothetical            three-dimensional       uniform electron  gas (UEG).5           This
+model system was applied by Sommerfeld in the early days of quantum mechanics to study
+metals6 and    in 1965, Kohn and Sham7 showed that the knowledge of a analytical parametriza-
+tion of the UEG correlation energy allows one to perform approximate calculations for atoms,
+molecules and solids.  This spurred the development of a wide variety of spin-density corre-
+lation  functionals  (VWN,8  PZ,9  PW92,10  etc.),  each  of  which  requires  information  on  the
+high-  and  low-density  regimes  of  the  spin-polarized  UEG,  and  are  parametrized  using  nu-
+merical results from Quantum Monte Carlo (QMC) calculations,11,12 together with analytic
+perturbative results.
+
+   For  this  reason,  a  detailed  and  accurate  understanding  of  the  properties  of  the  UEG
+ground state     is essential to underpin the continued evolution of DFT.                 Moreover, meaningful
+comparisons  between  theoretical  calculations  on  the  UEG  and  realistic  systems  (such  as
+sodium) have also been performed recently (see, for example, Ref. 13).  The two-dimensional
+version  of  the  UEG  has  also  been  the  object  of  extensive  research14,15  because  of  its  inti-
+mate  connection  to two-dimensional  or  quasi-two-dimensional  materials,  such  as  quantum
+dots.16,17  The  one-dimensional  UEG  has  recently  attracted  much  attention  due  to  its  ex-
+perimental  realization  in  carbon  nanotubes,18–22  organic  conductors,23–27  transition  metal
+oxides,28  edge states in quantum Hall liquids,29–31 semiconductor heterostructures,32–36  con-
+ﬁned  atomic  gases,37–39  and  atomic  or  semiconducting  nanowires.40,41                In  the  present  work,
+we  have  attempted  to collect and collate the key  results  on the energetics  of the UEG, in-
+formation that is widely scattered throughout the physics and chemistry literature.  Section
+
+                                                        2
+II  deﬁnes  and  describes  the  UEG  model  in  detail.   Section  III  reports  the  known  results
+for the high-density regime, wherein the UEG is a Fermi ﬂuid (FF) of delocalized electrons.
+Section IV reports analogous results for the low-density regime, in which the UEG becomes
+a  Wigner  crystal  (WC)  of  relatively  localized  electrons.   The  intermediate-density  results
+from QMC and symmetry-broken Hartree-Fock (SBHF) calculations are gathered in Sec. V.
+Atomic units are used throughout.
+
+
+II.        UEG PARADIGM
+
+
+    The D-dimensional uniform electron gas, or D-jellium, consists of interacting electrons in
+an inﬁnite volume in the presence of a uniformly distributed background of positive charge.
+Traditionally,  the  system  is  constructed  by  allowing  the  number  n  =  n↑ + n↓  of  electrons
+(where n↑ and n↓ are the numbers of spin-up and spin-down electrons, respectively) in a D-
+dimensional cube of volume V  to approach inﬁnity with the density ρ = n/V  held constant.1
+The spin polarization is deﬁned as
+
+                                             ζ = ρ↑ − ρ↓ρ       = n↑ − n↓n      ,                                                     (1)
+
+where ρ↑ and ρ↓ is the density of the spin-up and spin-down electrons, respectively, and the
+ζ = 0 and ζ = 1 cases are called paramagnetic and ferromagnetic UEGs.
+    The total ground-state energy of the UEG (including the positive background) is
+                                               ∫
+                           E[ρ] = Ts[ρ] +         ρ(r)v(r)dr + J[ρ] + Exc[ρ] + Eb,                              (2)
+
+where Ts is the non-interacting kinetic energy,
+                                                          ∫    ρb(r′)
+                                             v(r) = −         |r − r′|dr′                                                     (3)
+
+is the external potential due to the positive background density ρb,
+                                                      ∫∫   ρ(r)ρ(r′)
+                                          J[ρ] = 12          |r − r′|  drdr′                                                 (4)
+
+is the Hartree energy, Exc is the exchange-correlation energy and
+                                                   ∫∫   ρb(r)ρb(r′)
+                                         Eb =  12           |r − r′|    drdr′                                                (5)
+
+
+                                                          3
+is  the  electrostatic  self-energy  of  the  positive  background.   The  neutrality  of  the  system
+[ρ(r) = ρb(r)] implies that
+                                         ∫
+                                             ρ(r)v(r)dr + J[ρ] + Eb = 0,                                               (6)
+
+which yields
+
+                              E[ρ] = Ts[ρ] + Exc[ρ]
+
+                                     = Ts[ρ] + Ex[ρ] + Ec[ρ]∫∫                ∫                                          (7)
+
+                                     =      ρ et[ρ]dr +        ρ ex[ρ]dr +        ρ ec[ρ]dr.
+
+In the following, we will focus on the three reduced (i.e. per electron) energies et, ex and ec
+and we will discuss these as functions of the Wigner-Seitz radius rs  deﬁned via
+                                                                 
+                                                                    4π
+                                                                     3 r3s,    D = 3,
+                                     1                              π r2s,     D = 2,                                    (8)
+                                     ρ  =      πD/2Γ( D2  + 1)rDs   =
+                                                                    2 rs,     D = 1,
+
+or                                                 (  )1/3 ,    D = 3,
+                                                          3
+                                                        4πρ
+                                                      (    )1/2 ,     D = 2,
+                                            rs =         1                                                               (9)
+                                                   πρ
+
+                                                       1
+                                                      2ρ,               D = 1,
+where Γ is the Gamma function.42  It is also convenient to introduce the Fermi wave vector
+
+                                                        kF =  αrs ,                                                                (10)
+
+where                                                              ( 9π)1/3 ,    D = 3,
+                                             (D          )2/D            4
+                                      D−1                             √
+                              α = 2     D  Γ     2  + 1         =   2,           D = 2,                           (11)
+
+
+                                                                       π
+                                                                       4 ,              D = 1.
+
+III.       THE  HIGH-DENSITY REGIME
+
+
+    In the high-density regime (rs ≪ 1), also called the weakly-correlated regime, the kinetic
+energy of the electrons dominates the potential energy, resulting in a completely delocalized
+
+                                                            4
+system.5 In this regime,          the one-electron orbitals are plane waves and                   the UEG is described
+as a Fermi ﬂuid (FF). Perturbation theory yields the energy expansion
+
+
+                                 eFF(rs, ζ) = et(rs, ζ) + ex(rs, ζ) + eFFc   (rs, ζ),                                  (12)
+
+
+where the non-interacting kinetic energy et(rs, ζ) and exchange energy ex(rs, ζ) are the zeroth-
+and ﬁrst-order perturbation energies, respectively,  and the correlation energy eFFc   (rs, ζ) en-
+compasses all higher orders.
+
+
+
+A.    Non-interacting  kinetic energy
+
+
+    The non-interacting kinetic energy of D-jellium is the ﬁrst term of the high-density energy
+expansion (12).  The 3D case has been known since the work of Thomas and Fermi43,44 and,
+for D-jellium, it reads45,46
+
+                                                    et(rs, ζ) =  εt(ζ)r2s   ,                                                         (13)
+
+where
+
+
+                                                     εt(ζ) = εtΥt(ζ),                                                        (14a)
+
+                                           εt ≡ εt(ζ = 0) =       D2(D + 2)α2,                                            (14b)
+
+
+and the spin-scaling function is
+
+
+                                                               D+2               D+2
+                                                                D   + (1 − ζ)      D
+                                        Υt(ζ) = (1 + ζ)              2                    .                                          (15)
+
+
+The  values  of  εt(ζ)  in  the  paramagnetic  and  ferromagnetic  limits  are  given  in  Table  I  for
+D = 1, 2 and 3.
+
+
+
+B.    Exchange  energy
+
+
+    The exchange energy, which is the second term in (12), can be written47,48
+
+
+                                                    ex(rs, ζ) =  εx(ζ)rs   ,                                                        (16)
+
+                                                             5
+where
+
+                                                   εx(ζ) = εxΥx(ζ),                                                       (17a)
+
+                                         εx ≡ εx(ζ = 0) = −      2Dπ(D2 − 1)α,                                          (17b)
+
+
+                                                              D+1               D+1
+                                                               D   + (1 − ζ)      D
+                                       Υx(ζ) = (1 + ζ)              2                    .                                        (17c)
+
+The  values  of  εx(ζ) in  the  paramagnetic  and  ferromagnetic  limits  are  given  in  Table  I  for
+D  =  1,  2  and  3.       Note  that,  due  to  the  particularly  strong  divergence  of  the  Coulomb
+operator, εx(ζ) diverges in 1D.
+
+
+C.    Hartree-Fock  energy
+
+    In the high-density limit, one might expect the Hartree-Fock (HF) energy of the UEG to
+be the sum of the kinetic energy (13) and the exchange energy (16), i.e.
+
+                                         eFFHF(rs, ζ) = et(rs, ζ) + ex(rs, ζ).                                            (18)
+
+However,  although  this  energy  corresponds  to  a  solution  of  the  HF  equation,  a  stability
+analysis5 reveals that (18) is never the lowest possible HF energy and Overhauser showed50,51
+that it is always possible to ﬁnd a symmetry-broken solution of lower energy.  We will discuss
+this further in Sec. V B.
+    In 1D systems,  the Coulomb operator is so strongly divergent  that a new term appears
+in the HF energy expression.  Thus, for 1-jellium, Fogler found52 that
+
+                               eFF                        ln rs
+                                HF(rs) =   π224r2s  − 12    rs   + 2 ln(π/2) − 3 + 2γ4rs              ,                               (19)
+
+where  γ  is  the  Euler-Mascheroni  constant.42  Furthermore,  because  the  paramagnetic  and
+ferromagnetic  states  are  degenerate  in  strict  1D  systems,  we  can  conﬁne  our  attention  to
+the latter.53–58
+
+
+D.    Correlation  energy
+
+
+    The high-density correlation energy expansions
+
+                                         eFFc   (rs, ζ) = e(rs, ζ) − eFFHF(rs, ζ)                                            (20)
+
+                                                            6
+7
+of the two- and three-dimensional UEGs have been well studied.49,59–82  Much less is known
+about 1-jellium.56,83      Using Rayleigh-Schr¨odinger perturbation theory,                   the correlation energy
+seems to possess the expansion
+
+                                                     ∞∑
+                                   eFFc   (rs, ζ) =      [λj(ζ) ln rs + εj(ζ)] rjs
+                                                    j=0
+                                                 = λ0(ζ) ln rs + ε0(ζ)
+
+                                                + λ1(ζ)rs ln rs + ε1(ζ)rs + . . .                                      (21)
+
+and the values of these coeﬃcients (when known) are given in Table I. The methods for their
+determination are outlined in the next three subsections.
+
+
+3-jellium
+
+    The  coeﬃcient  λ0(ζ)  can  been  obtained  by  the  Gell-Mann–Brueckner  resummation
+technique,71  which sums the most divergent terms of the series (21) to obtain
+                                                          ∫   ∞
+                                        λ0(ζ) =    332π3
+                                                            −∞ [R0(u, ζ)]2 du,                                            (22)
+where
+                                                          ( u   )            ( u   )
+                                    R0(u, ζ) = k↓R0          k↓    + k↑R0       k↑    ,                                     (23a)
+
+                                           R0(u) = 1 − u arctan(1/u),                                              (23b)
+
+and
+                                                  k↑,↓ = (1 ± ζ)1/D                                                         (24)
+
+is the Fermi wave vector of the spin-up or -down electrons.
+    The paramagnetic68 and ferromagnetic74 limits are given in Table I, and the spin-scaling
+function
+                                        [                             (          )            (          )]
+        Λ0(ζ) = 12 +         14(1 − ln 2) k↓k↑(k↓ + k↑) − k3↓ ln        1 + k↑k↓    − k3↑ ln     1 + k↓k↑             (25)
+
+was obtained by Wang and Perdew.76
+    The coeﬃcient ε0(ζ) is often written as the sum
+
+                                               ε0(ζ) = εa0(ζ) + εb0(ζ)                                                     (26)
+
+                                                           8
+of  a  RPA  (random-phase  approximation)  or  “ring-diagram”  term  εa0(ζ)  and  a  ﬁrst-order
+exchange  term  εb0(ζ).    The  RPA  term  εa0(ζ)  is  not  known  in  closed  form  but  it  can  be
+computed numerically with high precision.49  Its paramagnetic and ferromagnetic limits are
+given in Table I and the spin-scaling function
+
+                                                   Υa0(ζ) = εa0(ζ)/εa0(0)                                                      (27)
+
+can be found using Eq. (20) in Ref. 49.  The ﬁrst-order exchange term75  is given in Table I
+and, because it is independent of the spin-polarization, the spin-scaling function
+
+                                                Υb0(ζ) = εb0(ζ)/εb0(0) = 1                                                  (28)
+
+is trivial.
+    The coeﬃcient λ1(ζ) can be written similarly73  as
+
+                                                  λ1(ζ) = λa1(ζ) + λb1(ζ),                                                    (29)
+
+where
+                                                                ∫   ∞
+                                           λa1(ζ) = − 3α8π5
+                                                                ∫   ∞−∞ Ra1(u, ζ) du,                                           (30a)
+                                            λb1(ζ) =   3α16π4
+                                                                  −∞ Rb1(u, ζ) du                                           (30b)
+are the RPA and second-order exchange contributions and α is given in (11).  The integrands
+are10,79
+
+                                             Ra1(u, ζ) = R0(u, ζ)2R1(u, ζ),                                            (31a)
+
+                                             Rb1(u, ζ) = R0(u, ζ)R2(iu, ζ),                                            (31b)( u)( u)
+
+                                     R1(u, ζ) = k−1↓   R1        k↓     + k−1↑  R1     k↑     ,                                   (31c)
+                                                              (      )          (      )
+                                        R2(iu, ζ) = R2          i uk↓   + R2      i uk↑   ,                                       (31d)
+
+                                                  R1(u) = −        π3(1 + u2)2 ,                                                   (31e)
+
+                                   R2(iu) = 4(1 + 3u2) − u(2 + 3u2) arctan u1 + u2                      .                                 (31f)
+
+Carr and Maradudin gave an estimate73  of λ1(0) and this was later reﬁned by Perdew and
+coworkers.10,79
+
+                                                               9
+                      FIG. 1.    Spin-scaling functions of 3-jellium as functions of ζ.
+
+
+
+    However,  we  have  found80  that  the  integrals  in  Eqs.  (30a)  and  (30b)  can  be  evaluated
+exactly by computer software,84 giving the paramagnetic and ferromagnetic values in Table
+I and the spin-scaling functions
+
+
+
+                                             {(π2          )
+                         Λa1(ζ) =      3π2 − 6     6  + 14    (k2↓ + k2↑)
+                                                                  (k↓)
+                                − 32k↓k↑ − k2↓ + k2↑k2↓ − k2↑ k↓k↑ lnk↑                                        (32a)
+                                             [     (k↓ − k↑    )          (k↑ − k↓    )]}
+                                 −k2↓ − k2↑2   Li2    k↓ + k↑     − Li2     k↓ + k↑         ,
+                                                   {π2
+                        Λb1(ζ) =          3π2 − 12 ln 26 (k2↓ + k2↑)
+                                                                        (k↓ − k↑    )
+                                + (1 − ln 2)(k↓ − k↑)2 − k2↓2  Li2         k↓ + k↑
+                                            (k↑ − k↓)               [       (     k↓    )                      (32b)
+                                − k2↑2  Li2   k↓ + k↑      +    1k↓k↑ k4↓ ln   k↓ + k↑
+                                            (     k↓k↑      )           (     k↑    )]}
+                                 +k2↓k2↑ ln    (k↓ + k↑)2      + k4↑ ln    k↓ + k↑         ,
+
+
+
+
+where Li2 is the dilogarithm function.42
+
+    The spin-scalings Λ0(ζ), Υa0(ζ), Υb0(ζ), Λa1(ζ) and Λb1(ζ) are shown in Fig. 1, highlighting
+the  Hoﬀmann  minimum49  in  Υa0(ζ)  near  ζ  =  0.9956  and  revealing  a  similar  minimum  in
+Λa1(ζ) near ζ = 0.9960.  It appears that such minima are ubiquitous in RPA coeﬃcients.
+
+                                                        10
+    The data in Table I yield the exact values
+                                                     (7π2                      )
+                                   λ1(0) =   α4π3        6   − 12 ln 2 − 1
+
+                                           = 0.009 229 . . . ,                                                                  (33a)(13π2)
+
+                                   λ1(1) = 2−4/3  α4π3          12   − 12 ln 2 + 12
+
+                                           = 0.004 792 . . . ,                                                                  (33b)
+
+and it is revealing to compare these with recent numerical calculations.  The estimate λ1(0) ≈
+0.0092292 by Sun et al.79 agrees perfectly with Eq. (33a) but their estimate λ1(1) ≈ 0.003125
+is strikingly diﬀerent from Eq. (33b).  The error arises from the non-commutivity of the ζ → 1
+limit and the u integration, which is due to the non-uniform convergence of Ra1(u, ζ).
+    Based on the work of Carr and Maradundin,73  Endo et al.77  have been able to obtain a
+numerical value
+                                                    ε1(0) = −0.010                                                          (34)
+
+for the paramagnetic limit of the term proportional to rs.  However, nothing is known about
+the  spin-scaling  function  and  the  ferromagnetic  value  for  this  coeﬃcient.   Calculations  by
+one of the present  authors suggests  that the  value (34) is probably not accurate,85                               mainly
+due to the large errors in the numerical integrations performed in Ref. 73.
+
+
+2-jellium
+
+    Gell-Mann–Brueckner resummation for 2-jellium yields61
+
+                             λ0(ζ) = 0,                                                                                             (35a)
+                                                      ∫   ∞ [    ( u   )        ( u   )]3
+                             λ1(ζ) = −     112√2π             R     k↑    + R      k↓       du,                           (35b)
+                                                       −∞
+where
+                                              R(u) = 1 −          1√1 + 1/u2 .                                                   (36)
+
+After an unsuccessful attempt by Zia,59 the correct values of the coeﬃcients λ1(0) and λ1(1)
+were found by Rajagopal and Kimball61  to be
+                                                    ( 10        )
+                                  λ1(0) = −√2          3π − 1       = −0.086 314 . . . ,                                   (37)
+
+
+                                                            11
+and74                                 √                    ( 10       )
+                          λ1(1) =       2                                 = −0.015 258 . . . .                          (38)
+                                       8  λ1(0) = −14        3π − 1
+Thirty years later, Chesi and Giuliani found66  the spin-scaling function
+                                                   [                                             ]
+                         Λ1(ζ) =  λ1(ζ)λ1(0)  = 18  k↑ + k↓ + 3F (k↑, k↓) + F (k↓, k↑)10 − 3π                         (39)
+
+where                                                            (          )
+                      F (x, y) = 4(x + y) − πx − 4xE               1 − y2      + 2x2  arccos  y√  x
+                                                                         x2               x2 − y2 ,                     (40)
+and E(x) is the complete elliptic integral of the second kind.42
+    As  in  3-jellium,  the  constant  term  ε0(ζ)  can  be  decomposed  into  a  direct  contribution
+εa0(ζ) and a ζ-independent exchange contribution εb0
+
+                                                 ε0(ζ) = εa0(ζ) + εb0.                                                       (41)
+
+Following Onsager’s work on the 3D case,75  Isihara and Ioriatti showed63  that
+
+                                    εb0 = β(2) −  8π2 β(4) = +0.114 357 . . . ,                                       (42)
+
+where  G = β(2) is the Catalan’s constant and β  is the Dirichlet beta function.42  Recently,
+we  have  found  closed-form  expressions  for  the  direct  part  εa0(ζ).67  The  paramagnetic  and
+ferromagnetic limits are
+
+                                εa0(0) = ln 2 − 1 = −0.306 853 . . . ,                                                 (43a)
+
+                                εa0(1) = 12εa0(0) = ln 2 − 12       = −0.153 426 . . . ,                                (43b)
+
+and the spin-scaling functions are
+                                                                 [
+                                Υa0(ζ) = 12 +      1 − ζ4(ln 2 − 1)2 ln 2 − 1
+                                            √                         (       √          )
+                                         −     1 + ζ                    1 +      1 − ζ                                (44)
+                                               1 − ζ  + 1 + ζ1 − ζ ln            1 + ζ
+                                               (       √          )]
+                                         − ln    1 +      1 + ζ        .
+                                                          1 − ζ
+
+and Υb0(ζ) = 1.  The spin-scaling functions of 2-jellium are plotted in Fig. 2.  To the best of
+our knowledge, the term proportional to rs in the high-density expansion of the correlation
+energy (21) is unknown for 2-jellium.
+
+                                                           12
+                       FIG. 2.    Spin-scaling functions of 2-jellium as functions of ζ.
+
+1-jellium
+
+
+    Again, due to the strong divergence of the Coulomb operator in 1D, 1-jellium is peculiar
+and one has to take special care.58  More details can be found in Ref. 83.  The leading term
+of the high-density correlation energy in 1-jellium has be found to be83
+
+
+                                          ε0 = − π2360 = −0.027 416 . . . ,                                              (45)
+
+and third-order perturbation theory gives73,83
+
+                                                  ε1 = +0.008 446.                                                         (46)
+
+We note that 1-jellium is one of the few systems where the rs coeﬃcient of the high-density
+expansion  is  known  accurately.77,79  Unlike  2-  and  3-jellium,  the  expansion  (21)  does  not
+contain  any  logarithm  term  up  to  ﬁrst  order  in  rs,  i.e.   λ0  =  λ1  =  0.   The  high-density
+expansion of the correlation of 1-jellium is
+
+                                     eFFc   (rs) = − π2360 + 0.008 446 rs + . . . .                                        (47)
+
+
+
+IV.       THE  LOW-DENSITY REGIME
+
+
+    In the low-density      (or strongly-correlated)        regime, the potential energy dominates over the
+kinetic  energy  and  the  electrons  localize  onto  lattice  points  that  minimize  their  (classical)
+Coulomb  repulsion.86,87  These  minimum-energy  conﬁgurations  are  called  Wigner  crystals
+(WC).88 In this regime, strong-coupling methods89 can be used to show that the WC energy
+
+                                                          13
+TABLE II.   Energy coeﬃcients  of  D-jellium at  low  density.  Note that  γ  is  the Euler-Mascheroni
+
+constant.42
+
+Term                       Coeﬀ.                           D = 3                               D = 2                                D = 1
+                                                      bcc lattice                         △ lattice                        linear lattice
+
+r−1s                                η0                          −0.895 930                       −1.106 103                        (γ − ln 2)/2
+
+r−3/2s                                η1                               1.325                                0.795                               0.359933
+
+r−2s                                η2                             −0.365                            unknown                           unknown
+
+
+has the asymptotic expansion
+
+                                                ∞∑      ηj
+                              eWC(rs) ∼              rj/2+1    = η0rs  +   η1r3/2  + η2r2s  +   η3r5/2+ . . . .                          (48)
+                                               j=0     s                     s                   s
+
+This equation is usually assumed to be strictly independent of the spin polarization.5,10,79,90
+The values of the low-density coeﬃcients for D-jellium are reported in Table II
+
+
+3-jellium
+
+    The leading term of the low-density expansion η0 is the Madelung constant for the Wigner
+crystal.91  In  3D,  Coldwell-Horsfall  and  Maradudin  have  studied  several  lattices:   simple
+cubic (sc), face-centered cubic (fcc) and body-centered cubic (bcc).  Carr also mentions92  a
+calculation for the hexagonal closed-pack (hcp) by Kohn and Schechter.93  The values of η0
+for these lattices are
+
+                                                       ηsc0  = −0.880 059 . . . ,                                                  (49a)
+
+                                                      ηhcp0    = −0.895 838 . . . ,                                                  (49b)
+                                                      ηfcc0   = −0.895 877 . . . ,                                                   (49c)
+
+                                                      ηbcc0    = −0.895 930 . . . .                                                  (49d)
+
+and reveal that, although all four lattices are energetically similar, the bcc lattice is the most
+stable.
+    For the bcc WC, Carr subsequently derived92  the harmonic zero-point energy coeﬃcient
+
+                                                              η1 = 1.325,                                                              (50)
+
+                                                                   14
+and the ﬁrst anharmonic coeﬃcient94
+
+                                                     η2 = −0.365.                                                            (51)
+
+Based on an interpolation, Carr and coworkers94 estimated the next term of the low-density
+asymptotic expansion to be η3 ≈ −0.4.
+    Combining Eqs. (49d), (50) and (51) yields the low-density  energy expansion of the 3D
+bcc WC
+                              eWC(rs) ∼ −0.895 930rs        + 1.325r3/2 − 0.365r2s    + . . . .                                (52)
+                                                                   s
+
+2-jellium
+
+    Following  the  same  procedure  as  for  3-jellium,  Bonsall  and  Maradundin95  derived  the
+leading  term  of  the  low-density  energy  expansion  of  the  2D  WC  for  the  square  (□)  and
+triangular (△) lattices:
+                                           {
+                                                        ′E−1/2[π(ℓ21 + ℓ22)]}
+                           η□0  = −  1√π      2 −∑
+                                                   ℓ1,ℓ2                                                            (53a)
+                                = −1.100 244 . . . ,{
+                                                                [ 2π                       ]}
+                                                        ′E−1/2
+                           η△0   = −  1√π     2 −∑                √3(ℓ21 − ℓ1ℓ2 + ℓ22)
+                                                   ℓ1,ℓ2                                                            (53b)
+                                = −1.106 103 . . . ,
+
+where                                                  (√
+                                    E−1/2(x) =  1           π erfc(√√  x)             ,                                       (54)
+                                                    x      2         x      + e−x)
+erfc  is  the  complementary  error  function42  and  the  prime  excludes  (ℓ1, ℓ2)  =  (0, 0)  from
+the summation.  This shows that the triangular (hexagonal) lattice is more stable than the
+square one.
+    For the triangular lattice, Bonsall and Maradundin95 also derived the harmonic coeﬃcient
+
+
+                                                      η1 = 0.795,                                                              (55)
+
+but, to our knowledge, the ﬁrst anharmonic coeﬃcient is unknown.  This yields the 2D WC
+energy expression
+                                    eWC(rs) ∼ −1.106 103rs        + 0.795r3/2 + . . . .                                       (56)
+                                                                         s
+
+                                                          15
+1-jellium
+
+   The ﬁrst  two  coeﬃcients  of the  low-density  energy  expansion  of 1-jellium can be found
+in  Fogler’s  work.52  The  present  authors  have  also  given  an  alternative,  simpler  derivation
+using uniformly spaced electrons on a ring.56,96 Both constructions lead to
+
+                             η0 = γ − ln 22       = −0.057 966 . . . ,                                                       (57a)
+                                        ∫   π√
+                             η1 =   14π         2 Li3(1) − Li3(eiθ) − Li3(e−iθ)dθ
+                                          0
+                                = +0.359 933 . . . .                                                                          (57b)
+
+where Li3 is the trilogarithm function42  and the energy expansion
+
+                                  eWC(rs) ∼  γ − ln 22rs     + 0.359 933r3/2+ . . . .                                       (58)
+                                                                    s
+
+V.        THE INTERMEDIATE-DENSITY REGIME
+
+A.      Quantum  Monte Carlo
+
+   Whereas it is possible to obtain information on the high- and low-density limits using per-
+turbation theory, this approach struggles in the intermediate-density regime because of the
+lack of a suitable reference.  As a result, Quantum Monte Carlo (QMC) techniques97,98 and,
+in particular, diﬀusion Monte Carlo (DMC) calculations have been valuable in this density
+range.  The ﬁrst QMC calculations on 2- and 3-jellium were reported in 1978 by Ceperley.11
+Although QMC calculations have limitations (ﬁnite-size eﬀect,99–103  ﬁxed-node error,104–117
+etc), these paved     the way for much subsequent research on the UEG and, indirectly, on the
+development of DFT.1
+
+
+ 3-jellium
+
+   Two years after Ceperley’s seminal paper,11 Ceperley and Alder published QMC results12
+that were subsequently used by various authors8–10 to construct UEG correlation functionals.
+In their paper, Ceperley  and Alder published  released-node DMC results  for the paramag-
+netic and ferromagnetic FF as well as the Bose ﬂuid and bcc crystal.  Using these data, they
+proposed  the  ﬁrst     complete     phase  diagram  of  3-jellium  and,  despite  its  being  based  on  a
+
+                                                        16
+Bose bcc crystal, it is      more than      qualitatively correct, as we will show later.  In particular,
+they found that 3-jellium has two phase transitions:  a polarization transition (from param-
+agnetic to ferromagnetic ﬂuid) at rs = 75 ± 5 and a ferromagnetic ﬂuid-to-crystal transition
+at rs = 100 ± 20.
+    In  the  1990’s,  Ortiz  and  coworkers  extended  Ceperley’s  study  to  partially-polarized
+ﬂuid.118–120  They  discovered  a  continuous  transition  from  the  paramagnetic  to  the  ferro-
+magnetic  state  in  the  range  20 ± 5  ≤  rs  ≤  40 ± 5  and  they  also  predicted  a  much  lower
+crystallization density (rs = 65 ± 10) than Ceperley and Alder.
+    Using  more  accurate  trial  wave  function  (with  backﬂow)121  and  twist-averaged  bound-
+ary  conditions100  (to  minimize  ﬁnite-size  eﬀects),  Zong  et  al.122  re-evaluated  the  energy
+of  the  paramagnetic,  ferromagnetic  and  partially-polarized  ﬂuid  at  relatively  low  density
+(40 ≤ rs ≤ 100).  They found a second-order transition to a ferromagnetic phase at rs = 50±2.
+According to their results,  the ferromagnetic ﬂuid becomes more stable than the paramag-
+netic one at rs ≈ 80.
+    To complete the picture, Drummond et al.123 reported an exhaustive and meticulous study
+of  the  3D  WC  over  the  range  100  ≤  rs  ≤  150.   They  concluded  that  3-jellium  undergoes
+a transition from a ferromagnetic ﬂuid to a bcc WC at rs  = 106 ± 1, conﬁrming the early
+prediction  of  Ceperley  and  Alder.12  The  discrepancy  between  the  crystallization  density
+found by Ortiz et al.120  and the one determined  by Drummond et al.123  is unclear.124                           The
+
+latter authors have also investigated the possibility of the existence of an antiferromagnetic
+WC phase but, sadly, they concluded that the energy diﬀerence between the ferromagnetic
+and  antiferromagnetic  crystals  was  too  small  to  resolve  in  their  DMC  calculations.   More
+recently,  Spink  et  al.125  have  also  reported  very  accurate  DMC  energies  for  the  partially-
+polarized ﬂuid phase at moderate density (0.2 ≤ rs ≤ 20).
+    The DMC energies of 3-jellium (for the FF and WC phases) have been gathered in Table
+IV for various rs and ζ values.  Combining the DMC results of Zong et al.122 and Drummond
+et al.,123 we have represented the phase diagram of 3-jellium in Fig. 3.  The correlation energy
+of  the  paramagnetic  and  ferromagnetic  ﬂuids  is  ﬁtted  using  the  parametrization  proposed
+by Ceperley11
+                                         eFFc   (rs) =              a01 + a1√rs + a2rs ,                                               (59)
+
+where  a0,  a1  and  a2  are  ﬁtting  parameters.    For  the  ferromagnetic  ﬂuid,  we  have  used
+the  values  of  a0,  a1  and  a2  given  in  Ref.  123.  These  values  have  been  obtained  by  ﬁtting
+
+                                                         17
+TABLE III.   Values of the coeﬃcients a0, a1 and a2 in Eq. (59) and b0, b1 and b2 in Eq. (60) used
+to parametrize the energy of 3-jellium in the FF and WC phases.
+
+                                Fermi ﬂuid                                                                        Wigner crystal
+
+Coeﬃcient                         Para.                            Ferro.                       Coeﬃcient                       Ferro.
+
+      a0                            −0.214488                     −0.09399                            b0                            −0.89593
+
+      a1                               1.68634                          1.5268                               b1                               1.3379
+      a2                              0.490538                        0.28882                              b2                            −0.55270
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                       FIG. 3.    DMC phase diagram of 3-jellium.
+
+
+
+the  ferromagnetic  results  of  Zong  et  al.122  For  the  paramagnetic  state,  we  have  ﬁtted  the
+paramagnetic results of Ref. 122, and found the values given in Table III.
+
+    To  parametrize  the  WC  energy  data,  Drummond  et  al.123  used  another  expression  pro-
+posed by Ceperley11
+
+
+                                                   eWC(rs) =  b0rs +   b1r3/2       + b2r2s .                                                 (60)
+                                                                              s
+
+
+The ﬁrst coeﬃcient b0 is taken to be equal to the low-density limit expansion η0 (see Sec. IV),
+while b1  and b2  are obtained by ﬁtting the DMC results of Ref. 123.
+
+                                                                    18
+19
+ 2-jellium
+
+
+   The ﬁrst exhaustive study of 2-jellium at the DMC level was published in 1989 by Tanatar
+and Ceperley.126 In their study, the authors investigate the paramagnetic and ferromagnetic
+ﬂuid phases, as well as the ferromagnetic WC with hexagonal symmetry (triangular lattice).
+They discovered a Wigner crystallization at rs = 37 ± 5 and they found that, although they
+are very close in energy, the paramagnetic ﬂuid is always more stable than the ferromagnetic
+one.  Although the Tanatar-Ceperley energies are systematically too low, as noted by Kwon,
+Ceperley and Martin,127  their phase diagram is qualitatively correct.
+   A  few  years  later,  Rapisarda  and  Senatore128  revisited  the  phase  diagram  of  2-jellium.
+They found a region of stability for the ferromagnetic ﬂuid with a polarization transition at
+rs  =  20 ± 2  and  observed  a  ferromagnetic  ﬂuid-to-crystal  transition  at  rs  =  34 ± 4.  This
+putative  region of  stability  for the  ferromagnetic  ﬂuid  was  also  observed  by  Attaccalite  et
+al.129–131  who  obtained  a  similar  phase  diagram  with  a  polarization  transition  at  rs  ≈  26
+and a crystallization  at rs  ≈ 35.  An important contribution of Ref. 129 was to show that,
+in contrast to 3-jellium, the partially-polarized FF is never a stable phase of 2-jellium.
+   More recently, and in contrast to earlier QMC studies, Drummond and Needs132 obtained
+statistical errors suﬃciently small to resolve the energy diﬀerence between the ferromagnetic
+and paramagnetic ﬂuids.  Interestingly, instead of observing a transition from the ferromag-
+netic ﬂuid to the ferromagnetic crystal, they discovered a transition from the paramagnetic
+ﬂuid  to  an  antiferromagnetic  crystal  around  rs  =  31 ± 1.    Moreover,  they  also  showed
+that  the  ferromagnetic  ﬂuid  is  never  more  stable  than  the  paramagnetic  one,  and  that  it
+is  unlikely  that  a region  of stability  exists  for a  partially  spin-polarized  ﬂuid.  This  agrees
+with  the  earlier  work  of  Attaccalite  et  al.129  However,  they  did  ﬁnd  a  transition  from  the
+antiferromagnetic to the ferromagnetic WC at rs = 38 ± 5.
+   Some  authors  have  investigated  the  possibility  of  the  existence  of  a  “hybrid  phase”  in
+the  vicinity  of the  transition  density  from  ferromagnetic  ﬂuid  to ferromagnetic  WC.132–136
+According to Falakshahi and Waintal,134,135 the hybrid phase has the same symmetry as the
+WC but has partially delocalized orbitals.  However, its existence is still under debate.132
+
+   The DMC energies of 2-jellium (for the ﬂuid and crystal phases) have been gathered in
+Table  VI  for  various  rs.   Based  on  the  data  of  Ref.  132,  we  have  constructed  the  phase
+diagram of 2-jellium  in  Fig. 4.  The  ﬂuid  energy  data are  ﬁtted  using  the  parametrization
+
+                                                        20
+TABLE V.   Values of the coeﬃcients a0, a1, a2  and a3  in Eq. (61) and b0, b1, b2  and b3  and b4  in
+Eq. (63) used to parameterize the energy of 2-jellium in the FF and WC phases.
+
+                        Fermi ﬂuid                                                                  Wigner crystal
+
+Coeﬃcient                             Value                             Coeﬃcient                               Value
+                       Para.  ﬂuid           Ferro.  ﬂuid                                    Ferro.  crystal        Antif.  crystal
+
+      a0                −0.186 305 2         −0.290 910 2                b0                   −1.106 103             −1.106 103
+
+      a1                   6.821 839           −0.624 383 6                b1                       0.814                       0.814
+
+      a2                   0.155 226              1.656 628                   b2                    0.113 743               0.266 297 7
+      a3                   3.423 013              3.791 685                   b3                   −1.184 994              −2.632 86
+
+                                                                             b4                    3.097 610                6.246 358
+
+
+proposed by Rapisarda and Senatore:128
+                                                  {              [        √rs + a1
+                               eFFc   (rs) = a0      1 + Ars       B ln       √rs
+
+                                                        + C                        rs + a3                                           (61)
+                                                             2  ln rs + 2a2√(√rs                   )]}
+                                                         +D       arctan     √rs + a2       − π            ,
+                                                                                a3 − a22         2
+
+where
+
+
+                                  A =     2(a1 + 2a2)2a1a2 − a3 − a21 ,         B =  1a1 −       1a1 + 2a2 ,                              (62a)
+
+                                  C = a1a3 − 2a2a3  +       1a1 + 2a2 ,         D =  F − a2C√a3 − a22,                             (62b)
+                                                               (      1                  )
+                                  F  = 1 + (2a2 − a1)             a1 + 2a2 − 2a2a3           .                                           (62c)
+
+
+    To parametrize the WC energies, Drummond and Needs132 used the expression proposed
+by Ceperley11
+
+                                        eWC(rs) = b0rs +   b1r3/2       + b2r2s  +   b3r5/2+ b4r3s .                                      (63)
+                                                                   s                 s
+The ﬁrst two coeﬃcients b0  and b1 are taken to be equal to the low-density limit expansion
+η0 and η1 (see Sec. IV), and the others are found by ﬁtting to their DMC results.                                          The values
+of the ﬁtting coeﬃcients for 2-jellium are given in Table V.
+
+                                                                  21
+                                            FIG. 4.    DMC phase diagram of 2-jellium.
+
+
+
+
+
+TABLE VI.   DMC energy of 2-jellium at various rs  for the FF and WC phases.  Data from rs = 1
+
+to 10 are taken from Ref. 127 for the paramagnetic ﬂuid.  Data from rs = 5 to 10 are taken  from
+
+Ref.  128  for  the  ferromagnetic  ﬂuid.   Data  from  rs  =  15  to  50  are  taken  from  Ref.  132.   The
+statistical error is reported in parenthesis.
+
+rs                  Para.  ﬂuid                       Ferro.  ﬂuid                     Antif.  cystal                   Ferro.  crystal
+
+                           ζ = 0                                ζ = 1                                ζ = 0                                ζ = 1
+
+1                   −0.209 8(3)                                —                                     —                                     —
+
+5                   −0.149 5(1)                      −0.143 3(1)                               —                                     —
+10                 −0.085 36(2)                    −0.084 48(4)                              —                                     —
+
+15                           —                                     —                                     —                           −0.059 665(1)
+
+20                 −0.046 305(4)                  −0.046 213(3)                  −0.046 229(2)                  −0.046 195(2)
+
+25                 −0.037 774(2)                  −0.037 740(2)                  −0.037 751(3)                  −0.037 731(2)
+30                 −0.031 926(1)                  −0.031 913(1)                  −0.031 922(2)                  −0.031 917(2)
+
+35                 −0.027 665(1)                  −0.027 657(1)                  −0.027 672(1)                  −0.027 669(1)
+
+40                 −0.024 416(1)                  −0.024 416(1)                  −0.024 431(2)                  −0.024 432(1)
+45                           —                                     —                           −0.021 875(2)                  −0.021 881(1)
+
+50                           —                                     —                           −0.019 814(2)                  −0.019 817(2)
+
+
+
+                                                                           22
+TABLE VII.   DMC energy and reduced energy given by Eq. (64) for 1-jellium at various rs.  The
+DMC data from rs = 1 to 20 are taken from Ref. 54.  The rest is taken from Refs.  56, 83, and 96.
+
+The statistical error is reported in parenthesis.
+
+rs                                                        DMC energy                                                              eFFHF + eLDAc
+
+0.2                                                          13.100 54(2)                                                                13.100 53
+
+0.5                                                          1.842 923(2)                                                                1.842 850
+1                                                             0.154 188 6(2)                                                             0.154 101 4
+
+2                                                          −0.206 200 84(7)                                                        −0.206 219 38
+
+5                                                          −0.203 932 35(2)                                                        −0.203 843 14
+10                                                        −0.142 869 097(9)                                                      −0.142 781 622
+
+15                                                        −0.110 466 761(4)                                                      −0.110 400 702
+
+20                                                        −0.090 777 768(2)                                                      −0.090 727 757
+50                                                        −0.046 144(1)                                                            −0.046 128
+
+100                                                      −0.026 699(1)                                                            −0.026 694
+
+
+1-jellium
+
+
+     Not surprisingly,  there  have  been  only  a few  QMC  studies  on  1-jellium.  Astrakharchik
+and Girardeau53 have studied 1-jellium qualitatively from the high to the low density regimes.
+Lee  and  Drummond54  have  published  accurate  DMC  data  for  the  range  1  ≤  rs  ≤  20.
+The  present  authors  have  published  DMC  data  at  higher  and  lower  densities  in  order  to
+parametrize  a  generalized  version  of  the  LDA.56,57,96  The  DMC  data  for  1-jellium  are  re-
+ported in Table VII.
+     Using the “robust” interpolation proposed by Cioslowski137 and the high- and low-density
+expansions (47) and (58), the correlation energy of 1-jellium calculated with the HF energy
+given by (19) can be approximated by
+
+
+                                                                           3∑
+                                                  eLDAc     (rs) = t2          cjtj(1 − t)3−j,                                            (64)
+                                                                         j=0
+
+with                                                              √
+                                                           t =       1 + 4 k rs − 1
+                                                                          2 k rs         ,                                                      (65)
+
+                                                                        23
+FIG. 5.    eLDAc     (rs)of 1-jellium given by Eq. (64) as a function of rs (solid line).  DMC results from
+Table VII are shown by black dots.  The small-rs  expansion of Eq. (47) (dashed line) and large-rs
+
+approximation of Eq. (58) (dotted line) are also shown.
+
+
+and
+
+                        c0 = k η0,                                            c1 = 4 k η0 + k3/2η1,                       (66a)
+
+                        c2 = 5 ε0 + ε1/k,                               c3 = ε1,                                           (66b)
+
+where k = 0.414254 is a scaling factor which is determined by a least-squares ﬁt of the DMC
+data given in Refs. 54 and 56.
+    The results  using the LDA correlation functional (64) are compared to the DMC calcu-
+lations  of  Refs.  54  and  56.   The  results  are  gathered  in  Table  VII  and  depicted  in  Fig.  5.
+For 0.2 ≤ rs ≤ 100, the LDA and DMC correlation energies agree to within 0.1 millihartree,
+which is remarkable given the simplicity of the functional.
+
+
+B.      Symmetry-broken  Hartree-Fock
+
+
+    In the early 1960’s, Overhauser50,51 showed that the HF energy (18) for the paramagnetic
+FF can always  be improved  by following spin-  and charge-density  instabilities5  to locate a
+symmetry-broken  HF (SBHF) solution.  Recently,  a computational “proof” has been given
+by Zhang and Ceperley138  who performed unrestricted HF (UHF) calculations on the para-
+magnetic state of ﬁnite-size 3D UEGs and discovered broken spin-symmetry solutions, even
+for  high  densities.   In  2D,  this  has  been  proven  rigorously  for  the  ferromagnetic  state  by
+Bernu  et  al.139  The  ﬁrst  phase  diagrams  based  on  UHF  calculations  for  2-  and  3-jellium
+were performed by Trail et al.140  who found lower energies for a crystal for rs > 1.44 in 2D
+
+                                                         24
+and rs > 4.5 in 3D. Curiously, as we will show below, the SBHF phase diagram is far richer
+than the near-exact DMC one presented in Sec. V A.
+   Before  going  further,  it  is  interesting  to  investigate  the  HF  expression  of  the  FF  given
+by  (18),  and study  the phase  diagram based  on this  simple  expression5  (see  Fig. 6 for the
+example  of 3-jellium).  It  is  easy  to  show  that,  for 0 < rs  < rBs ,  the  paramagnetic  ﬂuid  is
+predicted to be lower in energy than the ferromagnetic ﬂuid where
+                                                              
+                                  rBs  = −22/D − 1     εt        2.011,    D = 2,                                (67)
+                                            21/D − 1   εx  =  5.450,    D = 3,
+
+and εt  and εx  are given by  Eqs.  (14b) and (17b),  respectively.  This  sudden  paramagnetic-
+to-ferromagnetic  transition  is  sometimes  called  a  Bloch  transition.141  Expanding  the  HF
+expression of the paramagnetic state around ζ = 0 yields
+
+                            eFFHF(rs, ζ) = eFFHF(rs, 0)                     )
+                                                          εt             εx                                      (68)
+                                         + ζ 2(D + 2D2    r2s  + D + 12D2rs    + O(ζ 4).
+
+and reveals that this state is locally stable with respect to partial spin-polarization until
+                                                               
+                                 r+s  = −2(D + 2)       εt       2.221,    D = 2,                                (69)
+                                             D + 1     εx  =   6.029,    D = 3.
+
+The  fact that r+s   > rBs  implies  that this state is locally stable  with respect  to partial spin-
+polarization and will not undergo a continuous phase transition to the ferromagnetic state,
+in contrast to the predictions of DMC calculations on 3-jellium, as discussed in Sec. V A.
+   For  rs  >  rBs ,  the  ferromagnetic  state  is  lower  in  energy  than  the  paramagnetic  state.
+However, a similar stability analysis yields
+
+                              eFFHF(rs, ζ) = eFFHF(rs, 1)( D + 2                      )
+                                           − (1 − ζ)               εt              εx                            (70)
+                                                            D−1    r2s  +  D + 1D−1 rs
+                                                (         2  D  D         2  D  D
+
+                                                            D+1
+                                           + O    (1 − ζ)    D )  ,
+
+which shows that the ferromagnetic state is never a stationary minimum.  In fact, for rs < r−s ,
+where                                                    
+                                       r−s  =   r+s         1.571,    D = 2,                                     (71)
+
+                                                D−1      
+                                              2  D    =     3.798,    D = 3,
+
+
+                                                        25
+FIG.  6.       eFFHF(rs, ζ)  as  a  function  of  rs  for  the  paramagnetic  and  ferromagnetic  ﬂuid  phases
+of  3-jellium  (see  Eq.  (18)).   For  rs  >  rBs ,  the  ferromagnetic  ﬂuid  becomes  lower  in  energy  than
+
+the  paramagnetic  ﬂuid  (Bloch  transition).   For  rs  <  r−s ,  the  ferromagnetic  ﬂuid  becomes  locally
+
+unstable towards depolarization, while for rs > r+s , the paramagnetic ﬂuid becomes locally unstable
+towards polarization.  The “hysteresis loop” is indicated in red.
+
+
+the  ferromagnetic  state  is  locally  unstable  and  can  undergo  a  continuous  depolarization
+towards  the  paramagnetic  state.   Taken  together,  these  predictions  imply  the  “hysteresis
+loop” shown in Fig. 6 for 3-jellium.
+
+
+
+3-jellium
+
+
+   Baguet et al.142,143 have obtained what is thought to be the complete phase diagram of 3-
+jellium at the HF level.  The SBHF phase diagram of 3-jellium is represented in Fig. 7 using
+the data reported in Refs. 142 and 143 (see Table VIII). In addition to the usual FF and WC
+phases,  they  have  also  considered  incommensurate  crystals  (IC)  with  sc,  fcc,  bcc  and  hcp
+unit cells.  In an IC, the number of maxima of the charge density is higher than the number
+of  electrons,  having  thus  metallic  character.   As  one  can  see  in  Fig.  7,  the  phase  diagram
+is complicated and, unfortunately,  ﬁnite-size  eﬀects prevent  a precise  determination of the
+ground  state  for  rs  <  3.  However,  extending  the  analysis  of  Ref.  144,  one  can  prove  that
+the incommensurate phases are always energetically lower than the FF in the high-density
+limit.  This particular point has been recently discussed in Ref. 145.
+
+                                                          26
+FIG.  7.     SBHF  phase  diagram  of  3-jellium  constructed  with  the  data  of  Refs.  142  and  143  (see
+
+Table VIII).
+
+
+    For 3 < rs  < 3.4,  the  incommensurate  metallic  phase  with  a bcc  lattice  is  found  to be
+the lowest-energy state.  For rs > 3.4, the 3-jellium ground state is a paramagnetic WC with
+hcp (3.4 < rs < 3.7), fcc (3.7 < rs < 5.9) and sc (5.9 < rs < 9.3) lattices.  From any value of
+rs greater than 9.3, the ground state is a ferromagnetic WC with hcp (9.3 < rs < 10.3), fcc
+(10.3 < rs < 13) and ﬁnally bcc (rs > 13) lattices.  It is interesting to note that, compared
+to the DMC results  from Sec. V A, at the HF level,  the Wigner crystallization happens at
+much higher densities, revealing a key deﬁciency of the HF theory.
+
+
+
+2-jellium
+
+
+    In 2D, Bernu et al.146 have obtained the SBHF phase diagram by considering the FF, the
+WC  and  the  IC  with  square  or  triangular  lattices.  The  phase  diagram  is  shown  in  Fig. 8.
+They  have  shown  that  the  incommensurate  phase  is  always  favored  compared  to  the  FF,
+independently  of  the  imposed  polarization  and  crystal  symmetry,  in  agreement  with  the
+early prediction of Overhauser about the instability of the FF phase.50,51 The paramagnetic
+incommensurate hexagonal crystal is the true HF ground state at high densities (rs < 1.22).
+For rs > 1.22, the paramagnetic incommensurate hexagonal crystal becomes a commensurate
+WC of hexagonal symmetry, and at rs ≈ 1.6 a structural transition from the paramagnetic
+hexagonal  WC  to  the  ferromagnetic  square  WC  occurs,  followed  by  a  transition  from  the
+
+                                                        27
+TABLE  VIII.   SBHF energy  (in  millihartree)  of  3-jellium  for  various  rs  values.  The energy  data
+are taken from the supplementary materials of Ref. 142.  The precision of the calculations is of the
+
+order 5 × 10−3  millihartree.
+
+rs       Energy      Lattice     Phase     Polarization                       rs         Energy      Lattice     Phase     Polarization
+
+3.0     −29.954        bcc           IC             Para.                     7.6       −47.804         sc           WC            Para.
+
+3.1     −32.826        bcc           IC             Para.                     7.8       −47.403         sc           WC            Para.
+3.2     −35.289        bcc           IC             Para.                     8.0       −46.992         sc           WC            Para.
+
+3.3     −37.399        bcc           IC             Para.                     8.2       −46.576         sc           WC            Para.
+
+3.4     −39.287        hcp         WC            Para.                        8.4       −46.155         sc           WC            Para.
+3.5     −40.923        hcp         WC            Para.                        8.6       −45.731         sc           WC            Para.
+
+3.6     −42.437        hcp         WC            Para.                        8.8       −45.307         sc           WC            Para.
+
+3.7     −43.727        fcc          WC            Para.                       9.0       −44.883         sc           WC            Para.
+3.8     −44.899        fcc          WC            Para.                       9.2       −44.461         sc           WC            Para.
+
+4.0     −46.775        fcc          WC            Para.                       9.4       −44.050        hcp         WC            Ferro.
+
+4.2     −48.157        fcc          WC            Para.                       9.6       −43.647        hcp         WC            Ferro.
+4.4     −49.151        fcc          WC            Para.                       9.8       −43.245        hcp         WC            Ferro.
+
+4.6     −49.841        fcc          WC            Para.                       10.0     −42.844        hcp         WC            Ferro.
+
+4.8     −50.292        fcc          WC            Para.                       10.2     −42.444        hcp         WC            Ferro.
+5.0     −50.554        fcc          WC            Para.                       10.4     −42.047        fcc          WC            Ferro.
+
+5.2     −50.665        fcc          WC            Para.                       10.7     −41.461        fcc          WC            Ferro.
+
+5.4     −50.656        fcc          WC            Para.                       11.0     −40.883        fcc          WC            Ferro.
+5.6     −50.551        fcc          WC            Para.                       11.5     −39.936        fcc          WC            Ferro.
+
+5.8     −50.368        fcc          WC            Para.                       12.0     −39.015        fcc          WC            Ferro.
+
+6.0     −50.192         sc           WC            Para.                      12.5     −38.126        fcc          WC            Ferro.
+6.2     −50.031         sc           WC            Para.                      13.0     −37.267        fcc          WC            Ferro.
+
+6.4     −49.813         sc           WC            Para.                      13.5     −36.441        bcc         WC            Ferro.
+
+6.6     −49.550         sc           WC            Para.                      14.0     −35.645        bcc         WC            Ferro.
+6.8     −49.249         sc           WC            Para.                      14.5     −34.880        bcc         WC            Ferro.
+
+7.0     −48.919         sc           WC            Para.                      15.0     −34.142        bcc         WC            Ferro.
+
+7.2     −48.566         sc           WC            Para.                      15.5     −33.432        bcc         WC            Ferro.
+7.4     −48.193         sc           WC            Para.                      16.0     −32.748        bcc         WC            Ferro.
+                                                                         28
+FIG.  8.     Left:  SBHF  phase  diagram  of  2-jellium  constructed  with  the  data  of  Ref.  146.   Right:
+SBHF in the high-density region (0 < rs < 1.3).
+
+
+paramagnetic square WC to the ferromagnetic triangular WC at rs ≈ 2.6.  Interestingly, as
+at the DMC level (see Sec. V A), they do not ﬁnd a stable partially-polarized state.
+
+
+1-jellium
+
+   To the  best  of our knowledge,  the  SBHF phase  diagram  of 1-jellium is  unknown  but  it
+would probably be very instructive.
+
+
+C.    Finite-temperature  calculations
+
+   All  the  results  reported  in  the  present  review  concerned  the  UEG  at  zero  tempera-
+ture.   Recently,  particular  eﬀorts  have  been  devoted  to  obtain  the  properties  of  the  ﬁnite-
+temperature  UEG  in  the  warm-dense  regime  using  restricted  path-integral  Monte  Carlo
+calculations.147–149 The ﬁnite-temperature UEG is of key relevance for many applications in
+dense plasmas, warm dense matter, and ﬁnite-temperature DFT.150,151
+
+
+VI.       CONCLUSION
+
+
+   Mark Twain once wrote,  “There  is something  fascinating about science.  One gets such
+wholesale returns of conjecture out of such a triﬂing investment of fact.”  How true this is of
+the uniform electron  gas!  We have no simpler  paradigm for the study of large numbers  of
+
+                                                       29
+interacting electrons and yet, out of that simplicity, behavior of such complexity emerges that
+the UEG has become one of the most powerful pathways for rationalizing and predicting the
+properties of atoms, molecules and condensed-phase systems.  The beauty of this unexpected
+ex nihilo complexity has lured many brilliant minds over the years and yet it is a siren song
+for, ninety years after the publication of Schr¨odinger’s equation, a complete understanding
+of the UEG (even in the non-relativistic limit) continues to elude quantum scientists.
+
+    In this review, we have focused on the energy of the UEG, rather than on its many other
+interesting  properties.  We  have  done  so  partly  for  the  sake  of  brevity  and  partly  because
+most properties can be cast as derivatives of the energy with respect to one or more external
+parameters.  Such  properties  are  attracting increasing  attention  in  their  own  right  and we
+look forward to comprehensive reviews on these in the years ahead.  However, we also foresee
+continued developments  in the accurate calculations of the energies themselves.  These will
+play a critical role in the ongoing evolution of Quantum Monte Carlo methdology and will
+improve our understanding of, and our ability to model, phase transitions in large quantum
+mechanical systems.
+
+    Many  regard a full treatment  of the uniform electron  gas as one  of the major unsolved
+problems  in  quantum  science.   We  hope  that,  by  providing  a  snapshot  of  the  state  of  the
+art  in  2016,  we  will  inspire  the  next  generation  to  roll  up  their  sleeves  and  confront  this
+fascinating challenge.
+
+
+
+
+
+
+
+ACKNOWLEDGMENTS
+
+
+    The  authors  would  like  to  thank  Neil  Drummond,  Mike  Towler  and  John  Trail  for
+useful  discussions,  and  Bernard  Bernu  and  Lucas  Baguet  for  providing  the  data  for  the
+phase diagram of 2-jellium.  P.F.L. thanks the Australian Research Council for a Discovery
+Early  Career  Researcher  Award  (Grant  No.  DE130101441) and  a  Discovery  Project  grant
+(DP140104071).   P.M.W.G.  thanks  the  Australian  Research  Council  for  funding  (Grants
+No. DP120104740 and DP140104071).
+
+                                                       30
+REFERENCES
+
+
+  1R.  G.  Parr  and  W.  Yang,  Density-functional  theory  of  atoms  and  molecules  (Oxford,
+
+   Clarendon Press, 1989).
+
+  2W. Kohn, Rev. Mod. Phys. 71, 1253 (1999).
+
+  3J. A. Pople, Rev. Mod. Phys. 71, 1267 (1999).
+
+  4P. Hohenberg and W. Kohn, Phys. Rev. 136, B864 (1964).
+
+  5G. F. Giuliani and G. Vignale, Quantum theory of the electron liquid  (Cambridge Univer-
+
+   sity Press, Cambridge, 2005).
+
+  6A. Sommerfeld, Zeits. fur Physik 47, 1 (1928).
+
+  7W. Kohn and L. J. Sham, Phys. Rev. 140, A1133 (1965).
+
+  8S. H. Vosko, L. Wilk,   and M. Nusair, Can. J. Phys. 58, 1200 (1980).
+
+  9J. P. Perdew, E. R. McMullen,   and A. Zunger, Phys. Rev. A 23, 2785 (1981).
+
+10J. P. Perdew and Y. Wang, Phys. Rev. B 45, 13244 (1992).
+
+11D. M. Ceperley, Phys. Rev. B 18, 3126 (1978).
+
+12D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566 (1980).
+
+13S. Huotari, J. A. Soininen, T. Pylkk¨anen, K. H¨am¨al¨ainen, A. Issolah, A. Titov, J. McMinis,
+
+   J. Kim, K. Esler, D. M. Ceperley, M. Holzmann,   and V. Olevano, Phys. Rev. Lett. 105,
+   086403 (2010).
+
+14T. Ando, A. B. Fowler,   and F. Stern, Rev. Mod. Phys. 54, 437 (1982).
+
+15E. Abrahams, S. V. Kravchenko,   and M. P. Sarachik, Rev. Mod. Phys. 73, 251 (2001).
+
+16Y. Alhassid, Rev. Mod. Phys. 72, 895 (2000).
+
+17S. M. Reimann and M. Manninen, Rev. Mod. Phys. 74, 1283 (2002).
+
+18R. Saito, G. Dresselhauss,   and M. S. Dresselhaus, Properties of Carbon Nanotubes  (Im-
+
+   perial College Press, London, 1998).
+
+19R. Egger and A. O. Gogolin, Eur. Phys. J. B 3, 281 (1998).
+
+20M. Bockrath, D. H. Cobden, J. Lu, A. G. Rinzler, R. E. Smalley, L. Balents,   and P. L.
+
+   McEuen, Nature 397, 598 (1999).
+
+21H. Ishii, H. Kataura, H. Shiozawa, H. Yoshioka, H. Otsubo, Y. Takayama, T. Miyahara,
+
+   S. Suzuki, Y. Achiba, M. Nakatake, T. Narimura, M. Higashiguchi,  K. Shimada, H. Na-
+   matame,   and M. Taniguchi, Nature 426, 540 (2003).
+
+22M. Shiraishi and M. Ata, Sol. State Commun. 127, 215 (2003).
+
+
+                                                    31
+23A.  Schwartz,  M.  Dressel,  G.  Gr¨uner,  V.  Vescoli,  L.  Degiorgi,   and  T.  Giamarchi,  Phys.
+
+  Rev. B 58, 1261 (1998).
+
+24V.  Vescoli,  F.  Zwick,  W.  Henderson,  L.  Degiorgi,  M.  Grioni,  G.  Gruner,    and  L.  K.
+
+  Montgomery, Eur. Phys. J. B 13, 503 (2000).
+
+25T.  Lorenz,  M.  Hofmann,  M.  Gr¨uninger,  A.  Freimuth,  G.  S.  Uhrig,  M.  Dumm,    and
+
+  M. Dressel, Nature 418, 614 (2002).
+
+26M. Dressel, K. Petukhov, B. Salameh, P. Zornoza,   and T. Giamarchi, Phys. Rev. B 71,
+
+  075104 (2005).
+
+27T. Ito, A. Chainani, T. Haruna, K. Kanai, T. Yokoya, S. Shin,   and R. Kato, Phys. Rev.
+
+  Lett. 95, 246402 (2005).
+
+28Z. Hu, M. Knupfer, M. Kielwein, U. K. Ro¨ler, M. S. Golden, J. Fink, F. M. F. de Groot,
+
+  T. Ito, K. Oka,   and G. Kaindl, Eur. Phys. J. B 26, 449 (2002).
+
+29F. P. Milliken, C. P. Umbach,   and R. A. Webb, Sol. State Commun. 97, 309 (1996).
+
+30S. S. Mandal and J. K. Jain, Sol. State Commun. 118, 503 (2001).
+
+31A. M. Chang, Rev. Mod. Phys. 75, 1449 (2003).
+
+32A.  R.  Gon¨ı,  A.  Pinczuk,  J.  S.  Weiner,  J.  M.  Calleja,  B.  S.  Dennis,  L.  N.  Pfeiﬀer,   and
+
+  K. W. West, Phys. Rev. Lett. 67, 3298 (1991).
+
+33O. M. Auslaender, A. Yacoby, R. dePicciotto, K. W. Baldwin, L. N. Pfeiﬀer,   and K. W.
+
+  West, Phys. Rev. Lett. 84, 1764 (2000).
+
+34S. V. Zaitsev-Zotov, Y. A. Kumzerov, Y. A. Firsov,  and P. Monceau, J. Phys.:  Condens.
+
+  Matter 12, L303 (2000).
+
+35F. Liu, M. Bao, K. L. Wang, C. Li, B. Lei,   and C. Zhou, Appl. Phys. Lett. 86, 213101
+
+ (2005).
+
+36H. Steinberg, O. M. Auslaender,  A. Yacoby,  J. Qian, G. A. Fiete, Y. Tserkovnyak,  B. I.
+
+  Halperin,  K.  W.  Baldwin,  L.  N.  Pfeiﬀer,    and  K.  W.  West,  Phys.  Rev.  B  73,  113307
+ (2006).
+
+37H. Monien, M. Linn,   and N. Elstner, Phys. Rev. A 58, R3395 (1998).
+
+38A.  Recati,  P.  O.  Fedichev,  W.  Zwerger,   and  P.  Zoller,  J.  Opt.  B:  Quantum  Semiclass.
+
+  Opt. 5, S55 (2003).
+
+39H.  Moritz,  T.  Stoferle,  K.  Guenter,  M.  Kohl,    and  T.  Esslinger,  Phys.  Rev.  Lett.  94,
+
+  210401 (2005).
+
+40J. Sch¨afer, C. Blumenstein, S. Meyer, M. Wisniewski,   and R. Claessen, Phys. Rev. Lett.
+
+
+                                                     32
+ 101, 236802 (2008).
+
+41Y. Huang, X. Duan, Y. Cui, L. J. Lauhon, K.-H. Kim,   and C. M. Lieber, Science  294,
+
+ 1313 (2001).
+
+42F. W. J. Olver, D. W. Lozier, R. F. Boisvert,   and C. W. Clark, eds., NIST Handbook of
+
+  Mathematical Functions  (Cambridge University Press, New York, 2010).
+
+43L. H. Thomas, Proc. Cam. Phil. Soc. 23, 542 (1927).
+
+44E. Fermi, Z. Phys. 36, 902 (1926).
+
+45M. L. Glasser and J. Boersma, SIAM J. Appl. Math. 43, 535 (1983).
+
+46N. Iwamoto, Phys. Rev. A 30, 3289 (1984).
+
+47P. A. M. Dirac, Proc. Cam. Phil. Soc. 26, 376 (1930).
+
+48G. Friesecke, Commun. Math. Phys. 184, 143 (1997).
+
+49G. G. Hoﬀman, Phys. Rev. B 45, 8730 (1992).
+
+50A. W. Overhauser, Phys. Rev. Lett. 3, 414 (1959).
+
+51A. W. Overhauser, Phys. Rev. 128, 1437 (1962).
+
+52M. M. Fogler, Phys. Rev. Lett. 94, 056405 (2005).
+
+53G. E. Astrakharchik and M. D. Girardeau, Phys. Rev. B 83, 153303 (2011).
+
+54R. M. Lee and N. D. Drummond, Phys. Rev. B 83, 245114 (2011).
+
+55P. F. Loos and P. M. W. Gill, Phys. Rev. Lett. 108, 083002 (2012).
+
+56P. F. Loos and P. M. W. Gill, J. Chem. Phys. 138, 164124 (2013).
+
+57P. F. Loos, C. J. Ball,   and P. M. W. Gill, J. Chem. Phys. 140, 18A524 (2014).
+
+58P. F. Loos, C. J. Ball,   and P. M. W. Gill, Phys. Chem. Chem. Phys. 17, 3196 (2015).
+
+59R. K. P. Zia, J. Phys. C 6, 3121 (1973).
+
+60A. Isihara and T. Toyoda, Ann. Phys. 106, 394 (1977).
+
+61A. K. Rajagopal and J. C. Kimball, Phys. Rev. B 15, 2819 (1977).
+
+62M. L. Glasser, J. Phys. C: Solid State Phys. 10, L121 (1977).
+
+63A. Isihara and L. Ioriatti, Phys. Rev. B 22, 214 (1980).
+
+64M. L. Glasser, J. Comp. App. Math. 10, 293 (1984).
+
+65M. Seidl, Phys. Rev. B 70, 073101 (2004).
+
+66S. Chesi and G. F. Giuliani, Phys. Rev. B 75, 153306 (2007).
+
+67P. F. Loos and P. M. W. Gill, Phys. Rev. B 83, 233102 (2011).
+
+68W. Macke, Z. Naturforsch. A 5a, 192 (1950).
+
+69D. Bohm and D. Pines, Phys. Rev. 92, 609 (1953).
+
+
+                                                   33
+70D. Pines, Phys. Rev. 92, 626 (1953).
+
+71M. Gell-Mann and K. A. Brueckner, Phys. Rev. 106, 364 (1957).
+
+72D. F. DuBois, Ann. Phys. 7, 174 (1959).
+
+73W. J. Carr and A. A. Maradudin, Phys. Rev. 133, A371 (1964).
+
+74S. Misawa, Phys. Rev. 140, A1645 (1965).
+
+75L. Onsager, L. Mittag,   and M. J. Stephen, Ann. Phys. 18, 71 (1966).
+
+76Y. Wang and J. P. Perdew, Phys. Rev. B 43, 8911 (1991).
+
+77T. Endo, M. Horiuchi, Y. Takada,   and H. Yasuhara, Phys. Rev. B 59, 7367 (1999).
+
+78P. Ziesche and J. Cioslowski, Physica A 356, 598 (2005).
+
+79J. Sun, J. P. Perdew,   and M. Seidl, Phys. Rev. B 81, 085123 (2010).
+
+80P. F. Loos and P. M. W. Gill, Phys. Rev. B 84, 033103 (2011).
+
+81P. F. Loos and P. M. W. Gill, Int. J. Quantum Chem. 112, 1712 (2012).
+
+82P.-F. Loos and P. M. W. Gill, J. Chem. Phys. 135, 214111 (2011).
+
+83P. F. Loos, J. Chem. Phys. 138, 064108 (2013).
+
+84Wolfram Research, Inc., “Mathematica 7,”   (2008).
+
+85P. F. Loos,   (unpublished).
+
+86P. M. W. Gill, P. F. Loos,   and D. Agboola, J. Chem. Phys. 141, 244102 (2014).
+
+87D.  Agboola,  A.  L.  Knol,  P.  M.  W.  Gill,   and  P.  F.  Loos,  J.  Chem.  Phys.  143,  084114
+
+ (2015).
+
+88E. Wigner, Phys. Rev. 46, 1002 (1934).
+
+89P. F. Loos and P. M. W. Gill, Phys. Rev. A 79, 062517 (2009).
+
+90V. C. Aguilera-Navarro, G. A. Baker, Jr.,  and M. de Llano, Phys. Rev. B 32, 4502 (1985).
+
+91K. Fuchs, Proc. R. Soc. London 151, 585 (1935).
+
+92W. J. Carr, Jr., Phys. Rev. 122, 1437 (1961).
+
+93W. Kohn and D. Schechter, unpublished   (1961).
+
+94W. J. Carr, Jr., R. A. Coldwell-Horsfall,   and A. E. Fein, Phys. Rev. 124, 747 (1961).
+
+95L. Bonsall and A. A. Maradudin, Phys. Rev. B 15, 1959 (1977).
+
+96P. F. Loos, Phys. Rev. A 89, 052523 (2014).
+
+97W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,   and  G.  Rajagopal,  Rev.  Mod.  Phys.  73,  33
+
+ (2001).
+
+98J. Kolorenc and L. Mitas, Rep. Prog. Phys. 74, 026502 (2011).
+
+99L.  M.  Fraser,  W.  M.  C.  Foulkes,  G.  Rajagopal,  R.  J.  Needs,  S.  D.  Kenny,    and  A.  J.
+
+
+                                                    34
+   Williamson, Phys. Rev. B 53, 1814 (1996).
+
+100C. Lin, F. H. Zong,   and D. M. Ceperley, Phys. Rev. E 64, 016702 (2001).
+
+101H. Kwee, S. Zhang,   and H. Krakauer, Phys. Rev. Lett. 100, 126404 (2008).
+
+102N.    D.    Drummond,     R.    J.    Needs,     A.    Sorouri,         and    W.    M.    C.    Foulkes,
+
+   Phys. Rev. B 78, 125106 (2008).
+
+103F. Ma, S. Zhang,   and H. Krakauer, Phys. Rev. B 84, 155130 (2011).
+
+104D. M. Ceperley, J. Stat. Phys. 63, 1237 (1991).
+
+105D. Bressanini, D. M. Ceperley,   and P. Reynolds, in Recent Advances in Quantum Monte
+
+   Carlo Methods, Vol. Vol. 2, edited by W. A. Lester Jr., S. M. Rothstein,   and S. Tanaka
+  (World Scientﬁc, 2001).
+
+106M. Bajdich, L. Mitas, G. Drobny,   and L. K. Wagner, Phys. Rev. B 72, 075131 (2005).
+
+107D. Bressanini and P. J. Reynolds, Phys. Rev. Lett. 95, 110201 (2005).
+
+108D. Bressanini, G. Morosi,   and S. Tarasco, J. Chem. Phys. 123, 204109 (2005).
+
+109L. Mitas, Phys. Rev. Lett. 96, 240402 (2006).
+
+110T. C. Scott, A. Luchow, D. Bressanini,   and J. D. Morgan III, Phys. Rev. A 75, 060101
+
+  (2007).
+
+111D. Bressanini and G. Morosi, J. Chem. Phys. 129, 054103 (2008).
+
+112L. Mitas, arXiv:cond-mat:/0605550   (2008).
+
+113D. Bressanini, Phys. Rev. B 86, 115120 (2012).
+
+114K. M. Rasch and L. Mitas, Chem. Phys. Lett. 528, 59 (2012).
+
+115A. H. Kulahlioglu, K. M. Rasch, S. Hu,  and L. Mitas, Chem. Phys. Lett. 591, 170 (2014).
+
+116K. M. Rasch, S. Hu,   and L. Mitas, J. Chem. Phys. 140, 041102 (2014).
+
+117P. F. Loos and D. Bressanini, J. Chem. Phys. 142, 214112 (2015).
+
+118G. Ortiz and P. Ballone, Phys. Rev. B 50, 1391 (1994).
+
+119G. Ortiz and P. Ballone, Phys. Rev. B 56, 9970 (1997).
+
+120G. Ortiz, M. Harris,   and P. Ballone, Phys. Rev. Lett. 82, 5317 (1999).
+
+121Y. Kwon, D. M. Ceperley,   and R. M. Martin, Phys. Rev. B 58, 6800 (1998).
+
+122F. H. Zong, C. Lin,   and D. M. Ceperley, Phys. Rev. E 66, 036703 (2002).
+
+123N. D. Drummond, M. D. Towler,   and R. J. Needs, Phys. Rev. B 70, 235119 (2004).
+
+124The  diﬀerence  between  the  crystallisation  densities  reported  in  Ref.  120  and  Ref.  12  is
+
+   less  than two error bars, whereas  the crystallisation  density  diﬀerence  between  Ref. 120
+   and Ref. 123 is of greater signiﬁcance.
+
+                                                     35
+125G. G. Spink, R. J. Needs,   and N. D. Drummond, Phys. Rev. B 88, 085121 (2013).
+
+126B. Tanatar and D. M. Ceperley, Phys. Rev. B 39, 5005 (1989).
+
+127Y. Kwon, D. M. Ceperley,   and R. M. Martin, Phys. Rev. B 48 (1993).
+
+128F. Rapisarda and G. Senatore, Aust. J. Phys. 49, 161 (1996).
+
+129C.     Attaccalite,       S.     Moroni,      P.     Gori-Giorgi,            and     G.     B.     Bachelet,
+
+   Phys. Rev. Lett. 88, 256601 (2002).
+
+130C.  Attaccalite,  S.  Moroni,  P.  Gori-Giorgi,    and  G.  B.  Bachelet,  Phys.  Rev.  Lett.  91,
+
+   109902 (2003).
+
+131P.  Gori-Giorgi, C.  Attaccalite,  S.  Moroni,   and G.  B. Bachelet,  Int.  J.  Quantum  Chem.
+
+   91, 126 (2003).
+
+132N. D. Drummond and R. J. Needs, Phys. Rev. Lett. 102, 126402 (2009).
+
+133B. Spivak and S. A. Kivelson, Phys. Rev. B 70, 155114 (2004).
+
+134H. Falakshahi and X. Waintal, Phys. Rev. Lett. 94, 046801 (2005).
+
+135X. Waintal, Phys. Rev. B 73, 075417 (2006).
+
+136B. K. Clark, M. Casula,   and D. M. Ceperley, Phys. Rev. Lett. 103, 055701 (2009).
+
+137J. Cioslowski, K. Strasburger,   and E. Matito, J. Chem. Phys. 136, 194112 (2012).
+
+138S. Zhang and D. M. Ceperley, Phys. Rev. Lett. 100, 236404 (2008).
+
+139B. Bernu, F. Delyon, M. Duneau,   and M. Holzmann, Phys. Rev. B 78, 245110 (2008).
+
+140J. R. Trail, M. D. Towler,   and R. J. Needs, Phys. Rev. B 68, 045107 (2003).
+
+141Bloch, Z. Physik 57, 545 (1929).
+
+142L. Baguet, F. Delyon, B. Bernu,  and M. Holzmann, Phys. Rev. Lett. 111, 166402 (2013).
+
+143L. Baguet, F. Delyon, B. Bernu,   and M. Holzmann, Phys. Rev. B 90, 165131 (2014).
+
+144F. Delyon, M. Duneau, B. Bernu,   and M. Holzmann,   , arXiv:0807.0770v1 (2008).
+
+145F. Delyon, B. Bernu, L. Baguet,   and M. Holzmann, Phys. Rev. B 92, 235124 (2015).
+
+146B. Bernu, F. Delyon, M. Holzmann,   and L. Baguet, Phys. Rev. B 84, 115115 (2011).
+
+147E.  W.  Brown,  B.  K.  Clark,  J.  L.  DuBois,   and  D.  M.  Ceperley,  Phys.  Rev.  Lett.  110,
+
+   146405 (2013).
+
+148V.  S.  Filinov,  V.  E.  Fortov,  M.  Bonitz,   and  Z.  Moldabekov,  Phys.  Rev.  E  91,  033108
+
+  (2015).
+
+149T. Schoof, S. Groth, J. Vorberger,   and M. Bonitz, Phys. Rev. Lett. 115, 130402 (2015).
+
+150E. W. Brown, J. L. DuBois, M. Holzmann,  and D. M. Ceperley, Phys. Rev. B , 081102(R)
+
+  (2013).
+
+                                                      36
+151E. W. Brown, J. L. DuBois, M. Holzmann,  and D. M. Ceperley, Phys. Rev. B 88, 199901
+
+  (2013).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                   37

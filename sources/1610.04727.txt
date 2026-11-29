@@ -1,0 +1,445 @@
+             Gapless  spin-liquid  ground  state  in  the S = 1/2 kagome  antiferromagnet
+
+    H. J. Liao,1  Z. Y. Xie,1, 2  J. Chen,1  Z. Y. Liu,3  H. D. Xie,1  R. Z. Huang,1  B. Normand,4, 2  and T. Xiang1, 5,                           ∗
+
+                    1Institute  of  Physics,  Chinese  Academy  of  Sciences,  P.O.  Box  603,  Beijing  100190,  China
+                            2Department  of  Physics,  Renmin  University  of  China,  Beijing  100872,  China
+             3Institute  of  Theoretical  Physics,  Chinese  Academy  of  Sciences,  P.O.  Box  2735,  Beijing  100190,  China
+                                             4Laboratory  for  Neutron  Scattering  and  Imaging,
+                                       Paul  Scherrer  Institute,  CH-5232  Villigen  PSI,  Switzerland
+                            5Collaborative  Innovation  Center  of  Quantum  Matter,  Beijing  100190,  China
+                                                              (Dated:  March 1, 2017)
+                   The deﬁning problem in frustrated quantum magnetism, the ground state of the nearest-neighbor
+                S  = 1/2  antiferromagnetic  Heisenberg  model  on  the  kagome  lattice,  has  deﬁed  all  theoretical  and
+                numerical  methods  employed  to  date.   We  apply  the  formalism  of  tensor-network  states  (TNS),
+                speciﬁcally the method of projected entangled simplex states (PESS), which combines inﬁnite system
+                size with a correct accounting for multipartite entanglement.  By studying the ground-state energy,
+                the  ﬁnite  magnetic  order  appearing  at  ﬁnite  tensor  bond  dimensions,  and  the  eﬀects  of  a  second-
+                neighbor  coupling,  we  demonstrate  that  the  ground  state  is  a  gapless  spin  liquid.  We  discuss  the
+                comparison with other numerical studies and the physical interpretation of this result.
+
+
+   In  one  spatial  dimension  (1D),  quantum  ﬂuctuations                    tem, our results provide hitherto unavailable insight.  As
+dominate  any  physical  system  and  semiclassical  order                     functions  of  the  ﬁnite  tensor  bond  dimension,  we  ﬁnd
+is  destroyed.  In  higher  dimensions,  frustrated quantum                    algebraic convergence of the ground-state energy and al-
+magnets  oﬀer  perhaps  the  cleanest  systems  for  seeking                   gebraic vanishing of a ﬁnite staggered magnetization, in-
+the  same  physics,  including  quantum  spin-liquid  states,                  dicating a gapless spin liquid.  We demonstrate that the
+fractionalized spin  degrees  of  freedom,  and exotic  topo-                  phase diagram in the presence of next-neighbor coupling
+logical properties.  This challenge has now become a cen-                      contains a ﬁnite region of this spin-liquid phase.  Our re-
+tral  focus  of  eﬀorts  spanning  theory,  numerics,  experi-                 sults suggest that the physics of the KHAF is driven by
+ment,  and  materials  synthesis  [1–4].    While  much  has                   maximizing the kinetic energy of gapless Dirac spinons.
+been understood about frustrated systems on the trian-                            The  TNS  formalism  is  based  on  expressing  the  wave
+gular, pyrochlore, Shastry-Sutherland, and other 2D and                        function  as  a  generalized  matrix-product  state  (MPS)
+3D lattices, it is fair to say that the ground-state proper-                   [52–54].   As  we  review  in  Sec.  SII  of  the  SM  [20],  this
+ties  of the  S  = 1/2 kagome  Heisenberg antiferromagnet                      Ansatz  obeys  the  area  law  of  entanglement  and,  cru-
+(KHAF) remain a complete enigma.                                               cially, allows the construction of a renormalization-group
+   An analytical Schwinger-boson approach [5], coupled-                        scheme to reach the limit of inﬁnite lattice size.  The trun-
+cluster methods [6], and density-matrix renormalization-                       cation  parameter is  the  tensor  bond  dimension,  D.  We
+group  (DMRG)  calculations  [7–9],  including  analysis  of                   introduced the PESS formulation [55] in order to capture
+the  topological entanglement entropy  [10],  all  suggest a                   the  multipartite  entanglement  within  each  lattice  unit,
+gapped  spin  liquid  of  Z2  topology.   The  most  sophisti-                 or simplex [55–57], which is the key element of frustrated
+cated  DMRG  studies  [9,        11]  estimate  a  triplet  spin  gap          systems and is missing in the conventional pairwise pro-
+∆ ≥ 0.05J.  Analytical large-N  expansions [12] and nu-                        jected entangled pair states (PEPS) construction.  Sum-
+merical  simulations  by  variational  Monte  Carlo  (VMC)                     marizing the numerical procedure (Sec. SII [20]), the op-
+[13, 14] suggest a  gapless spin  liquid  with  U(1)  symme-                   timized  PESS  approach  is  a  projection  technique,  with
+try  and  a  Dirac  spectrum  of  spinons.   Extensive  exact-                 tensor manipulation performed by higher-order singular-
+diagonalization  calculations  conclude  that  the  accessi-                   value  decomposition  (HOSVD),  and  freedom  to  choose
+ble  system  sizes  are  simply  too  small  to  judge  [15,         16].      the  simplex,  the  unit  cell,  and  a  simple-  or  full-update
+Debate  continues  between  the  gapped  Z2  and  gapless                      treatment of the bond environment during tensor renor-
+U(1)  scenarios,  with  very  recent  arguments  in  support                   malization,  the  former  allowing  access  to  larger  D  but
+of both [17,   18], while a symmetry-preserving TNS study                      the latter achieving more rapid convergence.
+favors  the  gapped  Z2  ground  state  [19].   Experimental                      However,  TNS  calculations  are  a  two-step  process,
+approaches  to  the  kagome  conundrum  have  made  con-                       where the wave function is obtained ﬁrst and then used
+siderable  progress  in  recent  years,  but  for  the  purposes               to calculate physical expectation values.  This latter step
+of  the  current  theoretical  analysis  we  defer  a  review  to              requires projection onto a 1D MPS basis, whose dimen-
+Sec. SI of the Supplementary Material (SM) [20].                               sion  for  convergence  is  found  to  scale  approximately  as
+   In this Letter, we employ the PESS description of the                       Dmps ≈ 4D2.  Once D /greaterorsimilar 15, the evaluation step becomes
+entangled many-body ground state to compute the prop-                          the more computationally intensive problem, and here we
+erties of the KHAF. Because we consider an inﬁnite sys-                        implement new methodology (outlined in Sec. SII [20]) by
+                                                                                                                                                        2
+
+                                                                                    (a)
+
+
+
+
+
+
+
+                                                                                    (b)
+
+
+
+
+
+
+
+
+                                                                                    (c)
+
+
+
+
+
+
+
+
+
+FIG.  1.   Ground-state  energy  of  the  KHAF.  (a)  E0  as
+a  function  of  D,  shown  for  the  3-PESS  and  simple-update
+method up to D = 25, 3-PESS by full update to D = 13, and
+9-PESS with simple update to D = 15.  Shown for comparison                     FIG. 2.  Staggered magnetization of the KHAF at ﬁnite
+are results from other numerical studies.  (b) E0(D) for the 3-                D.   (a)  M  as  a  function  of  D,  shown  for  the  3-PESS  and
+PESS, shown as a function of 1/D and compared with results                     simple-update method up to D = 20, 3-PESS by full update
+obtained for the Husimi lattice [57].  (c) Convergence of E0(D)                to D = 13, and 9-PESS with simple update to D = 15.  Shown
+as a function of Dmps, shown for several values of D.                          for comparison are results obtained for the Husimi lattice [57].
+                                                                               (b) M  as a function of 1/D0.588, the power-law form obtained
+                                                                               for the Husimi lattice.  (c) Convergence of M(D) as a function
+which we extend the accessible D range.                                        of Dmps, shown for D = 15 and D = 20.
+   We begin by presenting results from the 3-site-simplex
+(3-PESS) Ansatz for all accessible D values.  The ground-
+state  energy,  E0(D),  of  the  nearest-neighbor  KHAF  is                    tion is a ﬁnite 120o magnetic order at all ﬁnite D values,
+shown  in  Fig.     1(a).   At  large  D,  our  estimate  lies  be-            as  shown  in  Figs.     2(a)  and   2(b).   The  order  parameter,
+low  those  obtained  from  all  known  techniques  other                      M(D),  varies  algebraically  with  1/D  over  the  available
+than  DMRG  studies  of  speciﬁc  clusters,  which  are  not                   D  range,  tending  to  zero  as  D  →  ∞,  as  required  of  a
+an  upper  bound.    We  remark  that  our  E0(D)  values                      spin  liquid.    Figure     2(c)  illustrates  the  convergence  of
+are  signiﬁcantly  lower  than  those  of  an  SU(2)-invariant                 M(Dmps) for D = 15 and 20, where an algebraic form was
+TNS  analysis  [19].    We  ﬁnd  that  E0(D)  converges  al-                   deduced from the truncation error, and reliable extrapo-
+gebraically  with  D,  as  on  the  Husimi  lattice  [57],  indi-              lations to large Dmps were obtained only for D ≤ 20.
+cating  a gapless ground state [58].  The  power-law form                         The  Husimi  lattice  provides  essential  conﬁrmation  of
+E0(D) = e0+aD−α, shown in Fig.               1(b), delivers our best           our  results.   It  possesses  the  same  local  physics  as  the
+estimate of the ground-state energy, e0 = −0.43752(6)J.                        kagome  lattice,  but  less  frustration  from  longer  paths,
+Figure   1(c)  illustrates  the  convergence  of  E0(Dmps)  for                and it allows PESS calculations up to D = 260, yielding
+selected  values  of  D;  we  note  that  this  part  of  the  pro-            accurate extrapolations to the large-D limit [57].  It con-
+cess is not variational and comment in detail in Sec. SII                      ﬁrms the crucial qualitative statement that magnetically
+of the SM [20].  Optimized ﬁts to a regime of exponential                      ordered  states  have  the  lowest  energies  for  spatially  in-
+convergence  in  Dmps  were  used  to  extrapolate  towards                    ﬁnite  systems  at  ﬁnite  D.   It  benchmarks  the  algebraic
+the  values  of  E0(D)  shown  in  Figs.        1(a)  and    1(b),  and        nature of E0(D) [Fig.       1(b)] and M(D) [Fig.         2(b)], the lat-
+to  determine  the  associated  error  bars,  on  the  basis  of               ter vanishing exactly at large D.  The Husimi M(D) sets
+which we limit our claims of reliability to D ≤ 25.                            an upper  bound  on  the  kagome M(D)  (Sec.  SIII  of  the
+   One key qualitative property of our PESS wave func-                         SM [20]).  Our kagome results lie well below this bound,
+                                                                                                                                                         3
+
+        (a)                                             (b)                                  √3×√3                                      q = 0
+
+
+
+                                                                                                                QSL
+
+
+
+
+
+
+        (c)                                             (d)
+
+
+
+                     √3×√3                                      q = 0
+
+
+
+
+                                                    J1
+                                                    J2
+
+
+
+
+
+
+FIG.  3.   Energy  and  staggered  magnetization  of  the  KHAF  with  next-neighbor  coupling.   (a)  E0(J2)  calculated
+with  a  9-PESS  using  D  =  15.  Shown  for  comparison  are  results  for  the  Husimi  lattice  with  D  =  15  and  D  = ∞,  as  well  as
+the  VMC  results  of  Ref.  [14].   (b)  Detail  of  E0(J2)  near  J2  =  0;  with  increasing  D,  a  cusp-type  discontinuity  emerges  near
+J2 = −0.03 (red solid line).  The shaded region denotes the location  of the continuous transition at small positive J2, deduced
+from  the  magnetization  of  panel  (d).   (c)  M(J2)  calculated  using  D  =  9,  12,  and  15,  compared  with  results  for  the  Husimi
+lattice at D = ∞.  Insets represent the √3 ×√3 (left) and q = 0 ordered phases (right).  (d) M  as a function of 1/D0.588, with
+the Husimi result indicating J2  values for which M  may extrapolate to zero within the error bars.
+
+
+but  with  no  evidence  for  deviation  from  a  similar  alge-                   Further  essential  conﬁrmation  is  obtained  by  adding
+braic  form,  reinforcing  the  conclusion  that  the  ground                   a  next-neighbor  coupling,  J2.    These  calculations  are
+state of the KHAF is a gapless spin liquid.                                     performed most eﬃciently  with  a  9-PESS and we  reach
+   For  full  rigor  we  consider  every  aspect  of  the  PESS                 D  =  15  with  simple  updates.   As  shown  in  Fig.              3(a),
+procedure.  Full-update calculations conﬁrm the accuracy                        E0(J2) is maximal (the  system is most frustrated) close
+of the  simple-update  approximation for all accessible D                       to  J2   =   0  and  is  not  symmetrical  about  this  point.
+values.  E0(D) lies only slightly lower [Fig.           1(a)], with no          For the Husimi lattice, E0(J2) is continuous, with max-
+change in functional form; similarly, M(D) is suppressed                        imal  frustration at J2  ≃ 0.04.  By  contrast,  the  kagome
+by  several percent  [Figs.       2(a)  and   2(b)],  reinforcing  the          case  shows  a  regime  of  almost  constant  energy  when
+argument for convergence to M  = 0 at large D, but still                        −0.03  ≲  J2  ≲  0.04  [Fig.       3(b)].   To  understand  the  na-
+shows  algebraic  behavior.   To  investigate  whether  mag-                    ture of these states, we consider in Fig.            3(c) the ﬁnite-D
+netic order might be artiﬁcially enhanced by the 3-PESS,                        magnetization  and  in  Fig.         3(d)  M(D)  for  selected  val-
+in  Figs.  1(a),  2(a),  and    2(b)  we  also  present results  ob-            ues of J2.  For the Husimi lattice, M(J2) is zero only at
+tained using a 9-site simplex (9-PESS) [55], which again                        J2  =  0,  where  it  has  a  discontinuity,  and  [despite  the
+conﬁrm  the  algebraic  form  of  E0(D)  and  M(D),  with                       form of E0(J2)] is almost symmetrical.  For kagome, the
+no  evidence  either  of  a  crossover  to  exponential  behav-                 expected ordered phases are the q = 0 structure at J2 > 0
+ior  of  E0(D)  or  of  a  collapse  of  M(D)  to  zero  at  ﬁnite              and  the  √3 ×√3  structure  at  J2  < 0  [Fig.            3(c)].   How-
+D.   3-PESS  calculations  may  be  performed  with  a  unit                    ever, M(J2) at ﬁnite D  continues to fall through J2 = 0
+cell  containing  any  number  of  simplices  (Sec.  SII  [20]);                from above, indicating a region of q = 0 order at J2 < 0,
+our results for 3-, 9-, and 12-site unit cells are identical,                   which  is  terminated  at  J2  ≃  −0.03  by  a  discontinuous
+again conﬁrming no inherent bias of this type.                                  jump to √3 ×√3 order.  From Fig.                3(d), M(D) appears
+                                                                                                                                                      4
+
+to  extrapolate  to  zero  over  a  range  of  J2  values,  which             contributions.    Regarding  the  question  of  enforced  or
+we  estimate  from  the  Husimi  magnetization  to  be  fully                 emerging spin symmetries, PESS studies enforcing U(1)
+consistent with the “plateau” in E(J2) [Fig.              3(b)].              [62] or SU(2) [19] symmetry ﬁnd gapped states with en-
+  The gapless spin liquid should exist over a ﬁnite range                     ergies higher than ours (Fig.         1).  In our calculations, it is
+of J2 if it is a robust quantum ground state.  The Husimi                     straightforward to start with a gapped trial PESS wave
+case, with magnetic order at all ﬁnite values of |J2| and                     function and show that an ordered state of lower energy
+a  spin  liquid  only  at  the  single  point  J2  =  0,  is  a  type         emerges  on  projection.   In  fact  all  starting  wave  func-
+of  “phase  diagram”  allowed  only  because  of  the  patho-                 tions  (symmetric,  ordered,  arbitrary)  lead  to  the  same
+logical Husimi geometry.  In the kagome case, indeed we                       ﬁnal  state  for  a  given  simplex  and  update  type,  with
+ﬁnd a ﬁnite  disordered regime, bounded by a ﬁrst-order                       E0(D)  and  M(D)  as  shown  in  Figs.            1  and   2.   Thus  it
+transition  at  J2  ≃ −0.03  and  an  apparent  second-order                  appears that symmetry-enforcing studies are ﬁnding ex-
+transition  at  J2  =  0.045 ± 0.01.    Evidently  the  addi-                 cited states, and it is likely that the same applies on ﬁnite
+tional quantum ﬂuctuations due to the presence of loops                       systems.  Indeed  it  is  argued in  Ref.  [18]  that  a  gapped
+in  the  kagome  geometry  act  to  create  the  same  gapless                Z2  ground state can lie at lower energy than the gapless
+spin-liquid  ground  state  as  the  nearest-neighbor  model                  U(1) state on a ﬁnite  system, but  not in the  thermody-
+(J2  =  0,  Figs.   1 and   2).   Our  results  are  in  qualitative          namic limit.  A very recent study using VMC evaluation
+accord  with  those  proposed  in  Ref.  [14]  on  the  basis  of             of TNS wave functions on ﬁnite systems also supports a
+VMC studies of a ﬁnite system, although quantitatively                        U(1) rather than any competing Z2  state [63].
+the range of stability we deduce is much narrower.                               Clearly the KHAF is a problem where competing states
+  PESS can be used to calculate further ground-state ex-                      of  very  diﬀerent  character  lie  very  close  in  energy.   We
+pectation values.  However, the ﬁnite  M(D) means that                        deduce  that  the  large-N  approach oﬀers  the  best  avail-
+the ﬁeld-induced magnetization contains no information                        able  account of  quantum  ﬂuctuation  eﬀects,  speciﬁcally
+useful  at  zero ﬁeld.  Similarly,  ﬁnite-D  correlation func-                by  capturing  the  kinetic-energy  gain  of  mobile  spinons.
+tions  have  a  constant  part,  which  masks  the  nontrivial                Our results also demonstrate the qualitative value of the
+power-law behavior expected of a gapless spin liquid.  We                     VMC calculations [14], which arrive at the gapless spin-
+have  nevertheless  obtained  deﬁnitive  numerical  results,                  liquid ground state by a diﬀerent route from PESS, with-
+in  the  thermodynamic  limit,  for  the  two  key  character-                out  allowing  states  of  ﬁnite  M.   It  is  also  essential  to
+istic  quantities, E0(D, J2) and M(D, J2).  Although our                      benchmark whether the PESS Ansatz is “neutral” in its
+method is  based on gapped states, it is  able  to indicate                   energy accounting, and does not over-emphasize gapless
+its own “breakdown” in the event of continuing algebraic                      or ordered states, a question we addressed by comparing
+convergence  [58],  and  thus  the  conclusion  of  a  gapless                the 3- and 9-PESS results in Figs.           1(a) and    2(a).
+spin-liquid ground state is robust.                                              A  further  question  is  whether  the  algebraic  conver-
+  To  interpret  the  physical  implications  of  this  result,               gence we observe could cross over to exponential beyond
+the  leading candidate gapless wave function  is  the  U(1)                   the  range of our  PESS  calculations.  If  such a  crossover
+Dirac-fermion state proposed in Ref. [12].  Although there                    were  to  begin  at  D  =  26,  it  is  hard  to  argue  [consider
+exist gapless Z2 spin-liquid states of the KHAF [59], there                   Fig.  1(b)] that the diﬀerence in extrapolated ground-state
+is currently neither numerical evidence [14] nor a physi-                     energies could exceed ∆E = 0.0001J.  One is then faced
+cal argument in  support  of these.  Heuristically,  gapped                   with the emergence of an extremely small energy scale for
+spin  liquids  are  favored  by  the  formation  of  low-energy               no  apparent reason.  This  minuscule  energy  would have
+local states, such as dimer or plaquette singlets, whereas                    to  be  the  spin  gap  of  the  corresponding  Z2  state,  but
+systems with a net odd-half-integer spin per simplex do                       clearly lies far below the DMRG gap.  ∆E lies well below
+not oﬀer this option.  Our results imply that there is no                     the “stabilization energy” of any of the competing states,
+local  unit  (such  as  the  hexagon)  on  the  kagome  lattice,              whether they arise due to local resonances, spinon kinetic
+and  instead  the  optimal  energy  is  gained  by  maximiz-                  energy, gauge ﬂuctuations, or any other mechanism.
+ing  the  kinetic  energy  of  mobile  spinons,  leading  to  the                Turning brieﬂy to experiment, some studies of the ma-
+U(1) Dirac-fermion state [12], or by maximizing the con-                      terial herbertsmithite, which oﬀers Cu2+ ions in an ideal
+tributions from gauge ﬂuctuations [60].  The gapless spin                     kagome  geometry,  have  indeed  suggested  a  continuum
+liquid is expected to have long-ranged entanglement and                       of  fractional  spin  excitations  (Sec.  SI  of  the  SM  [20]).
+correlation functions [61], and the U(1) state has no well-                   However, the most recent measurements face competing
+characterized topological order.                                              gapped  [64,    65]  and  gapless  [66,    67]  interpretations.   In
+  Turning  to  the  general  question  of  numerical  KHAF                    addition,  it  remains  unclear  whether,  due  to  interplane
+studies, our results constitute a major breakthrough be-                      disorder and Dzyaloshinskii-Moriya interactions, this ma-
+cause of the inﬁnite system size.  The fact that all ED and                   terial is providing a true reﬂection of kagome physics.
+DMRG studies consistently favor gapped states suggests                           In summary, we have used the method of projected en-
+that  systems  ﬁnite  even  in  only  one  dimension  are  not                tangled  simplex  states  to  demonstrate  that  the  ground
+able  to  account  appropriately  for  spinon  kinetic-energy                 state  of  the  Heisenberg  antiferromagnet  for  S   =  1/2
+                                                                                                                                                               5
+
+spins  on  the  kagome  lattice  with  only  nearest-neighbor                            (2007).
+interactions  is  a  gapless  quantum  spin  liquid.   A  ﬁnite                    [23]  G. Misguich  and P. Sindzingre, Eur. Phys. J. B 59,  305
+next-neighbor  interaction reveals  the  presence  of  a  nar-                           (2007).
+row  regime  of  gapless  spin  liquid  between  states  of  ﬁ-                    [24]  P. Mendels,  F. Bert,  M. A. de Vries, A. Olariu,  A. Har-
+nite  120o  staggered  magnetic  order.   This  spin  liquid  is                         rison,  F. Duc, J.-C.  Trombe, J.  S. Lord, A. Amato, and
+thought to be the U(1) Dirac-fermion state, in which the                                 C. Baines, Phys. Rev. Lett. 98, 077204 (2007).
+                                                                                   [25]  J.  S.  Helton,  K.  Matan,  M.  P.  Shores,  E.  A.  Nytko,  B.
+primary driving force for spin-liquid behavior is the max-                               M.  Bartlett,  Y. Yoshida,  Y.  Takano,  A.  Suslov,  Y.  Qiu,
+imization of spinon kinetic energy.                                                      J.-H.  Chung,  D.  G.  Nocera,  and  Y.  S.  Lee,  Phys.  Rev.
+   We  thank  L.  Balents,  F.  Becca,  M.  Hermele,  and  W.                            Lett. 98, 107204 (2007).
+                                                                                   [26]  A.  Olariu,  P.  Mendels,  F.  Bert,  F.  Duc,  J.  C.  Trombe,
+Li  for  helpful  discussions.    This  work  was  supported                             M.  A. de Vries,  and  A.  Harrison,  Phys. Rev. Lett.  100,
+by  the  National  Natural  Science  Foundation  of  China                               087202 (2008).
+(Grant  Nos.  10934008,   10874215,  and  11174365),   by                          [27]  T. H. Han, J. S. Helton, S. Chu, A. Prodi, D. K. Singh,
+the  National  Basic  Research  Program  of  China  (Grant                               C. Mazzoli, P. M¨uller, D. G. Nocera, and Y. S. Lee, Phys.
+Nos.  2012CB921704  and  2011CB309703),  and  by  the                                    Rev. B 83, 100402(R) (2011).
+Ministry  of  Science  and  Technology  of  China  (Grant                          [28]  A. Zorko, S. Nellutla,  J. van Tol,  L. C. Brunel, F. Bert,
+No. 2016YFA0300503).                                                                     F. Duc, J. C. Trombe, M. A. de Vries, A. Harrison, and
+                                                                                         P. Mendels, Phys. Rev. Lett. 101, 026405 (2008).
+                                                                                   [29]  O.  C´epas,  C.  M.  Fong,  P.  W.  Leung,  and  C.  Lhuillier,
+                                                                                         Phys. Rev. B 78, 140405 (R) (2008).
+                                                                                   [30]  I. Rousochatzakis, S. Manmana, A. L¨auchli, B. Normand,
+                                                                                         and F. Mila, Phys. Rev. B 79, 214415 (2009).
+   ∗ txiang@iphy.ac.cn                                                             [31]  S. Dommange, M. Mambrini, B. Normand, and F. Mila,
+ [1]  L. Balents, Nature 464, 199-208 (2010).                                            Phys. Rev. B 68, 224416 (2003).
+ [2]  P. Mendels and A. S. Wills, in Introduction to Frustrated                    [32]  A.  L¨auchli,  S.  Dommange,  B.  Normand,  and  F.  Mila,
+     Magnetism,  eds.  C.  Lacroix,  P.  Mendels,  and  F.  Mila                         Phys. Rev. B 76, 144113 (2007).
+     (Springer, Heidelberg, 2011).                                                 [33]  S.-H.  Lee,  H.  Kikuchi,  Y.  Qiu,  B.  Lake,  Q.  Huang,  K.
+ [3]  K.  Kanoda  and  R.  Kato,  Annu.  Rev.  Condens.  Matter                          Habicht, and K. Kiefer, Nat. Mater. 6, 853 (2007).
+     Phys. 2, 167 (2011).                                                          [34]  M.  A. de Vries,  K. V. Kamenev,  W. A. Kockelmann,  J.
+ [4]  B. Normand, Contemp. Phys. 50, 4, 533 (2009).                                      Sanchez-Benitez, and A. Harrison, Phys. Rev. Lett. 100,
+ [5]  S. Sachdev, Phys. Rev. B 45, 12377 (1992).                                         157205 (2008).
+ [6]  O. G¨otze, D. J. J. Farnell, R. F. Bishop, P. H. Y. Li, and                  [35]  F. Bert, S. Nakamae, F. Ladieu, D. L’Hˆote, P. Bonville,
+     J. Richter, Phys. Rev. B 84, 224428 (2011).                                         F. Duc, J.-C. Trombe, and P. Mendels, Phys. Rev. B 76,
+ [7]  H.  C.  Jiang,  Z.  Y.  Weng,  and  D.  N.  Sheng,  Phys.  Rev.                    132411 (2007).
+     Lett. 101, 117203 (2008).                                                     [36]  D.  E.  Freedman,  T.  H.  Han,  A.  Prodi,  P.  M¨uller,  Q.-
+ [8]  S. Yan, D. A. Huse, and S. R. White, Science 332, 1173                             Z.  Huang,  Y.-S.  Chen,  S.  M.  Webb,  Y.  S.  Lee,  T.  M.
+     (2011).                                                                             McQueen,  and  D.  G.  Nocera,  J.  Am.  Chem.  Soc.  132,
+ [9]  S.  Depenbrock,   I.  P.  McCulloch,   and  U.  Schollwock,                        16185 (2010).
+     Phys. Rev. Lett. 109, 067201 (2012).                                          [37]  Z. Hiroi, M. Hanawa, N. Kobayashi, M. Nohara, H. Tak-
+[10]  H. C.  Jiang,  Z. H. Wang,  and  L. Balents,  Nat.  Phys. 8,                       agi,  Y.  Kato,  and  M.  Takigawa,  J.  Phys.  Soc.  Jpn.  70,
+     902 (2012).                                                                         3377 (2001).
+[11]  S.  Nishimoto,  N.  Shibata,  and  C.  Hotta  Nat.  Commun.                  [38]  H.  Ishikawa,  Y.  Okamoto,  and  Z.  Hiroi,  J.  Phys.  Soc.
+     4, 2287 (2013).                                                                     Jpn. 82, 063710 (2013).
+[12]  Y.  Ran,  M.  Hermele,  P.  A.  Lee,  and  X.  G.  Wen,  Phys.               [39]  E. A. Nytko, J. S. Helton, P. M¨uller, and D. G. Nocera,
+     Rev. Lett. 98, 117205 (2007).                                                       J. Am. Chem. Soc. 130, 2922 (2008).
+[13]  Y.  Iqbal,  F.  Becca,  S.  Sorella,  and  D.  Poilblanc,  Phys.             [40]  Y. Okamoto, H. Yoshida, and Z. Hiroi, J. Phys. Soc. Jpn.
+     Rev. B 87, 060405 (2013).                                                           78, 033701 (2009).
+[14]  Y.  Iqbal,  D.  Poilblanc,  and  F.  Becca,  Phys.  Rev.  B  91,             [41]  H. R. Oswald, Helv. Chim. Acta. 52, 2369 (1969).
+     020402(R) (2015).                                                             [42]  J. Eisert, M. Cramer, and M. B. Plenio, Rev. Mod. Phys.
+[15]  P. Sindzingre and C. Lhuillier, Eur. Phys. Lett. 88, 27009                         82, 277 (2010).
+     (2009).                                                                       [43]  F.  Pollmann,  S.  Mukerjee,  A. Turner,  and  J.  E.  Moore,
+[16]  A. M. L¨auchli, J. Sudan, and R. Moessner,  unpublished                            Phys. Rev. Lett. 102, 255701 (2009).
+     (arXiv:1611.06990).                                                           [44]  M.  P.  Nightingale  and  J.  C.  Umrigar,  Quantum  Monte
+[17]  T. Li, unpublished (arXiv:1601.02165).                                             Carlo   Methods   in   Physics   and   Chemistry,   Springer
+[18]  Y.   Iqbal,   D.   Poilblanc,   and   F.   Becca,   unpublished                    (1999).
+     (arXiv:1606.02255).                                                           [45]  G. Vidal, Phys. Rev. Lett. 91,  147902  (2003);  G. Vidal,
+[19]  J.-W.  Mei,  J.-Y.  Chen,  H.  He,  and  X.-G.  Wen,  unpub-                       Phys. Rev. Lett. 93, 040502 (2004).
+     lished (arXiv:1606.09639).                                                    [46]  M.  Lubasch,  J.  I.  Cirac,  and  M.-C.  Banuls,  Phys.  Rev.
+[20]  For details see the Supplemental Material, which includes                          B 90, 064425 (2014); H. N. Phien, J. A. Benghua, H. D.
+     Refs. [21] to [51]                                                                  Tuan, P. Corboz, and R. Orus, Phys. Rev. B 92, 035142
+[21]  M.  P.  Shores,  E.  A.  Nytko,  B.  M.  Bartlett,  and  D.  G.                    (2015).
+     Nocera, J. Am. Chem. Soc. 127, 13462 (2005).                                  [47]  H. C. Jiang, Z. Y. Weng, and T. Xiang, Phys. Rev. Lett.
+[22]  M. Rigol and R. R. P. Singh, Phys. Rev. Lett. 98, 207204                           101, 090603 (2008).
+                                                                                                                                                                   6
+
+[48]  W.  Li,  J.  Von  Delft,  and  T.  Xiang,  Phys.  Rev.  B  86,                       (2016).
+     195137 (2012).                                                                  [58]  B.  Pirvu,  G.  Vidal,  F.  Verstraete,  and  L.  Tagliacozzo,
+[49]  H. H. Zhao, Z. Y. Xie, Q. N. Chen, Z. C. Wei, J. W. Cai,                             Phys. Rev. B 86, 075117 (2012).
+     and T. Xiang, Phys. Rev. B 81, 174411 (2010); R. Orus,                          [59]  Y.-M.  Lu,  Y.  Ran,  and  P.  A.  Lee,  Phys.  Rev.  B  83,
+     Ann. Phys. 349, 117 (2014).                                                           224413 (2011).
+[50]  G.  Vidal,  Phys.  Rev.  Lett.  98,  070201  (2007);  R.  Orus,                [60]  Y.-C.  He,  Y.  Fuji,  and  S.  Bhattacharjee,  unpublished
+     and G. Vidal, Phys. Rev. B 78, 155117 (2008); J. Jordan,                              (arXiv:1512.05381).
+     R. Orus,  G.  Vidal,  F.  Verstraete,  and  J.  I. Cirac,  Phys.                [61]  M.  Hermele,  Y.  Ran,  P.  A.  Lee,  and  X.  G.  Wen,  Phys.
+     Rev. Lett. 101, 250602 (2008).                                                        Rev. B 77, 224413 (2008).
+[51]  Z. Y. Xie, H. J. Liao, Z. Y. Liu, R. Z. Huang, H. D. Xie,                      [62]  W. Li, private communication.
+     J. Chen, and T. Xiang, unpublished.                                             [63]  S.  Jiang,  P.  Kim,  J.  H.  Han,  and  Y.  Ran,  unpublished
+[52]  H. Niggemann, A. Kl¨umper, and J. Zittartz, Z. Phys. B                               (arXiv:1610.02024).
+     104, 103 (1997);                                                                [64]  M.-X.  Fu,  T.  Imai,  T.-H.  Han,  and  Y.  S.  Lee,  Science
+[53]  T.  Nishino,  Y.  Hieida,  K.  Okunishi,  N.  Maeshima,  Y.                          350, 655 (2015).
+     Akutsu,  and  A.  Gendiar,  Prog.  Theor.  Phys.  105,  409                     [65]  T.-H.  Han,  M.  R.  Norman,  J.-J.  Wen,  J.  A.  Rodriguez-
+     (2001).                                                                               Rivera,  J.  S.  Helton,  C.  Broholm,  and  Y.  S.  Lee,  Phys.
+[54]  F.  Verstraete  and  J.  I.  Cirac,  unpublished  (arXiv:cond-                       Rev. B 94, 060409 (2016).
+     mat/0407066).                                                                   [66]  T.-H. Han, J. S. Helton, S.-Y. Chu, D. G. Nocera, J. A.
+[55]  Z.-Y. Xie, J. Chen, J.-F. Yu, X. Kong, B. Normand, and                               Rodriguez-Rivera,  C.  Broholm,  and  Y.  S.  Lee,  Nature
+     T. Xiang, Phys. Rev. X 4, 011025 (2014).                                              492, 406 (2012).
+[56]  D. P. Arovas, Phys. Rev. B 77, 104404 (2008).                                  [67]  P. Khuntia et al., unpublished.
+[57]  H.  J.  Liao,  Z.  Y.  Xie,  J.  Chen,  X.  J.  Han,  H.  D.  Xie,
+     B.  Normand,  and  T.  Xiang,  Phys.  Rev.  B  93,  075154
+                                                                                                                                                    1
+
+                                                    SUPPLEMENTAL  MATERIAL
+
+                      Gapless  spin-liquid ground  state  in  the  S = 1/2 kagome  antiferromagnet
+
+              H. J. Liao, Z. Y. Xie, J. Chen, Z. Y. Liu, H. D. Xie, R. Z. Huang, B. Normand, and T. Xiang
+
+
+
+
+         SI.  Kagome  Materials  and  Experiment                             work is the partition function of a classical system or the
+                                                                             wave function of a quantum system.  The TNS construc-
+  From   the   standpoint   of   materials   synthesis,   great              tion [52–54] is amenable to  a renormalization-group ap-
+strides have been made towards a pure S = 1/2 kagome                         proach which allows direct access to the thermodynamic
+system.   ZnCu3(OH)6Cl2  (herbertsmithite)  [21]  oﬀers  a                   limit  of  inﬁnite  lattice  size,  giving  TNS  methods  a  fun-
+structurally  perfect  realization  composed  of  Cu2+  ions.                damental qualitative advantage over all other numerical
+Despite  the  large antiferromagnetic exchange,  J  ≃ 170-                   approaches to date.
+190  K  [22,   23],  in  experiment  there  is  no  evidence  of                The  TNS  wave  function  respects  by  construction  the
+long-ranged  magnetic  order  or  even  of  spin  freezing  at               area law of entanglement entropy [42],  i.e.  its  entangle-
+any temperature down to 50 mK [24,               25].  There is  also        ment content is local, which provides an Ansatz that can
+no sign of a spin gap in the excitation spectrum of pow-                     be computed in polynomial instead of exponential time.
+der samples [25,     26].  Even with the availability of single              The truncation parameter is the tensor bond dimension,
+crystals  [27],  the  situation  remains  unresolved:  neutron               D,  which  is  the  number  of  auxiliary  virtual  degrees  of
+spectroscopy  [66]  shows  a  continuum  of  fractional  exci-               freedom  [54,    55]  introduced  on  each lattice  bond  to  de-
+tations  and the  system was suggested to  be  gapless (al-                  scribe  the  local  physical  degrees  of  freedom.   Heuristi-
+though the upper limit was set only at ∆/J  ≤ 0.1), but                      cally, D is related to the range of entanglement contained
+was  more  recently  interpreted  as  a  gapped  state  with                 in the wave function [43], with larger D ensuring a more
+correlated  impurities  [65].    Similarly,  nuclear  magnetic               accurate representation.  The conventional formulation of
+resonance  studies  have  been  interpreted  as  showing  a                  the entangled TNS wave function,  PEPS, places virtual
+small  gap  (∆/J  ≈  0.05)  [64],  but  also  as  providing  no              maximally entangled pairs of auxiliary particles on every
+solid evidence for the presence of one [67].  However, the                   bond.  However, this pairwise construction does not con-
+physics  of  herbertsmithite  may  in  fact  be  controlled  by              tain the  multipartite  entanglement that is  the  hallmark
+Dzyaloshinskii-Moriya (DM) interactions [28–30] and, al-                     of  strongly  frustrated  systems,  whence  the  requirement
+though in-plane defects [30–35] have been excluded [36],                     for  the  PESS  Ansatz  [55]  to  allow  the  full  and  eﬃcient
+there  remain  possible  in-plane  polarization  and  inter-                 application  of  TNS  to  this  class  of  problem.   We  com-
+plane  coupling eﬀects  due  to  out-of-plane defects.  Else-                ment  in  this  context  that  TNS  methods  are  free  of  any
+where, candidate S = 1/2 kagome materials include vol-                       sign problem [44].
+borthite  [37]  and  edwardsite  [38],  which  have  distorted
+lattices,  Cu-(1,3bdc)  [39],  which  is  ferromagnetic,  and
+vesignieite [40] and Cd-kapellasite [41], which are known                                    Updates,  Simplices, and Unit Cells
+to have strong DM interactions, but all raise the pressure
+for  a  theoretical solution to  the  kagome  problem  before                   The PESS representation is determined by imaginary-
+a deﬁnitive experimental one emerges.                                        time evolution [45] with an arbitrary starting wave func-
+                                                                             tion.    In  updating  the  PESS  wave  function  after  each
+                SII.  TNS-PESS  Calculations                                 projection step (implemented as a small time step), one
+                                                                             may attempt to include the full system, or bond environ-
+                                                                             ment, in a self-consistent manner by the full-update (FU)
+                          TNS and PESS                                       scheme [46], or neglect it within the simple-update (SU)
+                                                                             approach  [47,     55].    SU,  where  the  bond  update  corre-
+  The ability to express a physical system as a tensor net-                  sponds to a (computationally more tractible) global op-
+work has led to signiﬁcant progress in ﬁelds as diverse as                   timization  problem,  is  exact  in  1D  and  on  the  Husimi
+quantum gravity and quantum information.  The  power                         lattice, where the bonds have no additional environment
+of  tensor  manipulation  techniques  (contraction,  decom-                  [48,  57].   Figures  1(a),  2(a),  and  2(b)  of  the  main  text
+position, and generalized diagonalization) oﬀers new cal-                    compare the values of E0(D) and M(D) obtained by the
+culational  capabilities  for  states  and  operators,  as  well             SU and FU techniques.  The SU approach clearly overes-
+as new insight into their physical content.  In condensed                    timates the expectation value of a local observable, and
+matter  systems, the  quantity  expressed as a tensor net-                   can  be  regarded  as  providing  an  upper  bound.    How-
+                                                                                                                                                      2
+
+ever, the key information is that the computational cost
+of  the  FU  approach  prohibits  its  use  beyond  D  =  13,
+whereas  SU  can  be  employed  to  at  least  double  this
+value.   Because  the  behavior  of  E0(D)  and  M(D)  ob-
+tained  by  SU  is  very  similar  to  the  more  eﬃcient  FU,
+and  the  much  greater  D  delivers  far  superior  estimates
+of both [Figs. 1(a), 2(a), and 2(b)], we rely on SU for our
+primary conclusions.
+  Another fundamental, and valuable, degree of freedom                                          (a)                           (b)
+within  the  PESS  construction  is  the  choice  of  the  sim-
+plex  to  use,  with  larger  simplices  delivering  more  accu-
+rate  results  [55].   Here  we  gauge  the  eﬀects  of  the  sim-             FIG. S1.  (a) Triangular Husimi lattice.  (b) Kagome lattice.
+plex  by  comparing  our  3-PESS  results  with  those  from
+a  9-PESS Ansatz  [Figs. 1(a),  2(a),  and  2(b)].  However,
+when each procedure is optimized, the larger simplices in-                    tremely slow convergence of E0(D) and M(D) [Figs. 1(a),
+cur the penalty that the maximum accessible D is lower.                       1(b), 2(a), and 2(b)].
+A  further  variable  in  our  calculations  is  the  size  of  the              We  gauge  the  reliability  of  our  results  by  considering
+unit  cell  for  which  translational  invariance  is  assumed;               the  truncation  error  in  E0(D)  and  M(D)  as  functions
+ordered  states  and  those  with  large  local  bound  states                of Dmps.  We  comment that the  TNS wave function  ob-
+may  clearly be  favored or  penalized by  diﬀerent  choices                  tained by repeated TEBD projection is fully variational,
+of unit cell.  The unit cell can be any multiple of the sim-                  and as such increasing D leads to a lower energy estimate
+plex  size,  and  we  have  run  our  3-PESS  calculations  for               [Fig. 1(a)].  However, the evaluation of physical expecta-
+3-,  9-,  and  12-site  unit  cells.   Our  9-PESS  calculations              tion  values  is  not  a  variational  procedure,  because  the
+are made only with a 1-simpex (9-site) unit cell, but be-                     MPS basis is changed for each value of Dmps  and is not
+cause  this  accommodates  both  the  q  =  0  and  √3 ×√3                    determined by minimizing the energy.  Thus an increase
+ordering patterns, we believe that no bias is introduced.                     of Dmps in the evaluation step [Fig. 1(c)] should be con-
+When the starting Hamiltonian is extended to the J1–J2                        sidered only as improving the accuracy of the expectation
+model, this can in principle be computed in the 3-PESS                        value being estimated.
+formalism, but here the J2 bond is an inter-simplex con-
+nection.   This  makes  for  a  very  much  less  eﬃcient  pro-
+jection and update procedure, signiﬁcantly reducing the
+range of available D values.  Thus all of the J1–J2 results                        SIII.  On  the  relationship  between  Husimi  and
+we report were obtained in the 9-PESS framework.                                                   kagome  magnetizations
+
+                                                                                 While there exists to our knowledge no analytical proof
+                Calculation of Expectation  Values                            that  the  magnetization  of  the  Husimi  lattice  at  ﬁnite
+                                                                              bond dimension,  MH(D),  should be  an upper  bound on
+  The  calculation  of  a  physical  expectation  value  from                 the magnetization of the kagome lattice, Mk(D), for the
+a PESS representation with bond dimension D  requires                         same value  of D,  here  we  present a  heuristic  argument.
+in general the full summation over a two-dimensional re-                      The  triangular  Husimi  lattice  [Fig.  S1(a)]  is  a  kagome
+duced tensor network with bond dimension D2.  This be-                        lattice  [Fig.  S1(b)]  with  no  longer  loops,  i.e.   all  of  the
+comes the primary bottleneck at larger D in most tensor-                      hexagons  and  longer  paths,  meaning  those  with  N  >  6
+network  algorithms  [49].   We  have  developed  a  new  ap-                 bonds, of the kagome lattice are simply absent due to the
+proach  to  this  problem,  which  is  based  on  the  conven-                lack of connectivity of the Husimi lattice.  These loops are
+tional time-evolving block decimation (TEBD) technique                        mutually frustrating for joint spin-rotation processes.  In
+for performing the summation [50], but avoids calculating                     a local picture, the short, even-length loops oﬀer exten-
+the reduced tensor network by obtaining the expectation                       sive possibilities for gains in resonance energy due to spin
+values directly from the local tensors in the PESS repre-                     ﬂuctuations,  and  in  a  gapless  state  long  loops  may  also
+sentation [51].  By comparison with the TEBD method in                        be  involved.  By  contrast, no  further  energy is  gained if
+two dimensions, the new method reduces both the com-                          the  spins  retain  their  120-degree conﬁguration,  because
+putational and memory costs by two orders of D, i.e. from                     the  two  lattices  have  equal  numbers  of  bonds  per  site.
+D10 to D8 and from D8 to D6 respectively.  Thus we are                        Thus  the  only  possible  eﬀect  of  loop  processes  on  the
+able to extend the calculation of some expectation values                     ﬁnite-D magnetization should be to suppress it, with the
+as  far  as  D  =  30  (D  =  25  with  full  statistical  relia-             result  that  MH(D)  > Mk(D).  Figures  2(a)  and  2(b)  of
+bility).   This  extended  range  is  very  important  for  the               the main text present a clear numerical demonstration of
+kagome  Heisenberg  antiferromagnet  because  of  the  ex-                    this inequality.

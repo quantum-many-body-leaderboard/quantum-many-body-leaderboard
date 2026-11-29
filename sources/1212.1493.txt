@@ -1,0 +1,598 @@
+epl draft
+
+
+
+
+
+Universal  behavior  of  repulsive  two-dimensional  fermions  in  the
+vicinity of the quantum freezing point
+
+
+Mehrtash Babadi1, Brian Skinner2, Michael M. Fogler3 and Eugene Demler1
+
+1  Physics Department, Harvard University, Cambridge, Massachusetts 02138, USA
+2  School of Physics and Astronomy, University of Minnesota, Minneapolis, Minnesota 55455, USA
+3  Department of Physics, University of California San Diego, La Jolla, California 92093, USA
+
+
+
+
+
+           PACS  67.85.Lm – Degenerate Fermi gases
+           PACS  64.70.D- – Liquid-solid transitions
+           PACS  71.45.Gm – Correlations, collective eﬀects
+           PACS  31.15.xt – Variational methods in atomic physics
+
+           Abstract  –  We  show  by  a  meta-analysis  of  the  available  Quantum  Monte-Carlo  (QMC)  re-
+           sults that two-dimensional fermions with repulsive interactions exhibit universal behavior in the
+           strongly-correlated regime, and that their freezing transition can be described using a quantum
+           generalization of the classical Hansen-Verlet freezing criterion. We calculate the liquid-state energy
+           and the freezing point of the 2D dipolar Fermi gas (2DDFG) using a variational method by taking
+           ground state wave functions of 2D electron gas (2DEG) as trial states.  A comparison with the
+           recent ﬁxed-node diﬀusion Monte-Carlo analysis of the 2DDFG shows that our simple variational
+           technique captures more than 95% of the correlation energy, and predicts the freezing transition
+           within  the  uncertainty  bounds  of  QMC.  Finally,  we  utilize  the  ground  state  wave  functions  of
+           2DDFG as trial states and provide a variational account of the eﬀects of ﬁnite 2D conﬁnement
+           width.  Our results indicate signiﬁcant beyond mean-ﬁeld eﬀects.  We calculate the frequency of
+           collective monopole oscillations of the quasi-2D dipolar gas as an experimental demonstration of
+           correlation eﬀects.
+
+
+
+
+
+  An  intriguing  behavior  of  fermions  with  strong  repul-             favorable  when  the  ratio  of  the  interaction  over  kinetic
+sive interactions is the spontaneous breaking of the trans-                energy becomes suﬃciently large.  The ordered state is a
+lation symmetry in the ground-state and the formation of                   triangular crystal in 2D which has the largest packing ra-
+the so-called Wigner crystal (WC) phase.  While originally                 tio.  While general arguments from the Landau-Ginzburg
+proposed for the electron gas [1], a large body of evidence                theory  suggest  that  the  WC  transition  is  a  direct  ﬁrst-
+from Quantum Monte-Carlo (QMC) simulations and ﬁrst-                       order  transition,  for  interaction  laws  falling  slower  than
+principle considerations have shown that the WC transi-                    1/r3  [12],  the  ﬁrst-order  transition  may  be  replaced  by
+tion is indeed a universal aspect of repulsively interacting               a series of second-order transitions through intermediate
+particles, independent of their quantum statistics, number                 “microemulsion” phases such as stripes and bubbles [13].
+of spatial dimensions, interaction law or spin degeneracy.                 Such transitions, however, generally take place only over
+Some  of  the  extensively  studied  models  that  exhibit  the            a very narrow window of densities and remain yet to be
+WC transition are the electron gas in 2D [2–4] and 3D [5],                 observed  in  QMC  simulations  due  to  ﬁnite  size  limita-
+2D Coulomb bosons [6], 2D Yukawa bosons [7], 2D dipolar                    tions [9,14].
+bosons [8] and fermions [9], and 2D hard-core bosons [10]                     In   this   Letter,   we   investigate   the   features   of   the
+and fermions [11].                                                         strongly-correlated liquid phase of fermions in the vicin-
+
+  The conventional explanation of WC transition at zero                    ity of the WC transition and show that models with sig-
+temperature  is  based  on  the  competition  between  quan-               niﬁcantly diﬀerent interaction laws exhibit universal fea-
+tum  ﬂuctuations  (kinetic  energy)  and  the  inter-particle              tures.  For concreteness, we restrict our analysis to single-
+repulsion,  favoring  delocalized  and  localized  states,  re-            component fermions in 2D. Throughout this letter, we use
+spectively.   The  symmetry  broken  state  is  energetically              the terminology “universal” to refer to properties that de-
+
+
+                                                                       p-1
+M. Babadi et al.
+
+
+  V (r)              Statistics       Critical Coupling   kmax/kF     γm       Sf     Mroton/m       Reference(s)
+  e2/r                Fermion   rs = 28(3)                  1.86                0.25(-)         1.53(4)        0.042(4)            [2–4,15]
+  D2/r3             Fermion   gd = 25(3)                  1.89                     -              1.55(3)        0.041(5)                [9]
+  (σ/r)∞           Fermion        ˜σ = 1.62(4)                1.93                     -              1.54(3)        0.043(2)               [11]
+  −e2 lnr           Boson    rs = 12(1)                  -                     0.24(1)              -                   -                      [6]
+  D2/r3              Boson    gd = 60(3)                  1.87               0.230(6)        1.70(4)        0.061(5)                [8]
+  (σ/r)∞             Boson         ˜σ = 2.00(5)                1.93                 0.279          1.54(-)         0.065(-)               [10]
+  ϵK0(σ/r)         Boson         cf.  Ref. [7]                 -                   0.235(15)            -                   -                      [7]
+
+Table 1:  Characteristics of single-component 2D quantum liquids at the freezing point. γm is the Lindemann ratio at melting,
+kmax  is the location of the main peak of the static structure factor S(k), kF ≡√4πn is the Fermi wavevector, and Mroton  is
+the roton mass calculated from the Bijl-Feynman formula.  The dashed entries could not be determined from the available data.
+The error bounds reﬂect both the statistical error of ﬁtting/interpolating as well as the uncertainty in the value of the critical
+coupling.  The dimensionless coupling constants are deﬁned as: rs≡me2/(ℏ2√πn) (the Wigner-Seitz radius), gd≡kFmD2/ℏ2
+for dipolar interactions (m andD denote the mass and dipole moment of a single particle), and ˜σ≡kFσ for hard-core gases (σ
+is the diameter of the hard-core disk).
+
+
+                                                                                   Universality  in  the  “roton  regime”.  –    Classical
+                                                                                liquid-solid phase transitions are known to follow universal
+                                                                                patterns, such as the Lindemann criterion of melting and
+                                                                                the  Hansen-Verlet  (HV)  criterion  of  freezing  [16].   The
+                                                                                former  states  that  the  solid  melts  once  the  Lindemann
+                                                                                ratio γL ≡⟨u2⟩1/2/a0  exceeds  a  universal  constant, γm
+                                                                                (here, u is the particle displacement in the crystal lattice
+                                                                                and a0  is the lattice constant).  The HV criterion states
+                                                                                that  the  liquid  freezes  once  the  main  peak  of  the  static
+                                                                                structure factor,S(kmax), exceeds a universal constantSf.
+                                                                                Despite the lack of a rigorous ﬁrst-principle explanation,
+                                                                                simulations and experiments have shown that both criteria
+Fig. 1:  (a) The liquid state static structure factor S(k) for 2D               are universally applicable to simple liquids with a 5% to
+electron  gas,  dipolar  fermions  and  hard-core  fermions  at  the            10% variation in the constants [16].
+critical point.  The horizontal bar indicates the uncertainty in                   By analyzing the published QMC results for a variety
+S(kmax).  The inset plot shows the upper-bound dispersion of                    of  quantum  models,  we  ﬁnd  that  both  criteria  apply  to
+the collective modes E(k) from Bijl-Feynman formula (in the                     quantum  melting  and  freezing  transitions  as  well,  albeit
+units  of εF  = k2F/2m).   The  roton  softening  at k  = kmax≈                 at diﬀerent values of γm  and Sf  compared to the classi-
+2kF  and the diﬀerent dispersion of long wavelength modes are                   cal case (see Table 1).  The quantum generalization of the
+visible.  The thin gray lines in the inset plot are guide to the                Lindemann criterion had been indicated before [17] and is
+eye. (b) the pair-distribution functiong(r) at the critical point.
+                                                                                often used heuristically.  The most signiﬁcant ﬁnding here
+                                                                                is the universality of the HV constant for 2DEG, dipolar
+                                                                                and hard-core fermions despite their fundamentally diﬀer-
+                                                                                ent  interaction  laws.   This  surprising  result  implies  that
+pend very weakly on the microscopic interaction laws.  As                       although  2DEG  and  dipolar/hard-core  fermions  crystal-
+a  ﬁrst  step,  we  present  a  meta-analysis  of  the  available               lize  in  the  opposite  low-  and  high-density  regimes,  they
+QMC studies of diﬀerent models and point out their uni-                         still comply with the same freezing criterion.
+versal  and  non-universal  features.   As  a  useful  applica-                    The universality of the HV constant suggests that the
+tion and a token of evidence for the universality (in the                       physics of 2D Fermi liquids in the regime k∼kmax≈ 2kF
+above sense) of strongly-correlated liquid-state wave func-                     may  be  in  fact  universal  near  the  freezing  point.    To
+tions, we estimate the energy and the WC transition point                       shed  light  into  this  matter,  we  examine  the  liquid  state
+of 2D dipolar fermionic gas (2DDFG) using 2D electron                           static  structure  factor S(k)  and  the  associated  pair  dis-
+gas (2DEG) wave functions as variational trial states.  We                      tribution  function  (PDF) g(r)  = n−2⟨n(r)n(0)⟩ ≡  1 +
+show that the obtained results are in a remarkable agree-                       ∫ d2k [S(k)− 1]eik·r/(4π2n) for 2DEG, dipolar and hard-
+
+ment with the available QMC results [9].  Finally, we make                      core  fermions  at  the  critical  point  (Fig.  1).   The  inset
+a connection to experiments with ultracold dipolar gases                        plot  of  Fig.  1a  shows  an  upper  bound  to  the  density-
+and investigate the eﬀects of strong correlations in quasi-                     wave dispersions from the Bijl-Feynman single-mode ap-
+2D dipolar fermions in optical traps.  Our results suggest                      proximation, E(k) = k2/[2mS(k)] (exact in the k≪ kF
+an unexpectedly weak dependence of the total energy and                         limit).  Save for diﬀerences in the short- and long- wave-
+the collective modes on the transverse conﬁnement width.                        length  regimes,  the  models  manifestly  exhibit  a  univer-
+
+
+                                                                            p-2
+                                                                         Strongly correlated quasi-two-dimensional dipolar fermions
+
+
+sal behavior in the intermediate “roton regime” k∼ 2kF :                   is a dimensionless coupling constant of “A” (e.g.  in case
+the same “roton gap” E(k∗) and the same “roton mass”                       of 2DEG, ξ  can be taken as the Wigner-Seitz radius rs).
+Mroton≡ ℏ2/E′′(k∗) (k∗  is the location of the minimum                     We use{|Ψξ⟩A} as a family of variational wave functions
+of E(k)).  Provided that the Bijl-Feynman expression re-                   for the target system “B”. Let εBK[n;ξvar] and εBint[n;ξvar]
+mains reliable in the roton regime, the universality of the                be the kinetic and interaction energy densities of “B” ob-
+HV constant is equivalent to the universality of the roton                 tained  by  using|Ψξvar⟩A  as  a  trial  wave  function.   Since
+gap at the transition.                                                     the kinetic energy operator  ˆK≡−∑i ℏ2∇2i/(2m) is iden-
+  The  model-dependent  features  show  up  in  the  short                 tical for both systems, εBK[n;ξvar]≡ A⟨Ψξvar| ˆK|Ψξvar⟩A  =
+wavelengthk≫kF  and long wavelengthk≪kF  regimes.                          εAK[n;ξvar].  The interaction energy per particle of “B” in
+The former is seen as diﬀerent degrees of ﬂatness of the                   the same trial state can be calculated using the PDF of
+plots of g(r) in the kFr≪ 1 regime (Fig. 1b).  The “pair                   “A”:
+amplitude”√g(r) obeys the two-body Schr¨odinger’s equa-                                            ∫ ∞
+tion  in  this  limit  [18]  and  directly  reﬂects  the  hardness             εBint[n;ξvar] = n2
+of  the  repulsive  core  of  the  potential.   The  long  wave-                                    0  gA(r;ξvar)VB(r;ξB) 2πr dr,     (1)
+length behavior of the models is most easily seen in the                   where VB(r;ξB) is the two-body interaction potential of
+density  wave  dispersion  plots:   while E(k) ∼ k  (zero-                 “B” and ξB  is a dimensionless coupling constant of “B”
+sound/phonon)  for  the  dipolar  and  hard-core  fermions,                (e.g.  for 2DDFG, ξB  can be taken as gd≡ mD2kF/ℏ2).
+E(k) ∼ k1/2   (plasmon)  for  2DEG.  While  the  non-                      Minimizing εB[n;ξvar]≡εBK[n;ξvar] +εBint[n;ξvar] with re-
+universality  of  the  long  wavelength  physics  may  play  a             spect to ξvar  at ﬁxed density, we obtain (a) a variational
+signiﬁcant role in the narrow critical regime (e.g.  the sta-              upper bound for the ground state energy of “B”, and (b) a
+bility of mesoscopic phases), it is immaterial as far as the               mappingφ :ξB→ξA that associates the ground states of
+thermodynamical stability of the pure phases is concerned.                 “A” with the (approximate) ground states of “B”. We refer
+  The  universal  features  of  critical  liquids  in  the  roton          to this scheme as variational mapping, and the results ob-
+regime  are  expected  to  persist  in  an  extended  neighbor-            tained using the wave functions of “A” as VMA.  Note that
+hood of the critical point, as long as the crystal correla-                only the knowledge ofgA(r;ξA) andεAK[n;ξA] is required.
+tions are strong. This statement will be examined and ver-                 Furthermore, if the microscopic interaction is a power-law
+iﬁed below, but for the moment, it can be motivated by ob-                 function, the kinetic energy density can be extracted from
+serving that in the strongly-correlated regime, the short-                 the total energy using the Virial theorem [21,22].
+range part of the interaction law (kFr ≲ 1) is eﬀectively                     The quantum HV freezing criterion allows us to the esti-
+masked by the localized exchange-correlation hole [19], i.e.               mate the freezing point of the target system “B” once the
+the  combined  eﬀects  of  Pauli  exclusion  and  short-range              variational mapping φ to the ground states of a reference
+inter-particle repulsion.  Moreover, the momentum depen-                   system is constructed:  if the freezing transition occurs at
+dence of the power-law potentials is smooth and does not                   ξAc  in the reference system, it (supposedly) fulﬁlls the HV
+vary appreciably in the roton regime while the long-range                  criterion.   Since  the  same  wave  function  is  variationally
+tails have little contribution due to screening.  As a con-                associated to the target system at ξBc ≡ φ−1(ξAc ), it will
+sequence, the dispersion of the density waves in the roton                 also satisfy the HV criterion at ξBc .
+regime is expected to have a weak dependence on the shape                     As a ﬁnal remark, we note that a necessary condition for
+of the interaction potential.                                              the applicability of the variational mapping method is the
+  A signiﬁcant fraction of the total energy results from the               convergence of the integral in Eq. (1).  For large r,gA≈ 1
+roton regime in the strongly-correlated regime due to the                  and the integral converges provided thatVB(r) falls faster
+reduced roton gap.  Therefore,  a practical application of                 than 1/r2.  If VA(r)∼ 1/rn  with n≥ 3, the solution of
+the roton universality is that the ground-state wave func-                 the two-body Schr¨odinger’s equation shows thatgA(r) and
+tions of one model will be well-suited as variational trial                its  derivatives  vanish  at r  =  0  to  all  orders.   Therefore,
+states for another model.  Such variational approaches has                 the small-r  convergence of the integral is guaranteed for
+been used earlier by two of the authors [20,21].  The qual-                all target potentials with a power-law repulsive core with
+ity of the variational results, in particular in the strongly-             ﬁnite n (hence,  excluding the hard-core gas).  Finally,  if
+correlated regime, constitutes a stringent test for the sim-               VA(r)∼  1/r, gA∼ r2  for  small r  [23]  and  convergence
+ilarity  between  the  wave  functions  of  diﬀerent  systems.             requires the repulsive core of VB  to softer than 1/r4.
+Here,  we  will  estimate  the  ground  state  energy  and  the               Variational  mapping  from  2DEG  to  2DDFG.  –
+freezing point of 2DDFG by taking the ground state wave                       The  dipolar  gas  is  assumed,  for  the  moment,  to  be
+functions of 2DEG as trial states.  The details of this pro-               single-component  and  with  an  interaction  law V (r)  =
+cedure is described in the next section.                                   D2/r3.     The  strength  of  dipolar  interactions  can  be
+
+  The  variational  mapping  method.  –    Let|Ψξ⟩A,                       parametrized  using  the  dimensionless  coupling  constant
+εAK[n;ξA]  and gA(r;ξA)  be  the  normalized  ground  state                gd≡ mD2kF/ℏ2.   We  use  ferromagnetic  2DEG  ground-
+wave function,  kinetic energy per particle,  and the PDF                  state energies from Ref. [3] and the analytical representa-
+of a reference system “A” at a ﬁxed density n.  Here, ξA                   tion of the 2DEG PDF given in Ref. [23].  Fig. 2a shows
+
+
+                                                                       p-3
+M. Babadi et al.
+
+
+                                                                            Sj¨olander scheme yields gd≈ 6 [27].
+                                                                               Quasi-2D  dipolar  Fermi  gas.  –    So  far,  we  have
+                                                                            only discussed the system of dipolar fermions in a strictly
+                                                                            2D conﬁguration.  This model can be experimentally sim-
+                                                                            ulated by optical or magnetic conﬁnement of fermionic po-
+                                                                            lar molecules [28] or magnetic atoms [29] about a plane,
+                                                                            and  polarizing  the  dipoles  perpendicular  to  the  conﬁne-
+                                                                            ment  plane  using  an  external  dc  ﬁeld.   Assuming  a  har-
+                                                                            monic conﬁning potential Utrap≈mω2zz2/2, the 2D limit
+                                                                            corresponds to the limitωz/µ→∞, whereµ is the chem-
+                                                                            ical  potential.   The  trap  frequency ωz  is  ﬁnite  in  reality
+Fig. 2:  (Color online) (a) The correlation (εc), kinetic (εkin),           and  the  2D  layer  has  a  ﬁnite  width  of  the  order  of  the
+and  total  (εtot)  energy  per  particle  of  2DDFG  in  the  units        transverse oscillator lengthaz≡ [ℏ/(mωz)]−1/2.  Provided
+εHF  =  (ℏ2πn/m)[1 + 128gd/(45π)]  [9, 22].   The  red  triangles           that ℏωz >µ, only the lowest transverse band will be pop-
+show  the  QMC  results  of  Ref.  [9],  the  black  solid  lines  are      ulated [30].  We refer to dipolar fermions in this setting as
+analytic  ﬁts.   The  green  dashed  lines  are  variational  results       quasi-2D dipolar Fermi gas (q2DDFG). Finite transverse
+based on 2DEG wave functions (VM2DEG). The cyan bar shows                   conﬁnement modiﬁes the short-range r ≲ az  behavior of
+the  WC  transition  region  as  predicted  by  QMC, gd  =  25±             the eﬀective two-body interactions, which is given by:
+3.  The gray vertical bar is the variational estimate based on                               ∫
+VM2DEG  and  the Hansen-Verlet criterion, gd  = 29± 4.  The                   VQ2D              dz dz′|φ0(z)|2|φ0(z′)|2V3Ddip(r,z−z′),   (2)
+inset plot shows the ratio of the correlation energy of VM2DEG                  dip  (r) =
+over  QMC.  (b)  The  PDF g(r)  of  2DDFG  from  QMC  (solid                where V3Ddip(r,z − z′)    =  D2(|r|2− 3z2)/|r|5   is   the
+lines) and VM2DEG (dashed lines).  The black, green, blue and
+red lines correspond to gd = 0 (Hartree-Fock), 2, 10, 20.                   dipole-dopole   interaction   in   3D   space   and φ0(z)   =
+                                                                                                    1
+                                                                            e−z2/(2a2z)/(√πaz)2 is the transverse wave function of par-
+                                                                            ticles  in  the  lowest  band.   The  analytical  expression  for
+the  variationally  obtained  energies  (green  dashed  lines)              VQ2Ddip  (r) is given in the Ref. [31] and yields:
+along with the QMC result from Ref. [9] (solid lines).  The                                {  [2D2/(√2πa3z)] ln(az/r) +O(1)  r ≲az,
+inset plots shows the fraction of the captured correlation                   VQ2D
+energy.  We ﬁnd that the 2DEG wave functions remark-                           dip  (r) =      D2/r3− 9a2z/(2r5) +O(r−7)   r &az.
+ably  represent  more  than  95%  of  the  correlation  energy                                                                                    (3)
+of  2DDFG  in  the  strongly  correlated  regime  (gd >  20).               The  much  weaker  repulsion  in  the  region r ≲ az  is  due
+The diﬀerence between the exact 2DDFG PDFs and the                          to  the  strong  anisotropy  of  dipole-dipole  interactions  in
+variationally  associated  2DEG  PDFs  (Fig.  2b)  is  barely               3D space.  When the separation between the dipoles ex-
+noticeable for large gd.  The plots of εK and εint (Fig.  2a)               ceeds az, the ideal dipole-dipole interaction is asymptoti-
+indicate that the main overestimation comes from the in-                    cally recovered.  We use the variational mapping method
+teraction energy part.  The error, however, is reduced for                  to calculate the properties of q2DDFG using 2DDFG wave
+largergd, which indicates that the small-r mismatch of the                  functions.  In light of the analysis of the previous section,
+dipolar and Coulomb potentials is masked more eﬀectively                    we  expect  the  ground  states  wave  functions  of  2DDFG
+by the correlation hole.                                                    to  comprise  a  decent  set  of  variational  trial  states  for
+  In 2DEG, the transition from the ferromagnetic liquid                     q2DDFG since the long-range behavior of the two models
+to  the  WC  phase  takes  place  at rs  =  28± 3  [4].   The               asymptotically match.
+2DEG wave functions in this interval variationally map to                      The  ground-states  of  q2DDFG  are  parametrized  by
+gd  =  28± 4  for  2DDFG,  which  we  take  as  an  estimate                two dimensionless quantities (gd, ˜az),  where  ˜az  =√naz.
+for the WC transition of 2DDFG using the HV criterion.                      Fig.  3a  shows  the  variationally  obtained  energies  along
+This estimate is remarkably close to the QMC prediction                     with  the  Hartree-Fock  result.   The  phase  diagram  as  a
+gd = 25±3 [9].  The remarkable quality of the variationally                 function of gd  and az  is obtained using the HV criterion
+obtained results in the strongly interacting regime and the                 and is shown in Fig. 3b.  We have also calculated the vari-
+decent  estimate  of  the  WC  transition  can  be  taken  as  a            ational energies using 2DEG wave functions separately for
+token of evidence for the presence of strong universal fea-                 comparison (shown as red lines in Fig. 3a).  We ﬁnd that
+tures in the strongly-correlated wave functions of the two                  both  variational  estimates  lie  remarkably  close  to  each
+models.  Our estimate of the WC transition point is also a                  other and follow the same trend as a function of gd  and
+signiﬁcant improvement over the available analytical esti-                  az. The estimated energies based on 2DEG wave functions
+mates:  the Hartree mean-ﬁeld stability criterion predicts                  consistently lie slightly above those based on 2DDFG, as
+the transition at gd≈ 0.5 [24],  inclusion of exchange ef-                  expected.
+fects result in a slight improvement gd≈ 1.4 [25, 26], and                     An interesting consequence of correlations is the quali-
+inclusion of correlation eﬀects using the Singwi-Tosi-Land-                 tatively diﬀerent dependence of the ground state energy on
+
+
+                                                                         p-4
+                                                                          Strongly correlated quasi-two-dimensional dipolar fermions
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Fig.  3:   (Color  online)  (a)  The  energy  of  quasi-2D  dipolar
+Fermi gas (q2DDFG) as a function of dipole-dipole interaction               Fig. 4: (Color online) The monopole oscillation frequency Ωmon
+strengthgd and the layer widthaz in the units ofε0≡ ℏ2πn/m.                 of  q2DDFG  in  an  isotropic  trap  at T  =  0.   The  yellow  sur-
+The  upper  surface  and  the  accompanying  black  dashed  lines           face and red lines show the mean-ﬁeld (HF) result.  The blue
+show  the  result  from  Hartree-Fock  theory,  the  lower  surface         surface and blue lines indicate the lower bound to Ωmon  once
+and the black solid lines represent the variational result using            correlations are included using the VMDFG scheme.  The upper
+2DDFG ground states, and the solid red lines show the varia-                bound is shown as black lines.  The lower and upper bounds
+tional result using 2DEG ground states.  The weak quadratic                 are obtained from ideal hydrodynamic theory and sum rules re-
+az-dependence of the variational results is a manifestation of              spectively.  Inclusion of correlations changes theaz-dependence
+the strong short-range correlations (b) The phase diagram of                of Ωmon signiﬁcantly.
+q2DDFG obtained using 2DDFG ground states and the quan-
+tum Hansen-Verlet freezing rule.  FL and WC stand for Fermi
+liquid  and  Wigner  crystal  phases.   The  dashed  lines  indicate        equation of state [33] and the energy of collective modes
+the lower and upper uncertainty bounds for the WC transition.               in  traps  [34].   Here,  we  show  that  the  eﬀects  of  strong
+The gray region in the top is where the single-band (quasi-2D)              correlations can be directly observed by measuring collec-
+limit is not applicable anymore.
+                                                                            tive  monopole  (breathing)  oscillation  frequency  Ωmon  of
+                                                                            q2DDFG in shallow traps.
+az, as compared to the Hartree-Fock theory.  Indeed, for                       We  consider  a  q2DDFG  in  a  harmonic  in-plane  trap
+small√naz, Hartree-Fock theory predicts a linear depen-                     potential Uxy   = mω20 (x2  + y2)/2,   where ω0 ≪ µ.
+dence of the total energy onaz (see the black dashed lines                  The  collective  excitations  can  be  studied  within  the  lo-
+in Fig. 3a; the exact Hartree-Fock energy expression is also                cal  density  approximation  (LDA)  scheme.   The  equilib-
+given  in  Ref.  [22]),  while  both  VM2DDFG  and  VM2DEG                  rium  state  of  the  trapped  gas  is  obtained  from  balanc-
+strongly suggest a quadratic az-dependence (see the solid                   ing  the  trap  restoring  force  and  the  pressure  gradient,
+black/red  lines  in  Fig.  3a).   In  fact,  VM2DDFG  energies             i.e. ∂rP [neq(r)] + neq(r)∂rUtrap(r)  =  0.   Here, neq(r)
+can  be  parametrized  to  an  excellent  approximation  as                 is  the  local  equilibrium  density  and P [n]  is  the  LDA
+εq2DDFG(gd,az)≈ε2DDFG(gd)− (ℏ2πn2) (c0 +c1gd)a2z/m                          pressure  functional.   At  zero  temperature,  the  pressure
+in  the  parameter  regime  5 < gd <  30  and√naz <  0.1,                   is  given  by P [n]  = ∫n0  dn′n′∂(µ[n′])/∂n′,  where µ[n]  =
+where c0  =  12.8  and c1  =  1.45  as  obtained  by  ﬁtting,               ∂(nε)/∂n is the chemical potential.  The equilibrium con-
+and ε2DDFG(gd)  is  given  in  Ref.  [9]  (cf.   Ref.  [22]  for  an        dition  yields  dneq/dr  =−mω20κ[neq]n2eqr,  where κ[n]≡
+analytical ﬁt).  The quadratic dependence of εq2DDFG  on                    n−2[∂2(nε[n])/∂2n]−1 is the compressibility, which can be
+az  can  be  understood  in  simple  terms:  for  large gd,  the            calculated from the energies presented earlier. The density
+short-range part of the eﬀective dipole-dipole interaction                  proﬁle in the trap is obtained by solving the LDA equi-
+is  masked  by  the  exchange-correlation  hole  and  the az-               librium  equation  under  the  global  particle  number  con-
+dependence of the energy results from the leading correc-                   straint, ∫ d2rneq(r) = N.  Correlations reduce the pres-
+tion to the quasi-2D interaction law in the large-r  limit,                 sure at a given density, making the gas more compressible
+which is∼ a2z/r5  (see Eq. 3).  The WC transition line is                   and resulting in a consistently smaller equilibrium radius
+parametrized as gd≈ 25 +c2na2z,, where c2 = 4.82× 102.                      of the trapped gas as compared to mean-ﬁeld theory.
+In contrast, the Hartree-Fock theory again spuriously pre-                     An exact treatment of collective oscillations at T  = 0
+dicts a linear az-dependence for the liquid stability phase                 requires solving the Landau kinetic equation which is not
+boundary [25].                                                              feasible without the knowledge of the Landau parameters.
+                                                                            Nevertheless, a lower bound to the frequency of collective
+  Experimental  observation  of  correlation  eﬀects                        oscillations  can  be  found  using  the  ideal  hydrodynamic
+in  q2DDFG.  –    A  prominent  aspect  of  experiments                     approximation.  At zero temperature, the hydrodynamical
+with ultracold quantum gases is the possibility of carrying                 description of the gas is provided by the conservation laws
+out direct and precise measurement of important quanti-                     for the mass and momentum currents, i.e. ∂tn +∂r(nv) =
+ties such as the static and dynamic structure factors [32],                 0 and m(∂tv + v·∂rv) =−n−1∂rP−∂rUtrap, where v is
+
+
+                                                                         p-5
+M. Babadi et al.
+
+
+the macroscopic velocity ﬁeld.  Linearizing these equations                  REFERENCES
+about the equilibrium state and solving for δn≡n−neq
+gives                                                                            [1]E. Wigner, Phys. Rev.    46, 10021011 (1934)
+                          [        (   δn            )]                          [2]B. Tanatar and D. M. Ceperley, Phys. Rev. B    39, 5005
+                                                                                     (1989)
+          ∂2t δn +∂r·      neq∂r      mκ[neq]n2eq         = 0.         (4)       [3]C.  Attaccalite,  S.  Moroni,  P.  Gori-Giorgi,  and  G.  B.
+                                                                                     Bachelet, Phys. Rev. Lett. 88, 256601 (2002)
+                                                                                 [4]N. D. Drummond and R. J. Needs, Phys. Rev. Lett.    102,
+The absence of dynamical Fermi surface deformations in                               126402 (2009)
+the hydrodynamic approximation (which strictly increase                          [5]D. Ceperley and B. J. Alder, Journal de Physique    C-7,
+the  sound  velocity  in  the  case  of  isotropic  repulsive  in-                   295 (1980); D. M. Ceperley and B. J. Alder, Phys. Rev.
+teractions)  implies  that  the  obtained  collective  excita-                       Lett. 45, 566 (1980)
+tion energies are strictly lower than the exact values [35].                     [6]W. R. Magro and D. M. Ceperley, Phys. Rev. Lett.    73,
+On  the  other  hand,  a  rigorous  upper  bound  is  given  by                      826829 (1994)
+(ℏΩmon)2≤m(3)                                                                    [7]W.  R.  Magro  and  D.  M.  Ceperley,  Phys.  Rev.  B     48,
+                  M/m(1)M, where m(1)M  and m(3)M  are the ﬁrst                      411417 (1993)
+and third moments of the monopole response function and                          [8]H. P. B¨uchler     et al., Phys. Rev. Lett. 98, 060404 (2007);
+can be evaluated using exact sum rules [36].  The numer-                             G. E. Astrakharchik, et al., ibid. 98, 060405 (2007); S.
+ical  method  for  solving  Eq.  (4)  and  calculating  the  re-                     H. Abedinpour, R. Asgari and M. Polini, Phys. Rev. A
+quired moments are discussed in detail in Ref. [22].  We                             86, 043601 (2012)
+calculate the mean-ﬁeld Ωmon by solving the Boltzmann-                           [9]N.  Matveeva  and  S.  Giorgini,  Phys.  Rev.  Lett.     109,
+Vlasov equation using the numerically exact method given                             200401 (2012)
+in Ref. [37].                                                                  [10]L. Xing, Phys. Rev. B      42, 84268430 (1990)
+  Fig. 4 shows the obtained results.  We notice that the                       [11]N. D. Drummond, N. R. Cooper, R. J. Needs, and G. V.
+diﬀerent az-dependence  of  the  mean-ﬁeld  vs.   correlated                         Shlyapnikov, Phys. Rev. B 83, 195429 (2011)
+                                                                               [12]B. Spivak and S. A. Kivelson, Phys. Rev. B      70, 155114
+theory pointed out earlier also persists in Ωmon.  For small                         (2004)
+values of ¯az, correlations have a tendency to decrease the                    [13]J.  Lorenzana,  C.  Castellani,  and  C.  Di  Castro,  Phys.
+frequency of oscillations as compared to the prediction of                           Rev. B 64, 235127 (2001); R. Jamei, S. Kivelson and B.
+the mean-ﬁeld theory.  This scenario is reversed, however,                           Spivak, Phys. Rev. Lett. 94, 056805 (2005)
+as ¯az  is increased.  This reversal can be understood as a                    [14]B. K. Clark, M. Casula and D. M. Ceperley, Phys. Rev.
+consequence of the weak dependence of the correlated the-                            Lett. 103, 044701 (2009)
+ory onaz in contrast to the erroneously strong dependence                      [15]S.  T.  Chui  and  K.  Esfarjani,  Europhys.  Lett.      14  361
+of the mean-ﬁeld theory.  Although the results presented                             (1991)
+here correspond to the T  = 0 limit, the correlation eﬀects                    [16]J. P. Hansen and I. R. McDonald,       Theory of Simple Liq-
+are expected to persist as long as T <TF .  Suitably large                           uids, Academic Press; 3rd edition (April 3, 2006)
+dipolar interactions for observing such strong correlation                     [17]K. J. Runge and G. V. Chester, Phys. Rev. B      38, 135162
+                                                                                     (1988)
+eﬀects are expected to be achievable in experiments with                       [18]J. C. Kimball, Phys. Rev. A      7, 1648 (1973)
+polar molecules such as KRb and NaK [28].                                      [19]Y. Wang and J. P. Perdew, Phys. Rev. B      44, 24 (1991)
+  By  modifying  the  shape  of  dipolar  interactions  using                  [20]M. M. Fogler, Phys. Rev. Lett.      94, 056405 (2005)
+microwave  ﬁelds,  a  wide  gamut  of  soft  repulsive  poten-                 [21]B.   Skinner   and   M.   M.   Fogler,   Phys.   Rev.   B       82,
+tials ranging from 1/r6 to 1/r3 is experimentally accessi-                           201306(R) (2010)
+ble [8], allowing a direct experimental test of the universal                  [22]Supplemental Materials
+behavior by directly measuring the structure factor using                      [23]P.  Gori-Giorgi,  S.  Moroni,  and  G.  B.  Bachelet,  Phys.
+Bragg spectroscopy [32].  The variational mapping method                             Rev. B 70, 115102 (2004)
+may be extended to superﬂuid and multi-component Fermi                         [24]Y. Yamaguchi, T. Sogo, T. Ito, and T. Miyakawa, Phys.
+                                                                                     Rev. A 82, 013643 (2010)
+gases,  which might be useful in investigating magnetism                       [25]M.  Babadi  and  E.  Demler,  Phys.  Rev.  B      84,  235124
+and superconductivity in electronic systems using dipolar                            (2011)
+gases as an experimental testbed.                                              [26]L.  M.  Sieberer  and  M.  A.  Baranov,  Phys.  Rev.  A      84,
+                                                                                     063633 (2011)
+  Acknowledgements.  –    The  authors  would  like  to                        [27]M. M. Parish and F. M. Marcetti, Phys. Rev. Lett.      108,
+thank  N.  Matveeva  and  S.  Giorgini  for  kindly  providing                       145304 (2012)
+us  their  QMC  data.   M.  B  and  E.  D.  acknowledge  the                   [28]S. Ospelkaus       et al., Science 327, 853 (2010); J. M. Sage
+support from Harvard-MIT CUA, DARPA OLE program,                                     et al., Phys. Rev. Lett. 94, 203001 (2005); J. Deiglmayr
+AFOSR  Quantum  Simulation  MURI,  AFOSR  MURI  on                                   et al., J. Phys.:  Conf. Ser. 264 012014 (2011); C.-H. Wu
+Ultracold Molecules.  This work was supported partially                              et al., Phys. Rev. Lett. 109, 085301 (2012)
+                                                                               [29]M. Lu, N. Q. Burdick, and B. L. Lev, Phys. Rev. Lett
+by the NSF through the University of Minnesota MRSEC                                 108, 215301 (2012)
+under Award Number DRM-0819885.  M. F. is supported                            [30]M.  Babadi  and  E.  Demler,  Phys.  Rev.  A      84,  033636
+by UCOP.                                                                             (2011)
+
+
+                                                                          p-6
+                                                                          Strongly correlated quasi-two-dimensional dipolar fermions
+
+
+ [31]S. Komenias and N. R. Cooper, Phys. Rev. A      75, 023623             where Ei is the exponential integral and 2F2 is the general-
+       (2007)                                                               ized hypergeometric function.  Expanding I(¯az) for small
+ [32]G. Veeravalli, E. Kuhnle, P. Dyke, and C. J. Vale, Phys.               ¯az, we get:
+       Rev. Lett. 101, 250403 (2008)
+ [33]K. Van Houcke       et al., Nat. Phys. 8, 366370 (2012)                      εHF/ε0 = 1 + 128gd               2gd ¯az +O(gd¯a2z).        (10)
+ [34]A. Altmeyer       et al., Phys. Rev. Lett. 98, 040401 (2007)                                    45π − 2√
+ [35]A. A. Abrikosov and I. M. Khalatnikov, Rep. Prog. Phys.                Note the linear dependence of the Hartree-Fock energy on
+       22, 329 (1959); S. Stringari, J. Low Temp. Phys. 57, 301             az.
+       (1984); A. Kolomiets, V. M. Kolomietz and S. Shlomo,                    2.  Remarks  on  the  application  of  the  variational  map-
+       Phys. Rev. C 59, 3139 (1999)                                         ping  method  to  2DDFG.     The application of the varia-
+ [36]L. Pitaevski and S. Stringari,       Bose-Einstein Condensa-           tional mapping method to 2DDFG is similar to mapping to
+       tion, International Series of Monographs on Physics, Ox-             2DEG and closely resemble the treatment given in Ref. [1].
+       ford University Press (2003)
+ [37]M.  Babadi  and  E.  Demler,  Phys.  Rev.  A      86,  063638          As mentioned in the main text,  this requires the knowl-
+       (2012)                                                               edge  of  (1)  the  kinetic  energy  density,  and  (2)  the  pair-
+                                                                            distribution  function  of  the  reference  system.   As  a  ﬁrst
+  Supplemental Materials. –                                                 step,  we  parametrize  the  FN-DMC  energies  of  2DDFG
+  1.  The eﬀective quasi-two-dimensional dipole-dipole in-                  reported in Ref. [2].  Motivated by the weak-coupling per-
+teraction.     The formal expression forVQ2D                                turbative  analysis  of  2DDFG  given  in  Ref.  [3],  and  the
+                                                   dip  (r) was given       known functional form of the energy density on gd in the
+in  the  main  text  in  the  integral  form.    The  integra-              crystal phase [2], we parametrize the 2DDFG correlation
+tion  can  be  done  analytically  and  we  ﬁnd V2Ddip(r)   =               energy using the following ansatz:
+[D2/(2√2πa3z)]v(r/az), where:
+                                                                               εc(gd)/ϵ0 = (Ag2d +Bg3d +Cg4d)[                            ]
+    v(x) =ex2/4[(2 +x2)K0(x2/4)−x2K1(x2/4)],     (5)
+                                                                                      × log    1 +                       1c1gd +c3/2g3/2    .    (11)
+and Kn(x)  denotes  the  modiﬁed  Bessel  function  of  the                                                         d    +c2g2d +c3g3d
+second kind of order n.  For small x, we ﬁnd:                               In  the  limit gd ≪   1,  the  above  ansatz  yields εc ≈
+            v(x) =−4− 2γ− 2 ln(x2/8) +O(x2),           (6)                  −Ag2d log(c1gd) +O(g5/2d   ), which is in agreement with the
+                                                                            perturbation analysis of Lu and Shlyapnikov [3], who ﬁnd
+while for large x, we obtain the asymptotic expansion:                      A =−1/4 andc1≈ 1.43.  Here, we do not ﬁx these param-
+                              [ 1                        ]                  eters and keep both as ﬁtting parameters.  Although we
+                                                                            are only concerned with the liquid phase, the above ansatz
+             v(x) = 2√2π        x3−   92x5 +O(x−7)         .            (7) also assumes the right expected form∼α/√gd +β +γgd
+                                                                            in the crystal phase [2].  Optimizing the ﬁt parameters in
+The Hartree-Fock energy density at T  = 0 can be easily                     the range gd∈ [0, 28], we ﬁnd A =−0.2511, B =−0.192,
+calculated as:                                                              C  =−0.01093, c1 = 1.492, c3/2 = 0.004919, c2 = 0.5814
+                      ∫ ∞     (                )        (  x      )         and c3  =  0.02382.   Note  that  the  optimized  values  of A
+    εHF =ε0 + 1                 1− 4J1(x)2        V2Ddip  √                 andc1 are very close to the known analytical values.  The
+                [  4   0  x           ] x2                   4πn            ﬁt quality is excellent,  with a root mean square error of
+          =ε0    1 + 128                ,                                   (8)5× 10−4.
+                       45πgdI(¯az)                                             We extract the kinetic energy density of 2DDFG from
+                                                                            its total energy density using the Virial theorem as follows:
+where ε0   =  ℏ2πn/m  in  the  kinetic  energy  of  a  non-                 the general Virial theorem due to Cottrell and Paterson [4]
+interacting  spin-polarized  2D  Fermi  gas,  and gd  and  ¯az              implies 2εK−  1N⟨∑Ni=1 ri·∂ ˆV/∂ri⟩ +𝓁∂ε/∂𝓁 = 0, where
+were deﬁned in the main text. I(¯az) can be expressed in                    ˆV  is the two-body interaction operator, N  is the number
+terms of special functions:                                                 of particles and 𝓁 is a linear dimension of the system size.
+                     (3                    )                                Strictly in 2D, dipole-dipole interaction is a homogeneous
+  I(¯az) = 5                                                                function of order−3 and the Virial term evaluates to 3εint.
+             2  2F2    [2, 2; 52, 52; 8π¯a2z                                Noting thatgd∝𝓁−1, we get 2εK +3εint = 2ε+gd∂gdε[gd].
+                                    (                           )           Using ε =εK +εint, we ﬁnally get:
+       +       458192π2 ¯a5z8√2π¯a2z Ei(8π¯a2z)− log(8π¯a2z)                                       εK =ε−gd∂gdε(gd).                       (12)
+                                       (√        )                             The pair-distribution function of 2DDFG is reported in
+     −√2 (16π¯a2z− 3)e8π¯a2z Erf           8π¯az    + 32√2π2¯a4z            Ref. [2] for several values ofgd, using which we constructed
+                                                                            an analytical representation for it in the spirit of the work
+       − 8√2 (γ− 3)π¯a2z− 24 ¯az− 3√2(e8π¯a2z− 1)],    (9)                  by  Gori-Giorgi  et  al.  [5].   We  will  report  the  technical
+                                                                            details of this procedure in a separate work.
+
+
+                                                                        p-7
+M. Babadi et al.
+
+
+                                                                             tions that remain ﬁnite on the boundary of Ω+.
+                                                                                In  the  absence  of  interactions,  we  can  ﬁnd  the  eigen-
+                                                                             functions  of   ˆG  analytically.   Here,  we  are  interested  in
+                                                                             monopole oscillations and hence, only the zero angular mo-
+                                                                             mentum solutions are needed.  The (unnormalized) eigen-
+                                                                             functions are given by:
+                                                                                          Ψ(0)n  (r) = 2F1(−n,n + 1, 1,r2/R2TF,0),         (14)
+                                                                             corresponding  to  the  eigenvalue νn   = ω0√2n(n + 1),
+
+                                                                             where n∈ N.  In the presence of interactions, the eigen-
+Fig.  5:   The  equilibrium  radius  (a)  and  density  at  the  cen-        functions can no longer be found analytically.  We ﬁnd the
+ter  of  the  trap  (b)  of  q2DDFG  at T   =  0  as  a  function  of        spectrum of  ˆG by calculating the matrix elements of  ˆG in
+˜gd  for  various  quasi-two-dimensionality  factors  (from  bottom          the non-interacting basis and diagonalizing it.  The spec-
+to  top, √2π˜az  =  0, 0.1, 0.2, 0.3, 0.4).   The  plots  are  shifted       trum  consists  of  a  single  unphysical  solution,  Ψ∼B−1eq
+up  in  0.2  increments  for  better  visibility.     The  solid  and        with eigenvalue 0.  The oscillation frequency of the lowest
+dashed  lines  correspond  to  the  correlated  and  mean-ﬁeld  re-
+                                                                   1         lying physical monopole mode, Ωmon, corresponds to the
+sults respectively.  Note that RTF,0 = (8N)1/4[ℏ/(mω0)]2  and                smallest  non-zero  eigenvalue.   We  found  that  truncating
+neq,0(0) =mω0(2N)1/2/(2πℏ2).                                                 the basis set to the ﬁrst 10 non-interacting eigenfunctions
+                                                                             yields Ωmon to a relative accuracy level of 10−6.
+  3.  q2DDFG in isotropic traps.     The equilibrium den-
+sity of the trapped gas can be obtained by solving Eq. (6)                      We  obtained  the  upper  bound  for  Ωmon  using  the  ex-
+in the main text.  For a non-interacting gas, ε[n] = ε0 =                    act  relation  between  the  moments  of  the  response  func-
+πℏ2n/m and we ﬁnd:                                                           tion,  i.e.   (ℏΩmon)2≤ m(3)M/m(1)M.   The  monopole  excita-
+                                                                             tion operator and its corresponding response functions areˆM =∑N
+                 neq,0(r) = m2ω204πℏ2  (R2TF,0−r2),               (13)       respectively.  The ﬁrst and third moments can be calcu-i=1r2i  andχM(ω) = ℏ−1∫ dteiωt⟨[  ˆM(t),  ˆM(0)⟩eq
+
+
+
+                             1                                               lated using sum rules [7]:
+where RTF,0  =  (2N)4√2 [ℏ/(mω0)]1/2  is  the  Thomas-
+Fermi radius of the cloud andN is the number of particles.                                 m(1)M =⟨0|[[  ˆM,  ˆH],  ˆM]|0⟩/2,
+In the presence of interactions, the diﬀerential equation for                              m(3)
+neq may only be solved numerically.  We arrive at a solu-                                     M =⟨0|[[[  ˆM,  ˆH],  ˆH], [ ˆH,  ˆM]|0⟩/2,           (15)
+tion forneq by ﬁrst ﬁnding upper and lower bounds to the                     where|0⟩ is the equilibrium state of the trapped gas.  A
+density at center of the trap,n0 using a direct search, and                  direct calculation using commutation relations yield:
+then solving for the functionneq(r) that satisﬁes the global                                              [4(EK +Etrap) +EV2         ] 1
+particle number constraint,∫ d2rneq(r) =N, by bisecting                                    m(3)M                                       2 ,          (16)
+the bounding interval.  Convergence within a relative error                                m(1)   = 2ω0             8Etrap
+tolerance of 10−6 is achieved usually within 20 bisections.                                  M
+  Fig. 5 shows (a) the equilibrium radius of the cloud (b)                   where:                    ∫
+the  density  at  the  center  of  the  trap.   The  plots  shows                               EK =       d2rneq(r)εK[neq(r)],
+both  the  results  based  on  Hartree-Fock  LDA  energy                                               ∫
+density  functional  [Eq.  8]  (red  dashed  lines)  and  the                                Etrap =       d2rneq(r)Utrap(r),
+correlated  energy  obtained  by  variationally  mapping  to                                           ∫
+2DDFG  (black  lines).   Correlations  make  the  gas  more
+compressible and results in (1) larger density of particles                                    EV2 =       d2rneq(r)εV2[neq(r)].              (17)
+at  the  center  of  the  trap,  and  (2)  smaller  equilibrium
+radius.                                                                      Here, εV2[n] is given by:
+
+  The  linearized  hydrodynamic  equation  for  the  density                    εV2[n] = ℏ2πn      √1         gd[n]
+                                                                                                               3
+variations (Eq. 7 in the main text) can be solved as follows.                                 m∫      8π  (4π)2 ¯az[n]3
+First, we note that the equation can be put in a self-adjoint                                                                                )
+form by changing variables to Ψ≡[mκeqn2eq]−1/2δn [6].                                      ×     xg(x;gd[n], ¯az[n])v(2)(   x√4π¯az[n]        .    (18)
+
+We  then  obtain  (∂2t  +  ˆG)Ψ  =  0,  where   ˆG  = −Beq∂r·                In  the  above  equation, v(2)(x)  = x∂xv(x) + x2∂2xv(x),
+{neq∂r[BeqΨ]} andBeq = (mκeqn2eq)−1/2.  It is easily veri-                   andgd[n] and ¯az[n] are the local dipole-dipole interaction
+ﬁed that  ˆG is self-adjoint with respect to the inner-product               strength  and  quasi-two-dimensionality.   In  Eq.  (18),  the
+⟨Ψ1|Ψ2⟩ =∫Ω+ d2r Ψ∗1(r)Ψ2(r), where Ω+ ={r :neq(r)>                          pair-distribution function is that of the 2DDFG that vari-
+0}.  Moreover,  ˆG  is a Hermitian operator on the L2 func-                  ationally maps to (gd[n], ¯az[n]).
+
+
+                                                                         p-8
+                                                                                Strongly correlated quasi-two-dimensional dipolar fermions
+
+
+REFERENCES
+
+   [1]B.   Skinner   and   M.   M.   Fogler,   Phys.   Rev.   B      82,
+        201306(R) (2010)
+   [2]N.  Matveeva  and  S.  Giorgini,  Phys.  Rev.  Lett.     109,
+        200401 (2012)
+   [3]Z.-K.  Lu  and  G.  V.  Shlyapnikov,  Phys.  Rev.  A     85,
+        023614 (2012)
+   [4]L. Cottrell and S. Paterson, Trans. Faraday Soc.    47, 233.
+        (1951)
+   [5]P.  Gori-Giorgi,  S.  Moroni,  and  G.  B.  Bachelet,  Phys.
+        Rev. B 70, 115102 (2004)
+   [6]A.  Csord´as  and  Z.  Adam,  Phys.  Rev.  A     74,  035602
+        (2006)
+   [7]L. Pitaevski and S. Stringari,     Bose-Einstein Condensa-
+        tion, International Series of Monographs on Physics, Ox-
+        ford University Press (2003)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                              p-9

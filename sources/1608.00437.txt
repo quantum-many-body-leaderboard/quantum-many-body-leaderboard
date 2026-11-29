@@ -1,0 +1,403 @@
+                                    The spin-1/2 Kagome XXZ model in a ﬁeld:
+                            competition between lattice nematic and solid orders
+
+                     Augustine Kshetrimayum,1  Thibaut Picot,2  Rom´an Or´us,1  and Didier Poilblanc2
+                           1Institute  of  Physics,  Johannes  Gutenberg  University,  55099  Mainz,  Germany
+     2Laboratoire de Physique Th´eorique,  IRSAMC, CNRS and Universit´e de Toulouse,  UPS, F-31062 Toulouse,  France
+
+                  We study numerically the spin-1/2 XXZ model in a ﬁeld on an inﬁnite Kagome lattice.  We use
+                diﬀerent algorithms based on inﬁnite Projected Entangled Pair States (iPEPS) for this, namely:  (i)
+                an approach with simplex tensors and 9-site unit cell, and (ii) an approach based on coarse-graining
+                three spins in the Kagome lattice and mapping it to a square-lattice model with local and nearest-
+                neighbor interactions, with usual PEPS tensors, 6- and 12-site unit cells.  Similarly to our previous
+                calculation at the SU(2)-symmetric point (Heisenberg Hamiltonian),  for any anisotropy from the
+                Ising limit to the XY limit, we also observe the emergence of magnetization plateaus as a function
+                of the magnetic ﬁeld,  at mz  =   13  using 6- 9- and 12-site PEPS unit cells,  and at mz  =   19,  59  and
+                7                                                                                              3×√3 solid order.
+                9  using a 9-site PEPS unit cell, the later set-up being able to accommodate√
+                We  also  ﬁnd  that,  at mz  =   13,  (lattice)  nematic  and√3×√3  VBC-order  states  are  degenerate
+                within  the  accuracy  of  the  9-site  simplex-method,  for  all  anisotropy.   The  6-  and  12-site  coarse-
+                grained PEPS methods produce almost-degenerate nematic and 1× 2 VBC-Solid orders.  We also
+                ﬁnd that, within our accuracy, the 6-site coarse-grained PEPS method gives slightly lower energies,
+                which can be explained by the larger amount of entanglement this approach can handle,  even in
+                the cases where the PEPS unit-cell is not commensurate with the expected ground state unit cell.
+                Furthermore, we do not observe chiral spin liquid behaviors at and close to the XY point, as has
+                been recently proposed.  Our results are the ﬁrst tensor network investigations of the XXZ model in a
+                ﬁeld, and reveal the subtle competition between nearby magnetic orders in numerical simulations of
+                frustrated quantum antiferromagnets, as well as the delicate interplay between energy optimization
+                and symmetry in tensor network numerical simulations.
+
+                PACS numbers:  03.65.Ud, 71.27.+a, 75.10.-b
+
+
+                    I.    INTRODUCTION                                       the model exhibits frustration, and in the presence of a
+                                                                             magnetic ﬁeld it gives rise to quantized plateaus in the
+  Frustrated  quantum  antiferromagnets  pose  some  of                      longitudinal (i.e.  along the ﬁeld) magnetization mz, be-
+the  hardest  numerical  challenges  in  condensed  matter                   ing the most prominent at mz =  13, but also possible at
+                                                                             mz  =   1              2.   The  existence,  nature  and  proper-
+physics.  This is so because, given frustration, quantum                     ties of such plateaus have been a hot topic of discussion,9,  59  and   79
+Monte Carlo is hampered by the infamous sign problem.                        with some works proposing that in the XY point (i.e.  for
+In  this  context,  the  Kagome  lattice  is  one  of  the  most             purely xx and yy interactions) the mz =  1
+famous  examples  of  frustrated  lattices  given  the  pres-                give rise to a chiral topological quantum spin liquid3.  In3  plateau may
+ence of triangles, where competing antiferromagnetic in-                     fact, even the existence of the plateau at the XY point
+teractions between nearest-neighbour spins lead to many                      is also a matter of controversy.  Moreover, it is not clear
+eigenstates  with  very  diﬀerent  structure  but  with  very                if  the mz  =   1
+similar and low energy, all of them competing to be the                      one tunes the anisotropy between the XY and the Ising3  plateau  undergoes  a  phase  transition  as
+true ground state of the system.  This makes the Kagome                      points.
+lattice  an  ideal  experimental  and  theoretical  setup  to                   In this paper we study the zero-temperature phase di-
+have  very  large  quantum  ﬂuctuations  at  low  tempera-                   agram of the above model with several methods based on
+tures, specially for spin-1/2 systems with Heisenberg-like                   inﬁnite Projected Entangled Pair States (iPEPS)4, simi-
+interactions, but also for larger spins1.                                    larly to previous studies of the Heisenberg point (θ = π
+  An important model in this context is the the spin-1/2                     In particular, we use:                                              4 )5.
+XXZ  model  in  a  ﬁeld  on  the  Kagome  lattice.   In  such
+model, an anisotropy angle θ∈ [0, π2 ] is introduced that                       (i)An  approach  with  simplex  tensors  and  9-site  unit
+distinguishes the zz interactions between nearest neigh-                            cell6.
+bours  from  the xx  and yy  ones.   For  generic  values  of
+anisotropy and ﬁeld the model has U(1) symmetry, and                           (ii)An approach based on a coarse-graining three spins
+one recovers the full SU(2) symmetry of the Heisenberg                              in the Kagome lattice and mapping it to a square-
+model at the isotropic point when the ﬁeld is absent.  The                          lattice model with local and nearest-neighbour in-
+anisotropy allows us to study the crossover from the XY                             teractions, with usual PEPS tensors, 6 and 12-site
+model  (θ  =  0)  to  the  Ising  model  (θ  = π2 ).   As  such,                    unit cells5.
+                                                                                                                                                   2
+
+                                                                                           II.    MODEL AND METHODS
+
+
+
+
+
+                                                                                                  A.    The Hamiltonian
+
+                                                                                 Here  we  consider  the  antiferromagnetic  XXZ  model
+FIG. 1:  [Color online] Diﬀerent types of order in the Kagome                for spin-1/2 in the presence of an external magnetic ﬁeld
+lattice,  following  the  classiﬁcation  from  Ref.5:  (a)  nematic,         along the z direction on the Kagome lattice.  Its Hamil-
+which breaks C6-symmetry down to C2  and is 3-fold degen-                    tonian is given by
+erate;  (b)  1× 2  VBC-Solid,  which  breaks  (i) C6-symmetry
+completely,   reﬂection-symmetry  about  one  axis,   and  (ii)                     H     =  H−h∑              Szi,                                     (1)
+translation-symmetry down to a 1× 2 unit cell; (c)√3×√3                                          (cosθ(SxiSxj  +Syi         ) + sinθSziSzj   ),
+VBC-Solid,  which  breaks  translation-symmetry  down  to  a
+√3×√3 unit cell and is 3-fold degenerate.     The ﬁrst two                       H = ∑⟨ij⟩                             iSyj
+
+structures  in  (a)  and  (b)  can  be  accommodated  in  a  6-site          where Sαi   = σαi/2  is  the  spin-1/2 αth  operator  at  site
+unit  cell,  and  (c)  in  a  9-site  unit  cell.   To  make  this  more     i, h is the magnetic ﬁeld, θ is the anisotropy angle, and
+evident, we show a possible labelling of the diﬀerent links for              the interaction is for nearest-neighbour spins. For generic
+such unit cells:  12 links for the 6-site, 18 for the 9-site.
+                                                                             values ofh andθ this Hamiltonian isU(1)-symmetric un-
+                                                                             der spin rotations around thez-axis. Diﬀerent interesting
+                                                                             points can be accessed by tuning parameter θ, namely:
+
+                                                                               (i)The Heisenberg point for  θ = π4 .
+  As  we  shall  see,  the  use  of  diﬀerent  unit  cells  pro-              (ii)The XY point for   θ = 0.
+duces diﬀerent results in the phase diagrams, depending
+on whether the magnetic structure of the phase at some                       (iii)The Ising point for   θ = π2 .
+plateaus is commensurate with the used cell.  Moreover,
+we shall also see that methods for which the structure of                      After doing an overall analysis of the phase diagram,
+some plateaus is not commensurate may produce, how-                          we  shall  focus  on  the  incompressible  phase  at  reduced
+ever, slightly lower variational energies because they are                   magnetizationmz =  13  where, in the classical Ising limit,
+able to handle a larger amount of entanglement.  In par-                     a macroscopic degeneracy occurs between all conﬁgura-
+ticular,  we  do  a  detailed  analysis  of  this  situation  for            tions  with  two  spin  up  and  one  spin  down  (for h >  0)
+the mz  = 1/3 plateau.  Our diﬀerent methods reveal a                        in every triangle8.  When a small XY (ferromagnetic or
+subtle competition between symmetry and energy in the                        antiferromagnetic) anisotropy is added, i.e.|θ− π2|≪ 1,
+model:  while the 9-site unit cell seems better-suited for                   Eq.  (1)  can  be  mapped  to  an  eﬀective  quantum  dimer
+the  expected  symmetry  properties  of  the  ground  state                  model on the dual hexagonal lattice9 whose ground-state
+in  some  parameter  regimes  such  as  the mz  =   19,  59  and             was argued to be a√3×√3 VBC-Solid10.  This result is
+7                                                                            supported by direct Quantum Monte Carlo simulations
+9  plateaus,  the  approach  based  on  the  6-site  unit  cell,             on the (non-frustrated) hard-core boson model11  equiv-
+even  if  not  favourable  from  the  symmetry  perspective,
+turns out to be able to handle more entanglement in the                      alent  to  the  ferromagnetic  XXZ  chain  given  by θ > π2 .
+wavefunction and may thus produce slightly better varia-                     Here we wish to investigate what happens away from the
+tional energies20.  We also observe a competition between                    Ising point  in this case.
+diﬀerent types of order:  (i) Valence Bond Crystal solid
+(VBC-Solid) order breaking lattice translation symmetry
+and (ii) nematic order only breakingC3-rotation symme-                                        B.    Numerical approaches
+try7.   More  speciﬁcally,  we  see  that  the  9-site  simplex-
+method  produces  degenerate  nematic  and  (√3×√3)                            Following  our  approach  in  Ref.5,  we  use  imaginary-
+VBC-Solid states21, within our accuracy, for all values of                   time evolution in order to obtain approximations of the
+the anisotropy up to the Ising point, whereas the 6- and                     ground state of the system in the thermodynamic limit.
+12-site coarse-grained PEPS methods produce almost de-                       To implement this, here we use several approaches based
+generate nematic and (1× 2) VBC-Solid states,  with a                        on inﬁnite-PEPS (or iPEPS), also similarly to what we
+slightly lower (but almost degenerate) energy than the 9-                    did in Ref.5.  On the one hand, we use an approach based
+site approach (see Fig.1for schematic diagrams of these                      on  introducing  simplex  tensors,  also  called  “Projected
+orders).   We  also  do  not  ﬁnd  any  of  the  characteristic              Entangled Simplex States” (PESS)6, where we use a 9-
+signatures of a chiral spin liquid phase in the XY point3.                   site unit cell and the so-called “simple update”12.  On the
+This paper is also the ﬁrst tensor network study of the                      other hand, we also use an approach where three spins in
+XXZ model in a ﬁeld on a Kagome lattice.                                     the Kagome lattice are mapped to a single coarse-grained
+                                                                                                                                                     3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2:  [Color online] Diﬀerent plateaus as a function of the               FIG. 3:  [Color online] Diﬀerent plateaus as a function of the
+magnetic ﬁeld h and the anisotropy angle θ, computed with                    magnetic ﬁeld h and the anisotropy angle θ, computed with
+PESS and the 9-site unit cell, for bond dimensions D = 3, 5.                 the  coarse-grained  PEPS  and  the  6-site  unit  cell,  for  bond
+                                                                             dimensions D  =  3, 5.   The  plateaus  at mz  =   19,  59  and   79
+                                                                             appear only for the 9-site cell (see Fig.2), since the 6-site cell
+8-dimensional  spin  on  the  square  lattice  while  keeping                is incommensurate with their magnetic structure.
+all interactions local, see Ref.5, and then use a standard
+PEPS  algorithm  for  the  square  lattice  with  2-site  and                cylinder, by following the procedure in, e.g, Ref.16.
+4-site square-lattice unit cells, amounting to 6-site or 12-
+site  unit  cells  in  the  original  Kagome  lattice.   We  have
+implemented this second approach both with the “sim-                                                   III.    RESULTS
+ple update” and also the so-called “fast full update”13,
+but we saw no signiﬁcant diﬀerence in our results with
+these two update schemes, so we stick to the simple up-
+date  because  it  is  more  eﬃcient.   The  approach  based                    In Fig.2and Fig.3we show the diﬀerent plateaus that
+on the coarse-grained Kagome lattice is less eﬃcient but,                    arise as a function of the external magnetic ﬁeld h and
+however, has more variational parameters, which allows                       the anisotropy angleθ, as computed with the 9-site PESS
+to handle a larger amount of entanglement in the ansatz                      and the 6-site coarse-grained PEPS. We ﬁnd that the 9-
+wavefunction.  For more speciﬁc details about these ap-                      site PESS reproduces diﬀerent plateaus at mz =   19,  13,  59
+proaches, we refer the reader to Ref.5.                                      and   79,  whereas  the  6-site  coarse-grained  PEPS  repro-
+  In all cases, our reﬁning parameter is the PEPS bond                       duces  only  the mz  =   13,  due  to  the  incommensurabil-
+dimension D,  which  controls  the  amount  of  entangle-                    ity  of  this  unit  cell  with  the  expected  magnetic  struc-
+ment in the tensor network, and which we consider up to                      ture of the other plateaus.  Concerning the ground state
+D = 5. Depending on the choice of algorithm, translation                     energy,  the  approach  based  on  the  6-site  cell  seems  to
+symmetry may be broken in diﬀerent ways, and also the                        produce  slightly  lower  values  than  the  9-site  cell.   For
+number of variational parameters may be diﬀerent.  For                       instance,  at  the    59  plateau  region  for θ   =  0.45π  we
+instance, for the PESS approach with a 9-site unit cell,                     ﬁnd that for D  = 3,  the ground state energies per site
+translation symmetry may be broken in, e.g., a√3×√3                          are e0(6− site)≈−0.520(2)  (where  in  fact  there  is  no
+superstructure.   On  the  other  hand,  the  coarse-grained                 plateau)  and e0(9− site)≈−0.519(4).   This  slight  en-
+lattice  approach  with  6-site  and  12-site  unit  cells  may              ergetic  advantage  may  be  due  to  the  larger  number  of
+break translation invariance in other ways, such as a 1×2                    variational  parameters  involved  in  the  6-site  wavefunc-
+structure.  Concerning the number of variational param-                      tion for a givenD.  However, variations beyond the third
+eters, the coarse-grained approach easily has many more                      signiﬁcant digit should be taken with care, since the rela-
+than the PESS approach (e.g.  a factor of 4 forD = 3 and                     tive diﬀerence is still very small specially in the context of
+the  6-site  unit  cell),  which  means  that  the  calculations             the several approximations involved in both algorithms,
+need more CPU time,  but they are also able to handle                        and which we control to the best of our possibilities.
+more entanglement in the wavefunction.  As in Ref.5, the                        For concreteness, in Fig.4we show the magnetization
+characterization of the phases is possible by checking the                   curve,  i.e. mz  as  a function  of the  external  ﬁeld h  ob-
+local  magnetizations  as  a  function  of  the  ﬁeld,  as  well             tained with the 6-site algorithm, for diﬀerent values of the
+as  the  link  energy  terms⟨hij⟩,  with H  = ∑⟨ij⟩hij  as                   anisotropy angle θ∈ [0,π/2].  We observe the presence
+in Eq.(1).  Expectation values and environment contrac-                      of a very prominent magnetization plateau at mz  =   13,
+tions are computed using Corner Transfer Matrices, see,                      for all the scanned values ofθ, including the XY, Heisen-
+e.g., Refs.14,15    .  Moreover, in order to check the possible              berg  and  Ising  points.   Away  from  the  Ising  point  we
+chirality of the wave-function, we compute the entangle-                     also see a jump towards the saturation value mz = 1 for
+ment spectra of the state wrapped around half an inﬁnite                     several  values  of  theta17  –  a  more  ﬁne-grained  analysis
+                                                                                                                                                          4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  4:   [Color  online]  Magnetization mz  (along  the  ﬁeld)                FIG.  5:   [Color  online]  Left-most  (h1)  and  right-most  (h2)
+as a function of the external magnetic ﬁeld h in intervals of                   values  of  the  ﬁeld  at  the mz  =   1
+∆h  =  0.1  for  values  of  the  anisotropy  angle θ∈  [0,π/2]  at             considered angles.  The width of the plateau is given by h2−3  plateau  for  the  diﬀerent
+intervals  of  ∆θ  = π/20,  computed  with  the  coarse-graining                h1.  The parameters of the simulations are the same as in (a).
+approach with bond dimensionD = 3 and a 6-site unit cell in                     At  the  Ising  point θ  = π/2  we  ﬁnd h2−h1  =  2  up  to  our
+the Kagome lattice.  Results for higher bond dimensions did                     ﬁnite-∆h resolution (∆h = 0.1), in agreement with the exact
+not change the picture signiﬁcantly.  The saturation value of                   classical result.
+the magnetization ismz = 1 (dotted line), and there is clearly
+a plateau at mz  =  13  (dotted line) for all the considered an-
+gles, including the pure XY point at θ = 0.  In this approach
+the plateaus atmz =  19,  59  and  79  are not found since their ex-
+pected magnetic structure is incommensurable with the unit
+cell.  They are, however, found with the PESS approach and
+the 9-site unit cell, see Fig.2.
+
+
+(not displayed) shows that this is indeed the case –.  The
+width of the plateau increases as we tune θ from the XY
+towards  the  Ising  point,  see  Fig.5.   Results  for  the  12-
+site algorithm are essentially identical.   Notice also that
+the 9-site PESS algorithm also ﬁnds a plateau at the XY
+point.22
+   In Fig.6we show the ground state energy per site of
+H  in  the mz  =    13  plateau  phase  as  a  function  of  the
+anisotropy angleθ, as computed with our three methods.
+We see that the 6-site approach is the one that produces
+a lower variational energy.  The diﬀerence with the 9-site                      FIG. 6:  [Color online] Comparison of the ground-state energy
+PESS is around the third digit, roughly 1%, whereas the                         per site e0 without the Zeeman term at the mz =  13  plateau
+diﬀerence with the 12-site PEPS is even smaller, around                         for  diﬀerent  values  of  the  anisotropy  angle θ∈  [0,π/2],  for
+0.1%.    As said before, these small diﬀerences should be                       diﬀerent approaches: (i) PESS with 9-site unit cell, (ii) coarse-
+taken  with  caution,  given  the  diﬀerent  approximations                     grained  PEPS  with  6-site  unit  cell,  and  (iii)  coarse-grained
+involved in the methods used.  The fact that the 9-site                         PEPS with 12-site unit cell.  The simulations are forD = 3 in
+PESS approach produces higher energy may be a conse-                            all cases.  The lowest variational energy is given by the coarse-
+                                                                                grained PEPS with 6-site unit cell. Higher bond dimensions in
+quence of the smaller number of variational parameters                          the PEPS/PESS lead to the same conclusions when compared
+in this ansatz.  The quasi-degeneracy between the 6-site                        on  equal  footing.The  insets  show  zooms  at  the  Heisenberg
+and the 12-site PEPS energies shows that a doubling of                          point θ = π/4, for which the diﬀerence is relatively big, and
+the  unit  cell  is  preferred  over  a  quadrupling.   We  have                forθ = 0.45π close to the Ising point, where the ground state
+also observed that the 9-site PESS produces degenerate                          is close to classical (in fact separable at the Ising point θ =
+nematic and VBC-Solid states (within our energy resolu-                         π/2) and therefore the energy diﬀerences are relatively small.
+tion), similar to what we found in Ref.5 at the Heisenberg
+point.  This degeneracy is very slightly lifted in the 6- and
+                                                                                                                                                      5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                              FIG. 8: [Color online] First 60 “entanglement energies” of the
+                                                                              state at themz =  13 plateau for the XY point, obtained by the
+FIG. 7:  [Color online] Magnetizations (along the ﬁeld) at ev-                6-site PEPS approach withD = 3.  The partition corresponds
+ery  site  and  link  energy  terms⟨hij⟩  at  every  link,  for  the          to half an inﬁnite cylinder with a width of 12 sites, and the
+coarse-grained approach with 6-site unit cell (6 diﬀerent sites               cylinder contraction uses a 2-site periodicity as in Ref.18.  The
+and  12  diﬀerent  links)  (left)  and  the  9-site  PESS  approach           spectrum is symmetric in the momentum k in the transverse
+(9 diﬀerent sites and 18 diﬀerent links), and bond dimension                  cylinder direction, and therefore the computed state is non-
+D  =  3,  for  several  anisotropy  angles.   Red  means  positive,           chiral.
+blue means negative, and the thickness indicates the magni-
+tude in absolute value.  We observe a clear competition be-
+tween nematic and VBC-solid orders.  For the 6-site PEPS we                   well as the link energy terms⟨hij⟩ at every diﬀerent link,
+show nematic for θ = π/10,π/4, 0.35π and 1× 2 VBC-Solid
+for θ  =  0.45π.   For  the  9-site  PESS  we  see  degenerate  ne-           for  the  6-site  PEPS  (left)  and  the  9-site  PESS  (right)
+matic and√3×√3 VBC-Solid orders for all values of θ (see                      calculations, for points in the mz  =   13  plateau and four
+text).  For illustration,  nematic (VBC-Solid) order is shown                 diﬀerent anisotropy anglesθ.  In our simulations we have
+forθ =π/4, 0.45π (θ =π/10, 0.35π).  The approximate values                    seen that,  for the 6-site PEPS approach,  for θ ≲ 0.45π
+(up to three signiﬁcant digits) of the on-site magnetizations                 the phase corresponds, according to the classiﬁcation in
+and link energy terms are as follows:  (i) for θ  = π/10:  red                Ref.5, to a nematic state, whereC6 rotation symmetry is
+link≈ 0.067, blue link≈−0.232, red dot≈ 0.653, blue dot                       broken down toC2 (3-fold degenerate).  Forθ & 0.45π we
+≈−0.309 (same within these digits for both panels); (ii) for                  obtain a VBC-Solid phase (again according to the classi-
+θ = π/4:  red link≈ 0.127, blue link≈−0.245, red dot left                     ﬁcation in Ref.5), where translation symmetry is broken
+≈  0.758,  red  dot  right≈  0.736,  blue  dot≈ −0.495  (same                 down to a 1×2 cell, and the discrete symmetriesC6 (lat-
+within  these  digits  for  both  panels  expect  for  the  red  dot);
+(iii) for θ = 0.35π:  red link≈ 0.174, blue link≈−0.242, red                  tice 6-fold rotation) andσv (reﬂexion about one axis) are
+dot≈ 0.858, blue dot≈−0.710 (same within these digits for                     fully broken.  Note that the Heisenberg pointθ =π/4 lies
+both panels); (iv) for θ = 0.45π:  red link≈ 0.237, blue link                 then within the nematic region.  Comparison with the re-
+≈−0.247, red dot≈ 0.978, blue dot≈−0.956 (same within                         sults obtained from the 9-site PESS approach is useful. In
+these digits for both panels).                                                the right panel of Fig.7we show diﬀerent orders obtained
+                                                                              in this way.  In practice we have seen that, for every pos-
+                                                                              sible θ, nematic and VBC-solid orders are degenerate in
+12-site PEPS approaches, in favor of the nematic order                        energy within our accuracy.  The structures in the ﬁgure
+for XY anisotropy, in the vicinity of the Heisenberg point                    are examples of what we obtain in some runs of the algo-
+(with a typically relative energy diﬀerence of∼ 0.1% at                       rithm.  By running the algorithm with diﬀerent random
+the  Heisenberg  point)  and  for  a  small  Ising  anisotropy,               initial  conditions,  we  get  either  a  nematic  or√3×√3
+and in favor of VBC-Solid order close to the Ising point.                     VBC-Solid state, both with the same energy.  Such a de-
+This is true even for the largest bond dimensions that we                     generacy  between  nematic  and  VBC-Solid  seems  to  be
+could reach.  It may be possible that the energy diﬀerence                    lifted slightly in the 6- and 12-site PEPS approaches.
+between these states becomes narrower in the large-size                          Finally,  in order to see possible signs of chirality,  we
+limit, thus explaining this observation.  The stability of                    have computed the entanglement spectrum of the PEPS
+one phase w.r.t. the other is assessed when systematically                    obtained from the 6-site PESS, for half an inﬁnite cylin-
+obtaining the same one in diﬀerent runs of our algorithms                     der of width 12, within the mz  =   13  plateau at the XY
+with diﬀerent initial conditions.                                             point.   Such  state  has  been  conjectured  to  be  chiral3.
+  We  next  perform  an  analysis  of  the mz  =   13  plateau                In our simulation, however, the entanglement spectrum
+with the diﬀerent algorithms.  In Fig.7we show diagram-                       is perfectly symmetric under time-reversal and therefore
+matically the longitudinal magnetizations at every site as                    not chiral, see Fig.8         23
+                                                                                                                                                       6
+
+                     IV.    CONCLUSIONS                                        which contains more adjustable parameters, slightly bias
+                                                                               the results towards a 6-site superstructure, or if this su-
+    Here we have studied the zero-temperature phase di-                        perstructure is indeed a genuine feature of the system.  In
+agram of the Kagome XXZ model in a ﬁeld and in the                             any case,  our results show a tight competition between
+thermodynamic limit using diﬀerent tensor network ap-                          nematic and VBC-Solid orders, which we ﬁnd for all val-
+proaches.     We ﬁnd diﬀerent plateau structures for the                       ues  of  the  anisotropy,  as  well  as  the  delicate  interplay
+longitudinal magnetization as a function of the ﬁeld and                       between the implementation of (lattice) symmetries and
+the  anisotropy,  depending  on  the  unit  cell  being  used.                 the  optimization  of  the  energy  in  tensor  network  algo-
+We also ﬁnd that a 6-site coarse-grained PEPS approach                         rithms.
+seems  to  produce  slightly  lower  ground  state  energies,
+probably because the larger number of available param-
+eters which allows for more entanglement in the ansatz                                                 Acknowledgments
+wavefunction, and in spite of the fact that the unit cell
+cannot accommodate the√3×√3 superstructures found
+in  other  recent  work19.   Such  small  energy  diﬀerences                      A.  K.  and  R.  O.  acknowledge  ﬁnancial  support  from
+should be considered with caution, though, given the dif-                      JGU,  as  well  as  the  University  of  Toulouse  and  the
+ferent approximation schemes involved in each method.                          CCBPP, where part of this work was performed.  Discus-
+From our results, we cannot discern if our 6-site ansatz,                      sions with Y. Iqbal and M. Ziegler are also acknowledged.
+
+
+
+
+
+
+
+ 1  S.  Yan,  D.  A.  Huse,  and  S.  R.  White,  Science,  332                   Chen, H. He, X.-Gang Wen, arXiv:1606.09639.
+   (6034):1173-1176 (2011); S. Depenbrock, I. P. McCulloch,                     2  S. Capponi, O. Derzhko, A. Honecker, A. M. Lauchli, and
+   and U. Schollw¨ock, Phys. Rev. Lett. 109, 067201 (2012);                       J. Richter, Phys. Rev. B 88, 144416 (2013); S. Nishimoto,
+   Y.  Iqbal,  F.  Becca,  S.  Sorella,  and  D.  Poilblanc,  Phys.               N. Shibata, and C. Hotta, Nat. Commun. 4, 2287 (2013).
+   Rev. B 87, 060405(R) (2013); D. Poilblanc and N. Schuch,                     3  K.  Kumar,  K.  Sun,  and  Eduardo  Fradkin,  Phys.  Rev.  B
+   Phys. Rev. B 87, 140407 (2013); D. Poilblanc, N. Schuch,                       90, 174409 (2014).
+   D. P´erez-Garc´ıa, and J. I. Cirac, Phys. Rev. B 86, 014404                  4  J. Jordan, R. Or´us, and G. Vidal, F. Verstraete, and J. I.
+   (2012); K. Hida, J. Phys. Soc. Jpn, 70:3673 (2001); A. Ho-                     Cirac, Phys. Rev. Lett. 101, 250602 (2008); J. Jordan, R.
+   necker, J. Schulenburg, and J. Richter, J. Phys.:  Condens.                    Or´us, and G. Vidal, Phys. Rev. B 79, 174515 (2009).
+   Matter 16, S749-S758 (2004); Y. Okamoto, M. Tokunaga,                        5  T. Picot, M. Ziegler, R. Or´us and D. Poilblanc, Phys. Rev.
+   H.  Yoshida,  A.  Matsuo,  K.  Kindo,  and  Z.  Hiroi,  Phys.                  B 93, 060407 (2016).
+   Rev. B 83,  180407(R) (2011);  Krishna Kumar,  Kai Sun,                      6  Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand, and
+   and Eduardo Fradkin, Phys. Rev. B 92, 094433 (2015); K.                        T. Xiang,  Phys. Rev. X 4,  011025 (2014);  H. J. Liao,  Z.
+   Hida, J. Phys. Soc. Jpn. 69(12):4003-4007, (2000); T. Liu,                     Y.  Xie,  J.  Chen,  Z.  Y.  Liu,  H.  D.  Xie,  R.  Z.  Huang,  B.
+   W. Li, A. Weichselbaum, J. von Delft, and G. Su, Phys.                         Normand, and T. Xiang, arXiv:1610.04727.
+   Rev. B 91, 060403(R) (2015); H. J. Changlani and A. M.                       7  Thibaut  Picot  and  Didier  Poilblanc,  Phys.  Rev.  B  91,
+   L¨auchli, Phys. Rev. B 91, 100407 (2015); W. Li, A. Weich-                     064415 (2015).
+   selbaum, J. von Delft, and H.-Hao Tu, Phys. Rev. B 91,                       8   G. H. Wannier, Phys. Rev. 79, 357 (1950).
+   224414 (2015);  D. Ixert,  T. Tischler,  and K. P. Schmidt,                  9  D. C. Cabra,  M. D. Grynberg,  P. C. W. Holdsworth,  A.
+   Phys. Rev. B 92, 174422 (2015); O. G¨otze, D. J. J. Farnell,                   Honecker, P. Pujol, J. Richter, D. Schmalfuß, and J. Schu-
+   R. F. Bishop, P. H. Y. Li, and J. Richter, Phys. Rev. B 84,                    lenburg, Phys. Rev. B 71, 144420 (2005).
+   224428 (2011); W. Li, S. Yang, M. Cheng, Z.-Xin Liu, and                    10  R. Moessner, S.L. Sondhi, P. Chandra, Phys. Rev. B 64,
+   H.-Hao Tu, Phys. Rev. B 89, 174411 (2014); S. Nishimoto                        144416 (2001).
+   and  M.  Nakamura,  Phys.  Rev.  B 92,  140412(R)  (2015);                  11  S. V. Isakov, S. Wessel, R. G. Melko, K. Sengupta, Yong
+   K.  Okuta,  S.  Hara,  H.  Sato,  Y.  Narumi,  and  K.  Kindo,                 Baek Kim, Phys. Rev. Lett. 97, 147202 (2006).
+   J. Phys. Soc. Jpn. 80(6):063703 (2011); T. Heng Han, J.                     12  H. C. Jiang, Z. Y. Weng, and T. Xiang, Phys. Rev. Lett.
+   S. Helton, S. Chu, D. G. Nocera, J. A. Rodriguez-Rivera,                       101, 090603 (2008).
+   C. Broholm, and Y. S. Lee, Nature, 492:  406-410 (2012);                    13  H. N. Phien, J. A. Bengua, H. D. Tuan, P. Corboz, and R.
+   D. E. Freedman, R. Chisnell, T. M. McQueen, Y. S. Lee,                         Or´us, Phys. Rev. B 92, 035142 (2015).
+   C. Payen, and D. G. Nocera, Chem. Commun., 48:64-66                         14  R. Or´us and G. Vidal, Phys. Rev. B 80, 094403 (2009);
+   (2012);  S. Hara,  H. Sato,  Y. Narumi,  J. Phys. Soc. Jpn.                 15  F. Verstraete, J. I. Cirac, and V. Murg, Adv. Phys. 57,143
+   81(7):073707 (2012). J. B. Marston and C. Zeng, J. Appl.                       (2008);  J.  I.  Cirac  and  F.  Verstraete,  J.  Phys.  A:  Math.
+   Phys. 69 (8):5962-5964, (1991); K. Yang, L. K. Warman,                         Theor. 42, 504004 (2009); R. Augusiak, F. M. Cucchietti,
+   and S. M. Girvin, Phys. Rev. Lett. 70, 2641 (1993); M. B.                      and M. Lewenstein, in Modern Theories of Many-Particle
+   Hastings, Phys. Rev. B 63, 014413 (2000);  F. Wang and                         Systems  in  Condensed  Matter  Physics,  Lect.  Not.  Phys.
+   A. Vishwanath, Phys. Rev. B 74, 174423 (2006); Y. Ran,                         843,  245-294 (2012);  J. Eisert,  Modeling and Simulation
+   M. Hermele, P. A. Lee, and Xiao-Gang Wen, Phys. Rev.                           3, 520 (2013); N. Schuch, QIP, Lecture Notes of the 44th
+   Lett. 98, 117205 (2007); R. R. P. Singh and D. A. Huse,                        IFF  Spring  School  (2013);  R.  Or´us,  Eur.  Phys.  J.  B 87,
+   Phys. Rev. B 77, 144415 (2008); G. Evenbly and G. Vidal,                       280  (2014);  R.  Or´us,  Ann.  Phys.-New  York 349  117158
+   Phys. Rev. Lett. 104,  187203 (2010). J.-Wei Mei,  J.-Yao                      (2014).
+                                                                                                                                                             7
+
+
+16  J.  I.  Cirac,  D.  Poilblanc,  N.  Schuch,  and  F.  Verstraete,             21  Notice  that  in  Ref.5  this  order  was  called  “Solid  1”,  in
+   Phys. Rev. B 83, 245134 (2011).                                                    order to distinguish it from other orders with a√3×√3
+17  J. Schulenburg, A. Honecker, J. Schnack, J. Richter, and                          unit cell at other values of the magnetization.
+   H.-J. Schmidt, Phys. Rev. Lett. 88, 167207 (2002).                             22  Note that it was suggested in Ref.9 that the plateau width
+18  R. Or´us,  T.-Chieh Wei,  O. Buerschaper,  A. Garc´ıa-Saez,                       vanishes at θ = 0.
+   Phys. Rev. Lett. 113, 257202 (2014).                                           23  As a word of caution, it is well-known that ﬁnding a gapped
+19  Daniel Huerga, Sylvain Capponi, Jorge Dukelsky, Gerardo                           chiral topological state with PEPS may actually be quite
+   Ortiz, Phys. Rev. B 94, 165124 (2016).                                             diﬃcult because of fundamental constraints of the PEPS
+20  In  fact,  the  property  that  symmetric  tensor  networks  do                   tensor network, and therefore it is also diﬃcult to get an
+   not necessarily produce better variational energies is well-                       intuition about from a numerical optimization.
+   known for tensor network methods6.

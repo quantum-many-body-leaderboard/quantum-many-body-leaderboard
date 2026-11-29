@@ -1,0 +1,601 @@
+Equation of state of atomic solid hydrogen by stochastic many-body wave
+function methods
+          Sam Azadi,1 George H. Booth,1 and Thomas D. K¨uhne2
+          1)Department  of  Physics,  King’s  College  London,  Strand,  WC2R  2LS  London,
+          United Kingdoma)
+          2)Department of Chemistry, Paderborn Center for Parallel Computing, Paderborn University, 33098 Paderborn,
+          Germany
+          (Dated:  16 October 2020)
+          We report a numerical study of the equation of state of crystalline body-centered-cubic (BCC) hydrogen, tack-
+          led with a variety of complementary many-body wave function methods.  These include continuum stochastic
+          techniques  of  ﬁxed-node  diﬀusion  and  variational  quantum  Monte  Carlo,  and  the  Hilbert  space  stochastic
+          method of full conﬁguration-interaction quantum Monte Carlo.  In addition, periodic coupled-cluster meth-
+          ods were also employed.  Each of these methods is underpinned with diﬀerent strengths and approximations,
+          but their combination in order to perform reliable extrapolation to complete basis set and supercell size limits
+          gives conﬁdence in the ﬁnal results.  The methods were found to be in good agreement for equilibrium cell
+          volumes for the system in the BCC phase, with a lattice parameter of 3.307 Bohr.
+
+
+I.    INTRODUCTION                                                         that  they  explore  the  Fermionic  conﬁguration  space  of
+                                                                           the system.  Beginning with a trial wave function, sam-
+  A stochastic description of quantum mechanics has sig-                   ples of the ground state wave function of the system are
+niﬁcant advantages in the understanding of quantum sys-                    projected onto by applying the imaginary time operator
+tems, especially when a large number of degrees of free-                   exp(−τH ).  The dominant open problem preventing the
+dom are involved.  The main advantage of this approach                     exact numerical calculation of many-electron systems by
+relies on the exploitation of well-established mathemati-                  DMC is the Fermionic sign problem,  which arises from
+cal bounds derived from probability theory and stochas-                    the  antisymmetric  nature  of  many-body  wave  function
+tic  processes  to  control  the  convergence  of  these  prop-            with respect to electron exchange.  A widespread practi-
+erties.   In  this  picture,  quantum  particles  move  along              cal solution for this problem is the so-called ﬁxed-node
+stochastic trajectories, and expectation values can be for-                (FN)  approximation22.   In  this,  a  many-electron  nodal
+mulated as ensemble averages over the space of these tra-                  surface is deﬁned as the one coinciding with that given
+jectories.  In practice, we exploit the similarity between                 by a trial many-electron wave function.  This trial state
+the Schr¨odinger equation in imaginary time, which is a                    is a function of 3N  variables and the trial nodal surface
+linear,  parabolic  partial  diﬀerential  equation,  and  the              is  the  (3N− 1)-dimensional  hypersurface  on  which  the
+diﬀusion  equation.   The  eﬃciency  of  Monte  Carlo  ap-                 function is zero, and across which the wave function am-
+proaches relies on the use of random numbers to sample                     plitude  changes  sign.   The  approximation  ensures  that
+the 3N-dimensional phase-space space of conﬁgurations,                     the hypersurface of the sampled wave function in DMC
+where N  is the number of variables1–3   .                                 coincides with that of the trial wave function. This FN al-
+  Quantum  Monte  Carlo  (QMC)  approaches  to  large,                     gorithm gives the lowest-energy many-electron state with
+ab  initio  systems  with  realistic  many-body  Hamiltoni-                the given nodal surface23, which ensures that it is a vari-
+ans  have  provided  some  of  the  most  accurate  and  reli-             ational approximation.  In principle, this approximation
+able  descriptions  of  both  Fermionic  and  Bosonic  quan-               would be exact if the applied nodal boundaries coexisted
+tum matter1,4,5     .  The most established QMC techniques                 with the exact nodal surface of the many-Fermionic wave
+include variational Monte Carlo (VMC)6,7  , and diﬀusion                   function.  In practice, however, the errors in FN DMC en-
+Monte Carlo (DMC)8,9  , have been successfully applied to                  ergies are usually about 5% of the correlation energy for
+a variety of realistic quantum materials, including chem-                  commonly used trial states.
+ical  systems10–13    ,  and  solids14–17    .   The  key  advantages         An alternative approach, to tackle the Fermionic sign
+of these QMC methods is their eﬃcient large-scale par-                     problem,  is  to  allow  the  exact  nodal  surface  to  be  an
+allelization, low scaling with system size, and predictive                 emergent property of the underlying algorithm.  Such a
+power.   At  present,  DMC  is  the  most  commonly  used                  simulation would therefore not require initial information
+QMC  technique  for  high-precision  wave  function-based                  of a trial nodal surface.  It was demonstrated that such
+predictions of material properties18–21    .  DMC works with               property can be obtained in full conﬁguration-interaction
+an ensemble of (almost) independent ’walkers’ or ’conﬁg-                   quantum Monte Carlo (FCIQMC)24–28    .  This technique
+urations’, whose stochastically realised dynamics ensures                  can be applied to Fermionic systems after projection into
+                                                                           a  discrete  basis  set  familiar  to  conventional  quantum
+                                                                           chemistry  approaches.    It  was  demonstrated  that  this
+                                                                           method  can  converge  to  capture  the  complete  correla-
+a)Electronic mail:sam.azadi@kcl.ac.uk
+                                                                           tion energy, or full conﬁguration-interaction (FCI) solu-
+                                                                                                                                                  2
+
+tion, for the given basis set.  There are a number of sim-                  and  also  supply  a  reference  for  commonly  used  mean-
+ilarities and diﬀerences between the DMC and FCIQMC                         ﬁeld approximations.  This is why we consider the ground
+approaches to stochastic realisation of quantum systems.                    state energy of the paramagnetic BCC phase of solid hy-
+Both techniques run a long-time integration of the imag-                    drogen within the density regime 1.3 < rS < 2.4, where
+inary time Schr¨odinger equation.  However, while DMC                       the  paramagnetic  phase  is  more  stable  than  antiferro-
+works  in  continuous  real  space,   FCIQMC  spans  the                    magnetic  and  ferromagnetic  states.    We  compare  our
+Hilbert  space  of  Slater  determinants.   In  DMC  walkers                FCIQMC  results  with  CC  singles-doubles  (CCSD)  cal-
+follow the diﬀusion equation, while in FCIQMC the prop-                     culations,  which  are  obtained  using  the  same  basis  set
+agation step is based on a ﬁctitious population dynamics                    and system size.  We then extend our investigation to in-
+of creation and death processes.  In DMC and FCIQMC,                        clude DMC to allow for larger system sizes and without
+the wave function is rendered by walkers representing a                     a substantial basis set dependence.  Since DMC results
+speciﬁc  conﬁguration  in  their  respective  conﬁgurations,                are not constrained by basis size, the DMC and FCIQMC
+which enables the methods to stochastically sample the                      values can not be directly compared due to their diﬀerent
+wave function without storing the exponential number of                     model assumptions.  However, by careful extrapolation of
+amplitudes in the space.  The key step of the FCIQMC                        their intrinsic model assumptions, these complementary
+algorithm, which allows the nodal structure of the wave                     descriptions  can  be  combined  to  provide  accurate  esti-
+function  to  emerge,  is  walker  annihilation.   Since  each              mates  of  the  correlation  energy  in  the  thermodynamic
+walker  has  a  deﬁned  sign  (or  phase  for  complex-valued               and complete basis set (CBS) limits.
+wave functions), if two conﬁgurations with opposite signs
+simultaneously occupy the same determinant, both walk-
+ers are deleted from the simulation.  The walker annihi-                    II.    COMPUTATIONAL METHODS
+lation  mechanism  has  also  been  explored  in  DMC  and
+Green’s function Monte Carlo29,30    .                                         We   brieﬂy   describe   the   FCIQMC   and   DMC   ap-
+  Solving   realistic   many-body   Hamiltonians   is   the                 proaches.   Both  methods  have  been  presented  in  more
+main  challenge  in  condensed  matter  physics  and  quan-                 detail  in  previous  works5,24,71      ,  but  less  often  alongside
+tum  chemistry.    Traditional  quantum  chemical  meth-                    each other.
+ods,   including   coupled-cluster   (CC)   theory31–36       and
+conﬁguration-interaction37, have been developed for solv-                   A.    FCIQMC Method
+ing the Schr¨odinger equation, primarily for chemical sys-
+tems described by a given one-particle basis set.  These
+approaches  truncate  the  wave  function  to  a  speciﬁc                      In FCIQMC, we ﬁrst choose a basis of 2M one-particle
+ansatz, which can be relaxed to deﬁne a systematic hier-                    spin-orbitals φn, from which the space of all possible N-
+archy of approximations to exactness.  Due to the com-                      electron determinants can be constructed via
+putational complexity of these quantum chemical meth-                                     Di =Di1,...,iN  =    1√
+ods,  applying  this  systematic  hierarchy  of  methods  for                                                     N!|φi1···φin|
+extended  systems  and  solids  is  in  its  early  stages  of                                          ⏐⏐⏐⏐⏐⏐⏐φi1(r1) ··· φi1(rN)⏐⏐⏐⏐⏐⏐⏐
+research38–44    .   The  application  of  FCIQMC  to  realistic                                          φi2(r1) ··· φi2(rN)
+solids also demonstrated a promising route for providing                                      =    1√N!     ···  ···  ···            .            (1)
+reference ground state many-electron energies to bench-                                                  φiN (r1) ··· φiN (rN)
+mark  quantum-chemical  techniques,  including  the  CC
+ansatz.  On the other hand, many alternate approaches                       With  this  set  of  determinants  as  an N-body  basis,  the
+for dealing with the high dimensionality of real extended                   wave function can be expanded as
+systems have been developed, including local truncation,
+single-particle  Green’s  function  methods,  novel  Monte                                            |Ψ⟩ =∑ci|Di⟩,                           (2)
+Carlo algorithms, and embedding techniques, all of which
+also  beneﬁt  from  comparison  to  higher  accuracy  ap-                   with the optimal coeﬃcients ci being the ones that vari-
+proaches rather than experiment16,45–49        .                            ationally minimise
+  In this work, we compute the equation of state (EOS)
+of  atomic  solid  hydrogen  in  the  body  centered  cubic                                         E(ci) =⟨Ψ|ˆH|Ψ⟩⟨Ψ|Ψ⟩ .                         (3)
+(BCC) lattice using CC, FCIQMC and DMC techniques.
+Studying the BCC phase of solid hydrogen is critical to                     These coeﬃcients are found from the solution of the ma-
+understand the origin of metallic magnetism for this sys-                   trix eigenvalue problem
+tem.  Many theoretical and numerical investigations have                                            ∑
+concentrated on this atomic phase of solid hydrogen50–60    .                                           Hijcj =EFCI0  ci,                        (4)
+Despite  the  fact  that  at  low  densities  the  BCC  atomic                                       j
+phase is not the most stable structure of solid hydrogen55,
+investigations on this simple but realistic system can pro-                 where Hij =⟨Di|H|Dj⟩.  This FCI approach captures all
+vide qualitative insights into metal-insulator transitions,                 possible  correlation  energy  within  the  basis  of  orbitals,
+                                                                                                                                                  3
+
+and  is  therefore  in  principle  systematically  improvable               step error.  The energy can be extracted as
+as the basis is enlarged, albeit at exponential cost.  Due                                                (      )
+to  the  basis  incompleteness  error,  the  calculated  total                                      ⟨exp   −t ˆH   D0| ˆH|D0⟩
+energies are therefore often higher than FN-DMC ener-                                     E(t) =           (       )                            (7)
+gies, but cancellation of errors is in general more reliable                                          ⟨exp   −t ˆH   D0|D0⟩
+in appropriately optimized quantum chemical basis sets.                                                           cj(t)⟨Dj| ˆH|D0⟩
+However, the total number of determinants increases ex-                                          =EHF +∑
+ponentially with system and basis size, hence the appeal                                                      j⁄=0       c0(t)                     (8)
+of a stochastic approach which can deal with such high-
+dimensional spaces.                                                                              =EHF +⟨∑j⁄=0qj(t)Hj0⟩
+  The FCIQMC algorithm converges to the FCI (lowest                                                                ⟨q0(t)⟩   ,                 (9)
+energy)  eigenvector  of  the  FCI  matrix  eigenproblem  of                where|D0⟩ represents a trial state61,62    .
+Eq.4, via the solution of the imaginary-time Schr¨odinger                      In keeping with all general Fermionic QMC techniques,
+equation.  The master equation governing the stochastic                     there is also a sign problem that aﬄicts FCIQMC63.  In
+walker dynamics is given by                                                 order to ensure that the annihilation is suﬃcient in or-
+                                                                            der to allow the exact nodal structure of the FCI wave
+           dci(t)                                                           function to emerge, the number of walkers must be large
+             dt    =−∑[Hij− (EHF +S)δij]cj(t)                               enough, and while this number is generally much smaller
+                          j                                                 than  the  dimensionality  of  the  entire  Hilbert  space,  it
+                   =−∑(Kij−Sδij)cj(t).                      (5)             still  grows  exponentially  with  system  size.   To  reduce
+                          j                                                 the  number  of  walkers  required  for  high  accuracy,  the
+                                                                            FCIQMC  algorithm  can  be  improved  with  the  ‘initia-
+                                                                            tor’ approximation26.  Initiator FCIQMC is a systemati-
+The amplitude of each determinant is then coarse-grained                    cally improvable approximation25,27    , whereby the deter-
+with a variable resolution, with the vast majority of am-                   minants are divided into two classes, labelled ‘initiator’
+plitudes then represented at any single FCIQMC itera-                       and ‘non-initiator’.  Initiator determinants are allowed to
+tion by a zero amplitude.  By representing the wave func-                   create  new  walkers  on  unoccupied  determinants.   How-
+tion at any single iteration just by the walkers (necessar-                 ever non-initiator determinants are only allowed to cre-
+ily  with  non-zero  weights)  rather  than  the  amplitudes,               ate new walkers on already occupied determinants.  The
+there  is  a  signiﬁcant  compression  of  the  wave  function              label of initiator or non-initiator is chosen depending on
+storage requirement to describe this snapshot of the wave                   the  current  population  of  walkers  on  any  determinant,
+function,  which  is  formally  decoupled  from  the  size  of              with  the  threshold nadd  used  to  determine  this  label.
+the  underlying  Hilbert  space.   The  success  of  the  algo-             This  dynamic  adaptation  helps  the  walker  population
+rithm therefore relies on the ability to perform this com-                  to  stabilize  a  sign  structure  at  far  lower  walker  num-
+pression, whilst maintaining a faithful realisation of the                  bers, at the cost of introducing a small systematic error.
+state, ultimately exploiting its inherent sparsity aﬀorded                  This error can be systematically reduced as the number
+by  the  choice  of  representation.   The  (signed)  popula-               of walkers is increased, which enlarges the set of initia-
+tion  of  walkers  then  sample  the  conﬁguration  space qi,               tors.   Other  adaptations  in  recent  years  have  also  im-
+updating  each  iteration  depending  on  a  choice  of  time               proved the accuracy and scope of the method, including
+step ∆t,  through a series of ‘spawning’ steps onto con-                    the computation of excited states64,65    , unbiased molecu-
+nected conﬁgurations and ‘death’ steps, which generally                     lar properties66–68     and its use as a solver within an active
+reduce the local population of walkers.  These spawning                     space framework69,70    .
+and death steps stochastically update the amplitude on
+a determinant via
+                                                                            B.    Diﬀusion Monte Carlo
+
+           q(n+1)i        =q(n)i − ∆t∑(Kij−Sδi,j)q(n)j ,         (6)           The   DMC   method   is   a   stochastic   technique   for
+                                    j                                       many-electron   systems   with   a   much   longer   history
+                                                                            than  FCIQMC.  Any  solution  of  the  time-dependent
+where qi  is  the  random  variable  denoting  the  instanta-               Schr¨odinger equation can be expanded in the eigenfunc-
+neous  walker  population  on  conﬁguration|Di⟩.   These                    tions of the Hamiltonian Φn(R), i.e.
+walker  dynamics  are  not  dissimilar  to  a  ﬁrst-order  ap-
+proximation to those of DMC, where the propagator is˜G =I− (H−SI)∆t instead ofG = exp(−(H−SI)∆t),Ψ(R,τ) = ΣncnΦn(R) exp(−Enτ),          (10)
+
+but without importance sampling and the FN approxi-                         where En  is  the  eigenvalue  corresponding  to  Φn  and
+mation.  As long as ∆t≤ 2/(Emax−S), FCIQMC will                             τ    = it.      One   can   ﬁnd   that   Ψ(R,τ → ∞) ≃
+formally yield the exact ground sate without any time-                      c0Φ0(R) exp(−E0τ), which is proportional to the ground
+                                                                                                                                                 4
+
+state wave function.  In principle, the Schr¨odinger equa-                  C.    Simulation setup
+tion can be solved by propagating an arbitrary wave func-
+tion in imaginary time for long enough.  This propagation                     FCIQMC   calculations   were   performed   using   the
+can be seen in the diﬀerential form of the imaginary-time                   NECI75  package.   The  periodic  Hartree-Fock  (HF)  cal-
+Schr¨odinger equation                                                       culations,  from  which  the  single  particle  orbitals  were
+                                                                            extracted, and CCSD simulations were carried out using
+             −1                                                             PySCF76,77      with  norm-conserving  pseudopotentials78.
+                2∇2Ψ(R,τ) + [V (R)−ET ]Ψ(R,τ)                               Gaussian  basis  sets  of  SZV,  DZVP,  and  TZVP  quality
+                                                                            were used for all basis set-based calculations79, with den-
+          =− ∂∂τ Ψ(R,τ),                                            (11)    sity ﬁtting employed in the computation of two-electron
+                                                                            matrix  elements.   For  the  FCIQMC  simulations,  up  to
+                                                                            1.5× 108 walkers were used for the most demanding cal-
+where∇2  =  Σi∇2i  acts  over  all  coordinates  within  the                culations, at lower densities and larger simulation cells75.
+vector R, whereas ET  is a constant energy oﬀset.  This                       Our VMC and DMC calculations were performed using
+equation is equivalent to a diﬀusion equation,  in which                    the CASINO QMC package73 and a trial wave function of
+Ψ(R) represents the density of particles at point R.  The                   the Slater-Jastrow form was employed.  The one-electron
+particles diﬀuse with a diﬀusion coeﬃcientD = 1/2, and                      orbitals deﬁning the Slater determinant, were extracted
+are absorbed with rate V (R)−ET .  Assuming Ψ(R,τ)                          from  density  functional  theory  (DFT)  calculations  us-
+is  a  probability  density,  we  distribute  an  initial  set  of          ing  the  Quantum  Espresso  code81,  with  a  DFT  plane-
+walkers with probability density given by Ψ(R,τ).  The                      wave cutoﬀ of 5, 000 eV. The norm-conserving DFT pseu-
+walkers then diﬀuse and can be removed or created ac-                       dopotential with the Perdew-Zunger parameterization82
+cordingly.  This can be simulated via a stochastic process,                 of the local density approximation was used for our DFT,
+whereby in the limit τ→∞, the walkers would be dis-                         VMC and DMC calculations.  The Jastrow term J(R),
+tributed according to the ground sate wave function.                        which  captures  most  of  the  dynamical  correlation  be-
+  For a Fermionic system,  a wave function Ψ(R) must                        tween  electrons  is  a  positive,  symmetric,  explicit  func-
+have both positive and negative regions to be antisym-                      tion  of  interparticle  distances  and  consisted  of  polyno-
+metric with respect to particle exchange.  Hence, it can                    mial one-body electron-nucleus (en), two-body electron-
+not  be  used  as  a  probability  density.    This  problem                electron  (ee),  and  three-body  electron-electron-nucleus
+can be overcome by using a guiding function f(R,τ) =                        (een)  terms.    Whereas  the  parameters  of  the  Jastrow
+ΨT (R)Ψ(R,τ).  Provided ΨT (R) and Ψ(R,τ) have the                          were  optimized  by  variance  minimization  at  the  VMC
+same  nodal  surface, f(R,τ)  has  the  same  sign  over  all               level84,85    ,  the Slater determinant was taken from DFT,
+conﬁguration  space,  and  can  be  interpreted  as  a  prob-               but  not  reoptimized.   The  main  approximation  in  the
+ability distribution function.  By multiplying both sides                   DMC results is the FN approximation, which can be im-
+of  the  imaginary-time  Schr¨odinger  equation  by  ΨT ,  we               proved by including backﬂow transformation in the trial
+obtain                                                                      wave function86.  The BCC unit cell, which was used to
+                                                                            build a supercell for all calculations, includes two hydro-
+                                                                            gen atoms located at the corner and centre of the cell that
+         −∂f                                                                were ﬁxed for all the investigated densities and only the
+            ∂τ  =−12∇2f +∇· [fv] + [EL−ET ]f,     (12)                      lattice parameter was changed for each rS.  To minimize
+                                                                            the time-step error, a small time step of τ  = 0.005 a.u.
+where   v(R)    = ∇ΨT (R)/ΨT (R)   and EL(R)    =                           was used in all the DMC simulations.
+ˆHΨT (R)/ΨT (R).  If we consider f  as a probability dis-
+tribution,  this  equation  is  the  Fokker-Planck  equation                III.    RESULTS AND DISCUSSION
+describing the diﬀusion of non-interacting classical par-
+ticles,  with  an  imposed  drift  velocity  v(R,τ)  and  ab-
+sorption coeﬃcient [EL(R)−ET ].  We can therefore dis-                      A.    FCIQMC and CCSD
+tribute a set of particles according to an initial distribu-
+tion f(R, 0) =|ΨT (R)|2, and let them evolve according                        We  ﬁrst  consider  the  convergence  of  the  FCIQMC
+to the Fokker-Planck equation.  In the limit of τ→∞,                        correlation  energy  in  a  restricted  simulation  cell.   This
+the walkers will be distributed according to the minimal                    is  given  in  Fig.1,  where  representative  convergence  of
+energy wave function with the same nodal surface as the                     the BCC crystalline hydrogen for two densities is given
+trial wave function72.  The quality of the nodal surface                    within a DZVP basis and a simulation cell of 16 hydro-
+of the trial wave function therefore determines the error                   gen atoms and 80 orbitals.  The total number of walkers
+of  DMC  in  an  uncontrolled  way.   In  practice,  the  trial             in the calculation for each unit cell volume was grown in
+wave  function  is  optimised  by  VMC  before  being  used                 stages, to check the convergence of the energy estimator.
+in  DMC.  Generally,  lower  VMC  energy  imply  a  better                  The number of walkers required to achieve convergence
+nodal surface73,74    .  Further details of the implementation              with respect to the initiator error varied between the cell
+of the DMC algorithm are discussed in Ref.73.                               sizes, from 40 million walkers at compressed geometries,
+                                                                                                                                                    5
+
+                                                                                                  rS       ESZVtot     EDZV Ptot
+                                                                                                1.3956   -0.4875(1)   -0.5135(1)
+                                                                                                1.6282   -0.5038(1)   -0.5271(1)
+                                                                                                1.8608   -0.5046(2)   -0.5203(1)
+                                                                                                2.0935   -0.5011(1)   -0.5121(1)
+                                                                                                2.3261   -0.4998(1)   -0.5016(1)
+
+                                                                             TABLE  I.   FCIQMC  total  energy  in  Ha/atom  as  obtained
+                                                                             by SZV, and DZVP basis sets at diﬀerent densities rS.  The
+                                                                             simulation cell includes 16 hydrogen atoms.  Parentheses de-
+                                                                             note the stochastic error in the last digit as obtained from a
+                                                                             blocking analysis.
+
+                                                                                       rS      ESZVtot     EDZV Ptot   ETZV Ptot    ECBStot
+                                                                                    1.3956   -0.487386    -0.513529   -0.513879   -0.513983
+                                                                                    1.6282   -0.502846    -0.524253   -0.524793   -0.524867
+                                                                                    1.8608   -0.502244    -0.518626   -0.519386   -0.519429
+FIG. 1.   (Colour online) Convergence of the FCIQMC corre-                          2.0935   -0.496091    -0.508172   -0.509355   -0.509403
+lation energy per atom with respect to the number of itera-                         2.3261   -0.489972    -0.498029   -0.499688   -0.499938
+
+tions.  The simulation cell consists of 16 hydrogen atoms using              TABLE II.  CCSD total energies in Ha/atom, obtained using
+a DZVP basis set and 80 orbitals for two representative den-                 SZV, DZVP, and TZVP basis sets at diﬀerent densities rS.
+sities.  Walker number and simulation length were determined                 In the ﬁnal column, the CCSD total energies extrapolated to
+in order to surpass mHa/atom precision, which eventually re-                 CBS limit (ECBStot   ) is shown.  The primitive cell includes two
+sults in 50 million walkers. This maximum walker number was                  hydrogen atoms, sampled with a 2 × 2 × 2 k-point grid.
+reached for thers = 1.3956 calculation at iteration 5.1 × 106,
+while for the rs = 1.6282 calculation, the walker population
+was grown to 55 million walkers until iteration 5.0 × 106, at                FCIQMC-DZVP (TableI) with the corresponding CCSD
+which point the initiator error was considered converged, and
+statistics were accumulated.                                                 energies (TableII) in the same basis set can quantify the
+                                                                             systematic  error  in  the  latter.   The  close  agreement  of
+                                                                             these  results  shows  the  ability  of  CCSD  to  recover  the
+to  150  million  walkers  for  more  expanded  geometries,                  dominant correlated physics in this system, in particular
+where stronger static correlation eﬀects are expected to                     for smallrS values, and underlines the potential of a com-
+be prevalent.  Remaining systematic errors are expected                      posite scheme which will be used later, where the lower-
+to  be  sub-mHa  per  atom,  resulting  in  conﬁdence  in  its               cost CCSD can be used to correct the FCIQMC results
+ability to benchmark other approaches at these restricted                    to  account  for  the  eﬀect  of  remaining  basis  set  incom-
+cell and basis sizes.                                                        pleteness  (or  alternatively,  for  the  FCIQMC  to  correct
+  We  also  consider  the  convergence  of  the  energy  with                for static correlation errors in the CCSD).
+respect to the basis set size, considering both the DZVP                        From  these  results,  we  can  now  obtain  the  EOS  of
+(with  5  orbitals  per  atom)  and  the  smaller  SZV  basis                BCC  atomic  hydrogen  for  these  methods,  both  for  ﬁ-
+(with only one basis functions per atom).  TableIgives                       nite  basis  sets,  and  also  for  extrapolated  basis  results,
+the corresponding FCIQMC energies of the system at dif-                      within  2× 2× 2  simulation  cells.    This  is  shown  in
+ferent densities within a statistical uncertainty of around                  Fig.2for  the  FCIQMC  and  CCSD  methods,  respec-
+0.1  mH/atom  from  a  blocking  analysis,  with  likely  re-                tively.  Agreement between these two methods is excel-
+maining systematic error also sub-mH/atom, giving con-                       lent  at  higher  densities,  where  the  single-reference  na-
+ﬁdence  in  the  ability  of  the  FCIQMC  to  be  used  as  a               ture  of  the  CCSD  ansatz  is  expected  to  perform  well.
+ﬁnite-basis  benchmark.    We  compare  these  results  to                   Around the equilibrium cell volumes, atrS = 1.6282 and
+those of CCSD, obtained using the pyscf simulation pack-                     rS  =  1.8608  a.u,  the  diﬀerence  between  FCIQMC-SZV
+age.   TableIIgives  the  CCSD  energies  of  BCC  atomic                    and CCSD-SZV energies are -0.97, and -2.4 mHa/atom,
+hydrogen with two atoms per primitive unit cell, which                       respectively.  However, for expanded cell volumes, at the
+were obtained using SZV, DZVP, and larger TZVP basis                         rS  =  2.3261  a.u.,  the  correlation  energy  captured  by
+sets and a 2× 2× 2 k-point mesh, at diﬀerent densities.                      FCIQMC  increases  signiﬁcantly  over  the  CCSD  results
+The CCSD total energy at the CBS limit are also given                        for both basis sizes, with the FCIQMC-SZV energy being
+by a three-point extrapolation of the HF energy (ECBSHF  )                   9.8 mHa/atom lower than the CCSD-SZV value.  This is
+via a exponential form, as well as the CCSD correlation                      anticipated, due to the increasing levels of stronger cor-
+energy  (∆ECBSCCSD),  via  the  standard  two-point  (DZVP                   relation eﬀects present in the system, as evidenced by the
+and TZVP) inverse-cubic form to the complete basis set                       increasingly multiconﬁgurational nature of the FCIQMC
+(CBS) limit87–89    .  The values of the CCSD total energy                   calculations.
+in the CBS limit given byECBStot    =ECBSHF   +∆ECBSCCSD are                    Using the larger DZVP basis set introduces a major en-
+reported in TableIIas a function of    rS.  Comparing the                    ergy gain within the FCIQMC and CCSD calculations.
+                                                                                                                                                 6
+
+                                                                               Trial state                VMC        Variance        DMC
+                                                                               Slater                  -0.47194(5)    3.01(2)     -0.50715(1)
+                                                                               Slater+2bJ              -0.50101(3)   0.6990(9)   -0.507470(6)
+                                                                               Slater+2,1bJ            -0.50110(3)    0.698(3)   -0.507471(9)
+                                                                               Slater+2,1,3bJ          -0.50118(3)    0.719(2)   -0.507473(6)
+                                                                               Slater+BF               -0.46487(7)     4.4(1)     -0.50795(3)
+                                                                               Slater+1,2,3bJ+BF       -0.50429(3)   0.6244(8)    -0.50851(1)
+
+                                                                            TABLE  III.   VMC  and  DMC  energies  of  BCC  atomic  hy-
+                                                                            drogen  at rS  =  1.3956  a.u.   in  a  supercell  made  of  16  hy-
+                                                                            drogen  atoms.    The  energies  for  diﬀerent  trial  wave  func-
+                                                                            tions,  given  as  a  Slater  determinant  without  Jastrow  term,
+                                                                            Slater determinant with two-body Jastrow (Slater+2bJ), with
+                                                                            two-  and  one-body  Jastrow  (Slater+2,1bJ),  and  with  two-,
+                                                                            one,  and three-body Jastrow (Slater+2,1,3bJ), Slater deter-
+                                                                            minant with only Backﬂow (Slater+BF), as well as with Back-
+                                                                            ﬂow and Jastrow including one-, two-, and three-body terms
+                                                                            (Slater+1,2,3bJ+BF).
+FIG. 2.   Total energy per atom obtained by CCSD with SZV,
+DZVP, TZVP basis sets and at CBS limit, and FCIQMC with
+SZV, and DZVP basis sets, as the unit cell volume is varied.                the accuracy of the DMC is almost independent of the
+The  same  supercell  of  16  hydrogen  atoms  was  used  for  our          ﬂexibility aﬀorded by the Jastrow component of the trial
+CCSD and FCIQMC simulations.                                                wave function, which does not aﬀect the nodal structure.
+                                                                            Other systematic errors in DMC, such as time-step errors
+At  the  equilibrium  cell  volume,  the  diﬀerence  between                or  non-local  pseudopotential  errors  can  be  aﬀected  by
+FCIQMC-DZVP and FCIQMC-SZV is 23.3 mHa/atom.                                the quality of the Jastrow component, with these results
+Once again, the agreement between FCIQMC and CCSD                           demonstrating that these errors are small.  This suggests
+at compressed cells is excellent, with the agreement get-                   that  while  the  importance  of  the  two-body  Jastrow  is
+ting  worse  as  the  cell  expands.    However,  using  the                signiﬁcant for the VMC energies, it may be more eﬃcient
+larger basis set, the discrepancy between the CCSD and                      to consider a trial wave function for DMC that has not
+FCIQMC values for more expanded geometries is much                          included the 2-body Jastrow terms, which can result is a
+smaller, pointing to an overestimation of the relative im-                  substantial speedup in the calculation.
+portance of strong correlation eﬀects in small basis sets,                    The  1-body  Jastrow  terms  are  also  found  to  be  neg-
+while larger basis sets are able to more eﬀectively screen                  ligible in this system, with the 3-body terms also found
+these strong correlations.  This improved description of                    to be less important to the DMC energy than the inclu-
+the  screening  available  in  the  larger  basis  results  in  a           sion of backﬂow correlations.  It is found that the back-
+qualitatively  diﬀerent  shape  to  the  EOS,  reducing  the                ﬂow reduces the DMC energy by 0.8 mHa/atom, which
+compressibility of the system, and predicting an equilib-                   is more than twice the energy gain originating from the
+rium volume ofrS = 1.6282 a.u., corresponding to a BCC                      inclusion of the 2-body Jastrow. The importance of back-
+lattice parameter of 3.307 Bohr.                                            ﬂow in high-density matter has been seen before, where
+  We were also able to conduct CCSD calculations using                      in the homogeneous three-dimensional electron gas with
+the more complete TZVP basis set.  Employing this in-                       rS <  5  the  eﬀects  of  backﬂow  were  found  to  dominate
+creased basis did not qualitatively change the EOS, with                    over those introduced by three-body correlations91.  In-
+the energies only deviating from those using the DZVP                       deed, for this pure hydrogen system, the inclusion of all
+basis by just over 1 mHa/atom across all considered den-                    Jastrow terms and backﬂow transformation into the wave
+sities.  Furthermore, extrapolating the CCSD energies to                    function results in only a∼1.36 mHa/atom improvement
+CBS limit marginally lowers the total energies compared                     in the DMC total energy compared to just using a sin-
+to the CCSD-TZVP results, with this incompleteness be-                      gle  Slater  determinant  trial  state.   This  energy  gain  is
+ing  more  notable  at  larger  cell  volumes.   However,  the              smaller than what is generally known as chemical accu-
+DZVP basis is still found to be accurate for all cell sizes.                racy,  and so is unlikely to be worthwhile in general for
+                                                                            pure hydrogen systems.
+                                                                              The   comparison   of   DMC,   FCIQMC-DZVP,   and
+                                                                            CCSD-CBS energies in this reduced 16 atom simulation
+B.    Diﬀusion Monte Carlo                                                  cell  are  shown  in  Fig.3.   We  ﬁnd  a  qualitative  diﬀer-
+                                                                            ence  between  the  Fock  space  approaches  of  FCIQMC
+                                                                            and CCSD compared to the real-space DMC approach.
+  The  results  of  our  VMC  and  DMC  calculations  at  a                 The former methods exhibit a sharper minimum around
+cell volume of rs = 1.3956 a.u.  with 16 atoms are shown                    rS  = 1.6 a.u.,  while the DMC EOS has a shallow min-
+in Table.III. These show that the dominant error in the                     imum in the density window of 1.6 < rS < 1.86.  This
+DMC  values  derives  from  the  FN  approximation,  since                  discrepancy is not due to basis set or strong correlation
+                                                                                                                                                    7
+
+                                                                                  rS/a.u.     ECCSD,∞  σCCSD             EDMC,∞   σDMC
+                                                                                   1.3956    -0.48117(1)  0.135(3)     -0.50827(5)  0.145(7)
+                                                                                   1.6282   -0.492595(9)  0.121(3)     -0.52315(2)  0.111(4)
+                                                                                   1.8608   -0.488757(9)  0.124(3)     -0.520355(6)  0.048(3)
+                                                                                   2.0935   -0.470905(1)  0.008(1)     -0.515105(6)  0.049(2)
+                                                                                   2.3261    -0.46240(1)  0.165(4)     -0.504769(5)  0.040(2)
+
+                                                                             TABLE   IV.     Extrapolated   thermodynamic   limit   CCSD
+                                                                             (ECCSD,∞)  and  DMC  (EDMC,∞)  energies  and  their  corre-
+                                                                             sponding  standard  deviations σ  of  the  ﬁt,  for  each  density.
+                                                                             The  CCSD  energies  are  extrapolated  from  results  using  a
+                                                                             SZV  basis  set,  whereas  the  DMC  energies  are  obtained  us-
+                                                                             ing  a  Slater+2,1bJ  trial  wave  function.   All  energies  are  in
+                                                                             Ha/atom, and the number in parentheses provides the vari-
+                                                                             ance of the parameter estimate.
+
+
+
+FIG. 3.    (Colour online) FCIQMC-DZVP, CCSD-CBS, and                        the CCSD-SZV calculations, the E0,∞  value is approxi-
+DMC energies as function of rS.  The same 2 × 2 × 2 super-                   mated to be the HF energy of the system for that density,
+cell size (16 hydrogen atoms) was used for all three methods.                obtained using an 8× 8× 8 k-point mesh.  For the DMC
+The statistical errors within the DMC energies is ∼ 5 × 10−6                 extrapolation, the local density approximation was used
+Ha/atom.                                                                     with a 24× 24× 24 k-point mesh to obtain E0,∞.
+                                                                                The  top  panel  of  Fig.4shows  CCSD-SZV  energies,
+eﬀects,  but  rather  the  diﬀering  rates  of  convergence  of              which are calculated at four supercell sizes and diﬀerent
+these  methods  to  the  thermodynamic  limit.   It  is  clear               densities, up to a maximum supercell size of 4×4×4. The
+that any comparison and agreement between these meth-                        bottom panel shows the extrapolation of the DMC ener-
+ods will have to ensure that the eﬀects of these small su-                   gies at each density (computed with the Slater-Jastrow
+percell sizes are accounted for, which is considered in the                  trial wave function including one- and two-body terms),
+following section.                                                           up to the largest supercell size with 432 atoms.  The ﬁnal
+                                                                             CCSD-SZV and DMC energies extrapolated to the inﬁ-
+                                                                             nite system size limit, estimated from Eq.13, are given
+C.    Finite size convergence                                                in TableIValong with the standard deviation in the ﬁt.
+                                                                                We  ﬁnd  that  the  ﬁnite  size  correction  of  the  DMC
+  Using a ﬁnite simulation cell to mimic the properties                      results  is  always  positive,  regardless  of  density.   Hence,
+of  a  periodic  system  introduces  ﬁnite-size  (FS)  errors,               the  DMC  energies  of  ﬁnite  systems  are  lower  than  the
+which is one of the main challenges in the application of                    DMC energy at the thermodynamic limit.  In contrast,
+many-body  techniques  to  extended  systems.   These  FS                    the CCSD FS correction lowers the energy of the system
+errors have a number of diﬀerent origins,  including the                     for  the  density  range  of rS <  2.0,  while  is  positive  for
+description of the kinetic energy, the periodic Ewald in-                    lower densities.  However, the comparison between these
+teraction,  and  exchange  energy92–95    .   The  convergence               approaches  is  fundamentally  limited  by  the  small  basis
+of these diﬀerent terms to the thermodynamic limit can                       size  (SZV)  of  the  CCSD  energies  used  for  the  extrap-
+vary between methods and their representation, as indi-                      olation,  which  was  required  in  order  to  reach  the  large
+cated in the previous section.  Therefore, careful control                   supercell sizes.  While this basis is qualitative diﬀerent to
+to mitigate the impact of ﬁnite simulation cells and en-                     the CBS limit, we aim to use these results as a ﬁnite size
+sure that all desired quantities are converged with respect                  correction to the more complete basis set results.
+to  these  errors  is  essential  for  reliable  and  comparable                To  correct  the  ﬁnite-size  extrapolated  CCSD  results
+results.  Here, we employ the standard FS extrapolation                      to mitigate for this small basis, we can assume that the
+technique introduced by Ceperley and co-workers for re-                      basis set error between SZV and DZVP is independent
+ducing  the  FS  errors96.   Speciﬁcally,  we  employ  a  1/N                of supercell size, with these errors therefore being addi-
+extrapolation form of                                                        tive.  This allows us to compute a ﬁnal basis set correc-
+    EMB,∞∼EMB,N +α(E0,∞−E0,N) +β/N,      (13)                                tion,  which  can  be  applied  to  the  extrapolated  CCSD
+                                                                             results at the SZV basis level.  Furthermore, we can sim-
+where α and β are ﬁtting parameters, and E0 is the en-                       ilarly  compute  the  energetic  correction  between  CCSD
+ergy  of  system  obtained  via  a  single-particle,  or  mean-              and FCIQMC in the DZVP basis sets, and also consider
+ﬁeld  approach.   Therein, EMB,N  represents  the  many-                     this as a correction for the correlated physics beyond the
+body  energy  of  the  ﬁnite  system  of N  interacting  elec-               CCSD  ansatz  in  the  thermodynamic  limit.   Leveraging
+trons.  Using this form,  we extrapolate the CCSD-SZV                        these strengths of these diﬀerent methods, we are able to
+and DMC energies to the inﬁnite system size limit.  For                      compute a ﬁnal EOS for this composite approach.
+                                                                                                                                                 8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                            FIG.  5.       Equation  of  state  for  BCC  solid  atomic  hydro-
+                                                                            gen.   FCIQMC-DZVPN  and  CCSD-DZVPN  denotes  results
+                                                                            obtained employing a DZVP basis set and a 16 atom super-
+                                                                            cell, whereas FCIQMC-DZVPinf  and CCSD-DZVPinf  are es-
+                                                                            timated results extrapolated to the inﬁnite system size limit.
+                                                                            DMCinf  represents  DMC  energies  also  extrapolated  to  the
+                                                                            thermodynamic limit.
+
+
+                                                                            equilibrium density for this phase, which is found to be
+                                                                            close  to rS  =  1.65  a.u.,  with  the  ﬁnite-size  correction
+                                                                            for the DMC energies qualitatively reducing the equilib-
+                                                                            rium cell size.  This agreement arises despite the fact that
+                                                                            FCIQMC and CCSD are built from a Fock-space orbital
+                                                                            representation,  while  DMC  operates  in  the  continuum,
+                                                                            with  the  nodal  surface  being  built  on  the  Kohn-Sham
+                                                                            DFT determinant.  Yet, all three methods agree that the
+                                                                            BCC atomic solid hydrogen with two atoms per cell has a
+FIG. 4.   Total energies for CCSD within a SZV basis set (top               minimum ground state energy at lattice parameter 3.307
+panel) and DMC (bottom panel), as a function of the inverse                 Bohr.
+number of atoms in the supercell, for a range of cell volumes.                 However, while the agreement with respect to the equi-
+The DMC energies are obtained employing a large plane wave                  librium geometry is good, it is clear that discrepancies be-
+basis set with an energy cutoﬀ of 5000 eV. A two parameter                  tween the approaches remain, with the 2×2×2 supercell
+ﬁt to Eq.13is used to extrapolate to the inﬁnite system size                CCSD  and  FCIQMC  results  being  in  closer  agreement
+limit, given in TableIV.                                                    with  the  thermodynamic  limit  DMC  results  than  their
+                                                                            extrapolated counterparts.  This discrepancy is likely to
+D.    BCC atomic solid hydrogen equation of state                           be due to the extrapolation to the thermodynamic limit
+                                                                            of CCSD, which was calculated only for the small SZV
+                                                                            basis sets, which have previously been shown to be rather
+  Figure5illustrates the ﬁnal equation of state for BCC                     diﬀerent to the larger DZVP basis sets.  Further investi-
+atomic solid hydrogen,  as obtained from our FCIQMC,                        gation into this eﬀect and its mitigation is likely to be a
+CCSD, and DMC calculations.  The FCIQMC and CCSD                            continuing research direction.
+results,  calculated within a DZVP basis set,  are shown
+for  both  a  ﬁnite  supercell  of  16  hydrogen  atoms,  and
+for  the  extrapolation  to  the  inﬁnite  system  size  limit.             IV.    CONCLUSION
+Moreover, the CCSD-CBS energies, obtained using a ﬁ-
+nite  simulation  cell  of  16  hydrogen  atoms,  are  also  il-               We report a numerical study of the EOS for BCC solid
+lustrated.    The  shown  DMC  energies  have  also  been                   hydrogen within the density range of 1.3<rS < 2.4 a.u.,
+extrapolated  to  the  thermodynamic  limit.    Encourag-                   using FCIQMC, VMC, and DMC as many-body stochas-
+ingly, all three many-body wave function-based methods                      tic wave-function approaches, as well as the deterministic
+(FCIQMC, CCSD and DMC), which operate under very                            quantum chemical periodic CCSD method.  We ﬁnd that
+diﬀerent assumptions and approximations, give the same                      although sizable static correlation eﬀects were captured
+                                                                                                                                                               9
+
+at the FCIQMC level of theory for expanded cell sizes,                             17S. Azadi, and T. D. K¨uhne, J. Chem. Phys. 146, 084503 (2017)
+at compressed geometries, however, these are less impor-                           18L. Shulenburger, and T. R. Mattsson, Phys. Rev. B 88, 245117
+tant  and  the  results  of  CCSD  and  DMC  agree  rather                           (2013)
+                                                                                   19S. Azadi, W. M. C. Foulkes, and T. D. K¨uhne, New J. Phys. 15,
+well with those of FCIQMC. These complementary ap-                                   113005 (2013)
+proaches can therefore be combined in order to mitigate                            20Lucas K. Wagner, Phys. Rev. B 92, 161116(R) (2015)
+their respective weaknesses, to provide a tractable route                          21S. K. Sahoo, et al., Sci. Rep. 10, 5832 (2020)
+for  the  analysis  of  the  electronic  structure  of  extended                   22J. B. Anderson, J. Chem. Phys. 63, 1499 (1975) ;J. Chem. Phys.
+systems.  With careful consideration of basis set incom-                             65, 1421 (1976); Int. J. Quantum Chem 15, 109 (1979)
+                                                                                   23D. M. Ceperley, J. Stat. Phys. 63, 1237 (1991)
+pleteness and ﬁnite size errors, all methods demonstrated                          24G.B. Booth, A.J.W. Thom, and A. Alavi, J. Chem. Phys. 131,
+good agreement in the prediction of the equilibrium lat-                             054106 (2009)
+tice  parameter  of  3.307  Bohr.   However,  discrepancies                        25G.H. Booth, and A. Alavi, J. Chem. Phys. 132, 174104 (2010)
+                                                                                   26D.  Cleland,  G.H.  Booth,  and  A.  Alavi,  J.  Chem.  Phys.  132,
+remain  in  the  broader  shape  of  the  EOS,  likely  arising                      041103 (2010)
+from  the  restricted  basis  sizes  required  for  the  thermo-                   27G.H. Booth, D. Cleland, A.J.W. Thom, and A. Alavi, J. Chem.
+dynamic  limit  extrapolation.    Nevertheless,  agreement                           Phys. 135, 084104 (2011)
+between  these  methods,  and  demonstration  of  a  viable                        28G.H. Booth, A. Gr¨uneis, G. Kresse, and A. Alavi, Nature 493,
+composite  scheme  in  these  extended  settings  is  likely  a                      365-370 (2013)
+                                                                                   29D. M. Arnow,  M. H. Kalos,  M. A. Lee,  and K. E. Schmidt,  J.
+reliable approach to study further phases of these high-                             Chem. Phys. 77, 5562 (1982)
+pressure hydrogenic materials.                                                     30D. M. Ceperley and B. J. Alder, J. Chem. Phys. 81, 5844 (1984)
+                                                                                   31G.D. Purvis III, R.J. Bartlett, J. Chem. Phys. 76, 1910 (1982)
+                                                                                   32R.J. Bartlett, Annual Rev. Phys. Chem. 32 359 (1981)
+V.    ACKNOWLEDGEMENT                                                              33R.J. Bartlett, and M. Musial, Rev. Mod. Phys. 79, 291 (2007)
+                                                                                   34J.F. Stanton, and R.J. Bartlett, J. Chem. Phys. 98, 7029 (1993)
+                                                                                   35J.  ˇC´ıˇzek, J. Chem. Phys. 45, 4256 (1966)
+   S.A.  gratefully  acknowledges  the  generous  allocation                       36B. Jeziorski, and H. J. Monkhorst, Phys. Rev. A 24, 1668 (1981)
+of  computing  time  by  the  Paderborn  Center  for  Paral-                       37C. D. Sherrill, and H. F. Schaefer, ”Advances in Quantum Chem-
+lel Computing (PC2) on OCULUS and the FPGA-based                                     istry” 34, edited by P.-O. L¨owdin, Academic Press, New York,
+supercomputer NOCTUA. G.H.B. has received funding                                    (1999)
+                                                                                   38C. M¨uller, B. Paulus, Phys. Chem. Chem. Phys. 14, 7605 (2012)
+from  the  Royal  Society  via  a  University  Research  Fel-                      39M.  Marsman,  A.  Gr¨uneis,  J.  Paier,  and  G.  Kresse,  J.  Chem.
+lowship,  as well as funding from the European Union’s                               Phys. 130, 184103 (2009)
+Horizon  2020  research  and  innovation  program  under                           40T. Gruber, K. Liao, T. Tsatsoulis, F. Hummel, and A. Gr¨uneis,
+grant  agreement  No.    759063.    T.D.K.  would  like  to                          Phys. Rev. X 8, 021043 (2018)
+                                                                                   41A. Pulkin, and G. Kin-Lic Chan, Phys. Rev. B 101, 241113(R)
+the  European  Research  Council  (ERC)  under  the  Eu-                             (2020)
+ropean  Union’s  Horizon  2020  Research  and  Innovation                          42Y. Gao, Q. Sun, J. M. Yu, M. Motta, J. McClain, A. F. White,
+Programme (grant agreement no.  716142).                                             A. J. Minnich, and G. Kin-Lic Chan, Phys. Rev. B 101, 165138
+   The  data  that  support  the  ﬁndings  of  this  study  are                      (2020)
+                                                                                   43J. McClain, Q. Sun, G. Kin-Lic Chan, and T. C. Berkelbach, J.
+available from the corresponding author upon reasonable                              Chem. Theory Comput. 13, 1209 (2017)
+request.                                                                           44G. H. Booth, T. Tsatsoulis, G. Kin-Lic Chan, and A. Gr¨uneis J.
+
+ 1D.P. Landau, and K. Binder, ”A Guide to Monte Carlo simula-                        Chem. Phys. 145, 084111 (2016)
+                                                                                   45M. J. van Setten, F. Caruso, S. Sharifzadeh, X. Ren, M. Scheﬄer,
+  tions in statistical Physics” Cambridge University Press (2014)                    F. Liu, J. Lischner, L. Lin, J. R. Deslippe, S. G. Louie, C. Yang,
+ 2M. H. Kalos, Phys. Rev. 128, 1791 (1962) ; J. Com. Phys. 1, 257                    F.  Weigend,  J.  B.  Neaton,  F.  Evers,  and  P.  Rinke,  J.  Chem.
+  (1966)                                                                             Theory Comput. 11, 5665 (2015)
+ 3D. M. Ceperley, Rev. Mod. Phys. 67, 279 (1995)                                   46F. Calcavecchia, and T. D. K¨uhne, Eur. Phys. Lett. 110, 20011
+ 4F. Becca, and S. Sorella, ”Quantum Monte Carlo approaches for
+  correlated systems”, Cambridge University Press (2017)                           47K. Lejaeghere et al., Science 351, aad3000 (2016)(2015)
+
+ 5W.M.C. Foulkes, L. Mitas, R.J. Needs, and G. Rajagopal Rev.                      48M. Motta et al., Phys. Rev. X 7, 031059 (2017)
+  Mod. Phys. 73, 33 (2001)                                                         49K. T. Williams et al., Phys. Rev. X 10, 011041 (2020)
+ 6W. L. McMillan, Phys. Rev. 138, A442 (1965)                                      50D. M. Ceperley and B. J. Alder, Phys. Rev. B 36, 2092 (1987)
+ 7C. J. Umrigar,  J. Toulouse,  C. Filippi,  et al.,  Phys. Rev. Lett.             51N. W. Ashcroft, Nature (London) 340, 345 (1989)
+  98, 110201 (2007)                                                                52H. K. Mao and R. J. Hemley, Science 244, 1462 (1989)
+ 8J.B. Anderson, J. Chem. Phys. 63 1499, (1975)                                    53T. W. Barbee, III, A. Garcia, and M. L. Cohen, Phys. Rev. Lett.
+ 9D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566 (1980)                    62, 1150 (1989); Nature (London) 340, 369 (1989)
+10P.J.  Reynold,  D.M.  Ceperley,  B.J.  Alder,  and  W.A.  Lester,  J.            54X. W. Wang, J. Zhu, S. G. Louie, and S. Fahy, Phys. Rev. Lett
+  Chem. Phys. 77, 5593 (1982)                                                        65, 2414 (1990)
+11J.C. Grossman, and L. Mitas, Phys. Rev. Lett. 74, 1323 (1995)                    55V. Natoli, Richard M. Martin, and D. M. Ceperley Phys. Rev.
+12S. Azadi,  R. Singh,  and T. D. K¨uhne,  Int. J. Quantum Chem.                     Lett. 70, 1952 (1993)
+  115, 1673 (2015)                                                                 56J. M. McMahon, M. A. Morales, C. Pierleoni, and D. M. Ceper-
+13S. Azadi and T. D. K¨uhne, Phys. Rev. B 97, 205428 (2018)
+14J.  Kolorenˇc,  and  L.  Mitas,  Report  on  Progress  in  Physics  74,            ley, Rev. Mod. Phys. 84, 1607 (2012)
+                                                                                   57S. Azadi, B. Monserrat, W.M.C. Foulkes, and R.J. Needs, Phys.
+  026502 (2011)                                                                      Rev. Lett. 112, 165501 (2014)
+15M. Dubeck´y,  L. Mitas,  and P. Jureˇcka,  Chem. Rev. 116,  5188                 58F. Calcavecchia, and T. D. K¨uhne, Zeitschrift f¨ur Naturforschung
+  (2016)                                                                             A 73, 845 (2018)
+16F.  Calcavecchia,  F.  Pederiva,  M.  H.  Kalos,  and  T.  D.  K¨uhne,           59K. Liao, X. Li, A. Alavi, and A. Gr¨uneis, npj Comput Mater 5,
+  Phys. Rev. E 90, 053304 (2014)
+                                                                                                                                                                     10
+
+  110 (2019)                                                                           77Q. Sun et al WIREs, https://doi.org/10.1002/wcms.1340 (2017)
+60S. Azadi, and T.D. K¨uhne, Phys. Rev. B 100 155103 (2019)                            78S. Goedecker,  M. Teter,  and J. Hutter,  Phys. Rev. B 54,  1703
+61F.  R.  Petruzielo,  A.  A.  Holmes,  Hitesh  J.  Changlani,  M.  P.                   (1996)
+  Nightingale,  and  C.  J.  Umrigar  Phys.  Rev.  Lett.  109,  230201                 79J.  VandeVondele,  and  J.  Hutter,  J.  Chem.  Phys.  127  114105
+  (2012)                                                                                 (2007)
+62N. S. Blunt, S. D. Smart, J. A. F. Kersten, J. S. Spencer, G. H.                     80R. Gaudoin and J. M. Pitarke, Phys. Rev. Lett. 99, 126406 (2007)
+  Booth, and A. Alavi, J. Chem. Phys. 142, 184107 (2015)                               81P. Giannozzi et al., J. Phys.: Condens. Matter 21, 395502 (2009).
+63J. S. Spencer, N. S. Blunt, and W.M.C. Foulkes, J. Chem. Phys.                       82J. P. Perdew, and A. Zunger, Phys. Rev. B 23, 5048 (1981).
+  136, 054110 (2012)                                                                   83S. Azadi, C. Cavazzoni, and S. Sorella, Phys. Rev. B 82, 125112
+64N. S. Blunt, S. D. Smart, G. H. Booth, and A. Alavi, J. Chem.                          (2010).
+  Phys. 143, 134117 (2015)                                                             84C. J. Umrigar, K. G. Wilson, and J. W. Wilkins, Phys. Rev. Lett.
+65N.  S.  Blunt,  G.  H.  Booth,  and  A.  Alavi,  J.  Chem.  Phys.  146,                60, 1719 (1988).
+  244105 (2017)                                                                        85N.  D.  Drummond,  and  R.  J.  Needs,  Phys.  Rev.  B  72,  085124
+66C. Overy, G. H. Booth, N. S. Blunt, J. J. Shepherd, D. Cleland,                        (2005).
+  and A. Alavi, J. Chem. Phys. 141, 244117 (2014)                                      86P. L´opez R´ıos, N. D. Drummond, M.D. Towler, and R. J. Needs,
+67R.  E.  Thomas,  D.  Opalka,  C.  Overy,  P.  J.  Knowles,  A.  Alavi,                 Phys. Rev. B 74, 066701 (2006)
+  and G. H. Booth, J. Chem. Phys. 143, 054108 (2015)                                   87D. Feller, J. Chem. Phys. 96, 6104 (1992)
+68P.  Samanta,  N.  S.  Blunt,  and  G.  H.  Booth,  J.  Chem.  Theory                 88T. Helgaker, W. Klopper, H. Koch, and J. Noga, J. Chem. Phys.
+  Comput. 14, 3532 (2018)                                                                106, 9639 (1997)
+69R.  E.  Thomas,  Q.  Sun,  A.  Alavi,  and  G.  H.  Booth,  J.  Chem.                89A. Tajti,  P.G. Szalay,  A.G. Cs´asz´ar,  M. K´allay,  J. Gauss,  E.F.
+  Theory Comput. 11, 5316 (2015)                                                         Valeev, B.A. Flowers, J. V´azquez, and J. Stanton, J. Chem. Phys.
+70R. J. Anderson, T. Shiozaki, and G. H. Booth, J. Chem. Phys.                           121, 11599 (2004)
+  152, 054101 (2020)                                                                   90S. Goedecker,  M. Teter,  and J. Hutter,  Phys. Rev. B 54,  1703
+71D.M.  Ceperley,  and  L.  Mitas  ”New  methods  in  computational                      (1996)
+  quantum mechanics”, 1-38 (1995)                                                      91Y. Kwon, D. M. Ceperley, and R. M. Martin Phys. Rev. B 58,
+72C.J. Umrigar, M.P. Nightingale, K.J. Runge, J. Chem. Phys. 99,                         6800, (1998)
+  2865 (1993)                                                                          92N.D. Drummond, R.J. Needs, A. Sorouri, and W.M. C.Foulkes,
+73R. J. Needs, M. D. Towler, N. D. Drummond, P. L´opez R´ıos, and                        Phys.Rev.B 78, 125106 (2008)
+  J. R. Trail J. Chem. Phys. 152, 154106 (2020).                                       93S.  Azadi,  and  W.M.C.  Foulkes,  J.  Chem.  Phys.  143  102807
+74K. Nakano, C. Attaccalite, M. Barborini, L. Capriotti, M. Casula,                      (2015)
+  E.  Coccia,  M.  Dagrada,  C.  Genovese,  Y.  Luo,  G.  Mazzola,  A.                 94M. Holzmann, R. C. Clay, M. A. Morales, N. M. Tubman, D. M.
+  Zen, and S. Sorella1, J. Chem. Phys. 152, 204121 (2020)                                Ceperley, and C. Pierleoni, Phys. Rev. B 94, 035126 (2016)
+75K. Guther et al., J. Chem. Phys. 153, 034107 (2020)                                  95S. Azadi, and W.M.C. Foulkes, Phys. Rev. B 100, 245142 (2019)
+76Q. Sun et al J. Chem. Phys. 153, 024109 (2020)                                       96D. M. Ceperley, and B. J. Alder, Phys. Rev. B 36, 2092 (1987)

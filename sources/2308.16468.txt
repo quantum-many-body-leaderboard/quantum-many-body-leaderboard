@@ -1,0 +1,1155 @@
+                    Computing excited states of molecules using normalizing flows
+
+                                  Yahya Saleh,1, 2, ∗ Álvaro Fernández Corral,2, 3 Emil Vogt,2
+                               Armin Iske,1 Jochen Küpper,2, 3, 4 and Andrey Yachmenev2, 4, †
+               1Department of Mathematics, Universität Hamburg, Bundesstr.  55, 20146, Hamburg, Germany
+                                     2Center  for  Free-Electron  Laser  Science  CFEL,  Deutsches
+                             Elektronen-Synchrotron  DESY,  Notkestr.   85,  22607  Hamburg,  Germany
+              3Department of Physics, Universität Hamburg, Luruper Chaussee 149, 22761 Hamburg, Germany
+           4Center for Ultrafast Imaging, Universität Hamburg, Luruper Chaussee 149, 22761 Hamburg, Germany
+                                                             (Dated: 2025-05-19)
+
+                  Calculations of highly excited and delocalized molecular vibrational states are computationally
+               challenging tasks, which strongly depends on the choice of coordinates for describing vibrational
+               motions. We introduce a new method that leverages normalizing flows – parametrized invertible
+               functions – to learn optimal vibrational coordinates that satisfy the variational principle. This
+               approach produces coordinates tailored to the vibrational problem at hand, significantly increasing
+               the accuracy and enhancing basis-set convergence of the calculated energy spectrum. The efficiency
+               of the method is demonstrated in calculations of the 100 lowest excited vibrational states of
+               H2S, H2CO, and HCN/HNC. The method effectively captures the essential vibrational behavior
+               of molecules by enhancing the separability of the Hamiltonian and hence allows for an effective
+               assignment of approximate quantum numbers. We demonstrate that the optimized coordinates
+               are transferable across different levels of basis-set truncation, enabling a cost-efficient protocol for
+               computing vibrational spectra of high-dimensional systems.
+
+
+                      INTRODUCTION                                         e.g., weakly bound complexes, which naturally sample
+                                                                           configurations far from their reference equilibrium geom-
+  Accurate calculations of highly excited vibrational                      etry. Alternative curvilinear coordinate systems, such
+states of polyatomic molecules are essential for unrav-                    as Radau [25], Jacobi [26, 27], valence [28], and poly-
+elling increasingly rich experimental spectroscopic infor-                 spherical [29–31] coordinates, were successfully applied in
+mation and understanding the dynamics of intermolecular                    the vibrational calculations of various floppy polyatomic
+motions. The highlyexcitedmolecularvibrationsare espe-                     molecules [13, 32]. Choosing the optimal coordinates re-
+cially important in fields such as chemical reactivity [1–3]               quires a combination of intuition, consideration of the
+and collisions [4, 5], relaxation processes [6] and stim-                  symmetries of the system, and prior knowledge of the
+ulated emission [7], as well as spectroscopic probing of                   potential energy landscape. This task is particularly chal-
+high-temperature environments found on exoplanets [8, 9]                   lenging for floppy molecules and generally large systems.
+and in industrial applications [10, 11].                                   Several general strategies were recently developed to guide
+  A range of variational and perturbative methods                          the selection and design of vibrational coordinates, draw-
+were developed for predicting vibrational spectra of                       ing from the available pool of known curvilinear and
+molecules [12–18]. These methods solve the eigenvalue                      rectilinear coordinates [33–35].
+problem for a vibrational Hamiltonian, which is con-                          Due to the diversity of nuclear motions and their depen-
+structed using appropriately chosen vibrational coordi-                    dence on molecular size and bonding topology, no single
+nates. The choice of coordinates is a crucial task that                    coordinate system is universally optimal for describing
+directly affects the accuracy of energy calculations. When                 the vibrations of different molecules. One promising ap-
+using a direct product basis of univariate functions, a                    proach to improve the effectiveness of a coordinate system
+key challenge is selecting coordinates that provide a large                involves developing general coordinates, parametrized
+degree of separability of vibrational motions, thereby re-                 by variables that can be optimized to minimize vibra-
+ducing the computational effort required to solve the                      tional couplings or energy levels. Such general coordi-
+vibrational eigenvalue problem [19]. This is particularly                  nates, expressed as linear combinations of normal coor-
+important for calculations of delocalized vibrational states               dinates [36, 37], curvilinear coordinates [38–44], or as
+of floppy molecules [20, 21], such as van der Waals com-                   a quadratic function of normal coordinates [45], were
+plexes[22], moleculesneardissociation[23], orhigh-energy                   shown to significantly enhance the accuracy of variational
+excitations in general [24], where couplings between dif-                  calculations. Despite these developments, the broader
+ferent vibrational modes are prominent.                                    application of coordinate optimization in variational cal-
+  Rectilinear normal coordinates provide a natural start-                  culations remains largelyunexplored, with previous efforts
+ing point for seeking separability in vibrational problems.                generally limited to linear parametrizations specific to
+However, they become less effective for highly excited                     particular systems.
+states and are generally not suited for floppy molecules,                     In this work, we introduce a new general nonlinear
+2
+
+parametrization for vibrational coordinates that is based                                           Architecture
+on normalizing flows [46], implemented using a neural
+network. The parameters of the neural network are op-
+timized using the variational principle. Applied to the                      By construction, the iResNet, which is commonly used
+calculation of the 100 lowest vibrational states in H2S,                  for image processing, places no restrictions on the image
+H2CO, and HCN/HNC molecules, the present approach                         domain. However, in many computational physics and
+achieves several orders of magnitude greater accuracy in                  chemistry applications, the domain of internal coordinates
+energy predictions compared with commonly used curvi-                     is inherently bounded. For example, in vibrational cal-
+linear coordinates for the same number of basis functions.                culations, internal coordinates often represent distances,
+The optimized vibrational coordinates effectively capture                 which are strictly positive, or angles, which are typically
+the underlying physics of the problem, reduce couplings                   periodic or confined to a finite interval such as [0, π] or
+between different vibrational modes, and remain consis-                   [0, 2π]. Mapping into non-physical or redundant ranges of
+tent across various levels of basis-set truncation. Building              internal coordinates can lead to inaccurate numerical out-
+on this property, we propose a cost-efficient approach in                 comes and violations of the variational limit. For example,
+which the coordinates are first optimized using a small                   the iResNet output may extend into coordinate regions
+number of basis functions and then applied to calcula-                    where the potential is undefined, leading to unreliable
+tions with a larger number of basis functions, keeping the                results.
+parameters fixed.                                                            To address these issues, we developed an invertible flow
+                                                                          that enables control over the output ranges. First, we
+                                                                          mapped the ranges of the quadratures of the basis sets
+                           METHODS                                        in each dimension to [−1, 1] using a fixed linear scaling.
+                                                                          This way, we allow any domain of the primitive basis set
+      Enhancing a basis by change of coordinates                          to be handled identically. Next, the iResNet was applied,
+                                                                          producing an unbounded output. To map the output back
+                                                                          to a finite interval, we applied a wrapper function, L. This
+  We begin by choosing a truncated set of orthonormal                     wrapper function can be any mapping that transforms an
+basis functions {ϕn(r)}Nn=0 of L2 along with an invertible                infinite domain into a finite domain. We selected the tanh
+map gθ parametrized by a set of parameters θ.  gθ maps                    function to map values to the interval [−1, 1]. Finally,
+an initial set of vibrational coordinates r to a new set                  we applied a linear scaling a · x + b to adjust the output
+of coordinates q of the same dimension, i.e., q = gθ(r).                  to the desired target interval. The scaling parameters
+To improve the approximation properties of the basis                      a and b were optimized as part of the workflow.  To
+functions ϕn, we evaluate them in q to obtain a new set                   ensure the output remains within the correct interval,
+of augmented basis functions {γn(q; θ)}Nn=0 defined as                    we used a subparametrization of the linear parameters
+                                                                          ai(α), bi(β), where  α and  β are optimizable variables.
+           γn(q; θ) := ϕn(gθ(r))√| det∇rgθ(r)|,      (1)                  We applied different functions for different coordinates,
+                                                                          depending on their specific range requirements. Three
+where multiplying by the inverse of the square root of the                different subparametrizations were used to accommodate
+determinant of the Jacobian ensures that the basis func-                  infinite, semi-infinite, and finite intervals. A schematic of
+tions remain orthonormal with respect to the L2-inner                     this workflow is provided in FIG. 1.
+product, independent of the values of θ. Inducing aug-
+mented basis functions by a nonlinear change of variables
+is analogous to inducing an augmented probability dis-
+tribution p from a base distribution p0 using a change
+of variables gθ, commonly referred to as a normalizing
+flow in the machine learning literature [46, 47]. There-
+fore, we refer to gθ as a normalizing flow and to q as
+normalizing-flow coordinates.
+  The map gθ can, in principle, be any differentiable in-
+vertible function. However, to maintain the completeness
+of the augmented basis set {γn(q; θ)}∞n=0, the normalizing                FIG. 1. Schematic diagram of the computational work-
+flow must be bijective [48]. We construct gθ using an                     flow of the normalizing-flow function.  As wrapping
+invertible residual neural network (iResNet) [49]. We re-                 functions we used L = tanh(x). A fixed scaling procedure was
+fer to the supplementary information for a more detailed                  applied to map the initial coordinate ranges to an identical
+explanation of the equivalence between optimizing basis                   domain. The linear scaling parameters a and b were optimized
+sets and vibrational coordinates.                                         together with the MLP θ-parameters.
+                                                                                                                                              3
+
+             Construction of the Hamiltonian                              functions (1), i.e.,
+
+   The matrix elements of the vibrational kinetic and                                       Ψm(q) ≈ ∑         cnmγn(q; θ).           (5)
+potential energy operators in the augmented basis (1)                                                   n≤N
+can be expressed by introducing a change of variables                     The linear-expansion coefficients cnm and the normalizing-
+q = gθ(r) in the integrals. For the potential, this results               flow parameters θ are determined using the variational
+in the following expression                                               principle, by minimizing the energies of the ground and
+                            ∫                                             excited vibrational states. For the coefficients, this is
+  Vn′n = ⟨γn′|V |γn⟩ =          ϕ∗n′(q)V (g−1θ   (q))ϕn(q)dq.  (2)        equivalenttosolvingtheeigenvalueproblem E = C−1HC,
+                                                                          where C = {cnm}N,Mn,m , E = {Em}Mm are the vibrational
+This illustrates that the normalizing flow gθ effectively                 energies, and H = T + V is the sum of matrix representa-
+modifies the coordinates in which the operators are ex-                   tions of the kinetic and potential energy operators, given
+pressed for a fixed set of basis functions {ϕn}n.                         by (2) and (3).
+   The matrix elements of the kinetic energy operator in                     Because vibrational energies are nonlinear functions of
+the augmented basis set are given by                                      the parameters θ, these parameters are optimized using
+             ∫                                                            gradient descent methods. The optimization is guided
+    Tnn′ =       ϕ∗n(q) ˆT(g−1θ   (q))ϕn′(q)dq             (3)            by a loss function derived from the variational principle
+                 ∫  [(   1                       )        ]               and may involve minimizing quantities such as the sum of
+     = ¯h2  ∑                  ∂D        D  ∂      ϕ∗n(q)                 vibrational energies, the trace of the Hamiltonian matrix,
+         2              2√D    ∂qk + √      ∂qk                           or the matrix exponential. A loss function expressed as
+             kl                                                           the sum of all energies spanned by the chosen basis set is
+     × ∑     ∂qk                                                          equivalent to the trace of the Hamiltonian matrix,
+             ∂rλ Gλµ(g−1θ   (q)) ∂ql∂rµ
+        [(   1λµ                    )         ]                                           Lθ = ∑      En = Tr(H) → minθ   .         (6)
+     ×             ∂D        D  ∂     ϕn′(q)    dq.                                              n≤N
+            2√D    ∂ql  + √     ∂ql                                       This loss function has a relatively low computational cost,
+     ⏐⏐⏐1/ det∇qg−1       ⏐⏐⏐, Gλµ is the kinetic-energy matrix,          as it decouples the nonlinear parameters θ from the eigen-
+D =                θ   (q)                                                vector coefficients cnm, requiring only the evaluation of
+λ, µ indices are used to denote the elements of the coordi-               diagonal elements of the Hamiltonian matrix when the
+nate vector r, and k, l indices denote the elements of the                initial basis is orthonormal. In contrast, when the loss
+coordinate vector q, i.e., qk = gθ,k(r) and rλ = g−1θ,λ(q).               function is based on the sum of a subset of the lowest
+The differential operators,    ∂∂qk, only operate inside the              energies, the parameters depend on the eigenvector co-
+square brackets. To obtain this formula, we employed                      efficients cnm, and a repeated solution of the eigenvalue
+integration by parts, enabling the second-order derivative                problem during optimization is required.  Despite the
+operator to act symmetrically on both the bra and ket                     added complexity, the high accuracy achieved even with
+functions as first-order derivatives. The boundary term is                small number of basis functions can potentially outweigh
+omitted as its contribution is zero for most integration do-              the computational costs of the repeated matrix diagonal-
+mains. Additionally, the kinetic energy operator includes                 ization. In our calculations we used the sum of a subset of
+the so-called pseudopotential term, which originates from                 all vibrational energies as the loss function, vide infra. A
+the transformation from Cartesian to the initial internal                 cost-efficient optimization and application strategy that
+coordinates. It is calculated as                                          mitigates the cost of repeated matrix diagonalization is
+            ∑    ∑                             (            )             discussed in Section .
+  U = ¯h2             Gλµ   ∂˜g  ∂˜g              Gλµ   ∂˜g    ,  (4)        The evaluation of the matrix elements in (2) and (3) is
+         32   λ   µ    ˜g2  ∂rλ  ∂rµ + 4  ∂∂rλ      ˜g  ∂rµ               one of the most computationally demanding parts. In this
+                                                                          work, we employed Gaussian quadratures to compute the
+where  ˜g  = det(G−1). The pseudopotential is a scalar                    necessary integrals, altering the quadrature degree at dif-
+operator and its matrix elements in the transformed basis                 ferent optimization steps to prevent overfitting. We found
+can be expressed analogously to the potential energy                      that alternating between smaller quadratures during op-
+matrix elements in (2).                                                   timization was computationally more efficient while still
+                                                                          converging to the same values of the parameters θ as those
+                                                                          obtained using a larger quadrature. After convergence,
+                          Optimization                                    the final energies and wavefunctions were computed by
+                                                                          solving the eigenvalue problem with a large quadrature
+   We approximate the vibrational wavefunctions  Ψm                       for accurate integral evaluations. For higher-dimensional
+(m = 1..M) as linear combination of augmented basis                       systems, more efficient techniques such as sparse-grid
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2. Convergence of H2S, HCN and H2CO vibrational energy levels. Plotted are the 100 lowest energy discrepancies
+using standard (blue squares) and normalizing-flows (red circles) coordinates. Light and dark colors represent truncations
+corresponding to a smaller and larger number of basis functions, respectively. a Energy discrepancies for H2S at Pmax = 12 (140
+basis functions) and 20 (506). b Energy discrepancies for HCN at Pmax = 12 (140) and 32 (1785). c Energy discrepancies for
+H2CO at Pmax = 9 (1176) and 12 (3906).
+
+
+methods [50] or collocation [51] can be used. Alterna-                   Legendre functions were multiplied by  sin1/2(α̸              R-CN)
+tively, Monte-Carlo methods [52, 53] may be employed                     to ensure the correct behaviour of the wavefunction at
+when high accuracy is not required.                                      the linear geometry of the molecule, where the Hamilto-
+                                                                         nian becomes singular [54, 55]. For all molecules, we em-
+                                                                         ployed spectroscopically refined potential energy surfaces
+                   Computational details                                 (PES) [56–58] and numerically constructed exact kinetic
+                                                                         energy operator using the method described in [13, 24].
+  The accuracy and performance of our approach were                         To model the normalizing flow gθ, we used an iRes-
+validated in calculations of vibrational states for hy-                  Net consisting of 10 blocks. Each block was represented
+drogen sulfide H2S, formaldehyde H2CO, and hydrogen                      by a dense neural network comprising two hidden lay-
+cyanide/hydrogen isocyanide HCN/HNC isomers. For                         ers with unit sizes [8, 8] and an output layer of n units,
+H2S and H2CO, we used valence coordinates as the refer-                  where n corresponds to the number of coordinates. A
+ence coordinates and employed a direct product of Her-                   more detailed description of the normalizing-flow architec-
+mitefunctionsasthebasisset. ForH2S,thedirectproduct                      ture is available in the supplementary information. The
+basis was constructed by considering only combinations of                normalizing-flow parameters were optimized variationally
+one-dimensionalvibrationalquantumnumbers (n1, n2, n3)                    by minimizing the sum of the 100 or 200 lowest vibra-
+that satisfy the polyad condition 2n1 + 2n2 + n3 ≤ Pmax,                 tional energies. Generally, 1000 iterations were enough
+where n1, n2, and n3 correspond to the vibrational quanta                to achieve good convergence. Benchmark energies were
+for rSH1, rSH2, and α̸                                                   computed with basis sets truncated at Pmax = 60 (opti-
+                           H1SH2 valence coordinates, respec-            mized for Pmax = 12) for H2S, Pmax = 16 (optimized for
+tively. For H2CO, we applied the basis truncation con-                   Pmax = 9) for H2CO, and Pmax = 44 for HCN/HNC.
+dition 2n1 + 2n2 + 2n3 + n4 + n5 + n6 ≤ Pmax, where
+n1, . . . , n6 correspond to the vibrational quanta for va-
+lence coordinates rCO, rCH1, rCH2, α̸        OCH1, α̸   OCH2, and                                   RESULTS
+τ, the dihedral angle between the OCH1 and OCH2 planes.
+For HCN/HNC, we used the basis truncation condition
+2n1 + 2n2 + n3 ≤ Pmax and Jacobi reference coordinates                                Computed Vibrational Energies
+rCN, R, α̸  R-CN, where R is the distance between the hy-
+drogen atom and the center of mass of the C–N bond,                         On average, over the 100 lowest energies, the calcula-
+and α̸  R-CN is the angle between these coordinate vectors.              tions converged with an accuracy of 0.04 cm−1 for H2S,
+Hermite functions were used for the two radial coordinates               0.53 cm−1 for H2CO, and 0.03 cm−1 for HCN/HNC com-
+and Legendre functions for the angular coordinate. The                   paredto thereferencevaluesreported intheliterature [56–
+                                                                                                                                               5
+
+58]. We thus considered our results to be converged and
+used them as benchmark data throughout the rest of the
+manuscript. A table summarizing the deviations of vibra-
+tional energies from the reference values is provided in
+the supplementary information.
+  The absolute error for the 100 lowest vibrational states
+of H2S, H2CO, and HCN/HNC, as a function of the basis-
+set truncation parameter Pmax, is shown in FIG. 2. For
+each molecule, the results of two variational calculations
+are presented, one using reference valence or Jacobi coor-
+dinates and another using the optimized normalizing-flow
+coordinates. With the same number of basis functions,
+coordinate optimization resulted in up to five orders of
+magnitude improvement in the accuracy of vibrational
+energy calculations compared to using the standard ref-
+erence coordinates. Extrapolating to a larger number
+of basis functions, we estimate that matching the same                    FIG. 3. Convergence of HCN/HNC vibrational en-
+accuracy using the reference coordinates would require ap-                ergy levels. Shown are the lowest 200 energies for using
+proximately an order of magnitude increase in the number                  Jacobi coordinates (squares) and normalizing-flow coordinates
+of basis functions.                                                       (circles). The energy discrepancies (∆Ei) relative to our con-
+  We note that the convergence of results can also be                     verged benchmark reference are shown for several basis sets,
+improved by increasing the complexity of the normalizing-                 truncated at Pmax = 12 (140 basis functions), 16 (285), 20
+flow function. A detailed analysis of this effect, along                  (506), 24 (811), and 28 (1200). Vibrational states assigned to
+                                                                          the HCN isomer, the HNC isomer, and states with an energy
+with an investigation of how varying the number of target                 above the isomerization barrier (delocalized) are differentiated
+states affect the normalizing-flow coordinates, is provided               by color. All states are slightly offset along the Pmax axis for
+in the supplementary information.                                         visual clarity.
+  Direct product basis sets can be improved using
+basis-set contraction, which involves partitioning the
+total Hamiltonian into subsystems, solving reduced-                                                 Intepretability
+dimensional variational problems for each, and then using
+these solutions for the full-dimensional problem [59, 60].                   To gain insight into the interpretation of the opti-
+For molecules like H2S and H2CO, basis set contraction                    mized normalizing-flow coordinates, we plotted in FIG. 4
+works well due to near-separability of valence coordinates                the two-dimensional cut of the PES of HCN/HNC
+in the PES. However, this approach becomes more chal-
+lenging for floppy molecules like HCN/HNC, where two
+of the Jacobi coordinates are strongly coupled.
+  This challenge is illustrated in FIG. 3 for the first 200
+vibrational energies of HCN/HNC. The figure presents
+results of basis set contraction using Jacobi coordinates
+alongside those obtained with a direct product basis set
+of primitive functions, i.e., Hermite and Legendre, using
+optimized normalizing-flow coordinates. The contracted
+basis was constructed by partitioning the Hamiltonian
+into one-dimensional subsystems for each of the Jacobi
+coordinates, with the HCN isomer equilibrium geome-
+try as the reference configuration. As shown in FIG. 3,
+the contracted basis significantly improves convergence
+compared to the product basis set results in FIG. 2 b,
+but not for all vibrational states. High accuracy is only                 FIG. 4. Two-dimensional cuts of the HCN/HNC po-
+achieved for states localized around the HCN minimum                      tential energy surface. a Cut along the Jacobi coordinates
+of the PES, while delocalized states and states localized                 R and α̸
+around the HNC minimum show little improvement. In                        coordinates. The optimization was performed for a basis setR-CN. b Cut along the optimized normalizing-flow
+contrast, the optimized normalizing-flow coordinates pro-                 truncated at Pmax = 16 (285 basis functions) with the loss
+vide a balanced description of all localized and delocalized              function defined as the sum of the 100 lowest vibrational
+states, with a much smaller spread in errors across differ-               state energies. An effective decoupling of the surface in the
+ent states.                                                               normalizing-flows coordinates is patent.
+6
+
+along the strongly coupled Jacobi coordinates,  R and                     ward in normalizing-flow coordinates compared to refer-
+α̸ R-CN, i.e., V (r0, R, α̸   R-CN), alongside the correspond-            ence Jacobi coordinates. In Table I, we compare the accu-
+ing cut in the optimized normalizing-flow coordinates,                    racy of projection-based assignment of approximate quan-
+V (g−1θ   (q1, q2, q3)). In these plots, rCN coordinate is fixed          tum numbers for the first 100 eigenstates of HCN/HNC.
+at its equilibrium value r0 and q1  = 0. The potential                    Projections were performed onto one-dimensional eigen-
+is clearly highly anisotropic when expressed in Jacobi                    functions(acontractedbasis)expressed ineitherJacobior
+coordinates (panel a), which leads to a strong coupling                   normalizing-flow coordinates. In the limit of convergence
+between the two vibrations. In contrast, when expressed                   of both the three- and one-dimensional eigenfunctions, the
+in the optimized coordinates (panel b), the HCN↔HNC                       projection-based assignment depends only on the choice
+minimum energy isomerization pathway is practically a                     of coordinates and not on the basis used to compute the
+straight line along the coordinate  q3 at  q2 ≈  0.  This                 eigenfunctions. A unique assignment is ensured when the
+reduction in anisotropy explains why coordinate optimiza-                 norm-square of the largest absolute projection coefficient
+tion improves the convergence in the product basis. The                   is larger than 0.5. The normalizing-flow coordinates were
+optimization achieves an effective coordinate decoupling                  optimized for 100 eigenstates with Pmax = 28.
+of the PES, which allows for a better approximation of the                  The contracted basis was constructed by partitioning
+eigenfunctions of the Hamiltonian by the chosen direct                    the Hamiltonian into one-dimensional subsystems cor-
+product basis. In addition, it is evident from the spacing                responding to each coordinate. For Jacobi coordinates,
+between the contour lines along the flows coordinate q2,                  either the HCN or HNC equilibrium geometry was used
+that the potential becomes more harmonic in this dimen-                   as reference configurations. In contrast, for normalizing-
+sion in comparison to R in the Jacobi coordinates. The                    flow coordinates, only the HCN equilibrium geometry was
+same behavior was observed when comparing q1 and rCN.                     needed due to reduced vibrational coupling. The assign-
+This is expected, as Hermite functions - the solutions of                 ment of approximate quantum numbers is significantly
+the quantum harmonic oscillator - were used as the basis                  moreaccurateusingthenormalizing-flowcoordinateswith
+for stretching coordinates.                                               97 uniquely assigned states compared to only 39 using Ja-
+                                                                          cobi coordinates. This highlights the benefits of optimized
+                                                                          coordinate transformations for more reliable spectroscopic
+    Assignment of approximate quantum numbers                             interpretations of the results.
+
+  Assigning approximate quantum numbers to computed                                                Transferability
+eigenstates connects numerical results to their spectro-
+scopic interpretation. Typically, as the complexity of the
+method for solving the Schrödinger equation increases,                      We found that the converged iResNet parameters re-
+so does the difficulty of assignment. In many cases, less                 mained nearly identical when optimized using different
+accurate but more interpretable effective models are more                 basis-set truncations, suggesting that there exist unique
+practical than highly accurate methods, as they facilitate                optimal vibrational coordinates for a given type of ba-
+approximate quantum number assignment and enhance                         sis. Leveraging this finding, we developed a cost-efficient
+the interpretability of experimental spectra.                             approach where the flow coordinates are first optimized
+  The enhanced coordinate decoupling in the HCN/HNC                       using a small number of basis functions and then ap-
+Hamiltonian suggests that assigning approximate quan-                     plied with fixed parameters in calculations with a larger
+tum numbers to computed eigenstates is more straightfor-                  number of basis functions. The size and computational
+                                                                          cost of the quantities that depend on the normalizing
+                                                                          flow, such as  ∂qα∂rl ,  ∂D∂rl,    1D, etc., are independent of the
+Measure              Median    Mean    Min    Nassign                     number of employed basis functions. This means that
+Jacobi (HCN)           0.27      0.35    0.05      24                     calculations using fixed (pre-trained) normalizing-flow pa-
+Jacobi (HNC)           0.17      0.25    0.04      15                     rameters scale with the truncation parameter, Pmax in the
+Jacobi (HCN/HNC)     0.39      0.46    0.12      39                       same way as those using a regular linear mapping. The
+Flows (HCN)           0.80      0.79    0.40      97                      transferability property significantly reduces the compu-
+                                                                          tational costs and makes it feasible to apply our approach
+TABLE I. Projection-based assignment metrics for vi-                      to high-dimensional systems, while maintaining accuracy
+brational states of HCN/HNC. The tabulated values                         comparable to full optimization.
+are the median, mean and minimum values of the largest                      In FIG. 5, we show the convergence for the 100 first
+norm-square projection coefficients obtained by projecting                energy levels of H2S with respect to the basis-set trun-
+the vibrational wavefunctions for 100 states onto products of             cation parameter, Pmax. The results are obtained using
+one-dimensional eigenfunctions. In the last column, Nassign,
+the number of vibrational states (out of 100) that could be               valence and optimized normalizing-flow coordinates. Two
+unambiguously assigned a unique set of approximate quantum                types of normalizing-flow coordinates are compared: those
+numbers are shown.                                                        optimized for each specific Pmax (Opt. flows) and those
+                                                                                                                                               7
+
+                                                                           i.e.,
+
+                                                                                        L(N) = L100θ   (N) − L100Ref
+                                                                                                          100         ∼ A N−k,
+                                                                           where  θ are the optimized parameters for the chosen
+                                                                           N.  To quantify the improved convergence rate ob-
+                                                                           served for the normalizing-flow coordinates (see FIG. 5),
+                                                                           we fitted log(L) with a linear expression in  N, i.e.,
+                                                                           log(L)  = −k log(N) + log(A).  The regression param-
+                                                                           eters derived from this fit are shown in Table II. The
+                                                                           convergence rate of the two normalizing-flow coordinates
+                                                                           is significantly higher than that of the valence coordi-
+                                                                           nates. Remarkably, the convergence rate of the trans-
+                                                                           ferred normalizing-flow coordinates reaches 75% of the
+                                                                           convergence rate of the flow coordinates optimized at
+                                                                           each truncation level. The constant A is also decreased
+FIG. 5. Convergence of the first 100 vibrational en-                       by the use of nonlinear coordinates, which means that
+ergies of H2S. Convergence of the first 100 energy levels of               the accuracy is improved for any fixed truncation.
+H2S using valence (blue squares), and optimized normalizing-
+flows (red circles) coordinates, as a function of  Pmax.  Re-
+sults obtained with normalizing-flow coordinates optimized
+for Pmax = 12 (green up-triangles), Pmax = 16 (cyan down-                  Coordinate                  k × 103                    log(A)
+triangles), and Pmax = 20 (orange plus signs) and applied to               Valence            0.61±0.08         11.7±0.3
+calculations with larger Pmax are also shown. Thick horizontal             Opt. flows          2.90±0.47          6.43±2
+lines indicate the average energy-level error for each  Pmax,              Transf. 12          2.17±0.30          7.11±1
+which is minimized through training. Data points are slightly
+offset along the Pmax axis for improved visual clarity.                    TABLE II. Convergence parameters for different coordinates.
+
+                                                                              The results for Pmax = 12 for H2CO in FIG. 2 c were
+optimized for selected values of Pmax (12, 16, 20) and                     calculated with normalizing-flow coordinate optimized for
+subsequently transferred to calculations with larger Pmax.                 Pmax = 9. Additional results provided in the supplemen-
+The metric for the convergence is the error of the indi-                   tary information further demonstrate the utility of the
+vidual energy levels (Ei − E(Ref)i   ), where E(Ref)i    represent         transferability property. In future work, we will elaborate
+the benchmark energies detailed in the supplementary                       on the transferability property across basis-set trunca-
+information. The results clearly demonstrate that energy                   tions and investigate the extension of the principle of
+calculations using transferred coordinates yield greater                   transferability of normalizing-flow coordinates to different
+accuracy than those using valence coordinates. Moreover,                   isotopologues and to molecular systems sharing similar
+their performance is on par with the more computation-                     structural motifs. This could potentially contribute to
+ally intensive Opt. flows coordinates. The findings also                   our understanding of intrinsic vibrational coordinates.
+indicate that transferring from a larger Pmax can enhance
+the accuracy of highly excited states.                                                             CONCLUSION
+  The convergence of the approximation using the Her-
+mite basis with respect to the number of basis functions,                     In summary,  we introduced a general nonlinear
+N, is algebraic [61]. Specifically, the error satisfies                    parametrization for vibrational coordinates of molecules
+                    ‖‖‖Ψm − ˆΨm‖‖‖ < AN−k,                                 using normalizing flows. By optimizing the flow param-
+                                                                           eters through the variational principle, we significantly
+                                                                           accelerated basis-set convergence, leading to more accu-
+where ∥·∥ denotes the L2-norm, Ψm is the exact wave-                       rate vibrational energies. The improvement is especially
+function, and  ˆΨm is its approximation. The constant A                    pronounced for highly excited and delocalized vibrational
+depends on the relationship between the target wavefunc-                   states. The learned coordinates enhanced the separability
+tion and the operators associated with the Hermite basis,                  of the Hamiltonian, which we leveraged to improve as-
+and k denotes the rate of convergence. The convergence                     signment of approximate quantum numbers by projection
+for the Hermite basis defined in normalizing-flow coordi-                  onto direct products of one-dimensional eigenfunctions.
+nates is also algebraic [62], with different constants A and               The enhanced separability also potentially allows for a
+k for each map. Therefore, it is reasonable to assume that                 more intuitive interpretation of the key motifs in strongly-
+the loss function defined in (6) converges algebraically,                  coupled vibrational dynamics. The transferability of the
+8
+
+optimized coordinates across different truncation levels                                  ACKNOWLEDGMENTS
+provides a computationally efficient protocol for larger
+molecular system calculations. As other variational ap-                     We thank Jannik Eggers, Sebastian Nicolas Mendoza,
+proaches, our method suffers from an exponential growth                  and Vishnu Sanjay for useful comments and discussions
+in the size of the product basis as the number of co-                    in early stages of this work.
+ordinates increases. This challenge has been effectively                    This work was supported by Deutsches Elektronen-
+addressed in the literature using prescreening techniques                Synchtrotron DESY, a member of the Helmholtz As-
+thatselectivelyretainonlythemostrelevantbasis-product                    sociation (HGF), including the Maxwell computational
+configurations for the states of interest [63, 64]. It should            resource operated at DESY, by the Data Science in Ham-
+be possible to combine the present normalizing-flow ap-                  burg HELMHOLTZ Graduate School for the Structure
+proach with state-specific eigenvalue solvers, where the                 of Matter (DASHH, HIDSS-0002), and by the Deutsche
+basis-product configurations are tailored to specific vibra-             Forschungsgemeinschaft (DFG) through the cluster of ex-
+tional states. One promising method specifically designed                cellence “Advanced Imaging of Matter” (AIM, EXC 2056,
+for vibrational solutions is the iterative residuum-based                ID 390715994). This work was supported by Helmholtz
+RACE algorithm [65]. After the release of the first arXiv                AI computing resources (HAICORE) of the Helmholtz
+version of this work [66], another group integrated the                  Association’s Initiative and Networking Fund through
+concept of normalizing flows for basis-set augmentation                  Helmholtz AI. This project received funding from the Eu-
+with Monte-Carlo methods and successfully applied it to                  ropean Union’s Horizon Europe research and innovation
+high-dimensional systems [67].                                           programme under the Marie Skłodowska-Curie program
+   We also explored the applicability of the normalizing-               (no. 101155136).
+flow method for excited electronic states, testing it on
+single-electron systems such as the hydrogen atom, hydro-
+gen molecular ion, and carbon atom in the single-active                                AUTHOR CONTRIBUTIONS
+electron approximation. Results presented in the supple-
+mentary information show a significant improvement in                       Y.S. and A.Y. conceptualized the work. Y.S., A.F.C.,
+basis-set convergence. This suggests promising potential                 E.V., and A.Y. developed the theory, produced the code,
+of normalizing-flow method for electronic structure prob-                conducted the calculations, interpreted the results, and
+lems, especially since neural-network-based methods for                  wrote the manuscript. A.I. and J.K. contributed to the
+excited state computations remain challenging [53, 68].                  discussion of results, writing, and proofreading of the
+                                                                         manuscript.
+
+
+             SUPPORTING INFORMATION                                                      COMPETING INTEREST
+
+   The supporting information provides a detailed math-                     The authors declare no competing interests.
+ematical description of the normalizing-flow approach,
+along with additional details on our computational setup,                                        REFERENCES
+reference calculations, and further investigations. It also
+includes an application of the normalizing-flow method
+to excited electronic states.
+
+
+
+
+
+                                                                            ∗ Email: yahya.saleh@uni-hamburg.de;
+                   DATA AVAILABILITY                                          URL: https://www.controlled-molecule-imaging.org
+                                                                            † Email: andrey.yachmenev@robochimps.com
+   The results reported in this manuscript did not depend                 [1] Z. Li, Y.-l. Fu, Z. Luo, S. Yang, Y. Wu, H. Wu, G. Wu,
+on any specific data.                                                         W. Zhang, B. Fu, K. Yuan, D. Zhang, and X. Yang,
+                                                                              Roaming in highly excited states: The central atom elim-
+                                                                              ination of triatomic molecule decomposition, Science 383,
+                                                                              746–750 (2024).
+                                                                          [2] D. J. Auerbach, J. C. Tully, and A. M. Wodtke, Chemical
+                   CODE AVAILABILITY                                          dynamics from the gas-phase to surfaces, Nat. Sci. 1,
+                                                                              e10005 (2021).
+   The code developed in this work is publicly available                  [3] C. D. Foley, C. Xie, H. Guo, and A. G. Suits, Orbiting
+                                                                              resonances in formaldehyde reveal coupling of roaming,
+at   https://gitlab.desy.de/CMI/CMI-public/flows/                             radical, and molecular channels, Science 374, 1122–1127
+-/releases/v0.1.0.                                                            (2021).
+                                                                                                                                                     9
+
+ [4] B. Margulis, K. P. Horn, D. M. Reich, M. Upadhyay,                       [20] E. Mátyus, A. M. S. Daría, and G. Avila, Exact quantum
+     N. Kahn, A. Christianen, A. van der Avoird, G. C. Groe-                       dynamics developments for floppy molecular systems and
+     nenboom, M. Meuwly, C. P. Koch, and E. Narevicius,                            complexes, Chem. Comm. 59, 366 (2023).
+     Tomography of Feshbach resonance states, Science 380,                    [21] Z. Bačić and J. C. Light, Theoretical methods for rovibra-
+     77–81 (2023).                                                                 tional states of floppy molecules, Annu. Rev. Phys. Chem.
+ [5] I. Rahinov, A. Kandratsenka, T. Schäfer, P. Shirhatti,                        40, 469 (1989).
+     K. Golibrzuch, and A. M. Wodtke, Vibrational energy                      [22] J. M. Hutson, Intermolecular forces from the spectroscopy
+     transfer in collisions of molecules with metal surfaces,                      of van der waals molecules, Annu. Rev. Phys. Chem. 41,
+     Phys. Chem. Chem. Phys. 26, 15090–15114 (2024).                               123 (1990).
+ [6] G. Meng, C. Hu, and B. Jiang, Vibrational relaxation                     [23] I. Simkó, C. Schran, F. Brieuc, C. Fábri, O. Asvany,
+     of highly vibrationally excited molecules scattered from                      S. Schlemmer, D. Marx, and A. G. Császár, Quantum
+     Au(111): Role of the dissociation barrier, J. Phys. Chem.                     nuclear delocalization and its rovibrational fingerprints,
+     C 126, 12003–12008 (2022).                                                    Angew. Chem. Int. Ed. 62, e202306744 (2023).
+ [7]Y. Yoneda and H. Kuramochi, Rapid-scan resonant two-                      [24] A. Yachmenev and S. N. Yurchenko, Automatic differenti-
+     dimensional impulsive stimulated Raman spectroscopy of                        ation method for numerical construction of the rotational-
+     excited states, J. Phys. Chem. A 127, 5276–5286 (2023).                       vibrational Hamiltonian as a power series in the curvilin-
+ [8] S. O. M. Wright, I. Waldmann, and S. N. Yurchenko,                            ear internal coordinates using the Eckart frame, J. Chem.
+     Non-local thermal equilibrium spectra of atmospheric                          Phys. 143, 014105 (2015).
+     molecules for exoplanets, Mon. Not. R. Astron. Soc. 512,                 [25] X.-G. Wang and T. Carrington, Vibrational energy levels
+     2911–2924 (2022).                                                             of CH+5 , J. Chem. Phys. 129, 234102 (2008).
+ [9] S. O. M. Wright, S. K. Nugroho, M. Brogi, N. P. Gibson,                  [26] F. Gatti, C. Iung, M. Menou, Y. Justum, A. Nauts, and
+     E. J. W. de Mooij, I. Waldmann, J. Tennyson, H. Kawa-                         X. Chapuisat, Vector parametrization of the N-atom prob-
+     hara, M. Kuzuhara, T. Hirano, T. Kotani, Y. Kawashima,                        lem in quantum mechanics. I. Jacobi vectors, J. Chem.
+     K. Masuda, J. L. Birkby, C. A. Watson, M. Tamura,                             Phys. 108, 8804–8820 (1998).
+     K. Zwintz, H. Harakawa, T. Kudo, K. Hodapp, S. Jacob-                    [27] C. Leforestier, A. Viel, F. Gatti, C. Muñoz, and C. Iung,
+     son, M. Konishi, T. Kurokawa, J. Nishikawa, M. Omiya,                         The Jacobi–Wilson method: A new approach to the de-
+     T. Serizawa, A. Ueda, S. Vievard, and S. N. Yurchenko, A                      scription of polyatomic molecules, J. Chem. Phys. 114,
+     spectroscopic thermometer: Individual vibrational band                        2099–2105 (2001).
+     spectroscopy with the example of oh in the atmosphere                    [28] M. J. Bramley and N. C. Handy, Efficient calculation of
+     of WASP-33b, Astronomical J. 166, 41 (2023).                                  rovibrational eigenstates of sequentially bonded four-atom
+[10] N. H. Pinkowski, Y. Ding, C. L. Strand, R. K. Hanson,                         molecules, J. Chem. Phys. 98, 1378–1397 (1993).
+     R. Horvath, and M. Geiser, Dual-comb spectroscopy for                    [29] C. Iung and F. Gatti, Polyspherical parametrization of
+     high-temperature reaction kinetics, Meas. Sci. Technol.                       an N-atom system: Principles and applications, Int. J.
+     31, 055501 (2020).                                                            Quantum Chem. 106, 130–151 (2005).
+[11] A. Ehn, J. Zhu, X. Li, and J. Kiefer, Advanced laser-based               [30] F.GattiandC.Iung,Exactandconstrainedkineticenergy
+     techniques for gas-phase diagnostics in combustion and                        operators for polyatomic molecules: The polyspherical
+     aerospace engineering, Appl. Spectrosc. 71, 341 (2017),                       approach, Phys. Rep. 484, 1–69 (2009).
+     pMID: 28155328.                                                          [31] E. L. Klinting, D. Lauvergnat, and O. Christiansen, Vi-
+[12] S. N. Yurchenko, W. Thiel, and P. Jensen, Theoretical                         brational coupled cluster computations in polyspherical
+     ROVibrational Energies (TROVE): A robust numerical                            coordinates with the exact analytical kinetic energy oper-
+     approach to the calculation of rovibrational energies for                     ator, J. Chem. Theory Comput. 16, 4505–4520 (2020).
+     polyatomic molecules, J. Mol. Spectrosc. 245, 126 (2007).                [32] J. M. Bowman, T. Carrington, and H.-D. Meyer, Varia-
+[13] E. Mátyus, G. Czakó, and A. G. Császár, Toward                                tional quantum approaches for computing vibrational en-
+     black-box-type full- and reduced-dimensional variational                      ergiesofpolyatomicmolecules,Mol.Phys.106,2145–2182
+     (ro)vibrational computations, J. Chem. Phys. 130, 134112                      (2008).
+     (2009).                                                                  [33] K. Oenen, D. F. Dinu, and K. R. Liedl, Determining inter-
+[14] H.-D. Meyer, F. Gatti, and G. A. Worth, eds.,  Multi-                         nal coordinate sets for optimal representation of molecular
+     dimensional Quantum Dynamics:  MCTDH Theory and                               vibration, J. Chem. Phys. 160, 014104 (2024).
+     Applications (Wiley, 2009).                                              [34] D. Mendive-Tapia, H.-D. Meyer, and O. Vendrell, Opti-
+[15] J. M. Bowman, S. Carter, and X. Huang, MULTIMODE:                             mal mode combination in the multiconfiguration time-
+     A code to calculate rovibrational energies of polyatomic                      dependent hartree method through multivariate statistics:
+     molecules, Int. Rev. Phys. Chem. 22, 533 (2003).                              Factor analysis and hierarchical clustering, J. Chem. The-
+[16] O. Christiansen, A second quantization formulation of                         ory Comput. 19, 1144–1156 (2023).
+     multimode dynamics, J. Chem. Phys. 120, 2140–2148                        [35] M. Schneider and G. Rauhut, Comparison of curvilin-
+     (2004).                                                                       ear coordinates within vibrational structure calculations
+[17] M. B. Hansen, M. Sparta, P. Seidler, D. Toffoli, and                          based on automatically generated potential energy sur-
+     O. Christiansen, New formulation and implementation of                        faces, J. Chem. Phys. 161, 094102 (2024).
+     vibrational self-consistent field theory, J. Chem. Theory                [36] T. C. Thompson and D. G. Truhlar, Optimization of
+     Comput. 6, 235–248 (2009).                                                    vibrational coordinates, with an application to the water
+[18] O. Christiansen, Vibrational coupled cluster theory, J.                       molecule, J. Chem. Phys. 77, 3031 (1982).
+     Chem. Phys. 120, 2149–2159 (2004).                                       [37] R. C. Mayrhofer and E. L. Sibert, Investigating opti-
+[19] M. J. Bramley, W. H. Green, and N. C. Handy, Vibration-                       mal coordinates for describing vibrational motion, Theor.
+     rotation coordinates and kinetic energy operators for poly-                   Chim. Acta 92, 107–122 (1995).
+     atomic molecules, Mol. Phys. 73, 1183–1208 (1991).
+10
+
+[38] J. Zúñiga, J. A. G. Picón, A. Bastida, and A. Requena,                        of rotation-vibration spectra, J. Chem. Phys. 149, 014101
+     On the use of optimal internal vibrational coordinates                        (2018).
+     for symmetrical bent triatomic molecules, J. Chem. Phys.                 [55] S. N. Yurchenko and T. M. Mellor, Treating linear
+     122, 224319 (2005).                                                           molecules in calculations of rotation-vibration spectra,
+[39] J. Zúñiga, A. Bastida, and A. Requena, Optimal general-                       J. Chem. Phys. 153, 154106 (2020).
+     ized internal vibrational coordinates and potential energy               [56] A. A. A. Azzam, J. Tennyson, S. N. Yurchenko, and
+     surface for the ground electronic state of SO2, J. Chem.                      O. V. Naumenko, ExoMol molecular line lists – XVI. the
+     Phys. 115, 139–148 (2001).                                                    rotation-vibration spectrum of hot H2S, Mon. Not. R.
+[40] I. W. Bulik, M. J. Frisch, and P. H. Vaccaro, Vibrational                     Astron. Soc. 460, 4063 (2016).
+     self-consistent field theory using optimized curvilinear                 [57] A. F. Al-Refaie, A. Yachmenev, J. Tennyson, and S. N.
+     coordinates, J. Chem. Phys. 147, 044110 (2017).                               Yurchenko, ExoMol line lists – VIII. a variationally com-
+[41] J. M. Bowman, J. Zûñiga, and A. Wierzbicki, Investiga-                        puted line list for hot formaldehyde, Mon. Not. R. Astron.
+     tions of transformed mass-scaled Jacobi coordinates for                       Soc. 448, 1704 (2015).
+     vibrations of polyatomic molecules with application to                   [58] T. Van Mourik, G. J. Harris, O. L. Polyansky, J. Ten-
+     H2O, J. Chem. Phys. 90, 2708–2713 (1989).                                     nyson, A. G. Császár, and P. J. Knowles, Ab initio global
+[42] Z. Bačić, R. B. Gerber, and M. A. Ratner, Vibrational                         potential, dipole, adiabatic, and relativistic correction
+     levels and tunneling dynamics by the optimal coordinates,                     surfaces for the hcn–hnc system, J. Chem. Phys. 115,
+     self-consistent field method: A study of hydrocyanic acid.                    3706 (2001).
+     dblarw. hydroisocyanic acid, J. Chem. Phys. 90, 3606                     [59] X.-G. Wang and T. Carrington, New ideas for using con-
+     (1986).                                                                       tracted basis functions with a Lanczos eigensolver for
+[43] K. Yagi, M. Keçeli, and S. Hirata, Optimized coordinates                      computing vibrational spectra of molecules with four or
+     for anharmonic vibrational structure theories, J. Chem.                       more atoms, J. Chem. Phys. 117, 6923 (2002).
+     Phys. 137, 204118 (2012).                                                [60] P. M. Felker and Z. Bačić, Weakly bound molecular
+[44] B. Thomsen, K. Yagi, and O. Christiansen, Optimized                           dimers: Intramolecular vibrational fundamentals, over-
+     coordinates in vibrational coupled cluster calculations, J.                   tones, and tunneling splittings from full-dimensional quan-
+     Chem. Phys. 140, 154102 (2014).                                               tum calculations using compact contracted bases of in-
+[45] M. Chan, S. Manzhos, T. J. Carrington, and K. Ya-                             tramolecular and low-energy rigid-monomer intermolecu-
+     mashita, Parameterized bases for calculating vibrational                      lar eigenstates, J. Nanophotonics 151, 024305 (2019).
+     spectra directly from ab initio data using rectangular                   [61] C. Lubich, From quantum to classical molecular dynam-
+     collocation, J. Chem. Theory Comput. 8, 2053 (2012).                          ics:  reduced models and numerical analysis (European
+[46] G. Papamakarios, E. Nalisnick, D. J. Rezende, S. Mo-                          Mathematical Society, 2008).
+     hamed, and B. Lakshminarayanan, Normalizing flows for                    [62] Y. Saleh, Spectral and active learning for enhanced and
+     probabilistic modeling and inference, J. Mach. Learn. Res.                    computationally  scalable  quantum  molecular  dynamics,
+     22, 2617 (2022).                                                              Dissertation, Universität Hamburg, Hamburg, Germany
+[47] D. Rezende and S. Mohamed, Variational inference with                         (2023).
+     normalizingflows,in Proceedings of the 32nd International                [63] B. Schröder and G. Rauhut, Vibrational configuration
+     Conference on Machine Learning, ICML, Proceedings of                          interaction theory, in Vibrational Dynamics of Molecules,
+     Machine Learning Research, Vol. 37, edited by F. Bach                         0 (WORLD SCIENTIFIC, 2021) pp. 1–40.
+     and D. Blei (PMLR, 2015) pp. 1530–1538.                                  [64] P. Bilous, A. Pálffy, and F. Marquardt, Deep-learning
+[48] Y. Saleh and A. Iske, Inducing Riesz and orthonormal                          approach for the atomic configuration interaction problem
+     bases in L2 via composition operators, preprint (2024),                       on large basis sets, Phys. Rev. Lett. 131, 133002 (2023).
+     arXiv:2406.18613 [math].                                                 [65] T. Petrenko and G. Rauhut, A new efficient method for
+[49] J. Behrmann, W. Grathwohl, R. T. Q. Chen, D. Duve-                            the calculation of interior eigenpairs and its application
+     naud, and J.-H. Jacobsen, Invertible residual networks,                       to vibrational structure problems, J. Chem. Phys. 146,
+     in Proceedings of the 36th International Conference on                        https://doi.org/10.1063/1.4978581 (2017).
+     Machine Learning, Proceedings of Machine Learning Re-                    [66]Y. Saleh, Á. F. Corral, E. Vogt, A. Iske, J. Küpper, and
+     search, Vol. 97, edited by K. Chaudhuri and R. Salakhut-                      A. Yachmenev, Computing excited states of molecules
+     dinov (PMLR, 2019) pp. 573–582.                                               usingnormalizingflows,preprint(2023),arXiv:2308.16468
+[50] G. Avila and T. Carrington, Solving the Schrödinger equa-                     [physics].
+     tion using Smolyak interpolants, J. Chem. Phys. 139,                     [67] Q. Zhang, R.-S. Wang, and L. Wang, Neural canonical
+     134114 (2013).                                                                transformations for vibrational spectra of molecules, J.
+[51] W. Yang and A. C. Peet, The collocation method for                            Chem. Phys. 161, 024103 (2024).
+     bound solutions of the Schrödinger equation, Chem. Phys.                 [68] M. Entwistle, Z. Schätzle, P. A. Erdman, J. Hermann, and
+     Lett. 153, 98 (1988).                                                         F.Noé,ElectronicexcitedstatesindeepvariationalMonte
+[52] J. Toulouse and C. J. Umrigar, Full optimization of                           Carlo, Nat. Commun. 14, 274 (2023), arXiv:2203.09472
+     Jastrow-Slater wave functions with application to the                         [physics].
+     first-row atoms and homonuclear diatomic molecules, J.                   [69] D. Gottlieb and S. A. Orszag,  Numerical  analysis  of
+     Chem. Phys. 128, 174101 (2008).                                               spectral methods:  theory and applications (SIAM, 1977).
+[53] A. Cuzzocrea, A. Scemama, W. J. Briels, S. Moroni, and                   [70] K. Cranmer, S. Golkar, and D. Pappadopulo, Inferring
+     C. Filippi, Variational principles in quantum Monte Carlo:                    the quantum density matrix with machine learning, arXiv
+     The troubled story of variance minimization, J. Chem.                         preprint arXiv:1904.05903   (2019), arXiv:1904.05903
+     Theory Comput. 16, 4203 (2020).                                               [physics].
+[54] K. L. Chubb, A. Yachmenev, J. Tennyson, and S. N.                        [71] Y. Saleh, A. Iske, A. Yachmenev, and J. Küpper, Aug-
+     Yurchenko,TreatinglinearmoleculeHCCHincalculations                            menting basis sets by normalizing flows, Proc. Appl. Math.
+                                                                                                                                                      11
+
+     Mech. 23, e202200239 (2023), arXiv:2212.01383 [math].
+[72] R. Fisher, Statistical Methods for Research Workers, Bio-
+     logical monographs and manuals (Oliver and Boyd, 1925).
+[73] T. H. Dunning, Gaussian basis sets for use in correlated
+     molecular calculations. I. The atoms boron through neon
+     and hydrogen, J. Chem. Phys. 90, 1007 (1989).
+[74] R. A. Kendall, T. H. Dunning, Jr., and R. J. Harrison,
+     Electron affinities of the first-row atoms revisited. Sys-
+     tematic basis sets and wave functions, J. Chem. Phys. 96,
+     6796 (1992).
+[75] D. G. A. Smith, L. A. Burns, A. C. Simmonett, R. M.
+     Parrish, M. C. Schieber, R. Galvelis, P. Kraus, H. Kruse,
+     R. D. Remigio, A. Alenaizan, A. M. James, S. Lehtola,
+     J. P. Misiewicz, M. Scheurer, R. A. Shaw, J. B. Schriber,
+     Y. Xie, Z. L. Glick, D. A. Sirianni, J. S. O’Brien, J. M.
+     Waldrop, A. Kumar, E. G. Hohenstein, B. P. Pritchard,
+     B. R. Brooks, H. F. Schaefer, A. Y. Sokolov, K. Patkowski,
+     A.E.DePrince, U.Bozkaya, R.A.King, F.A.Evangelista,
+     J. M. Turney, T. D. Crawford, and C. D. Sherrill, Psi
+     1.4: Open-source software for high-throughput quantum
+     chemistry, J. Chem. Phys. 152, 184108 (2020).
+[76] V. Lebedev and D. Laikov, A quadrature formula for
+     the sphere of the 131st algebraic order of accuracy, Dokl.
+     Math. 59, 477 (1999).
+[77] A. D. Becke, A multicenter numerical integration scheme
+     for polyatomic molecules, J. Chem. Phys. 88, 2547–2553
+     (1988).
+[78] F. M. Fernández and J. Garcia, Highly accurate potential
+     energy curves for the hydrogen molecular ion, Chemistry-
+     Select 6, 9527–9534 (2021).
+12
+
+                                             SUPPLEMENTARY INFORMATION:
+            COMPUTING EXCITED STATES OF MOLECULES USING NORMALIZING FLOWS
+
+  Learning an optimized vibrational coordinate system                   shown that this change of variables is bijective. As a
+r → gθ(r) = q and learning a new basis set {ϕn(r)}∞n=0 →√               result, any pair of probability densities  p and  q that
+{ϕn(q)     |1/ det∇qg−1                                                 satisfy these conditions can be related through a change
+                        θ   (q)|}∞n=0 are two faces of the same         of variables, as both can be bijectively mapped into the
+coin, as seen, e.g., from performing a change of variable               uniform distribution.
+in the matrix representation of the potential                              To illustrate this concept, consider the following ex-
+                             ∫                                          ample, which is commonly used for its simplicity. Let
+   Vn′n = ⟨γn′|V |γn⟩ =         ϕ∗n′(q)V (g−1θ   (q))ϕn(q)dq.           p be an unknown bimodal probability distribution and
+                                                                        consider approximating it by the Gaussian distribution
+In the following, we give a detailed description of the                 p0. The Gaussian distribution is a simple distribution
+latter perspective, highlighting theoretical foundations                characterized by only two parameters, the mean and the
+and linking to the concept of normalizing flows in machine              variance. However, this approximation of p via p0 is in-
+learning. We also provide detailed information on the                   herently flawed since no combination of the mean and
+numerical simulations conducted in this study, along with               the variance can make the Gaussian p0 exhibit a bimodal
+additional results that can faciliate the application of this           behavior. However, as discussed earlier, we can intro-
+method in other domains.                                                duce an invertible change of variables  q  = g(x) which
+                                                                        allows us to transform the Gaussian distribution p0 into
+                                                                        a more complex distribution pA that can approximate p.
+          MATHEMATICAL FOUNDATIONS                                      Specifically, we define the new distribution pA as
+
+  Composing  a  basis  set  {ϕn(r)}∞n=0  with  an  in-                                  pA(x) = p0(g(x))| det∇xg(x)|.
+vertible mapping   g  yields a sequence of functions
+{ϕn(q)√|1/ det∇qg−1(q)|}∞n=0. Certain choices of the                    Multiplying by | det∇xg(x)|, the determinant of the Jaco-
+mapping g can produce sequences of functions with im-                   bian of the change of variables, ensures that the distribu-
+provedapproximationproperties[69]. Acommonexample                       tion remains normalized. Given that both the Gaussian
+is the linear map g(x) = a x+b, where a and b are chosen                and bimodal distributions are well-behaved, there exists
+to align the potential of the problem with the potential                a suitable function g that can bridge this gap. In this
+that generates the basis set around the equilibrium geom-               case, we parametrize g as an invertible function gθ, thus
+etry of the molecule. There are also examples of nonlinear              augmenting the expressivity of the simple Gaussian model.
+fixed mappings, such as trigonometric or exponential func-              The results can be found in FIG. 6.
+tions.                                                                     If the expressivity of a single Gaussian distribution can
+  However, the use of adaptive nonlinear mappings in-                   be enhanced, why not extend this approach to a family
+troduces additional complexity. To ensure convergence                   of functions, such as a basis set? This concept forms a
+of the method, the basis set must retain its completeness               core idea of our manuscript.
+after compositing with the mapping g. The concept of
+composing basis sets with an invertible neural network
+was first introduced in Cranmer et al. [70]. However, the
+approach was only applied to simple models, and the                                   COMPUTATIONAL DETAILS
+rationale for employing invertible neural networks was
+not fully justified or rigorously explored.                                A summary of the atomic masses used in this study are
+  The rationale for using invertible neural networks from               provided in Table III.
+an approximation-theory perspective was first analyzed
+in Saleh  et  al. [71] and later rigorously established in
+Saleh and Iske [48], where sufficient and necessary condi-              TABLE III. The atomic masses utilized in calculations of
+tions for completeness under perturbation by composition                the vibrational energies for the H2S, H2CO and HCN/HNC
+operators were characterized.                                           molecules.
+  Normalizingflowsarefoundationalmodelsinthefieldof                     Atom                                     Mass (u)
+generative machine learning [46], rooted in the probability             Hydrogen                                1.00782505
+integraltransforminitiallyintroducedin Fisher[72]. This                 Sulfur                                   31.97207070
+theorem states that any continuous probability density p                Carbon                                     12.0
+can be converted by a change of variables to a uniform                  Oxygen                                  15.99491463
+distribution on the interval  [0, 1].  By imposing a few                Nitrogen                               14.003074004251
+reasonable conditions to  p, e.g., finiteness, it can be
+                                                                                                                                               13
+
+                                                                            which has a Lipschitz constant ≈ 1. A block fk containing
+                                                                            such activation functions is thus guaranteed to be Lips-
+                                                                            chitz if each of the linear passes has a Lipschitz constant
+                                                                            < 1, i.e., the weight matrices W are normalized to have
+                                                                            a spectral norm < 1. This is achieved by setting
+
+                                                                                                  {W         if ∥W∥2 < c
+                                                                                           W =      c ·    W
+                                                                                                       ∥W∥2    if ∥W∥2 ≥ c,
+                                                                            where 0 < c < 1 is a hyperparameter and ∥W∥2 is the
+                                                                            spectral norm of the matrix W. For a block fk containing
+                                                                            n hidden layers, it can be shown that
+
+
+                                                                                                      Lip(fk) ≤ cn+1.
+
+
+
+FIG. 6. An illustration of normalizing flows augmenting a                      A special attention must be given to the architecture
+Gaussian distribution p0. Approximating a bimodal distri-                   of each block. While a block with a Lipschitz constant
+bution  p with a single Gaussian is not possible.  However,                 close to 1 allows for a greater flexibility, a higher Lips-
+composing p0 with the function gθ produces a good approxi-                  chitz constant can significantly hinder the convergence of
+mation.                                                                     the fixed-point iteration method used for computing its
+                                                                            inverse. To balance these effects, we used blocks with 2
+    Architecture of the invertible residual network                         hidden layers for all of our calculations and set c = 0.9,
+                                                                            producing blocks with Lipschitz constants ∼ 0.7.
+
+   In this work, we model the normalizing flow gθ as an
+invertible residual neural network (iResNet) [49].  An
+iResNet is constructed by concatenating blocks of the
+form                                                                                    Comparison against reference data
+
+                      xk+1 = xk + fk(xk; θ),
+where fk is the k-th block, xk is the input to this block,                     Benchmark results for vibrational energy calculations
+and xk+1 is the output.  We denote the initial set of                       were generated using the wavefunction ansatz described
+coordinates as x0, and for an iResNet with  K blocks,                       in Eq. 3 of the manuscript. The calculations employed a
+we denote its output as q = xK−1. Each residual block                       basis polyad truncation Pmax = 60 for H2S, Pmax = 16 for
+is a standard feed-forward neural network composed of                       H2CO, and Pmax = 44 and for HCN/HCN. We compared
+weights, biases and nonlinear activations.  Each such                       our results with those of Azzam et al. [56] for H2S, Al-
+block is guaranteed to be invertible if fk is Lipschitz, with               Refaie et al. [57] for H2CO, and Van Mourik et al. [58]
+Lipschitz constant < 1. The inverse of each block can be                    for HCN/HNC.
+computed by a fixed-point iteration method.                                    In Table IV, we present the calculated energies Ei, the
+   To guarantee that the blocks fk for k = 0, . . . , K − 1                 reference values Erefi  and the deviations ∆Ei = Ei − Erefi
+satisfy the Lipschitz condition, we used the LipSwish                       across the i = 1..100 lowest energy levels for the three
+activation function                                                         molecular systems. The results demonstrate almost exact
+                            (  1  )          1                              agreement with the reference data, with most of the states
+                 σ(x) :=      1.1    1 + exp(−x),                           converging to even lower limits than the reference data.
+
+TABLE IV: Comparison of vibrational energies (in cm−1) of H2S, HCN/HNC, and H2CO molecules, calculated using the
+normalizing-flow approach Ei, with reference energies Erefi  [56–58], across the 100 lowest vibrational states. A positive deviation
+∆Ei indicates a better convergence is achieved by our prediction.
+      i                H2S                                                  HCN                                        H2CO
+                   Ei                 Erefi               ∆Ei             Ei                 Erefi               ∆Ei             Ei               Erefi              ∆Ei
+       1        0.00         0.00       0.00       0.00         0.00       0.00       0.00        0.00       0.00
+       2      1182.57      1182.58     -0.01     1414.92      1414.92     -0.00     1167.29     1167.34     -0.05
+       3      2353.91      2353.96     -0.06     2100.58      2100.58      0.00     1249.06     1249.07     -0.01
+       4      2614.39      2614.41     -0.01     2801.46      2801.46     -0.00     1500.10     1500.12     -0.03
+14
+
+
+      5      2628.46      2628.45      0.01      3307.74      3307.75     -0.01     1746.03     1746.05     -0.02
+      6      3513.70      3513.79     -0.09     3510.99      3510.99      0.00     2327.34     2327.50     -0.15
+      7      3779.19      3779.17      0.02      4176.24      4176.24      0.00     2422.56     2422.63     -0.07
+      8      3789.27      3789.27      0.00      4181.46      4181.45      0.01     2494.25     2494.32     -0.07
+      9      4661.61      4661.67     -0.07     4686.28      4686.29     -0.01     2666.81     2667.04     -0.22
+     10      4932.69      4932.70     -0.01     4891.76      4891.76      0.00     2718.97     2719.08     -0.12
+     11      4939.13      4939.10      0.03      5185.57      5185.64     -0.07     2782.37     2782.41     -0.04
+     12      5145.03      5144.99      0.05      5394.43      5394.43      0.00     2843.32     2843.34     -0.01
+     13      5147.17      5147.22     -0.05     5537.76      5537.76     -0.00     2905.75     2905.86     -0.11
+     14      5243.16      5243.10      0.06      5586.50      5586.50      0.00     2998.91     2999.01     -0.10
+     15      5797.21      5797.23     -0.03     6033.72      6033.72     -0.00     2999.96     3000.00     -0.04
+     16      6074.57      6074.58     -0.02     6127.51      6127.56     -0.05     3238.84     3238.94     -0.10
+     17      6077.63      6077.59      0.03      6242.43      6242.42      0.00     3471.66     3471.72     -0.06
+     18      6288.13      6288.15     -0.01     6260.59      6260.59     -0.00     3480.98     3481.30     -0.31
+     19      6289.13      6289.17     -0.04     6513.48      6513.50     -0.02     3585.63     3585.89     -0.26
+     20      6385.32      6385.32     -0.00     6768.51      6768.51     -0.00     3675.03     3675.21     -0.18
+     21      6920.08      6920.08     -0.00     6879.60      6879.60      0.00     3736.63     3737.05     -0.42
+     22      7204.31      7204.31     -0.00     6960.99      6960.99     -0.00     3825.37     3825.97     -0.60
+     23      7204.43      7204.44     -0.00     7088.71      7088.74     -0.03     3887.05     3887.36     -0.31
+     24      7419.85      7419.85     -0.00     7210.51      7210.59     -0.08     3935.85     3936.44     -0.59
+     25      7420.08      7420.09     -0.02     7369.18      7369.18     -0.00     3941.30     3941.53     -0.23
+     26      7516.83      7516.83     -0.00     7461.59      7461.60     -0.01     3996.26     3996.48     -0.23
+     27      7576.41      7576.38      0.03      7617.24      7617.24      0.00     4022.46     4022.56     -0.09
+     28      7576.60      7576.54      0.05      7641.28      7641.28      0.00     4057.79     4058.10     -0.31
+     29      7752.34      7752.26      0.08      7855.83      7855.84     -0.01     4083.44     4083.49     -0.05
+     30      7779.35      7779.32      0.03      8020.41      8020.45     -0.04     4163.89     4164.13     -0.24
+     31      8029.81      8029.81     -0.00     8110.25      8110.25     -0.00     4164.61     4165.27     -0.66
+     32      8318.68      8318.68     -0.00     8140.64      8140.69     -0.05     4192.77     4193.19     -0.41
+     33      8321.86      8321.86     -0.00     8197.55      8197.55     -0.00     4247.40     4247.61     -0.21
+     34      8539.57      8539.56      0.00      8283.37      8283.37      0.00     4256.12     4256.31     -0.19
+     35      8539.82      8539.82     -0.00     8323.52      8323.52     -0.00     4335.01     4335.11     -0.10
+     36      8637.16      8637.16     -0.00     8584.71      8584.74     -0.03     4397.64     4398.13     -0.49
+     37      8697.13      8697.14     -0.01     8691.66      8691.67     -0.01     4466.76     4467.12     -0.35
+     38      8697.18      8697.16      0.02      8830.27      8830.27     -0.00     4495.16     4495.50     -0.34
+     39      8878.59      8878.59     -0.00     8850.65      8850.74     -0.09     4529.49     4529.64     -0.15
+     40      8897.38      8897.38     -0.00     8945.48      8945.50     -0.02     4571.53     4571.66     -0.12
+     41      9126.09      9126.09     -0.00     8954.46      8954.47     -0.01     4623.65     4623.93     -0.28
+     42      9420.24      9420.24     -0.00     9009.00      9009.00      0.00     4628.67     4629.22     -0.55
+     43      9426.39      9426.39     -0.00     9088.01      9088.05     -0.04     4729.67     4730.04     -0.37
+     44      9647.10      9647.17     -0.07     9164.06      9164.08     -0.02     4734.14     4734.33     -0.19
+     45      9647.61      9647.61     -0.00     9214.77      9214.85     -0.08     4740.89     4741.40     -0.52
+     46      9745.80      9745.80     -0.00     9440.11      9440.12     -0.01     4840.27     4840.80     -0.53
+     47      9806.71      9806.67      0.05      9488.55      9488.54      0.01     4926.09     4926.53     -0.44
+     48      9806.75      9806.73      0.01      9508.91      9508.91     -0.00     4956.57     4956.91     -0.34
+     49      9911.10      9911.02      0.08      9619.20      9619.29     -0.09     4977.12     4978.25     -1.12
+     50      9911.11      9911.02      0.09      9674.67      9674.67     -0.00     4977.37     4978.44     -1.08
+     51      9993.68      9993.68     -0.00     9675.25      9675.25      0.00     5041.43     5042.22     -0.78
+     52     10004.98     10004.98     -0.00     9743.71      9743.79     -0.08     5092.00     5092.58     -0.58
+     53     10188.36     10188.36     -0.00     9865.30      9865.33     -0.03     5108.70     5109.39     -0.68
+     54     10194.51     10194.45     0.06      9922.90      9922.92     -0.02     5140.25     5141.01     -0.76
+     55     10208.77     10208.77     -0.00     9993.94      9993.95     -0.01     5153.10     5154.39     -1.29
+     56     10292.54     10292.54     -0.00     10006.55     10006.59     -0.04     5177.42     5177.65     -0.24
+     57     10508.45     10508.45     -0.00     10132.33     10132.38     -0.05     5186.87     5187.25     -0.38
+     58     10517.59     10517.59     -0.00     10165.62     10165.60     0.02     5204.40     5205.00     -0.61
+     59     10742.14     10742.14     -0.00     10266.38     10266.40     -0.02     5246.10     5246.39     -0.29
+     60     10742.73     10742.73     -0.00     10304.11     10304.10     0.01     5255.85     5256.28     -0.44
+     61     10842.18     10842.18     -0.00     10364.93     10364.90     0.03     5312.30     5312.86     -0.57
+     62     10904.69     10904.69     -0.00     10460.51     10460.50     0.01     5320.86     5322.42     -1.56
+     63     10904.77     10904.77     -0.00     10636.68     10636.70     -0.02     5324.95     5325.30     -0.35
+     64     11008.77     11008.70     0.08     10654.81     10654.87     -0.06     5357.25     5358.09     -0.84
+     65     11008.79     11008.77     0.01     10749.73     10749.70     0.03     5385.38     5386.43     -1.05
+     66     11097.17     11097.17     -0.00     10753.95     10753.98     -0.03     5415.13     5415.83     -0.70
+     67     11101.53     11101.53     -0.00     10758.04     10758.00     0.04     5417.34     5417.91     -0.56
+                                                                                                                                              15
+
+
+     68     11278.08     11278.08     -0.00     10861.98     10862.15     -0.17     5432.57     5433.31     -0.75
+     69     11291.96     11291.96     -0.00     10871.09     10871.10     -0.01     5462.80     5463.15     -0.35
+     70     11294.93     11294.93     -0.00     10922.00     10922.03     -0.03     5489.37     5490.04     -0.67
+     71     11391.68     11391.68     -0.00     10925.18     10925.30     -0.12     5489.92     5490.58     -0.65
+     72     11582.88     11582.88     -0.00     11006.52     11006.50     0.02     5532.31     5532.38     -0.06
+     73     11595.14     11595.14     -0.00     11035.70     11035.70     0.00     5543.86     5544.61     -0.75
+     74     11824.13     11824.13     -0.00     11065.18     11065.23     -0.05     5552.06     5552.88     -0.82
+     75     11824.65     11824.65     -0.00     11198.41     11198.51     -0.10     5625.66     5626.49     -0.83
+     76     11925.74     11925.75     -0.00     11225.82     11225.90     -0.08     5651.04     5651.16     -0.13
+     77     11990.55     11990.55     -0.00     11271.68     11271.70     -0.02     5659.48     5660.99     -1.51
+     78     11990.65     11990.65     -0.00     11489.39     11489.40     -0.01     5666.66     5667.46     -0.80
+     79     12095.40     12095.40     -0.00     11536.09     11536.10     -0.01     5680.97     5681.46     -0.50
+     80     12095.44     12095.44     -0.00     11539.63     11539.71     -0.08     5687.28     5688.23     -0.96
+     81     12149.52     12149.46     0.06     11549.66     11549.60     0.06     5718.43     5718.83     -0.40
+     82     12149.55     12149.52     0.04     11589.99     11590.02     -0.03     5731.64     5732.19     -0.55
+     83     12186.40     12186.40     -0.00     11672.67     11672.80     -0.13     5766.47     5766.91     -0.44
+     84     12188.55     12188.55     -0.00     11688.05     11688.10     -0.05     5768.41     5769.06     -0.65
+     85     12334.64     12334.64     -0.00     11710.13     11710.10     0.03     5770.76     5771.67     -0.92
+     86     12383.69     12383.69     -0.00     11744.32     11744.36     -0.04     5809.52     5809.85     -0.33
+     87     12384.60     12384.60     -0.00     11744.36     11744.50     -0.14     5822.38     5822.71     -0.33
+     88     12481.05     12481.05     -0.00     11832.45     11832.49     -0.04     5887.13     5888.44     -1.31
+     89     12524.83     12524.64     0.20     11969.83     11969.90     -0.07     5887.96     5888.55     -0.59
+     90     12525.35     12525.21     0.13     11970.23     11970.27     -0.04     5889.15     5890.16     -1.01
+     91     12643.27     12643.27     -0.00     11977.84     11977.70     0.14     5936.19     5937.06     -0.87
+     92     12658.92     12658.92     -0.00     12055.72     12055.70     0.02     5984.87     5985.33     -0.46
+     93     12695.20     12695.20     -0.00     12102.62     12102.69     -0.07     5987.32     5988.05     -0.73
+     94     12735.21     12735.21     0.00     12192.45     12192.50     -0.05     5996.72     5997.93     -1.21
+     95     12892.52     12892.52     -0.00     12200.53     12200.60     -0.07     5998.74     5999.46     -0.72
+     96     12892.83     12892.83     -0.00     12304.49     12304.50     -0.01     6053.12     6053.56     -0.44
+     97     12995.95     12995.95     -0.00     12311.73     12311.70     0.03     6091.73     6093.56     -1.83
+     98     13063.69     13063.69     -0.00     12374.87     12375.11     -0.24     6107.28     6108.32     -1.04
+     99     13063.80     13063.80     -0.00     12382.04     12382.00     0.04     6122.55     6124.52     -1.96
+     100     13170.37     13170.37     -0.00     12384.74     12384.75     -0.01     6177.20     6178.84     -1.63
+
+             FURTHER INVESTIGATIONS                                        of target states.  In FIG. 8, we show the convergence
+                                                                           of the first 200 vibrational energy levels of H2S, com-
+     Convergence with respect to enhancement of                            puted with normalizing-flow coordinates with Pmax = 20,
+                normalizing-flow complexity                                corresponding to 506 basis functions. The coordinates
+                                                                          were optimized to minimize the lowest 50, 100, 150, and
+  In spectral methods, the standard approach for improv-                  200 target states, respectively. As shown in FIG. 8, the
+ing the accuracy of computed energy levels is to increase                  average error of the first 200 energy levels decreases as
+the number of basis functions N. However, this can be                      the number of target states increases. The decrease in
+computationally expensive, with memory costs scaling as                    average energy error is accomplished by adjusting the co-
+N 2 and certain computational tasks, such as diagonaliza-                  ordinates to better converge the highest energy states in
+tion of the Hamiltonian matrix, scaling up to N 3. The                     their respective subsets. However, as the number of target
+normalizing-flow approach offers a possibility of enhanc-                  states increases, this refinement slightly compromises the
+ing the expressivity of the basis functions by creating a                  convergence of the lowest energy states, which contribute
+more complex mapping, achieved by adding additional                        progressively less to the loss function.
+blocks. In FIG. 7, we show the sum of the 100 lowest
+vibrational energies (loss) of the HCN/HNC isomers as a
+function of the number of blocks in the iResNet model,                          Transferability of the normalizing flow across
+for a fixed number of basis functions (at Pmax = 16).                                 different basis set truncation levels
+
+                                                                             During our investigations into the interpretability of
+  Sensitivity of normalizing-flow coordinates to the                       the normalizing-flow coordinates, we noticed that the opti-
+                   number of target states                                 mized coordinates remain consistent across different basis
+                                                                           set truncations, parametrized by Pmax. This observation
+  In this subsection, we examine the impact of optimiz-                    prompted us to explore the transferability of the learned
+ing normalizing-flow coordinates for different numbers                     mapping across different truncation levels. Interestingly,
+16
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                             FIG. 8. Convergence of the lowest 200 vibrational energy lev-
+                                                                             els (Ei, i = 1..200) for H2S, calculated using Pmax = 20 (506
+                                                                             basis functions) and normalizing-flow coordinates. The energy
+                                                                             discrepancies (∆Ei) relative to our converged benchmark ref-
+                                                                             erence are shown for normalizing-flow coordinates optimized
+                                                                             for different numbers of target states (Nopt). The solid black
+                                                                             lines show the average energy discrepancy.
+
+
+                                                                             as long as the quantities dependent on normalizing flow,
+                                                                             such as   ∂qα∂rl ,   ∂D∂rl,    1D, etc, can be efficiently stored in
+                                                                             memory or recomputed on the fly. Importantly, the size
+                                                                             and computation cost of these quantities are independent
+                                                                             of the basis size, meaning that calculations using a pre-
+FIG. 7. Convergence of the sum of the lowest 100 vibrational
+energy levels L = ∑100i    Ei for HCN/HNC as a function of the
+number of blocks in the iResNet model Nb using a basis set
+truncatedat Pmax = 16. Theupperplotshowstheconvergence
+of this sum over the number of optimization epochs, with
+results for different Nb represented by different colors. The
+lower plot shows the convergence of the optimized sum as a
+function of Nb.
+
+
+we found that a normalizing flow trained with few basis
+functions could effectively transfer to larger basis sets
+without the need for retraining. In FIG. 9, we demon-
+strate this by comparing the vibrational energy levels of
+HCN/HNC using a normalizing flow initially trained to
+minimize the sum of the lowest 200 energies with a basis
+truncated at Pmax = 32. This mapping was then used
+with basis sets truncated at Pmax > 32 and compared to
+the results of calculations where the normalizing flow was
+optimized for each truncation level.                                         FIG. 9. Convergence of the lowest 200 vibrational energy levels
+   The results in FIG. 9 reveal that the transferred                         (Ei, i = 1..200) for HCN/HNC, calculated using Jacobi coor-
+normalizing-flow mapping provides comparable accuracy                        dinates (triangles, light blue), normalizing-flow coordinates
+to the optimized mapping for each truncation level and                       transferred from Pmax = 32 (squares, light green), and opti-
+performs significantly better than Jacobi coordinates.                       mized normalizing-flow coordinates (circles, light pink). The
+                                                                             energy discrepancies (∆Ei) relative to our converged bench-
+   It is worth highlighting that transferability enables                     mark reference are shown for basis sets truncated at Pmax = 32
+significant computational savings. Expanding calculations                    (1785 basis functions), 36 (2470), and 40 (3311). All states
+toincorporatealargernumberofbasisfunctionsisfeasible                         are slightly offset along the Pmax axis for visual clarity.
+                                                                                                                                             17
+
+trained normalizing flow scale with basis size in the same                state, i.e.,
+way as those using a regular linear mapping.                                                               ∫    ρ(r′)
+  Based on these observations, we propose the following                                       V (r) = −       |r − r′|dr′.
+efficient protocol for implementing our approach: (i) Train
+a normalizing flow on a small basis set and store the opti-               In addition, the exchange-interaction potential is gen-
+mized parameters. (ii) Transfer the learned coordinates                   erally added using some popular approximations, like
+to a larger basis set where training would be computa-                    the local-density approximation models.  Our focus is
+tionally prohibitive, then solve the eigenvalue problem                   primarily on investigating the basis set convergence of
+using the pre-trained normalizing flow to obtain accurate                 energies and its enhancement via normalizing flows. The
+energy levels. This protocol is particularly useful for high              absolute accuracy of the electronic energies was not our
+dimensional systems, where training costs are significantly               primary concern, hence we did not include the exchange-
+higher. The results for H2S and H2CO in Table IV where                    interaction potential in our calculations.
+obtained using this protocol, being transferred from the                     In simulations for carbon atom, the one-electron elec-
+optimization at Pmax = 12 and Pmax = 9 respectively.                      trostatic potential of C+ was calculated using the second-
+                                                                          order approximate coupled-cluster CC2 level of theory
+                                                                          with the aug-cc-pV5Z atomic-orbital basis set [73, 74], as
+                    Electronic calculations                               implemented in the Psi4 quantum chemistry package [75].
+                                                                          The calculations were performed on a grid generated by
+  The nonlinear ansatz described in Eq. 3 of the                          thedirectproductofanequidistantradialgrid {rg}Ngg  and
+manuscript can be used to solve the electronic Schrödinger                the Lebedev quadrature grid of 131st order represented
+equation. To demonstrate this, we computed electronic                     by a set of angular points {θh, ϕh}Nhh   [76]. The radial po-
+states of prototypical one-electron systems such as the hy-               tential was calculated by integrating angular coordinates
+drogen atom, H+2 molecular ion, and carbon atom in the                    at each radial point in the basis of spherical-harmonic
+single-active electron approximation. We only consider                    functions using Lebedev quadrature rule, i.e.,
+normalizing flows for the radial coordinate and integrated                      Vl′m′,lm(rg) = ⟨Yl′m′(θ, ϕ)|V (rg, θ, ϕ)|Ylm(θ, ϕ)⟩
+out the angular coordinates using the spherical-harmonic
+basis. This approach is consistent with common practices                            Nh∑
+in quantum chemistry, where the radial basis typically                           ≈      whY ∗l′m′(θh, ϕh)Ylm(θh, ϕh)V (rg, θh, ϕh),
+presents the primary challenge and is the main target of                             h
+optimization. As a starting basis we explored Hermite                     where  wh is the Lebedev quadrature weight including
+basis, the basis of three-dimensional isotropic harmonic                  spherical volume element. For computing the angular
+oscillator, and the standard atomic-orbital basis sets from               integrals between the spherical harmonics centered at
+Dunning’s family [73, 74]. The number of basis functions                  different centers, which are needed in atomic-orbital-basis
+was defined by the number of radial functions.                            calculations for molecules, we also implemented Becke’s
+  The Hamiltonians for the one-electron radial problems                   partitioning scheme [77]. The calculated values of the
+were derived by integrating out the angular coordinates                   radial potential Vl′m′,lm(rg) were interpolated across the
+using spherical-harmonic functions Yl,m as the angular                    radial grid {rg}Ngg  using the regular grid interpolator
+basis, or solid-harmonic functions rlYl,m in the case of                  technique.
+atomic-orbital basis sets. For the Hermite and isotropic                     The reference energies for the hydrogen atom are known
+harmonic oscillator radial basis sets, we utilized a direct               analytically, while for the hydrogen-molecule cation H+2 ,
+product of the radial and angular basis functions with                    the energies calculated using the Riccati-Padé method [78]
+l ≤ lmax, where lmax = 3 for atoms and 8 for molecules.                   were employed as the reference. In Table V, we present
+For the atomic-orbital basis set, we employed specific com-               the absolute errors for the ground and four lowest ex-
+binations of radial Gaussian and solid-harmonic functions                 cited electronic states of H atom and H+2 , as calculated
+as dictated by the structure of the basis sets.                           using normalizing flows with different basis sets. For com-
+  The angular matrix elements of the electron-nuclei                      parison, the table also includes errors corresponding to
+Coulomb-attraction potential were computed using the                      full-configuration interaction calculations in large atomic-
+Laplace expansion, with truncation determined by lmax                     orbital basis sets aug-cc-pV5Z and aug-cc-pV6Z [73, 74],
+of the angular basis.                                                     as computed using the Psi4 quantum chemistry pack-
+  The electronic energies of multi-electron systems, e.g.,                age [75].
+carbon atom, were calculated using the single-active-                        The application of the normalizing-flow ansatz with
+electron approximation, in which the electron-electron                    Hermite basis set demonstrates high accuracy and fast
+Coulomb-interaction potential is approximated by the                      basis-set convergence for the radial electronic problem,
+one-electron electrostatic potential created by the elec-                 although such basis is typically considered unsuitable for
+tron density ρ(r) of a singly-charged ion in the ground                   solving electronic problems. In FIG. 10, we show the
+18
+
+                              H atom                                       against the linear parametrization, obtained by setting
+                                                                           g(x) = a · x + b in Eq. 3 of the manuscript, where the
+State             Hermite        iso-HO         AV6Z                       linear parameters a and b were optimized. Using the
+Ground               -4.8          -0.02        -0.0007                    normalizing-flow ansatz, the electronic energies of H and
+1st excited           -0.07         -0.002          -0.08                  H+2 converge very quickly to within few mHartree of the
+2d excited            -0.07         -0.002          -1.22                  exact values for the ground state, respectively, and even
+3d excited            -0.07         -0.002          -1.22                  more precisely for the excited states. The accuracy for H+2
+4th excited            -0.8         -0.002          -1.22                  is constrained to ∼ 1 mHartree for the ground state and
+                               H+2 ion                                     lessthanthatforexcitedstatesduetotruncationinthean-
+State             Hermite         AV5Z                                     gular basis set. When employing a linear parametrization,
+Ground               -3.1          -0.01                                   a considerably larger number of Hermite-basis functions
+1st excited            -1.7          -0.01                                 would be required to reach the same accuracy.
+2d excited           -0.007          -0.44                                    Normalizing flows also improved the performance of
+3d excited           -0.007          -0.44                                 more common basis sets used in electronic structure
+4th excited           -0.62          -0.53                                 computations, such as the basis set of isotropic three-
+                                                                           dimensional harmonic oscillator (iso-HO) and the aug-
+TABLE V. The errors (exact − calculated, in mHartree) in                   mented correlation-consistent aug-cc-pVXZ (X=D, T,
+the ground and excited state calculations for H atom and H+2               Q, 5, 6) atomic orbital basis sets from Dunning’s fam-
+(RH–H = 2 Bohr), using normalizing flows with Hermite and                  ily [73, 74]. Results for hydrogen atom are presented in
+three-dimensional isotropic harmonic oscillator (iso-HO) basis             FIG. 11, illustrating that the iso-HO basis set, while in-
+sets. Forcomparison, errorscorrespondingtofull-configuration               herently well-suited and fast-converging for the problem,
+interaction approach with aug-cc-pV6Z (AV6Z) basis for H and
+aug-cc-pV5Z(AV5Z) basisforH+2 arealsolisted. Notethatthe                   still exhibits a notable enhancement in accuracy when
+normalizing-flow calculations of H+2 employed s single-center              composed with a normalizing flow. Although the original
+spherical-harmonicbasistruncatedat lmax = 8, whichaccounts                 atomic-orbitalbasissetdemonstratesquickerground-state
+for estimated −1.1, −0.2, −10−5, −10−5, −0.15 mHartree dif-                convergence compared to that composed with a normaliz-
+ferences in the corresponding electronic energies.                         ing flow, the latter yields results that are more accurate
+                                                                           and fast-converging for excited states. The lack of im-
+convergence of the electronic energies for H atom and                      provement in the ground-state energy by normalizing flow
+H+2 molecular ion as a function of the number of Her-                      is likely due to the nature of atomic orbital basis sets,
+mite radial basis functions N. The results are compared                    which consist of Gaussian functions with exponents care-
+                                                                           fully optimized for the ground state of an atom. This
+                                                                           specific optimization likely accounts for ineffectiveness
+                                                                           of normalizing flow in improving the ground electronic
+                                                                           energy.
+                                                                              In FIG. 12, we show the convergence for the ground
+                                                                           and four lowest excited electronic states of carbon atom
+                                                                           with the number of radial basis functions, as calculated
+                                                                           using the normalizing-flow approach and an optimized-
+                                                                           linear parametrization. The convergence is plotted for
+                                                                           different basis sets, including the Hermite basis set, the
+                                                                           isotropic three-dimensional harmonic oscillator basis set,
+                                                                           and augmented correlation-consistent atomic orbital basis
+                                                                           sets. The data clearly shows that the normalizing-flow
+                                                                           approach generally improves the accuracy of results for all
+                                                                           states across different basis sets, compared to optimized-
+                                                                           linear mapping. However, an exception can be noted in
+                                                                           the case of atomic-orbital basis sets. While normalizing-
+                                                                           flow parametrization leads to faster convergence for the
+                                                                           ground and first excited states, it exhibits comparative
+FIG. 10.  Convergence of the ground (g.s.)  and four low-                  or slightly inferior accuracy for the remaining excited
+est excited electronic states of hydrogen atom and hydrogen                states, particularly with smaller basis sets, as compared
+molecular ion H+2 (RH–H = 2 Bohr) plotted against the num-                 to an optimized-linear mapping. We also noticed some
+ber of Hermite radial basis functions  N. Results obtained                 convergence issues of the training procedure with a larger
+with optimized-linear (dashed, circles) and normalizing-flow               number of basis functions, which can be attributed to the
+(solid, squares) parameterizations are compared. The reference             limitations in the accuracy of numerical integration with
+energies Erefi  for H+2 are from Fernández and Garcia [78].                Hermite and Laguerre quadratures used for calculations
+                                                                                                                                                           19
+
+                                                                                 across all basis sets.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 11. Convergence of the ground (g.s.) and four lowest
+excited electronic states of hydrogen atom plotted against the
+size of the radial basis, for the three-dimensional isotropic har-
+monic oscillator (iso-HO) and atomic-orbital (aug-cc-pVXZ)
+basis sets. Results obtained with fixed-linear (circles, dashes)
+and normalizing-flow (solid, squares) parameterizations are
+compared. Since the four excited states of the hydrogen atom
+are degenerate, this results in indistinguishable and overlap-
+ping error values in some of the plots.
+20
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 12. Convergence of the ground (g.s.) and four lowest ex-
+citedelectronicenergiesofcarbonatomplottedagainstthesize
+oftheradialbasis N (or X), fortheHermite, three-dimensional
+isotropic harmonic oscillator (iso-HO) and atomic-orbital (aug-
+cc-pVXZ) basis sets. Results obtained with optimized-linear
+(circles, dashed lines) and normalizing-flow (squares, solid
+lines) parameterizations are compared. The energies are cal-
+culated using the single-active-electron approximation with
+the Coulomb potential obtained from a quantum chemical
+calculation and neglecting the exchange-interaction potential.

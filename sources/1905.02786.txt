@@ -1,0 +1,1933 @@
+         Many-Body Expanded Full Conﬁguration
+      Interaction.  II. Strongly Correlated Regime
+
+
+                           Janus J. Eriksen∗,†,‡ and J¨urgen Gauss∗,†
+
+
+ †Institut f¨ur Physikalische Chemie, Johannes Gutenberg-Universit¨at Mainz, Duesbergweg
+
+                                     10-14, 55128 Mainz, Germany
+
+‡Present address:  School of Chemistry, University of Bristol, Cantock’s Close, Bristol BS8
+
+                                          1TS, United Kingdom
+
+                       E-mail:  janus.eriksen@bristol.ac.uk; gauss@uni-mainz.de
+
+
+                                                  Abstract
+
+          In  this  second  part  of  our  series  on  the  recently  proposed  many-body  expanded
+
+      full  conﬁguration  interaction  (MBE-FCI)  method,  we  introduce  the  concept  of  mul-
+
+      tideterminantal expansion references.  Through theoretical arguments and numerical
+
+      validations, the use of this class of starting points is shown to result in a focussed com-
+
+      pression of the MBE decomposition of the FCI energy, thus allowing chemical problems
+
+      dominated by strong correlation to be addressed by the method.  The general applica-
+
+      bility and performance enhancements of MBE-FCI are veriﬁed for standard stress tests
+
+      such as the bond dissociations in H2O, N2, C2, and a linear H10 chain.  Furthermore,
+
+      the beneﬁts of employing a multideterminantal expansion reference in accelerating cal-
+
+      culations of high accuracy are discussed, with an emphasis on calculations in extended
+
+      basis sets.  As an illustration of this latter quality of the MBE-FCI method, results for
+
+      H2O and C2  in basis sets ranging from double- to pentuple-ζ  quality are presented,
+
+      demonstrating near-ideal parallel scaling on up to almost 25000 processing units.
+
+
+                                                       1
+1    Introduction
+
+
+Leveraged by the technological progress of high-performance scientiﬁc computing, in com-
+
+bination with a continuous decrease in relative cost and increase in general availability of
+
+suitable hardware resources, the ﬁeld of quantum chemistry has ﬂourished notably over the
+
+past  half-century.   These  days,  it  has  even  matured  to  such  a  predictive  state  where  one
+
+may often describe microscopic events in molecules and matter by means of computers at
+
+a level on par with what is achievable experimentally.  As an illustrative example of such
+
+advancements,  the early idea of selected conﬁguration interaction 1  as a procedure to per-
+
+form a focused sampling of the exact full conﬁguration interaction 2–4  (FCI) wave function
+has seen a remarkable revival in the literature in recent years. 5–20 While all of the diﬀerent
+
+emerging incarnations of the theory diﬀer slightly in their algorithmic and implementational
+
+details,  the  common  denominator  remains  the  quest  for  a  quantitative  approximation  to
+
+the N-dimensional FCI wave function (N  being the number of electrons).  Likewise, meth-
+
+ods which, rather than sampling the wave function for individual important contributions,
+
+instead target the associated FCI energy directly without making reference to individual de-
+
+terminants have also been relaunched.21–24 For example, the recently proposed many-body
+
+expanded FCI23 (MBE-FCI) method accomplishes this via a many-body expansion (MBE) in
+
+a basis of the virtual molecular orbitals (MOs) of a preceding Hartree-Fock (HF) calculation.
+
+Facilitated by a screening protocol to ensure rapid convergence to the exact FCI target, and
+
+aided as well as accelerated by intermediate coupled cluster (CC) base models, the initial
+set of proof-of-concept results for the MBE-FCI method was augmented in the ﬁrst part of
+
+the present series (Ref. 24) by results for a selection of prototypical single-reference, weakly
+
+correlated molecular systems.
+
+
+
+    Despite the reported accuracy with respect to FCI, one critical shortcoming of the current
+
+version of the MBE-FCI method was commented on in the closing part of Ref.  24, namely
+
+its application to systems dominated by strong electron correlation.  As a demonstration of
+
+                                                       2
+Figure 1:  Energy convergence of MBE-FCI expansions (no base model, screening threshold
+of a  =  5.0)  for  the  1A1  ground  state  of  H2O  in  a  cc-pVDZ  basis  set25  at  bond  distances
+r = 1.0 ˚A and r = 2.6 ˚A during the symmetric bond stretch (∠104.2◦, C2v symmetry).
+
+
+
+this, Figure 1 shows the convergence of MBE-FCI calculations on the ground state of water
+
+near equilibrium and at a stretched geometry.  Given the simplicity of the methodology, the
+only  plausible  cause  of  the  deterioration  of  the  method  at  the  latter  of  these  two  geome-
+
+tries is related to the inadequacy of a single Slater determinant acting as the reference for
+
+the expansion.  Thus, any avenue toward a functional MBE-FCI method for strongly corre-
+
+lated systems must accordingly, in one way or another, seek to eliminate this HF dependency.
+
+
+
+    In the present work, we are proposing a generalization of the MBE-FCI method to arbi-
+
+trary multideterminantal expansion references such as those of complete active space (CAS)
+
+self-consistent ﬁeld26 (CASSCF) or conﬁguration interaction (CASCI) theory, depending on
+
+
+
+                                                        3
+whether or not orbital relaxation is accounted for or not.  Common for both of these refer-
+
+ences is the fact that they are tailored to recover the correlation associated with potential
+
+degeneracies  present  in  a  chosen  active  reference  space.   However,  they  will  still  need  to
+
+be  corrected  for  correlation  eﬀects  outside  of  this.   In  the  following,  we  will  show  how  to
+
+formulate MBE-FCI on top of any of these two references in order to compute near-exact
+
+electronic energies in both the weakly and the strongly correlated regime.  In combination
+
+with the parallel computing potential of the method, this feature enhancement of MBE-FCI
+
+will allow for precise results to be obtained for chemical problems of any nature in extended
+
+basis sets.  In fact, we will demonstrate that the use of a multideterminantal expansion ref-
+
+erence generally results in a focussed compression of the involved MBE, in the sense that a
+
+large number of contributions to the expansions will be prescreened and thus deliberately
+not accounted for in the decomposition of the FCI correlation energy.  As such, we will show
+
+that appropriately chosen expansion references may even result in higher accuracy for calcu-
+
+lations in basis sets of unprecedented size.  While MBE-FCI results may be readily obtained
+
+on commodity hardware, we will end by reporting and discussing near-ideal scaling results
+
+on close to 25000 physical cores.
+
+
+2    Theory
+
+
+As outlined in Ref.  24, the master equation behind the MBE-FCI method is the following
+
+decomposition  of  the  FCI  correlation  energy  formulated  in  terms  of  virtual  spatial  MOs
+
+(conventionally labelled by indices a,b,c,...)
+
+
+                              EFCI =∑       ϵa +∑      ∆ϵab + ∑        ∆ϵabc +...
+                                         a        a<b           a<b<c
+                                    ≡E(1) +E(2) +E(3) +... +E(Mv)                                       (1)
+
+
+
+
+
+
+                                                        4
+whereMv denotes the number of virtual MOs in the system andϵa is the energy of a CASCI
+
+calculation  in  the  composite  space  of  virtual  orbital a  and  the  complete  set  of  occupied
+
+orbitals.   The  increments  of  order n,  ∆ϵ[Ω]n,  which  account  for  changes  in  the  correlation
+
+energy from allowing for electronic excitations inton overn−1 virtual orbitals, are recursively
+
+deﬁned through the following relation for a general tuple ofn virtual MOs, [Ω]n≡ [abc··· ]n,
+
+as
+
+
+             ∆ϵ[Ω]n =ϵ[Ω]n− ∑             ϵp−  ∑          ∆ϵpq−...−   ∑                    ∆ϵpqrs···             (2)
+                                 p∈S1[Ω]n       pq∈S2[Ω]n                  pqrs···∈Sn−1[Ω]n
+
+In Eq.  2, the action of Sm  onto [Ω]n  is to construct all possible unique subtuples of order
+
+(length) m where 1≤m<n.
+
+
+
+    By inspecting Eq.  1, it is evident that the MBE-FCI method—as described above—will
+
+be biased toward the closed-shell HF reference used to partition the complete set of MOs
+
+into a reference space, which comprises all occupied MOs, and an expansion space deﬁned
+
+by the complete set of virtual MOs.  This partitioning is depicted as case (a) in Figure 2
+
+for a general system of 6 electrons in 9 orbitals (or, in short-hand notation, a (6, 9) system).
+For this speciﬁc case, we assume that the restricted HF (RHF) determinant is indeed com-
+
+prising a fair approximation to the FCI wave function, i.e., it has the dominant weight.  The
+
+MBE-FCI decomposition of the FCI correlation energy will involve a total of 6 CASCI(6, 4)
+
+calculations at order 1 (the (6, 3) RHF reference space augmented by all possible single vir-
+
+tual MOs of the expansion space), 15 CASCI(6, 5) calculations at order 2 (augmentation by
+
+all unique pair combinations of virtual MOs),  etc.,  and culminate in a single CASCI(6,9)
+
+calculation at order 6 (i.e., FCI for system (a)).  The corresponding partitioning for a high-
+
+spin open-shell triplet with [4, 2] electrons of [α,β] spin is depicted as case (b) in Figure 2.
+
+Here, the ([4, 2], 4) restricted open-shell HF (ROHF) determinant is assumed dominant.  For
+
+a system like this,  the correlation energy of a CASCI([4, 2], 4) calculation in the reference
+
+
+
+                                                        5
+Figure 2:  Schematic representation of the various manners in which to treat a general (6, 9)
+system using the MBE-FCI method.  The most dominant determinant for each case is indi-
+cated by the distribution of α- and β-electrons (case (c) is degenerate).  In all four cases, 2
+frozen (inactive) electrons in a single core orbital are excluded from the MBE-FCI calcula-
+tion.
+
+
+
+space may be non-zero, unlike in case (a), so this zeroth-order calculation must precede the
+
+actual expansion which otherwise proceeds as above, albeit in terms of a reduced expansion
+
+space.  At order 1, a total of 5 unique CASCI([4, 2], 5) calculations are performed, followed
+
+by 10 CASCI([4, 2], 6) calculations at order 2, etc., ending with a single CASCI([4, 2], 9) cal-
+
+culation at order 5 (i.e., FCI for system (b)).
+
+
+
+    Now, instead of a dominant RHF determinant, let us rather assume that the FCI wave
+
+
+
+                                                        6
+function is comprised of a number of determinants with large coeﬃcients.  As an example of
+
+this, case (c) in Figure 2 depicts the non-trivial case of a pair of degenerate open-shell singlet
+
+determinants carrying the largest weights.  In this case, the reference space will hence need
+
+to encompass all important closed- and open-shell singlets.  Similarly to the open-shell case
+
+(b),  a CASCI(6, 4) reference space calculation then precedes the actual MBE-FCI expan-
+
+sion.  This is otherwise initiated at order 1 with 5 CASCI(6, 5) calculations (each involving
+
+the reference space and a single virtual MO of the expansion space) and ends in a single
+
+CASCI(6, 9)  calculation  at  order  5  (i.e.,  FCI  for  system (c)).   In  analogy  with  case (c),
+
+one may similarly choose to expand the reference space even further.  For instance, for the
+
+weakly correlated system case (a),  we may extend the native RHF reference space by in-
+
+cluding, say, a pair of virtual MOs.  This is depicted as case (d) in Figure 2 with the LUMO
+and LUMO+1 included in the reference space.  In comparison with the MBE-FCI expansion
+
+for case (a), this choice of reference corresponds to excluding all incremental terms to the
+
+FCI  decomposition  that  fail  to  make  reference  to  this  given  orbital  pair.   While  the  ﬁnal
+
+result—in the absence of any screening—will be the same for cases (a) and (d), the latter
+
+will converge in terms of a reduced number of individual CASCI calculations.
+
+
+
+    In  general  terms,  this  ﬂexibility  of  the  MBE  may  in  principle  allow  for  any  point  of
+
+initiation  in  the  treatment  of  electron  correlation.   For  multireference  cases,  it  allows  for
+
+dedicating  separate  attention  to  a  chemically  motivated  active  space  by  singling  out  the
+
+MOs belonging to this and have MBE-FCI account for all dynamic correlation out of the
+
+space (as in case (c) of Figure 2).  Phrased slightly diﬀerently, whenever the reference space
+is multideterminantal, the individual CASCI calculations of an MBE-FCI expansion always
+
+correlate the MOs of the active space in addition to an increasing number of virtual MOs.
+
+Denoting the reference space as [Π], the expression in Eq.  2 for annth-order increment may
+
+
+
+
+
+
+                                                         7
+be generalized as
+
+
+                    ∆ϵ[Ω]n⊃[Π] =ϵ[Ω]n⊃[Π]−ϵ[Π]−...−    ∑                            ∆ϵpqrs···                     (3)
+                                                               pqrs···∈Sn−1[Ω]n⊃[Π]
+
+where every orbital tuple entering Eq.  3 is required to form a superset of the reference space.
+
+We note the universality of Eq.  3 as no changes with respect to the standard formulation
+
+of MBE-FCI are introduced whenever the reference space coincides with the HF determi-
+
+nant.23,24
+
+
+
+    By virtue of Eq.  3, one is hence left with two distinct choices for the expansion reference:
+CASCI or CASSCF, which diﬀer in terms of what orbitals are used as expansion objects.  In
+
+this notation, the closed- and open-shell calculations of Ref.  24 employed minimal CASCI
+
+references that encompass only the HF determinant,  as in cases (a) and (b) of Figure 2.
+
+When the reference is further spanned by the canonical MOs of a preceding RHF/ROHF
+
+calculation, we will denote this as an RHF reference space.  Furthermore, we note how the
+
+use  of  a  multideterminantal  expansion  reference  does  not  preclude  the  use  of  any  of  the
+
+expansion bases of Ref.  24.  However, these are bound to perform inadequately in the mul-
+
+tireference regime as they are intended for capturing weak correlation.
+
+
+
+    Finally, due to the freedom to employ multideterminantal expansion references, some of
+the black-box nature of the MBE-FCI method might appear lost.  In the present study, also
+
+for reasons related to the reproducibility of the results to follow in Section 4, we will restrict
+
+ourselves to simple expansion references deﬁned in terms of the symmetries of the underlying
+
+orbital spaces.  However, we are currently working on selection schemes speciﬁc to MBE-FCI
+
+which automatically choose an optimal expansion reference for a given chemical problem.
+
+As this remains work in progress, its details are postponed to later stages of this series.
+
+
+
+
+
+                                                        8
+3    Computational Details
+
+
+The  code  used  to  perform  the  MBE-FCI  calculations  of  the  present  work  is  the pymbe
+
+code,27  which  is  written  in  Python/NumPy28  and  utilizes  the pyscf  program29,30  for  all
+
+electronic structure kernels.  As discussed in Ref.  24, the pymbe code has been parallelized
+
+by  means  of  the  implementation  of  the  message  passing  interface  (MPI)  standard  in  the
+
+mpi4py  Python  module31–33  and  supports  full  Abelian  point-group  symmetry.   However,
+
+for the linear diatomics (N2  and C2) of Sections 4.1.2 and 4.1.3,  one may not distinguish
+
+between certain states based on symmetry arguments alone as, e.g.,  1Σ+g  and  1∆g states will
+
+be  spanned  by  the  same  irreducible  representation  (Ag)  in  the D2h  subgroup  of  the  true
+D∞h  symmetry  group.   For  that  reason,  we  have  implemented  a  prescreening  ﬁlter  which
+
+works to alleviate this inconsistency by only calculating increments for which both the x-
+
+andy-component of a given pair of degenerateπu- orπg-orbitals are simultaneously included
+
+in the respective CASCI calculation.  We denote this ﬁltering as π-pruning, in the present
+
+case  aimed  toward  1Σ+g   states,  but  corresponding  pruning  schemes  for  focussing  on,  e.g.,
+
+1∆g  states may be implemented in an analogous manner.  Eﬀectively, the use of π-pruning
+
+is shown for C2 in Section 4.1.3 to be crucial near crossings of  1Σ+g  and  1∆g  states and we
+
+will further demonstrate how its use generally results in a drastically reduced number of in-
+
+volved CASCI calculations, without sacriﬁcing the overall accuracy of the MBE-FCI method.
+
+
+
+    All of the results to follow in Section 4 have been obtained on either of two computational
+resources, one local (i) and one external (ii):  (i) a single Intel Xeon Broadwell E5–2699 v4
+
+node with a total of 44 cores @ 2.20 GHz and 768 GB of global memory, and (ii) the Hazel
+
+Hen system at HLRS, Universit¨at Stuttgart, which is a Cray XC40 supercomputer equipped
+
+with 7712 Intel Xeon E5–2680 v3 nodes, each comprising 24 cores @ 2.5 GHz and 128 GB of
+
+global memory.  In Section 4.2.3, we present results obtained on Hazel Hen illustrating the
+
+intra- and internode parallel performance of pymbe.
+
+
+
+                                                        9
+    In  general,  the  frozen-core  approximation  has  been  invoked  throughout  except  in  the
+
+calculations  of  the  potential  energy  curve  (PEC)  of  the  linear  H10  chain  in  Section  4.1.4.
+
+All reference data have been calculated using the cfour quantum chemical program pack-
+
+age.34–36
+
+
+4    Results
+
+
+In the present section, we will report MBE-FCI/cc-pVDZ results for the PECs of H2O, N2,
+
+C2, and H10  in Section 4.1, while single-point calculations in more extended basis sets are
+
+presented in Section 4.2.  Tabulated data are collected in the Supporting Information (SI).
+
+For the linear diatomics in Sections 4.1.2 and 4.1.3, these are treated using D2h symmetry
+
+with π-pruning enabled if not otherwise noted, cf.  Section 3.  For clarity, however, we will
+
+adhere to D∞h term symbols for designating the involved electronic states.
+
+
+4.1    Strongly Correlated Systems
+
+In the following, we will compare MBE-FCI results against high-level CC with up to quadru-
+
+ple excitations37,38 (CCSDTQ) for all systems, FCI reference data wherever applicable (H2O,
+
+N2,  and  C2  in  Sections  4.1.1  through  4.1.3),  FCI  quantum  Monte  Carlo  in  its  initiator
+
+adaption5,6  (i-FCIQMC) for C2  in Section 4.1.3, and both internally contracted truncated
+multireference conﬁguration interaction39,40 (MRCI+Q) and density matrix renormalization
+
+group41–44 (DMRG) theory in the case of the H10 system in Section 4.1.4.
+
+
+4.1.1    Symmetric Stretching of Water
+
+As meticulously studied in the literature, for instance by Olsen et al.  more than two decades
+
+ago,45  the  symmetric  stretch  of  the  two  O–H  bonds  in  water  induces  a  slow,  yet  steady
+increase of static correlation.  As such,  the exercise of reproducing the FCI binding curve
+
+by means of approximate single- and multireference methods has been the topic of numer-
+
+
+                                                       10
+ous studies.46–48  While at equilibrium,  the FCI wave function for the  1A1  ground state is
+
+almost entirely dominated by the RHF determinant, the wave function eventually goes on
+
+to describe a total of four unpaired electrons (product of O(3P ) and two H(2S) states) upon
+
+approaching dissociation, as evidenced by the occupation numbers of the involved orbitals. 45
+
+Hence, no single-reference model formulated in terms of the RHF reference—e.g., one of the
+
+CC  hierarchy—may  possibly  be  capable  of  oﬀering  a  quantitative  description  throughout
+
+the  entire  domain  mapped  by  Figure  3.   As  an  example  of  this,  we  note  that  the  CCS-
+
+DTQ solution collapses at a bond elongation of about 200%, cf.  the lower panel of Figure
+
+3 which displays the total deviation from the FCI reference results.  A simple valence space
+
+CASSCF(8, 6) solution,  on the other hand,  gives a qualitatively correct description of the
+
+dissociation process in comparison with FCI, although the neglected dynamic correlation is
+obviously not negligible.
+
+
+
+    Figure 3 furthermore presents the corresponding MBE-FCI deviations from FCI, using
+
+either the RHF or CASSCF(8, 6) solution as expansion reference.  Commenting ﬁrst on the
+
+results  obtained  with  the  latter  of  the  two  references,  the  deviations  are  observed  to  be
+
+uniform  for  all  considered  O–H  bond  lengths  and  thus  independent  of  the  nature  of  the
+
+correlation in H2O. Bearing in mind that the employed screening threshold (a = 5.0) is gen-
+
+erally considered somewhat aggressive in the absence of a base model, 24  this performance
+
+is convincing, albeit perhaps also serving as an indication of the static correlation present
+
+in  stretched  H2O  not  being  as  ‘strong’  as  for  some  of  the  examples  that  will  follow.   On
+
+the contrary, the quality of the results for the MBE-FCI expansion starting from the RHF
+determinant is observed to deteriorate when moving toward the dissociation limit.  In par-
+
+ticular, a pronounced irregularity in the results is observed at a distance of r = 2.6 ˚A (see
+
+also Figure 1).  This raises the question of what, if anything, is peculiar about this particular
+
+bond length.  To shed light on this, the convergence proﬁles of the two MBE-FCI expansions
+
+of Figure 3 for two selected stretched O–H bond distances (r = 2.6 ˚A and r = 4.0 ˚A) are
+
+
+                                                        11
+Figure 3: Upper panel: RHF, CASSCF(8, 6), and FCI results for the 1A1 ground state of H2O
+in a cc-pVDZ basis set (∠104.2◦, C2v symmetry).  Lower panel:  Deviation of the CCSDTQ
+and MBE-FCI results from FCI.
+
+
+
+compared in Figure 4.
+
+
+    As is evident from Figure 4, the convergence (with respect to our screening protocol) of
+
+the MBE-FCI expansion with an RHF reference is in fact signiﬁcantly more erratic at the
+
+longer of the two distances.  We note that this is not a unique feature of the two highlighted
+
+distances, but rather a commonly observed trend.  Thus, the overall close agreement of these
+
+MBE-FCI results in Figure 3 are in fact fortuitous at best.  On the other hand, the MBE-FCI
+
+expansion formulated on top of the CASSCF reference is seen to yield the right results for
+
+the right reason.
+
+
+
+
+
+                                                      12
+Figure 4: Convergence of MBE-FCI expansions at O–H bond distancesr = 2.6 ˚A andr = 4.0
+˚A.
+
+
+
+    In  fact,  in  terms  of  the  amount  of  individual  CASCI  calculations  involved  in  each  of
+
+the two MBE-FCI expansions in Figure 4 starting from a CASSCF reference, the expansion
+
+at r = 4.0 ˚A involves only half as many as the corresponding expansion at r = 2.6 ˚A, cf.
+
+Table 1.  This is indeed a general pattern in the case of H2O, indicating that the dynamic
+
+correlation out of the CASSCF reference becomes conﬁned to fewer orbitals as the bonds
+
+are stretched (as more contributions are screened at longer bond lengths).  To underline this
+
+fact,  Table 1 collects similar results for selected bond lengths all the way up to r  =  10.0
+˚A, employing the screening threshold of Figure 4 as well as one that is signiﬁcantly tighter
+
+(a = 2.5).  As is clear from the numbers in Table 1, FCI results to micro-Hartree accuracy
+
+are obtained even using an aggressive screening threshold (a  =  5.0),  except for very long
+
+bond  lengths  (r≥  6.0  ˚A),  at  which  a  tighter  threshold  is  needed  to  converge  to  the  FCI
+
+
+                                                        13
+results with the same precision.
+
+Table 1: RHF, FCI, and MBE-FCI total energies for H2O using a cc-pVDZ basis set at various
+O–H bond lengths (r).  The MBE-FCI expansions are all based on CASSCF(8, 6) starting
+points and NMBE-FCI gives the corresponding number of individual CASCI calculations.
+
+      r (˚A)    ERHF (EH)  EFCI (EH)      EMBE-FCI (EH)                               NMBE-FCI
+                                                   a = 5.0     a = 2.5           a = 5.0  a = 2.5
+         1.0   −76.021444 −76.239715 −76.239717 −76.239716                         18608      34276
+         1.4   −75.838430 −76.098115 −76.098116 −76.098116                         17626      32810
+         1.8   −75.648669 −75.976977 −75.976978 −75.976977                         16148      30886
+         2.2   −75.510288 −75.926497 −75.926497 −75.926497                         14530      27633
+         2.6   −75.405741 −75.913158 −75.913157 −75.913158                         12279      22068
+         3.0   −75.333714 −75.909947 −75.909948 −75.909946                          9343      15910
+         4.0   −75.235531 −75.908708 −75.908708 −75.908709                          6661      15807
+         6.0   −75.175422 −75.908627 −75.908635 −75.908627                          4312        6785
+         8.0   −75.152537 −75.908626 −75.908618 −75.908628                          3713        4810
+        10.0   −75.138787 −75.908626 −75.908618 −75.908626                          2606        3341
+
+
+
+
+
+4.1.2    Nitrogen Dimer Stretch
+
+Due  to  its  multiple-bond  dissociation,  the  nitrogen  dimer  has  long  served  as  a  favoured
+
+stress test example for new multireference methods,49–53 in part due to its manageable va-
+
+lence region of 10 electrons and in part due to its exceptionally strong bond at equilibrium
+
+geometry.54 In comparison with the symmetric stretch of the two single bonds in H2O (Sec-
+
+tion 4.1.1), the alteration of the electronic structure of N2  upon stretching its triple bond
+
+away from the weakly correlated, single-reference regime in the vicinity of the equilibrium
+
+structure takes place at a signiﬁcantly more rapid pace, cf.  the PEC in Figure 5.  Plotting
+once again the deviation with respect to the FCI reference data in the lower panel of Figure
+
+5, this transition between the two regimes is perhaps most easily identiﬁable from the rate at
+
+which the CCSDTQ solution diverges.  As for H2O, a simple valence space CASSCF solution
+
+captures the dissociation process in a qualitatively correct manner.
+
+
+
+
+                                                    14
+Figure 5:  Upper panel:  RHF, CASSCF(10, 8), and FCI results for the X  1Σ+g  ground state
+of N2 in a cc-pVDZ basis set.  Lower panel: Deviation of the CCSDTQ and MBE-FCI results
+from FCI.
+
+
+
+    In  assessing  how  the  MBE-FCI  method  performs  for  this  more  challenging  bond  dis-
+
+sociation,  Figure  5  further  presents  the  deviation  from  FCI  for  two  expansions  which  are
+both formulated on top of the CASSCF(10, 8) reference, but diﬀer in the employed screening
+
+threshold.  In comparison with the H2O example in Figure 3, thea = 5.0 results are observed
+
+only to be slightly more in error.  In terms of the mean absolute deviation (MAD) from FCI,
+
+this is 0.041 kJ/mol, in comparison with a corresponding value of 0.005 kJ/mol in the case
+
+of H2O (diﬀerent number of data points).  The results obtained with the more conservative
+
+threshold of a = 2.5,  however,  are quantitatively correct,  thus supporting the conclusions
+
+drawn from the H2O example in Table 1.  For these results, the MAD value reduces to 0.008
+
+kJ/mol.
+
+
+
+                                                       15
+Table  2:  Deviation  of  MBE-FCI  expansions  (a  =  5.0)  from  the  FCI/cc-pVDZ  results  of
+Figure 5.  All expansions are based on a CASSCF(10, 8) reference, but diﬀer in whether or
+not π-pruning has been enabled.  As in Table 1, NMBE-FCI  gives the corresponding number
+of individual CASCI calculations at a given order in MBE-FCI.
+
+                                      r = 1.10 ˚A                                                   r = 2.80 ˚A
+    order          ∆EFCI (kJ/mol)       NMBE-FCI                                 ∆EFCI (kJ/mol)       NMBE-FCI
+                 standard  π-pruned    standard  π-pruned                     standard  π-pruned    standard  π-pruned
+ CASSCF             458.59        458.59                1                1       476.33        476.33                1                1
+            1       183.00        361.31              18                6        215.49        396.38              18                6
+            2      −14.04        121.92            153              21            −3.85        156.90            153              21
+            3        −2.82          45.55            816              56         −11.60          61.28            816              56
+            4          0.47  −3.85          3060             120                     3.81  −4.87          3060             120
+            5          0.01  −3.20          8358             216                  −0.55  −5.62          8541             216
+            6          0.02  −0.62          2564             326                  −0.26            0.20          7175             336
+            7                       −0.45                              244        −0.13  −0.26            116             368
+            8                          0.13                                32                       0.15                                80
+            9                          0.13                                  3                      0.04                                  7
+          10                           0.12                                  2                      0.02                                  5
+      Total            0.02            0.12        14969           1027           −0.13            0.02        19879           1216
+
+
+
+    As mentioned earlier, additional measures have been implemented for the diatomics of the
+present study in order to warrant convergence onto a state of the proper symmetry (1Σ+g  in the
+
+present case).  To illustrate the eﬀect of the proposed π-pruning on MBE-FCI calculations,
+
+Table 2 reports results for two selected N–N bond lengths, one near equilibrium (r = 1.1 ˚A)
+
+and one toward the dissociated limit (r = 2.8 ˚A). Generally, three conclusions may be drawn
+
+from the examples in Table 2.  First, the use of π-pruning results in a signiﬁcantly reduced
+
+total number of involved CASCI calculations, and second, this prescreening of contributions
+
+to  the  MBE  happens  at  the  expense  of  convergence  being  met  at  slightly  higher  orders
+
+in  the  expansion  and  at  an  overall  slightly  slower  rate.   Third,  the  accuracy  is  in  general
+
+not compromised by pruning and in many instances the residual error against FCI is even
+
+reduced (as for the strongly correlated example at r = 2.8 ˚A, cf.  also the C2 case in Section
+
+4.1.3).  All three features may be attributed to the manner in which degenerate π-orbitals
+
+                                                            16
+are always included in pairs when pruning is enabled.  Thus, excitations into any given pair
+
+of π-orbitals outside the reference space are ﬁrst accounted for at order 2, cf.  Table 2, and
+
+excitations into mixed πu/πg orbitals will not occur until order 4.  However, the states, onto
+
+which the corresponding CASCI calculations convergence, are guaranteed to be of the proper
+
+symmetry.  Ultimately, in the case of N2, the use of π-pruning hence works to compress the
+
+MBE-FCI even further with a corresponding reduction in the involved time-to-solution.
+
+
+4.1.3    Carbon Dimer Stretch
+
+The interpretation and classiﬁcation of the electronic structure and molecular bond pattern
+
+in the carbon dimer easily rank among the most disputed in the literature for a simple di-
+
+atomic molecule.55–58 Even at equilibrium geometry, its electronic structure shows signiﬁcant
+
+multireference character,59–64 and as may be recognized from the PECs of the three lowest-
+
+lying singlet states in the upper panel of Figure 6, any attempt to describe the stretch of
+
+C2  will have to overcome an allowed crossing between a  1Σ+g  and a  1∆g  state immediately
+
+followed by an avoided crossing of the two lowest states of  1Σ+g  symmetry.  All three states
+
+rapidly approach the same asymptotic limit, namely the product of two C(3P ) states.
+
+
+    Contrary to Sections 4.1.1 and 4.1.2,  we will here report MBE-FCI results using more
+
+than a single choice of multideterminantal expansion reference.  Namely, two diﬀerent refer-
+
+ences have been employed, each of which have been constructed on the basis of point-group
+
+arguments.  The CASSCF(8, 8) reference includes all valence orbitals that emerge from the
+
+2s and 2p AOs (2 sets of bonding and antibonding σ orbitals and degenerate sets of πu/πg
+
+orbitals), while the CASSCF(8, 12) reference adds an additional set of πu  and πg  orbitals.
+
+Due to the closeness of the states in Figure 6, both CASSCF references have been obtained
+
+as state-averaged solutions over three Ag states and a single B1g state in the D2h subgroup.
+
+The middle panel of Figure 6 compares these CASSCF solutions.
+
+
+
+
+                                                       17
+Figure 6:  Upper panel:  RHF and FCI results for the X  1Σ+g , B  1∆g, and B′  1Σ+g  states of
+C2  in a cc-pVDZ basis set.  Middle panel:  State-averaged CASSCF results for the X  1Σ+g
+state.  Lower panel:  Deviation of the CCSDTQ, i-FCIQMC,62  and MBE-FCI results from
+FCI (X  1Σ+g ).
+
+
+
+                                                      18
+    Both  sets  of  MBE-FCI  results,  alongside  the i-FCIQMC  results  from  Ref.  62  and  the
+
+CCSDTQ results of the present work, are presented in the lower panel of Figure 6.  Start-
+
+ing  with  the  results  for  the  MBE-FCI  expansion  formulated  on  top  of  the  valence  space
+
+CASSCF(8, 8) reference, these diﬀer in their quality in the intervals before and after the on-
+
+set of the (avoided) state crossings.  In the former (r< 1.6 ˚A), the excellent performance for
+
+the N2 case in Section 4.1.3 is repeated, while in the latter (r≥ 1.6 ˚A), a clear deterioration
+
+of the results is observed with deviations of δE  =−1.81 kJ/mol and δE  =−3.96 kJ/mol
+
+at r = 2.0 ˚A and r = 2.2 ˚A, respectively.  For the other MBE-FCI expansion, thermochem-
+
+ical agreement with the FCI reference is maintained throughout the range of tested bond
+
+lengths with an MAD value of 0.152 kJ/mol, although also these results are generally more
+
+in error at longer bond lengths.  In comparison with the i-FCIQMC results, the latter set of
+MBE-FCI results is hence comparable to, if not an improvement upon these for all tested
+
+bond  lengths.   In  that  respect,  we  note  that  even i-FCIQMC  results  were  hard  to  obtain
+
+at longer distances.  As noted in Ref.  62,  at bond lengths of r≥ 2.2 ˚A the energies were
+
+determined from the averaged value of the so-called shift parameter due to the absence of
+
+a signiﬁcantly weighted determinant to project onto whereas the projected energy was used
+
+r < 2.2 ˚A, using the largest weighted spin-coupled function as a reference (not necessarily
+
+the HF determinant).
+
+
+
+    Given the results in Figure 6, it is clear that the question of how to choose an optimal
+
+reference space for MBE-FCI in the case of C2 remains unresolved, and the results give further
+
+evidence to the fact that what constitutes an ideal reference space within MBE-FCI need
+not necessarily coincide with an ideal multideterminantal basis in traditional multireference
+
+theory.  As mentioned at the end of Section 2, the optimal, preferable black-box selection of
+
+MBE-FCI reference spaces still warrants more investigation.  However,  even the results of
+
+the MBE-FCI expansion formulated on top of the simple CASSCF(8,8) reference would be
+
+essentially indistinguishable from the corresponding FCI results if these were both plotted
+
+
+                                                       19
+Figure 7: Energy convergence of MBE-FCI expansions (a = 5.0) with and withoutπ-pruning
+for theX  1Σ+g  state of C2 at a bond distance ofr = 1.7 ˚A. The lower panel presents the results
+of  the  expansions  with π-pruning  enabled  in  a  focused  interval  around  the  FCI  reference
+result.
+
+
+
+on the scale used for the PECs in the upper two panels of Figure 6.  To emphasize the merit
+
+of even this simple reference space, Figure 7 reports the convergence of three diﬀerent MBE-
+
+FCI expansions at the point of the (avoided) state crossings.  The expansions all use a looser
+
+screening threshold (a = 5.0) than that used in Figure 6, while diﬀering in what orbitals are
+
+used (HF or CASSCF) and whether or not π-pruning has been used.  Two conclusions may
+
+be drawn from the convergence proﬁles in Figure 6.  First, given the closeness of the three
+
+states in questions, which are all spanned by the same irreducible representation (Ag) in the
+D2h point-group, the use of π-pruning is not a mere convenience, as for N2 in Section 4.1.2,
+
+but rather of crucial importance in converging onto the requested X  1Σ+g  state.  Second, it
+
+is not the employed MOs, but rather the employed reference space which results in proper
+
+
+                                                       20
+convergence.  The use of optimized orbitals, however, such as those of a preceding CASSCF
+
+calculation,  is  observed  to  accelerate  convergence,  as  was  previously  noted  in  connection
+
+with the use of CC natural orbitals for weakly correlated systems in Ref.  24.
+
+
+4.1.4    Hydrogen Chain Dissociation
+
+Recently, hydrogen model systems such as chains, rings, and sheets have gathered attention
+as prototypical systems for evaluating and calibrating various quantum chemical schemes in
+
+their description of concurrent bond breaking processes. 65–71 Among the chain systems, the
+
+simultaneous stretching of all bonds of the tenfold linear chain and the associated PEC in
+
+the upper panel of Figure 8 has emerged as an aﬀordable minimal test case which contains
+
+all of the physics that occurs in the thermodynamic limit, i.e., the case of a chain built from
+
+an inﬁnite number of H atoms.  For the present study, however, it will suﬃce to note that
+
+the usual transition from weak to strong correlation discussed in the previous sections again
+
+takes place, although on a signiﬁcantly more extended scale.
+
+
+
+    In a recent benchmark study,71 errors of the standard MRCI+Q method with respect to
+
+corresponding FCI results were found to be more or less uniform along the entire PEC for the
+H10 chain, i.e., in the micro-Hartree range.  Although these results were obtained in a mini-
+
+mal STO-6G basis, similar conclusions were drawn for corresponding results obtained with
+
+a larger cc-pVDZ basis set upon comparing the MRCI+Q results with those from DMRG
+
+calculations.  For that reason and its applicability in larger basis sets, MRCI+Q was chosen
+
+as the reference for the study of linear H10  in Ref.  71 with basis sets of up to pentuple-ζ
+
+quality.  However, by plotting the MRCI+Q/cc-pVDZ results against DMRG, cf.  the lower
+
+panel of Figure 8, and by further comparing them to corresponding CCSDTQ results, one
+
+realizes that the errors of MRCI+Q are in fact non-uniform and non-negligible, in particular
+
+in the weakly correlated regime in the vicinity of the equilibrium H–H distance of r∼ 0.95
+˚A. This is not entirely unexpected as the treatment of dynamic correlation out of the (10, 10)
+
+
+                                                       21
+Figure 8:  Upper panel:  RHF, CASSCF, and DMRG results for the  1Σ+g  ground state of a
+chain of 10 hydrogen atoms in a cc-pVDZ basis set.  Lower panel: Deviation of the MRCI+Q,
+CCSDTQ, and MBE-FCI results from DMRG.
+
+
+
+active space in the MRCI+Q method remains somewhat limited.  On the other hand, near
+
+the largest of the tested bond distances in Ref.  71,  the correlation is primarily static and
+the MRCI+Q results are likely to provide an adequate reference.  This observation is further
+
+supported by the fact that the results of CASSCF(10, 10) calculations, on top of which the
+
+MRCI+Q calculations are performed, asymptotically converge to the physically correct dis-
+
+sociation limit (see upper panel of Figure 8).
+
+
+
+    Figure 8 further presents MBE-FCI results obtained starting from the same CASSCF(10, 10)
+
+reference.  These results are seen to lie slightly above the variational DMRG results at short
+
+bond  lengths,  while  the  are  likely  to  mark  an  improvement  over  the  DMRG  values  by  a
+
+
+
+                                                      22
+similar amount at larger distances as they are seen to agree with the MRCI+Q results in the
+
+limit of strong correlation.  However, despite its promising performance for the present H10
+
+case, the MBE-FCI method will hold limited promise of providing detailed information in
+
+the thermodynamic limit (N→∞) of the system whenever it has to rely on CASSCF(N,N)
+
+expansion references.  Furthermore,  the canonical orbitals of such calculations will remain
+
+delocalized over large sections of the chain, a fact which in turn inhibits the orbital screening
+
+used in the MBE-FCI method. To that end, it is worth noting that the DMRG treatment em-
+
+ploys a split-localized basis consisting of separately localized occupied and virtual orbitals, 72
+
+which signiﬁcantly facilitates the description of dissociated systems such as the present case
+
+with individual hydrogen atom entities as the end products.
+
+
+    Pursuing  a  similar  strategy,  the  lower  panel  of  Figure  8  also  includes  results  for  an
+
+MBE-FCI expansion starting from an RHF determinant and using localized Pipek-Mezey
+
+rather than canonical virtual orbitals.73 Despite the diﬃculties associated with conﬁning the
+
+spatial extent of virtual orbitals,74 the use of localized virtual MOs is seen from Figure 8 to
+
+give excellent results for all but the shortest bond distances in the repulsive region where the
+
+concept of locality is anyways somewhat ill-deﬁned. In particular, the MBE-FCI results using
+
+localized orbitals are observed to converge toward the correct limit as the bonds are stretched.
+
+It should be noted that these results are obtained using a looser threshold (a = 5.0) than the
+
+corresponding MBE-FCI results obtained by starting from the CASSCF(10,10) reference and
+
+the calculations are run inC1 rather thanD2h symmetry.  In fact, the MBE-FCI expansions
+
+using localized orbitals converge at an increasingly rapid pace as the 9 involved bonds are
+stretched, analogous to the symmetric stretching of H2O in Section 4.1.1, making it trivial
+
+to extend the range of tested bond lengths, cf.  Figure 9.  Furthermore, we note that because
+
+of  its  standard  formulation  in  terms  of  an  RHF  expansion  reference,  the  performance  of
+
+MBE-FCI in Figure 9 will be transferrable to larger chains and basis sets,  thus oﬀering a
+
+viable approach for the treatment of the thermodynamic limit.  However, such investigations
+
+
+                                                        23
+Figure  9:  The  PEC  for  the  1Σ+g   ground  state  of  a  H10  chain  in  a  cc-pVDZ  basis  set,  as
+calculated by RHF, DMRG, and MBE-FCI using an RHF expansion reference and Pipek-
+Mezey localized virtual MOs.  The dashed line marks the FCI complete dissociation limit,
+E =−4.992784 EH.
+
+
+
+fall outside the scope of the present work and are hence postponed to future studies.
+
+
+4.2    Large-Scale Calculations
+
+Having assessed the use of multideterminantal expansion references for strongly correlated
+
+systems using modest basis sets of double-ζ quality, we will now discuss how these may fur-
+
+ther aid in the application of the MBE-FCI method when using extended basis sets.  Unlike
+
+in Section 4.1,  which illustrated the performance of the method for structurally distorted
+
+molecules, the following two examples in Sections 4.2.1 (H2O) and 4.2.2 (C2) will be con-
+
+cerned with molecules at their equilibrium geometry in order to facilitate direct comparisons
+
+with alternative methods.  We stress, however, that the convergence proﬁles and trends of
+
+                                                      24
+the MBE-FCI method have previously been shown to be practically independent of the size
+
+of the basis set employed.23,24 That is, given that the method converges in a double-ζ basis
+
+set, the same is bound to hold true in basis sets of larger cardinal numbers as well.
+
+
+
+    In the following, we will once again compare the performance of MBE-FCI to CCSDTQ,
+
+while for C2 in Section 4.2.2, we will furthermore relate our results to those of corresponding
+
+i-FCIQMC calculations and results obtained by the method of composite correlation energy
+
+extrapolation through intrinsic scaling FCI (CEEIS-FCI). 75
+
+
+4.2.1    Water at Equilibrium Geometry
+
+Table 3: MBE-FCI correlation energies (in mEH) using HF (a) or CASCI(8, 6) (b) expansion
+references for the 1A1 ground state of H2O when using cc-pVXZ (X = D, T, Q, and 5) basis
+sets in comparison with CCSD(T) and CCSDTQ results.  The screening threshold used is
+a = 5.0 and a CCSD(T) base is used.  The FCI/cc-pVDZ reference result is−214.80 mEH.
+
+    Method         cc-pVDZ    cc-pVTZ    cc-pVQZ    cc-pV5Z             CBS(TZ/QZ)    CBS(QZ/5Z)
+ CCSD(T)           −214.06 −275.33 −295.44 −302.58                          −310.11   −310.07
+ CCSDTQ            −214.79 −275.36 −295.29 −302.24                          −309.83   −309.53
+ MBE-FCI-a         −214.80 −275.40 −295.15       N/A                        −309.56               N/A
+ MBE-FCI-b         −214.80 −275.35 −295.28 −302.27                          −309.82   −309.60
+
+
+
+    As already mentioned at the end of Section 1, the use of multideterminantal expansion
+
+references in MBE-FCI is not restricted to the treatment of strong correlation, as they might
+
+also be considered as a way to provide focussed compressions of the involved orbital expan-
+
+sions  in  the  case  of  weak  correlation.   The  reason  for  this  is  simply  that  a  large  number
+
+of possible contributions to these expansions get excluded from the decompositions of the
+
+FCI  correlation  energy  compared  to  when  the  reference  space  is  comprised  of  only  a  sin-
+
+gle  determinant  (and  the  expansion  space  is  correspondingly  larger).   To  that  end,  Table
+3  presents  MBE-FCI  results,  all  using  a  CC  with  perturbative  triples  (CCSD(T))  expan-
+
+sion base model,76,77 for H2O (at the equilibrium geometry used in Ref.  24) with basis sets
+
+
+                                                     25
+ranging  from  double-  to  pentuple-ζ  quality,  corresponding  to  23–200  MOs.   For  reference
+
+and  clarity,  the  underlying  CCSD(T)  results  are  also  presented  in  Table  3.   Whereas  the
+
+smaller basis sets correspond to modest-sized MBE-FCI expansions, the larger basis sets, in
+
+particular cc-pV5Z, give rise to calculations that are well beyond the application range of
+
+the MBE-FCI method in its original formulation.
+
+
+
+    Despite the fundamental diﬀerence in how the CCSDTQ method approximates and the
+
+MBE-FCI method approaches FCI (the former is deﬁned by means of a truncated cluster
+
+ansatz whereas the latter sacriﬁces accuracy through its screening algorithm), it is instruc-
+
+tive to compare the results of the two methods for the present case.  As is recognized from
+
+Table  3,  the  CCSDTQ  results  diﬀer  only  marginally  from  those  obtained  with  MBE-FCI
+using either an HF (MBE-FCI-a)78 or a CASCI(8, 6) (MBE-FCI-b) expansion reference.  As
+
+discussed in Ref.  24, CCSDTQ calculations for a single-reference system like H2O typically
+
+yield results that are in close agreement with FCI (for H2O, expected errors of∼ 10−5 EH).
+
+Hence,  particularly  for  the  MBE-FCI-b  expansions,  with  respect  to  which  the  CCSDTQ
+
+results never disagree by more than 0.03 mEH, the non-variational nature of both methods
+
+and the relative loose MBE-FCI threshold make it is next to impossible to determine which
+
+of the two sets of results lie closest to the exact answer.
+
+
+
+    In Table 3, we have further extrapolated the correlation energies to the complete basis
+
+set (CBS) limit using the two-point formula of Helgaker et al.79 and the results of two suc-
+
+cessive basis sets.  As expected, the CBS(QZ/5Z) results for the CCSDTQ and MBE-FCI-b
+methods agree very well (diﬀerence of 0.07 mEH), while the CCSD(T) method overestimates
+
+the correlation energy by approximately−0.5 mEH in this limit, that is, a diﬀerence well in
+
+excess of 1 kJ/mol.  In this context, it should be noted that the magnitude of the (T) triples
+
+correction—when compared to FCI—is considerably diﬀerent for basis sets of varying sizes.
+
+For example, the diﬀerences of CCSD(T) against MBE-FCI-b range from +0.74 mEH in the
+
+
+                                                      26
+cc-pVDZ basis set to−0.31 mEH in the larger cc-pV5Z basis set, which renders the extrap-
+
+olation to the CBS limit of somewhat limited value.  On the other hand,  the signiﬁcantly
+
+more advanced CCSDTQ method remains stable against MBE-FCI upon moving to larger
+
+basis sets, thus yielding reliable results even in the extrapolated CBS limit.
+
+
+4.2.2    Carbon Dimer at Equilibrium Geometry
+
+Table 4:  MBE-FCI correlation energies (in mEH) using CASCI(8, 8) (a) or CASSCF(8, 8)
+(b and c) expansion references for the X  1Σ+g  ground state of C2 when using cc-pVXZ (X
+= D, T, Q, and 5) basis sets in comparison with CCSD(T), CCSDTQ, i-FCIQMC,80  and
+CEEIS-FCI81  results.  The screening thresholds used are a = 5.0 (a and b) or a = 2.5 (c)
+and a CCSD(T) base is used for MBE-FCI-a.  The FCI/cc-pVDZ reference result is−341.65
+mEH, and uncertainties in the last digit of the i-FCIQMC and CEEIS-FCI results are given
+in parentheses where available.
+
+   Method          cc-pVDZ         cc-pVTZ         cc-pVQZ      cc-pV5Z         CBS(TZ/QZ)    CBS(QZ/5Z)
+ CCSD(T)          −339.79   −381.62   −395.04   −399.59                         −404.83   −404.36
+ CCSDTQ           −341.03   −382.97   −396.26   −400.68                         −405.96   −405.32
+ i-FCIQMC         −341.60(10) −383.55(10) −396.53(30)       N/A                 −406.00(59)             N/A
+ CEEIS-FCI        −341.65   −383.52   −397.03(30)       N/A                     −406.89(52)             N/A
+ MBE-FCI-a        −341.66   −383.44   −397.17   −401.66                         −407.19   −406.37
+ MBE-FCI-b        −341.64   −383.55   −396.98   −401.92                         −406.78   −407.10
+ MBE-FCI-c        −341.65   −383.59   −396.82   −401.16                         −406.47   −405.71
+
+
+
+   We now turn to the case of C2, for which results are presented in Table 4 obtained using
+the experimental equilibrium geometry of Douay et al.  (re = 1.24244 ˚A).82 Here, the basis
+
+set  used  in  the  correlated  treatment  ranges  in  size  from  26  MOs  (cc-pVDZ)  to  180  MOs
+
+(cc-pV5Z) and the results are this time compared to those obtained with i-FCIQMC83 and
+
+CEEIS-FCI.81 As will be discussed below, the use of the CCSD(T) method as a base model
+
+(MBE-FCI-a) is somewhat less successful for the calculations on C2 than what was observed
+
+earlier for H2O (generally larger diﬀerences from the corresponding MBE-FCI-b/-c results).
+
+This observation may be rationalized by the fact that the CCSD(T) method itself is a sig-
+
+niﬁcantly less reliable approximation to FCI in the case of C2.  In comparison with H2O, the
+
+
+                                                  27
+larger deviations of the CC results from MBE-FCI, as already discussed for CCSDTQ in Sec-
+
+tion 4.1.3, is caused by the rather strong multireference character of theX  1Σ+g  ground state
+
+of C2 even at equilibrium geometry.  For instance, for the cc-pVDZ basis set, the diﬀerences
+
+from FCI amount to +1.86 mEH and +0.62 mEH for the CCSD(T) and CCSDTQ methods,
+
+respectively, which should be compared to the substantially smaller deviations observed for
+
+H2O.
+
+
+
+    However, by switching from a CASCI (MBE-FCI-a) to a CASSCF (MBE-FCI-b/-c) ex-
+
+pansion reference—in the absence of a base model but once again employing a simple (8, 8)
+
+valence active space—the MBE-FCI method performs uniformly well across the basis sets
+
+that diﬀer in size by almost an order of magnitude.  Even with the loosest (a = 5.0) of the
+two tested screening thresholds in Table 4 (MBE-FCI-b), the results match or improve upon
+
+those of the i-FCIQMC and CEEIS-FCI methods in the cc-pVTZ and cc-pVQZ basis sets.
+
+By tightening the threshold (a = 2.5) as in the MBE-FCI-c results, a further improvement
+
+is observed.
+
+
+
+    Upon  extrapolating  all  of  the  results  to  the  CBS  limit  and  using  the  MBE-FCI-c  re-
+
+sults  as  a  reference,  a  number  of  things  should  be  noted:  (i)  the  CBS  extrapolations  are
+
+generally more sensitive to the cardinal numbers entering the expressions than for H2O as
+
+the  CBS(TZ/QZ)  and  CBS(QZ/5Z)  results  show  a  larger  variance;  (ii)  the  CCSDTQ, i-
+
+FCIQMC, and CEEIS-FCI results at the CBS(TZ/QZ) limit all appear to be in error by
+
+roughly 0.5 mEH (1–2 kJ/mol), whereas this error is signiﬁcantly enlarged at the CCSD(T)
+level;  and  (iii)  the  CBS-extrapolated  MBE-FCI-b  results,  albeit  considerably  cheaper  to
+
+obtain, are also signiﬁcantly in error in the largest cc-pV5Z basis set, illustrating the impor-
+
+tance of a tight screening protocol for systems like C2 with static correlation eﬀects present
+
+in the ground state.  In particular, the MBE-FCI-b result in the CBS(QZ/5Z) limit is lower
+
+than the corresponding result in the CBS(TZ/QZ) limit, whereas all other methods in Table
+
+
+                                                      28
+4 show the opposite trend.  The diﬀerences between the CBS-extrapolated CCSDTQ and
+
+MBE-FCI-c results, however, are roughly the same in both limits, serving as another indi-
+
+cation of the quality of the latter set of results.  This is further supported by comparing the
+
+results to a DMRG result63  of−396.92 mEH  in the cc-pVQZ basis set and semistochastic
+
+heat-bath CI results64 of−396.95 mEH and−401.37 mEH in the cc-pVQZ and cc-pV5Z basis
+
+sets, respectively.  These results, however, were obtained at a slightly diﬀerent equilibrium
+
+geometry of re = 1.24253 ˚A.
+
+
+4.2.3    Parallel Scaling of the MBE-FCI Method
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 10:  Intra- and internode strong scaling for the MBE-FCI-b calculations on H2O in
+Table 3.
+
+
+
+    We conclude this Section with a few results concerned with the parallel scaling potential
+
+of the MBE-FCI method.  As the method, and hence its implementation within the pymbe
+
+
+                                                     29
+code, is CPU- rather than memory-bound, strong scalability will mark the only proper mea-
+
+surement  of  resource  utilization.   In  the  upper  panel  of  Figure  10,  we  show  the  relative
+
+speed-up gained by moving from a minimum of 2 slaves (3 cores) to a total of 23 slaves (24
+
+cores) on a single Hazel Hen node (cf.  Section 3) for the MBE-FCI-b/cc-pVDZ calculation
+
+of Table 3.  For the intranode parallelization, MPI processes were pinned to individual cores
+
+and hyperthreading was disabled.  Given that the Sandy Bridge microarchitecture on Hazel
+
+Hen  does  not  oﬀer  support  for  more  modern  features  such  as  fused  multiply-add  nor  the
+
+AVX-512 instruction set, it is reasonable to expect the intranode eﬃciency (83%) in Figure
+
+10 to be improved on even newer hardware.
+
+
+
+    In terms of internode scalability, the lower panel of Figure 10 shows the relative speed-up
+gained by moving from a single Hazel Hen node with MPI employed across all of its 24 cores
+
+to a total of 512/1024 nodes (i.e., 12288/24576 individual MPI processes).  This time, the
+
+scalability has been assessed for the corresponding MBE-FCI-b calculations in a medium-
+
+sized  (cc-pVTZ)  and  an  extended  (cc-pV5Z)  basis  set.   We  note  here  that  the  individual
+
+CASCI calculations involving a given number of electrons and orbitals take longer the larger
+
+the basis set used is as an integral transformation precedes each of these; this redundancy
+
+will  be  removed  in  future  revisions  to  the  code.   At  scale,  the  eﬃciencies  at  512  (12288
+
+cores) and 1024 nodes (24576 cores) amount to 79% and 91% for the expansions in the cc-
+
+pVTZ and cc-pV5Z basis sets, respectively.  This diﬀerence in performance between the two
+
+basis sets is mainly ascribed to the larger number of individual CASCI calculations in the
+
+latter expansion.  In absolute terms, the speciﬁc calculations using the cc-pV5Z basis set in
+Figure 10 took 608674 and 655 seconds on 1 and 1024 nodes, respectively.  In summary, the
+
+MBE-FCI method is thus seen to oﬀer a highly scalable treatment of the electron correlation
+
+problem with a massive parallelism ideally suitable for modern supercomputers.
+
+
+
+
+
+
+                                                       30
+5    Summary and Conclusions
+
+
+In the present work, we have extended the recently proposed MBE-FCI method to multi-
+
+determinantal expansion references in order to make the method applicable to challenging
+
+chemical problems dominated by strong electron correlation.  Through calculations of the
+
+potential energy curves of H2O, N2, C2, and a linear H10 chain, this feature enhancement is
+
+shown to allow for eﬃcient MBE-FCI calculations that proceed through focussed expansions
+
+starting from small compact reference spaces.  By comparing the results of the MBE-FCI
+
+method to those of a suite of alternative methods, even the use of simple valence space expan-
+
+sion references is shown to enable high accuracy for chemical problems which the standard
+MBE-FCI method fails to describe satisfactorily.  Furthermore, we show that multidetermi-
+
+nantal  expansion  references  may  be  used  to  compress  the  involved  expansions  of  the  FCI
+
+correlation energy to such an extent that near-exact results for H2O and C2  in large basis
+
+sets may be obtained even on commodity hardware.  For the latter calculations,  however,
+
+we have also provided numerical results that demonstrate near-ideal parallel scaling of the
+
+MBE-FCI method on up to almost 25000 processing units.
+
+
+
+    The results of the present work hence provide further evidence of the fact that the present
+
+incremental  approach  to  electron  correlation  may  allow  for  near-exact  calculations  to  be
+
+performed in an unbiased, accurate, and accelerated fashion.  However, as is clear from the
+
+calculations on stretched C2 and H10, the choice of an optimal expansion reference and an
+optimal set of MOs as the involved expansion objects is yet to be standardized.  Indeed, the
+
+choice of optimal expansion reference space may diﬀer from what deﬁnes a proper reference
+
+in standard post-CASSCF methods and may further change in the course of a bond stretch
+
+or  along  a  reaction  coordinate.   In  the  weakly  correlated  regime,  canonical  (or  natural)
+
+orbitals might oﬀer the most favourable choice, whereas in the strongly correlated regime,
+
+some other choice might prove superior (e.g., CASSCF or localized MOs).  What deﬁnes an
+
+optimal expansion reference in the context of MBE-FCI thus warrants more investigation.
+
+                                                      31
+Acknowledgments
+
+
+We are grateful to John F. Stanton of the University of Florida and Devin A. Matthews of
+
+the Southern Methodist University for help with some of our CCSDTQ calculations.  J. J.
+
+E. furthermore thanks Qiming Sun, formerly of California Institute of Technology, as well as
+
+the rest of the developer team for their general work on the pyscf code.  J. J. E. is grateful
+
+to the Alexander von Humboldt Foundation for ﬁnancial support.  Finally, we acknowledge
+
+PRACE for preparatory access to Hazel Hen at GCS@HLRS, Germany.
+
+
+Supporting Information
+
+
+All of the results of Figures 3,  5,  6,  and 8 are collected in the Supporting Information as
+
+Tables S1–S9.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                   32
+References
+
+
+ (1)Huron, B.; Malrieu, J. P.; Rancurel, P. Iterative Perturbation Calculations of Ground
+
+      and Excited State Energies from Multiconﬁgurational Zeroth-Order Wavefunctions. J.
+
+      Chem. Phys. 1973, 58, 5745.
+
+ (2)Knowles, P. J.; Handy, N. C. A New Determinant-Based Full Conﬁguration Interaction
+
+      Method. Chem. Phys. Lett. 1984, 111, 315.
+
+ (3)Olsen, J.; Roos, B. O.; Jørgensen, P.; Jensen, H. J. Aa. Determinant Based Conﬁgu-
+
+      ration Interaction Algorithms for Complete and Restricted Conﬁguration Interaction
+      Spaces. J. Chem. Phys. 1988, 89, 2185.
+
+ (4)Olsen, J.; Jørgensen, P.; Simons, J. Passing the One-Billion Limit in Full Conﬁguration-
+
+      Interaction (FCI) Calculations. Chem. Phys. Lett. 1990, 169, 463.
+
+ (5)Booth, G. H.; Thom, A. J. W.; Alavi, A. Fermion Monte Carlo Without Fixed Nodes:
+
+      A Game of Life, Death, and Annihilation in Slater Determinant Space. J. Chem. Phys.
+
+      2009, 131, 054106.
+
+ (6)Cleland, D.; Booth, G. H.; Alavi, A. Communications:  Survival of the Fittest:  Acceler-
+
+      ating Convergence in Full Conﬁguration-Interaction Quantum Monte Carlo. J. Chem.
+
+      Phys. 2010, 132, 041103.
+
+ (7)Booth,  G.  H.;  Gr¨uneis,  A.;  Kresse,  G.;  Alavi,  A.  Towards  an  Exact  Description  of
+      Electronic Wavefunctions in Real Solids. Nature 2013, 493, 365.
+
+ (8)Petruzielo, F. R.; Holmes, A. A.; Changlani, H. J.; Nightingale, M. P.; Umrigar, C. J.
+
+      Semistochastic Projector Monte Carlo Method. Phys. Rev. Lett. 2012, 109, 230201.
+
+ (9)Holmes, A. A.; Changlani, H. J.; Umrigar, C. J. Eﬃcient Heat-Bath Sampling in Fock
+
+      Space. J. Chem. Theory Comput. 2016, 12, 1561.
+
+
+
+                                                      33
+(10)Holmes, A. A.; Tubman, N. M.; Umrigar, C. J. Heat-Bath Conﬁguration Interaction:
+
+      An Eﬃcient Selected Conﬁguration Interaction Algorithm Inspired by Heat-Bath Sam-
+
+      pling. J. Chem. Theory Comput. 2016, 12, 3674.
+
+(11)Sharma, S.; Holmes, A. A.; Jeanmairet, G.; Alavi, A.; Umrigar, C. J. Semistochastic
+
+      Heat-Bath Conﬁguration Interaction Method:  Selected Conﬁguration Interaction with
+
+      Semistochastic Perturbation Theory. J. Chem. Theory Comput. 2017, 13, 1595.
+
+(12)Li, J.; Otten, M.; Holmes, A. A.; Sharma, S.; Umrigar, C. J. Fast Semistochastic Heat-
+
+      Bath Conﬁguration Interaction. J. Chem. Phys. 2018, 149, 214110.
+
+(13)Tubman,  N.  M.;  Lee,  J.;  Takeshita,  T.  Y.;  Head-Gordon,  M.;  Whaley,  K.  B.  A  De-
+
+      terministic  Alternative  to  the  Full  Conﬁguration  Interaction  Quantum  Monte  Carlo
+      Method. J. Chem. Phys. 2016, 145, 044112.
+
+(14)Schriber, J. B.; Evangelista, F. A. Communication:  An Adaptive Conﬁguration Inter-
+
+      action Approach for Strongly Correlated Electrons with Tunable Accuracy.  J. Chem.
+
+      Phys. 2016, 144, 161106.
+
+(15)Schriber,  J.  B.;  Evangelista,  F.  A.  Adaptive  Conﬁguration  Interaction  for  Comput-
+
+      ing  Challenging  Electronic  Excited  States  with  Tunable  Accuracy.  J.  Chem.  Theory
+
+      Comput. 2017, 13, 5354.
+
+(16)Liu, W.; Hoﬀmann, M. R. iCI: Iterative CI toward full CI.        J. Chem. Theory Comput.
+
+      2016, 12, 1169.
+
+(17)Garniron, Y.; Scemama, A.; Giner, E.; Caﬀarel, M.; Loos, P.-F. Selected Conﬁguration
+
+      Interaction Dressed by Perturbation. J. Chem. Phys. 2018, 149, 064103.
+
+(18)Loos, P.-F.;  Scemama, A.;  Blondel, A.;  Garniron, Y.;  Caﬀarel, M.;  Jacquemin, D. A
+
+      Mountaineering Strategy to Excited States:  Highly Accurate Reference Energies and
+
+      Benchmarks. J. Chem. Theory Comput. 2018, 14, 4360.
+
+
+                                                       34
+(19)Fales, B. S.; Seritan, S.; Settje, N. F.; Levine, B. G.; Koch, H.; Mart´ınez, T. J. Large
+
+      Scale Electron Correlation Calculations: Rank-Reduced Full Conﬁguration Interaction.
+
+      J. Chem. Theory Comput. 2018, 14, 4139.
+
+(20)Coe,  J.  P.  Machine  Learning  Conﬁguration  Interaction.        J.  Chem.  Theory  Comput.
+
+      2018, 14, 5739.
+
+(21)Zimmerman, P. M. Incremental Full Conﬁguration Interaction.        J. Chem. Phys. 2017,
+
+      146, 104102.
+
+(22)Zimmerman, P. M. Strong Correlation in Incremental Full Conﬁguration Interaction.
+
+      J. Chem. Phys. 2017, 146, 224104.
+
+(23)Eriksen,  J.  J.;  Lipparini,  F.;  Gauss,  J.  Virtual  Orbital  Many-Body  Expansions:   A
+
+      Possible Route towards the Full Conﬁguration Interaction Limit. J. Phys. Chem. Lett.
+
+      2017, 8, 4633.
+
+(24)Eriksen, J. J.; Gauss, J. Many-Body Expanded Full Conﬁguration Interaction. I. Weakly
+
+      Correlated Regime. J. Chem. Theory Comput. 2018, 14, 5180.
+
+(25)Dunning Jr., T. H. Gaussian Basis Sets for use in Correlated Molecular Calculations.
+
+      I. The Atoms Boron through Neon and Hydrogen. J. Chem. Phys. 1989, 90, 1007.
+
+(26)Roos, B. O. The Complete Active Space Self-Consistent Field Method and its Appli-
+
+      cations in Electronic Structure Calculations. Adv. Chem. Phys. 1987, 69, 399.
+
+(27)  pymbe, a Python/NumPy program for many-body expanded full conﬁguration inter-
+
+      action calculations written by J. J. Eriksen.
+
+(28)van der Walt, S.; Colbert, S. C.; Varoquaux, G. The NumPy Array:  A Structure for
+
+      Eﬃcient Numerical Computation. Comput. Sci. Eng. 2011, 13, 22.
+
+(29)Sun,  Q.;  Berkelbach,  T.  C.;  Blunt,  N.  S.;  Booth,  G.  H.;  Guo,  S.;  Li,  Z.;  Liu,  J.;
+
+      McClain, J.; Sayfutyarova, E. R.; Sharma, S.; Wouters, S.; Chan, G. K.-L. PySCF: The
+
+                                                       35
+      Python-Based Simulations of Chemistry Framework. WIREs Comput. Mol. Sci. 2017,
+
+      e1340.
+
+(30)  pyscf,  the  Python-based  simulations  of  chemistry  framework,  see  http://sunqm.
+
+      github.io/pyscf.
+
+(31)Dalc´ın, L.; Paz, R.; Storti, M. MPI for Python.        J. Parallel Distrib. Comput. 2005, 65,
+
+      1108.
+
+(32)Dalc´ın, L.; Paz, R.; Storti, M.; D’Elia, J. MPI for Python:  Performance Improvements
+
+      and MPI-2 Extensions. J. Parallel Distrib. Comput. 2008, 68, 655.
+
+(33)Dalc´ın, L.; Kler, P.; Paz, R.; Cosimo, A. Parallel Distributed Computing using Python.
+      Adv. Water Resour. 2011, 34, 1124.
+
+(34)  cfour, Coupled-Cluster techniques for Computational Chemistry, a quantum-chemical
+
+      program package by J. F. Stanton, J. Gauss, L. Cheng, M. E. Harding, D. A. Matthews,
+
+      P. G. Szalay with contributions from A. A. Auer, R. J. Bartlett, U. Benedikt, C. Berger,
+
+      D. E. Bernholdt, Y. J. Bomble, O. Christiansen, F. Engel, R. Faber, M. Heckert, O.
+
+      Heun,  M. Hilgenberg,  C. Huber,  T.-C. Jagau,  D. Jonsson,  J. Jus´elius,  T. Kirsch,  K.
+
+      Klein,  W.  J.  Lauderdale,  F.  Lipparini,  T.  Metzroth,  L.  A.  M¨uck,  D.  P.  O’Neill,  D.
+
+      R.  Price,  E.  Prochnow,  C.  Puzzarini,  K.  Ruud,  F.  Schiﬀmann,  W.  Schwalbach,  C.
+
+      Simmons, S. Stopkowicz, A. Tajti, J. V´azquez, F. Wang, J. D. Watts and the integral
+
+      packages molecule (J. Alml¨of and P. R. Taylor), props (P. R. Taylor), abacus (T.
+
+      Helgaker, H. J. Aa. Jensen, P. Jørgensen, and J. Olsen), and ECP routines by A. V.
+      Mitin and C. van W¨ullen. For the current version, see http://www.cfour.de.
+
+(35)Lipparini,  F.;  Gauss,  J.  Cost-Eﬀective  Treatment  of  Scalar  Relativistic  Eﬀects  for
+
+      Multireference  Systems:  A  CASSCF  Implementation  Based  on  the  Spin-Free  Dirac-
+
+      Coulomb Hamiltonian. J. Chem. Theory Comput. 2016, 12, 4284.
+
+
+
+                                                       36
+(36)Matthews,  D.  A.;  Stanton,  J.  F.  Non-orthogonal  spin-adaptation  of  coupled  cluster
+
+      methods:  A new implementation of methods including quadruple excitations. J. Chem.
+
+      Phys. 2015, 142, 064108.
+
+(37)Oliphant,  N.;  Adamowicz,  L.  Coupled-Cluster  Method  Truncated  at  Quadruples.        J.
+
+      Chem. Phys. 1991, 95, 6645.
+
+(38)Kucharski,  S.  A.;  Bartlett,  R.  J.  The  Coupled-Cluster  Single,  Double,  Triple,  and
+
+      Quadruple Excitation Method. J. Chem. Phys. 1992, 97, 4282.
+
+(39)Werner, H.-J.;  Knowles, P. J. An Eﬃcient Internally Contracted Multiconﬁguration-
+      Reference Conﬁguration Interaction Method. J. Chem. Phys. 1988, 89, 5803.
+
+(40)Werner,  H.-J.;  Knowles,  P.  J.  An  Eﬃcient  Method  for  the  Evaluation  of  Coupling
+
+      Coeﬃcients in Conﬁguration Interaction Calculations.  Chem.  Phys.  Lett. 1988,  145,
+
+      514.
+
+(41)White, S. R. Density Matrix Formulation for Quantum Renormalization Groups.        Phys.
+
+      Rev. Lett. 1992, 69, 2863.
+
+(42)White, S. R. Density-Matrix Algorithms for Quantum Renormalization Groups.        Phys.
+
+      Rev. B 1993, 48, 10345.
+
+(43)White, S. R.;  Martin, R. L.        Ab  Initio Quantum Chemistry using the Density Matrix
+
+      Renormalization Group. J. Chem. Phys. 1999, 110, 4127.
+
+(44)Chan, G. K.-L.; Head-Gordon, M. Highly Correlated Calculations with a Polynomial
+
+      Cost  Algorithm:  A  Study  of  the  Density  Matrix  Renormalization  Group.  J.  Chem.
+
+      Phys. 2002, 116, 4462.
+
+(45)Olsen,  J.;  Jørgensen,  P.;  Koch,  H.;  Balkova,  A.;  Bartlett,  R.  J.  Full  Conﬁguration-
+
+      Interaction and State of the Art Correlation Calculations on Water in a Valence Double-
+
+      Zeta Basis with Polarization Functions. J. Chem. Phys. 1996, 104, 8007.
+
+                                                        37
+(46)Chan, G. K.-L.; Head-Gordon, M. Exact Solution (Within a Triple-Zeta, Double Po-
+
+      larization Basis Set) of the Electronic Schr¨odinger Equation for Water. J. Chem. Phys.
+
+      2003, 118, 8551.
+
+(47)Al-Saidi, W. A.; Zhang, S.; Krakauer, H. Auxiliary-Field Quantum Monte Carlo Cal-
+
+      culations  of  Molecular  Systems  With  a  Gaussian  Basis.  J.  Chem.  Phys. 2006,  124,
+
+      224101.
+
+(48)Taube,  A.  G.;  Bartlett,  R.  J.  Improving  Upon  CCSD(T):  ΛCCSD(T).  I.  Potential
+
+      Energy Surfaces. J. Chem. Phys. 2008, 128, 044110.
+
+(49)Larsen,  H.;  Olsen,  J.;  Jørgensen,  P.;  Christiansen,  O.  Full  Conﬁguration  Interaction
+
+      Benchmarking  of  Coupled-Cluster  Models  for  the  Lowest  Singlet  Energy  Surfaces  of
+      N2. J. Chem. Phys. 2000, 113, 6677.
+
+(50)Krogh, J. W.; Olsen, J. A General Coupled Cluster Study of the N         2 Molecule. Chem.
+
+      Phys. Lett. 2001, 344, 578.
+
+(51)Chan, G. K.-L.; K´allay, M.; Gauss, J. State-Of-The-Art Density Matrix Renormaliza-
+
+      tion  Group  and  Coupled  Cluster  Theory  Studies  of  the  Nitrogen  Binding  Curve.  J.
+
+      Chem. Phys. 2004, 121, 6110.
+
+(52)Engels-Putzka, A.; Hanrath, M. Dissociating N         2:  A Multi-Reference Coupled Cluster
+
+      Study  on  the  Potential  Energy  Surfaces  of  Ground  and  Excited  States.  Mol.  Phys.
+
+      2009, 107, 143.
+
+(53)Stemmle, C.; Paulus, B.; Legeza,        ¨O. Analysis of Electron-Correlation Eﬀects in Strongly
+
+      Correlated  Systems  (N2  and  N+2 )  By  Applying  the  Density-Matrix  Renormalization-
+
+      Group Method and Quantum Information Theory. Phys. Rev. A 2018, 97, 022505.
+
+(54)Huber, K. P.; Herzberg, G.        Molecular  Spectra and  Molecular  Structure:  Constants  of
+
+      Diatomics; Van Nostrand Reinhold:  New York, USA, 1979.
+
+
+                                                        38
+(55)Shaik,  S.;  Danovich,  D.;  Wu,  W.;  Su,  P.;  Rzepa,  H.  S.;  Hiberty,  P.  C.  Quadruple
+
+      Bonding in C2 and Analogous Eight-Valence Electron Species. Nature Chem. 2012, 4,
+
+      195.
+
+(56)Grunenberg, J. Quantum Chemistry: Quadruply Bonded Carbon.        Nature Chem. 2012,
+
+      4, 154.
+
+(57)Shaik, S.; Rzepa, H. S.; Hoﬀmann, R. One Molecule, Two Atoms, Three Views, Four
+
+      Bonds?  Angew. Chem., Int. Ed. 2013, 52, 3020.
+
+(58)Frenking, G.; Hermann, M. Critical Comments on “One Molecule, Two Atoms, Three
+
+      Views, Four Bonds?”. Angew. Chem., Int. Ed. 2013, 52, 5922.
+
+(59)Abrams, M. L.; Sherrill, C. D. Full Conﬁguration Interaction Potential Energy Curves
+
+      for theX  1Σ+g ,B  1∆g, andB′ 1Σ+g  States of C2: A Challenge for Approximate Methods.
+
+      J. Chem. Phys. 2004, 121, 9211.
+
+(60)Sherrill, C. D.; Piecuch, P. The   X  1Σ+g ,B  1∆g, andB′  1Σ+g  States of C2: A Comparison
+
+      of Renormalized Coupled-Cluster and Multireference Methods with Full Conﬁguration
+
+      Interaction Benchmarks. J. Chem. Phys. 2005, 122, 124104.
+
+(61)Varandas, A. J. C. Extrapolation to the Complete-Basis-Set Limit and the Implications
+
+      of Avoided Crossings:  The X  1Σ+g , B  1∆g, and B′  1Σ+g  States of C2. J. Chem. Phys.
+
+      2008, 129, 234103.
+
+(62)Booth, G. H.; Cleland, D.; Thom, A. J. W.; Alavi, A. Breaking the Carbon Dimer: The
+      Challenges of Multiple Bond Dissociation With Full Conﬁguration Interaction Quantum
+
+      Monte Carlo Methods. J. Chem. Phys. 2011, 135, 084104.
+
+(63)Sharma, S. A General Non-Abelian Density Matrix Renormalization Group Algorithm
+
+      with Application to the C2 Dimer. J. Chem. Phys. 2015, 142, 024107.
+
+
+
+
+                                                      39
+(64)Holmes, A. A.; Umrigar, C. J.; Sharma, S. Excited States Using Semistochastic Heat-
+
+      Bath Conﬁguration Interaction. J. Chem. Phys. 2017, 147, 164111.
+
+(65)Hachmann,  J.;  Cardoen,  W.;  Chan,  G.  K.-L.  Multireference  Correlation  in  Long
+
+      Molecules with the Quadratic Scaling Density Matrix Renormalization Group. J. Chem.
+
+      Phys. 2006, 125, 144101.
+
+(66)Al-Saidi, W. A.; Zhang, S.; Krakauer, H. Bond Breaking with Auxiliary-Field Quantum
+
+      Monte Carlo. J. Chem. Phys. 2007, 127, 144101.
+
+(67)Tsuchimochi, T.;  Scuseria, G. E. Strong Correlations via Constrained-Pairing Mean-
+
+      Field Theory. J. Chem. Phys. 2009, 131, 121102.
+
+(68)Sinitskiy, A. V.; Greenman, L.; Mazziotti, D. A. Strong Correlation in Hydrogen Chains
+
+      and Lattices Using the Variational Two-Electron Reduced Density Matrix Method. J.
+
+      Chem. Phys. 2010, 133, 014104.
+
+(69)Lin, N.; Marianetti, C. A.; Millis, A. J.; Reichman, D. R. Dynamical Mean-Field Theory
+
+      for Quantum Chemistry. Phys. Rev. Lett. 2011, 106, 096402.
+
+(70)Stella, L.; Attaccalite, C.;  Sorella, S.; Rubio, A. Strong Electronic Correlation in the
+
+      Hydrogen Chain:  A Variational Monte Carlo Study. Phys. Rev. B 2011, 84, 245117.
+
+(71)Motta, M.; Ceperley, D. M.; Chan, G. K.-L.; Gomez, J. A.; Gull, E.; Guo, S.; Jim´enez-
+
+      Hoyos,  C.  A.;  Lan,  T.  N.;  Li,  J.;  Ma,  F.;  Millis,  A.  J.;  Prokof’ev,  N.  V.;  Ray,  U.;
+
+      Scuseria, G. E.; Sorella, E. M., S. Stoudenmire; Sun, Q.; Tupitsyn, I. S.; White, S. R.;
+      Zgid, D.; Zhang, S. Towards the Solution of the Many-Electron Problem in Real Ma-
+
+      terials:  Equation  of  State  of  the  Hydrogen  Chain  with  State-of-the-Art  Many-Body
+
+      Methods. Phys. Rev. X  2017, 7, 031059.
+
+(72)Olivares-Amaya, R.; Hu, W.; Nakatani, N.; Sharma, S.; Yang, J.; Chan, G. K.-L. The
+
+
+
+
+                                                       40
+      Ab-Initio  Density Matrix Renormalization Group in Practice.  J.  Chem.  Phys. 2015,
+
+      142, 034102.
+
+(73)Pipek, J.; Mezey, P. G.        J. Chem. Phys. 1989, 90, 4916.
+
+(74)Høyvik, I. M.; Kristensen, K.; Kjærgaard, T.; Jørgensen, P.        Theor. Chem. Acc. 2014,
+
+      133, 1417.
+
+(75)Bytautas, L.; Ruedenberg, K. Correlation Energy Extrapolation by Intrinsic Scaling. I.
+
+      Method and Application to the Neon Atom. J. Chem. Phys. 2004, 121, 10905.
+
+(76)Raghavachari, K.; Trucks, G. W.; Pople, J. A.; Head-Gordon, M. A Fifth-Order Per-
+
+      turbation Comparison of Electron Correlation Theories. Chem. Phys. Lett. 1989, 157,
+
+      479.
+
+(77)Stanton, J. F. Why CCSD(T) Works: A Diﬀerent Perspective.        Chem. Phys. Lett. 1997,
+
+      281, 130.
+
+(78)The H         2O/cc-pV5Z calculation using MBE-FCI starting from an HF expansion reference
+
+      was not performed due to time limitations.
+
+(79)Helgaker,  T.;  Klopper,  W.;  Koch,  H.;  Noga,  J.  Basis-Set  Convergence  of  Correlated
+
+      Calculations on Water. J. Chem. Phys. 1997, 106, 9639.
+
+(80)Cleland, D.; Booth, G. H.; Overy, C.; Alavi, A. Taming the First-Row Diatomics:  A
+
+      Full Conﬁguration Interaction Quantum Monte Carlo Study. J. Chem. Theory Comput.
+
+      2012, 8, 4138.
+
+(81)Bytautas, L.;  Ruedenberg, K. Correlation Energy Extrapolation by Intrinsic Scaling.
+
+      IV. Accurate Binding Energies of the Homonuclear Diatomic Molecules Carbon, Nitro-
+
+      gen, Oxygen, and Fluorine. J. Chem. Phys. 2005, 122, 154110.
+
+(82)Douay,  M.;  Nietmann,  R.;  Bernath,  P.  F.  New  Observations  of  the    A  1Πu–X   1Σ+g
+
+      Transition (Phillips System) of C2. J. Mol. Spectrosc. 1988, 131, 250.
+
+                                                       41
+(83)The   i-FCIQMC results of Table 4 are those of Ref.  80, not the original source in Ref.
+
+      62,  as the results of the latter were erroneously averaged and hence suﬀering from a
+
+      systematic error. For more details, see the short comment on this in Ref.  80.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                       42

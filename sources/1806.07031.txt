@@ -1,0 +1,299 @@
+Gapless  spin  liquid  ground  state  of spin-1/2  J1-J2  Heisenberg  model  on  square  lattices
+
+                                  Wen-Yuan  Liu,1, 2  Shaojun  Dong,1, 2  Chao  Wang,1, 2  Yongjian
+                                   Han,1, 2, ∗  Hong  An,3  Guang-Can  Guo,1, 2  and  Lixin  He1, 2, †
+                    1Key  Laboratory  of  Quantum  Information,  University  of  Science  and  Technology  of  China,
+                                             Hefei,  Anhui,  230026,  People’s  Republic  of  China
+                           2Synergetic  Innovation  Center  of  Quantum  Information  and  Quantum  Physics,
+                                University  of  Science  and  Technology  of  China,  Hefei,  230026,  China
+      3School  of  Computer  Science  and  Technology,University  of  Science  and  Technology  of  China,  Hefei,  230026,  China
+                                                              (Dated:  June 20, 2018)
+
+                   The spin-1/2 J1-J2  Heisenberg model on  square lattices  are investigated  via the ﬁnite projected
+                entangled pair states (PEPS) method.  Using the recently developed gradient optimization  method
+                combining with Monte Carlo sampling techniques, we are able to obtain the ground states energies
+                that are  competitive  to the best  results.  The  calculations  show  that  there is  no N´eel order,  dimer
+                order  and  plaquette  order  in  the  region  of  0.42  <∼  J2/J1  <∼  0.6,  suggesting  a  single  spin  liquid
+                phase in the intermediate region.  Furthermore, the calculated  staggered  spin, dimer and plaquette
+                correlation functions all have power law decay behaviours, which provide strong evidences that the
+                intermediate nonmagnetic phase is a single gapless spin liquid state.
+
+                PACS numbers:  71.10.-w, 75.10.Jm, 03.67.-a, 02.70.-c
+
+
+   During the past decades, the frustrated magnets have                        complete.
+attracted  enormous  attentions  [1].    The  frustrated  in-                     Recently  developed  projected  entangled  pair  states
+teractions  result  in  a  large  degeneracy  of  the  ground                  (PEPS)  method[34],  provides  a  new  powerful  tool  to
+state,  and  the  quantum  ﬂuctuation  may  lead  to  mas-                     simulate two-dimensional quantum many-body systems.
+sive  coherent  superposition  of  the  degenerated  states,                   Unlike  the DMRG  method,  the  PEPS satisﬁes area law
+implying a novel highly entangled (correlated) quantum                         in two dimensions, and therefore is a more natural way to
+state, known as quantum spin liquid (QSL) [2–4], which                         study the strongly correlated systems in two dimensions.
+lacks  any  long  range  magnetic  order  even  down  to  zero                 However,   PEPS  methods   suﬀer  from  extremely  high
+temperature.   Because  of  the  anomalously  high  degree                     computational  scaling  to  the  virtual  bond  dimensions,
+of entanglement, QSLs have nontrivial topological prop-                        and are very diﬃcult to optimize.  Recently, we developed
+erties  which  may  host  exotic  excitations  with  fractional                a ﬁnite PEPS optimization algorithm which combines the
+statistics, such as spinons, and visions, etc.,  which have                    stochastic gradient optimization and Monte Carlo (MC)
+important applications in quantum computing[5, 6].                             sampling  techniques[35,  36].    It  can  give  much  higher
+   The  spin-1/2  J1-J2  Heisenberg  model  on  square  lat-                   precision than the simple update[37] and even full update
+tices  is  one  of  the  primary  candidate  models  to  study                 methods[38],  making  it  a  reliable  method  to  investigate
+the  QSL,  which  was  ﬁrst  introduced  to  describe  the                     the properties of the intermediate nonmagnetic phase.
+breakdown of  N´eel  antiferromangetic  (NAF)  long-range                         In  this  paper,  we  investigate  the  ground  state  of  the
+order  (LRO)  in   cuprate  superconductors[7–9].     It   is                  nonmagnetic phases of the J1-J2 model using our recently
+widely  accepted  that  this  model  exhibits  an  NAF  LRO                    developed ﬁnite PEPS methods.  We ﬁnd that for 0.42<∼
+at  small  J2/J1  region  and  a  collinear  antiferromangetic                 J2/J1 <∼0.6, the spin order, as well as the dimer order all
+LRO at large J2/J1, separated by  a nonmagnetic phase                          vanish in the  thermodynamic  limit,  which rules  out the
+in the region of 0.4 <∼ J2/J1 <∼ 0.6.                                          possibility  of  valence-bond  solid  (VBS)  states  including
+                                                                               PVB and columnar valance bond (CVB) [33, 39–41], and
+   Despite   extensive   investigation   in   the   past   three               no additional phase transitions are found in this region.
+decades  by  various  methods[8–33],   the  nature  of  the                    Furthermore,  both  the  calculated  spin-spin  and  dimer-
+nonmagnetic  region  is  still  highly  controversial.   Early                 dimer correlations show power law decay, suggesting that
+density matrix renormalization group (DMRG) study[24]                          the region is a gapless QSL. These results are consistent
+suggested  that  the  nonmagnetic  region  is  a  gapped  Z2                   with the recent vQMC simulations[25].
+spin   liquid   phase.      However,   more   recently   DMRG                     The spin-1/2 J1-J2 Heisenberg model is given by,
+study  with  SU(2)  symmetry  [26]  suggested  a  plaquette                                           ∑                    ∑
+valance  bond  (PVB)  phase  for  0.5<∼  J2/J1  <∼0.61  with                               H = J1          Si · Sj + J2          Si · Sj   ,           (1)
+a  near  critical  region  for  0.45  <∼  J2/J1  <∼  0.5.   On  the                                  ⟨i,j⟩                ⟨⟨i,j⟩⟩
+other  hand,  variational  quantum  Monte  Carlo  (vQMC)
+simulations[25]   suggested   the   nonmagnetic   region   is                  where   ⟨i, j⟩   and   ⟨⟨i, j⟩⟩   denote   the   nearest-neighbor
+a   gapless  QSL.   Therefore,   the   understanding   of  the                 (NN)  and  the  next-nearest-neighbor  (NNN)  spin  pairs
+true  nature  of  the  nonmagnetic  region  is  still  far  from               respectively.   We  assume  the  exchange  couplings  J1,J2
+                                                                                                                                                           2
+
+>0.  Without loss of generality, we set J1=1 throughout
+this paper.                                                                              -0.47          iPEPS D=7          (a)  J2=0.5
+                                                                                                        PEPS  D=9
+   We  study  the  system  on  an  L×L  square  lattice  with                                           This work
+open boundary conditions, for L up to 16.  We represent                                  -0.48          DMRG
+the  ground  state  wave  functions  by  PEPS  with  virtual                                            vQMC
+bond  dimension  D.   All  parameters  in  the  PEPS  wave
+functions  are independent,  and subject to  optimization.                               -0.49
+When optimizing the PEPS, we ﬁrst perform imaginary
+time  evolution  with  the  simple  update  method[37].   We
+then  further  optimize  the  PEPS  using  the  stochastic                               -0.46          iPEPS D=7
+gradient method until the results are fully converged[35].                                                                 (b)  J2=0.55
+                                                                                                        PEPS  D=9
+The energies, and energy gradients are calculated via the                                               This work
+MC  sampling  technique.   The  method  greatly  improves                                -0.47          DMRG
+the ground state energies compared to the simple update                                                 vQMC
+and  even  full  update  method[38].    More  details  about
+the   method   can   be   found   in   Ref.   35.      With   suﬃ-                       -0.48
+ciently optimized ground state PEPS wave functions, the
+physical  quantities  and  correlation  functions,  including                            -0.49
+the staggered magnetization, dimer and plaquette order                                         0          0.05        0.1        0.15        0.2        0.25
+parameters,  spin-spin  correlations,  dimer-dimer  correla-                                                              1/L
+tions, and plaquette-plaquette correlations are calculated
+via Monte Carlo sampling techniques.                                             FIG.   1:    Ground   state   energies   in   the   2D   limit   for   (a)
+   To  guarantee  the  reliability  of  the  calculations,  the                  J2=0.5 and (b) J2=0.55 obtained by second order polynomial
+convergence  to  the  virtual  dimension  D  and  the  trun-                     extrapolations of the energies  at L = 4 − 16.  The horizontal
+cation  dimension  Dc  during  contractions  are  carefully                      straight lines denote the ground state energies from previous
+                                                                                 calculations  in  the  literatures,  where  the  green,  red,  blue,
+checked.  We ﬁnd that D = 8, Dc = 24 are enough for the                          magenta  lines   are   the  ground   state   energies   in   2D  limit
+systems up to 16×16 (See the  Supplemental Materials).                           obtained  by  iPEPS  with  D=7  [31],  ﬁnite  PEPS  D=9  based
+All  results  are  obtained  under  these  parameters,  unless                   on  periodic  systems[30],  DMRG  with  SU(2)  symmetry[26],
+otherwise claimed.                                                               and   the   variational   quantum   Monte   Carlo   plus   Lanczos
+   The ground state energies at diﬀerent J2, particularly                        extrapolation[25].  The values of the ground state energies in
+in the  highly frustrated region, are important criterions                       the  2D  limit  are  listed  in  the  Supplemental  Materials  Table
+for   the   precision   of   a   computational   method.      We                 S3.
+calculate ground state energies of diﬀerent J2 for system
+size  L=4−16.    We  then  perform  ﬁnite  size  scaling  to
+obtain  the  ground  state  energies  in  the  thermodynamic
+limit.  In our previous studies[35], it has been shown for                                0.2
+Heisenberg model, i.e., J2=0, the ground state energy per                                                                           0.3
+site obtained by D=10 is E0 = −0.66948(42), in excellent                                          J2=0.36
+                                                                                                  J2=0.38                           0.2
+agreement  with  the  quantum  Monte  Carlo  result  E0  =                              0.15      J2=0.40                           0.1
+−0.669437(5)[42].                                                                                 J2=0.42                           0
+   We show the ground state energies for J2=0.5 and 0.55                                          J2=0.44   0      0.1    0.2    0.3    0.4    0.5
+                                                                                                  J2=0.46              J2
+with  diﬀerent  system  sizes  in  Fig.  1(a),(b)  respectively.                          0.1
+The  extrapolated  energies  at  the  thermodynamic  limit                                        J2=0.50
+                                                                                                  J2=0.55
+are E1  = −0.4966(1) for J2  = 0.5 and E2  = −0.4861(1)                                 0.05
+for  J2  =  0.55.   Some  previous  calculated  ground  state
+energies in the literatures are also shown for comparisons.
+The  ground  state  energies  obtained  in  this  work  are                                 0
+signiﬁcantly  lower  than   previous  iPEPS  results   with                                  0            0.05           0.1          0.15          0.2          0.251/W
+D=7 [31] and the ﬁnite PEPS calculation with D=9[30].
+These  energies  are  almost  the  same  as  the  best  DMRG                     FIG.  2:   The  N´eel  order  parameter  m2s  calculated  by  PEPS
+results[26]  E1  ≃  −0.4968  and  E2  ≃  −0.4863,  obtained                      with D=8,  on the L=8,10,12,14,16  square lattices  where the
+by  a  rough  estimation  based  on  cylindrical  geometries;                    central bulk size is W =L−4.  Extrapolations  to 2D limit  are
+they  are  also  comparable  to  the  energies  from  vQMC                       performed  with  a  third  order  polynomial  ﬁtting.   The  inset
+plus Lanczos extrapolation [25].                                                 depicts the ms  in the thermodynamic limit at diﬀerent J2.
+   With the fully optimized ground states, we investigate
+the  nature  of  the  ground  state.   We  ﬁrst  measure  the
+                                                                                                                                                         3
+
+N´eel  order  parameter  m2s   =      1N 2 ∑ij ⟨Si · Sj⟩eik·(ri−rj)
+with  k  =  (π, π)  to  distinguish  the  magnetic  and  the                                   0.2
+nonmagnetic  phases  at  diﬀerent  J2.    To  minimize  the                                  0.15            J2=0.5
+boundary  eﬀects,  the  summations  are  restricted  in  the                                                 J2=0.55
+central   W ×W   lattice   [35],   and   here   W =L  −  4   are                               0.1
+used.   At  J2=0,  the  calculated  staggered magnetization
+is  ms,∞=0.305  [35],   which   is  in   excellent  agreement                                0.05
+with  the  QMC  result  ms,∞=0.307[42].   We  present  m2s
+for  diﬀerent  system  sizes  with  L=8−16  in  the  Fig.  2,                                  0.2
+and  ms  for  the  2D  limit  in  the  inset  of  Fig.2.    These                                            J2=0.5
+results suggest that the magnetic to nonmagnetic phase                                       0.15            J2=0.55
+transition is located at J2 ≃ 0.42, falling in the range of                                    0.1
+previous studies 0.41 ∼ 0.45 [24–29].
+   However,  the  exact  nature  of  the  intermediate  non-                                 0.05
+magnetic phase is still under intensive debates.  We need
+further  clarify  the  nature  of  the  nonmagnetic  region,                                     00        0.1      0.2      0.3      0.4      0.5
+especially, to answer:  whether the phase is a QSL phase                                                               1/W
+or a VBS phase ?  Is there a phase transition from QSL
+to VBS ? We calculate the dimer structure factors which                         FIG.  3:  The  horizontal  and  vertical  dimer  order  parameters
+can be used to detect the possible VBS order,                                   m2dx   and  m2dy   for   J2   =   0.5  and  0.55   with   system  sizes
+                   ∑                                                            L = 8 − 16.  Extrapolations are performed using second order
+  M αd (k) =  1N        (⟨Bαi,jBαk,l⟩ − ⟨Bαi,j⟩⟨Bαk,l⟩)eik·(ri−rj),             polynomial ﬁttings.
+                    ijkl
+                                                                      (2)
+where  α  =  x, y,  and  Bxi,j   =  Si,j  · Si+1,j  and  Byi,j   =              central M=6 rows,
+Si,j  · Si,j+1  are  horizontal  and  vertical  bond  operators
+along the x-axis and y-axis, respectively.  The summation                                                          ∑
+is  restricted  in  the  central  bulk  W =L − 6  to  reduce                                     Cs(i, r) =   1M        ⟨Si,j · Si+r,j⟩,                 (3)
+boundary  eﬀects.  The  VBS  order is  indicated  by  peaks                                                          j
+appearing  at  k=(π, 0)  for  M xd (k)  or  at  k=(0, π)  for
+M yd (k).   Therefore,  one  may  deﬁne  the  horizontal  and                   where j is restricted in the central M  rows and i is ﬁxed
+vertical  dimer  order  parameters  as  m2dx=  1N M xd (k)  with                to 2.  As shown in Fig. 4, the spin-spin correlations have
+k=(π, 0) and m2dy=  1N M yd (k) with k=(0, π), respectively.                    power law decay in a large parameter region, from J2=0
+   Figure   3  depicts   the   dimer   order  parameters  m2dx                  to  J2=0.58.   In  the  N´eel  phase  a  long  range  order  will
+and m2dy,  calculated at  two typical nonmagnetic points,                       exhibit, and spin correlations are expected to eventually
+J2=0.5  and  0.55  with  diﬀerent  system  sizes.    Accord-                    decay  to  a  saturation  value  theoretically.    Due  to  our
+ing  to  the  deconﬁned  quantum  critical  point  (DQCP)                       current  computational  limit,  we  can  not  access  larger
+theory[43],  the  complex  order  parameter  mdx  + imdy                        systems  to  observe  such  a  saturation  value,  but  it  is
+is  suﬃcient  to  detect  and  distinguish  both  columnar                      notable that at J2=0 the absolute valule of Cs(i, r=9) ≃
+and  plaquette  VBS  phases.     We  ﬁnd  that  m2dx   and                      0.102  on  14×14  lattice  is  very  close  to  the  QMC  value
+m2dy  are  almost  the  same  within  numerical  precision  at                  Cs(i, r→∞)≃  0.094  on  inﬁnite  system[42],   indicating
+each  lattice  size,   reﬂecting  the  isotropy  of  horizontal                 the  calculated  power  law  decay  behavior  of  spin-spin
+and  vertical  directions,  which  is  expected  for  the  true                 correlations  obtained  from  ﬁnite  systems  for  the  N´eel
+ground states and exclude the CVB phases.  As a result,                         phase (J2 <∼ 0.42) is reliable to some extent.  The power
+the  vanishes  of  dimer  orders in  both  x  and  y  directions                law decay behaviors in the  QSL phase  imply  that there
+do  not  support  a  VBS  order  at  J2=0.5  and  0.55  at                      is  no  S=1  gap  in  2D  limit.    The  spin-spin  correlation
+the thermodynamic limit, which indicate that the whole                          behaviors  are  consistent  with  the  lack  of  VBS  orders
+intermediate nonmagnetic region is actually a QSL phase                         in  the  intermediate  phase,   in  which  the  S=1  gap  is
+and there  is  no  phase  transition to  VBS  phase  which  is                  expected.   The  power  law  decay  exponents  for  diﬀerent
+diﬀerent from the results of Gong et al.[26].                                   J2  are listed in Table S4 of the Supplemental Materials,
+   To  further  explore  the  properties  of  the  QSL,  more                   which  increase  with  the  increasing  of  J2.   We  note  that
+explicitly,  whether  it  is  gapped  or  gapless,  we  calculate               the  decay  exponents  ﬁtted  from  the  ﬁnite  systems  here
+the   staggered   spin-spin,   dimer-dimer   and   plaquette-                   should not be  compared directly  to those  of the  inﬁnite
+plaquette correlation functions along straight lines.                           systems.
+   The  spin-spin  correlation  functions  are  calculated  on                     We  further  calculate  the  dimer-dimer  and  plaquette-
+a  14×14  lattice,  and  the  results  are  averaged  over  the                 plaquette  correlation  functions.   The  horizontal  dimer-
+                                                                                                                                                             4
+
+
+
+       10-1                                                                                     10-2                                         (a)
+
+
+
+
+
+                 J2=0                                                                           10-3       J2=0.5
+                 J2=0.2
+       10-2      J2=0.3                                                                                    J2=0.55
+                 J2=0.4
+                 J2=0.44                                                                        10-4
+                 J2=0.5                                                                              2               3          4        5      6     7    8   9
+                 J2=0.55                                                                                                     r
+                 J=0.58
+       10-32                    3             4          5        6      7     8    9           10-2                                         (b)
+                                          r
+
+FIG. 4:  Log-log plots of spin-spin correlation functions versus
+distance on a 14×14 lattice for diﬀerent J2.                                                    10-3
+                                                                                                           J2=0.5
+                                                                                                           J2=0.55
+dimer correlations are deﬁned as                                                                10-4
+                       ∑                                                                             2               3          4        5      6     7    8   9
+  Chdx(i, r) =   1M        (⟨Bxi,jBxi+r,j⟩ − ⟨Bxi,j⟩⟨Bxi+r,j⟩) .    (4)                                                      r
+
+                        j                                                                       10-1
+Similarly,  we  can  deﬁne  the  vertical  dimer-dimer  corre-                                                                               (c)
+
+lations.  The plaquette-plaquette correlations are deﬁned                                       10-2
+as
+                      ∑                                                                         10-3       J2=0.5
+   Cp(i, r) =   1M         (⟨Qi,jQi+r,j⟩ − ⟨Qi,j⟩⟨Qi+r,j⟩),     (5)                                        J2=0.55
+                        j
+                                                                                                10-4 1                   2           3       4     5    6   7  8
+where  Qi,j  =    12(P✷,i,j  + P −1✷,i,j)  and  P✷,i,j  denotes  the                                                         r
+cyclic  exchange  operator  of  the  four  spins  on  a  given
+plaquette.  All  correlation functions  are  averaged in  the                     FIG.  5:    Log-log   plots   of  (a)   the  horizontal  dimer-dimer
+central  M=4  odd  rows  on  16×16  squares  lattice  and                         correlation functions along the x-axis, (b) the vertical dimer-
+i = 3.                                                                            dimer  correlation  functions  along  the  y-axis,   and  (c)  the
+   Figure  5(a),(b)  and  (c)  depict  the  staggered  horizon-                   plaquette-plaquette correlation  functions along the x-axis on
+tal,   vertical  dimer-dimer  correlations,   and  plaquette-                     a 16×16 lattice at J2=0.5 and 0.55.
+plaquette  correlations respectively  at two  typical points
+J2=0.5  and  0.55.   We  ﬁnd  that  both  the  dimer-dimer
+and plaquette-plaquette correlation functions have power                          The major diﬀerence is that DMRG calculations suggest
+law  decay,  indicating  that  there  is  no  spin  S=0  gap.                     that  there  is  another  VBS  state  between  0.5  <∼  J2  <∼
+The  ﬁtted  power  law  decay  exponents  are  about  2.8                         0.61  [26]  with  spin  S=1  gap,  which  is  absent  in  our
+for  the  dimer  correlations.    The  plaquette  correlation                     calculations.   We  note  that  a  recent  iPEPS  study  with
+functions  show  large  oscillations  for  odd  and  even  r,                     U(1)  symmetry  shows  that  the  intermediate  phase  is  a
+which maybe has close relation with the local plaquette                           CVB[33], while our results based on ﬁnite square lattices
+order existing in the ﬁnite system.  The ﬁtted power law                          show the horizontal and vertical directions are isotropic
+decay exponents are about 1.8 -2.0 if  only odd sites are                         and there is no CVB order.
+used, and about 3.0 if only even sites are used in the ﬁt.                           To  summarize,  we  investigate  the  phase  diagram  of
+   The   above   results   give   strong   evidences   that   the                 spin-1/2 J1-J2 model on square lattice using ﬁnite PEPS
+intermediate  nonmagnetic  phase  is  a  gapless  QSL,  for                       methods.      The   recent   developed   stochastic   gradient
+there are no columnar orders or plaquette orders, and all                         method  allows  us  to  obtain  high  accurate  ground  state
+correlation  functions  including  spin-spin,  dimer-dimer,                       energies  and  wave  functions.   The  absence  of  spin  and
+plaquette-plaquette  correlations  have  power  law  decay.                       dimer orders together with power law decay of correlation
+These results are consistent with the conclusions of recent                       functions present strong evidences that the intermediate
+vQMC simulations[25], which directly calculate the spin                           nonmagnetic  phase  is  a  gapless  spin  liquid.    However,
+gaps.  Recent DMRG calculations also suggest that there                           since  the  correlation  functions  have  large  correlation
+is  a  gapless  spin  liquid  region[32]  in  0.45  <∼  J2  <∼  0.52.             lengths  in  the  nonmagnetic  region,  we  cannot  totally
+                                                                                                                                                               5
+
+exclude  the  possibility  of  the  existence  of  a  very  weak                   [18]  M.  Mambrini,  A.  L¨auchli,  D.  Poilblanc,  and  F.  Mila,
+VBS  order  in  the  nonmagnetic  phase,  which  may  need                              Phys. Rev. B 74, 144422 (2006).
+signiﬁcantly larger system sizes that beyond our current                           [19]  L.  Capriotti  and  S.  Sorella,  Phys.  Rev.  Lett.  84,  3173
+capability.   We  hope  further  developed  tensor  network                             (2000).
+methods  can  access  larger  systems  to  reexamine  these                        [20]  L.  Capriotti,  F.  Becca,  A.  Parola,  and  S.  Sorella,  Phys.
+diﬀerent scenarios.                                                                     Rev. Lett. 87, 097201 (2001).
+                                                                                   [21]  D.  Schmalfuss,  R.  Darradi,  J.  Richter,  J.  Schulenburg,
+   We  would  like  to  thank  L.  Wang  and  S.-S.  Gong                               and D. Ihle, Phys. Rev. Lett. 97, 157201 (2006).
+for helpful  discussions, and particularly thank  Z.-C. Gu                         [22]  F. Mezzacapo, Phys. Rev. B 86, 045115 (2012).
+for  extensive  discussions.   L.  He  was  supported  by  the                     [23]  R. Darradi, O. Derzhko, R. Zinke, J. Schulenburg, S. E.
+National  Key  Research  and  Development  Program  of                                  Kr¨uger, and J. Richter, Phys. Rev. B 78, 214415 (2008).
+China (Grants No.  2016YFB0201202), and Y. Han was                                 [24]  H.-C.  Jiang,  H.  Yao,  and  L.  Balents,  Phys.  Rev.  B  86,
+supported by the National Science Foundation of China                                   024424 (2012).
+(Grants No.  11474267) .  The numerical calculations have                          [25]  W.-J. Hu, F. Becca, A. Parola, and S. Sorella, Phys. Rev.
+been done on the USTC HPC facilities.                                                   B 88, 060402 (2013).
+                                                                                   [26]  S.-S. Gong,  W. Zhu, D. N. Sheng, O. I. Motrunich, and
+                                                                                        M. P. A. Fisher, Phys. Rev. Lett. 113, 027201 (2014).
+                                                                                   [27]  C.-P.  Chou  and  H.-Y.  Chen,  Phys.  Rev.  B  90,  041106
+                                                                                        (2014).
+                                                                                   [28]  S.  Morita,  R.  Kaneko,  and  M.  Imada,  Journal  of  the
+   ∗  Electronic address:  smhan@ustc.edu.cn                                            Physical Society of Japan 84, 024720 (2015).
+   †  Electronic address:  helx@ustc.edu.cn                                        [29]  J. Richter, R. Zinke, and D. J. J. Farnell, The European
+ [1]  C. Lacroix, P. Mendels, and F. Mila, eds., Introduction to                        Physical Journal B 88, 2 (2015), ISSN 1434-6036.
+     Frustrated  Magnetism:   Materials,  Experiments,  Theory                     [30]  L. Wang, Z.-C. Gu, F. Verstraete, and X.-G. Wen, Phys.
+     (Springer, 2011).                                                                  Rev. B 94, 075143 (2016).
+ [2]  P. Anderson, Materials Research Bulletin 8, 153   (1973).                    [31]  D. Poilblanc and M. Mambrini, Phys. Rev. B 96, 014414
+ [3]  P. W. Anderson, Science 235, 1196 (1987).                                         (2017).
+ [4]  L. Balents, Nature 464, 199 (2010).                                          [32]  L.   Wang   and   A.   W.   Sandvik,   cond-mat/1702.08197
+ [5]  A. Kitaev, Annals of Physics 303, 2   (2003).                                     (2017).
+ [6]  A. Kitaev, Annals of Physics 321, 2   (2006).                                [33]  R. Haghshenas and D. N. Sheng, Phys. Rev. B 97, 174408
+ [7]  M.  Inui,  S.  Doniach,  and  M.  Gabay,  Phys.  Rev.  B  38,                     (2018).
+     6631 (1988).                                                                  [34]  F. Verstraete and J. I. Cirac, cond-mat/0407066 (2004).
+ [8]  P. Chandra and B. Doucot, Phys. Rev. B 38, 9335 (1988).                      [35]  W.-Y. Liu, S.-J. Dong, Y.-J. Han, G.-C. Guo, and L. He,
+ [9]  E.  Dagotto  and  A.  Moreo,  Phys.  Rev.  Lett.  63,  2148                       Phys. Rev. B 95, 195154 (2017).
+     (1989).                                                                       [36]  L.  He,  H.  An,  C.  Yang,  F.  Wang,  J.  Chen,  C.  Wang,
+[10]  F.   Figueirido,   A.   Karlhede,   S.   Kivelson,   S.   Sondhi,                 W.  Liang,   S.  Dong,   Q.  Sun,   W.  Han,   et  al.,   cond-
+     M.  Rocek,  and  D.  S.  Rokhsar,  Phys.  Rev.  B  41,  4619                       mat/1806.03761  (2018).
+     (1990).                                                                       [37]  H. C. Jiang, Z. Y. Weng, and T. Xiang, Phys. Rev. Lett.
+[11]  H.  J.  Schulz  and  T.  A.  L.  Ziman,  EPL  (Europhysics                        101, 090603 (2008).
+     Letters) 18, 355 (1992).                                                      [38]  M. Lubasch, J. I. Cirac, and M.-C. Ba˜nuls, Phys. Rev. B
+[12]  T.  Einarsson  and  H.  J.  Schulz,  Phys.  Rev.  B  51,  6151                    90, 064425 (2014).
+     (1995).                                                                       [39]  S.  Sachdev  and  R.  N.  Bhatt,  Phys.  Rev.  B  41,  9323
+[13]  T.  A. L.  Z. H.  J.  Schulz and  D.  Poilblanc,  J.  Phys.  I  6,                (1990).
+     675 (1996).                                                                   [40]  A. V. Chubukov and T. Jolicoeur, Phys. Rev. B 44, 12050
+[14]  N.  E.  Ivanov  and  P.  C.  Ivanov,  Phys.  Rev.  B  46,  8206                   (1991).
+     (1992).                                                                       [41]  R. R. P. Singh, Z. Weihong, C. J. Hamer, and J. Oitmaa,
+[15]  J.  Sirker,  Z.  Weihong,  O.  P.  Sushkov,  and  J.  Oitmaa,                     Phys. Rev. B 60, 7278 (1999).
+     Phys. Rev. B 73, 184420 (2006).                                               [42]  A. W. Sandvik, Phys. Rev. B 56, 11678 (1997).
+[16]  K. S. D. Beach, Phys. Rev. B 79, 224431 (2009).                              [43]  T.  Senthil,  A.  Vishwanath,  L.  Balents,  S.  Sachdev,  and
+[17]  V. Murg, F. Verstraete, and J. I. Cirac, Phys. Rev. B 79,                         M.  P.  A.  Fisher,  Science  303,  1490  (2004),  ISSN  0036-
+     195119 (2009).                                                                     8075.

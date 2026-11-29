@@ -1,0 +1,1379 @@
+Quantum Computation of Reactions on Surfaces
+Using Local Embedding
+Tanvi P. Gujarati1*, Mario Motta1*, Triet Nguyen Friedhoff2,
+Julia E. Rice1, Nam Nguyen3*, Panagiotis Kl. Barkoutsos4,
+Richard J. Thompson5, Tyler Smith6, Marna Kagele7,
+Mark Brei8, Barbara A. Jones1, Kristen Williams5
+1IBM Quantum, IBM Research - Almaden, San Jose, 95120, California,
+USA.
+2IBM Quantum, T. J. Watson Research Center, Yorktown Heights,
+10598, New York, USA.
+3Integrated Vehicle Systems, Applied Mathematics, Boeing Research &
+Technology, Street, Huntington Beach, 92647, California, USA.
+4IBM Quantum, IBM Research – Zurich, 8803, R¨uschlikon, Switzerland.
+5Integrated Vehicle Systems, Applied Mathematics, Boeing Research &
+Technology, Street, Huntsville, 35824, Alabama, USA.
+6Integrated Vehicle Systems, Applied Mathematics, Boeing Research &
+Technology, Street, Orlando, 32826, Florida, USA.
+7Tech Vis and Integration, Global Technology, Boeing Research &
+Technology, Street, Tukwila, 98108, Washington, USA.
+8BSC Analytics, Chemical Technology, North Charleston, 29456, South
+Carolina, USA.
+*Corresponding author(s). E-mail(s): tgujarati@ibm.com;
+Mario.Motta@ibm.com; nam.h.nguyen5@boeing.com;
+Abstract
+Modeling electronic systems is an important application for quantum computers.
+In the context of materials science, an important open problem is the compu-
+tational description of chemical reactions on surfaces. In this work, we outline
+a workflow to model the adsorption and reaction of molecules on surfaces using
+quantum computing algorithms. We develop and compare two local embedding
+methods for the systematic determination of active spaces. These methods are
+1
+arXiv:2203.07536v3  [quant-ph]  23 Oct 2023
+automated and based on the physics of molecule-surface interactions and yield
+systematically improvable active spaces. Furthermore, to reduce the quantum
+resources required for the simulation of the selected active spaces using quantum
+algorithms, we introduce a technique for exact and automated circuit simplifica-
+tion. This technique is applicable to a broad class of quantum circuits and critical
+to enable demonstration on near-term quantum devices. We apply the proposed
+combination of active-space selection and circuit simplification to the dissocia-
+tion of water on a magnesium surface using classical simulators and quantum
+hardware. Our study identifies reactions of molecules on surfaces, in conjunction
+with the proposed algorithmic workflow, as a promising research direction in the
+field of quantum computing applied to materials science.
+1 Introduction
+The accurate computational description of correlated electrons in materials is an
+outstanding research challenge. Quantitative simulations of electronic wavefunctions
+are essential for accurate and predictive calculations of properties, such as the rates
+at which industrially relevant or biologically and environmentally hazardous reac-
+tions occur. However, it requires a sufficiently accurate solution of an underlying
+Schr¨odinger equation. The combinatorial growth of the many-electron Hilbert space,
+along with the high degree of entanglement produced by electron-electron interac-
+tion and Fermi statistics means that the computational cost of exactly solving the
+Schr¨odinger equation scales combinatorially with system size, a formidable obstacle
+that has led to the development of approximate numerical techniques. Methods based
+on density functional theory (DFT) have had an enormous impact on materials sci-
+ence, but become sensitive to the underlying approximations in presence of static
+electron correlation [1–4]. Therefore, a topic of considerable interest is the development
+of systematic numerical approaches that are chemically realistic and fundamentally
+many-body.
+These approaches include algorithms for quantum computers, which have the
+potential to accurately and efficiently simulate correlated electronic systems from
+first principles [5–8]. Quantum algorithms, based on quantum resource estimates and
+coupled with classical simulations [9–12], are projected to deliver results that are
+competitive with classical methods in both accuracy and cost for specific classes of
+correlated electronic problems. Common to these problems is the presence of static
+correlation from electrons and orbitals in a spatially local region, and dynamical
+correlation from the remaining degrees of freedom.
+Many important applications in the electronics, aerospace, automobile, and defense
+sectors feature a spatially localized region in which electron correlation effects are
+expected to be more important than in the rest of the system. An example is the
+corrosion on metallic surfaces, which is initiated by the adsorption of reactants (atoms
+or molecules from the environment) on a spatially local portion of the surface. In such
+a situation, it is chemically justified to treat only a portion of the system with an
+2
+accurate many-body method, and the rest of the system with a less expensive mean-
+field method. This feature makes reactions on surfaces an especially compelling target
+for studies on near-term quantum devices, in conjunction with techniques to select
+relevant degrees of freedom and reduce the budget of quantum simulations.
+Here, we propose an algorithmic workflow to simulate reactions on surfaces on
+quantum computers. The proposed workflow comprises an embedding method specif-
+ically designed for reactions of molecules on surfaces, and a circuit simplification
+technique to facilitate experiments on near-term quantum devices.
+First, we developed and compared two methods that are used to rank and select
+active-space orbitals based on (i) their contribution to the difference between the DFT
+electronic density of the system and the superimposed DFT electronic densities of
+the constituent surface and adsorbate and (ii) their effect on the ground-state active-
+space energy. Second, we solved the Schr¨odinger equation in the active space using
+the variational quantum eigensolver [13]. To achieve this goal, it was necessary to
+evaluate the expectation value of the active-space Hamiltonian over a quantum circuit.
+We simplified and economized this operation by employing the algebraic properties
+of Clifford transformations. This allowed for the construction of an equivalent circuit
+with fewer qubits and gates, and lower depth compared to the original one.
+We illustrated the proposed workflow on a step in the corrosion reaction of mag-
+nesium by water [14–19]. We discussed the underlying approximations and assessed
+their impact on the accuracy of the computed properties. Finally, we demonstrated
+the proposed workflow using IBM’s quantum hardware.
+2 Results
+2.1 Chemical Reaction
+The corrosion of magnesium in water or aqueous environment proceeds by an electro-
+chemical reaction that produces magnesium hydroxide and hydrogen gas. While the
+overall corrosion reaction is well-known,
+Mg + 2 H2O ↽−−−⇀ Mg(OH)2 + H2 , (1)
+the detailed mechanisms of hydrogen evolution reactions on a magnesium surface are
+a topic of ongoing investigation [14–17, 20].
+Williams et al [15] proposed a detailed reaction scheme connecting the steps of ini-
+tial water dissociation on Mg surface with the final step of H2 evolution via a Tafel
+mechanism [15, 21] in the presence of adsorbed OHads and Hads species using model-
+ing based on DFT. The suggested reaction mechanism was shown to be a concerted
+reaction involving multiple water molecules. The first reaction studied in the process
+was the splitting of a single H2O molecule creating adsorbed Hads and OHads moiety,
+Mg + H2O −−→ Mg(OHads)(Hads) . (2)
+While many steps are involved in the study of the hydrogen evolution process, as
+discussed in the Supplementary Information (SI), in this work we focused on modeling
+3
+a) Mg	+	H!O	→	Mg(OH)"#$(H)"#$
+Reactant Product
+Δ𝐸=	𝐸%&’()*+	−𝐸&,-*+-.+
+Relative electronic energy:
+O H Mg
+b)
+•Geometry 
+optimization
+•DFT 
+•Orbital 
+localization
+•Method 1 
+•Method 2 
+•Hamiltonian 
+projection
+•VQE(qUCCSD,
+QCC,EF)
+•Circuit 
+Reduction
+•Hardware 
+demonstration
+•Analysis of 
+results
+Classical 
+Preprocessing
+Systematic Active 
+space selection
+Quantum 
+algorithms in active 
+space
+Hardware 
+experiments and 
+analysis
+Fig. 1 Description of the chemical reaction and the workflow. (a) reaction for splitting of
+water on a magnesium surface, including schematics of the optimized structures for the reactant and
+product. (b) Summary of the different steps involved in the workflow. Each step of the workflow is
+described in detail in the text.
+the chemical reaction in Eq. (2) using the workflow described in Fig. 1. In particular,
+we computed the electronic energy difference between the reactant and product,
+∆E = Eproduct − Ereactant (3)
+Eq. (3) is an important quantity since it is used in the determination of thermody-
+namic quantities such as the enthalpy or the Gibbs free energy of reaction. In addition
+to thermodynamics, it is important to characterize the kinetics of surface reaction pro-
+cesses. Determining the kinetics of Eq. (2) involves calculating the activation energy
+(i.e., the difference between the transition state and reactant energy). Williams et
+al [15] found that the activation energy for H2O dissociation on Mg is 1.31 eV for
+a single H2O molecule and 1.06 eV for a concerted reaction involving multiple H2O
+molecules. Although we did not calculate activation energies in this study, we plan to
+explore transition states in future research.
+2.2 Classical Pre-processing
+The workflow in Fig. 1b starts with classical pre-processing. We obtained optimized
+geometries of the reactants and products using DFT with periodic boundary conditions
+(PBC). Schematics of these structures are shown in Fig. 1a. In the optimized structure
+for the reactant, the water molecule is adsorbed on the surface with the oxygen atom
+situated 2.4 ˚A above an atop site. In the optimized structure for the product, the
+water molecule is split such that OHads and Hads are co-adsorbed at nearest-neighbor
+fcc sites.
+4
+We carried out the simplest PBC calculations at the center of the Brillouin point
+(Γ point), where the Hamiltonian is time-reversal-symmetric. However, Γ point cal-
+culations are known to converge slowly and non-monotonically to the thermodynamic
+limit of infinite system size at zero temperature. To achieve better convergence, in
+this work, we used twist-averaged boundary conditions (TABC) [22] as an economi-
+cal alternative to full Brillouin zone sampling [23–25]. Within TABC, the expectation
+value of an operator B is averaged over a mesh of Nk points ki in the Brillouin zone,
+⟨B⟩ = 1 Nk ∑Nk i=1 B(ki). At the optimized geometries, we computed the energy difference in Eq. (3) at the
+DFT level of theory (see Methods). The DFT calculations yielded ∆E = −1.91 eV
+at the Γ point. By comparison, Williams et al [15] reported ∆E = −1.78 eV. This
+difference originates from the different optimized geometries, basis sets, and DFT
+functionals used in the two studies. As a verification, we quantified the basis set super-
+position error affecting our DFT calculations using the counterpoise correction [26],
+which yielded ∆Ecp = −1.77 eV, in better agreement with the value obtained by
+Williams et al in a large plane-wave basis.
+To quantify the finite-size error on DFT energies, we performed TABC calculations
+with 2 × 2 × 1 and 4 × 4 × 1 Monkhorst-Pack [27] meshes of k points, which increased
+∆E by 0.093 and 0.262 eV compared against the Γ point.
+2.2.1 Active-Space Selection
+For certain chemical problems, reasonably accurate results can be achieved by
+correlating a limited number of electrons and orbitals through an active-space calcu-
+lation [28, 29]. In general, an active space of valence electrons and orbitals is most
+desirable, and further reductions are acceptable when justified by chemical grounds.
+In particular, all orbitals responsible for static correlation have to be included in the
+active space [30].
+Previous work showed that, for some systems comprising small molecular adsor-
+bates on surfaces, electronic correlation is primarily associated with a limited number
+of orbitals and electrons [31–34]. These observations suggest the possibility of con-
+structing compact active spaces for reactions on surfaces. Such a construction should
+be automated [35, 36] and physics-based. Furthermore, active spaces should be
+systematically improvable, to allow convergence of computed properties.
+In this work, we designed and compared two active-space construction strategies
+satisfying the above requirements. The starting point of both methods was the separate
+localization of occupied and virtual DFT orbitals (see Methods), and their projection
+onto an active region [37] comprising the molecules participating in the reaction and
+a small portion of the surface.
+Method 1 - Based on Density Difference (DD):
+This method ranks occupied DFT orbitals according to their contribution to the
+difference
+ρDD(x) = ρMg+H2 O(x) − ρH2 O(x) − ρMg(x) (4)
+between the DFT electronic density of the full system and the sum of the DFT elec-
+tronic densities of adsorbate and slab. More specifically, we multiplied
+√
+ρDD(x) times
+5
+Method 1:                     
+Density Difference (DD)
+Method 2:
+Density Difference + 
+Natural Orbitals 
+(DD+NO)
+Pair-wise CCSD
+(occ, vir)
+Get systematic 
+active spaces
+CCSD
+All virtual orbitals 
+Few occ. orbs.
+Reactant
+# active orbitals
+Energy (Ha)
+Evaluate CCSD 
+Natural Orbitals
+Get systematic 
+active spaces
+Calculate density 
+difference
+ 𝜌!!(𝑟𝑒𝑎𝑐𝑡𝑎𝑛𝑡)
+𝜌!!=𝜌"#$%"&−𝜌%"&−𝜌"#
+Sort DFT orbs. 
+based on DD
+ , , … 
+E.g.  Sorted reactant occupied orbitals
+CCSD with few occ. and all vir. orbs.
+…
+CCSD NOs 
+HONO
+HONO -1
+LUNO +1
+LUNO 
+…...
+Energy (Ha)
+# active orbitals
+a)
+b)
+c)
+d)
+e)
+f)
+𝜌!!(𝑝𝑟𝑜𝑑𝑢𝑐𝑡)
+Fig. 2 Active-space selection methods based on the electron density difference. The top
+two blocks (a,b) are common to both methods. The two blocks on the left (c,d) illustrate the steps
+of the first method, denoted Density Difference (DD). The two blocks on the right (e,f) describe the
+steps of the second method, denoted Density Difference + Natural Orbitals (DD+NO).
+the absolute value of each localized occupied DFT orbital |ψi(x)|, integrated this
+product over space, and retained the five (as many as the valence occupied orbitals
+of H2O) orbitals with the highest integrated overlaps (see also Fig. 2ab and Meth-
+ods). On the one hand, this method provides a simple and inexpensive way of ranking
+occupied DFT orbitals. On the other hand, the ranking of virtual DFT orbitals is
+more subtle, because they do not significantly contribute to Eq. (4). For each retained
+occupied and virtual DFT orbital, respectively ψi and ψa, we computed the CCSD
+(coupled-cluster singles and doubles) energy in a (2e,2o) active space spanned by ψi
+and ψa (see Fig. 2c). It is worth noting that, for two-electron systems, CCSD is exact.
+We then sorted pairs (i, a) according to the value of the (2e,2o) CCSD energy, and
+retained the highest-ranking virtual orbitals. This method is efficient in terms of the
+required classical resources and yields active-space ground-state energies that decrease
+monotonically with increasing active-space size (see Fig. 2d).
+Method 2 - Based on Density Difference and CCSD Natural Orbitals
+(DD+NO):
+As seen in Fig. 2d, the energy converges slowly with active-space size. Convergence
+improves considerably using natural orbitals [38, 39]. In the DD+NO method, we car-
+ried out a CCSD calculation in the active space spanned by the five highest-ranking
+occupied DFT orbitals (determined as in the DD method) and all virtual orbitals.
+We then constructed natural orbitals as eigenvectors of the CCSD one-particle den-
+sity matrix, sorted them in decreasing order of occupation number. For the problems
+6
+studied here, occupation numbers were either close to 2 or to 0, so we could unambigu-
+ously divide orbitals as high- and low-occupancy (in systems with strong correlation,
+there is a set of natural orbitals with fractional occupation numbers, and it is nec-
+essary to include them in the active space). We sorted natural orbitals in decreasing
+order of occupation number and defined the highest-occupied and lowest-unoccupied
+natural orbitals (HONO and LUNO respectively) as the orbitals with indices Ne/2
+and Ne/2 + 1, where Ne is the number of electrons. We then constructed active spaces
+spanning orbitals between HONO−a and LUNO+b with a = min(k, Ne/2 − 1) and
+b = min(k, No − Ne/2 − 1) where k ≥ 0 is an integer and No the total number of
+orbitals (see Fig. 2e).
+a)
+Text
+b)
+Fig. 3 Comparison of active-space selection methods. CCSD total energies (a) and energy
+differences ∆E (b) calculated in active spaces constructed with DD and DD+NO methods.
+Comparison:
+In Fig. 3, we compared DD and DD+NO methods by computing the CCSD total ener-
+gies of reactant and product (left) and the corresponding energy difference (right) as
+a function of active-space size (see Methods). We considered active spaces of up to
+269 orbitals (5 of which are occupied) out of the 588 orbitals in the underlying Gaus-
+sian basis set and evaluated energies and energy differences at the Γ point. DD+NO
+total energies and energy differences converged faster than their DD counterparts.
+In particular, only 15-20 natural orbitals are needed to converge ∆E. Therefore, in
+the remainder of this work, we used active spaces constructed with DD+NO. We
+remark that, while the DD+NO method offers faster ground-state energy conver-
+gence, it is considerably more expensive than the DD method, as it requires correlated
+calculations, which become challenging for bases of hundreds of orbitals. The DD
+and DD+NO methods are not mutually exclusive but can be used as complemen-
+tary approaches, for example, the DD method can be used to rank occupied orbitals
+and identify a subset of relevant virtual DFT orbitals, that can then be treated with
+DD+NO.
+7
+2.3 Quantum algorithms in the active space
+After identifying the active-space orbitals for each k point, we froze the remain-
+ing orbitals and projected the Born-Oppenheimer Hamiltonian onto the active space
+with a standard procedure [37, 40]. We represented the active-space Hamiltonian in
+second quantization, and mapped it to a qubit operator using conventional fermion-
+to-qubit mappings, namely Jordan-Wigner (JW) and parity with two-qubit reduction
+(P2QR) [41–43].
+2.3.1 Variational Quantum Eigensolver (VQE)
+We performed active-space simulations using the VQE method, wherein the ground-
+state wavefunction and energy, E0, are approximated by variationally optimizing a
+parameterized wavefunction ansatz |ψ(θ)⟩,
+EVQE = min θ ⟨ψ(θ)|H|ψ(θ)⟩ . (5)
+The function EVQE is evaluated on a quantum computer, and the parameters θ are
+optimized on a classical computer. The quality of a VQE calculation, and particularly
+the difference EVQE − E0, depends on the VQE ansatz and the convergence of the
+optimization procedure. Literature [40, 44–48] indicates that VQE applied to small
+systems can yield energies close to those of exact diagonalization in the active space,
+known as complete active space configuration interaction (CASCI).
+Here, we studied the performance of the VQE algorithm using a Trotterized imple-
+mentation of Unitary CCSD (qUCCSD) [45], Entanglement Forging (EF) [49], and
+Qubit Coupled Cluster (QCC) [50]. See Methods for more information.
+a) b) c)
+Fig. 4 Active-space energy differences. Energy differences ∆E with CASCI, CCSD, and
+qUCCSD evaluated over active spaces of 2 to 10 CCSD natural orbitals constructed with the DD+NO
+method. ∆E is computed at the Γ point (a) and with TABC over 2 × 2 × 1 (b) and 4 × 4 × 1 (c)
+Monkhorst-Pack grids. DFT energy differences are shown for reference in grey.
+We begin our analysis in Fig. 4, where we compare ∆E from qUCCSD against
+CCSD and CASCI. We illustrate the impact of going beyond the Γ point (left) via
+TABC over Monkhorst-Pack grids of 2 × 2 × 1 (middle) and 4 × 4 × 1 (right) k points.
+qUCCSD, CCSD, and CASCI are indistinguishable for all active-space sizes and k
+point meshes. DFT energy differences are also reported for comparison.
+The qUCCSD ansatz is accurate but expensive, featuring circuits of depth scaling
+as O(N 4), where N is the number of active-space orbitals [51]. This fact motivated
+8
+the development of ansatzes that reduce computational cost while retaining accuracy.
+Here, we employed one such ansatz, QCC [50, 52, 53], which applies exponentials of
+suitably-chosen Pauli operators P1 . . . Pm (see Methods) to the Hartree-Fock state,
+|ψQCC(θ)⟩ = e−iθmPm . . . e−iθ1 P1 |ψHF⟩ . (6)
+Input 
+•an initial bit-string state 
+•a list of Pauli strings P1…Pm 
+•a measurement operator O
+Generation of the quantum circuit                      a.  
+for a given Pauli string Pk  and angle θk
+Clifford transformation of the Operator 
+and of the remaining Pauli strings 
+Clifford Decomposition 
+where Ck is a Clifford quantum circuit
+Repeat Operation Set in the dashed box until all the Pauli strings are decomposed 
+O→C† kOCk
+Pl→C† kPlCk,l≥k
+Vk(θk)|ψ⟩=CkUk(θk)|ψ⟩
+Vk(θk)=e−iθkPk
+|ψHF⟩
+Fig. 5 Circuit reduction. Flowchart of the circuit reduction technique for circuits comprising
+initialization of qubits in a computational basis state ψHF (or bitstring), a product of exponentials
+of Pauli operators Pk (or Pauli strings), and the measurement of a Pauli operator O.
+2.3.2 Circuit reduction
+Evaluating the QCC energy requires computing expectation values of Pauli operators
+O over a state of the form Eq. (6),
+⟨ψ(θ)|O|ψ(θ)⟩ = ⟨ψHF|eiθ1 P1 ...eiθmPm |O|e−iθmPm ...e−iθ1 P1 |ψHF⟩ , (7)
+which is challenging on near-term quantum devices due to the high number of qubits,
+gates, high circuit depth, and limited qubit connectivity. Here, we devised a circuit
+simplification technique that significantly reduced the quantum resources required for
+computing Eq. (7).
+(i) As a preliminary step, we permuted qubits in the register so that Pauli opera-
+tors Pk act non-trivially, e.g., on the rightmost qubits, prioritizing Pk over Pk+1. (ii)
+We then represented the state e−iθ1 P1 |ψHF⟩ as C1U1(θ1)|0⟩, where C1 is a Clifford
+transformation. We constructed C1 using a combination of standard circuit identities,
+such as commuting a Hadamard gate through a CNOT gate [54–56], as discussed in
+9
+the SI. (iii) We used C1 to perform a similarity transformation on the Pauli operators
+P2, . . . , Pm, and O without altering the expectation value in Eq. (7),
+⟨ψ(θ)|O|ψ(θ)⟩ = ⟨ψHF|eiθ1 P1 . . . eiθmPm |O|e−iθmPm . . . e−iθ1 P1 |ψHF⟩ (8)
+= ⟨0|U † 1 (θ1)eiθ2 P ′ 2 . . . eiθmP ′ m |O′|e−iθmP ′ m . . . e−iθ2 P ′ 2 U1(θ1)|0⟩ , (9)
+where P ′ k = C † 1 PkC1 and O′ = C † 1 OC1 are Pauli operators that can be determined effi-
+ciently [57] on a classical computer. In Eq. (9) we removed the Clifford transformation
+C1 from the quantum circuit executed on hardware by applying similarity transfor-
+mations to Pk and O. Thanks to this removal, and the fact that the circuit U1(θ1)
+has by construction shorter depth and fewer gates than V1(θ1), the simplified circuit
+has shorter depth and fewer gates than the original one. (iv) we repeated the previous
+two steps for each Pauli operator in the circuit. At the end of step (iv), we deter-
+mined whether the reduced circuit acts trivially on one or more qubits, and removed
+such qubits (if any) from the calculation. A detailed workflow is shown in Fig. 5 and
+a complete example is shown in the SI.
+By applying this technique, the quantum resources to simulate the QCC ansatz
+are significantly reduced, as exemplified in Table 1 for reactant and product at the Γ
+point.
+#Natural #Pauli #CNOTs #CNOTs Depth Depth #Qubits #Qubits
+Orbitals Strings (before) (after) (before) (after) (before) (after)
+2 3 2/2 1/1 18/18 6/6 2/2 2/2
+4 25 130/122 39/57 256/248 60/72 6/6 6/6
+6 25 180/210 62/86 306/336 70/81 10/10 9/9
+8 25 340/346 74/47 466/472 73/61 14/14 11/8
+10 25 482/396 72/72 608/522 55/69 18/18 13/13
+Table 1 Number of CNOT gates and circuit depth before and after applying the circuit
+reduction procedure to QCC ansatzes with varying number of Pauli strings (second column),
+for reactant/product in active spaces of different sizes (first column).
+2.3.3 Simulations on quantum hardware
+In Fig. 6 we simulate VQE with QCC and EF ansatzes, using qUCCSD as a reference
+due to its high accuracy, established in Fig. 4. We start by considering a (2e,2o) active
+space spanned by the HONO and LUNO orbitals and n × n × 1 meshes of k points
+with n = 1, 2, 4 (left panel). This active space requires 4 and 2 qubits in JW and
+P2QR representations, respectively (left panel). Noiseless classical simulations show
+that various ansatzes are in agreement with each other and with qUCCSD. Hardware
+simulations using QCC with 2 Pauli strings as ansatz (red triangles) are statistically
+compatible with noiseless classical simulations.
+We then consider a (10e,10o) active space spanned by the HONO-4 to LUNO+4
+orbitals and n × n × 1 meshes of k points with n = 1, 2, 4 (right panel). This active
+space generally requires 20 and 18 qubits in JW and P2QR representations respec-
+tively (left panel). On noiseless classical simulators, we employed QCC with 50 Pauli
+10
+a) b)
+Fig. 6 Results from quantum algorithms and hardware experiments. Energy differences
+∆E from noiseless classical simulations and hardware experiments, for active spaces of 2 (a) and 10
+(b) natural orbitals from the DD+NO method. For 10-orbital active spaces, we employed QCC with
+50 Pauli operators (purple crosses) on classical simulators and QCC with 2 and 5 Pauli operators
+(∆E 2P and ∆E 5P ) on quantum hardware.
+strings. On quantum hardware, we implemented QCC with 2 and 5 Pauli strings. We
+used the circuit reduction technique outlined in the previous section to achieve more
+economical simulations. In the case of 2 and 5 Pauli strings, reduced circuits acted on
+2 and 5 qubits respectively, and had depth 2. The original circuits required, for the
+reactant/product systems, are (i) 15/14 qubits, 24/20 CNOT gates, and 35/31 circuit
+depth for QCC with 2 Paulis and (ii) 17/16 qubits, 64/56 CNOT gates and 85/77 cir-
+cuit depth for QCC with 5 Paulis. We note that hardware simulations are statistically
+compatible with noiseless classical simulations using the same quantum circuit. Fur-
+thermore, energy differences computed with QCC depend non-trivially on the number
+of Pauli operators in the ansatz: in particular, simulations using 50 Pauli operators
+differ from qUCCSD by roughly 0.1-0.3 eV. At the Γ point, we incorporated results
+from EF for reference. This method can tackle (2e,2o) and (10e,10o) active spaces
+with 2 and 10 qubits respectively. EF yields results in good agreement with qUCCSD
+and QCC. However, it should be noted that its current implementation is limited to
+Hamiltonians with time-reversal symmetry.
+Additional information about the performance of the QCC and EF ansatzes is
+provided in the SI.
+3 Discussion
+Here, we proposed a workflow to simulate reactions of molecules on surfaces with
+quantum computing algorithms. The proposed workflow comprises an active-space
+construction and a circuit simplification to economize quantum simulations and
+facilitate their demonstration on near-term quantum devices.
+Embedding/active-space construction:
+Several methods using quantum algorithms as solvers for one or more active regions
+have been recently proposed, targeting model systems of strong electronic correlation
+11
+[58] and spin defects in semiconductors and insulators [59–61]. An important con-
+tribution of our study is the design of automated active-space selection techniques
+specifically tailored for reactions on surfaces. In this situation, electronic correlation
+arises primarily from a spatially localized region, suggesting the possibility to con-
+struct compact active spaces, but the clear identification of such region is non-trivial,
+especially under the desideratum that the active spaces comprise a few electrons and
+orbitals. We observed that occupied localized DFT orbitals can be reliably ranked
+based on their contribution to the difference between the DFT density of the adsor-
+bate+surface complex and the sum of the individual DFT densities of adsorbate and
+surface, Eq. (4). The ranking and selection of virtual DFT orbitals is more delicate and
+requires estimating their contribution to the active-space ground-state energy. In line
+with chemical knowledge [62–65], we observed that natural orbitals lead to faster con-
+vergence of active-space ground-state energies than DFT orbitals, as they can capture
+anti-bonding virtual orbitals as opposed to the Rydberg continuum [66]. In this work,
+we used CCSD calculations to construct natural orbitals, which are expensive for large
+systems. However, this issue can be mitigated by pre-screening virtual orbitals based on
+the density difference Eq. (4) and/or resorting to less expensive MBPT2 (many-body
+second-order perturbation theory) calculations for dynamically correlated systems.
+Active-space simulations:
+In the solution of the Schr¨odinger equation for the active space, we built upon recent
+work on the adaptation of quantum algorithms to crystalline solids [47, 67–71] and
+the design of variational ansatzes [49, 50] suited for near-term hardware. An impor-
+tant contribution of our study is the introduction of a systematic and automated
+circuit simplification method based on iterative Clifford transformations. We tested
+the proposed circuit reduction technique focusing on the QCC ansatz and observed
+systematic and substantial reductions in the required number of CNOT gates and
+circuit depth, which stands to benefit simulations, especially on near-term quantum
+hardware. Although investigated for the QCC ansatz, the circuit reduction technique
+proposed here is general, as it applies to any situation described by Eq. (7).
+Applications and Perspective:
+Here, we demonstrated the proposed workflow using a step in the corrosion reaction
+of magnesium by water as an application. Previous studies have computed electronic
+and thermodynamic parameters using DFT [14–19]. Our study is a step towards the
+refinement of these calculations by (i) selecting a chemically meaningful and system-
+atically improvable active space through an automatic, cost-effective procedure, and
+(ii) employing many-body methods in combination with an exact, automated, and
+general-purpose circuit reduction technique to simulate the active space.
+The workflow proposed here is a natural choice in studying the adsorption and
+splitting of water onto a metal surface, which is an example of a broader class of
+reactions. These reactions include heterogeneous catalysis and atmospheric corro-
+sion of substrates (e.g., surfaces made of transition metals and/or containing defects)
+12
+by adsorbates (e.g., O2), and involve bond breaking/formation in spatially local-
+ized regions, making them amenable to description through embedding and quantum
+computing active-space simulations.
+Finally, the proposed workflow is valuable for both near- and long-term quantum
+computers. In the near term, it enables studies of complex chemical phenomena on
+noisy quantum devices by selecting relevant degrees of freedom and reducing quantum
+resource requirements. In the long term, it can support the study of systems with
+strong and spatially local electronic correlation, where traditional methods become
+less reliable [9, 11, 12], using sophisticated algorithms like quantum phase estimation.
+Therefore, this workflow indicates a promising direction in the search for advantageous
+applications of quantum simulation algorithms.
+4 Methods
+4.1 Geometry Optimization
+We performed geometry optimizations using plane-wave bases with Quantum
+ESPRESSO [72] (QE) v6.3. We modeled the hcp Mg(0001) surface using a slab of 4
+Mg layers with 16 atoms per layer, having a thickness of 7.8 ˚A having 10.5 ˚A of vac-
+uum separation between periodic images. Mg atoms in the 2 bottom layers were kept
+fixed in their positions, and those in the 2 top layers were allowed to relax.
+We performed calculations with the Perdew-Wang 91 DFT functional [73], the
+scalar-relativistic Vanderbilt ultra-soft pseudo-potential [74], and a 30/360 Ry cutoff
+for wavefunction/density plane-wave expansion. We tested Brillouin zone convergence,
+for the optimized reactant and product geometries, using meshes of up to 8 × 8 × 1 k
+points (see the SI). Results from 4 × 4 × 1 and 8 × 8 × 1 meshes are within 1.6 kcal/mol
+of each other.
+4.2 DFT calculations in a Gaussian basis
+At the optimized geometries described above, we performed DFT calculations using
+a single-particle basis of translational-symmetry-adapted linear combinations of
+Gaussian atomic orbitals (AOs),
+φk,p(r) =
+∑
+T
+eik·Tχp(r − T) . (10)
+Here, T = ∑3 i=1 Tiai is a lattice translation vector, k = ∑3 i=1 kibi is a momentum
+vector in the first Brillouin zone of the lattice, and χp is an orbital from a Gaussian
+basis set. The summation over T leads to a basis of translational-symmetry-adapted
+orbitals [23, 75].
+We performed DFT calculations with the PySCF package [76, 77]. We used
+the GTH-DZV basis set [78], the associated Goedecker-Teter-Hutter (GTH) pseudo-
+potential [78], and the Perdew-Burke-Ernzerhof (PBE) functional [79].
+13
+In the basis (10), the Born-Oppenheimer Hamiltonian takes the form [80]
+ˆH = E0 + ∑
+k
+pr
+σ
+hpr (k)ˆa† kpσ ˆakrσ +
+∗∑
+kp kr kq ks
+prqs
+στ
+(kpp, kr r|kq q, kss)
+2 ˆa† kp pσ ˆa† kq qτ ˆaks sτ ˆakr rσ ,
+(11)
+where the ∗ symbol indicates crystal momentum conservation, i.e. kp + kq − kr − ks =
+G, where G is a reciprocal lattice vector. Here, we approximated the electron-electron
+interaction with density fitting using a Weigend auxiliary basis.
+4.3 Active-Space Selection
+Orbital localization:
+We localized Kohn-Sham orbitals using Pipek-Mezey method [81–83] based on a Mul-
+liken population analysis with meta-L¨owdin orbitals. [82, 83]. We conducted separate
+localization for occupied and virtual orbitals, at each k point individually.
+Density difference:
+We computed the electronic density difference, Eq. (4), at DFT level. This quantity is
+shown in the SI for the reactant and product. For each localized DFT orbital ψℓ(x),
+we computed the overlap function
+Oℓ(x) =
+√
+ρDD(x) |ψℓ(x)| (12)
+and the integrated overlap
+˜Oℓ[η] =
+∫
+dx Oℓ(x)H(Oℓ(x) − η) . (13)
+In Eq. (13), the parameter η is a threshold used to truncate the tails of Oℓ(x) and H(x)
+is Heaviside’s step function. For small η, due to such tails, physically irrelevant orbitals
+delocalized across the metallic surface have artificially high integrated overlaps. For
+large η, all orbitals (including physically relevant ones) have zero integrated overlap.
+However, there is a broad region of values of η, that we identified by a simple scan,
+that leads to a stable ordering of orbitals. We then used integrated overlap ˜Oℓ[η] to
+rank the occupied localized DFT orbitals.
+4.4 Variational ansatzes for active-space simulations
+Unitary CCSD:
+This ansatz is obtained by applying the exponential of the anti-Hermitian operator
+T − T † to the Hartree-Fock state. T is a linear combination of single and double
+excitations from occupied (indexed as j, k) to virtual spin-orbitals (indexed as b, c).
+More specifically,
+|ψUCCSD(θ)⟩ = eT −T † |ψHF⟩ (14)
+14
+T = T1 + T2 (15)
+T1 =
+∑
+aj
+(θR aj + iθI aj )ˆa† aˆaj (16)
+T2 =
+∑
+ajbk
+(θR ajbk + iθI ajbk)ˆa† aˆa† b ˆak ˆaj , (17)
+where ˆa† a/ˆaj creates/destroys an electron at spin-orbital a/j, and the coefficients
+θ = {θR aj , θI aj , θR ajbk, θI ajbk} are variational parameters. At the Γ point, where the
+Hamiltonian Eq. (11) is time-reversal-symmetric, electronic eigenfunctions are real-
+valued and coefficients θI can be forced to zero. Away from the Γ point, this is no
+longer true. To implement the ansatz Eq. (14) on a gate-based quantum computer, we
+mapped the fermionic operator T − T † onto a linear combination of Pauli operators.
+Then, we approximated exp(T − T †) with a Trotter-Suzuki approximation or other
+product formulas, yielding the Trotterized form of UCCSD, known as qUCCSD [45].
+We implemented the qUCCSD using Qiskit [84], with appropriate modifications to
+include the coefficients θI .
+Qubit coupled-cluster:
+the QCC ansatz [50, 52] is defined by sequentially applying exponentials of Pauli
+strings from an ordered set P1 . . . Pm to the Hartree-Fock state as in Eq. (6). The Pauli
+operators Pk are typically [50, 52] ranked based on the value of the energy gradient
+g(P ) = |⟨ψHF|[H, P ]|ψHF⟩|. The number m is determined based on the convergence of
+the QCC energy or the budget of the simulator/hardware at hand. In this study, for
+simplicity, we elected to choose the operators Pk based on the coefficients of the CASCI
+wavefunction |ψCASCI⟩ = ∑ c vc|ψc⟩. More specifically, we sorted the configurations
+ψc in decreasing order of |vc| and retained the top m/2 configurations. For each such
+configuration, we constructed two Pauli operators Pc, Qc such that Pc|ψHF⟩ = |ψc⟩
+and Qc|ψHF⟩ = i|ψc⟩, and introduced them in the pool of QCC Pauli operators. We
+implemented the QCC ansatz using Qiskit and optimized it with the L BFGS B [85]
+algorithm on noiseless classical simulators.
+Entanglement Forging:
+this algorithm [49] writes a wavefunction Ψ of a bipartite quantum system A + B
+through a Schmidt decomposition,
+|ΨA+B⟩ =
+R∑
+i=1
+λiU |xi⟩ ⊗ V |yi⟩ . (18)
+In Eq. (18), U and V are unitary matrices, λi are Schmidt coefficients, and xi, yi
+are computational basis states (or bitstrings). The number R is called the Schmidt
+rank of ΨA+B, and depends on the entanglement across A and B. Operators like the
+Hamiltonian are written as linear combinations H = ∑h a,b=1 wa,bPa ⊗ Pb of Pauli
+operators acting on A and B individually, and its expectation value over ΨA+B is
+15
+written as
+E =
+∑
+a,b
+i,j
+wa,bλiλj ⟨xj |U †PaU |xi⟩⟨yj |V †PbV |yi⟩ . (19)
+The cost of evaluating E scales as O(R2h). The terms in Eq. (19) can be evaluated
+on a quantum computer, using half of the qubits required to store ΨA+B when A
+and B have equal sizes. In this work, we used EF as a variational ansatz for VQE
+calculations. We chose bitstrings xi = yi and unitaries U = V as detailed in the SI, and
+optimized parameters with the Simultaneous Perturbation Stochastic Approximation
+(SPSA) [86] method.
+4.5 Hardware Experiments
+We performed hardware experiments using multiple IBM Quantum devices accessed
+via cloud, specifically, ibmq lima, ibmq guadalupe, ibmq toronto, ibmq casablanca,
+ibm perth, ibm brisbane, ibm sherbrooke, and ibm lagos.
+For the HONO-LUNO active space (Fig. 6, left panel) we performed a full VQE
+calculation for each k point using the COBYLA optimizer [87]. We used readout error
+mitigation as well as gate-based zero-noise extrapolation [44] to mitigate hardware
+noise. Furthermore, for each VQE calculation, we carried out 5 independent trials
+yielding 5 sets of optimized parameter configurations. For each such configuration,
+we ran a two-point gate-based zero-noise extrapolation and averaged the extrapolated
+results.
+For 10-orbital active spaces (Fig. 6, right panel) we used optimized parameters
+from classical noiseless simulations to compute the VQE energy for QCC with 2 and
+5 Pauli strings. 5 independent hardware experiments were performed for the reactant
+and product in each case, and the corresponding standard deviation in hardware data
+is provided as error bars for both active spaces. Readout error mitigation was used
+along with gate-based zero-noise extrapolation as needed. The circuits produced by
+the reduction technique are shown in Supplementary Figures 12 and 13.
+5 Data availability
+The numerical and quantum hardware data generated and analyzed during the current
+study will be made available from the corresponding authors upon reasonable request.
+6 Code availability
+The code used for generating data during the current study will be made available
+from the corresponding author upon reasonable request.
+7 Acknowledgments
+We thank John Lowell, Brittan Farmer, and Benjamin Koltenbah for their helpful
+comments and discussions.
+16
+8 Competing interests
+The Authors declare no competing financial or non-financial interests.
+9 Author Contributions
+K.W., J.E.R., B.A.J., M.M., T.P.G., N.N., R.J.T., and M.K. developed the proposal
+and designed the study. T.P.G. lead the technical coordination of the project. T.P.G.,
+M.M., N.N., T.N.F., P.Kl.B., T.S. contributed towards code development and per-
+formed the computations. T.P.G, N.N., M.M., and J.E.R. worked on the development
+of the circuit reduction technique. N.N. and T.P.G. performed experiments on quan-
+tum hardware. All authors contributed to analyzing the data. T.P.G., M.M., J.E.R.,
+T.N.F., P.Kl.B., B.A.J. contributed towards writing the manuscript. All authors
+contributed to the improvement of the manuscript.
+References
+[1] Cohen, A. J., Mori-S´anchez, P. & Yang, W. Insights into current limitations
+of density functional theory. Science 321, 792–794 (2008). URL https://www.
+science.org/doi/10.1126/science.1158722.
+[2] Mori-S´anchez, P., Cohen, A. J. & Yang, W. Localization and delocalization errors
+in density functional theory and implications for band-gap prediction. Phys.
+Rev. Lett. 100, 146401 (2008). URL https://doi.org/10.1103/PhysRevLett.100.
+146401.
+[3] Cohen, A. J., Mori-S´anchez, P. & Yang, W. Fractional spins and static correlation
+error in density functional theory. J. Chem. Phys. 129, 121104 (2008). URL
+https://doi.org/10.1063/1.2987202. 121104.
+[4] Jones, R. O. & Gunnarsson, O. The density functional formalism, its applications
+and prospects. Rev. Mod. Phys. 61, 689–746 (1989). URL https://link.aps.org/
+doi/10.1103/RevModPhys.61.689.
+[5] Lloyd, S. Universal quantum simulators. Science 273, 1073–1078 (1996). URL
+http://science.sciencemag.org/content/273/5278/1073.
+[6] Georgescu, I. M., Ashhab, S. & Nori, F. Quantum simulation. Rev. Mod. Phys.
+86, 153–185 (2014). URL https://link.aps.org/doi/10.1103/RevModPhys.86.153.
+[7] Cao, Y. et al. Quantum chemistry in the age of quantum computing. Chem. Rev.
+119, 10856–10915 (2019). URL https://pubs.acs.org/doi/10.1021/acs.chemrev.
+8b00803.
+[8] Bauer, B., Bravyi, S., Motta, M. & Kin-Lic Chan, G. Quantum algorithms for
+quantum chemistry and quantum materials science. Chem. Rev. 120, 12685–
+12717 (2020). URL https://pubs.acs.org/doi/10.1021/acs.chemrev.9b00829.
+17
+[9] Wecker, D., Bauer, B., Clark, B. K., Hastings, M. B. & Troyer, M. Gate-count
+estimates for performing quantum chemistry on small quantum computers. Phys.
+Rev. A 90, 022305 (2014). URL https://link.aps.org/doi/10.1103/PhysRevA.90.
+022305.
+[10] Reiher, M., Wiebe, N., Svore, K., Wecker, D. & Troyer, M. Elucidating reaction
+mechanisms on quantum computers. Proc. Natl. Acad. Sci. U.S.A. 114, 7555–
+7560 (2016). URL https://www.pnas.org/doi/10.1073/pnas.1619152114.
+[11] Elfving, V. E. et al. How will quantum computers provide an industrially relevant
+computational advantage in quantum chemistry? Preprint available at https:
+// doi.org/ 10.48550/ arXiv.2009.12472 1–20 (2020).
+[12] Goings, J. J. et al. Reliably assessing the electronic structure of cytochrome P450
+on today’s classical computers and tomorrow’s quantum computers. Proc. Natl.
+Acad. Sci. U.S.A. 119, e2203533119 (2022). URL https://www.pnas.org/doi/10.
+1073/pnas.2203533119.
+[13] Peruzzo, A. et al. A variational eigenvalue solver on a photonic quantum pro-
+cessor. Nat. Commun. 5, 1–7 (2014). URL https://www.nature.com/articles/
+ncomms5213.
+[14] Williams, K. S., Labukas, J. P., Rodriguez-Santiago, V. & Andzelm, J. W. First
+principles modeling of water dissociation on Mg (0001) and development of a Mg
+surface Pourbaix diagram. Corrosion 71, 209–223 (2015). URL https://doi.org/
+10.5006/1322.
+[15] Williams, K. S., Rodriguez-Santiago, V. & Andzelm, J. W. Modeling reaction
+pathways for hydrogen evolution and water dissociation on magnesium. Elec-
+trochim. Acta 210, 261–270 (2016). URL https://doi.org/10.1016/j.electacta.
+2016.04.128.
+[16] W¨urger, T., Feiler, C., Vonbun-Feldbauer, G. B., Zheludkevich, M. L. & Meißner,
+R. H. A first-principles analysis of the charge transfer in magnesium cor-
+rosion. Sci. Rep. 10, 1–11 (2020). URL https://www.nature.com/articles/
+s41598-020-71694-4.
+[17] Yuwono, J. A. et al. Aqueous electrochemistry of the magnesium surface:
+thermodynamic and kinetic profiles. Corros. Sci. 147, 53–68 (2019). URL
+https://doi.org/10.1016/j.corsci.2018.10.014.
+[18] Yuwono, J. A., Birbilis, N., Williams, K. & Medhekar, N. Electrochemical stability
+of Mg surfaces in an aqueous environment. J. Phys. Chem. C 120, 26922–26933
+(2016). URL https://pubs.acs.org/doi/10.1021/acs.jpcc.6b09232.
+[19] Limmer, K. R., Williams, K. S., Labukas, J. P. & Andzelm, J. W. First princi-
+ples modeling of cathodic reaction thermodynamics in dilute magnesium alloys.
+18
+Corrosion 73, 506–517 (2016). URL https://doi.org/10.5006/2274.
+[20] Esmaily, M. et al. Fundamentals and advances in magnesium alloy corrosion.
+Prog. Mater. Sci. 89, 92–193 (2017). URL https://www.sciencedirect.com/
+science/article/pii/S0079642517300506.
+[21] Sharifi-Asl, S. & Macdonald, D. Investigation of the kinetics and mechanism of
+the hydrogen evolution reaction on copper. J. Electrochem. Soc. 160, H382–H391
+(2013). URL https://dx.doi.org/10.1149/2.143306jes.
+[22] Lin, C., Zong, F. & Ceperley, D. M. Twist-averaged boundary conditions in
+continuum quantum monte carlo algorithms. Phys. Rev. E 64, 016702 (2001).
+URL https://doi.org/10.1103/PhysRevE.64.016702.
+[23] McClain, J., Sun, Q., Chan, G. K.-L. & Berkelbach, T. C. Gaussian-based
+coupled-cluster theory for the ground-state and band structure of solids. J. Chem.
+Theory Comput. 13, 1209–1218 (2017). URL https://pubs.acs.org/doi/10.1021/
+acs.jctc.7b00049.
+[24] Zhang, S., Malone, F. D. & Morales, M. A. Auxiliary-field quantum monte carlo
+calculations of the structural properties of nickel oxide. J. Chem. Phys. 149,
+164102 (2018). URL https://doi.org/10.1063/1.5040900.
+[25] Motta, M., Zhang, S. & Chan, G. K.-L. Hamiltonian symmetries in auxiliary-field
+quantum monte carlo calculations for electronic structure. Phys. Rev. B 100,
+045127 (2019). URL https://link.aps.org/doi/10.1103/PhysRevB.100.045127.
+[26] Daza, M. C. et al. Basis set superposition error-counterpoise cor-
+rected potential energy surfaces. Application to hydrogen peroxide · · · X
+(X=F−,Cl−,Br−,Li+,Na+) complexes. J. Chem. Phys. 110, 11806–11813 (1999).
+URL https://doi.org/10.1063/1.479166.
+[27] Monkhorst, H. J. & Pack, J. D. Special points for Brillouin-zone integrations.
+Phys. Rev. B 13, 5188–5192 (1976). URL https://doi.org/10.1103/PhysRevB.13.
+5188.
+[28] Werner, H.-J. & Knowles, P. J. A second order multiconfiguration SCF procedure
+with optimum convergence. J. Chem. Phys. 82, 5053–5063 (1985). URL https:
+//doi.org/10.1063/1.448627.
+[29] Knowles, P. J. & Werner, H.-J. An efficient second-order MCSCF method for
+long configuration expansions. Chem. Phys. Lett. 115, 259–267 (1985). URL
+https://doi.org/10.1016/0009-2614(85)80025-7.
+[30] Keller, S., Boguslawski, K., Janowski, T., Reiher, M. & Pulay, P. Selection of
+active spaces for multiconfigurational wavefunctions. J. Chem. Phys. 142, 244104
+(2015). URL https://doi.org/10.1063/1.4922352.
+19
+[31] Baumann, S. et al. Origin of perpendicular magnetic anisotropy and large orbital
+moment in fe atoms on mgo. Phys. Rev. Lett. 115, 237202 (2015). URL https:
+//link.aps.org/doi/10.1103/PhysRevLett.115.237202.
+[32] Rau, I. et al. Reaching the magnetic anisotropy limit of a 3d metal atom. Science
+(New York, N.Y.) 344, 988–992 (2014). URL https://www.science.org/doi/10.
+1126/science.1252841.
+[33] Hirjibehedin, C. et al. Large magnetic anisotropy of a single atomic spin embed-
+ded in a surface molecular network. Science (New York, N.Y.) 317, 1199–1203
+(2007). URL https://www.science.org/doi/10.1126/science.1146110.
+[34] Albertini, O. R., Liu, A. Y. & Jones, B. A. Site-dependent magnetism of Ni
+adatoms on MgO/Ag(001). Phys. Rev. B 91, 214423 (2015). URL https://link.
+aps.org/doi/10.1103/PhysRevB.91.214423.
+[35] Sayfutyarova, E. R., Sun, Q., Chan, G. K.-L. & Knizia, G. Automated construc-
+tion of molecular active spaces from atomic valence orbitals. J. Chem. Theory
+Comput. 13, 4063–4078 (2017). URL https://doi.org/10.1021/acs.jctc.7b00128.
+[36] Stein, C. J. & Reiher, M. Automated selection of active orbital spaces. J. Chem.
+Theory Comput. 12, 1760–1771 (2016). URL https://doi.org/10.1021/acs.jctc.
+6b00156.
+[37] Eskridge, B., Krakauer, H. & Zhang, S. Local embedding and effective down-
+folding in the auxiliary-field quantum Monte Carlo method. J. Chem. Theory
+Comput. 15, 3949–3959 (2019). URL https://doi.org/10.1021/acs.jctc.8b01244.
+[38] Khedkar, A. & Roemelt, M. Active space selection based on natural orbital occu-
+pation numbers from n-electron valence perturbation theory. J. Chem. Theory
+Comput. 15, 3522–3536 (2019). URL https://doi.org/10.1021/acs.jctc.8b01293.
+[39] Abrams, M. L. & Sherrill, C. D. Natural orbitals as substitutes for optimized
+orbitals in complete active space wavefunctions. Chem. Phys. Lett. 395, 227–232
+(2004). URL https://doi.org/10.1016/j.cplett.2004.07.081.
+[40] Gao, Q. et al. Computational investigations of the lithium superoxide dimer
+rearrangement on noisy quantum devices. J. Phys. Chem. A 125, 1827–1836
+(2021). URL https://doi.org/10.1021/acs.jpca.0c09530.
+[41] Jordan, P. & Wigner, E. ¨Uber das Paulische ¨Aquivalenzverbot. Zeitschrift f¨ur
+Physik 47, 631–651 (1928). URL https://doi.org/10.1007/BF01331938.
+[42] Ortiz, G., Gubernatis, J. E., Knill, E. & Laflamme, R. Quantum algorithms for
+fermionic simulations. Phys. Rev. A 64, 022319 (2001). URL https://link.aps.
+org/doi/10.1103/PhysRevA.64.022319.
+20
+[43] Bravyi, S. B. & Kitaev, A. Y. Fermionic quantum computation. Ann. Phys.
+298, 210–226 (2002). URL https://www.sciencedirect.com/science/article/pii/
+S0003491602962548.
+[44] Rice, J. et al. Quantum computation of dominant products in lithium–sulfur
+batteries. J. Chem. Phys. 154, 134115 (2021). URL https://doi.org/10.1063/5.
+0044068.
+[45] Barkoutsos, P. K. et al. Quantum algorithms for electronic structure calculations:
+Particle-hole hamiltonian and optimized wave-function expansions. Phys. Rev. A
+98, 022322 (2018). URL https://link.aps.org/doi/10.1103/PhysRevA.98.022322.
+[46] Grimsley, H., Economou, S., Barnes, E. & Mayhall, N. An adaptive vari-
+ational algorithm for exact molecular simulations on a quantum computer.
+Nat. Commun. 10, 3007–3015 (2019). URL https://www.nature.com/articles/
+s41467-019-10988-2.
+[47] Sokolov, I. et al. Quantum orbital-optimized unitary coupled cluster methods in
+the strongly correlated regime: Can quantum algorithms outperform their clas-
+sical equivalents? J. Chem. Phys. 152, 124107 (2020). URL https://doi.org/10.
+1063/1.5141835.
+[48] Ollitrault, P. et al. Quantum equation of motion for computing molecular exci-
+tation energies on a noisy quantum processor. Phys. Rev. Res. 2, 043140 (2020).
+URL https://doi.org/10.1103/PhysRevResearch.2.043140.
+[49] Eddins, A. et al. Doubling the size of quantum simulators by entanglement
+forging. PRX Quantum 3, 010309 (2022). URL https://doi.org/10.1103/
+PRXQuantum.3.010309.
+[50] Ryabinkin, I. G., Yen, T.-C., Genin, S. N. & Izmaylov, A. F. Qubit coupled cluster
+method: a systematic approach to quantum chemistry on a quantum computer.
+J. Chem. Theory Comput. 14, 6317–6326 (2018). URL https://doi.org/10.1021/
+acs.jctc.8b00932.
+[51] Motta, M. et al. Quantum simulation of electronic structure with a transcorre-
+lated hamiltonian: improved accuracy with a smaller footprint on the quantum
+computer. Phys. Chem. Chem. Phys. 22, 24270–24281 (2020). URL http:
+//dx.doi.org/10.1039/D0CP04106H.
+[52] Ryabinkin, I. G., Lang, R. A., Genin, S. N. & Izmaylov, A. F. Iterative qubit
+coupled cluster approach with efficient screening of generators. J. Chem. Theory
+Comput. 16, 1055–1063 (2020). URL https://doi.org/10.1021/acs.jctc.9b01084.
+[53] Tang, H. L. et al. Qubit-ADAPT-VQE: an adaptive algorithm for constructing
+hardware-efficient Ans¨atze on a quantum processor. PRX Quantum 2, 020310
+(2021). URL https://link.aps.org/doi/10.1103/PRXQuantum.2.020310.
+21
+[54] Nam, Y., Ross, N. J., Su, Y., Childs, A. M. & Maslov, D. Automated optimization
+of large quantum circuits with continuous parameters. npj Quantum Inf. 4, 23–34
+(2018). URL https://doi.org/10.1038%2Fs41534-018-0072-4.
+[55] Bravyi, S., Shaydulin, R., Hu, S. & Maslov, D. Clifford circuit optimization
+with templates and symbolic Pauli gates. Quantum 5, 580–595 (2021). URL
+https://doi.org/10.22331/q-2021-11-16-580.
+[56] Cowtan, A., Dilkes, S., Duncan, R., Simmons, W. & Sivarajah, S. Phase gadget
+synthesis for shallow circuits. Electron. Proc. Theor. Comput. Sci. EPTCS 318,
+213–228 (2020). URL https://doi.org/10.4204%2Feptcs.318.13.
+[57] Gottesman, D. in The heisenberg representation of quantum computers (eds
+Corney, S. P., Delbourgo, R. & Jarvis, P. D.) Proceedings of the XXII Interna-
+tional Colloquium on Group Theoretical Methods in Physics 32–43 (International
+Press Cambridge, MA, 1999). URL https://api.semanticscholar.org/CorpusID:
+15947511.
+[58] Kawashima, Y. et al. Optimizing electronic structure simulations on a trapped-
+ion quantum computer using problem decomposition. Commun. Phys 4, 245–253
+(2021). URL https://www.nature.com/articles/s42005-021-00751-9.
+[59] Ma, H., Govoni, M. & Galli, G. Quantum simulations of materials on near-
+term quantum computers. npj Comput. Mater. 6, 85–92 (2020). URL https:
+//www.nature.com/articles/s41524-020-00353-z.
+[60] Huang, B., Govoni, M. & Galli, G. Simulating the electronic structure of spin
+defects on quantum computers. PRX Quantum 3, 010339 (2022). URL https:
+//link.aps.org/doi/10.1103/PRXQuantum.3.010339.
+[61] Sheng, N., Vorwerk, C., Govoni, M. & Galli, G. Green’s function formulation
+of quantum defect embedding theory. J. Chem. Theory Comput. 18, 3512–3522
+(2022). URL https://doi.org/10.1021%2Facs.jctc.2c00240.
+[62] Smith, J. E., Mussard, B., Holmes, A. A. & Sharma, S. Cheap and near-exact
+CASSCF with large active spaces. J. Chem. Theory Comput. 13, 5468–5478
+(2017). URL https://doi.org/10.1021/acs.jctc.7b00900.
+[63] Motta, M. et al. Ground-state properties of the hydrogen chain: Dimerization,
+insulator-to-metal transition, and magnetic phases. Phys. Rev. X 10, 031058
+(2020). URL https://doi.org/10.1103/PhysRevX.10.031058.
+[64] Motta, M. et al. Towards the solution of the many-electron problem in real
+materials: Equation of state of the hydrogen chain with state-of-the-art many-
+body methods. Phys. Rev. X 7, 031059 (2017). URL https://doi.org/10.1103/
+PhysRevX.7.031059.
+22
+[65] Ma, Y. & Ma, H. Assessment of various natural orbitals as the basis of large
+active space density-matrix renormalization group calculations. J. Chem. Phys.
+138 (2013). URL https://doi.org/10.1063/1.4809682. 224105.
+[66] Helgaker, T., Jørgensen, P. & Olsen, J. Molecular Electronic Structure Theory
+(John Wiley & Sons, LTD, Chichester, 2000).
+[67] Yoshioka, N., Sato, T., Nakagawa, Y. O., Ohnishi, Y.-Y. & Mizukami, W. Vari-
+ational quantum simulation for periodic materials. Phys. Rev. Res. 4, 013052
+(2022). URL https://doi.org/10.1103%2Fphysrevresearch.4.013052.
+[68] Mizukami, W. et al. Orbital optimized unitary coupled cluster theory for quantum
+computer. Phys. Rev. Res. 2, 033421 (2020). URL https://link.aps.org/doi/10.
+1103/PhysRevResearch.2.033421.
+[69] Manrique, D. Z., Khan, I. T., Yamamoto, K., Wichitwechkarn, V. & Ramo, D. M.
+Momentum-space unitary coupled cluster and translational quantum subspace
+expansion for periodic systems on quantum computers. Preprint at https:// arxiv.
+org/ abs/ 2008.08694 (2021).
+[70] Yamamoto, K., Manrique, D. Z., Khan, I. T., Sawada, H. & Ramo, D. M. Quan-
+tum hardware calculations of periodic systems with partition-measurement sym-
+metry verification: simplified models of hydrogen chain and iron crystals. Phys.
+Rev. Res. 4, 033110 (2022). URL https://doi.org/10.1103/PhysRevResearch.4.
+033110.
+[71] Yoshioka, N., Mizukami, W. & Nori, F. Solving quasiparticle band spectra of real
+solids using neural-network quantum states. Commun. Phys. 4, 106–113 (2021).
+URL https://www.nature.com/articles/s42005-021-00609-0.
+[72] Giannozzi, P. et al. Quantum espresso: A modular and open-source software
+project for quantum simulations of materials. J. Phys. Condens. Matter 21,
+395502 (2009). URL http://www.quantum-espresso.org.
+[73] Burke, K., Perdew, J. P. & Wang, Y. in Electronic density functional the-
+ory: Recent progress and new directions (eds Dobson, J. F., Vignale, G. & Das,
+M. P.) Derivation of a generalized gradient approximation: the PW91 density
+functional 81–111 (Springer US, Boston, MA, 1998). URL https://doi.org/10.
+1007/978-1-4899-0316-7 7.
+[74] Vanderbilt, D. Soft self-consistent pseudopotentials in a generalized eigenvalue
+formalism. Phys. Rev. B 41, 7892–7895 (1990). URL https://doi.org/10.1103/
+PhysRevB.41.7892.
+[75] Dovesi, R., Civalleri, B., Roetti, C., Saunders, V. R. & Orlando, R. Ab initio
+quantum simulation in solid state chemistry. Rev. Comput. Chem. 21, 1–125
+(2005). URL https://doi.org/10.1002/0471720895.ch1.
+23
+[76] Sun, Q. et al. PySCF: the python-based simulations of chemistry framework.
+WIREs Comput. Mol. Sci 8, e1340 (2018). URL https://onlinelibrary.wiley.com/
+doi/abs/10.1002/wcms.1340.
+[77] Sun, Q. et al. Recent developments in the PySCF program package. J. Chem.
+Phys. 153, 024109 (2020). URL https://doi.org/10.1063/5.0006074.
+[78] Goedecker, S., Teter, M. & Hutter, J. Separable dual-space Gaussian pseudopo-
+tentials. Phys. Rev. B 54, 1703–1710 (1996). URL https://doi.org/10.1103/
+PhysRevB.54.1703.
+[79] Perdew, J. P., Burke, K. & Ernzerhof, M. Generalized gradient approximation
+made simple. Phys. Rev. Lett. 77, 3865–3868 (1996). URL https://journals.aps.
+org/prl/abstract/10.1103/PhysRevLett.77.3865.
+[80] VandeVondele, J. et al. Quickstep: Fast and accurate density functional cal-
+culations using a mixed Gaussian and plane waves approach. Comput. Phys.
+Commun. 167, 103–128 (2005). URL https://doi.org/10.1016/j.cpc.2004.12.014.
+[81] Pipek, J. & Mezey, P. A fast intrinsic localization procedure applicable for ab
+initio and semiempirical linear combination of atomic orbital wave functions. J.
+Chem. Phys. 90, 4916–4926 (1989). URL https://doi.org/10.1063/1.456588.
+[82] Lehtola, S. & Jonsson, H. Pipek–Mezey orbital localization using various partial
+charge estimates. J. Chem. Theory Comput. 10, 642–649 (2014). URL https:
+//pubs.acs.org/doi/10.1021/ct401016x.
+[83] Sun, Q. & Chan, G. K.-L. Exact and optimal quantum mechanics/molecular
+mechanics boundaries. J. Chem. Theory Comput. 10, 3784–3790 (2014). URL
+https://doi.org/10.1021/ct500512f.
+[84] Qiskit contributors. Qiskit: An open-source framework for quantum computing
+(2023). URL https://zenodo.org/record/8190968.
+[85] Byrd, R. H., Lu, P., Nocedal, J. & Zhu, C. A limited memory algorithm for bound
+constrained optimization. SIAM J. on Sci. Comput. 16, 1190–1208 (1995). URL
+https://doi.org/10.1137/0916069.
+[86] Spall, J. Multivariate stochastic approximation using a simultaneous perturbation
+gradient approximation. IEEE Trans. Automat. 37, 332–341 (1992). URL https:
+//doi.org/10.1109/9.119632.
+[87] Powell, M. J. D. in Advances in optimization and numerical analysis (eds Gomez,
+S. & Hennart, J.-P.) A direct search optimization method that models the objec-
+tive and constraint functions by linear interpolation 51–67 (Springer Netherlands,
+Dordrecht, 1994). URL https://doi.org/10.1007/978-94-015-8330-5 4.
+24
+Supplementary Information for
+“Quantum Computation of Reactions on Surfaces Using Local Embedding”
+Tanvi P. Gujarati,1 Mario Motta,1 Triet Nguyen Friedhoff,2 Julia E. Rice,1
+Nam Nguyen,3 Panagiotis Kl. Barkoutsos,4 Richard J. Thompson,5 Tyler
+Smith,6 Marna Kagele,7 Mark Brei,8 Barbara A. Jones,1 and Kristen Williams5
+1IBM Quantum, Almaden Research Center, San Jose, California 95120, USA∗
+2IBM Quantum, T. J. Watson Research Center, Yorktown Heights, New York 10598, USA
+3Integrated Vehicle Systems, Applied Mathematics,
+Boeing Research & Technology, Huntington Beach, CA, 92647†
+4IBM Quantum, IBM Research – Zurich, 8803 R¨uschlikon, Switzerland
+5Integrated Vehicle Systems, Applied Mathematics,
+Boeing Research & Technology, Huntsville, AL, 35824
+6Integrated Vehicle Systems, Applied Mathematics,
+Boeing Research & Technology, Orlando, FL, 32826
+7Tech Vis and Integration, Global Technology, Boeing Research & Technology, Tukwila, WA 98108
+8BSC Analytics, Chemical Technology, North Charleston, SC, 29456
+1. SUPPLEMENTARY METHODS
+Corrosion Reaction
+The overall corrosion reaction [1, 2] in aqueous environments is given as:
+Mg + 2 H2O ↽−−−⇀ Mg(OH)2 + H2 (1)
+Eq. (1) contains two partial equations corresponding to the oxidation of magnesium and reduction of water:
+Mg ↽−−−⇀ Mg2+ + 2e−(anodic) (2)
+2 H2O + 2 e− ↽−−−⇀ H2 + 2 OH−(cathodic) (3)
+Williams et al [1] proposed a detailed reaction scheme connecting the steps of initial water dissociation on Mg surface
+with the final step of H2 evolution via Tafel mechanism [1, 3] in the presence of adsorbed OHads and Hads species
+using modeling based on DFT. The suggested reaction mechanism was shown to be a concerted reaction involving
+multiple water molecules. The first reaction studied in the process was the splitting of a single H2O molecule creating
+adsorbed Hads and OHads moiety:
+Mg + H2O −−→ Mg(OHads)(Hads) (4)
+In the presence of multiple water molecules, the proposed reaction mechanism consists of three steps:
+Mg + 2 H2O −−→ Mg(OHads)(Hads) + H2O (5)
+Mg(OHads)(Hads) + H2O −−→ Mg(OHads)2(Hads)2 (6)
+Mg(OHads)2(Hads)2 −−→ Mg(OHads)2 + H2(g) (7)
+Geometry Optimization
+Differences between product and reactant ground-state energies based on Density Functional Theory (DFT) are
+shown, as a function of the total number of k points in Monkhorst-Pack meshes of size y × y × 1 with y ∈ {1, 2, 4, 6, 8},
+in Supplementary Figure 1. These calculations were performed using Quantum Espresso, a plane-wave basis set, and
+full k-point sampling.
+∗ tgujarati@ibm.com; mario.motta@ibm.com
+† nam.h.nguyen5@boeing.com
+arXiv:2203.07536v3  [quant-ph]  23 Oct 2023
+2
+Supplementary Figure 1. Energy difference between the product and reactant as a function of the number of k-points
+Active-Space Selection
+Electronic Density Differences (DD) for the reactant and product systems, obtained from DFT calculations at the
+Γ point using Gaussian basis sets, are shown in Supplementary Figure 2. DDs are plotted with VESTA [4].
+The top five orbitals selected from the ordered set of occupied orbitals produced after sorting based on electronic
+DD for the reactant and product at the Γ point are shown in Supplementary Figure 3. All the occupied orbitals are
+localized around the surface moieties. A similar trend is observed for other k points as well.
+a.) Density Difference for  Reactant b.) Density Difference for Product
+Supplementary Figure 2. Electronic DD for the reactant and product systems as seen along the z axis.
+3
+a.) Occupied orbitals selected for Reactant
+b.) Occupied orbitals selected for Product
+Supplementary Figure 3. Selected occupied orbitals for the reactant and product systems based on electronic DD at the Γ
+point.
+4
+VQE results with Qubit Coupled Cluster ansatz
+VQE results obtained using the Qubit Coupled Cluster (QCC) ansatz with an increasing number of Pauli strings for
+all k points of a 4 × 4 × 1 Monkhorst-Pack grid are shown in Supplementary Figure 4-7. Each panel of Supplementary
+Figure 4 shows the energy difference between the product and reactant minimum energy states in active space sizes
+increasing from 2 (top panel) to 10 (bottom panel) created using the electronic density difference + natural orbitals
+(DD+NO) method of active space selection. Similarly, Supplementary Figure 5 shows the number of particles for
+the reactant (on left) and product (on right) with increasing active space sizes going from 2 (top) to 10 (bottom).
+A maximum deviation of 10−3 from the expected value is observed from these results. Results for other properties
+such as the z-component of the spin (Sz in units of ℏ) and total spin (S2 in units of ℏ2) are shown in Supplementary
+Figure 6 and Supplementary Figure 7 respectively. The discrepancy in the total spin gets worse as the active space
+size increases. After the addition of a sufficient number of Pauli strings in the ansatz, we expect the discrepancy to
+disappear.
+5
+Supplementary Figure 4. Energy difference between the product and reactant as function of number of Pauli strings added
+to the QCC ansatz. Top panel corresponds to active space of HONO-LUNO orbitals. The active space size increases by
+2 with each panel going downwards until the bottom panel with active space of 10 natural orbitals. Within each panel 16
+curves represent the 16 k-points. One curve in each panel needs only half the number of Pauli strings since it describes higher
+symmetry Γ-point.
+6
+Supplementary Figure 5. Number of particles for the reactant (left) and product (right) as function of number of Pauli strings
+added to the QCC ansatz. Top panel corresponds to active space of HONO-LUNO orbitals. The active space size increases by
+2 with each panel going downwards. All 16 points are shown in each panel.
+7
+Supplementary Figure 6. The z-component of the spin Sz for the reactant (left) and product (right) as function of number of
+Pauli strings added to the QCC ansatz. Top panel corresponds to active space of HONO-LUNO orbitals. The active space size
+increases by 2 with each panel going downwards. All 16 points are shown in each panel.
+8
+Supplementary Figure 7. The total spin S2 for the reactant (left) and product (right) as function of number of Pauli strings
+added to the QCC ansatz. Top panel corresponds to active space of HONO-LUNO orbitals. The active space size increases by
+2 with each panel going downwards. All 16 points are shown in each panel.
+9
+Entanglement Forging
+In Supplementary Figure 8 the singular values obtained from a Singular Value Decomposition of the CASCI (Com-
+plete Active Space Configuration Interaction) wavefunction by partitioning along the spin-up and spin-down sectors
+for each active space constructed from the DD+NO method for the reactant and product is shown. The results were
+evaluated at the Γ-point. Top panel is for the HONO-LUNO orbitals and the active space size increases by 2 orbitals
+with each panel going downwards up to 10 natural orbitals. The singular values fall off quickly in all cases suggesting
+that the spin-up and spin-down subsystems in the ground state within each active space are weakly entangled.
+In the Entanglement Forging (EF) algorithm [5], |x⟩A and |x⟩B represent the N-qubit bit-string states or electronic
+configurations that describe a state of a bipartite (N + N )-qubit system |ΨA+B ⟩. Since each bit-string describes
+electron occupations for spin-up and spin-down parts separately, the length of each bit-string corresponds to the
+number of active orbitals. EF calculations at the Γ point for active-space sizes ranging from 2 to 10 active natural
+orbitals were performed. Table 1 (for reactant) and Table 2 (for product) provide the details of the bit-strings used
+as well as the hop gate configuration selected for the U and V unitary matrices. Each hop gate, h(φ), acts according
+to the following matrix:
+h(φ) =
+
+
+1 0 0 0
+0 cos(φ) − sin(φ) 0
+0 sin(φ) cos(φ) 0
+0 0 0 −1
+
+
+While testing various ansatzes for EF calculations, we systematically increased the number of included bit strings
+from one to four, from a list of the most dominant bit strings obtained from the full Configuration Interaction
+(CI) wavefunction in Jordan-Wigner (JW) transformation. For both reactant and product systems, each calculation
+includes the Hartree-Fock state, e.g., [1,1,0,0] for the case of four active orbitals. The obtained EF energies for each
+systems are reported as well. While the EF energies for the reactant and product become increasingly worse when
+compared to the CASCI energies as the active space size increases, the values of ∆E between the product and reactant
+compare well with the expected values as shown in Supplementary Figure 9. The CASCI energies are reported in
+Table 3 for the reactant and in Table 4 for the product.
+10
+Supplementary Figure 8. Singular values of the CASCI wavefunction for the reactant and product in increasing active space
+sizes going from 2 (top) to 10 (bottom) at the Γ-point. Inset in bottom two panels highlights the zoomed in results for small
+singular value indices.
+11
+# Act. Orb. Bit Strings Hop Gates EF Energy (Ha)
+2 [1,0] [0,1] -3981.02732
+[0,1]
+4 [1,1,0,0] [0,1],[2,3] -3981.05119
+[0,1,1,0]
+[0,1,0,1]
+[1,0,1,0]
+6 [1, 1, 1, 0, 0, 0] [0,1], [1,2], [2,0], [3,4], [4,5], -3981.05198
+[0, 1, 1, 0, 1, 0] [5,3]
+[0, 1, 1, 1, 0, 0]
+[1, 0, 1, 1, 0, 0]
+8 [1, 1, 1, 1, 0, 0, 0, 0] [3,4], [2,3], [4,5], [1,2], [5,6], -3981.05609
+[0, 1, 1, 1, 0, 1, 0, 0] [0,1], [6,7]
+[1, 1, 0, 1, 0, 0, 1, 0]
+[1, 0, 1, 1, 1, 0, 0, 0]
+10 [1, 1, 1, 1, 1, 0, 0, 0, 0, 0] [0,1], [0,2], [1,2], [1,3], [2,3], -3981.04709
+[1, 1, 1, 1, 0, 1, 0, 0, 0, 0] [2,4], [3,4], [5,6], [5,7], [6,7],
+[1, 0, 1, 1, 1, 0, 0, 1, 0, 0] [6,8], [7,8], [7,9], [8,9]
+[1, 1, 1, 0, 1, 0, 0, 0, 0, 1]
+Supplementary table 1. Entanglement forging set up and results for the reactant at the Γ-point in different active space sizes.
+# Act. Orb. Bit Strings Hop-Gates EF Energy (Ha)
+2 [1,0] [0,1] -3981.12598
+[0,1]
+4 [1,1,0,0] [0,1],[2,3] -3981.13349
+[0,1,1,0]
+[0,1,0,1]
+[1,0,0,1]
+6 [1, 1, 1, 0, 0, 0] [0,1], [1,2], [2,0], [3,4], [4,5], -3981.15112
+[0, 1, 1, 0, 1, 0]. [5,3], [2,3]
+[0, 1, 1, 1, 0, 0]
+[1, 0, 1, 0, 0, 1]
+8 [1, 1, 1, 1, 0, 0, 0, 0] [0,1], [2,3], [4,5], [6,7] -3981.14932
+[0, 1, 1, 1, 0, 1, 0, 0]
+[1, 1, 0, 1, 0, 0, 1, 0]
+[1, 1, 1, 0, 1, 0, 0, 0]
+10 [1, 1, 1, 1, 1, 0, 0, 0, 0, 0] [0,1], [0,2], [1,2], [1,3], [2,3], -3981.15164
+[1, 1, 1, 1, 0, 1, 0, 0, 0, 0] [2,4], [3,4], [5,6], [5,7], [6,7],
+[1, 0, 1, 1, 1, 0, 1, 0, 0, 0] [6,8], [7,8], [7,9], [8,9]
+[1, 1, 1, 0, 1, 0, 0, 1, 0, 0]
+Supplementary table 2. Entanglement forging set up and results for the product at the Γ-point in different active space sizes.
+12
+Supplementary Figure 9. Energy difference between the product and reactant using the EF and CASCI method as a function
+of the active space size at the Γ-point.
+k-point 2 4 6 8 10
+Γ -3981.02732 -3981.06264 -3981.07416 -3981.10488 -3981.13650
+k1 -3980.73290 -3980.76923 -3980.80336 -3980.81200 -3980.84216
+k2 -3980.73362 -3980.76991 -3980.80396 -3980.81305 -3980.84271
+k3 -3980.73367 -3980.76996 -3980.80296 -3980.81261 -3980.84269
+k4 -3980.94243 -3980.97870 -3981.01488 -3981.02153 -3981.05147
+k5 -3980.94243 -3980.97870 -3981.01488 -3981.02153 -3981.05147
+k6 -3980.94173 -3980.97796 -3981.01424 -3981.02079 -3981.05057
+k7 -3980.85478 -3980.89114 -3980.92797 -3980.93560 -3980.96345
+k8 -3980.85469 -3980.89103 -3980.92780 -3980.93529 -3980.96344
+k9 -3980.94167 -3980.97795 -3981.01411 -3981.02048 -3981.05070
+k10 -3980.85432 -3980.89067 -3980.92764 -3980.93656 -3980.96303
+k11 -3980.85431 -3980.89066 -3980.92762 -3980.93653 -3980.96302
+k12 -3980.94173 -3980.97796 -3981.01424 -3981.02079 -3981.05057
+k13 -3980.94167 -3980.97795 -3981.01411 -3981.02048 -3981.05070
+k14 -3980.85467 -3980.89100 -3980.92789 -3980.93613 -3980.96339
+k15 -3980.85471 -3980.89105 -3980.92786 -3980.93493 -3980.96343
+Supplementary table 3. CASCI energies in Hartree for the reactant system for active space sizes of 2 to 10 natural orbitals
+(along columns). Each row corresponds to a k-point of the 4 × 4 × 1 Monkhorst-Pack grid. They are arranged such that top
+y2 rows correspond to y × y × 1 k-points for y ∈ {1, 2, 4}
+13
+k-point 2 4 6 8 10
+Γ -3981.12598 -3981.14553 -3981.18386 -3981.20901 -3981.24312
+k1 -3980.84116 -3980.86099 -3980.90073 -3980.92480 -3980.95919
+k2 -3980.84021 -3980.86008 -3980.89705 -3980.92330 -3980.95759
+k3 -3980.84122 -3980.86071 -3980.89915 -3980.92476 -3980.95931
+k4 -3981.01493 -3981.03404 -3981.07256 -3981.09781 -3981.13191
+k5 -3981.01493 -3981.03404 -3981.07256 -3981.09781 -3981.13191
+k6 -3981.02091 -3981.03972 -3981.07846 -3981.10327 -3981.13760
+k7 -3980.94182 -3980.96125 -3980.99898 -3981.02423 -3981.05856
+k8 -3980.93851 -3980.95933 -3980.99836 -3981.02129 -3981.05546
+k9 -3981.01783 -3981.03635 -3981.07467 -3981.10059 -3981.13482
+k10 -3980.94069 -3980.96021 -3980.99808 -3981.02322 -3981.05760
+k11 -3980.94069 -3980.96021 -3980.99808 -3981.02322 -3981.05760
+k12 -3981.02091 -3981.03972 -3981.07846 -3981.10327 -3981.13760
+k13 -3981.01783 -3981.03634 -3981.07466 -3981.10059 -3981.13482
+k14 -3980.93851 -3980.95933 -3980.99835 -3981.02129 -3981.05546
+k15 -3980.94182 -3980.96125 -3980.99898 -3981.02423 -3981.05856
+Supplementary table 4. CASCI energies in Hartree for the product system for active space sizes of 2 to 10 (along columns).
+Each row corresponds to a k-point of the 4 × 4 × 1 Monkhorst-Pack grid. They are arranged such that top y2 rows correspond
+to y × y × 1 k-points for y ∈ {1, 2, 4}
+14
+Details of Circuit Reduction
+In this section, we present additional details about the circuit reduction technique. We outline the steps of the
+procedure and provide an illustration for a 6-qubit circuit.
+a. Nomenclature. Following the main text, we consider QCC quantum circuits with n qubits prepared in an initial
+bitstring state ψHF. These circuits are subject to exponentials of Pauli operators P1 . . . Pm and the measurement of
+a Hermitian operator O.
+Initial qubit permutation. As a preliminary step to the circuit reduction technique, we apply a qubit permutation
+to prioritize the action of Pauli operators Pk on the rightmost qubits whenever possible, giving precedence to Pk over
+Pk+1. Starting with P1, we permute the qubits so that P1 = 1n−w1 ⊗ R1, where P1 acts non-trivially on w1 out of
+the n qubits, which are the rightmost in the register. This permutation is also applied to the initial state, other Pauli
+operators in the ansatz, and the observable of interest. The same procedure is repeated for the subsequent Pauli
+operators, such as P2 = L2 ⊗ R2, where we separately permute the first n − w1 qubits and the last w1 qubits to ensure
+L2 acts non-trivially on the rightmost qubits. This process is applied to all m Pauli operators in the ansatz.
+We note that: (i) Finding and applying this qubit permutation incurs a polynomial cost in the number of qubits,
+not factorial. (ii) Empirical observations indicate that permuting qubits leads to more efficient quantum circuits after
+reduction. However, users may choose to compare the performance of circuit reduction with and without initial qubit
+permutation on a case-by-case basis.
+Circuit simplification lemmas. The circuit reduction technique utilizes the identities shown in Supplementary
+Figure 10 to decompose the circuit of an exponential of a given Pauli operator into a Clifford-only part and a part
+that includes non-Clifford gates, denoted as Vk(θk) = CkUk(θk). It is important to note that the Clifford-only part
+Ck follows the non-Clifford part Uk(θk).
+Supplementary Figure 10. Circuit identities used in the circuit reduction protocol.
+Removal of Clifford transformations. The exponential of a Pauli operator, Vk(θk) = CkUk(θk), can be simplified
+by removing the Clifford part. This is accomplished by applying the Clifford transformation, Ck, to all Pauli operators
+that follow Pk in the ansatz and to the observable of interest. Specifically, Pl is transformed to C † kPlCk for l ≥ k,
+and O is transformed to C †OC. It is worth noting that this redefinition can be performed efficiently on a classical
+computer since C1 is a Clifford circuit, Pk is a Pauli operator, and O is a linear combination of Pauli operators.
+A complete example. As an example, we consider the application of the circuit reduction method to a QCC ansatz
+with initial state |ψHF⟩ = |100100⟩ and Pauli strings P1 = YXXXXX, P2 = IYIIXI, and P3 = IYIXXX. In the
+preliminary step, qubits are permuted as per paragraph (a). After permutation, the Pauli operators and the initial
+bitstring state become P1 = XYXXXX, P2 = IIIIXY, P3 = IIXXXY, and |ψHF⟩ = |010100⟩, respectively. The
+expectation value of the observable O is given by
+⟨O⟩ = ⟨ψHF|eiθ1 P1 eiθ2 P2 eiθ3 P3 |O|e−iθ3 P3 e−iθ2 P2 e−iθ1 P1 |ψHF⟩ (8)
+= ⟨0|V † 0 V † 1 (θ1)V † 2 (θ2)V † 3 (θ3)|O|V3(θ3)V2(θ2)V1(θ1)V0|0⟩ , (9)
+15
+where
+|ψHF⟩ = V0|0⟩ (10)
+Vk(θk) = e−iθk Pk for k = 1, 2, 3 (11)
+We iteratively decompose each quantum circuit Vk(θk) into a non-Clifford circuit Uk(θk) followed by a purely Clifford
+circuit Ck, as shown in Supplementary Figure 11. For the first Pauli, the circuit e−iθ1 P1 |ψHF⟩ = V1(θ1)V0|0⟩ separates
+into V1(θ1)V0|0⟩ = C1U1(θ1)|0⟩, with C1 represented by the solid orange box in Supplementary Figure 11 (panel 1)
+and U1(θ1) represented by the dashed green box. The Clifford circuit C1 transforms the remaining Pauli operators
+and the Hermitian operator O as follows,
+⟨O⟩ = ⟨0|U † 1 (θ1)C † 1 V † 2 (θ2)V † 3 (θ3)|O|V3(θ3)V2(θ2)C1U1(θ1)|0⟩ (12)
+= ⟨0|U † 1 (θ1)C † 1 V † 2 (θ2)C1C † 1 V † 3 (θ3)C1|C † 1 OC1|C † 1 V3(θ3)C1C † 1 V2(θ2)C1U1(θ1)|0⟩ (13)
+= ⟨0|U † 1 (θ1)V ′ † 2 (θ2)V ′ † 3 (θ3)|O′|V ′ 3 (θ3)V ′ 2 (θ2)U1(θ1)|0⟩; , (14)
+where
+V ′ k (θk) = C † 1 Vk(θk)C1 = e−iθk C† 1 Pk C1 = e−iθk P ′ k for k = 2, 3 (15)
+O′ = C † 1 OC1; . (16)
+We then consider the circuit V ′ 2 (θ2). This circuit is decomposed into a Clifford part and non-Clifford part as shown
+in Supplementary Figure 11 (panel 3), i.e. V ′ 2 (θ2) = C2U2(θ2). The Clifford transformation C2 is applied to the third
+Pauli operator and the Hermitian operator O′ as follows,
+V ′′ k (θk) = C † 2 V ′ k (θk)C2 = e−iθk P ′′ k for k = 3 (17)
+O′′ = C † 2 O′C2 . (18)
+The quantum circuit implementing the exponential of the third Pauli operator, V ′′ 3 (θ3), is decomposed into a Clifford
+and non-Clifford part, V ′′ 3 (θ3) = C3U3(θ3). The process terminates with the application of the final Clifford transform
+obtained in Supplementary Figure 11 (panel 5) to the measurement operator, i.e. O′′′ = C † 3 O′′C3. Thus, the quantum
+circuit after the circuit reduction process has substantially lower depth and fewer CNOT gates and qubits, as shown
+in Supplementary Figure 11 (panel 6).
+16
+=
+=
+(0) e−iθ1 4XYXXXX
+O
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+e−iθ2 4IIIIXY e−iθ3 4IIXXXY
+(1)
+(2)
+O′ 
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+e−iθ2 4XYXXIY e−iθ3 4XYIIIY
+U1(θ1)
+C1
+U1(θ1)
+(3)
+U2(θ2)
+C2
+(4)
+O′ ′ 
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+e−iθ3 4XYIIIY
+U1(θ1)
+U2(θ2)
+=(5) U3(θ3)
+C3
+(6)
+O′ ′ ′ 
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+|0⟩
+ U1(θ1)
+U2(θ2)
+U3(θ3)
+V1(θ1) V2(θ2) V3(θ3)
+V′ 2(θ2) V′ 3(θ3)
+V0
+V′ ′ 3(θ3)
+Supplementary Figure 11. Circuit reduction applied step by step. Step 0: initial circuit, comprising initialization in the bitstring
+|000000⟩ with unitary V0, application of the exponentials of three Pauli operators P1 = XYXXXX, P2 = IIIIXY, P3 = IIXXXY,
+and measurement of a Hermitian operator O. Step 1: simplification (left) of exp(−iθ1/4P1) based on known circuit identities
+and partition (right) of the simplified circuit into a reduced non-Clifford circuit U1(θ1) (green dashed box) and a Clifford circuit
+C1 (orange solid box) Step 2: the Clifford circuit C1 in Step 1 is applied to the Pauli operators P2 and P3 and the Hermitian
+operator O. Points 3 is the same as point 1 for the unitary transformation exp(−iθ2/4P ′ 2). Point 4 is the same as point 2 for
+the unitary transformation with C2. Point 5 is the same as point 1 for the unitary transformation exp(−iθ3/4P ′′ 3 ). Point 6
+shows the final circuit, consisting of the measurement of a transformed operator O′′′ on the state U3(θ3)U2(θ2)U1(θ1)|000000⟩.
+17
+Details of Hardware Calculations
+Circuit reduction techniques employing exact circuit identities and Clifford transformations were used to reduce
+the required circuit resources for the QCC ansatzes with 2 and 5 Pauli strings. The circuits which were run on
+the quantum hardware for 2 and 10 natural orbitals active spaces are given in Supplementary Figure 12 and 13
+respectively.
+Note that, without loss of generality, we have used a slightly different Clifford transformation to diagonalize the Y
+Pauli in Supplementary Figure 11 and Supplementary Figures (12-13). While the typical circuit identity to diagonalize
+the Y Pauli operator is Y = C †ZC, where C = HSX as shown in Supplementary Figure 11, we used the alternative
+identity Y = C †(−Z)C where C = HS and absorbed the negative sign during the parameter optimization in VQE.
+18
+=
+(0) e−iθ1 4YX O |0⟩ |0⟩ e−iθ2 4YI
+(1)
+(2) O′ 
+|0⟩
+|0⟩ e−i−θ2 4YIU1(θ1)
+(3)
+U2(θ2) C2
+(4)
+O′ ′ 
+|0⟩
+|0⟩ U1(θ1)
+U2(θ2)
+V1(θ1) V2(θ2)
+V′ 2(θ2)
+V0
+U1(θ1) C1
+=
+a)
+b)
+=
+(0) e−iθ1 4YX O |0⟩ |0⟩ e−iθ2 4IY
+(1)
+(2) O′ 
+|0⟩
+|0⟩ e−i−θ2 4YYU1(θ1)
+(3)
+U2(θ2) C2
+(4)
+O′ ′ 
+|0⟩
+|0⟩ U1(θ1)
+U2(θ2)
+V1(θ1) V2(θ2)
+V′ 2(θ2)
+V0
+U1(θ1) C1
+=
+Supplementary Figure 12. Detailed steps of the circuit reduction for QCC ansatzes pertaining to the reactant (a) and product
+(b). The ansatzes use 2 Pauli strings in a two-orbital active space. The identities from Supplementary Figure (10) and the fact
+that S|0⟩ = |0⟩ were used in determination of the Clifford circuits. In this 2-qubit case, it was not necessary to permute qubits
+before the circuit reduction.
+19
+Supplementary Figure 13. Original and reduced circuits implementing QCC ansatzes for the reactant (a) and product (b). The
+ansatzes use 2 Pauli strings in a 10-orbital active space. In (a) the Paulis and initial bit-string state before permutation are
+P1 = IIIIYIIIIIIIIXIIII, P2 = IYXXXXXIIIXXXXXXII and |ψHF⟩ = |101011111010100000⟩. In (b) Paulis and initial bit-string
+state before qubit permutation are P1 = IIIIYIIIIIIIIXIIII, P2 = IYXXXXIIIIXXXXXIII and |ψHF⟩ = |101011111010100000⟩.
+The quantum circuits before qubit permutation and circuit reduction are shown on the left-hand side of panels (a) and (b). After
+applying the circuit reduction technique as illustrated in example Supplementary Figure (11 and 12), the reduced quantum
+circuits are shown on the right-hand side in the panels (a) and (b).
+20
+2. SUPPLEMENTARY REFERENCES
+[1] Williams, K. S.; Rodriguez-Santiago, V.; Andzelm, J. W. Modeling Reaction Pathways for Hydrogen Evolution and Water
+Dissociation on Magnesium. Electrochimica Acta 2016, 210, 261–270.
+[2] Esmaily, M.; Svensson, J.; Fajardo, S.; Birbilis, N.; Frankel, G.; Virtanen, S.; Arrabal, R.;Thomas, S.; Johansson, L.
+Fundamentals and Advances in Magnesium Alloy Corrosion. Progress in Materials Science 2017, 89, 92–193.
+[3] Sharifi-Asl, S.; Macdonald, D. Investigation of the Kinetics and Mechanism of the Hydrogen Evolution Reaction on Copper.
+Journal of The Electrochemical Society 2013, 160, H382–H391.
+[4] Momma, K.; Izumi, F. VESTA 3 for Three-Dimensional Visualization of Crystal, Volumetric and Morphology Data. Journal
+of Applied Crystallography 2011, 44.
+[5] Eddins, A.; Motta, M.; Gujarati, T. P.; Bravyi, S.; Mezzacapo, A.; Hadfield, C.; Sheldon, S. Doubling the size of quantum
+simulators by entanglement forging. PRX Quantum 2022, 3, 010309.

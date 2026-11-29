@@ -1,0 +1,305 @@
+                                   Kagome  Lattice  Hubbard  model  at  half  ﬁlling
+
+                                                               Siegfried  Guertler1
+              1Lehrstuhl  f¨ur  Theoretische  Physik  II,  Technische  Universit¨at  Dortmund,  44221  Dortmund,  Germany
+                                                           (Dated:  September 4, 2018)
+
+                   We investigate the Kagome lattice Hubbard model at half-ﬁlling by variational Monte-Carlo with
+                testing the U(1)-Dirac spin liquid, uniform and valence bond crystal states.  Even for the large-U case
+                the U(1) Dirac state, being the optimal state in the Heisenberg model, cannot be recovered.  While
+                the ﬁnite U  Hubbard model allows the introduction of vacancies in a diﬀerent manner compared to
+                the t − J  model, the physics appears to have many similarities.  In particular a valence bond crystal
+                is formed in the intermediate-U  regime.  We observe an impact of the formation of this valence bond
+                crystal on a possible Mott-transition in this model and discuss the properties of the wave-function.
+
+
+  Introduction:     The  Kagome  lattice  is  the  prototype                  model.     We  ask  the  question  whether  and  how  the
+lattice to study eﬀects of geometric frustration.  Numer-                     physics  diﬀers  when  tuning  U  in  the  Hubbard  model,
+ical  methods  such  as  variational  Monte-Carlo  (VMC),                     compared  to  introduction  vacancies  by  doping  in  the
+density matrix renormalization group (DMRG), exact di-                        inﬁnite  U  case [19, 20],  e.g.  if  a  VBC state forms.  Our
+agonalization (ED) and series expansion (SE) have been                        paper  is  a  ﬁrst step  to  understand the  complicated and
+used to clarify the ground state of the quantum Heisen-                       possible  rich  physics  in  the  Kagome  lattice  Hubbard
+berg  model  [1–6]  on  the  Kagome  lattice.   Initially  vari-              model by a large scale numerical approach.
+ous spin-liquid and valence bond crystal/solid states have
+been suggested, meanwhile there is strong indication for                         Model and Method:   As depicted in Fig.              1 the Kagome
+a spin-liquid state.  The classiﬁcation and properties, in-                   lattice consists of corner-sharing triangles and has a phys-
+cluding  the  questions  whether  it  is  a  gapped  or  gapless              ical unit-cell of 3 sites.  We study the standard Hubbard
+spin-liquid, are still debated [2, 3, 6, 7].  Recently inter-                 model on the Kagome lattice deﬁned as:
+est in the doped and diluted variants of the model arose.
+In  part  because  of  ZnCu3(OH)6Cl2,  which  is  so  far  the                                    ∑     (                )
+best  candidate  of  an  compound  realizing  a  structurally                     H = −t ∑               c†iσcjσ + h.c.     + U ∑     ni↑ · ni↓     (1)
+ideal Kagome lattice.  This material consists of Kagome                                      ⟨ij⟩σ=↑↓                              i
+layers  linked  by  Zn-ions.   In  the  Kagome  plane  Copper
+ions form the Kagome-net and have an antiferromagnetic                        where cjσ is the electron annihilation operator of an elec-
+spin-1/2 interaction.  During synthesis of this compound                      tron with spin σ on site i and niσ = c†iσciσ.  The sum ⟨i, j⟩
+around  ﬁve  percent  of  the  Zn-ions  exchange  their  posi-                is over all the n.n.  pairs.  We set t = 1 as the energy unit
+tion with  Cu-ions  and,  therefore,  impurities  are present                 and the on-site repulsion U  as parameter.  Within VMC
+[8–13].                                                                       the best state in the Heisenberg model is the U(1) Dirac
+  An  earlier  work  by  us  found  that  within  variational                 spin-liquid state [7, 21, 22].  This state has a π-ﬂux in the
+Monte-Carlo (VMC) the ground state of the t−J changes                         hexagon,  and  zero-ﬂux  in  the  triangles.   Competitive  is
+drastically  from  a  the  Dirac  spin-liquid  at  half  ﬁlling               the uniform spin-liquid state and a VBC state with a 12-
+to  a  valence  bond  crystal  (VBC)  [19,  20]  for  ﬁnite  but              site unit cell proposed by Hastings [21] (see Fig.             1 for the
+small  doping.   Another  interesting  subject  is  the  Hub-                 3 states).  In the t−J-model the uniform spin-liquid state
+bard  model,  where  even  in  the  half-ﬁlled  case  double                  has a lower energy than the U(1) Dirac spin-liquid once
+occupied  and  vacant  sites  are  possible  unless  U  =  ∞.                 we  introduce  holes  by  doping.   Additionally  the  above
+The  Hubbard  model  on  the  Kagome  has  been  investi-                     mentioned VBC is formed for low doping [19, 20].  In the
+gated with regard to a possible Mott-transitions [14–16]                      Hubbard  model  at  half  ﬁlling  we  introduce  holes  by  al-
+and  for  the  special  case  of  van-Hove  ﬁlling  [17,  18].   In           lowing double-occupation when tuning U  away from the
+actual  compounds  applying  pressure  would  change  the                     U  = ∞ connecting the two models.  We consider these 3
+t/J  ratio, implying that experimentally one may reach a                      states in our investigation and denote them as “D-state”,
+Hubbard model through this route.  The investigation of                       “U-state”  and  “HVBC-state”  in  what  follows.   To  cap-
+the  Hubbard  model  on  the  Kagome  lattice  provides  an                   ture  the  physics  of  the  Hubbard  model  we  implement
+opportunity  to  study  the  eﬀects  of frustration for  both,                two projectors:  the partial Gutzwiller projection and the
+charge and spin-degree of freedom.                                            doublon-holon binding  factors.   The  partial  projector  is
+  We address in this  paper the  physics of the half-ﬁlled                    deﬁned as:
+
+Hubbard  model  on  the  Kagome  lattice.   We  investigate
+if  the  Hubbard  model  for  large U  is  able  to  recover the                                    Pα = ∏(1 − αni↑ni↓),                        (2)
+U(1)  Dirac  spin-liquid  state  found  in  the  Heisenberg                                                  i
+                                                                                                                                                                2
+
+
+
+                                                                                          0
+                                                                                                                             -0.15               D-state 8x8
+                                                                                                                                                 D-state 10x10
+                                                                                        -0.5                                  -0.2               U-state 8x8
+                                                                                                                                                 U-state 10x10
+                                                                                                       0                     -0.25
+                                                                                      E  -1                              SiSj -0.3
+                                                                                                    E
+                                                                                                      -0.1
+                                     b2                                                 -1.5                                 -0.35
+                                                                                                        20     30     40     50     60
+                                                                                                             U                -0.4
+                                       b1
+                                                                                         -2                                  -0.45
+
+                                                                                          1                                    1
+
+                                                                                         0.8                                  0.8
+
+                                                                                         0.6                                  0.6
+                           0                                                           α                                    µ
+                      π                                                                  0.4                                  0.4
+                  0                                                                      0.2                                  0.2
+                           0
+                                                                                          0                                    0
+                  0   0                                                                    0       2       4       6       8     10     12     14     16U0       2       4       6       8     10     12     14     16U
+
+
+
+FIG.  1:  (Color  online)  Above:  The  Kagome  lattice,  consist-                 FIG.  2:   (Color  online)  Comparison  between  the  U-  and  D-
+ing of corner-sharing triangles.  Below:  The variational states                   state  for  two  sizes  of  the  energy  E  (a),  spin-spin  exchange
+considered:   Left  the  D-state  (with  π-ﬂux  in  hexagons)  and                 SiSj  (b),  projection  α (c)  and  binding factor  µ  (d).  The  U-
+the U-state (with no ﬂux); Right:  HVBC-state; the blue thick                      state has always lower energy.
+bonds corresponds to the VBC of Hastings and are controlled
+by χ1.
+                                                                                   larger  U  requires  longer  runs)  we  use  8-64  independent
+where the product is over all lattice sites.  It projects out                      runs per  data point (deﬁned by  a speciﬁc  set of param-
+double occupied sites in dependence of the chosen varia-                           eters)  for  which  we  thermalize  for  20.000-80.000 sweeps
+tional parameter α  with  α = 1.0  meaning  a  full  projec-                       and measure for up to 700.000 sweeps.
+tion with no double occupied states.  The doublon-holon                               Results:     In  Fig.       2  (a)  we  plot  the  energy  per  site
+binding factor is necessary for an accurate description of                         of  the  U-  and  the  D-state  as  a  function  of  U.   The  en-
+the intermediate to strong coupling region and is deﬁned                           ergy of the D-state gradually comes closer to the one of
+as:                                                                                the  U-state,  but  it  never  has  a  lower  energy  (for  values
+
+                                                                                   up  to  U  =  60,  as  can  be  seen  in  the  inset  of  the  same
+          Pq   =  ∏(1 − µqQj)                                            (3)       ﬁgure).   The  binding-factor  µ  rises  sharply  at  U  ≈  11
+                     i ∏                         ∏                                 for  the  U-state  and  U  ≈  4  for  the  D-state,  indicating
+         Qj   =  dj        (1 − hj+⃗r) + hj          (1 − dj+⃗r),        (4)       the  position  of  a  possible  Mott-transition  (Fig.               2  (c)).
+                        ⃗r                        ⃗r                               We  notice that both projectors α and µ rise quicker for
+                                                                                   the  D-state  than  for  the  U-state.   It  appears  that  any
+with dj  = nj↑nj↓, hj  = (1 − nj↑)(1 − nj↓) and µq  being                          introduction  of  vacancies  and  therefore  mobility  in  the
+a  variational parameter between 0  and 1.  Alternatively                          system  renders  the  D-state  as  unfavourable.   In  Fig.                  2
+to  this  second  projector  one  can  include  a  J-term  with                    (b)  we  show  the  spin-spin  exchange.   After  the  Mott-
+spin-spin  exchange  in  the  Hamiltonian,  as  the  so  called                    transition  this  value  reaches  SiSj  ≈  0.40  and  saturates
+“Hubbard-Heisenberg”-model [23].  These projectors are                             at  around  SiSj  ≈  0.406  for  the  U-state.   The  D-state
+acting on our base wave-functions:                                                 reaches SiSj  ≈ 0.428 for large U  consistent with the re-
+                                                                                   sult in the Heisenberg model.  For the plots the two sys-
+                 |ΨHVBC,α,q⟩  =  PqPα|ΨHVBC⟩                             (5)       temsizes are having almost the same values and there is
+                                                                                   not systematic shift in one direction for the values, thus
+                       |ΨD,α,q⟩  =  PqPα|ΨD⟩                             (6)       the ﬁnite-size eﬀect is tiny.
+                       |ΨU,α,q⟩  =  PqPα|ΨU⟩                             (7)          Next we focus on the question whether a HVBC state
+                                                                                   is formed as it is the case for the t−J model.  The U-state
+   We   use   a   standard   VMC   scheme   with   periodic                        is  contained  in  the  HVBC-state,  as  they  are  equivalent
+boundary  conditions.   Earlier  studies  on  the  t − J  and                      when χ = 1.0.  We  show all the  relevant data  (the  vari-
+Heisenberg model suggest the ﬁnite size eﬀect to be tiny                           ational parameters α,  µ  and χ and the  measured quan-
+starting  from  sizes  of  8 × 8  unit  cells.  We  present  data                  tities  energy E  and double  occupancy d) in Fig.                    3.  We
+for  the  sizes  of  8 × 8  and  10 × 10  which  show  indeed                      compare the data of the  U-state (χ = 1.0) with the  one
+little  derivation  from  each  other.     Depending  on  the                      of the HVBC-state (χ varied) for two systemsizes.  Note
+parameter-regime  and  its  convergence  properties  (e.g.                         that the  smaller  size has  a  ﬁner  spacing in  the  parame-
+                                                                                                                                                                    3
+
+
+
+        0                                   3                                                       0     -1.45                                         µ=0.00
+           (a)                                   (b)             8x8 HVBC                                 -1.5                                          µ=0.30
+                                                                 8x8 U                            -0.5  EK-1.55
+      -0.5                                 2.5                   10x10 HVBC                               -1.6                                          µ=0.50
+                      0                                          10x10 U                        EK        -1.65                                         µ=0.65
+                   -0.005                                                                          -1       0          0.2         0.4
+    E  -1       ∆E                       χ  2                                                                                                           µ=0.75
+                    -0.01                                                                         -1.5                                                  µ=0.95
+                   -0.015
+      -1.5          -0.02                  1.5
+                       0        5       10      15      20
+                              U                                                                   -0.2
+       -2                                   1
+                                                                                                ES
+                                                                                                  -0.3
+           (c)                                   (d)
+      0.8                                  0.8                                                    -0.4
+                    0.25
+      0.6            0.2                   0.6                                                    0.25
+    α              d0.15                 µ
+      0.4            0.1                   0.4                                                     0.2
+                    0.05                                                                        d 0.15
+      0.2             00        5       10      15      200.2                                      0.1
+        0                     U             0                                                     0.05
+         0     2     4     6     8    10   12   14   16   18   200     2     4     6     8    10   12   14   16   18   2000                   0.2                  0.4                  0.6                  0.8                   1
+                       U                                    U                                                              α
+
+
+                                                                                      FIG. 5:  (Color online) Impact of α on the energetics for given
+FIG.  3:  (Color  online)  Comparison  of  the  HVBC-state  with                      µ:  kinetic energy EK, spin-spin exchange ES  and double oc-
+the  U-state  for  two  systemsizes.   (a)  Optimized  energy  and                    cupation d.
+in the inset the energy diﬀerence between the U- and HVBC
+state,  (b) Variational  parameter  χ,  (c)  projection  parameter
+α,  in  the  inset  measured  double  occupancy  (shown  only  for                    tion.  There is little diﬀerence of the optimized value of α
+the 8 × 8 system) and (d) holon-binding factor µ.                                     and the measured double occupation d when comparing
+                                                                                      the  HVBC-state  with  the  U-state.   The  doublon-holon
+                                                                                      binding shows diﬀerences:  For the U-state we see a sharp
+                                                                                      rise being  a  typical  indicator  of  a  Mott-transition (sim-
+                                                                                      ilar  to  studies  of  the  unfrustrated  Hubbard  model  with
+                                                                                      the  same  method),  for  the  HVBC-state,  µ  takes  longer
+                                                                                      to  rise  to  the  same  value,  and  the  area  is  smeared  out.
+                                                                                      This area is exactly at the point where the HVBC state
+                                                                                      has  the  highest  energy  gain.   Comparing  the  two  sizes,
+                                                                                      we see that the agree very well, thus the ﬁnite-size eﬀect
+                                                                                      appears not to play a role.
+                                                                                         Comparing the introduction of holes in the t−J model
+                                                                                      by doping and the impact of allowing double-occupation
+                                                                                      by reducing U, we realize that this  gives a qualitatively
+                                                                                      similar  result:   Reduction  of  the  value  of  U  introduces
+FIG. 4:  (Color online) Phase-diagram  combined with the re-                          more  holes  and  similar  to  the  case  of  the  t − J  model
+sults  of  two earlier  references  by  us.  Indicated  is as  well  the              dimerization sets in, but is destroyed for a large amount
+position  of  the  optimal  doping  for  the  HVBC  in  the  t − J                    of holes  (here low U).  The  HVBC-state  is  found  in  the
+model,   and  the  equivalent  position  in  terms  of  measured                      t−J-model at 0.05 ⪅ x ⪅ 0.25 [19] and as argued by us in
+double-occupation in the Hubbard model.                                               an earlier reference [20] the optimal doping level for this
+                                                                                      state  is  at  x  =    112  ≈  0.083.   In  the  Hubbard  model  the
+                                                                                      hole-concentration is controlled by the projection opera-
+ters.  In Fig.    3  (a) the energies and the energy diﬀerence                        tor and the doublon holon-factor (see discussion below).
+(inset) are plotted.  Starting from U  ≈ 9 the HVBC state                             Measuring  the  double-occupation  (Fig.                   3  (c))  we  ﬁnd
+has a lower energy.  The biggest energy-gain is at U  ≈ 10                            ⟨d⟩ = 0.025 at the point a the maximum of dimerization
+where ∆E ≈ −0.015 (error-bars at that position:  ≈ 0.002                              (U  = 10.8) and ⟨d⟩ = 0.006 at U  = 18 where the HVBC-
+for 8 × 8 and ≈ 0.008 for 10 × 10).  While for all U  > 9                             and U-states diﬀer so little that it is within the error-bar.
+we ﬁnd an energy gain for the HVBC-state, this  gain is                               Therefore fewer  holes are  present in  the  HVBC-state  in
+decreasing with larger U  and is within the error-bar for                             the Hubbard model compared to the t−J  model.  In Fig.
+U  >  18.  Observing the  evolution of  χ  with  U  we  see  a                        4 we show the resulting phase-diagram for both models.
+rather strong response of χ at U  = 9.  Note that we chose                               The wave-function for the Hubbard model has two ad-
+a ﬁne spacing for χ for values close to 1.0 (∆χ ≈ 0.01 for                            ditional parameters (α and µ) compared to the wavefunc-
+8 × 8)  and  a  larger  spacing  for  the  values  close  to  2.0                     tion of the t− J model.  It is insightful to study the inﬂu-
+(∆χ  ≈  0.15  for  8 × 8)  capturing  the  overall  situation                         ence of them systematically:  We investigate their impact
+well,  and  being  a  more  economic  solution  for  computa-                         on  the  kinetic  energy  EK  =  ⟨c†i cj⟩,  spin-spin  exchange
+                                                                                                                                                                4
+
+
+
+                    -1.4                                                 α=0.0          -0.5                                                α=0.55
+                                                                         α=0.25         -0.6                                                α=0.60
+                    -1.5                                                 α=0.35         -0.7                                                α=0.66
+                 EK                                                      α=0.40      EK-0.8                                                 α=0.69
+                    -1.6                                                 α=0.45         -0.9                                                α=0.72
+                                                                         α=0.50                                                             α=0.75
+                    -1.7                                                 α=0.55          -1                                                 α=0.78
+                                                                                        -1.1                                                α=0.81
+                                                                                                                                            α=0.84
+                                                                                       -0.25
+                   -0.15
+                 ES                                                                  ES -0.3
+
+                    -0.2                                                               -0.35
+
+
+                   -0.25                                                                -0.4
+                    0.28                                                               0.12
+                                                                                        0.1
+                   0.24                                                                0.08
+                  d                                                                   d0.06
+                    0.2                                                                0.04
+
+                   0.16                                                                0.02
+                      0                   0.2                  0.4                  0.6                  0.8                   100                   0.2                  0.4                  0.6                  0.8                   1
+                                             µ                                                                  µ
+
+
+FIG. 6:  (Color online) (left) Impact of µ on the energetics:  kinetic energy EK, spin-spin exchange ES  and double occupation
+d for low values of α (right) and high values of α.
+
+
+                                                                                    leads  to  the  type  of  pattern  found  in  the  t − J  model
+                                                                                    at  low  doping:   ES  recovers  the  “input”  of  the  HVBC,
+                                                                                    EK  develops  a  slight  derivation  of  this  pattern,  having
+                                                                                    stronger  contribution  in  the  inner  hexagon  than  on  the
+                                                                                    triangles connecting the stars.  For the case α = 0.9 and
+                                                                                    µ = 0.99 both ES and EK have a weak response to χ, but
+                                                                                    the same pattern is found for both observables, showing
+                                                                                    that  a  large  µ  does  not  favour  the  previously  proposed
+                                                                                    mechanism.  Note that in the t − J  limit α = 1.0 while µ
+                                                                                    has no eﬀect.
+                                                                                       To  summarize  we  investigated the  Hubbard  model at
+                                                                                    half-ﬁlling  and  addressed  the  question  whether  the  D-
+                                                                                    state can be stabilized for any U  ⁄= ∞, which appears to
+                                                                                    be not the case.  This is similar to the t − J  model where
+                                                                                    the  D-state  is  well  separated  from  the  U-state.    Thus
+FIG. 7:  Spatial variation of EK  and ES  for α = 0.9 and two                       the U-state will most likely be  the  more basic structure
+values  of  µ.   Above:   ES.   Below:   EK.   Left:   µ  =  0.0  and               for the doped Hubbard model.  We  study  the  formation
+Right:  µ = 0.99.                                                                   of the HVBC-state which is qualitatively similar in both
+                                                                                    models.  Quantitative diﬀerences between the two models
+                                                                                    can be attributed to the impact of the projection opera-
+ES  = ⟨SiSj⟩ and double-occupation nd  = ⟨d⟩.  We  keep                             tors on the wave function.  Another interesting ﬁnding is
+one  of  the  projectors  constant,  vary  the  other  one  and                     the  impact  of  the  HVBC  on a  possible  Mott-transition.
+measure the involved observables in the bulk and also lo-                           This might possibly be relevant for a larger class of frus-
+cally  on  sites  and  bonds.   We  focus  on  the  HVBC  with                      trated models.  We have summed up the combined result
+χ  ⁄=  1.   In  Fig.   5  we  ﬁx  µ  and  vary  α.   We  start  with                of  this  paper  and  the  two  preceding  ones  on  the  t − J
+µ = 0 and vary α:  ES  will increase while EK  is decreas-                          model  in  Fig.      4,  where  we  have  indicated  the  point  of
+ing with increasing α, as α controls d.  For 0.0 < µ < 0.7                          optimal doping in the t − J  model, and the correspond-
+the  combined  eﬀect  is  slightly  more complicated  as  EK                        ing  point of the similar value  for  the  double  occupation
+develops a minimum at α = 0.05 to α = 0.10 depending                                in the Hubbard model.  It is clear that doping the Hub-
+on  the  value  of  µ.   Fixing  α  and  varying  µ  we  see  two                   bard model would show a much stronger response to this
+regimes which correspond to the phases below and above                              instability, which is an aspect we leave for future investi-
+the  Mott-transition  (see  Fig.          6).   For  0  ≤  α  ≤  0.6  d  is         gation.
+rising and therefore ES decreases, while for α > 0.6 there                             Acknowledgments:     Supercomputer  support  was  pro-
+is the opposite trend.                                                              vided by the NIC, FZ J¨ulich under project No.  HDO07
+   The local measurements of the observables reveals the                            and by ITMC of TU-Dortmund.  Discussions with F. B.
+spacial variation of them (see Fig.            7).  Large α and µ = 0               Anders and Q. H. Wang are acknowledged.
+                                                                                                                                                               5
+
+                                                                                   [12]  M.  A. de Vries,  K. V. Kamenev,  W. A. Kockelmann,  J.
+                                                                                         Sanchez-Benitez, and A. Harrison, Phys. Rev. Lett., 100,
+                                                                                         157205 (2008).
+ [1] R. R. P. Singh and D. A. Huse, Phys. Rev. B 76, 180407                        [13]  J.  S.  Helton,  K.  Matan,  M.  P.  Shores,  E.  A.  Nytko,  B.
+     (2007).                                                                             M.  Bartlett,  Y. Yoshida,  Y.  Takano,  A.  Suslov,  Y.  Qiu,
+ [2] Y. Iqbal, F. Becca,  and D. Poilblanc,  Phys. Rev. B, 84,                           J.-H.  Chung,  D.  G.  Nocera,  and  Y.  S.  Lee,  Phys.  Rev.
+     020407(R) (2011).                                                                   Lett., 98, 107204 (2007).
+ [3] S. Yan, D. A. Huse, and S. R. White, Science, 332 1173                        [14]  T. Ohashi, N. Kawakami, and H. Tsunetsugu, Phys. Rev.
+     (2011).                                                                             Lett., 97, 066401 (2006).
+ [4] H.  Nakano  and  T.  Sakai,  J.  Phys.  Soc.  Jpn.  80  05370,                [15]  S. Kuratani, A. Koga, and N. Kawakami, J. Phys.:  Con-
+     (2011).                                                                             dens. Matter, 19, 145252, (2007).
+ [5] A. M. Laeuchli, J. Sudan, and E. S. Sorensen, Phys. Rev.                      [16]  B.  H.  Bernhard,  B.  Canals,  and  C.  Lacroix,  J.  Phys.:
+     B 83, 212401 (2011).                                                                Condens. Matter, 19, 145258, (2007).
+ [6] S.  Depenbrock,   I.  P.  McCulloch,   and  U.  Schollwock,                   [17]  W.  S. Wang,  Z.  Z.  Li,  Y.  Y. Xiang,  Q. H.  Wang,  Phys.
+     Phys. Rev. Lett., 109, 067201 (2012).                                               Rev. B 87, 115135 (2013).
+ [7] Y. Iqbal, F. Becca, S. Sorella, and Didier Poilblanc, Phys.                   [18]  M. L. Kiesel, C. Platt, R. Thomale, Phys. Rev. Lett. 110,
+     Rev. B, 87, 060405 (2013).                                                          126405 (2013).
+ [8] T. Imai, E. A. Nytko, B. M. Bartlett, M. P. Shores, and                       [19]  S.  Guertler  and  H.  Monien,  Phys.  Rev.  B,  84,  174409
+     D. G. Nocera, Phys. Rev. Lett., 100, 077203 (2008).                                 (2011).
+ [9] A.  Olariu,  P.  Mendels,  F.  Bert,  F.  Duc,  J.  C.  Trombe,               [20]  S. Guertler and H. Monien, Phys. Rev. Lett., 111, 097204
+     M. A. de Vries, and A. Harrison, Phys. Rev. Lett., 100,                             (2013).
+     087202 (2008).                                                                [21]  M. B. Hastings, Phys. Rev. B, 63, 014413 (2000).
+[10] M.  P.  Shores,  E.  A.  Nytko,  B.  M.  Bartlett,  and  D.  G.               [22]  Y.  Ran,  M.  Hermele,  P.  A.  Lee,  and  X.  G.  Wen,  Phys.
+     Nocera, J. Am. Chem. Soc., 127, 13462 (2005).                                       Rev. Lett., 98, 117205 (2007).
+[11] P. Mendels,  F. Bert,  M. A. de Vries, A. Olariu, A. Har-                     [23]  S.  Guertler,  Q.  H.  Wang,  and  F.  C.  Zhang,  Phys.  Rev.
+     rison, F. Duc, J. C. Trombe, J.  S. Lord, A. Amato,  and                            B, 79, 144526 (2009).
+     C. Baines, Phys. Rev. Lett., 98, 077204 (2007).

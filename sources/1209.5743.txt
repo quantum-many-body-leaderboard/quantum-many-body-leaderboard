@@ -1,0 +1,795 @@
+                                    Resonating valence bond trial wave functions with both
+                                 static and dynamically determined Marshall sign structure
+
+                                                   Xiaoming  Zhang1, 2, 3  and  K.  S.  D.  Beach1,∗
+                              1Department of Physics, University of Alberta, Edmonton, Alberta, Canada T6G 2E1
+                  2Department of Physics and Astronomy, University of Western Ontario, London, Ontario, Canada N6A 3K7
+                       3Department of Earth Sciences, University of Western Ontario, London, Ontario, Canada N6A 5B7
+                                                                   (Dated: March 7, 2013)
+                    We construct energy-optimized resonating valence bond wave functions as a means to sketch out the zero-
+                 temperature phase diagram of the square-lattice quantum Heisenberg model with competing nearest- (J1) and
+                 next-nearest-neighbour (J2) interactions.  Our emphasis is not on achieving an accurate representation of the
+                 magnetically disordered intermediate phase (centred on a relative coupling g = J2/J1∼ 1/2 and whose exact
+                 nature is still controversial) but on exploring whether and how the Marshall sign structure breaks down in the
+                 vicinity of the phase boundaries. Numerical evaluation of two- and four-spin correlation functions is carried out
+                 stochastically using a worm algorithm that has been modiﬁed to operate in either of two modes:  one in which
+                 the sublattice labelling is ﬁxed beforehand and another in which the worm manipulates the current labelling so
+                 as to sample various sign conventions.  Our results suggest that the disordered phase evolves continuously out
+                 of the (π,π) N´eel phase and largely inherits its Marshall sign structure; on the other hand, the transition from
+                 the magnetically ordered (π,0) phase is strongly ﬁrst order and involves an abrupt change in the sign structure
+                 and spatial symmetry as the result of a level crossing.
+
+
+                        I.     INTRODUCTION                                         the AB sublattice labelling coincides with the alternating pat-
+                                                                                    tern laid out by Q and only spins in opposite sublattices are
+   Simple  spin  models  have  contributed  signiﬁcantly  to  our                   bound into singlet pairs. In terms of such a basis VAB ={|v⟩},
+understanding of quantum magnetism.  They consist of mu-                            the ground state has an expansion|ψ⟩ = ∑v ψ(v)|v⟩ in which
+tually interacting spin-S objects arranged in a lattice and are                     each amplitude ψ(v) is real and nonnegative.  The exact am-
+meant to describe the behavior of localized electrons in a crys-                    plitudes can be obtained numerically by projection.24–28
+talline environment. Such models are generally viewed as ef-                           It is also possible to ﬁnd extremely good approximate val-
+fective,  low-energy descriptions,  descended from their elec-                      ues  of  the  form ψ(v)≈ ∏[i, j]∈v h(ri j),  where  h(r) > 0  is  a
+tronic parent models by a process of integrating out the gapped                     function of the vector connecting bond endpoints.  This res-
+charge degrees of freedom.1                                                         onating  valence  bond  (RVB)  ansatz,  due  to  Liang,  Doucot,
+   A tremendous variety of spin interactions can arise. In par-                     and  Anderson,29  strictly  enforces  the  geometric  tiling  con-
+ticular, a “t/U”-style power series from the strong correlation                     straint on the singlet bonds but ignores additional bond-bond
+limit generates (or at least motivates) an increasingly compli-                     correlations.30 For a magnetically ordered state, one can show
+cated zoo of multi-spin interaction terms.2–6    Nonetheless, we                    that factorizability into individual bond amplitudes is the cor-
+know that even the leading order term in the expansion, cor-                        rect assumption.31,32     Moreover, for nonfrustrated systems, the
+responding to Heisenberg models with just two-spin interac-                         amplitudes exhibit power-law decay, and hence the wave func-
+tions,  can  display  highly  nontrivial  physics  if  the  exchange                tion contains bonds on all length scales.
+interactions  are  sufﬁciently  frustrating.7,8    In  that  case,  the                As  a  speciﬁc  and  illustrative  example,  we  consider  the
+ground state may be a magnetically disordered, spin-rotation-                       square-lattice  J1–J2  model  for  spin  half.    It  has  two  non-
+invariant state—either liquid9 or solid10,11    —having no classi-                  frustrated limits.  The model with anitferromagnetic nearest-
+cal analogue.                                                                       neighbour interactions only (J1 = 1, J2 = 0) exhibits a N´eel
+   Otherwise, conventional magnetic order (at some ordering                         ordered ground state whose staggered moment is roughly 60%
+                                                                                    of its fully polarized, classical value.  The state is almost per-
+vector Q) is a generic feature of the ground state for Heisen-                      fectly  captured  by  an  RVB  wave  function  whose  bond  am-
+berg models in spatial dimension greater than one.12,13     The                     plitudes are computed as h(r) = ∑q eiq·r[1− (1− γ2q)1/2]/γq.
+absence of frustration is connected to three inter-related prop-                    Here,  γq = (cosqx + cosqy)/2,  and  the  wave-vector  sum  is
+erties:  (i) the existence of a bipartite labelling such that all                   taken  over  a  Brillouin  zone  reduced  with  respect  to  Q =
+antiferromagnetic interactions connect sites in opposite sub-                       (π,π).   The  opposite  limit,  with  next-nearest-neighbour  in-
+lattices, (ii) strict adherence to a Marshall sign rule,14 and (iii)                teractions dominating (J1 = 0+, J2 = 1), is equivalent to two
+the possibility of transforming mechanistically to a basis in                       interpenetrating nearest-neighbour Heisenberg antiferromag-
+which all amplitudes of the wave function are real and non-                         nets  rotated  45◦.   The  spin  directions  in  the  two  otherwise
+negative. The last of these is why nonfrustrated models can be                      disjoint subsystems lock to each other33  provided that J1  is
+easily simulated using quantum Monte Carlo approaches.15–17                         not strictly zero.  In this case, the ground state is equally well
+   For the S = 1/2 case, all three properties are conceptually                      described by the RVB wave function,  but with the substitu-
+uniﬁed in the language of valence bonds.18–22      The collinear,                   tion of γq = cosqx cosqy and a Brillouin zone deﬁned modulo
+Q-ordered ground state of a nonfrustrated Heisenberg model                          Q = (π,0) or Q = (0,π).
+can be described in a bipartite valence bond basis22,23     in which                   What we present in this paper is an attempt to interpolate
+                                                                                                                                                               2
+
+between these two limits—through the entire range of rela-                         range RVB state” in the usual sense, since it is not made up
+tive couplings that are highly frustrated—using the RVB state                      of predominantly short bonds.  Its amplitude function h(r) is
+as a variational wave function.  Our approach is inspired by                       highly  anisotropic  (as  anticipated  elsewhere35)  and  remains
+Ref.34, but there are several important differences.  The ﬁrst                     long ranged along the principal spatial axes. Spin correlations
+is simply the scale of the calculation:  we have simulated a                       appear to be critical and to display circular symmetry at long
+large  number  of  lattice  sizes  up  to  L = 32  on  a  dense  grid              distances, despite the anisotropy of the bond weights.  Dimer
+of relative coupling values (g = J2/J1 ranging from 0 to 1 in                      correlations decay either exponentially or with a high power
+steps of δg = 0.01).  Second, we do not require that h(r) re-                      law.   This  is  in  stark  contrast  to  the  usual  short-bond-only
+spect the full C4  symmetry of the square lattice.  Rather, we                     RVB  state,  often  referred  to  as  the  nearest-neighbour  RVB
+impose only the x- and y-axis reﬂection symmetry, giving the                       (NNRVB), which has spin correlations that decay exponen-
+amplitudes an opportunity either to acquire (over the course of                    tially29  and  dimer  correlations  that  decay  algebraically.37,38
+the energy optimization) the full symmetry or to settle into a                     Moreover,  the  presence  of  long  bonds  implies  an  absence
+state that looks different under 90◦ rotation. Third, we explore                   of the topological order37,38     that is characteristic of a purely
+the space of AB sublattice labellings by which the bipartite                       short-range RVB state in two dimensions.
+valence bond basis is constructed.
+   As in Ref.34, we make use of an unbiased, stochastic op-                                            II.     MODEL AND METHOD
+timization scheme.  Changes to the h(r) values are made in
+the downhill direction of the local energy gradient. Step sizes
+are randomized,  and their magnitude decreases on a power-                                              A.     Frustrated Hamiltonian
+law schedule.  We do not attempt to guide the optimization,
+other than to ensure that none of the bond amplitudes goes                            The spin-half,  square-lattice Heisenberg model with frus-
+negative; nor do we impose any constraints on the variational                      trating interactions has a Hamiltonian
+parameters based on any prior knowledge (gleaned, e.g., from
+mean-ﬁeld theory31 or from a master-equation analysis35).                                            H = J1 ∑      Si· S j + J2 ∑      Si· S j,                  (1)
+   We  discover  the  following.   At  this  level  of  approxima-                                            ⟨i, j⟩            ⟨⟨i, j⟩⟩
+tion, the J1–J2 model does indeed support a magnetically dis-                      where J1 > 0 and J2 > 0 are the antiferromagnetic exchange
+ordered  intermediate  phase.   But  its  width  is  much  smaller                 couplings. The summations range over pairs of adjacent sites
+than expected: the phase boundaries are found to be at gc1  .=                     ⟨i, j⟩ and over farther pairs⟨⟨i, j⟩⟩ that sit diagonally across a
+0.54(1) and gc2  .= 0.5891(3).  The transitions are unambigu-                      plaquette.  The ratio g = J2/J1 is the key tuning parameter at
+ously  second-  and  ﬁrst-order,  respectively,  with  the  ground                 zero temperature.  In the classical version of this model (S→
+state achieving the full C4  symmetry for all g < gc2.  As the                     ∞), two magnetic phases meet at exactly g = 0.5, separated by
+system is tuned up from g = 0, increasing frustration eventu-                      a ﬁrst-order transition.39–42
+ally extinguishes the (π,π) ordered moment at gc1 in a con-                           In  the  S = 1/2  problem,  the  two  magnetically  ordered
+tinuous fashion.                                                                   ground states obtain for values g≲ 0.4 and g& 0.6,43–48      and a
+   The disappearance of magnetic order is preceded by a fail-                      magnetically disordered phase intervenes. (There is, however,
+ure of the Marshall sign rule at gM1  .= 0.398(4), in agreement                    a good deal of disagreement over the exact positions of the
+with the scenario ﬁrst outlined by Richter and co-workers.36                       critical points; cf. Refs.49and50, which put the lower criti-
+Still, even though the rule is not strictly obeyed beyond gM1,                     cal point as low as 0.35 and as high as 0.45.)  The physics of
+the Marshall structure inherited from the g = 0 model remains                      the phase in the intermediate region is not known with com-
+largely intact throughout the intermediate phase.  This is true                    plete certainty, but it is commonly believed to be short ranged
+in the sense that continuing to deﬁne the bipartite bond ba-                       and not to exhibit any kind of conventional magnetic order.
+sis  from  a  checkerboard  sublattice  decomposition  produces                    One possibility is a crystalline arrangement of valence bonds,
+only  a  microscopic  number  of  negative  h(r)  values—only                      a state with broken translational symmetry in which singlet
+h(±1,±2) and h(±2,±1) initially.   Moreover,  when we al-                          formation favours an enlargement of the unit cell beyond that
+low the AB pattern to arise on its own within the simulation                       of the underlying square lattice.50–63      A featureless spin liquid
+(described  in  detail  in  Secs.II DandIII),  the  checkerboard                   that does not break any symmetries is another possibility.64–74
+pattern is the one selected whenever g < gc2.                                         The case for a spin liquid ground state has been advanced
+   On the other hand, the RVB state at large g explicitly breaks                   by  recent  tensor  product75  and  density  matrix  renormaliza-
+the 90◦ rotation symmetry and has a Marshall sign structure                        tion  group  (DMRG)76  calculations  and  by  a  variational  ap-
+based on a stripe sublattice decomposition. As the coupling is                     proach  based  on  the  entangled-plaquette  ansatz.77  With  re-
+tuned down from the g = ∞ limit, the (π,0) ordered moment                          gard to the DMRG result, Sandvik has suggested that the use
+is not strongly affected, and it persists with only weak varia-                    of a cylindrical geometry complicates the detection of crys-
+tion (never dropping below 47% of its fully polarized value)                       talline  order.78  His  numerical  experiments  seem  to  indicate
+down  to  gc2,  where  the  spatially  symmetric,  checkerboard-                   that the mixture of open and closed boundary conditions sig-
+based  RVB  wave  function  takes  over  as  the  lowest  energy                   niﬁcantly  raises  the  crossover  length  scale ξ  beyond  which
+state. This state in the region gc1 < g < gc2 is, as far as we can                 bond order takes hold (i.e., where the ﬁnite size scaling be-
+tell,  featureless.  It exhibits no long-range spin or dimer or-                   haviour of the dimer-dimer correlations is truly in the asymp-
+der, and it breaks no symmetries. It is not, however, a “short-                    totic regime).  Such questions are difﬁcult to resolve.  Unlike
+                                                                                                                                                                 3
+
+                                                                                    state; e.g.,
+                                                                                                                      ⨂    (                   )
+                                                                                                      |v⟩ =    12N/2         |↑i↓ j⟩−|↓i↑ j⟩                   (3)
+                                                                                                                     [i, j]∈v
+
+                                                                                    in the S = 1/2 case. The set V  ={|v⟩} of all possible singlet
+                                                                                    product  states  is  both  overcomplete  and  nonorthogonal  and
+                                                                                    constitutes the so-called valence bond basis.
+                                                                                       We  can  now  break  up  the  lattice  into  two  sublattices—
+                                                                                    groups of sites labelled A and B, equal in number—and re-
+                                                                                    strict  ourselves  to  a  reduced  basis  in  which  valence  bonds
+FIG.  1.   Square  grid  of  lattice  sites  (circles)  whose  shading  indi-       connect only sites in opposite sublattices (i.e., v∈ VAB≃ SN,
+cates the sublattice membership. Dashed lines mark the J1 (red) and                 rather than v∈ V ≃ S2N/ZN2 ).  We adopt the convention that
+J2 (blue) exchange couplings. The basis contains only product states                each bond [i, j] is arranged with site i in sublattice A and site j
+of singlets connecting sites in opposite sublattices. (Left) In the limit           in sublattice B. This has the advantage of rendering the over-
+g = J2/J1 = 0, a checkerboard pattern of A and B labels that coin-                  lap  strictly  positive: ⟨v|v′⟩ = 2Nl(C)−N,  where  Nl(C)  is  the
+cides with (π,π) magnetic order. (Right) In the limit g = ∞, a stripe               number of loops in the double dimer covering C = (v,v′). (In
+pattern that coincides with (π,0) order. In each case, three permissi-              this “bosonic” convention, the singlets are AB directed bonds.
+ble singlet pairings are indicated.
+                                                                                    In the complementary “fermionic” convention, the bonds are
+                                                                                    directionless and all signs are moved into the overlaps.64,86–89        )
+in three-dimensional systems, where crystalline bond order, if                         To start, we consider two families of trial state, each built
+it is present, is almost always strong,5,79   in two dimensions it                  using a bipartite bond basis consistent with one of two static
+is quite delicate and can easily be disguised by a U(1) effec-                      choices  of  sublattice  labelling,  viz.,  the  checkerboard  and
+tive symmetry for system sizes L ≲ ξ .  (See Sects. III and IV                      stripe patterns shown in Fig.1. Later in the paper, we go on to
+of Ref.80and references therein.)  Here, we attempt to make                         describe a procedure in which the trial state is built using an
+the best of this unsatisfactory state of affairs. We simply take                    unrestricted bond basis and the sublattice labelling (and hence
+the point of view that, for the lattice sizes (up to L = 32) we                     the Marshall sign convention) is determined dynamically.
+can simulate, the liquid and the weakly ordered bond crystal                           The RVB wave function is quite expressive.  Its degrees of
+are indistinguishable.                                                              freedom are the full set of h(r) values with the bond vector r
+                                                                                    spanning all lengths and orientations that can be achieved on
+                                                                                    an L× L cluster with periodic boundary conditions and that
+                     B.    RVB trial wave function                                  are  unique  up  to  whatever  symmetries  are  enforced.   (Still,
+                                                                                    the total number of parameters grows only linearly with the
+                                                                                    number of spins, which is radically slower than the number
+   In quantum Heisenberg models, competing interactions that                        of states in the total spin singlet sector.) Previous calculations
+frustrate the order have the potential to stabilize exotic quan-                    of this kind34,35     considered only the checkerboard AB pattern
+tum phases, but they also render the problem computationally                        and imposed on h(r) = h(x,y) the full symmetry of the lattice,
+intractable on large lattices.  Frustrating interactions of even                    such that h(x,y) = h(|x|,|y|) = h(|y|,|x|).  In this calculation,
+inﬁnitesimal strength cause a sign problem81 that makes quan-                       we impose a less restrictive condition, h(x,y) = h(|x|,|y|), that
+tum Monte Carlo calculations unfeasible.  Moreover, the size                        respects reﬂection symmetry across the lines x = 0 and y = 0
+of the Hilbert space grows exponentially with system size and                       but not across the lines y =±x. For the checkerboard pattern,
+is thus beyond the capability of exact diagonalization calcu-                       the number of free parameters is (L/2− η)(L/2− 1), where
+lations if we want to get near the thermodynamic limit.  (The                       η = (L/2   mod 2) distinguishes between L/2 even and odd.
+record for spin half has recently jumped from 42 sites49,82–84                      For the stripe pattern, the count is only slightly higher: (L/2+
+to 48 sites,85 a terribly impressive technical feat that nonethe-                   1)(L/2− 1) = L2/4− 1.
+less limits us to two-dimensional length scales∼√48 that are                           To recapitulate, our work involves a basis choice.  We do
+quite  small.)   An  approximate  method  based  on  good  trial                    not construct the trial wave functions from the largest possible
+wave functions is therefore one of the few remaining possi-                         set of valence bond states in which the spins are joined in all
+bilities for large systems.                                                         possible ways.  Instead, we obtain a more restricted basis by
+   We consider a lattice of 2N  spins and a factorizable RVB                        dividing the system into two groups of sites (A and B) and
+wave function of the form                                                           keeping only states in which bonds connect A sites and B sites
+                                                                                    (bipartite bonds).  No approximation is involved in this basis
+                        |ψ⟩ =∑            h(ri j)|v⟩,                         (2)   choice since the restricted basis is so massively overcomplete
+                                 v  ∏[i, j]∈v                                       that even this subset still spans the relevant part of the Hilbert
+                                                                                    space.
+where the sum is over all partitions of the lattice into N  di-                        But in assigning A and B labels to the sites, we are mak-
+rected  pairs v = ([i1, j1],[i2, j2],...,[iN, jN]).   To  every  such               ing a choice about the form of the trial wave function.   By
+dimer  covering  v,  there  is  a  corresponding  singlet  product                  working with the checkerboard and stripe AB patterns, we are
+                                                                                                                                                                4
+
+in essence adapting the trial wave function to g = 0 and ∞,                         relative weight
+respectively, and taking advantage of the Marshall sign rules                                        σ
+that exist in those two limits.   We are not biasing the wave
+function, however, at least not in the sense that we are build-                                     h5,4×  h1,4qh1,2×  h5,8qh7,8× qh3,2h3,6 × h7,6σ  .               (6)
+ing in magnetic order.  The wave functions constructed from                            Since we have chosen the bond amplitudes hi j  to be non-
+either AB pattern are fully capable of representing nonmag-                         negative, we can deﬁne a local amplitude Hi = ∑ j hi j  and a
+netic states.                                                                       total overall amplitude H = ∑i Hi = ∑i j hi j.  These deﬁnitions
+                                                                                    will be useful in the derivations that follow.
+                        C.    Sampling algorithm                                       To  begin,  let  us  consider  processes  that  take  the  system
+                                                                                    from the space of loops to the space of loops and one string.
+                                                                                    We  move  from  a  conﬁguration C∼ [i, j]  to  a  conﬁguration
+   Every  measurement⟨ ˆO⟩ =⟨ψ| ˆO|ψ⟩/⟨ψ|ψ⟩  is  equivalent                        C′∼ (i)( j) by breaking a bond [i, j] and thus leaving string
+to⟨⟨O⟩⟩,  an  ensemble  average  of  the  appropriate  estimator                    endpoints (i) and ( j).  The transition probabilities for break-
+O : C→ O(C) in the gas of ﬂuctuating loops described by                             ing and repairing the bond obey the detailed balance equation
+
+                      Z =   1       qNl(C) ∏       hi j.                        (4)                   W break[i, j]   P(i)πC = W repair(i)( j) P( j|i)πC′.                  (7)
+                            qN ∑C           [i, j]∈C
+                                                                                    Here P(i) is the probability of choosing a site i whose bond
+As before, C = (v,v′) is a loop conﬁguration arising from the                       we want to break, and P( j|i) is the probability of choosing  j
+superposition of two dimer coverings, and Nl(C) counts the                          given a walker (string endpoint) at site i. πC and πC′ represent
+number of loops. The value q = 2 is the loop fugacity appro-                        the likelihood of the system being found in conﬁgurations C
+priate for S = 1/2. When Marshall’s theorem holds, the bond                         and C′. Their ratio is given by
+amplitudes satisfy hi j≥ 0 and thus every term in Eq. (4) is                                                        πC′
+nonnegative.  This model is amenable to Monte Carlo simu-                                                            πC  =  σhi j .                                    (8)
+lation.  We now outline a simple and efﬁcient algorithm for
+performing the stochastic sampling.                                                 If we choose which bond to break according to the distribution
+   As a formal trick (in the spirit of Ref.90), we enlarge the                      of local bond weight P(i) = Hi/H and choose walker move-
+phase space from Φ0 to Φ0×Φ1×···×ΦN, where Φn is the                                ments according to the distribution P( j|i) = hi j/Hi, then
+set of conﬁgurations in which 2n free endpoints have been in-
+troduced by breaking n valence bonds. (The system has been                                             δ = W break[i, j]= P( j|i)πC′
+converted to one of both closed loops and open strings.)  We                                                 W repair(i)( j)P(i)πC   = σH.                    (9)
+take the partition function to be
+                                                                                    We  are  free  to  choose σ = H,  in  which  case  the  transition
+                  Z =   1qN ∑qNl(C)σ Ns(C) ∏           hi j.                   (5)  probabilities W break[i, j]    and W repair(i)( j)  are equal and unit-valued.
+                             C                  [i, j]∈C                               For  motion  of  the  walkers  within Φ1,  we  need  to  know
+                                                                                    the  transition  rates  between  conﬁgurations C∼ (i)[ j,k]  and
+The  conﬁgurations C  are  now  assembled  from  all  possible                     C′∼ [i, j](k). This represents a process in which a walker at i
+partial  coverings  v = ([i1, j1],[i2, j2],...,[in, jn])  of  variable              draws a new bond to some site  j and then erases the preexist-
+length  0≤ n≤ N,  and  σ  is  introduced  as  a  fugacity  for                      ing bond connecting  j to k, thus leaving the walker at site k.
+the  open  strings  [numbering  Ns(C) = N− n].    The  loop-                        The detailed balance equation is
+only  sector  corresponds  to  the  original  partition  function,
+Z0 =⟨1⟩Φ0.   (In  each  string  sector  there  is  a  Green’s  func-                                 W walki→k P( j|i)πC = W walkk→i P( j|k)πC′.               (10)
+tion  deﬁned  by  the  string  endpoints:   Gi j =⟨δi,α1δ j,β1⟩Φ1,                  The ratio
+Gi j;kl =⟨δi,α1δ j,β1δk,α2δl,β2⟩Φ2, etc.  Here, αn and βn denote
+the positions of the head and tail of the nth string.  It is worth                                                πC′
+emphasizing that these 2n-point Green’s functions do not co-                                                      πC  = qδNl hi jh jk                               (11)
+incide with expectation values of the physical spin operators.
+In general, we must take all measurements in the Φ0 conﬁgu-                         depends on δNl = Nl(C′)− Nl(C) =±1 (or 0 if the moves
+ration space using the loop estimators derived in Ref.22.)                          do  not  respect  a  ﬁxed  lattice  bipartition;  see  discussion  in
+   We will consider a process that involves breaking a single                       Sect.II D). As before, we attempt moves according to the dis-
+valence bond (Φ0→ Φ1) to produce an open string whose two                           tribution P( j|i) = hi j/Hi. Then,
+endpoints (the “head” and “tail”) serve as walkers subject to                                                                  πC′
+Monte Carlo updates.  The walkers move via a series of two-                                         δ = W walki→k  = P( j|k)
+step motions that involve drawing a new bond and erasing an                                               W walkk→i    P( j|i)  πC  =  HiHk q±1,              (12)
+old one.  When the walkers meet, the loop is closed (Φ1→
+Φ0). Figure2shows an example circuit. The ﬁves successive                           which can be solved in the usual way as W walki→k  = δ/(1 + δ)
+steps shown in panels (b)–(f) produce an overall change in the                      or W walki→k  = min(1,δ).
+                                                                                                                                                                 5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.    (a) Two superimposed valence bond conﬁgurations form a collection of closed loops.  Eight of the sites are numbered for use in
+Eq. (6).  (b) Breaking one bond leaves an open string with a head and tail located at the former bond’s endpoints.  (c)–(e) The head and tail
+move by drawing a new bond and erasing the preexisting bond emerging from the destination site. (f) The open string is closed when the head
+and tail reconnect. (g) The repaired loop conﬁguration. (h) Exchanging the background and foreground links in any loop is also a valid update.
+
+
+   Note that the transition rate does not depend on the ratio of                    is short ranged. In particular, short bonds that are adjacent but
+bond amplitudes, as it would if we had, for example, selected                       not sharing a common plaquette generate long bonds under re-
+a  site  uniformly  with P( j|i) = 1/N.   The  ratio hi j/h jk  may                 arrangement, so whenever the amplitudes for long bonds be-
+ﬂuctuate wildly over many orders of magnitude, so subsuming                         come small, the acceptance rate can become correspondingly
+it into the sampling maximizes the efﬁciency of the algorithm.                      small.   Worse,  there  are  typically  many  trapping  conﬁgura-
+   In  the  case  of  a  translationally  invariant  system,  the  am-              tions from which the simulation cannot emerge.  The worm
+plitude for pairing spins at i and  j must be a function of the                     algorithm does not suffer from these problems, because it can
+vector ri j  connecting the two sites; i.e., hi j = h(ri j).  Hence,                traverse  any  local  barriers  by  stepping  outside  the  space  of
+H = H/N = Hi = ∑r h(r) for all i, which implies that P(i) =                         closed loops.  (We make no claims of novelty in this regard.
+Hi/H→ 1/N is uniform and P( j|i) = hi j/Hi→ h(ri j)/H. The                          Other  approaches  to  overcome  the  sampling  difﬁculty  have
+algorithm can be summarized as follows:                                             been presented elsewhere.37,38,91        )
+    1.Pick any valence bond    [i, j] (by choosing i uniformly
+        from the set of A sublattice sites and then selecting its                                   D.    Fluctuating sublattice assignment
+        partner site in v or v′) and break it. The resulting string
+        has endpoints at R = ri and R′ = r j.
+    2.To move the head, choose a new bond vector    r from the                         The discussion in the previous section was speciﬁc to the
+        distribution h(r)/H.  So long as R + r⁄= R′, attempt to                     case in which (i) the AB pattern is regular and (ii) the r vec-
+        draw a new bond from R to R+r = rk (for some k). The                        tors that have nonzero h(r) only connect sites in opposite sub-
+        bond [k,l] that already exists at that site is then erased                  lattices.   If those conditions hold,  there are only two possi-
+        and the walker is moved to rl.  The move is accepted                        ble consequences to the motion of the open string:  a loop is
+        with probability 1/2 if its effect is to join another loop                  joined to the string (δNl =−1) or a loop is split off from it
+        to the string and with probability 1 otherwise.                             (δNl = +1).   In both cases,  represented in Fig.3by panels
+                                                                                    (a)→(b) and (d)→(e), the AB pattern itself is left undisturbed.
+    3.Otherwise, if    R+r = R′, close the open string by draw-                        More generally, as the open string propagates it lays down a
+        ing a new valence bond from R to R′.                                        chain of singlet bonds whose alternating site labels may be at
+                                                                                    odds with the traversed sites’ current AB assignments. A sim-
+   The  worm  algorithm  described  here  is  ergodic  and  guar-                   ple workaround is to ﬂip the sublattice labels as required to
+anteed to have a high acceptance rate.  This is in contrast to                      correct the mismatch. The relevant processes are now those in
+the original bond-swap scheme proposed in Ref.29, wherein                           which a moving open string absorbs a closed loop (δNl =−1)
+two A-site or B-site bond endpoints sitting diagonally across                       or reorganizes itself without impinging on any additional sites
+a plaquette are swapped using Metropolis sampling. This an-                         (δNl = 0).    The  ﬁrst  case  is  depicted  in  Fig.3by  panels
+tiquated algorithm runs into difﬁculty when the function h(r)                       (a)→(c)  and  the  second  by  (d)→(f)  or  (d)→(g).   A  crucial
+                                                                                                                                                                    6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.    (a) Two possible paths, marked 1 and 2, take the worm head to a site in the opposite or same sublattice of another closed loop.  In
+either case, the loop is absorbed. (b) Path 1 leads to a rearrangement of the worm that preserves the AB labelling. (c) Path 2 requires that the
+AB labelling be reversed in the highlighted region.  (d) Another worm, following two possible paths marked 3 and 4.  (e) For path 3, the AB
+labelling is preserved, and the worm emits a new closed loop. (f),(g) Path 4 requires that the AB labelling be reversed in the highlighted region.
+The number of loops remains unchanged.
+
+
+consideration is that,  since the singlets are directional,  ﬂip-                    elements.22 Hence, the basis states have a natural lexical or-
+ping sublattice labels along a loop segment has the effect of                        dering  via  the  Lehmer  code92,93     and  can  easily  be  enumer-
+reversing a chain of singlet bonds.  If an odd number of sin-                        ated.  For 4× 4 = 16 sites,  the total number of the states is
+glets  is  effected,  the  overall  sign  of  the  wave  function  will              only 8! = 40320, which means that expectation values of the
+change. This is true for all δNl = 0 worm steps.                                     trial wave function can be evaluated exactly at very little com-
+   The   sublattice   mismatch   can   either   be   a   temporary                   putational cost.  Moreover,  we can carry out the calculation
+condition—lasting  only  until  the  worm  updates  succeed  in                      symbolically.   Each  observable  takes  the  form  of  a  rational
+laying  down  a  global  AB  pattern  that  is  an  invariant  of                    function of order [16/16]:
+the  worm  motion—or  it  may  be  that  the  motion  described
+by  a  given  h(r)  is  incompatible  with  any  static  AB  site                                          ⟨ ˆO⟩ = O(x)           ∑16k=0 okxk
+labelling.    For  example,  consider  the  one-parameter  fam-                                                      Z(x) = 34     ∑16l=0 zlxl  .                    (13)
+ily  of  short-range  states  on  the  square  lattice  described  by
+h(±1,0) = h(0,±1) = cosθ  and  h(±1,±1) = sinθ  (with                                The argument of the polynomials appearing in the numerator
+0≤ θ≤ π/4). Regardless of the initial sublattice labelling—                          and denominator is the real-valued ratio x = h(2,1)/h(1,0),
+it can be any random assignment having an equal number of                            and the coefﬁcients ok and zk are all integers.  Speciﬁc values
+A and B labels—the simulation will dynamically establish the                         for various observables are listed in TableI.
+checkerboard pattern provided that θ = 0.  We keep track of                              For   this   test   we   have   focussed   on   the   nearest-   and
+the  AB  labelling  pattern  by  measuring  a  function Λ(Q) =                       next-nearest-neighbour   spin   correlation   functions,   C1  =
+∑r,r′ eiQ·(r−r′)⟨⟨λ(r)λ(r′)⟩⟩,  where λ(r)  takes  the  value−1                       1
+or  1  depending  on  the  current  sublattice  assignment  at  site                 staggered  and  Q = (π,0)  stripe  magnetization,  M2(Q) =L2 ∑⟨i, j⟩⟨Si· S j⟩ and C2 =   1L2 ∑⟨⟨i, j⟩⟩⟨Si· S j⟩;  the Q = (π,π)
+r.   If θ = 0, Λ(Q) starts off broad but systematically ﬂows                          1
+toward  the  distribution  consisting  of  a  single  delta  function                 L4 ∑r,r′(−1)eiQ·(r−r′)⟨Sr· Sr′⟩;  and  the  order  parameter  for
+peak at Q = (π,π); once that is achieved, the pattern ceases                         a  columnar  dimer  crystal,  D2  =    1L4 ∑r,r′(−1)ex·(r+r′)⟨(Sr·
+to evolve.  Similar behaviour is exhibited at θ = π/4, where                         Sr+ex)(Sr′· Sr′+ex)⟩.   We  have  veriﬁed  that  the  worm  algo-
+the system settles into a static pattern with either Q = (π,0) or                    rithm, conventional bond swap Monte Carlo, and exact evalu-
+Q = (0,π).  Only in those two extreme cases is the sublattice                        ation give consistent results for all these quantities.
+pattern eventually static and the simulation sign-problem free.                          The comparison of the energetics is shown in Fig.4.  Note
+                                                                                     that in Figs.4(a) and4(b), the stochastic evaluation of                  C1 and
+                                                                                     C2 continues to work in some range of x < 0 but breaks down
+                             III.    RESULTS                                         as x becomes strongly negative.  For the symbolic result, the
+                                                                                     determination of the best energy is carried out by considering
+   As a test of the worm implementation, we compare its out-                         the  two-parameter  function E (x,g)/J1L2 = C1(x) + gC2(x),
+put  to  analytical  results  obtained  for  the  4× 4  lattice.   We                which  is  known  exactly  by  way  of  Eq.  (13).    For  every
+exploit  the  fact  that  the  bipartite  valence  bond  basis VAB                   value  of  the  relative  coupling  strength  g,  the  optimal  value
+for 2N  spins is isomorphic to the set of permutations on N                          of  x  [Fig.4(c)]  is  the  one  that  produces  the  lowest  energy
+                                                                                                                                                                    7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                      FIG. 5. The level crossings are plotted versus 1/L3 and extrapolated
+                                                                                      to the thermodynamic limit.  Several different second-order polyno-
+FIG.  4.       RVB  trial  wave  function  results  for  the  4× 4  lattice.          mial ﬁts (two shown) are used to estimate the uncertainty in the in-
+(a),(b)  Spin  correlations  C1  and  C2  between  nearest-  and  next-               tercept.   The  solid,  blue  line  (ﬁt  1)  is  an  attempt  to  ﬁt  the  L≥ 6
+nearest-neighbour  spins,  computed  as  a  function  of  the  amplitude              data to c0 exp(c1L−3 + c2L−6); the dashed, green line (ﬁt 2) is a ﬁt
+ratio x = h(2,1)/h(1,0).  The worm Monte Carlo (MC) results are                       to  c0 + c1L−3 + c2L−6  for  L≥ 4.   Our  analysis  suggests  a  value
+compared to the corresponding symbolic (symb) expression.  As x                       gc2  .= 0.5891(3).   The  upper  inset  shows  the  analysis  behind  the
+becomes  increasingly  negative,  the  stochastic  evaluation  becomes                L = 16 data point,  which is marked in the main graph as an open
+dominated by noise from the sign problem. (c) The energy-optimized                    circle. The lower inset is a magniﬁcation of the shaded region.
+value xopt remains positive up to g = J2/J1 = 0.40756. (d) The opti-
+mized trial state gives a good approximation to the true ground state                 local energy gradient,34 and it is difﬁcult to optimize reliably
+energy (exact) up to where the Marshall sign rule breaks down.                        for larger system sizes.  (See AppendixAfor more details.)
+                                                                                      We ﬁrst consider the checkerboard AB pattern.  At g = 0, the
+[Fig.4(d)] according to                                                               bond amplitudes are given an initial value
+
+                  E(g) = E (xopt,g) = minx  E (x,g).                (14)                     h(x,y) =[min(x,L− x)2 + min(y,L− y)2]−3/2         (15)
+                                                                                      for|x| +|y| odd and zero otherwise.  The new set of ampli-
+In  practice,  Eq.  (14)  represents  a  root-ﬁnding  problem  in       x             tudes obtained from this ﬁrst run serves as the input for the
+for ∂E (x,g)/∂x = 0; this is solved via Newton-Raphson. We                            next optimization process.  That is to say, we daisy chain the
+ﬁnd that the optimized value xopt is positive for weak frustra-                       calculations,  at each step using the converged result at g to
+tion. It decreases monotonically from its nonfrustrated value,                        seed the simulation at g+δg. An analogous procedure is car-
+xopt = 0.2780138519,  and  drops  below  zero  when  the  cou-                        ried out for the stripe AB pattern,  starting from g = ∞ and
+pling strength exceeds g = 0.40756.  This marks the point at                          stepping the relative coupling down.
+which the Marshall sign rule ﬁrst fails.  For reference (it may                          One  ﬁnds  that  the  two  sets  of  simulations  do  not  join
+be of use in benchmarking RVB calculations accomplished by                            smoothly  but  instead  meet  with  strongly  opposite  slopes
+other methods, e.g., Ref.94), we report that the speciﬁc values                       dE/dg.  A careful extrapolation to the thermodynamic limit,
+xopt = 0.006787458952,−0.03777121711,−0.07881072679,                                  presented in Fig.5, puts the location of the energy level cross-
+and−0.1128184711  obtain  at  coupling  strengths  g = 0.40,                          ing at gc2  .= 0.5891(3). As Fig.6makes clear, this point repre-
+0.45, 0.50, and 0.55.                                                                 sents the rightmost edge of an intermediate phase that is mag-
+   Having established conﬁdence in our numerical implemen-                            netically disordered.  The leftmost edge sits at gc1  .= 0.54(1),
+tation, we proceed with unbiased optimization calculations us-                        where the Q = (π,π) antiferromagnetism vanishes in a con-
+ing a static sublattice assignment on lattices up to size L = 32.                     tinuous fashion.  As a rough gauge of the quality of the RVB
+Convergence  is  limited  by  statistical  uncertainty  in  the  (en-                 trial wave function, we note that for g = 0.5 the energy den-
+ergy to bond count) correlation function that determines the                          sity  extrapolates  to  ERVB =−0.49023(2)  in  the  thermody-
+                                                                                                                                                                  8
+
+                                                                                     magnetic order, dropping from C4 to C2.
+                                                                                        In  the  vicinity  of  g = 0,  the  optimized  bond  amplitudes
+                                                                                     are positive deﬁnite and an almost perfect function of bond
+                                                                                     length.  As the frustration increases, the amplitudes begin to
+                                                                                     deviate  from  circular  symmetry,  developing  strong  lobes  of
+                                                                                     weight along the x and y axes. Bonds not aligned along those
+                                                                                     preferred  directions  become  increasingly  short  ranged,  and
+                                                                                     the eight knight’s move bonds, those symmetry equivalent to
+                                                                                     h(2,1), eventually trend through zero to negative values. The
+                                                                                     extrapolation shown in Fig.7pinpoints the breakdown of the
+                                                                                     Marshall sign rule at gM1  .= 0.398(4).  What this suggests is
+                                                                                     that there is strict adherence to a checkerboard Marshall sign
+                                                                                     rule only below gM1; in the range gM1 < g < gc2, the sign rule
+                                                                                     is violated, even though the overall sign structure is still par-
+                                                                                     tially consistent with the checkerboard pattern.  [There is no
+                                                                                     indication that the amplitudes of any other bond type are on
+                                                                                     track to change sign.  Attempts to extrapolate the amplitudes
+                                                                                     next most likely to turn negative, viz. h(4,1) and h(6,1), put
+                                                                                     their vanishing points deep in the intermediate phase or be-
+                                                                                     yond it.] We ﬁnd that the behaviour on the large coupling side
+                                                                                     is not comparable.   There,  the coupling at which bond am-
+                                                                                     plitudes ﬁrst go negative scales as gM2∼ L4 and hence does
+                                                                                     not converge in the thermodynamic limit. We interpret this to
+                                                                                     mean that the static stripe pattern is only ever a weak descrip-
+                                                                                     tion of the Marshall sign structure. See Fig.8.
+                                                                                        We have attempted to conﬁrm this picture by running sim-
+
+
+FIG.  6.         (Upper  panel)  The  energy  per  site  versus  the  cou-
+pling  strength.    The  solid  lines  are  best  energies  from  the  trial
+wave function optimization.  From bottom to top, system sizes L =
+4,6,8,10,12,16,20,24,28,32 are shown.  The thick black line, pro-
+viding an upper envelope to the curves, is the extrapolation to L = ∞.
+The ground state energy of the one-dimensional Heisenberg chain
+is shown for comparison,  as are the energies of the NNRVB state
+and its 45◦-rotated, next-nearest-neighbour analogue, the NNNRVB
+state.  (Lower panel) Magnetization data are shown, with the same
+system sizes now increasing from top to bottom.   The thick black
+lines above the grey shading are the L = ∞ extrapolation.  The mag-
+netic order for Q = (π,π) and Q = (π,0) both vanish in the small
+region between gc1  .= 0.54(1) and gc2  .= 0.5891(3).
+
+
+
+namic limit.   This result is bracketed by the energies of the
+best projected entangled pair states (PEPS) with bond dimen-
+sion D = 3 [EPEPS =−0.48612(2);  see Ref.94] and            D = 9
+[EPEPS =−0.4943(7); see Ref.75].
+   An important detail is that the optimizations are carried out
+with the bond amplitudes constrained to have x- and y-axis
+reﬂection symmetry but not necessarily 90◦ rotation symme-
+try. In the case of the checkerboard simulation, the amplitudes                      FIG. 7.    (Main panel) The knight’s move amplitude measured rel-
+nonetheless realize the full lattice symmetry under optimiza-                        ative to the nearest-neighbour bond amplitude—offset vertically by
+tion  up  to  large  values  of  the  relative  coupling.   For  small               0.05×(8−L/4) to aid viewing—decreases as a function of g. (Inset)
+lattice  sizes  L = 4,6,8,  the  symmetry  breaks  down  beyond                      The coupling strength at which h(2,1) extrapolates to zero is plotted
+values g≈ 0.51,0.55,0.57.  For all larger sizes, that point is                       against the inverse linear system size.  The point style for each sys-
+pushed well to the right of gc2. This means that, in the thermo-                     tem size matches the intercept in the main panel. The shaded region
+dynamic limit, h(r) shares a common symmetry across both                             represents the envelope containing plausible ﬁts.  We estimate that
+the staggered magnetic phase and the disordered intermediate                         the checkerboard Marshall sign rule fails at gM1  .= 0.398(4) in the
+phase. But it experiences a sudden break at the onset of stripe                      thermodynamic limit.
+                                                                                                                                                                9
+
+                                                                                   ulation in which the signs associated with the worm updates
+                                                                                   are thrown away. (See AppendixB.) Otherwise, the optimiza-
+                                                                                   tion of h(r) proceeds as before.  What we ﬁnd is a result that
+                                                                                   exactly tracks the state of lower energy produced by assum-
+                                                                                   ing one of the two static AB patterns.  The simulation ﬂows
+                                                                                   to the checkerboard for all g < gc2  and to the stripe for all
+                                                                                   g > gc2; the peak in Λ(Q) jumps discontinuously.  Obviously
+                                                                                   we should not read too much into a result that follows from an
+                                                                                   uncontrolled approximation (sampling by ignoring the signs),
+                                                                                   but it does give us a sense that the stability of the checkerboard
+                                                                                   pattern through the intermediate phase and the abrupt change
+                                                                                   in Marshall sign structure at gc2 might be genuine features of
+                                                                                   the model.
+                                                                                      The optimized state in the intermediate phase is deﬁnitely
+                                                                                   not a bond crystal.  For a given lattice, the dimer correlations
+                                                                                   are somewhat enhanced in the strongly frustrated region, but
+                                                                                   with  increasing  lattice  size  they  show  clear  convergence  to
+                                                                                   zero.   Still,  spatially resolved dimer correlations do give us
+                                                                                   important information.   One can see in Fig.9that the opti-
+                                                                                   mized state shows the same pattern of dimer correlation and
+                                                                                   anticorrelation as the NNRVB, but it decays much faster as a
+                                                                                   function of dimer separation.  The comparison is made more
+                                                                                   explicit in Fig.10, which shows correlations along a line and
+                                                                                   a stack of dimers. The functions measured are
+
+                                                                                          Cline(d) =⟨ ˆB(0,0) ˆB(d,0)⟩−⟨ ˆB(0,0)⟩⟨ ˆB(d,0)⟩,
+                                                                                        Cstack(d) =⟨ ˆB(0,0) ˆB(0,d)⟩−⟨ ˆB(0,0)⟩⟨ ˆB(0,d)⟩,       (16)
+
+                                                                                   which we have expressed in terms of the x-directed bond op-
+                                                                                   erator  ˆB(x,y) = S(x,y)· S(x+ 1,y).
+
+FIG. 8.    Schematic representation of the model’s zero temperature
+phase diagram.  Critical couplings gc1 and gc2 mark the boundaries                                          IV.     CONCLUSIONS
+of the magnetically disordered phase.  Staggered order ends with a
+continuous transition at gc1; stripe order ends with a ﬁrst-order tran-
+sition at gc2. The three diagrams on the right illustrate the optimized               We have used an optimized valence bond trial wave func-
+h(r) values at g = 0, g = 0.55, and g = 0.8.  Each circle, offset by               tion to study the square-lattice J1–J2 Heisenberg model, with
+a vector r (measured from the small cross at the centre), has an area              an eye to both mapping out the zero-temperature phase dia-
+proportional to the corresponding h(r) value.   The text on the left               gram and determining how the Marshall sign structure breaks
+describes the Marshall sign structure that predominates.                           down near the phase boundaries.  In the ﬁrst instance, we ﬁx
+                                                                                   the AB sublattice labelling to coincide with the order that ex-
+                                                                                   ists at small and large coupling. For each lattice size, the inter-
+ulations  in  which  the  Marshall  sign  structure  is  determined                mediate phase is approached in two independent simulations
+dynamically.   More  speciﬁcally,  we  want  to  verify  that  the                 (or, rather, chains of history-dependent simulations) by evolv-
+strongly ﬁrst-order transition at gc2 is not merely an artifact of                 ing  the  states  progressively  out  of  the  two  ordered  phases,
+two static, incompatible sublattice conventions colliding. And                     minimizing their energy at each step.  These simulations are
+we would like to see if any pattern other than checkerboard                        fully non-sign-problematic, since the AB pattern is ﬁxed and
+or  stripe  could  emerge  on  its  own.   If  permitted,  might  the              the bond amplitudes are restricted to be positive.
+system’s sublattice structure smoothly interpolate over some                          Finite-size  scaling  of  the  dimer  order  parameter  suggests
+range of g, with the peak in Λ(Q) migrating from (π,π) to                          that there is no long-range dimer order at any value of g. This
+(π,0)? Or perhaps with the peak in Λ(Q) broadening into in-                        is  as  expected,  since  the  trial  state  explicitly  ignores  bond-
+coherence?   We follow the procedure outlined in Sect.II D,                        bond  correlations  beyond  those  generated  by  the  hardcore
+whereby  the  sublattice  labelling  is  no  longer  ﬁxed  and  the                tiling constraint.  Measurements of the staggered magnetiza-
+worm motion itself is allowed to reconﬁgure the current AB                         tion show clear evidence of a continuous phase transition in
+pattern.  Our approach is to simulate for various g values—                        which the staggered magnetization vanishes at gc1  .= 0.54(1).
+with no daisy chaining—in each case starting from a random                         On the other edge of the intermediate phase, an energy level
+AB pattern and a random loop conﬁguration.  The bond am-                           crossing at gc2  .= 0.5891(3) results in the sudden disappear-
+plitudes are initialized with h(r) forming a broad peak around                     ance of the otherwise robust stripe magnetization. This is ac-
+r = 0 and having no zero entries.  We perform a crude sim-                         companied by the restoration of the system’s rotational sym-
+                                                                                                                                                                   10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                      FIG. 10.     Dimer correlations of the product-amplitude trial wave
+                                                                                      function  optimized  at  g = 0.58  (solid  points)  and  the  short-bond-
+                                                                                      only RVB state (open points) are compared on the L = 28 lattice.
+                                                                                      Presented are the dimer line (squares) and dimer stack (circles) cor-
+                                                                                      relation functions.  See Eq. (16) and accompanying text for deﬁni-
+                                                                                      tions.
+
+
+
+
+                                                                                      into the checkerboard pattern for all g < gc2 and the stripe for
+                                                                                      all g > gc2.  Taken together, our results point to the checker-
+                                                                                      board AB pattern being the best choice throughout the inter-
+                                                                                      mediate  phase.   Hence,  within  the  context  of  our  particular
+                                                                                      trial wave function scheme, we surmise that the state beyond
+                                                                                      gc1 is a “bosonic” spin liquid with the lowest-lying magnetic
+                                                                                      excitations at (π,π).
+
+FIG.  9.       Grid  lines  depict  the  dimer  correlations  Ci jkl =⟨(Si·              Figure8gives  a  quick  summary  of  our  results.   We  ob-
+S j)(Sk· Sl)⟩ on the nearest-neighbour links (k,l) of the square lat-                 serve that at high frustration the bond amplitudes take on a
+tice,  measured  with  respect  to  the  thick,  dark  dimer  (i, j)  at  the         highly anisotropic form. This is quite different from the long-
+centre.  The correlations are computed for the L = 28 system.  The                    bond to short-bond picture that is usually invoked. Recall that
+greyscale intensity represents correlation strength—presented as the                  Liang,  Ducot,  and Anderson studied long-range RVB states
+fourth power of (1 +  32 r3/2i j;kl)Ci jkl, where ri j;kl  is the distance mea-       on the square lattice with amplitudes h∼ r−p  that decay as
+sured  from  the  centre  of  the (i, j)  bond  to  the  centre  of  the (k,l)        a power law in the bond length r.29  In that framework,  the
+bond. Dotted lines indicate a negative (anticorrelated) value. The top                state becomes magnetically disordered when p exceeds a crit-
+panel shows results for the NNRVB state, presented for comparison’s                   ical value of 3.3,31,95,96         and the entire family of states in the
+sake. The bottom panel shows results for the energy-optimized state                   range  p > 3.3 is continuously connected to  p = ∞, which is
+at g = 0.58.  In each case, a 10× 10 section of the full valence bond                 the (short-bond-only) NNRVB. The intermediate phase state
+loop conﬁguration, obtained from a snapshot of the Monte Carlo sim-                   obtained in our simulations is of a quite different character:
+ulation, is overlaid.                                                                 (i) the state is magnetically disordered not because its bond
+                                                                                      amplitudes are uniformly short ranged but because they have
+                                                                                      become short ranged over some sufﬁciently large angular in-
+metry.   (Since the trial state is least able to describe the in-                     terval of bond orientation; (ii) its spin and dimer correlations
+termediate phase—again, because of its lack of explicit bond-                         are distinct from those of the NNRVB; and (iii) the presence
+bond correlations—we should probably view gc1  and gc2  as                            of many system-spanning bonds implies that the usual topo-
+upper  and  lower  bounds,  respectively,  on  the  true  positions                   logical invariant for short-ranged RVB states, deﬁned by the
+of the phase boundaries.)   We have also performed calcula-                           parity of bond cuts along a reference line,7,37    is almost cer-
+tions (approximate and uncontrolled, but suggestive) in which                         tainly not a good quantum number.
+no sublattice labelling is put in by hand and the AB pattern
+is allowed to emerge dynamically. We ﬁnd that, regardless of                             This  work  was  supported  by  a  Discovery  grant  from
+the initial sublattice assignment, the simulation reliably settles                    NSERC of Canada.
+                                                                                                                                                            11
+
+     Appendix A: Numerical optimization of the RVB bond                           R is a random number chosen from the uniform distribution on
+                               amplitudes                                         the interval [0,1], and k = 1,2,...,1000 counts the steps taken
+                                                                                  through the landscape.  The 1/3 power ensures that the step
+   The RVB ansatz assumes that the quantum amplitude ψ(v)                         size envelope decreases by a factor 10 over the course of 1000
+associated with each valence bond state|v⟩ is of the factoriz-                    steps. The optimization is run repeatedly with restarts for step
+able form                                                                         sizes beginning at δλ = 0.1 and reduced by successive powers
+                                                                                  of two until convergence is achieved.
+                ψ(v)≈ ∏          h(ri j)≡∏h(˜r)n(˜r;v).              (A1)            The most serious difﬁculty is that the correlation function
+                          [i, j]∈v           ˜r                                   estimates Gk(˜r) become increasingly noisy for large system
+                                                                                  sizes, to the point where the determination of sgnGk(˜r) is no
+The ﬁrst product ranges over all pairs of spins forming a sin-                    longer  reliable.   The  problem  is  most  acute  for  the  longest
+glet bond. The second ranges over the minimal set of vectors                      bonds, which appear least frequently and thus have the worst
+˜r that are inequivalent under whatever lattice symmetries have                   statistics.   (The bond amplitudes,  which represent the prob-
+been enforced. The whole-number exponent n(˜r;v) represents                       ability of a given type of bond appearing during the Monte
+how  many  times  a  bond  amplitude  h(r),  with r  symmetry-                    Carlo sampling, fall off rapidly as a function of bond length.)
+equivalent to ˜r, appears in the product for a given v.  [Hence,                     In small amounts, this noise does not interfere with the en-
+∑˜r n(˜r) = L2/2 = N, the number of bonds appearing in|v⟩.]                       ergy optimization.  It simply overlays a randomizing motion,
+   Accordingly, the energy expectation value is                                   somewhat akin to the effect of nonzero temperature in simu-
+                                                                                  lated annealing. Nonetheless, good convergence requires that
+                                                                                  the noise fall below a certain threshold (set by the depth and
+            E =⟨ψ| ˆH|ψ⟩                                                          curvature of the well in which the energy minimum sits.)  In
+                    ⟨ψ|ψ⟩   = ∑C H(C)w(C)∑C w(C) ≡⟨⟨H⟩⟩,         (A2)             practice, mitigating the noise means taking the Monte Carlo
+                                                                                  bin size large enough so that the longest bonds in the system
+where  H(C) =⟨v| ˆH|v′⟩/⟨v|v′⟩  is  the  loop  estimator  of  the                 (with  length|˜r|∼ L)  appear  often  enough  in  the  sampling.
+Hamiltonian.   The  notation⟨⟨·⟩⟩  denotes  averaging  with  re-                  This consideration sets the limit on the systems sizes we can
+spect to the Monte Carlo weight                                                   optimize.
+
+
+     w(C) =⟨v|v′⟩ψ(v)ψ(v′) =±qNl(C)∏h(˜r)n(˜r;C).       (A3)                                   Appendix B: Sign-problematic simulations
+                                                  ˜r
+Here, each conﬁguration C = (v,v′) is a superposition of two                         The energy computed by ignoring signs [i.e., by sampling
+dimer coverings, and the sum n(˜r;C)≡ n(˜r;v)+n(˜r;v′) is the                     with respect to the magnitude of Eq. (A3)] is
+combined count of  ˜r-type bonds in states|v⟩ and|v′⟩.   The
+± on the right-hand-side of Eq. (A2) acknowledges that the                                            E⋆ = ∑C H(C)|w(C)|∑C|w(C)|  ≡ JHK.                  (B1)
+conﬁguration weight may be negative if the sublattice pattern
+is not ﬁxed. By way of the identity                                               Making   the   substitution   w  =|w|sgnw,   we   can   rewrite
+                       ∂w(C)                                                      Eq. (A2) as the ratio of averages
+
+                        ∂h(˜r)  = n(˜r;C)w(C)h(˜r)      ,                       (A4)      E = ∑C H(C)|w(C)|sgnw(C)
+                                                                                                    ∑C|w(C)|sgnw(C)  ≡  JH sgnwKJsgnwK  ;          (B2)
+we  ﬁnd  that  the  downhill  direction  in  the  energy  landscape               hence, the energy discrepancy ∆E = E⋆− E takes the form of
+parameterized by{h(˜r)} is related to the energy to bond count                    a correlation function
+correlation function
+
+  Gk(˜r)≡−     ∂E                                                                             ∆E = E⋆− E =  JHK· JsgnwK− JH sgnwKJsgnwK              .        (B3)
+                ∂ logh(˜r) =⟨⟨H⟩⟩k⟨⟨n(˜r)⟩⟩k−⟨⟨Hn(˜r)⟩⟩k.   (A5)
+                                                                                     If  the  sgnw  term  ﬂuctuates  within  the  simulation  so  that
+In anticipation of Eq. (A6), we have used  ⟨⟨·⟩⟩k to denote av-                   JsgnwK≈ 0, evaluation of ∆E is impossible due to large sta-
+eraging with respect to the kth Monte Carlo bin.                                  tistical uncertainties. Despite this, the actual value of ∆E may
+   Our optimization procedure is carried out as follows.  For                     itself be small if there is only a weak correlation between the
+a given logarithmic amplitude λ (1) = logh(˜r), we generate a                     sign and the energy estimator.   Moreover, ∆E  is identically
+sequence of (not always energy-reducing) steps                                    zero if the h(r) values evolve to produce a static sublattice la-
+                                                                                  belling. So, at the very least, we can view as a rigorous result
+                                                                                  the fact that no new static pattern emerged over the course of
+                     λ (k+1) := λ (k)Rδλk1/3     sgnGk.                    (A6)   our simulations.
+                                                                                                                                                                            12
+
+
+
+
+
+
+ ∗  Electronic mail:kbeach@ualberta.ca                                                     40  A. Chubukov, Phys. Rev. B 44, 392 (1991).
+ 1  A. H. MacDonald, S. M. Girvin, and D. Yoshioka, Phys. Rev. B                           41  J. Ferrer, Phys. Rev. B 47, 8769 (1993).
+   37, 9753 (1988); Phys. Rev. B 41, 2565 (1990).                                          42  H. A. Ceccatto, C. J. Gazza, and A. E. Trumper, Phys. Rev. B 47,
+ 2  S. Fujimoto, Phys. Rev. B 72, 024429 (2005).                                               12329 (1993).
+ 3  A. L¨auchli, J. C. Domenge, C. Lhuillier, P. Sindzingre, and M.                        43  E. Dagotto and A. Moreo, Phys. Rev. Lett. 63, 2148 (1989).
+   Troyer, Phys. Rev. Lett. 95, 137206 (2005).                                             44  H. J. Schulz, T. A. L. Ziman, and D. Poilblanc, J. Phys. I France
+ 4  A. W. Sandvik, Phys. Rev. Lett. 98, 227202 (2007).                                         6, 675 (1996).
+ 5  K. S. D. Beach and A. W. Sandvik, Phys. Rev. Lett. 99, 047202                          45  J. Oitmaa and Z. Weihong, Phys. Rev. B 54, 3022 (1996).
+   (2007).                                                                                 46  R. F. Bishop, D. J. J. Farnell, and J. B. Parkinson, Phys. Rev. B
+ 6  K.  Majumdar,  D.  Furton,  and  G.  S.  Uhrig,  Phys.  Rev.  B  85,                       58, 6394 (1998).
+   144420 (2012).                                                                          47  R. R. P. Singh, Z. Weihong, C. J. Hamer, and J. Oitmaa, Phys.
+ 7  “Frustrated spin systems,”  edited by H. T. Diep editor,  (World-                          Rev. B 60, 7278 (1999).
+   Scientiﬁc, Singapore, 2005). ISBN 978-981-256-091-9                                     48  O. P. Sushkov, J. Oitmaa, and W. Zheng, Phys. Rev. B 63, 104420
+ 8  “Introduction to Frustrated Magnetism: Materials, Experiments,                             (2001).
+   Theory,” edited by C. Lacroix, P. Mendels, and F. Mila (Springer,                       49  J. Richter and J. Schulenburg, Eur. Phys. J. B 73, 117 (2010).
+   Berlin, 2011). ISBN 978-3-642-10588-3                                                   50  J. Reuther and P. W¨olﬂe, Phys. Rev. B 81, 144410 (2010).
+ 9  P. W. Anderson, Mater. Res. Bull. 8, 153 (1973).                                       51  M. P. Gelfand, R. R. P. Singh, and D. A. Huse, Phys. Rev. B 40,
+10  I. Afﬂeck and J. B. Marston, Phys. Rev. B 37, 3774 (1988).                                 10801 (1989).
+11  N. Read and S. Sachdev, Phys. Rev. Lett. 62, 1694 (1989).                              52  M. P. Gelfand, Phys. Rev. B 42, 8206 (1990).
+12  G. Misguich, C. Lhuillier, M. Mambrini, and P. Sindzingre, Eur.                        53  R.  R.  P.  Singh  and  R.  Narayanan,  Phys.  Rev.  Lett.  65,  1072
+   Phys. J. B 26, 167 (2002).                                                                  (1990).
+13  M. B. Hastings, Phys. Rev. B 69, 104431 (2004).                                        54  M. E. Zhitomirsky and K. Ueda, Phys. Rev. B 54, 9007 (1996).
+14  W. Marshall, Proc. Roy. Soc. A 48, 232 (1955).                                         55  P. W. Leung and N. W. Lam, Phys. Rev. B 53, 2213 (1996).
+15  B. B. Beard, U.-J. Wiese, Phys. Rev. Lett. 77, 5130 (1996).                            56  V. N. Kotov,  J. Oitmaa,  O. P. Sushkov,  and Z. Weihong,  Phys.
+16  O.  F.  Sylju˚asen  and  A.  W.  Sandvik,  Phys.  Rev.  E 66,  046701                      Rev. B 60, 14613 (1999).
+   (2002).                                                                                 57  V. N. Kotov and O. P. Sushkov, Phys. Rev. B 61, 11820 (2000).
+17  H. G. Evertz, Adv. Phys. 52, 1 (2003).                                                 58  L. Capriotti and S. Sorella, Phys. Rev. Lett. 84, 3173 (2000).
+18  G. Rumer, Gottingen Nachr. Tech. 1932, 377 (1932).                                     59  K. Takano,  Y. Kito,  Y.  ¯Ono,  and K. Sano,  Phys. Rev. Lett. 91,
+19  L. Pauling, J. Chem. Phys. 1, 280 (1933).                                                  197202 (2003).
+20  L. Hulth´en, Ark. Mat. Atron. Fys. 26a, 1 (1938).                                      60  M. Mambrini, A. L¨auchli, D. Poilblanc, and F. Mila, Phys. Rev.
+21  P. Fazekas and P. W. Anderson, Philos. Mag. 30, 23 (1974).                                 B 74, 144422 (2006).
+22  K. S. D. Beach and A. W. Sandvik, Nucl. Phys. B 750, 142 (2006).                       61  V. Murg, F. Verstraete, and J. I. Cirac, Phys. Rev. B 79, 195119
+23  K.  S.  D.  Beach,  M.  Mambrini,  and  F.  Alet,  Phys.  Rev.  B  77,                     (2009).
+   146401 (2008).                                                                          62  J. Reuther, P. W¨olﬂe, R. Darradi, W. Brenig, M. Arlego, and J.
+24  S. Liang, Phys. Rev. B 42, 6555 (1990); Phys. Rev. Lett. 64, 1597                          Richter, Phys. Rev. B 83, 064416 (2011).
+   (1990).                                                                                 63  J.-F. Yu and Y.-J. Kao, Phys. Rev. B 85, 094407 (2012).
+25  G. Santoro, S. Sorella, L. Guidoni, A. Parola, and E. Tosatti, Phys.                   64  L. Capriotti, F. Becca, A. Parola, and S. Sorella, Phys. Rev. Lett.
+   Rev. Lett. 83, 3065 (1999).                                                                 87, 097201 (2001).
+26  A. W. Sandvik, Phys. Rev. Lett. 95, 207203 (2005).                                     65  P. Chandra and B. Doucot, Phys. Rev. B 38, 9335 (1988).
+27  A. W. Sandvik and H. G. Evertz, Phys. Rev. B 82, 024407 (2010).                        66  F. Figueirido, A. Karlhede, S. Kivelson, S. Sondhi, M. Rocek, and
+28  A. Banerjee and K. Damle, J. Stat. Mech. P08017 (2010).                                    D. S. Rokhsar, Phys. Rev. B 41, 4619 (1990).
+29  S. Liang, B. Doucot, and P. W. Anderson, Phys. Rev. Lett. 61, 365                      67  T. Oguchi and H. Kitatani, J. Phys. Soc. Jpn. 59, 3322 (1990).
+   (1988).                                                                                 68  P. Locher, Phys. Rev. B 41, 2537 (1990).
+30  Y.-C.  Lin,  Y.  Tang,  J.  Lou,  A.  W.  Sandvik,  Phys.  Rev.  B  86,                69  H. J. Schulz and T. A. L. Ziman, Europhys. Lett. 18, 355 (1992).
+   144405 (2012).                                                                          70  Q. F. Zhong and S. Sorella, Europhys. Lett. 21, 629 (1993).
+31  K. S. D. Beach,arXiv:0707.0297.                                                        71  G.-M.  Zhang,  H.  Hu,  and  L.  Yu,  Phys.  Rev.  Lett. 91,  067201
+32  In the more familiar spin-wave language, the justiﬁcation is the                           (2003).
+   weak interaction between magnons at long range; see N. Hassel-                          72  L. Capriotti, F. Becca, A. Parola, and S. Sorella, Phys. Rev. B 67,
+   mann and P. Kopietz, Europhys. Lett. 74, 1067 (2006).                                       212402 (2003).
+33  P. Chandra, P. Coleman, and A. I. Larkin, Phys. Rev. Lett. 64, 88                      73  L. Capriotti, D. J. Scalapino, and S. R. White, Phys. Rev. Lett. 93,
+   (1990).                                                                                     177004 (2004).
+34  J. Lou and A. W. Sandvik, Phys. Rev. B 76, 104432 (2007).                              74  L. Capriotti and S. Sachdev, Phys. Rev. Lett. 93, 257206 (2004).
+35  K. S. D. Beach, Phys. Rev. B 79, 224431 (2009).                                        75  L.    Wang,     Z.-C.    Gu,     X.-G.    Wen,     and    F.    Verstraete,
+36  J. Richter, N. B. Ivanov, and K. Retzlaff, Europhys. Lett. 25, 545                         arXiv:1112.3331v2.
+   (1994).                                                                                 76  H.-C. Jiang,  H. Yao,  and L. Balents,  Phys. Rev. B 86,  024424
+37  A.  F.  Albuquerque  and  F.  Alet,  Phys.  Rev.  B  82,  180408(R)                        (2012).
+   (2010).                                                                                 77  F. Mezzacapo, Phys. Rev. B 86, 045115 (2012).
+38  Y. Tang, A. W. Sandvik, C. L. Henley, Phys. Rev. B 84, 174427                          78  A. W. Sandvik, Phys. Rev. B 85 134407 (2012).
+   (2011).                                                                                 79  M. S. Block and R. K. Kaul, Phys. Rev. B 86, 134408 (2012).
+39  A. Moreo, E. Dagotto, Th. Jolicoeur, and J. Riera, Phys. Rev. B                        80  R. K. Kaul, R. G. Melko, and A. W. Sandvik, Annu. Rev. Con-
+   42, 6283 (1990).                                                                            dens. Matter Phys. 4, 8.1–8.37 (2013).
+                                                                                                                                                                         13
+
+
+81  E. Y. Loh Jr., J. E. Gubernatis, R. T. Scalettar, S. R. White, D. J.                 89  T. Li, F. Becca, W. Hu, and S. Sorella, Phys. Rev. B 86, 075111
+   Scalapino, and R. L. Sugar, Phys. Rev. B 41, 9301 (1990).                                 (2012).
+82  J. Richter, J. Schulenburg, A. Honecker, and D. Schmalfuß, Phys.                     90  N.  Prokof’ev  and  B.  Svistunov,  Phys.  Rev.  Lett.  87,  160601
+   Rev. B 70, 174454 (2004).                                                                 (2001).
+83  H. Nakano and T. Sakai, J. Phys. Soc. Jpn. 80, 053704 (2011).                        91  A. W. Sandvik and R. Moessner, Phys. Rev. B 73, 144504 (2006).
+84  A. M. L¨auchli,  J. Sudan,  and E. S. Sørensen,  Phys. Rev. B 83,                    92  D. H. Lehmer, Proc. Sympos. Appl. Math. Combinatorial Analy-
+   212401 (2011).                                                                            sis, Amer. Math. Soc. 10, 179 (1960).
+85  A.   M.   L¨auchli   and   R.   Johanni,    Bull.   Am.   Phys.   Soc.               93  D.  E.  Knuth,  “Volume  3:   Sorting  and  Searching,”  The  Art  of
+   57, 1 (2012). [http://meetings.aps.org/link/BAPS.                                         Computer Programming,  Addison-Wesley,  p. 12,  (1973). ISBN
+   2012.MAR.H8.7]                                                                            0-201-89685-0
+86  P. W. Anderson, Science 235 1196 (1987).                                             94  L. Wang,  D. Poilblac,  Z.-C. Gu,  X.-G. Wen,  and F. Verstraete,
+87  S. Yunoki and S. Sorella, Phys. Rev. Lett. 92, 157003 (2004).                            arXiv:1112.3331v2.
+88  J. Cano and P. Fendley, Phys. Rev. Lett. 105, 067205 (2010).                         95  M. Havilio and A. Auerbach, Phys. Rev. Lett. 83, 4848 (1999).
+                                                                                         96  M. Havilio and A. Auerbach, Phys. Rev. B 62, 324 (2000).
+                                                                                                                                                   14
+
+                    n             Z         −L2C1             L2C2      L4 M2(π,π)      L4 M2(π,0)           L2|D|       L4 4D2/3
+                    0      1559232       22241280         9902080        113983488        17383424        4376064      102133760
+                    1    13008384       194568192       104726528       1117618176       139902976       28540928      645455872
+                    2    66018816       997232640       585695232       6104383488       709410816     127591424      2844606464
+                    3   223842816      3395051520     2137292800      21861335040      2381496320      389861376      8395677696
+                    4   568694016      8564477952     5689352192      57653526528      6069354496      932687872    19758309376
+                    5  1108661760    16547069952     11594661888     116342292480     11792498688     1697314816    35459866624
+                    6  1767412224    25797685248     18932629504     189239033856     18888998912     2580870144    53692563456
+                    7  2302253568    32679444480     25148850176     250229981184     24519589888     3165620224    65523884032
+                    8  2528419968    34418749440     27661209600     275349995520     27030159360     3329164288    68794482688
+                    9  2302253568    29878050816     25148850176     250229981184     24519589888     2857185280    58976903168
+                   10  1767412224    21512073216     18932629504     189239033856     18888998912     2089987072    43192369152
+                   11  1108661760    12538503168     11594661888     116342292480     11792498688     1223688192    25387999232
+                   12   568694016      5848903680     5689352192      57653526528      6069354496      594391040    12360392704
+                   13   223842816      2070282240     2137292800      21861335040      2381496320      218601472      4580990976
+                   14    66018816       528863232       585695232       6104383488       709410816       60980224     1313734656
+                   15    13008384        84836352       104726528       1117618176       139902976       11331584      254992384
+                   16      1559232         6254592        9902080        113983488        17383424        1074688       31887360
+
+TABLE I.   The integer coefﬁcients appearing as zn and on in Eq. (13) are presented for various observables.  These coefﬁcients specify the
+rational polynomials in x = h(2,1)/h(1,0) that arise from taking expectation values with respect to the product amplitude trial state on the
+square lattice of linear size L = 4.  The columns correspond to the wave function normalization, the nearest- and next-nearest-neighbour spin
+correlations, the staggered and stripe magnetization, and the columnar dimer order parameter (with measurements of both its absolute value
+and its square).

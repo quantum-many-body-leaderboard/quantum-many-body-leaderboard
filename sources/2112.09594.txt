@@ -1,0 +1,2276 @@
+Combined unitary and symmetric group approach applied to low-dimensional spin
+systems
+Werner Dobrautz,1, 2, ∗ Vamshi M. Katukuri,1 Nikolay A.
+Bogdanov,1 Daniel Kats,1 Giovanni Li Manni,1 and Ali Alavi1, 3
+1Max Planck Institute for Solid State Research, Heisenbergstr. 1, 70569 Stuttgart, Germany
+2Department of Chemistry and Chemical Engineering,
+Chalmers University of Technology, 41296 Gothenburg, Sweden
+3Dept of Chemistry, University of Cambridge, Lensﬁeld Road, Cambridge CB2 1EW, United Kingdom
+(Dated: December 20, 2021)
+A novel combined unitary and symmetric group approach is used to study the spin- 1 2 Heisen-
+berg model and related Fermionic systems in a spin-adapted representation, using a linearly-
+parameterised Ansatz for the many-body wave function. We show that a more compact ground
+state wave function representation is obtained when combining the symmetric group, Sn, in the form
+of permutations of the underlying lattice site ordering, with the cumulative spin-coupling based on
+the unitary group, U(n). In one-dimensional systems the observed compression of the wave func-
+tion is reminiscent of block-spin renormalization group approaches, and allows us to study larger
+lattices (here taken up to 80 sites) with the spin-adapted full conﬁguration interaction quantum
+Monte Carlo method, which beneﬁts from the sparsity of the Hamiltonian matrix and the corre-
+sponding sampled eigenstates that emerge from the reordering. We ﬁnd that in an optimal lattice
+ordering the conﬁguration state function with highest weight already captures with high accuracy
+the spin-spin correlation function of the exact ground state wave function. This feature is found for
+more general lattice models, such as the Hubbard model, and ab initio quantum chemical models,
+in this work exempliﬁed by a one-dimensional hydrogen chain. We also provide numerical evidence
+that the optimal lattice ordering for the unitary group approach is not generally equivalent to the
+optimal ordering obtained for methods based on matrix-product states, such as the density-matrix
+renormalization group approach.
+Keywords: Heisenberg model, Spin systems, Quantum Monte Carlo, SU(2) symmetry, Unitary Group, Sym-
+metric Group
+I. INTRODUCTION
+Symmetry is a concept of paramount importance in
+physics and chemistry. Continuous symmetries are re-
+lated to conservation laws by Noether’s theorem[1] and
+are represented by Lie groups,[2] while discrete symme-
+tries, given by an operator ˆT that commutes with the
+Hamiltonian ˆH of a system, are of special importance
+in electronic structure calculations. Since a set of com-
+muting operators can be simultaneously diagonalized,
+utilizing the eigenfunctions |Φ⟩ of the operator ˆT causes
+ˆH to have a block-diagonal structure in this basis. Com-
+mon discrete symmetries used in electronic structure cal-
+culations are the discrete translational symmetry on a
+lattice (by the use of a momentum space basis / Bloch
+functions[3]), the point-group symmetries of lattices and
+molecules (by the use of symmetry-adapted molecular
+orbitals) or conservation of the number of electron nel
+and the projection of the total spin ˆSz (by the use of
+a Slater-determinant (SD) basis with ﬁxed nel and ms).
+More elaborate symmetries, such as the global SU(2)
+spin-rotation symmetry of spin-preserving nonrelativis-
+tic Hamiltonians, necessitate a more elaborate consid-
+eration, with the unitary group approach (UGA)[4–7]
+being a notable example.
+The fundamental postulate of quantum mechanics
+which states that no observable physical quantity must
+∗ dobrautz@chalmers.se
+change after exchanging two indistinguishable particles
+leads to the concept of exchange or permutation sym-
+metry. The ﬁnite symmetric group Sn consists of all
+n! possible permutations of n objects and, following the
+spin-statistics theorem,[8] fermionic wavefunctions must
+transform as the antisymmetric irreducible representa-
+tion of Sn. Additionally, Caley’s theorem states that
+every group and thus symmetry, can be realized as a
+sub-group of a symmetric group.[9]
+In addition to the exchange of particle labels, we can
+also consider the eﬀect of exchanging orbital or lattice-
+site labels. An exchange of a pair of orbitals can be seen
+as a 180° rotation between the two orbitals, a partic-
+ularly simple unitary transformation of the underlying
+basis.[10] Unlike the exchange of particle labels, which in
+fermionic systems leads to the aforementioned antisym-
+metric representation of Sn (and trivially realised using
+Slater determinants), such exchange of orbitals leads to
+transformations that span much larger irreducible repre-
+sentations of Sn – in general the dimensions of these ir-
+reducible representations scale combinatorially with the
+number of orbitals in the problem. Therefore, diﬀer-
+ent orderings of orbitals (or lattice sites) allow to con-
+struct diﬀerent, yet equivalent Hilbert spaces. It can be
+expected that, for a particular system, an optimal per-
+mutational order can be found in which the exact (e.g.
+ground-state) wavefunction can be expressed most com-
+pactly.
+The eﬀect of permutations of orbital/site indices can
+be seen as a similarity transformation of the Hamiltonian
+with an orthogonal permutation matrix, ˆT , connecting
+arXiv:2112.09594v1  [cond-mat.str-el]  17 Dec 2021
+2
+the ordering schemes[11]
+e− ˆT ˆH e ˆT = ¯H. (1)
+There is no change of the spectrum of ¯H, but the ex-
+plicit form of ¯H in a spin-adapted basis does change,
+in contrast to a SD formulation. The inﬂuence of or-
+bital/site ordering into the structure of the wave func-
+tion was already observed in the application of the spin-
+adapted full conﬁguration interaction quantum Monte
+Carlo (GUGA-FCIQMC) method [12, 13] to lattice sys-
+tems. [14] However, the interplay between orbital type,
+ordering and the unitary group, and their eﬀects on the
+compactness of many-body wave functions was discov-
+ered in our laboratory while solving ab initio Hamiltoni-
+ans for ground and excited states of poly-nuclear tran-
+sition metal clusters, exempliﬁed by iron-sulfur clusters
+(dimers and cubanes) [15–17], and manganese-oxigen tri-
+nuclear molecular systems. [18] We found physically and
+chemically motivated molecular orbital unitary transfor-
+mations, based on localization and reordering, that yield
+an increased compactness of the ground- and excited-
+state wave functions (to the limit of single-reference wave
+functions). Moreover, this approach leads to a unique
+(quasi)-block-diagonal structure of the ab initio Hamil-
+tonian, that in practice allows state-speciﬁc optimiza-
+tions of electronic excited states. This approach is ex-
+tremely beneﬁcial for spin-adapted methods that take
+advantage of the sparseness of the wave function, includ-
+ing GUGA-FCIQMC, as the associated computational
+costs are dramatically reduced.
+In the present work we study, in spin- 1 2 Heisenberg
+systems, the combined eﬀect of the symmetric group Sn
+in the form of the permutations of orbital labels and the
+unitary group U(n) providing a spin-adapted basis. Such
+systems exhibit large quantum ﬂuctuations compared to
+aforementioned large-S problems, and therefore the ben-
+eﬁt of such transformations is not immediately obvious.
+Nevertheless we ﬁnd that optimal orderings do exist that
+both compactify the exact ground-state wavefunction
+and in addition lead to single reference mean-ﬁeld so-
+lutions whose physical properties, such as spin-spin cor-
+relation functions, are very close to the fully-correlated
+exact solutions. We will show a clear diﬀerence between
+the optimal orderings found for density matrix renor-
+malization group (DMRG) and the one for compressing
+the many-body wave function within the UGA. We ﬁnd
+that, unlike in DMRG, it is not locality and entangle-
+ment that determine the optimal ordering for the cumu-
+latively spin-coupled UGA wave function, but a mech-
+anism reminiscent of renormalization. As shown in our
+earlier investigations and in the present work, this ﬁnd-
+ing is very general, and will be shown here for to Hub-
+bard model and a chemical ab initio model, exempliﬁed
+by a chain of hydrogen atoms.
+II. THE HEISENBERG MODEL
+The Heisenberg model[19–23] describes the interaction
+of localized quantum-mechanical spins on a lattice and
+is a long-studied model, used to describe various aspects
+of magnetism in the solid state[24–35]. It is given by the
+Hamiltonian
+ˆH =
+n∑
+ij
+Jij ˆSi · ˆSj, with ˆSi = { ˆSx i , ˆSy i, ˆSz i}, (2)
+where the indices i and j run over all n lattice sites,
+Jij = Jji are the symmetric exchange constants and
+ˆSi are the quantum mechanical spin operators with the
+corresponding quantum number s ∈ { 1 2 , 1, 3 2 ,...}. In
+this work we focus on the s = 1 2 Heisenberg model with
+isotropic antiferromagnetic, Jij = J > 0, nearest neigh-
+bor (NN) interactions only, indicated by the summation
+subscript ⟨i,j⟩ in the rest of this work.
+The one-dimensional (1D) Heisenberg model with
+NN interaction is exactly solvable via the Bethe
+Ansatz[36–38], while an exact solution for higher dimen-
+sions and/or long-range interactions is still an elusive
+problem.[39] In 1D systems matrix product state (MPS)
+based methods[40–43], like the DMRG approach[44–
+46] are very successful, even with periodic boundary
+conditions[47, 48] and long range interactions, due to the
+area law entanglement[49–51], while for higher dimen-
+sions tensor network state approaches can be applied[52–
+56]. The model does not posses a sign problem[57–59] for
+unfrustrated bipartite lattices[33, 60] and thus quantum
+Monte Carlo[61–85] and more recent neural network-
+based approaches[86–96] are highly eﬀective in providing
+very accurate numerical solutions in higher dimensions.
+Due to impractical implementations, the total SU(2)
+spin symmetry of the Heisenberg model is usually not
+used in numerical approaches[39, 97], except the work
+from Flocke and Karwowski[11, 98–102] using the sym-
+metric group approach (SGA)[103–107], spin-symmetry
+adapted MPS/DMRG studies[108–116] and occasional
+ED[97, 117, 118] and real-space renormalization group
+studies[119]. Nevertheless the theoretical advantages of
+using a description conserving both total spin projection,
+ms, the total spin, S, are striking: (a) further reduction
+of the Hilbert space size (by additional block diagonal-
+ization of ˆH), (b) optimization of electronic states of de-
+sired spin, and (c) separation of nearly degenerate states
+of diﬀerent total spin.
+There are multiple ways to create a spin-adapted ba-
+sis or the so-called conﬁguration state functions (CSFs),
+see Refs. [106, 107] and references therein. One of them
+is the above mentioned SGA, which relies on the in-
+variance of the Hamiltonian with respect to permuta-
+tions of electrons, or spins in the case of the Heisenberg
+model[101], and it’s connection to the symmetric group
+Sn, being the group of all permutations of n elements.
+A diﬀerent way to construct a spin-adapted basis is the
+UGA, pioneered by Paldus [4–7] and Shavitt [120–124],
+which relies on the spin-free formulation of the electronic
+structure problem [125, 126]. Based on Shavitt’s graph-
+ical extension to UGA (GUGA), [120–124] we recently
+implemented a spin-adapted version of the FCIQMC
+method [12–14, 17, 127, 128], which we will utilize in
+this work in the study of large systems beyond the ca-
+pabilities of exact diagonalisation.
+3
+To some extent the inﬂuence of the ordering of or-
+bitals in the GUGA was already noticed at its inception
+by Shavitt[122] and Brooks and Schaefer[129, 130]. How-
+ever, this was mostly to circumvent technical limitations
+of the time and did not concern any possible eﬀect on
+the compactness of the ground state wavefunction.
+III. THE SPIN-FREE HEISENBERG MODEL
+The Heisenberg Hamiltonian, see Eq. (2), can be ex-
+pressed entirely in terms of the spin-free excitation oper-
+ators ˆEij = ∑ σ=↑,↓a† iσajσ, also called shift, replacement
+or singlet operators[105, 131–133], as follows
+ˆH = −J 2 ∑ ⟨ij⟩ ˆeij,ji − JNb 4 , (3)
+where Nb is the number of bonds in the lattice and
+ˆeij,ji = ˆEij ˆEji−δjj ˆEii. The operator ˆEij moves an elec-
+tron or spin from lattice site j to i and fulﬁlls the same
+commutation relations, [ ˆEij, ˆEkl ] = δkj ˆEil −δil ˆEkj, as
+the generators of the unitary group[132]. Flocke and
+Karwowski[11], employed the related SGA to study the
+Heisenberg model in a spin-adapted way. The anal-
+ogy between the SGA and UGA formulation of the
+Heisenberg Hamiltonian is reviewed in Appendix B.
+Eq. (3) allows us to study the Heisenberg model in a
+spin-adapted formalism via the UGA, as utilized in the
+GUGA-FCIQMC method.
+IV. SPIN EIGENFUNCTIONS AND THE
+ACTION OF PERMUTATION OPERATORS
+Given a system of n lattice sites, each associated
+with a spin- 1 2 variable, σi =↑,↓, the Hilbert space of
+2n primitive spin functions |σ1σ2...σn⟩ can be subdi-
+vided into
+( n
+(n+ms)/2
+)
+states with a ﬁxed spin polariza-
+tion ms. From this set g(n,S) =
+( n
+n/2−S
+)
+−
+( n
+n/2−S−1
+)
+spin eigenfunctions[106] with spin S and ms = S can be
+constructed. The set forms a g-dimensional irreducible
+representation of the permutational group.[134] In this
+section we outline, through some simple examples, the
+consequences of this fact, which we will later exploit
+more generally.
+Spin eigenfunctions can be constructed geneologically
+[106, 135] using the addition theorem of angular momen-
+tum. Thus an n-electron CSF with spin S can be con-
+structed from an (n−1) electron CSF with spin S± 1 2 , by
+positively or negatively spin-coupling with a spin s = 1 2 .
+A positive spin coupling ∆S = + 1 2 is denoted with a
+symbol u (up-spin) and a negative ∆S = − 1 2 with d
+(down-spin). In the GUGA method, this construction
+is carried out cumulatively, starting with a single spin,
+and adding one spin at a time, until the n-electron CSF
+is constructed. An n-electron CSF is therefore denoted
+as a string of n u’s and d’s, such as |uudd⟩. At each in-
+termediate step, say step i, a pure-spin CSF is obtained,
+with cumulative spin Si = ∑i j ∆Sj ≥ 0. This means
+that ﬁrst element of the CSF string must be a u, and at
+each step of this cumulative construction, the number of
+d’s cannot exceed that of u’s. Also, the ﬁnal cumulative
+spin Sn = S. For example, for an n = 3 system with
+S = 1 2 , there are g = 2 CSFs (|uud⟩ and |udu⟩) which
+can be constructed, from a 2-electron triplet and singlet,
+respectively:
+|uud⟩ = 1√ 6 ( 2 |↑↑↓⟩−|(↑↓ + ↓↑) ↑⟩ ) (4)
+|udu⟩ = 1√ 2 |(↑↓−↓↑) ↑⟩ (5)
+Note that, in the above, we have not explicitly labelled
+the spins: we might assume them to be in natural order
+1, 2,...,n. However, this is not necessary, and we are at
+liberty to construct the CSFs by coupling the spins in
+any order we like. To be speciﬁc, let us insert the labels
+of the sites, for example in natural order:
+|u1u2d3⟩ = 1√ 6 ( 2 |↑1↑2↓3⟩−|(↑1↓2 + ↓1↑2) ↑3⟩ ) (6)
+|u1d2u3⟩ = 1√ 2 |(↑1↓2 −↓1↑2) ↑3⟩ (7)
+Consider the action of the permutation operator P23:
+P23 |u1u2d3⟩ = |u1u3d2⟩
+= 1√ 6 ( 2 |↑1↑3↓2⟩−|(↑1↓3 + ↓1↑3) ↑2⟩ )
+= −1 2 |u1u2d3⟩ +
+√
+3
+2 |u1d2u3⟩ (8)
+P23 |u1d2u3⟩ = |u1d3u2⟩ (9)
+=
+√
+3
+2 |u1u2d3⟩ + 1 2 |u1d2u3⟩ (10)
+In this way, we generate an equivalent set of spin eigen-
+functions. However, if we consider the Heisenberg
+Hamiltonian with J = 1 for the 3-site chain with open
+boundary conditions:
+ˆH = ˆS1 · ˆS2 + ˆS2 · ˆS3. (11)
+In the natural order (1-2-3), the S = 1 2 sector of the
+Hamiltonian is represented as
+H123 = −
+(
+5
+4
+√
+3
+4√
+3
+4
+3
+4
+)
+, (12)
+while in the second order (1-3-2), it is already diagonal:
+H132 =
+(
+− 3 2 0
+0 − 1 2
+)
+. (13)
+Therefore, through a process of mere site re-ordering in
+the CSFs, we have diagonalized the Hamiltonian, mean-
+ing that a single CSF is able to fully capture the ex-
+act eigenstates of the Hamiltonian in this spin sector of
+the Hamiltonian. As the two representations of ˆH in
+Eq. (12) and Eq. (13) are related by a similarity trans-
+formation generated by the orthogonal permutation ma-
+trix connecting the ordering schemes [11], see Eq. (1),
+4
+the eigenvalues do not change, while the eigenvectors
+undergo a very advantageous compression.
+Moving to the 4-site Heisenberg chain with periodic
+boundary conditions, we ﬁnd a similar behavior. Here
+the Hamiltonian is given by:
+ˆH = ˆS1 · ˆS2 + ˆS2 · ˆS3 + ˆS3 · ˆS4 + ˆS4 · ˆS1 (14)
+The S = 0 CSF Hilbert space is still only 2 dimen-
+sional (g(4, 0) = 2), with the two states |uudd⟩ and
+|udud⟩. Employing the natural order 1-2-3-4, we obtain
+the Hamiltonian
+H1234 = −
+(
+1
+2
+√
+3
+2√
+3
+2
+3
+2
+)
+(15)
+whilst the order 1-3-2-4 yields the diagonal Hamiltonian
+H1324 = −
+(
+2 0
+0 0
+)
+, (16)
+implying once again single-CSF exact eigenstates. This
+procedure is very general and of broad applicability, as
+we have shown in Refs. [15, 16] for the general non-
+relativistic ab initio molecular Hamiltonian in the case
+of a nitrogen dimer and an iron-sulfur cubane chemical
+model system.
+It is worth noting that the 4-site chain with open
+boundary conditions is not brought into diagonal form
+by any ordering. No low-spin ground state of a Heisen-
+berg chain/ring of size n > 4 with NN interaction only
+is exactly “single reference”. Nevertheless, as we shall
+show below, the underlying site ordering largely inﬂu-
+ences the weight and nature of the most dominant CSF
+(called the “reference CSF”). It is precisely this interplay
+between permutations of site indices, represented by the
+symmetric group Sn, and the spin-adapted basis given
+by the unitary group approach, U(n), which we wish to
+study in this paper.
+We also note that Flocke and Karwowski[11] brieﬂy
+mention the eﬀect of the numbering of the lattice sites
+on the SGA in their 1997 paper. They found that the or-
+dering aﬀects the number of necessary matrix multiplica-
+tions to construct a transposition (i,j). They illustrated
+the eﬀect on a 4×2 square lattice (ladder), and although
+we focus on 1D systems in this work, we checked to
+ﬁnd that they ﬁnd a diﬀerent ordering compared to our
+case, since they were motivated to minimize the number
+of matrix multiplications to construct the transposition
+(i,j), see the Supplemental Material [136], whereas our
+motivation is to ﬁnd representations in which the exact
+wavefunctions assume maximally compact forms.
+A. Extension to larger systems
+Due to the factorial growth of the number of possi-
+ble reorderings with the system size, it is important to
+have a physically-motivated approach for the relabeling
+for larger lattices. An obvious choice for a 6-site chain
+with open boundary conditions (OBC), or ring with pe-
+riodic boundary conditions (PBC), would be a “bipar-
+TABLE I. 6-site orderings and leading CSF weights.
+CI coeﬃcient [%]
+Order Ref. CSF PBC OBC
+Natural 1-2-3-4-5-6 |u1d2u3d4u5d6⟩ 77.9 92.2
+Bipartite 1-3-5-2-4-6 |u1u3u5d2d4d6⟩ 95.7 89.9
+Compact 1-3-2-5-4-6 |u1u3d2u5d4d6⟩ 97.1 94.7
+SDs N´eel state |↑1↓2↑3↓4↑5↓6⟩ 47.9 44.9
+(1)
+ (3)
+ (2)
+ (5)
+ (4)
+ (6)
+(b)
+S
+orbital i
+(a) Weight ≈ 94.7%
+FIG. 1. Weight of leading CSF for the compact ordered 6
+site chain with OBC. The labels on the lattice sites refer to
+the order in which the spins are coupled in the GUGA CSF
+formalism. Thus, for example, the second site from left with
+label “3” is coupled in the 3rd position in the CSF.
+tite” ordering, with one possible bipartite ordering given
+by e.g. (1-3-5-2-4-6). Indeed, such a reordering, in-
+creases the weight of the most dominant CSF, given by
+|u1u3u5d2d4d6⟩ to 95.7% compared to the natural order
+reference state |u1d2u3d4u5d6⟩ with a weight of 77.9%
+for PBC. However, for OBC, this bipartite ordering ac-
+tually decreases the weight of the leading CSF to 89.9%
+compared with 92.2% for the natural ordering (see Ta-
+ble I).
+Very interestingly, we ﬁnd that there exists an even
+“more optimal” ordering, which we term compact order-
+ing, shown in Fig. 1, to be explained in the following:
+Let us take a closer look at the (1-3-2) and (1-3-2-4) or-
+derings of the 3- and 4-site lattice. The (1-3-2) ordering
+in the 3-site OBC case leads to a single-CSF doublet
+ground state, and this fact is responsible for the mas-
+sively increased weight of the leading CSF also in larger
+1D Heisenberg systems. As we are dealing with a S = 1 2
+Heisenberg model, each physical site is locally a doublet.
+Similar to renormalization group approaches[137–140],
+one can interpret that the ﬁrst three sites under the
+ordering (1-3-2) are coupled to a doublet state S = 1 2
+with the CSF |uud⟩, termed “three-site meta-spins 1 2 ”
+by Malrieu[138], and reminiscent of the block spin idea
+by Kadanoﬀ[141] (see Figure 2). To conﬁrm this, we
+measured the local spin expectation value of the ﬁrst
+three sites (described in the Appendix of Ref. [17])and
+obtained a value very close the expected value of a dou-
+blet ( 3 4 ), ⟨(ˆS1 + ˆS3 + ˆS2)2⟩≈ 0.751.
+Thus, if we interpret sites (1-3-2) now as a renormal-
+ized site 1’, we can again couple three “sites”, (1’-5-4)
+to a new doublet with index 2’, again with |u’ud⟩, where
+u’ indicates the renormalized doublet. Finally, for the
+5
+(1)
+ (3)
+ (2)
+ (5)
+ (4)
+ (6)
+↑ ↑↓ ↑↓ ↓
+(1’)
+ (5)
+ (4)
+ (6)
+↑ ↑↓ ↓
+(2’)
+ (6)
+↑ ↓
+FIG. 2. Cumulative doublet coupling of “meta-spin- 1 2 ” in
+the most compact order.
+6-site system the renormalized doublet couples to singlet
+with the remaining 6th site, yielding the total reference
+CSF as |u1u3d2u5d4d6⟩. This process is schematically
+displayed in Fig. 2 and the corresponding site ordering
+and genealogical spin-coupling of the leading CSF in the
+compact ordering are shown in Fig. 1. The weight of
+this CSF in the compact ordering is 97.1% for PBC and
+94.7% for OBC in the 6-site lattice, a much larger weight
+as compared to both the natural and bipartite orderings
+(see Table I).
+One important diﬀerence emerges from the compari-
+son of the natural ordering and the compact renormal-
+ized ordering. In the normal ordering the leading CSF
+(|ududud⟩) is such that at every second site the cumula-
+tive spin vanishes (Si = 0). The long-range spin corre-
+lation is therefore transferred to the other CSFs of the
+ground state wave function. In the compact renormal-
+ized ordering at no time S = 0 in the leading CSF (ex-
+cept for the last site for a total S = 0 state with an even
+number of sites). We describe this feature as a propagat-
+ing doublet along the chain. Thus, already the leading
+CSF carries information on the long range correlation.
+This aspect will be discussed further in the following.
+An expression for a total n-electron singlet CSF
+|u(ud)
+n−2
+2 d⟩, arising from the coupling of the propagat-
+ing doublet with the last spin, reads in second quantized
+form
+ΨS=0 n = 1√ 2 [ ψ(n−1)↑a† n↓−ψ(n−1)↓a† n↑ ] , (17)
+where a† iσ is a creation operator at (ordered) position i
+with spin σ∈{↑,↓} and ψiσ is the propagating doublet
+deﬁned by a recurrent formula
+ψiσ = Cuud σ ψ(i−2)σa† (i−1)σa† i¯σ
++ Cudu σ
+(
+ψ(i−2)σa† (i−1)¯σ + ψ(i−2)¯σa† (i−1)σ
+)
+a† iσ (18)
+with i∈{1, 3, 5,...,n− 1} and base ψ1σ = a† 1σ. The nu-
+merical coeﬃcients Cuud σ and Cudu σ are deﬁned by the
+Clebsch-Gordan coeﬃcients ⟨s1m1; s2m2 |stotmtot⟩ aris-
+TABLE II. 7-site orderings and leading CSF weights.
+CI coeﬃcient [%]
+Order Ref. CSF PBC OBC
+Natural 1-2-3-4-5-6-7 |u1d2u3d4u5d6u7⟩ 79.5 67.0
+Compact 1-3-2-5-4-7-6 |u1u3d2u5d4u7d6⟩ 88.7 94.3
+SDs “N´eel state” |↑1↓2↑3↓4↑5↑6↓7⟩ 40.5 54.4
+ing from the angular momenta addition as
+Cuud ↑ =
+⟨1
+2
+1
+2; 1 2 1 2 ⏐⏐⏐⏐11 ⟩⟨ 11; 1 2 ¯1 2 ⏐⏐⏐⏐ 1 2 1 2 ⟩ = √ 2 3,
+Cuud ↓ =
+⟨1
+2
+¯1
+2; 1 2 ¯1 2 ⏐⏐⏐⏐1¯1 ⟩⟨ 1¯1; 1 2 1 2 ⏐⏐⏐⏐ 1 2 ¯1 2 ⟩ = − √ 2 3 (19)
+and
+Cudu ↑ =
+⟨1
+2
+1
+2; 1 2 ¯1 2 ⏐⏐⏐⏐10 ⟩⟨ 10; 1 2 1 2 ⏐⏐⏐⏐ 1 2 1 2 ⟩ = − √ 1 6,
+Cudu ↓ =
+⟨1
+2
+¯1
+2; 1 2 1 2 ⏐⏐⏐⏐10 ⟩⟨ 10; 1 2 ¯1 2 ⏐⏐⏐⏐ 1 2 ¯1 2 ⟩ = √ 1 6 . (20)
+One could also think about separate coupling of sites (1-
+3-2) and (6-5-4) to two doublet states, and a consequent
+coupling of the two doublet states to an overall singlet, as
+described in Ref. [138]. Interestingly, for the 6-site ring,
+both these approaches are identical and lead exactly to
+the same Hamiltonian representation. However, as our
+ultimate goal is to study these systems with GUGA-
+FCIQMC method, we focus on the cumulative approach
+here.
+With Eq. (17) and(18), the described ordering is easy
+to generalize to larger lattice sites. Moreover, it is not
+restricted to a bipartite lattice with an even number
+of sites, but is also applicable to inherently frustrated
+systems with an odd number of sites, as shown for the
+weights of the leading CSFs for a 7-site lattice with PBCs
+in Table II.
+B. Exhaustive search study
+We conﬁrmed our renormalization-group
+motivated[138, 139] Ansatz, described above, by
+considering all n! possible permutations of site labels.
+For all these permutations we exactly diagonalized the
+corresponding Heisenberg Hamiltonian and investigated
+what the highest weighted CSF in the ground state is.
+Due to the rather small Hilbert space size, we were able
+to exhaustively search the full n-factorial permutational
+space up to 10 site systems and conﬁrm that this com-
+pact ordering holds for these system sizes. The optimal
+ordering for a 10 site system is (1-3-2-5-4-7-6-9-8-10)
+and the dominant CSF is |u1u3d2u5d4u7d6u9d8d10⟩
+with a 90.3% weight, which again reﬂects the coupling
+of three consecutive sites to a doublet in an iterative
+way, as depicted in Fig. 2.
+For systems larger than 10 sites the combinatorial
+6
+0 25 50 75 100
+Permutations
+−2.5
+−2.0
+−1.5
+−1.0
+Energy | J
+Leading CSF energies
+Natural order
+Bipartite order
+SD N´eel state energy
+GS energy
+0 25 50 75 100
+Permutations
+0.6
+0.7
+0.8
+0.9
+1.0
+Weight |c0|
+Leading CSF weight
+Natural order
+Bipartite order
+(a)
+(b)
+Compact order
+FIG. 3. (a) Lowest single CSF energies and (b) corresponding
+weight |c0| for the 6-site ring as a function of permutations.
+growth of permutations (10! = 3628800 already) pre-
+vents an exhaustive search. At the same time obtaining
+the highest weighted CSF requires a diagonalization of
+the Hamiltonian, which also is not a feasible route to
+scale to bigger problems. For this reason we investigated
+possible cheaper indicators of an optimal ordering and
+the corresponding leading CSF for system sizes up to
+10 sites. For the spin- 1 2 Heisenberg model with nearest
+neighbor interaction the diagonal matrix elements are an
+indicator for the optimal ordering. Fig. 3 shows the di-
+agonal matrix elements of the highest-weighted CSF as
+a function of the possible non-cyclic permutations (only
+the ﬁrst 100 are shown for clarity) of a 6-site ring. The
+ﬁrst 4 data points correspond to 4 equivalent compact
+orderings, followed by 12 equivalent bipartite orderings
+of the site labels. The ﬁgure also shows the single CSF
+energies of the natural ordering and the diagonal ele-
+ment of a N´eel state in a SD basis. One can see there is
+a stark decrease of the diagonal matrix elements in the
+compact ordering, which is already quite close to the
+ground state energy of this system. Thus, a cheaper op-
+tion to ﬁnd the most compact representation, other than
+diagonalization of the full Hamiltonian, is to minimize
+the diagonal matrix element over the space of possible
+permutations
+min
+Sn
+min
+µ
+⟨µ|H|µ⟩. (21)
+In the GUGA-Heisenberg model the single CSF energies
+are given by the diagonal exchange contributions[12, 14,
+121]:
+⟨µ| ˆH|µ⟩∼ 1 2 ∑ j>i JijXij(µ), Jij = { J for NN, 0 else, (22)
+where Xij(µ) is a CSF dependent quantity and Jij
+is non-zero for NN sites i and j depending on the
+chosen ordering. For NN interaction only, the task
+to minimize Eq. (22) for a given CSF |µ⟩ is equiv-
+alent to the traveling salesman problem (TSP)[142]
+(after scaling the possibly negative Xij(µ) to posi-
+tive quantities). This can best be seen when formu-
+lating the TSP as a integer linear program[143, 144]
+in the Miller-Tucker-Zemlin[145] or Dantzig-Fulkerson-
+Johnson formulation[146]. For more general Heisenberg
+(higher dimension, longer and anisotropic interactions),
+or even ab initio models, the minimization of the cor-
+responding Eq. (22) can be mapped to more general
+quadratic assignment problem[147].
+Both quantities Xij(µ) and Jij can be expressed in
+matrix form, where the task is to construct an ordering
+of the 1D system, which changes Jij to give the lowest
+possible diagonal matrix element, according to Eq. (22).
+Fig. 4 shows Xij(µ) for (a) |ududud⟩ with the original/-
+natural ordering (1-2-3-4-5-6), (b) |uuuddd⟩ with the
+bipartite ordering (1-4-2-5-3-6) and (c) |uududd⟩ with
+the compact ordering (1-3-2-5-4-6). The optimal Jij
+and thus orderings, which minimize the diagonal ma-
+trix element, Eq. (22), are indicated by the red squares,
+which act as a “mask” and determine which Xij ele-
+ments contribute to the sum in Eq. (22) (indicated by
+a red background color in Fig. 4). The direct rela-
+tion between the lowest diagonal matrix element cor-
+responding to the highest weight in the ground state
+wavefunction can be used to implement eﬃcient approx-
+imate solvers to ﬁnd the optimal permutation and con-
+ﬁrm our assumed renormalization structure. We imple-
+mented a simulated annealing[148–152] minimizer with
+2-[153, 154] and 3-opt modiﬁcations[155] based on the
+Lin-Kernigham heuristic[156] to ﬁnd the optimal order-
+ing for a given CSF. Additionally, the mapping to the
+TSP allowed us to ﬁnd the optimal ordering with a state-
+of-the-art solver by Helsgaun[157, 158] (see the Supple-
+mental Material for sample input ﬁles[136]).
+To deal with the exponentially growing Hilbert space
+with increasing system size we combined our excitation
+generation routines of FCIQMC to stochastically sug-
+gest new states, |ν⟩ for a given CSF, |µ⟩. With this
+approach we were able to conﬁrm our renormalized or-
+dering Ansatz for system sizes up to n = 20 (where we
+were still able to enumerate the whole Hilbert space),
+which gives us great conﬁdence that this is not a result
+restricted to small system sizes. More details on our sim-
+ulated annealing approach can be found in Appendix C.
+C. Spin-spin correlation functions
+In addition to the renormalization behavior, another
+physical motivation can be drawn for the dominant CSF
+in the optimal ordering: it shows a spin-spin correlation
+function similar to the exact ground state wave function.
+This is possible, since a CSF, |µ⟩, consists of a linear
+combination of SDs[122, 159–161], {|I⟩}, (see Supple-
+7
+-3
+-3
+-3
+-3
+-3
+-3
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0-1.7
+-1.7
+-1.7
+1
+1
+-1.7
+-1.7
+-1.7
+1
+1
+-1.7
+-1.7
+-1.7
+1
+1
+1
+1
+-1.7
+-1.7
+-1.7
+1
+1
+-1.7
+-1.7
+-1.7
+1
+1
+-1.7
+-1.7
+-1.7
+-1.3
+-1.3
+0.67
+-2
+1
+0
+-1.3
+-1.3
+0.67
+-2
+1
+0
+0
+0
+0
+00.67
+0.67
+-0.33
+-2
+-2
+-2
+-2
+-0.33
+0.67
+0.67
+1
+-2
+0.67
+-1.3
+-1.3
+1
+-2
+0.67
+-1.3
+-1.3
+(a) Xij (∣d⟩ = ∣ududud⟩)
+Jij order = (1-2-3-4-5-6)
+(b) Xij (∣d⟩ = ∣uuuddd⟩)
+Jij order = (1-3-5-2-4-6)
+(c) Xij (∣d⟩ = ∣uududd⟩)
+Jij order = (1-3-2-5-4-6)
+FIG. 4. Exchange matrix elements, Xij, for the 6 site chain reference CSFs: (a) |ududud⟩ (natural), (b) |uuuddd⟩ (bipartite)
+and (c) |uududd⟩ (compact), with the respective order in parenthesis. The non-zero Jij values, due to the corresponding
+orderings are indicated by the black rectangles. They act as a “mask” in the product XijJij, see Eq. (22), and for a given
+CSF, the “optimal” lattice ordering yields the lowest possible diagonal matrix element, Eq. (22).
+mental Material [136] for examples)
+|µ⟩ =
+∑
+I
+cI |I⟩, (23)
+and thus can yield non-trivial spin-spin correlation func-
+tions, even for a single CSF. Fig. 5 shows three spin-spin
+correlation functions ⟨ ˆSz j · ˆSz x⟩, with j = 1, 5 and j = 10
+for a 10 site Heisenberg chain with OBC, for the diﬀerent
+lattice orderings considered in this work compared with
+the exact result. Both the natural and bipartite single
+CSF spin-correlation function show a rather trivial be-
+havior. The former characterized by a quickly vanishing
+spin-spin correlation function already after the ﬁrst NN,
+and the latter exhibiting a alternating uniform corre-
+lation function. In the case of the natural order lead-
+ing CSF, |u1d2u3d4u5d6u7d8u9d10⟩, this behavior stems
+from the above mentioned vanishing intermediate spin,
+Si = 0, at every other lattice site. On the contrary,
+already the leading CSF in the compact ordering car-
+ries information of the long-range spin-correlation and
+exhibits a spin-correlation function that resembles the
+exact ⟨ ˆSz j · ˆSz x⟩.
+We extended this study to larger lattices, as shown
+in Fig. 6a, where we ﬁnd that for odd- and even lat-
+tice spacings the spin-correlation function of the com-
+pact reference CSF is exactly described by an exponen-
+tial ﬁt ⟨ ˆSz 1 ·Sz x⟩ = a· e−bx for x even/odd (green and
+red dashed lines in Fig. 6a). The values of the ﬁt are
+given by aeven = 0.153 and beven = 0.203 for even (ex-
+cluding the ﬁrst ⟨Sz 1 ·Sz 1 ⟩ data point) and aodd = −1/4
+and bodd = 0.203 for odd lattice spacings. The exact
+and compact-reference-CSF spin-spin correlation func-
+tions for a 30-site lattice with OBC are shown in Fig. 6b,
+which shows that the single CSF results mimic the exact
+result even for large lattice sizes. However, the short-
+range behavior of the exact spin-spin correlation func-
+tion follows a power law decay[39], ⟨ ˆSz 1 · ˆSz x⟩∼a·xb, with
+ae = 0.133 and be = −0.969 for even and ao = −0.218
+and bo = −1.049 for odd lattice spacings in the 30-site
+case, see Fig. 6c.
+Using the method of generating functions, Sato et
+al.[163] found the exact thermodynamic limit results for
+⟨Sz 1 ·Sz r⟩ up to r = 7, which are shown in Table III along
+TABLE III. Exact thermodynamic limit spin-spin correlation
+functions, ⟨Sz jSz j+k⟩[163], 30-site exact diagonalization (ED)
+and single CSF results.
+k Compact CSF Exact OBC n = 30 Exact TDL[163]
+1 -0.166667 -0.2174740 -0.1477157
+2 0.083333 0.0664877 0.0606798
+3 -0.111111 -0.0722632 -0.0502486
+4 0.055556 0.0370753 0.0346528
+5 -0.074074 -0.0417185 -0.0308904
+6 0.037037 0.0251398 0.0244467
+7 -0.049383 -0.0286345 -0.0224982
+the single CSF and exact diagonalization (ED) results of
+30 sites with OBC. Based on the entanglement pertur-
+bation theory (EPT) approach, Wang and Chung[164],
+derived a relation of A(r) = −0.1473r−0.9604 with an er-
+ror of 0.1% for the odd separations, which also ﬁts the
+even sites with an opposite sign. Based on a bosoniza-
+tion approach, Hikihara and Furusaki[165] ﬁnd a critial
+exponent b = −1. We ﬁtted a power law behavior to
+the available TDL data[163], see Fig. 7, and gathered
+the resulting parameters a and b in Table IV, along with
+the data obtained based on the compact single CSF and
+30-site ED results with OBC. Even though the spin-spin
+correlation function based on the leading CSF of the
+compact ordering is exponentially decaying, as shown
+in Fig. 6a, the short-range behavior, ⟨ ˆSz j · ˆSz j+1⟩ – es-
+pecially for even lattice spacings – is quite close to the
+exact TDL data, as shown in Fig. 7.
+For this reason we also ﬁtted the spin-spin correlation
+function obtained from the compact-order leading CSF
+with a power law, a·xb, and gathered the results in Ta-
+ble IV. The number of sites in Table IV indicate how
+many data points of ⟨ ˆSz i · ˆSz i+j⟩ were taken into account
+for the ﬁtting. Using only the ﬁrst 18 lattices yields a
+critical exponent beven = −0.979 very close to the EPT
+result by Wang and Chung. Increasing the considered
+number of sites to 96, the critical exponent for even lat-
+tice separations overestimates the corresponding refer-
+ence results, but bodd comes closer. The fact that the
+spin-spin correlation function obtained by a single CSF
+8
+2 4 6 8 10
+Site i
+−0.2
+0.0
+0.2
+⟨Sz 1 · Sz i ⟩
+Exact
+Natural
+Bipartite
+Compact
+2 4 6 8 10
+Site i
+−0.2
+0.0
+0.2
+⟨Sz 5 · Sz i ⟩
+2 4 6 8 10
+Site i
+−0.2
+0.0
+0.2
+⟨Sz 10 · Sz i ⟩
+Exact
+Natural
+Bipartite
+Compact
+(a) (b) (c)
+FIG. 5. (a) ⟨Sz 1 ·Sz x⟩, (b) ⟨Sz 5 ·Sz x⟩ and (c) ⟨Sz 10 ·Sz x⟩ exact and single-CSF spin-spin correlation functions for the 10 site
+chain with OBC.
+0 10 20 30
+Site i
+−0.2
+0.0
+0.2
+⟨Sz 1 · Sz i ⟩
+a · e−b·x
+36 sites
+16 sites
+Even
+Odd
+(a)
+0 5 10 15
+Site i
+−0.2
+0.0
+0.2
+⟨Sz 1 · Sz i ⟩
+Compact
+Exact
+100 101
+Site i
+10−2
+10−1
+|⟨Sz 1 · Sz i ⟩|
+a · xb
+Even
+Odd (b) (c)
+FIG. 6. (a) Single CSF spin-spin correlation function for the compact ordering vs. chain size and an exponential ﬁt to the
+even (green dashed line) and odd spin-spin correlation (red dashed line) for the 36-site single CSF in the compact order,
+with aeven = 0.153,beven = 0.203,aodd = −0.25 and bodd = 0.203. (b) OBC Single CSF spin-spin correlation function for the
+compact ordering compared with exact results obtained with the HΦ software package[162] for 30 sites. (c) Power ﬁt to the
+even and odd spin-spin correlation for the 30-site exact spin-spin correlation function displayed on a double logarithmic scale,
+with aeven = 0.133,beven = −0.969,aodd = −0.218 and bodd = −1.049.
+2 4 6 8
+Site i
+−0.2
+−0.1
+0.0
+0.1
+0.2
+0.3
+⟨Sz 1 · Sz i ⟩
+Compact
+ED n = 30
+TDL
+TDL - a · xb
+Comp. - a · eb·x
+FIG. 7. Analytic TDL spin-spin correlation function[163]
+with power law ﬁts (solid lines) for even and odd lattice
+sites, with aeven = 0.107, beven = −0.820, aodd = −0.148
+and bodd = −0.975, compact single CSF spin-spin correlation
+function with exponential ﬁt (dashed lines) and n = 30 exact
+results (ED) with OBC[162].
+is so close to exact many-body results is striking.
+V. GUGA-FCIQMC CALCULATIONS
+In this section we study the scaling of the (increased)
+weight of the leading CSF for larger lattice sizes and
+TABLE IV. Fit of ⟨Sz 0 ·Sz r⟩ to a·xb for odd and even lattice
+sites.
+Method Compact CSF ED OBC EPT[164] TDL[163]
+# sites 18 96 30 ∞ 7
+aeven 0.174 0.201 0.133 – 0.107
+beven -0.979 -1.147 -0.969 -0.9604 -0.820
+Err[%] 0.3 0.3 0.1 0.1 0.0
+aodd -0.178 -0.183 -0.218 -0.1473 -0.148
+bodd -0.726 -0.880 -1.049 -0.9604 -0.975
+Err[%] 0.8 0.7 0.1 0.1 0.0
+the eﬀect it has on GUGA-FCIQMC calculations, as the
+method usually beneﬁts from a “more single reference
+and sparse” character of the sampled wavefunction. De-
+tails on the GUGA-FCIQMC method can be found in
+Appendix D and Refs. [12, 13] and computational details
+and sample input ﬁles can be found in the Supplemental
+Material[136].
+As we have identiﬁed the single CSF energy as a good
+indicator for a more optimal ordering, we show it for
+the diﬀerent orderings in Fig. 8a compared to the exact
+energy of the Heisenberg model, obtained with the HΦ
+software package[162], with OBC as a function of the
+number of sites. It can be seen that the single CSF
+energy in the compact ordering is closest and in fact
+9
+20 40 60
+Number of sites L
+−0.45
+−0.40
+−0.35
+−0.30
+−0.25
+E / L | J
+Natural
+Bipartite
+Compact
+SDs
+Exact
+1/12
+1/16
+1/20
+1/24
+1/30
+1/36
+1/48
+1/80
+1/200
+1 / L
+0.0
+0.5
+1.0
+|c0|
+(a)
+(b)
+FIG. 8. (a) Open BC single CSF energies per site of diﬀer-
+ent orderings vs. the number of sites compared with exact
+Bethe Ansatz[166] and ED results, obtained with HΦ[162].
+(b) Open BC weights of the leading CSFs of diﬀerent order-
+ings vs. the inverse lattice size.
+almost parallel to the exact energy.
+In Fig. 8b we show the weights of the leading CSF, |c0|,
+obtained from GUGA-FCIQMC calculations for the dif-
+ferent orderings as a function of the inverse lattice size,
+1/L, with OBC. The eﬀect that the weight of the lead-
+ing CSF in the compact ordering is substantially larger
+compared to the other orderings becomes even more pro-
+nounced for larger lattices. This increased weight has a
+very beneﬁcial inﬂuence on the convergence of GUGA-
+FCIQMC calculation for ﬁnite lattices. To demonstrate
+this, Fig. 9 shows the energy diﬀerence to numerically ex-
+act DMRG results, obtained with BLOCK[108, 167–169],
+for the (a) 20- and (b) 30-site Heisenberg model with
+OBC for the compact and natural ordering and a SD-
+based calculations as a function of the number of walk-
+ers, Nw.
+Using the spin-adapted GUGA-FCIQMC calculation
+with the natural ordering is an order of magnitude more
+accurate for a given number of walkers Nw compared
+to the standard SD-based implementation. In addition,
+using the compact ordering yields an additional order of
+magnitude in accuracy. As we show below, the increased
+weight of the leading CSF induced by site reordering in
+the GUGA-scheme is not restricted to the Heisenberg
+model.
+A. Extension to Hubbard and ab initio models.
+Here we extend our study from a pure spin-model to
+Fermionic problems in form of the Hubbard model and
+to ab initio Hamiltonians in form of chains of equally
+spaced hydrogen atoms. This entails a much larger
+103 104 105 106
+Nw
+10−7
+10−6
+10−5
+10−4
+10−3
+10−2
+10−1
+∆E/L | J
+Compact
+Natural
+SDs
+104 105 106
+Nw
+10−6
+10−5
+10−4
+10−3
+10−2
+∆E/L | J
+Compact
+Natural
+SDs
+(a) (b)
+FIG. 9. Diﬀerence of GUGA-FCIQMC energy per site re-
+sults compared to ED results[162] of the 20- (a) and 30-site
+(b) 1D Heisenberg model with open boundary conditions for
+diﬀerent orderings (natural and compact) and a SD-based
+results (SDs) versus the number of walkers Nw.
+TABLE V. Weight of the leading CSF [%] for the Heisenberg,
+Hubbard and Hydrogen chains with OBC for the natural and
+compact ordering.
+Order Heisenberg Hubbard Hydrogen
+# sites 20 30 10 20 30 10 20 30
+Compact 85.4 79.0 87.3 77.1 68.4 74.0 54.9 46.8
+Natural 60.2 43.0 78.9 54.7 43.3 67.2 41.3 36.1
+Hilbert space size, as the orbitals/sites can also be empty
+or doubly occupied. To stay as close as possible to our
+Heisenberg study above, we choose the parameters of
+the models in such a way (localized bases, large U/t and
+hydrogen atom separation) so that the ground states are
+dominated by states with entirely singly-occupied/open-
+shell orbitals.
+Fig. 10a-c shows the diﬀerence of GUGA-FCIQMC
+energy per site results compared to numerically exact
+DMRG results[108, 167–169] for the 10-, 20- and 30-
+site Hubbard model with U/t = 16 and OBC. Similar to
+the Heisenberg results, using a spin-adapted formulation
+and the compact ordering yields an order of magnitude
+more accurate results compared to a SD based calcula-
+tion. Albeit not as drastic as for the Heisenberg model,
+also the weight of the leading CSF, |c0|, is substantially
+increased for the Hubbard model calculations, as shown
+in Table V.
+As an example of an ab initio model system, we
+study 1D hydrogen chains, recently studied to bench-
+mark various computational physics and chemistry
+approaches[170, 171]. Fig. 11a-c shows the diﬀerence of
+GUGA-FCIQMC energy per site results compared to nu-
+merically exact DMRG calculations[108, 167–169] for a
+10-, 20- and 30-site hydrogen chain in a STO-3g basis set
+for the diﬀerent orderings and SD-based calculations as
+a function of the number of walkers. The inter-hydrogen
+separation was 3.6 ˚A and we used localized orbitals. The
+results are very similar to the Heisenberg and Hubbard
+model discussed above, where again, performing spin-
+adapted calculations with a compact ordering yields re-
+sults an order of magnitude more accurate for a given
+number of walkers compared to the standard SD-based
+FCIQMC method. In addition the compact ordering in-
+10
+103 104 105
+Nw
+10−3
+10−5
+10−7
+∆E/L | t
+Compact
+Natural
+SDs
+104 105 106 107
+Nw
+10−2
+10−4
+10−6
+∆E/L | t
+Compact
+Natural
+SDs
+104 105 106 107
+Nw
+10−2
+10−3
+10−4
+∆E/L | t
+Compact
+Natural
+SDs
+(a) (b) (c)
+FIG. 10. Diﬀerence of GUGA-FCIQMC energy per site results compared to M = 500 DMRG reference results[108, 167–169]
+of the 10- (a), 20- (b) and 30-site (c) 1D Hubbard model with open boundary conditions for diﬀerent orderings (natural and
+compact) and SD-based results (SDs) versus the number of walkers Nw.
+creases the weight of the leading CSF compared to the
+natural ordering, as shown in Table V.
+B. Comparison with DMRG reordering
+It is well known that orbital reordering is crucial in
+DMRG. However, as discussed in our earlier works [15,
+16] the reordering we seek in the context of spin cou-
+plings diﬀers from the one in DMRG, both in motivation
+and in aim. In the context of DMRG, site reordering is
+very important for convergence with respect to the bond
+dimension (M), and relies on concepts of entanglement
+and quantum (mutual) information [167–169, 172–178].
+Our reordering schemes are strictly motivated by the in-
+trinsic mechanisms of the cumulative spin couplings and
+aim at the compression of wave functions expanded in
+CSFs. The former is bound to the concept of locality,
+while our reordering is non-local.
+In this section we provide a numerical proof that the
+best reordering in GUGA is not necessarily the best in
+DMRG, by analyzing the DMRG convergence using the
+natural and the optimal ordering for a chain of 30 hydro-
+gen atoms. We used the BLOCK DMRG code[108, 167–
+169], which is able to use SU(2) symmetry and allows
+user-deﬁned orbital orderings. We used the standard
+Fiedler algorithm [176, 179–181] to ﬁnd the optimal or-
+der for the DMRG calculation, which yielded the natural
+order as a result. (Computational details and sample in-
+put ﬁles can be found in the Supplemental Material[136])
+We then compared results obtained with the natural/-
+Fiedler ordering and our “optimal” compact ordering
+with and without SU(2) conservation. As a reference we
+used a well-converged M = 400 result using SU(2) and
+natural ordering. Fig. 12 shows the results of this study.
+A one-dimensional hydrogen chain, with a large atom
+separation of 3.6˚A, is an optimal case for a MPS based
+algorithm like DMRG. This is reﬂected in the incred-
+ibly fast convergence of the natural ordered SU(2) re-
+sults with a matrix dimension of M = 100. Similar to
+the GUGA-FCIQMC results, making use of the inherent
+SU(2) symmetry is very beneﬁcial for the DMRG con-
+vergence. However, the 30-site hydrogen results indeed
+show a diﬀerence between the natural and the compact
+ordering scheme. While the natural order results with
+SU(2) symmetry (blue circles) are already converged for
+M = 100, the compact ordering scheme, which intro-
+duces some long range interactions, requires a matrix
+dimension of M = 400 to converge to similar levels of
+accuracy (< 10−2 mH).
+This demonstrates that the optimal ordering scheme
+for the GUGA framework diﬀers from the DMRG one.
+While the latter is based on locality and entanglement
+arguments, the cumulative spin-coupling in the GUGA
+enables the inclusion of renormalization-group concepts
+to render the description of strongly-correlated many-
+body systems more compact (a non-local concept).
+VI. CONCLUSION
+In this work we demonstrate a novel combined sym-
+metric and unitary group approach, applied to the one-
+dimensional spin- 1 2 Heisenberg model, which yields a
+more compact ground state wave function. We ﬁnd that
+a speciﬁc ordering of the underlying lattice sites, gov-
+erned by the symmetric group, Sn, combined with the
+cumulative spin-coupling of the unitary group approach,
+U(n), resembles a block-spin/real-space renormalization
+group. This induces a more compact description of the
+ground state where the most important CSF has a much
+higher weight than in the natural order. We derive an
+analytic formula for this compact CSF for the 1D Heisen-
+berg model, and ﬁnd a general description of this com-
+pact ordering which is easily applicable to 1D lattices
+of arbitrary size. We ﬁnd that this state, up to lead-
+ing order, already captures with high accuracy the spin-
+spin correlation behavior of the exact ground state wave
+function. A more compact ground state facilitates spin-
+adapted GUGA-FCIQMC calculations for larger lattice
+sites. We compare this found compact ordering to opti-
+mal ordering for DMRG calculations based on quantum
+mutual information, and ﬁnd that they diﬀer. Finally,
+we show that this concept also applies for more gen-
+eral lattice models, like the Hubbard model, and even
+to ab initio quantum chemical systems, in form of one-
+dimensional hydrogen chains. In future work we will in-
+vestigate the utility of this combined spin-adapted uni-
+tary and symmetric group approach in more complex
+11
+104 105 106
+Nw
+10−1
+10−3
+10−5
+∆E/L | mH
+Compact
+Natural
+SDs
+104 105 106 107
+Nw
+100
+10−1
+10−2
+∆E/L | mH
+Compact
+Natural
+SDs
+104 105105 106 107
+Nw
+101
+100
+10−1
+∆E/L | mH
+Compact
+Natural
+SDs
+(a) (b) (c)
+FIG. 11. Energy diﬀerence per site to the M = 500 DMRG reference results of the 10- (a), 20- (b) and 30-site (c) hydrogen
+chain in a minimal basis for diﬀerent orderings (natural and compact) and SD-based results (SDs) versus the number of
+walkers Nw.
+50100 200 400 600 800
+M
+10−3
+10−2
+10−1
+100
+101
+|E − E0| | mH
+Natural – SU(2)
+Compact – SU(2)
+Natural – Non SU(2)
+Compact – Non SU(2)
+FIG. 12. 30-site hydrogen chain DMRG energy diﬀerence to
+M = 500 Fiedler (natural order) reference result for diﬀer-
+ent orbital ordering with and without spin-adaptation versus
+matrix dimension M.
+systems, including frustrated spin systems.
+ACKNOWLEDGMENTS
+The authors gratefully acknowledge the support of the
+Max Planck Society.
+APPENDIX
+Appendix A: The spin-free formulation of the
+Heisenberg model
+Expressing the local spin operators as[6]
+ˆSk i = 1 2 ∑ µ,ν=↑,↓ σk µ,νa† i,µaiν, (A1)
+with the Pauli matrices[182]
+σx =
+(
+0 1
+1 0
+)
+, σy =
+(
+0 −i
+i 0
+)
+, σz =
+(
+1 0
+0 −1
+)
+(A2)
+and the fermionic creation (annihilation) operators, a(†) i,µ
+of electrons with spin µ in spatial orbital i. This results
+in the explicit expressions
+ˆSx i = 1 2 ( a† i↑ai↓ + a† i↓ai↑ ) , (A3)
+ˆSy i = i 2 ( a† i↓ai↑−a† i↑ai↓ ) , (A4)
+ˆSz i = 1 2 (ni↑−ni↓) , (A5)
+where niµ = a† iµaiµ is the fermionic number operator of
+orbital i and spin µ. If we express ˆSi · ˆSj as
+ˆSi · ˆSj = ˆSz i · ˆSz j + ˆSx i · ˆSx j + ˆSy i · ˆSy j (A6)
+and consequently the individual terms as
+ˆSz i · ˆSz j =1 4 (ni↑−ni↓) (nj↑−nj↓) , (A7)
+ˆSx i · ˆSx j =1 4 ( a† i↑ai↓ + a† i↓ai↑ )( a† j↑aj↓ + a† j↑aj↓ )
+=1 4 ( a† i↑ai↓a† j↑aj↓ + a† i↑ai↓a† j↓aj↑
++ a† i↓ai↑a† j↑aj↓ + a† i↓ai↑a† j↓aj↑
+)
+, (A8)
+ˆSy i · ˆSy j = − 1 4 ( a† i↓ai↑−a† i↑ai↓ )( a† j↓aj↑−a† j↑aj↓ )
+=1 4 ( −a† i↓ai↑a† j↓aj↑ + a† i↓ai↑a† j↑aj↓
++ a† i↑ai↓a† j↓aj↑−a† i↑ai↓a† j↑aj↓
+)
+, (A9)
+we can combine the x and y terms as
+ˆSx i · ˆSx j + ˆSy i · ˆSy j =1 2 ( a† i↑ai↓a† j↓aj↑ + a† i↓ai↑a† j↑aj↓ )
+=1 2 ∑ σ a† iσai¯σa† j¯σajσ. (A10)
+For i⁄= j we can transform Eq. (A10) to
+ˆSx i · ˆSx j + ˆSy i · ˆSy j = −1 2 ∑ σ a† iσajσa† j¯σai¯σ = Aij. (A11)
+12
+With the spin-free excitation operators, ˆEij =∑
+σ=↑,↓a† iσajσ and i⁄= j we can observe
+ˆEij ˆEji =
+(∑
+σ
+a† iσajσ
+)(∑
+τ
+a† jτaiτ
+)
+=
+∑
+σ
+a† iσajσa† j¯σai¯σ
+/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+−2Aij
++
+∑
+σ
+a† iσajσa† jσaiσ
+/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+niσ(1−njσ)
+= − 2Aij +
+∑
+σ
+niσ −
+∑
+σ
+niσnjσ
+= − 2Aij + ˆEii − ∑
+σ
+niσnjσ, (A12)
+leading to the relation
+Aij = − 1 2
+(
+ˆEij ˆEji −Eii + ∑
+σ
+niσnjσ
+)
+= − 1 2
+(
+ˆeij,ji +
+∑
+σ
+niσnjσ
+)
+, (A13)
+where ˆeij,ji = ˆEij ˆEji −δjj ˆEii. With Eq. (A13) we can
+express the spin-spin interaction, Eq. (A6), as
+ˆSi · ˆSj = Sz i ·Sz j − 1 2
+(
+eij,ji +
+∑
+σ
+niσnjσ
+)
+. (A14)
+To express Eq.(A14) entirely in spin-free terms we can
+rewrite
+ˆSz i · ˆSz j−1 2 ∑ σ niσnjσ = 1 4(ni↑−ni↓)(nj↑−nj↓)
+− 1 2(ni↑nj↑ + ni↓nj↓)
+=1 4(ni↑nj↑−ni↑nj↓−ni↓nj↑ + ni↓nj↓)
+− 1 2(ni↑nj↑ + ni↓nj↓) (A15)
+= − 1 4 (ni↑nj↑ + ni↑nj↓ + ni↓nj↑ + ni↓nj↓)
+(A16)
+= − ˆeii,jj
+4 , (A17)
+which allows us to write the spin-spin correlation func-
+tion entirely in spin-free terms as
+ˆSi · ˆSj = −1 2 ( ˆeij,ji + ˆeii,jj 2 ) . (A18)
+It is worth noting that the operator ˆeii,jj is diagonal, and
+for a Heisenberg model, with explicitly singly occupied
+orbitals, it is identical to one. This leads to the spin-
+free formulation of the Heisenberg model, (erratum to
+Ref. [14])
+H =J
+∑
+⟨i,j⟩
+ˆSi · ˆSj = −J 2 ∑ ⟨i,j⟩ ˆeij,ji − J 4 ∑ ⟨i,j⟩ 1
+= − J 2 ∑ ⟨i,j⟩ ˆeij,ji − JNb 4 , (A19)
+where ⟨i,j⟩ indicates the summation over nearest neigh-
+bors and Nb is the number of bonds. This enables a
+straightforward spin-free implementation of the Heisen-
+berg model in GUGA-FCIQMC, where only exchange-
+type excitations ˆeij,ji have to be considered.
+Appendix B: Dirac identity
+There is an alternative way to derive the spin-free
+Heisenberg Hamiltonian in terms unitary group gener-
+ators, ˆEij, based on the Dirac identity[21, 101]. The
+Dirac identity[21] is given by
+(i,j) = 1 2 + 2 ˆSi· ˆSj → ˆSi· ˆSj = 1 2 [ (i,j) − 1 2 ] , (B1)
+where (i,j) indicates an exchange of electrons or spins
+i and j. Eq. B1 allowed Flocke and Karwowski[11] to
+straightforwardly express the Heisenberg Hamiltonian,
+Eq. 2, in terms of transpositions of spins (i,j), as
+ˆH = 1 2 ∑ ij Jij(i,j) − 1 4 ∑ ij Jij. (B2)
+If we now use the observation by Flocke[101] that the ac-
+tion of the operator ( ˆEij ˆEji− 1) on a “Heisenberg wave-
+function” (exclusively singly occupied orbitals /spins, no
+empty sites) |φ⟩ is identical to a transposition
+( ˆEij ˆEji − 1) |φ⟩ = (i,j) |φ⟩, (B3)
+and similarly that the action of ˆEii on |φ⟩ is just the
+identity, ˆEii|φ⟩ = |φ⟩, we can relate ˆeij,ji = (i,j) and
+obtain the same Hamiltonian in terms of unitary group
+generators as in Eq. 3.
+Appendix C: Simulated annealing
+Fig. 13 of our mixed stochastic simulated annealing
+(SA) approach. We start with an arbitrary CSF µ and
+order P , usually taken as the natural order and the
+corresponding highest weighted state with alternating
+u’s and d’s, |µ⟩ = |udududu...⟩, and temperature Tµ
+and TP . We then use an inner SA loop (blue box in
+Fig. 13), which ﬁnds the optimal order for this CSF |µ⟩.
+This is done by suggesting a new order P′ ⁄= P , with
+2-[153, 154] and 3-opt modiﬁcations[155] based on the
+Lin-Kernigham heuristic[156]. In the SA-spirit, this new
+order P′ is always accepted if the diagonal matrix ele-
+ment, Eµ(P′) = ⟨µ| ˆH(P′)|µ⟩ (Eq. (22)), is lower than
+13
+Start with CSF |µ⟩
+at temperature Tµ
+and natural order P
+Use SA to ﬁnd
+P giving lowest Eµ(P )
+Excit. gen. for new |µ′⟩:
+Use symmetries and
+physical motivation
+Use SA to ﬁnd
+P′ giving lowest Eµ′ (P′)
+Accept |µ′⟩ with
+prob.: e−
+∆Eµ′ µ (P,P ′ )
+Tµ
+Accept: µ←µ′
+Reject: µ←µ
+CSF SA cycle
+Update Tµ every nµ
+macro-iterations
+Generate new order
+P′ from P
+and compute Eµ(P )
+Accept P′ with
+probability: e−
+∆Eµ(P,P ′ )
+TP
+Accept: P ←P′
+Reject: P ←P
+Order SA cycle
+Update TP every nP
+micro-iterations
+FIG. 13. Sketch of the mixed stochastic minimization proce-
+dure.
+E(P ), or with probability p(P′|P ) = e−
+∆Eµ(P,P′)
+TP , with
+∆Eµ(P,P′) = Eµ(P ) −Eµ(P′). We loop over this pro-
+cess of suggesting new orderings P′ and lower the tem-
+perature TP every nP micro-iterations by a user deﬁned
+ratio. This is done until convergence or a set amount of
+micro-iterations is reached.
+The ﬁnal ordering P is then fed-back to the main SA
+cycle (orange box in 13), where a new CSF |µ′⟩ is sug-
+gested stochastically. For this we use the excitation gen-
+eration routines in the GUGA-FCIQMC method[12, 13].
+And for this new CSF |µ′⟩ we again use the inner loop
+(blue) to ﬁnd the optimal ordering P′ yielding the low-
+est Eµ′(P′). The new state |µ′⟩ is then accepted in the
+macro-cycle, if its energy, Eµ′(P′) = ⟨µ′| ˆH(P′)|µ′⟩, is
+lower than Eµ(P ) or with probability p(µ′,P′|µ,P ) =
+e−
+∆Eµ′ µ (P,P′)
+Tµ , with ∆Eµ′ µ (P,P′) = Eµ(P ) −Eµ′(P′). We
+also loop over this macro-cycle, where the temperature
+Tµ is lowered every nµ macro-iterations by a user deﬁned
+ratio, and do this until convergence or a set amount of
+macro-iterations is reached.
+For small enough systems (< 30 sites), where the
+Hilbert space is not yet too large, we can skip the
+stochastic part (orange box in 13) and perform the SA
+to ﬁnd the optimal order (blue box in Fig. 13) for every
+state in the Hilbert space, as this is an embarrassingly
+parallel task.
+Appendix D: The GUGA-FCIQMC method
+Here, we concisely summarize the main concepts of the
+GUGA-FCIQMC method. An in-depth description of
+the algorithm can be found in the literature [12, 14]. The
+FCIQMC algorithm [127, 128] is based on the imaginary-
+time (τ = it) version of the Schr¨odinger equation,
+∂ |Ψ(τ)⟩
+∂τ = − ˆH|Ψ(τ)⟩
+∫
+dτ
+→ |Ψ(τ)⟩ = e−τ ˆH |Φ(0)⟩. (D1)
+Integrating Eq. (D1) and performing a ﬁrst-order Tay-
+lor expansion yields an iterable expression for the eigen-
+state, |Ψ(τ)⟩
+Ψ(τ + ∆τ) ≈
+(
+1 − ∆τ ˆH
+)
+Ψ(τ), (D2)
+which yields the ground state, |Ψ0⟩, in the long time
+limit, τ → ∞. In FCIQMC, the full wave function,
+|Ψ(τ)⟩, is sampled stochastically by a set of so-called
+walkers and yields estimates for the ground- and excited-
+state [183] energies and properties [184] via the one- and
+two-body reduced density matrices. [185] More details
+can be found in the literature, [127, 128] especially in
+the recently published review article [13] and references
+therein.
+In its original implementation FCIQMC is formu-
+lated in ms-conserving SDs, and thus, does not con-
+serve the total spin quantum number, S. For inter-
+pretability, control, and improved convergence proper-
+ties, it is useful to impose the SU(2) spin-rotational
+symmetry. We recently developed a spin-adapted im-
+plementation of FCIQMC in our lab[12, 14, 17], based
+on the UGA[4, 5, 126, 129, 130, 132, 186–188] and its
+graphical extension (GUGA). [120, 121]. It was origi-
+nally conceived for ab initio quantum chemical systems,
+but we recently applied it to study lattice models, like
+the two-dimensional Hubbard model[189–191].
+The UGA is based on the spin-free formulation of
+quantum chemistry [125] and was pioneered by Paldus[4,
+7], who found an eﬃcient usage of the Gel’fand-Tsetlin
+basis–a general basis for any unitary group U(n)[192–
+194]–to the electronic structure problem[4, 5, 132].
+Based on this work, Shavitt developed the graphical uni-
+tary group approach (GUGA), [120–122] which provides
+an elegant and highly eﬀective way to calculate Hamilto-
+nian matrix elements between these spin-adapted basis
+states, also called conﬁguration state functions (CSFs).
+[1] E. Noether, Nachr. Akad. Wiss. G¨ott., Math.-Phys. Kl.
+1918, 235 (1918).
+[2] J. J. Duistermaat and J. A. C. Kolk, Lie Groups
+(Springer Berlin Heidelberg, 2000).
+[3] F. Bloch, Z. Phys. 52, 555 (1929).
+[4] J. Paldus, J. Chem. Phys. 61, 5321 (1974).
+[5] J. Paldus, Phys. Rev. A 14, 1620 (1976).
+[6] J. Paldus, in Theoretical Chemistry Advances and Per-
+spectives, Bd. 2, edited by H. Eyring (Elsevier Science,
+2012).
+[7] J. Paldus, J. Math. Chem. 59, 37 (2020).
+[8] W. Pauli, Phys. Rev. 58, 716 (1940).
+[9] N. Jacobson, Basic Algebra I: Second Edition, Basic
+Algebra (Dover Publications, 2009).
+[10] R. Feynman and S. Weinberg, Elementary Particles
+and the Laws of Physics: The 1986 Dirac Memorial
+Lectures (Cambridge University Press, 1999).
+[11] N. Flocke and J. Karwowski, Phys. Rev. B 55, 8287
+(1997).
+[12] W. Dobrautz, S. D. Smart, and A. Alavi, J. Chem.
+Phys. 151, 094104 (2019).
+[13] K. Guther, R. J. Anderson, N. S. Blunt, N. A.
+Bogdanov, D. Cleland, N. Dattani, W. Do-
+brautz, K. Ghanem, P. Jeszenszki, N. Liebermann,
+14
+G. Li Manni, A. Y. Lozovoi, H. Luo, D. Ma, F. Merz,
+C. Overy, M. Rampp, P. K. Samanta, L. R. Schwarz,
+J. J. Shepherd, S. D. Smart, E. Vitale, O. Weser, G. H.
+Booth, and A. Alavi, J. Chem. Phys. 153, 034107
+(2020).
+[14] W. Dobrautz, Development of Full Conﬁguration In-
+teraction Quantum Monte Carlo Methods for Strongly
+Correlated Electron Systems, Ph.D. thesis, University
+of Stuttgart (2019).
+[15] G. Li Manni, W. Dobrautz, and A. Alavi, J. Chem.
+Theory Comput. 16, 2202 (2020).
+[16] G. Li Manni, W. Dobrautz, N. A. Bogdanov,
+K. Guther, and A. Alavi, J. Phys. Chem. A 125, 4727
+(2021).
+[17] W. Dobrautz, O. Weser, N. A. Bogdanov, A. Alavi,
+and G. Li Manni, J. Chem. Theory Comput. 17, 5684
+(2021).
+[18] G. Li Manni, Phys. Chem. Chem. Phys. 23, 19766
+(2021).
+[19] W. Heisenberg, Z. Phys. 49, 619 (1928).
+[20] P. A. M. Dirac, Proc. R. Soc. A 112, 661 (1926).
+[21] P. A. M. Dirac, Proc. R. Soc. A 123, 714 (1929).
+[22] W. Heisenberg, Z. Phys. 38, 411 (1926).
+[23] J. H. Van Vleck, Phys. Rev. 45, 405 (1934).
+[24] P. Mohn, in Magnetism in the Solid State. Solid-State
+Sciences, Vol. 134 (Springer-Verlag, 2006) pp. 63–74.
+[25] C. Kittel, Quantum theory of solids (Wiley, New York,
+1963).
+[26] W. Nolting and A. Ramakanth, Quantum Theory of
+Magnetism (Springer Berlin Heidelberg, 2009).
+[27] R. M. White, Quantum Theory of Magnetism (Springer
+Berlin Heidelberg, 2007).
+[28] A. Auerbach, Interacting Electrons and Quantum Mag-
+netism (Springer New York, 1994).
+[29] P. Fazekas, Lecture Notes on Electron Correlation and
+Magnetism, Series in Modern Condensed Mat (World
+Scientiﬁc, 1999).
+[30] D. C. Mattis, The Theory of Magnetism I (Springer
+Berlin Heidelberg, 1981).
+[31] P. W. Anderson, Science 235, 1196 (1987).
+[32] S. Chakravarty, B. I. Halperin, and D. R. Nelson, Phys.
+Rev. B 39, 2344 (1989).
+[33] E. Manousakis, Rev. Mod. Phys. 63, 1 (1991).
+[34] E. Dagotto and T. M. Rice, Science 271, 618 (1996).
+[35] S. Eggert, I. Aﬄeck, and M. Takahashi, Phys. Rev.
+Lett. 73, 332 (1994).
+[36] H. Bethe, Z. Phys. 71, 205 (1931).
+[37] M. Karabach, G. M¨uller, H. Gould, and J. Tobochnik,
+Comput Phys 11, 36 (1997).
+[38] L. Hulth´en, ¨Uber das Austauschproblem eines
+Kristalles, Ph.D. thesis, Stockholm College (1938).
+[39] A. W. Sandvik, A. Avella, and F. Mancini (AIP, 2010).
+[40] U. Schollw¨ock, Ann. Phys. 326, 96 (2011), january
+2011 Special Issue.
+[41] D. Perez-Garcia, F. Verstraete, M. M. Wolf, and J. I.
+Cirac, Quantum Info. Comput. 7, 401–430 (2007).
+[42] F. Verstraete, V. Murg, and J. Cirac, Adv. Phys. 57,
+143 (2008).
+[43] S. ¨Ostlund and S. Rommer, Phys. Rev. Lett. 75, 3537
+(1995).
+[44] S. R. White, Phys. Rev. Lett. 69, 2863 (1992).
+[45] S. R. White, Phys. Rev. B 48, 10345 (1993).
+[46] U. Schollw¨ock, Rev. Mod. Phys. 77, 259 (2005).
+[47] P. Pippan, S. R. White, and H. G. Evertz, Phys. Rev.
+B 81, 081103 (2010).
+[48] D. Dey, D. Maiti, and M. Kumar, Papers in Physics 8
+(2016), 10.4279/pip.080006.
+[49] M. Srednicki, Phys. Rev. Lett. 71, 666 (1993).
+[50] G. Vidal, J. I. Latorre, E. Rico, and A. Kitaev, Phys.
+Rev. Lett. 90, 227902 (2003).
+[51] M. B. Hastings, J. Stat. Mech: Theory Exp. 2007,
+P08024 (2007).
+[52] G. Vidal, Phys. Rev. Lett. 99, 220405 (2007).
+[53] V. Murg, F. Verstraete, and J. I. Cirac, Phys. Rev. B
+79, 195119 (2009).
+[54] R. Or´us, Ann. Phys. 349, 117 (2014).
+[55] L. Wang, Z.-C. Gu, F. Verstraete, and X.-G. Wen,
+Phys. Rev. B 94 (2016), 10.1103/physrevb.94.075143.
+[56] S.-H. Li, Q.-Q. Shi, Y.-H. Su, J.-H. Liu, Y.-W. Dai,
+and H.-Q. Zhou, Phys. Rev. B 86 (2012), 10.1103/phys-
+revb.86.064401.
+[57] K. Binder, ed., Applications of the Monte Carlo Method
+in Statistical Physics (Springer Berlin Heidelberg,
+1984).
+[58] E. Y. Loh, J. E. Gubernatis, R. T. Scalettar, S. R.
+White, D. J. Scalapino, and R. L. Sugar, Phys. Rev.
+B 41, 9301 (1990).
+[59] M. Troyer and U.-J. Wiese, Phys. Rev. Lett. 94, 170201
+(2005).
+[60] D. H. Lee, J. D. Joannopoulos, and J. W. Negele, Phys.
+Rev. B 30, 1599 (1984).
+[61] M. Suzuki, Commun. Math. Phys. 51, 183 (1976).
+[62] M. Suzuki, Prog. Theor. Phys. 56, 1454 (1976).
+[63] H. F. Trotter, Proc. Am. Math. Soc. 10, 545 (1959).
+[64] M. Nyfeler, F.-J. Jiang, F. K¨ampfer, and U.-J. Wiese,
+Phys. Rev. Lett. 100, 247206 (2008).
+[65] A. W. Sandvik, in Springer Proceedings in Physics
+(Springer Berlin Heidelberg, 2002) pp. 182–187.
+[66] A. W. Sandvik and J. Kurkij¨arvi, Phys. Rev. B 43,
+5950 (1991).
+[67] O. F. Sylju˚asen and A. W. Sandvik, Phys. Rev. E 66,
+046701 (2002).
+[68] A. W. Sandvik, Phys. Rev. B 59, R14157 (1999).
+[69] J. Gubernatis, N. Kawashima, and P. Werner, Quan-
+tum Monte Carlo Methods (Cambridge University
+Press, 2016).
+[70] N. V. Prokof’ev, B. V. Svistunov, and I. S. Tupitsyn,
+J. Exp. Theor. Phys. 87, 310 (1998).
+[71] R. Blankenbecler, D. J. Scalapino, and R. L. Sugar,
+Phys. Rev. D 24, 2278 (1981).
+[72] J. E. Hirsch, Phys. Rev. B 31, 4403 (1985).
+[73] H. G. Evertz, G. Lana, and M. Marcu, Phys. Rev.
+Lett. 70, 875 (1993).
+[74] H. G. Evertz, Adv. Phys. 52, 1 (2003).
+[75] M. H. Kalos, D. Levesque, and L. Verlet, Phys. Rev.
+A 9, 2178 (1974).
+[76] D. M. Ceperley, Rev. Mod. Phys. 67, 279 (1995).
+[77] S. Zhang and H. Krakauer, Phys. Rev. Lett. 90, 136401
+(2003).
+[78] K. Ghanem, N. Liebermann, and A. Alavi, Phys. Rev.
+B 103, 155135 (2021).
+[79] S. Sorella, S. Baroni, R. Car, and M. Parrinello, EPL
+8, 663 (1989).
+[80] J. E. Hirsch and R. M. Fye, Phys. Rev. Lett. 56, 2521
+(1986).
+[81] F. Assaad and H. Evertz, in Computational Many-
+Particle Physics (Springer Berlin Heidelberg, 2008) pp.
+277–356.
+[82] M. Troyer, M. Imada, and K. Ueda, J. Phys. Soc. Jpn.
+66, 2957 (1997).
+[83] B. B. Beard and U.-J. Wiese, Phys. Rev. Lett. 77, 5130
+(1996).
+[84] W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Ra-
+jagopal, Rev. Mod. Phys. 73, 33 (2001).
+15
+[85] D. Tahara and M. Imada, J. Phys. Soc. Jpn. 77, 114701
+(2008).
+[86] G. Carleo and M. Troyer, Science 355, 602 (2017).
+[87] R. G. Melko, G. Carleo, J. Carrasquilla, and J. I. Cirac,
+Nat. Phys. 15, 887 (2019).
+[88] Y. Nomura, A. S. Darmawan, Y. Yamaji, and
+M. Imada, Phys. Rev. B 96, 205152 (2017).
+[89] L. Yang, Z. Leng, G. Yu, A. Patel, W.-J. Hu, and
+H. Pu, Phys. Rev. Res. 2, 012039 (2020).
+[90] K. Choo, G. Carleo, N. Regnault, and T. Neupert,
+Phys. Rev. Lett. 121, 167204 (2018).
+[91] A. Nagy and V. Savona, Phys. Rev. Lett. 122, 250501
+(2019).
+[92] K. Choo, T. Neupert, and G. Carleo, Phys. Rev. B
+100, 125124 (2019).
+[93] X. Liang, W.-Y. Liu, P.-Z. Lin, G.-C. Guo, Y.-S. Zhang,
+and L. He, Phys. Rev. B 98, 104426 (2018).
+[94] J. Chen, S. Cheng, H. Xie, L. Wang, and T. Xiang,
+Phys. Rev. B 97, 085104 (2018).
+[95] I. Glasser, N. Pancotti, M. August, I. D. Rodriguez,
+and J. I. Cirac, Phys. Rev. X 8, 011006 (2018).
+[96] D.-L. Deng, X. Li, and S. Das Sarma, Phys. Rev. X 7,
+021021 (2017).
+[97] T. Heitmann and J. Schnack, Phys. Rev. B 99, 134405
+(2019).
+[98] N. Flocke, Phys. Rev. B 56, 13673 (1997).
+[99] J. Karwowski, J. Math. Chem. 23, 127 (1998).
+[100] J. Karwowski and N. Flocke, Int. J. Quantum Chem.
+90, 1091 (2002).
+[101] N. Flocke and J. Karwowski, in Theoretical and Com-
+putational Chemistry (Elsevier, 2002) pp. 603–634.
+[102] N. Flocke, Comput. Phys. Commun. 106, 114 (1997).
+[103] W. Duch and J. Karwowski, Int. J. Quantum Chem.
+22, 783 (1982).
+[104] K. Ruedenberg, Phys. Rev. Lett. 27, 1105 (1971).
+[105] W. Duch and J. Karwowski, Comput. Phys. Rep. 2, 93
+(1985).
+[106] R. Pauncz, Spin Eigenfunctions: Construction and Use
+(Springer, 1979).
+[107] R. Pauncz, The Symmetric Group in Quantum Chem-
+istry (CRC Press, 2018).
+[108] S. Sharma and G. K.-L. Chan, J. Chem. Phys. 136,
+124121 (2012).
+[109] I. P. McCulloch and M. Gul´acsi, EPL 57, 852 (2002).
+[110] S. Wouters, W. Poelmans, P. W. Ayers, and D. V.
+Neck, Comput. Phys. Commun. 185, 1501 (2014).
+[111] T. Xiang, J. Lou, and Z. Su, Phys. Rev. B 64, 104414
+(2001).
+[112] W. Tatsuaki, Phys. Rev. E 61, 3199 (2000).
+[113] P. Nataf and F. Mila, Phys. Rev. B 97 (2018),
+10.1103/physrevb.97.134420.
+[114] S. Singh and G. Vidal, Phys. Rev. B 86 (2012),
+10.1103/physrevb.86.195114.
+[115] A. Fledderjohann, A. Kl¨umper, and K.-H. M¨utter, J.
+Phys. A: Math. Theor. 44, 475302 (2011).
+[116] S. Singh, H.-Q. Zhou, and G. Vidal, New J. Phys. 12,
+033029 (2010).
+[117] I. G. Bostrem, A. S. Ovchinnikov, and V. E. Sinitsyn,
+Theor. Math. Phys. 149, 1527 (2006).
+[118] I. G. Bostrem, A. S. Ovchinnikov, and V. E. Sinitsyn,
+Symmetry 2, 722 (2010).
+[119] V. E. Sinitsyn, I. G. Bostrem, and A. S. Ovchinnikov,
+J. Phys. A: Math. Theor. 40, 645 (2007).
+[120] I. Shavitt, Int. J. Quantum Chem. 12, 131 (1977).
+[121] I. Shavitt, Int. J. Quantum Chem. 14 S12, 5 (1978).
+[122] I. Shavitt, in The Unitary Group for the Evaluation of
+Electronic Energy Matrix Elements, edited by J. Hinze
+(Springer Berlin Heidelberg, Berlin, Heidelberg, 1981)
+pp. 51–99.
+[123] J. Paldus and M. J. Boyle, Phys. Scr. 21, 295 (1980).
+[124] J. Paldus, in Unitary Group Approach to Many-
+Electron Correlation Problem, edited by J. Hinze
+(Springer Berlin Heidelberg, Berlin, Heidelberg, 1981)
+pp. 1–50.
+[125] F. Matsen, in Advances in Quantum Chemistry (Else-
+vier, 1964) pp. 59–114.
+[126] F. A. Matsen, Int. J. Quantum Chem. 8, 379 (1974).
+[127] G. H. Booth, A. J. W. Thom, and A. Alavi, J. Chem.
+Phys. 131, 054106 (2009).
+[128] D. Cleland, G. H. Booth, and A. Alavi, J. Chem. Phys.
+132, 041103 (2010).
+[129] B. R. Brooks and H. F. Schaefer, J. Chem. Phys. 70,
+5092 (1979).
+[130] B. R. Brooks, W. D. Laidig, P. Saxe, N. C. Handy, and
+H. F. S. III, Phys. Scr. 21, 312 (1980).
+[131] F. Matsen, in Advances in Quantum Chemistry Volume
+11 (Elsevier, 1978) pp. 223–250.
+[132] J. Paldus, in Electrons in Finite and Inﬁnite Structures
+(Springer US, 1977) pp. 411–429.
+[133] T. Helgaker, P. Jørgensen, and J. Olsen, Molecu-
+lar Electronic-Structure Theory (John Wiley & Sons,
+Chichester, 2000).
+[134] E. Wigner, Gruppentheorie und ihre Anwendung auf die
+Quantenmechanik der Atomspektren (Vieweg + Teub-
+ner Verlag, 1931).
+[135] W. I. Salmon, in Advances in Quantum Chemistry Vol-
+ume 8 (Elsevier, 1974) pp. 37–94.
+[136] “See supplemental material at [url will be inserted by
+publisher] for computational details, examples of ex-
+pansion of CSFs in terms of SDs, reference weight and
+orderings for a 4×2 heisenberg ladder and sample input
+ﬁles for BLOCK DMRG, NECI FCIQMC and the LKH TSP
+calculations.” URLwillbeinsertedbypublisher (2021).
+[137] M. E. Fisher, Rev. Mod. Phys. 46, 597 (1974).
+[138] R. Hoﬀmann and J.-P. Malrieu, Angew. Chem. Int. Ed.
+59, 13694 (2020).
+[139] J.-P. Malrieu and N. Guih´ery, Phys. Rev. B 63, 085110
+(2001).
+[140] K. G. Wilson, Rev. Mod. Phys. 47, 773 (1975).
+[141] L. P. Kadanoﬀ, Phys. Phys. Fiz. 2, 263 (1966).
+[142] D. L. Applegate, R. E. Bixby, V. Chvat´al, and W. J.
+Cook, The Traveling Salesman Problem: A Computa-
+tional Study (Princeton University Press, 2006).
+[143] C. H. Papadimitriou and K. Steiglitz, Combinatorial
+optimization : algorithms and complexity (Mineola
+(N.Y.) : Dover, 1998).
+[144] G. Dantzig, Linear Programming and Extensions
+(RAND Corporation, 1963).
+[145] C. E. Miller, A. W. Tucker, and R. A. Zemlin, Journal
+of the ACM 7, 326 (1960).
+[146] G. Dantzig, R. Fulkerson, and S. Johnson, Journal
+of the Operations Research Society of America 2, 393
+(1954).
+[147] T. C. Koopmans and M. Beckmann, Econometrica 25,
+53 (1957).
+[148] A. Khachaturyan, S. Semenovsovskaya, and B. Vain-
+shtein, Acta Crystallographica Section A 37, 742
+(1981).
+[149] P. J. M. van Laarhoven and E. H. L. Aarts, Simulated
+Annealing: Theory and Applications (Springer Nether-
+lands, 1987).
+[150] S. Kirkpatrick, C. D. Gelatt, and M. P. Vecchi, Science
+220, 671 (1983).
+[151] V. ˇCern´y, J. Optim. Theory Appl. 45, 41 (1985).
+16
+[152] M. Pincus, Oper. Res. 18, 1225 (1970).
+[153] G. A. Croes, Oper. Res. 6, 791 (1958).
+[154] M. M. Flood, Oper. Res. 4, 61 (1956).
+[155] S. Lin, Bell System Technical Journal 44, 2245 (1965).
+[156] S. Lin and B. W. Kernighan, Oper. Res. 21, 498 (1973).
+[157] K. Helsgaun, Eur. J. Oper. Res. , 106 (2000).
+[158] K. Helsgaun, Math. Program. Comput. 1, 119 (2009).
+[159] W. G. Harter and C. W. Patterson, A Unitary Calculus
+for Electronic Orbitals (Springer-Verlag, 1976).
+[160] J. Olsen, J. Chem. Phys. 141, 034112 (2014).
+[161] B. S. Fales and T. J. Mart´ınez, J. Chem. Phys. 152,
+164111 (2020).
+[162] M. Kawamura, K. Yoshimi, T. Misawa, Y. Yamaji,
+S. Todo, and N. Kawashima, Computer Physics Com-
+munications 217, 180 (2017).
+[163] J. Sato, M. Shiroishi, and M. Takahashi, Nucl. Phys.
+B 729, 441 (2005).
+[164] L. Wang and S. G. Chung, J. Phys. Soc. Jpn. 81,
+114712 (2012).
+[165] T. Hikihara and A. Furusaki, Phys. Rev. B 69, 064427
+(2004).
+[166] M. Karbach, K. Hu, and G. M¨uller, Comput Phys 12,
+565 (1998).
+[167] G. K.-L. Chan and M. Head-Gordon, J. Chem. Phys.
+116, 4462 (2002).
+[168] D. Ghosh, J. Hachmann, T. Yanai, and G. K.-L. Chan,
+J. Chem. Phys. 128, 144117 (2008).
+[169] R. Olivares-Amaya, W. Hu, N. Nakatani, S. Sharma,
+J. Yang, and G. K.-L. Chan, J. Chem. Phys. 142,
+034102 (2015).
+[170] M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,
+E. Gull, S. Guo, C. A. Jim´enez-Hoyos, T. N. Lan, J. Li,
+F. Ma, A. J. Millis, N. V. Prokof’ev, U. Ray, G. E.
+Scuseria, S. Sorella, E. M. Stoudenmire, Q. Sun, I. S.
+Tupitsyn, S. R. White, D. Zgid, and S. Zhang (Simons
+Collaboration on the Many-Electron Problem), Phys.
+Rev. X 7, 031059 (2017).
+[171] M. Motta, C. Genovese, F. Ma, Z.-H. Cui, R. Sawaya,
+G. K.-L. Chan, N. Chepiga, P. Helms, C. Jim´enez-
+Hoyos, A. J. Millis, U. Ray, E. Ronca, H. Shi, S. Sorella,
+E. M. Stoudenmire, S. R. White, and S. Zhang (Si-
+mons Collaboration on the Many-Electron Problem),
+Phys. Rev. X 10, 031058 (2020).
+[172] M. Ali, “On the ordering of sites in the density matrix
+renormalization group using quantum mutual informa-
+tion,” (2021), arXiv:2103.01111 [quant-ph].
+[173] O. Legeza and J. S´olyom, Phys. Rev. B 68, 195116
+(2003).
+[174] G. Moritz, B. A. Hess, and M. Reiher, J. Chem. Phys.
+122, 024107 (2005).
+[175] J. Rissler, R. M. Noack, and S. R. White, Chem. Phys.
+323, 519 (2006).
+[176] G. Barcza, O. Legeza, K. H. Marti, and M. Reiher,
+Phys. Rev. A 83, 012508 (2011).
+[177] A. O. Mitrushchenkov, G. Fano, R. Linguerri, and
+P. Palmieri, Int. J. Quantum Chem. 112, 1606 (2011).
+[178] S. F. Keller and M. Reiher, CHIMIA 68, 200 (2014).
+[179] M. Fiedler, Czechoslov. Math. J. 23, 298 (1973).
+[180] M. Fiedler, Czechoslov. Math. J. 25, 607 (1975).
+[181] M. Juvan and B. Mohar, Discrete Appl. Math. 36, 153
+(1992).
+[182] W. Pauli, Z. Phys. 31, 765 (1925).
+[183] N. S. Blunt, S. D. Smart, G. H. Booth, and A. Alavi,
+J. Chem. Phys. 143, 134117 (2015).
+[184] N. S. Blunt, G. H. Booth, and A. Alavi, J. Chem. Phys.
+146, 244105 (2017).
+[185] C. Overy, G. H. Booth, N. S. Blunt, J. J. Shepherd,
+D. Cleland, and A. Alavi, J. Chem. Phys. 141, 244117
+(2014).
+[186] J. Paldus, Int. J. Quantum Chem. 9, 165 (1975).
+[187] L. C. Biedenharn, J. Math. Phys. 4, 436 (1963).
+[188] M. J. Downward and M. A. Robb, Theor. Chim. Acta
+46, 129 (1977).
+[189] K. Guther, W. Dobrautz, O. Gunnarsson, and
+A. Alavi, Phys. Rev. Lett. 121, 056401 (2018).
+[190] W. Dobrautz, H. Luo, and A. Alavi, Phys. Rev. B 99,
+075119 (2019).
+[191] S. Yun, W. Dobrautz, H. Luo, and A. Alavi, Phys.
+Rev. B 104, 235102 (2021).
+[192] I. M. Gel’fand and M. L. Cetlin, Doklady Akad. Nauk
+SSSR (N.S.) 71, 825 (1950).
+[193] I. M. Gel’fand and M. L. Cetlin, Doklady Akad. Nauk
+SSSR (N.S.) 71, 1017 (1950), amer. Math. Soc. Transl.
+64, 116 (1967).
+[194] I. M. Gel’fand, Mat. Sb. (N.S.) 26(68), 103 (1950).
+Supplemental Material: Combined unitary and symmetric group approach applied to
+low-dimensional spin systems
+Werner Dobrautz,1, 2, ∗ Vamshi M. Katukuri,1 Nikolay A.
+Bogdanov,1 Daniel Kats,1 Giovanni Li Manni,1 and Ali Alavi1, 3
+1Max Planck Institute for Solid State Research, Heisenbergstr. 1, 70569 Stuttgart, Germany
+2Department of Chemistry and Chemical Engineering,
+Chalmers University of Technology, 41296 Gothenburg, Sweden
+3Dept of Chemistry, University of Cambridge, Lensﬁeld Road, Cambridge CB2 1EW, United Kingdom
+(Dated: December 20, 2021)
+In addition to this document, the Supplemental
+Material (which can be found at [1]) of this manuscript
+contains: dmrg.conf_10site_heisenberg_obc,
+dmrg.conf_10site_heisenberg_obc_compact_order,
+dmrg.conf_10site_heisenberg_obc_nonsu2,
+dmrg.conf_10site_hubbard_obc,
+dmrg.conf_10site_hydrogen the corresponding
+integral ﬁles: FCIDUMP_10site_heisenberg_obc,
+FCIDUMP_10site_hubbard_obc,
+FCIDUMP_10site_hydrogen, and ﬁles for user-
+deﬁned orderings: 20_site_compact_order
+30_site_compact_order 10_site_compact_order.
+Sample input for the LKH TSP solver for a 8-
+site problem lkh-8site.inp lkh-8site.problem
+and input ﬁles for the NECI FCIQMC code:
+neci-heisenberg-10-site-obc-bipartite.inp
+neci-heisenberg-10-site-obc-compact.inp
+neci-heisenberg-10-site-obc-natural.inp
+neci-heisenberg-10-site-obc-sds.inp
+neci-heisenberg-30-site-obc-compact.inp
+neci-hubbard-10-site-obc-compact.inp
+neci-hydrogen-10-site-compact.inp.
+References to Figures, Tables and Equations from the
+main document are indicated by a “M-” preﬁx here.
+CONTENTS
+I. Computational details 1
+II. CSFs as linear combination of SDs 1
+III. 6-site Heisenberg Hamiltonian matrices for
+diﬀerent orderings 2
+IV. Ordering for 4 × 2 ladder 2
+References 2
+I. COMPUTATIONAL DETAILS
+The DMRG calculations were performed with the
+BLOCK DMRG code[2–5] with default settings and matrix
+dimension of M = 500, where not otherwise noted. The
+∗ dobrautz@chalmers.se
+ED calculations for the Heisenberg model (and spin-spin
+correlations function extraction) were performed with
+the ALPS software package[6, 7] with standard settings.
+The LKH[8–10] calculations to verify our simulated
+annealing implementation were performed with version
+2.0.9, available at http://webhotel4.ruc.dk/~keld/
+research/LKH/ and default settings. Sample input ﬁles
+to reproduce our approach are provided within this Sup-
+plemental Material[1]. We want to note, that although
+the TSP, for which LKH was implemented, only has pos-
+itive entries in the cost matrix, as it indicates distances,
+the code is also able to solve for negative cost matrix
+entries, which are given by the Xij (µ) in
+⟨µ| ˆH|µ⟩∼ ∑
+j>i
+Jij Xij (µ), Jij =
+{
+J for NN,
+0 else. (1)
+If this would be not possible, this could be easily ﬁxed
+by a shift of the Xij elements by a positive constant.
+The simulated annealing calculations were performed
+with a starting temperature of T0 = 1, and for usually
+maximally 105 cycles in total, or after convergence of the
+diagonal matrix elements, Eq. (1) was achieved for a long
+enough period of time. The temperature was lowered by
+a factor of 1 2 every 1000 steps.
+The GUGA-FCIQMC calculations for the Heisenberg
+lattices up to 36 sites, shown in Fig. M-8 of the main
+document, were performed with the original[11] and nu-
+merically exact non-initiator implementation. Above 36
+lattice sites, an initiator threshold of ninit = 3 was cho-
+sen and the calculations were checked for convergence
+up to a maximum walker number of Nw = 108. The
+GUGA-FCIQMC results shown in Figs. M-9–M-11 of
+the main document were performed with the initiator
+approximation[12] with ninit = 3. Sample input ﬁles for
+the GUGA-FCIQMC calculations can be found within
+this Supplemental Material[1].
+II. CSFS AS LINEAR COMBINATION OF SDS
+Table I shows the expansion of the 4-site CSFs
+|u1d2u3d4⟩ and |u1u3d2d4⟩ and Table II the 6-site CSFs
+|u1d2u3d4u5d6⟩, |u1u3u5d2d4d6⟩ and |u1u3d2u5d4d6⟩ in
+terms of SDs following the transformation of Refs. [13,
+14], where the subscripts indicate the underlying or-
+bital order, as explained in the main document. To
+directly compare the expansion of CSFs into SDs un-
+der diﬀerent orbital orderings, we “map” the resulting
+arXiv:2112.09594v1  [cond-mat.str-el]  17 Dec 2021
+2
+TABLE I. 4 Site CSFs to SDs
+Coeﬃcients
+SDs Natural |u1d2u3d4⟩ Bipartite = Compact |u1u3d2d4⟩
+↑↓↑↓ 0.5 -0.5774
+↑↑↓↓ 0.0 0.2887
+↑↓↓↑ -0.5 0.2887
+↓↑↑↓ -0.5 0.2887
+↓↓↑↑ 0.0 0.2887
+↓↑↓↑ 0.5 -0.5774
+SDs to the natural ordering. As an example the CSF
+|u1u3d2d4⟩ has the SD |↑1↑3↓2↓4⟩ in it’s linear expan-
+sion. This SD is then reordered to natural ordering,
+like |↑1↑3↓2↓4⟩→|↑1↓2↑3↓4⟩ in the ﬁrst column of Ta-
+bles I and II. We want to emphasize here again, that
+this expansion of CSFs into SDs is not necessary in the
+(G)UGA approach, but is only done for demonstrative
+purposes here.
+III. 6-SITE HEISENBERG HAMILTONIAN
+MATRICES FOR DIFFERENT ORDERINGS
+For demonstrative purposes we want to show the ex-
+plicit Heisenberg Hamiltonians for the 6-site lattice with
+PBC and OBC in the natural, bipartite and compact or-
+derings here. We also want to show the equivalence of
+the cumulative GUGA compact ordering: ((((1 + 3) +
+2) + 5) + 4) + 6, and the separate renormalization ap-
+proach: ((1+3)+2)+((4+6)+5) mentioned in the main
+text here. The Hilbert space in for the 6-site Heisenberg
+model is given by
+|1⟩ = |ududud⟩, |2⟩ = |uuddud⟩, |3⟩ = |uduudd⟩,
+|4⟩ = |uududd⟩, |5⟩ = |uuuddd⟩,
+where we omit the ordering subscript for readability. For
+PBC the Hamiltonians in natural, bipartite and compact
+ordering are given in Fig. 1 and for OBC in Fig. 2.
+IV. ORDERING FOR 4 × 2 LADDER
+Fig. 3 shows diﬀerent orderings for a 4 × 2 Heisenberg
+ladder with PCB (a-c) and OBC (d). We tested the
+eﬀect of the two diﬀerent ordering identiﬁed in Flocke
+and Karwowski[15] on the reference weight in the UGA.
+The natural order, Fig. 3a, is the preferred one in Flocke
+and Karwowski[15] and equivalent to our natural order
+concept, while the order shown in Fig. 3b was found to be
+detrimental to Flocke and Karwowskis approach and is
+equivalent to a bipartite ordering and yields a drastically
+improved reference weight in the UGA. Fig. 3c shows the
+optimal order and reference CSF for the 4×2 Heisenberg
+ladder with PCB, which has an even larger reference
+weight of ≈ 96.7% compared to the already large weight
+of ≈ 95.8% in the bipartite order. Fig. 3d shows the
+optimal order and reference CSF for he 4 ×2 Heisenberg
+ladder with OCB, which has the same structure as the
+optimal CSF found in the 1D case.
+[1] “See supplemental material at [url will be inserted by
+publisher] for computational details, examples of expan-
+sion of CSFs in terms of SDs, reference weight and or-
+derings for a 4 × 2 heisenberg ladder and sample input
+ﬁles for BLOCK DMRG, NECI FCIQMC and the LKH TSP
+calculations.” URLwillbeinsertedbypublisher (2021).
+[2] G. K.-L. Chan and M. Head-Gordon, J. Chem. Phys.
+116, 4462 (2002).
+[3] D. Ghosh, J. Hachmann, T. Yanai, and G. K.-L. Chan,
+J. Chem. Phys. 128, 144117 (2008).
+[4] S. Sharma and G. K.-L. Chan, J. Chem. Phys. 136,
+124121 (2012).
+[5] R. Olivares-Amaya, W. Hu, N. Nakatani, S. Sharma,
+J. Yang, and G. K.-L. Chan, J. Chem. Phys. 142,
+034102 (2015).
+[6] B. Bauer, L. D. Carr, H. G. Evertz, A. Feiguin,
+J. Freire, S. Fuchs, L. Gamper, J. Gukelberger, E. Gull,
+S. Guertler, A. Hehn, R. Igarashi, S. V. Isakov,
+D. Koop, P. N. Ma, P. Mates, H. Matsuo, O. Parcollet,
+G. Paw/suppresslowski, J. D. Picon, L. Pollet, E. Santos, V. W.
+Scarola, U. Schollw¨ock, C. Silva, B. Surer, S. Todo,
+S. Trebst, M. Troyer, M. L. Wall, P. Werner, and S. Wes-
+sel, J. Stat. Mech: Theory Exp. 2011, P05001 (2011).
+[7] M. Wallerberger, S. Iskakov, A. Gaenko, J. Kleinhenz,
+I. Krivenko, R. Levy, J. Li, H. Shinaoka, S. Todo,
+T. Chen, X. Chen, J. P. F. LeBlanc, J. E. Paki, H. Ter-
+letska, M. Troyer, and E. Gull, “Updated core li-
+braries of the alps project,” (2018), arXiv:1811.08331
+[physics.comp-ph].
+[8] K. Helsgaun, Eur. J. Oper. Res. , 106 (2000).
+[9] K. Helsgaun, Math. Program. Comput. 1, 119 (2009).
+[10] R. Tin´os, K. Helsgaun, and D. Whitley, in Parallel Prob-
+lem Solving from Nature – PPSN XV (Springer Inter-
+national Publishing, 2018) pp. 95–107.
+[11] G. H. Booth, A. J. W. Thom, and A. Alavi, J. Chem.
+Phys. 131, 054106 (2009).
+[12] D. Cleland, G. H. Booth, and A. Alavi, J. Chem. Phys.
+132, 041103 (2010).
+[13] I. Shavitt, in The Unitary Group for the Evaluation of
+Electronic Energy Matrix Elements, edited by J. Hinze
+(Springer Berlin Heidelberg, Berlin, Heidelberg, 1981)
+pp. 51–99.
+[14] W. G. Harter and C. W. Patterson, A Unitary Calculus
+for Electronic Orbitals (Springer-Verlag, 1976).
+[15] N. Flocke and J. Karwowski, Phys. Rev. B 55, 8287
+(1997).
+3
+TABLE II. 6 Site CSFs to SDs
+Coeﬃcients
+SDs Natural |u1d2u3d4u5d6⟩ Bipartite |u1u3u5d2d4d6⟩ Compact |u1u3d2u5d4d6⟩
+↑↑↑↓↓↓ 0.0 -0.5 0.0
+↑↑↓↑↓↓ 0.0 0.1667 0.4714
+↑↑↓↓↑↓ 0.0 0.1667 -0.2357
+↑↑↓↓↓↑ 0.0 0.1667 -0.2357
+↑↓↑↑↓↓ 0.0 0.1667 -0.2357
+↑↓↑↓↑↓ 0.3536 0.1667 0.1179
+↑↓↑↓↓↑ -0.3536 0.1667 0.1179
+↑↓↓↑↑↓ -0.3536 -0.1667 -0.1179
+↑↓↓↑↓↑ 0.3536 -0.1667 -0.1179
+↑↓↓↓↑↑ 0.0 -0.1667 0.2357
+↓↑↑↑↓↓ 0.0 0.1667 -0.2357
+↓↑↑↓↑↓ -0.3536 0.1667 0.1179
+↓↑↑↓↓↑ 0.3536 0.1667 0.1179
+↓↑↓↑↑↓ 0.3536 -0.1667 -0.1179
+↓↑↓↑↓↑ -0.3536 -0.1667 -0.1179
+↓↑↓↓↑↑ 0.0 -0.1667 0.2357
+↓↓↑↑↑↓ 0.0 -0.1667 0.2357
+↓↓↑↑↓↑ 0.0 -0.1667 0.2357
+↓↓↑↓↑↑ 0.0 -0.1667 -0.4714
+↓↓↓↑↑↑ 0.0 0.5 0.0
+-3.8 -0.43 -0.43 -0.25 -0.35
+-0.43 -2.2 -0.25 -0.72 0.2
+-0.43 -0.25 -2.2 -0.72 0.2
+-0.25 -0.72 -0.72 -2.4 -0.59
+-0.35 0.2 0.2 -0.59 -1.3
+ˆHnat.
+-1.5 0 0 -0.5 -0.71
+0 -2.5 -0.5 0 -0
+0 -0.5 -2.5 0 0
+-0.5 0 0 -1.5 0.71
+-0.71 -0 0 0.71 -4 ˆHbip.
+-1.5 0 -0 -0.5 -0.71
+0 -2.5 -0.5 0 -0
+-0 -0.5 -2.5 0 0
+-0.5 0 0 -4.2 -0.24
+-0.71 -0 0 -0.24 -1.3 ˆHcom.
+FIG. 1. 6-site Heisenberg Hamiltonians with PBC in natural (nat.), bipartite (bip.) and compact (com.) order.
+-3.5 -0.43 -0.43 0 0
+-0.43 -2 0 -0.43 0
+-0.43 0 -2 -0.43 0
+0 -0.43 -0.43 -1.8 -0.47
+0 0 0 -0.47 -0.67
+ˆHnat.
+-1.2 0 0 -0.25 -0.35
+0 -2.2 -0.25 0.29 -0.2
+0 -0.25 -2.2 0.29 -0.2
+-0.25 0.29 0.29 -0.92 0.82
+-0.35 -0.2 -0.2 0.82 -3.3 ˆHbip.
+-1.2 0 -0 0.25 0.35
+0 -2.2 0.25 -0.29 0.2
+-0 0.25 -2.2 0.29 -0.2
+0.25 -0.29 0.29 -3.6 -0.12
+0.35 0.2 -0.2 -0.12 -0.67 ˆHcom.
+FIG. 2. 6-site Heisenberg Hamiltonians with OBC in natural (nat.), bipartite (bip.) and compact (com.) order.
+(1)
+ (3)
+ (5)
+ (7)
+(2)
+ (4)
+ (6)
+ (8)
+S
+orbital i
+(a) Weight ≈ 63.3%
+(1)
+ (7)
+ (3)
+ (5)
+(8)
+ (2)
+ (6)
+ (4)
+S
+orbital i
+(b)
+Weight ≈ 95.8%
+(1)
+ (8)
+ (2)
+ (4)
+(6)
+ (5)
+ (7)
+ (3)
+S
+orbital i
+(c)
+Weight ≈ 96.7%
+(1)
+ (5)
+ (4)
+ (7)
+(3)
+ (2)
+ (8)
+ (6)
+S
+orbital i
+(d) Weight ≈ 96.0%
+FIG. 3. Weight and reference for the 4 × 2 ladder with PBC in (a) natural (equivalent to the order A in Flocke and
+Karwowski[15]), (b) compact and (c) order B in Flocke and Karwowski[15], as well as (d) compact order with OBC.

@@ -1,0 +1,968 @@
+                               Matrix Product States with Backﬂow correlations
+
+                                     Guglielmo  Lami,1  Giuseppe  Carleo,2  and  Mario  Collura1
+                              1International  School  for  Advanced  Studies  (SISSA),  34136  Trieste,  Italy
+                                          2Ecole  Polytechnique  F´ed´erale  de  Lausanne  (EPFL),
+                                          Institute  of  Physics,  CH-1015  Lausanne,  Switzerland
+                                                           (Dated:   January 4, 2022)
+
+                  By taking inspiration from the backﬂow transformation for correlated systems,  we introduce a
+                novel tensor network ansatz which extend the well-established Matrix Product State representation
+                of a quantum-many body wave function.  This new structure provides enough resources to ensure
+                that  states  in  dimension  larger  or  equal  than  one  obey  an  area  law  for  entanglement.   It  can  be
+                eﬃciently  manipulated  to  address  the  ground-state  search  problem  by  means  of  an  optimization
+                scheme which mixes tensor-network and variational Monte-Carlo algorithms.  We benchmark the
+                new ansatz against spin models both in one and two dimensions, demonstrating high accuracy and
+                precision.  We ﬁnally employ our approach to study the challengingS = 1/2 two dimensionalJ1−J2
+                model, demonstrating that it is competitive with the state of the art methods in 2D.
+
+
+  Understanding Quantum Many-Body (QMB) systems                              in  physics  applications  [18].   In  recent  years,  they  have
+in and out of equilibrium is one of the most exciting open                   been  employed  as  a  variational  ansatz  for  QMB  prob-
+challenges in physics and chemistry.  In recent years, sig-                  lems [19].  In this context, a number of possible architec-
+niﬁcant progress has been made in the study of strongly                      tures have been tried, such as Restricted Boltzmann Ma-
+correlated quantum systems, on many fronts.  For exam-                       chine (RBM) [19,20], Feed-Forward NN (FFNN) [21,22]
+ple, several experimental approaches implementing Feyn-                      and Recurrent NN (RNN) [23].  These ansatze have been
+mans’ quantum simulators [1] are allowing the controlled                     proven to have a great descriptive power [21,24].  How-
+exploration of uncharted territory  [2–8].                                   ever, the number of parameters entering a NN wave func-
+  On  the  theoretical  level,  the  development  of  Tensor-                tion may be arbitrarily large and the appropriate network
+Networks (TN) techniques has signiﬁcantly expanded the                       structure is usually not clear a priori.  Understanding an
+scope  of  variational  approaches  to  QMB  systems  since                  optimal geometry encoding information from the speciﬁc
+the introduction of the Density-Matrix Renormalization                       dimensionality of the problem and taking advantage from
+Group  (DMRG)  algorithm  [9].   The  goal  of  TNs  is  to                  both TN and NN structures could be the ultimate solu-
+represent the QMB wave functions by means of a set of                        tion to the QMB problem.
+local  tensors,  connected  in  a  generic  network  via  aux-                  NN  are  usually  optimized  by  means  of  variational
+iliary  bonds  with  ﬁnite  dimension χ,  thus  overcoming                   Monte-Carlo (VMC) methods.  Furthermore, a key tool
+computational limitations due to the exponentially large                     in  NN  optimization  is  the  so-called  Automatic  Dif-
+Hilbert  space  [10, 11].   The  bond  dimension     χ  can  be              ferentiation  [25],   which  allows  to  eﬃciently  compute
+adjusted  to  manipulate  the  information  content  of  the                 cost-function  derivatives  with  machine  precision.   This
+TN, thus going from product states (χ=1), reproducing                        paradigm have been recently applied also to the TNs op-
+mean-ﬁeld  approximations,  to  the  exact  but  ineﬃcient                   timization [26].  Combining such approaches with stan-
+wave function representation.  In 1D, the Matrix Prod-                       dard TN algorithms appears as a promising way to ﬁnd
+uct State (MPS) geometry has demonstrated an unprece-                        new  optimal  strategies  to  solve  open  problems  at  the
+dented degree of accuracy for both equilibrium and out-                      equilibrium and out-of-equilibrium.  Eﬀorts in this direc-
+of-equilibrium problems [12,13]. However, TN have some                       tion were made with the introduction of the Entangled
+fundamental limitations, such as the intrinsic hardness of                   Plaquette States (EPS) [27,28], Monte-Carlo optimized
+ﬁnding eﬃcient contraction schemes [14] and unfavorable                      PEPS [29] and inﬁnite PEPS optimized with automatic
+scaling of the required resources with the system size in                    diﬀerentiation  [30].   The  space  of  possible  hybrid  wave
+higher  dimension  [10].   Most  successful  TN  geometries,                 functions is however still largely unexplored.
+like  Projected-Entangled  Pair  States  (PEPS)  [15]  and                      Here,  we introduce a novel variational ansatz,  gener-
+Tree  Tensor  Networks  (TTN)  [16],  suﬀer  from  speciﬁc                   alizing  the  usual  MPS.  The  ansatz  is  inspired  by  the
+drawbacks:  while the latter does not satisfy the Entan-                     so-called  backﬂow  techinque,   commonly  employed  in
+glement  area  law  (although  some  eﬀort  has  been  spent                 electronic-structure  theory  [31–33].   These  new  Matrix
+to overcome this limitation in Ref. [17]), the former suf-                   Product  Backﬂow  States  (MPBS)  can  overcome  some
+fers from high algorithmic complexity, O(χ10), and lacks                     limitations of MPS by encoding an extensive amount of
+exact computation of expectation values.                                     entanglement  and  keeping  the  algorithmic  complexity
+  In parallel to the progress of TN, artiﬁcial Neural Net-                   under control.  We further introduce a simple optimiza-
+works (NN) have been discovered and used in a plethora                       tion  scheme  mixing  DMRG  and  VMC  recipes  which
+of diﬀerent scientiﬁc ﬁelds, proving astonishing versatility                 can  be  proﬁciently  applied  to  MPBS  in  order  to  ﬁnd
+                                                                                                                                                    2
+
+                                                                             by replacing the MPS local  tensors A[l](σl) as follows:
+
+                                                                                        A[l](σl)→ A[l](σl) +∑F [l,il](σl,σil) ,         (2)
+                                                                                                                    il⁄=l
+                                                                             which is explicitly depending on the  global  set of quan-
+                                                                             tum  numbers σσσ.   The  new  wave  function  can  be  con-
+                                                                             sidered conceptually similar to the well-known backﬂow
+                                                                             wave  function  in  electronic  structure  theory,  which  is
+                                                                             commonly  used  to  introduce  correlations  in  the  mean-
+                                                                             ﬁeld theory by taking the single-particle orbitals act on
+                                                                             a  conﬁguration-dependent  quasi-particle  positions  [31–
+                                                                             33,36].  In our case, the starting point is not a mean-ﬁeld
+                                                                             wave  function,  but  rather  an  MPS,  which  can  be  seen
+                                                                             as  a  systematic  and  general  improvement  of  the  mean-
+                                                                             ﬁeld  approximation.   We  thus  name  this  class  of  varia-
+                                                                             tional  states  Matrix  Product  Backﬂow  States  (MPBS).
+                                                                             It  is  worth  mentioning  that  MPBS  wave  functions  ad-
+Figure 1.  Graphical representations of MPS and MPBS ap-                     mit a series expansion in increasing powers of F , where
+plied  to  1D  (a)  and  2D  (b)  QMB  systems.   The F  tensors             each  term  can  be  formally  recast  as  an  MPS  with  lo-
+encode correlations between diﬀerent lattice sites.  For illus-              cally larger bond dimension (up to 2n times the original
+trative purposes, the pictures represent only one of the terms               bond dimension, at the ordern).  Examples of ﬁrst-order
+in which F  is involved (see Supplemental Materials).                        (n = 1)  terms  are  depicted  in  Figure1(details  in  Sup-
+
+                                                                             plemental Material).  MPBS withF  connected as in Fig-
+QMB  ground-states.   As  a  benchmark,  we  employ  this                    ure1(b)  will  be  used  in  the  next  sections  to  simulate
+approach  against  well-known  1D  and  2D  spin  models.                    2D systems.  They satisfy an area law for EE, since any
+Finally, we simulate theJ1−J2 model, providing the abil-                     possible grid bipartion cuts a number of auxiliary bonds
+ity to inspect some challenging highly non-trivial models.                   and/or F  tensors that grows linearly with the length of
+                                                                             perimeter of the subsystem.  Remarkably, it can be easily
+                                                                             proven that MPBS ability to encode entanglement can be
+   Matrix Product Backﬂow States.  —    A state|ψ⟩ of a                      greater, since with a particular choice of the parameters
+QMB system consisting of N  spin-1/2 variables is fully                      one  can  encode  a  volume  law  for  the  EE  (see  Supple-
+speciﬁed by the complex-valued function ψ(σσσ) =⟨σσσ|ψ⟩,                     mental Materials).  Thus, MPBS can in principle provide
+σσσ∈{±1}N  being the spin projections along the z direc-                     good approximations not only of ground-states in 2D, but
+tion.  MPS [12] are deﬁned by the functional form                            also of highly entangled QMB states, as for instance time-
+                                                                             evolved states after quantum quenches [37].  From an op-
+          ψ[A](σσσ) =A[1](σ1)A[2](σ2)...A[N](σN) ,         (1)               erative perspective, MPBS naturally suggest a two-steps
+                                                                             optimization algorithm:  ﬁrst, the local A tensors are op-
+where  local  tensors A[i](σi)  have  one  physical  index σi                timized by using the usual MPS machineries; second, the
+and two auxiliary indices.  They can be graphically rep-                     non-localF tensors are optimized by means of VMC tech-
+resented  as  three-legs  shapes  connected  with  lines,  i.e.              niques.  This alternated optimization approaches has the
+contracted along auxiliary indices (see Figure1) [12,34].                    advantage that the starting point of VMC stochastic op-
+   These indices run from 1 to a set of integers χi, called                  timization is not a random point in the parameters space,
+local  bond  dimensions,  ﬁxing  the  maximum  amount  of                    but rather an already acceptably good approximation of
+Entanglement  Entropy  (EE)  which  can  be  encoded  by                     the QMB wave function.  Moreover, VMC optimization
+the  state  [12].   MPS  can  provide  good  approximations                  can further optimize the A tensors as well, thus provid-
+of low entangled states, as for instance ground states of                    ing  an  unrestricted  variational  search  for  our  ansatz  in
+                                                                             the last optimization stage.  Finally, the MPBS network
+local gapped hamiltonians in 1D, for which an area law                       can be exactly contracted during the Monte-Carlo steps
+for EE can be proven [35].  On the contrary, MPS cannot                      (in  contrast  to  other  similar  approaches  where  approx-
+eﬃciently encode a volume law, since this would require                      imated contraction schemes are employed [29]),  leading
+an exponentially large value of χ.                                           to a purely variational scheme.  In the following sections,
+   In  order  to  overcome  these  limitations,  we  introduce               we will focus on the ground-state search problem, bench-
+a  new  set  of  tensors F [i,j](σi,σj)  with  two  physical  in-            marking the MPBS ansatz on both 1D and 2D models.
+dices σi,σj  and two auxiliary indices.  These will encode                   The numerical results are obtained by means of the two
+correlations between diﬀerent lattice sites i,j.  We pro-                    steps  optimization  algorithm  just  outlined.   The  imple-
+pose a new class of wave functions ψ[A,F ](σσσ) obtained                     mentation was done in Python by means of NetKet [38–
+                                                                                                                                               3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 2.  MPBS tested of bond dimensionχ = 5 the modiﬁed 1D HS model:  energy density convergence (left) and (cxx +cyy)c
+connected correlator (right).  The system size is N = 70.
+
+
+40], a package providing machine learning and automatic                    expectation value and the variance of the energy, tracked
+diﬀerentiation  methods  for  QMB  systems  (see  Supple-                  during the VMC optimization (red lines).  Dotted lines
+mental Materials for technical details).                                   represent  DMRG  energies/variances  for  increasing  val-
+  Modiﬁed  Haldane-Shastry  model.    —    First,  we  ap-                 ues  of  the  bond  dimension.   After  less  than  102  VMC
+ply  MPBS  to  a  1D  quantum  spin  chain  with  Peri-                    optimization  steps  the  MPBS  energy  reach  energy  val-
+odic Boundary Conditions (PBC). In particular, we con-                     ues  smaller  than  the  DMRG  energy  obtained  with  the
+sider the following modiﬁed Haldane-Shastry (HS) model                     larger value of χ (χ = 70).  Let us remark that number
+                 (1/~dij)2(−σxiσxj−σy                      ),  where       of parameters this MPS is much larger than the number
+HHS  = ∑j<i                                 iσyj  +σziσzj                  of them parameters of our ansatz, meaning that MPBS
+~dij  = N/π· sin(π/N|i−j|).  This model is known to be                     provide good approximations of the true QMB ground-
+particularly challenging for standard DMRG, as it shows                    state.  Moreover, we also got substantially better results
+power-law  scaling  in  the  ground-state  EE  [42].   To  use             in terms of energy variance.  Second subplot in Figure2
+our optimization scheme, we adapt the MPBS ansatz in                       shows the two-points connected correlator (cxx +cyy)c,
+order to explicitly realize translational invariance. This is              computed by taking average of⟨σxiσxi+r⟩ +⟨σyiσyi+r⟩ over
+achieved by adding an extra auxiliary index, connecting                    i and then subtracting the square of the average x and
+the ﬁrst and the last site, as well as by taking the A ten-                y  magnetizations.  Red points represent estimations ob-
+sors independent from the sitei.  Also, we setF [i,j] to be                tained  at  the  end  of  the  VMC  optimization,  whereas
+dependent only on the distancedij = min(|i−j|,N−|i−j|)                     other points are DMRG results.  These seem to converge
+between the two connected sites.  We also introduced a                     to VMC values, when increasing the bond dimension χ.
+cut-oﬀrc setting the maximum distance between sites for                    In the inset it is shown the correlatorcxx(N/2)+cyy(N/2)
+which the F  tensors are non-zero (i.e. F [dij](σi,σj) = 0                 as estimated during the Monte-Carlo iterations. The con-
+if dij>rc).  Due to translational invariance and the im-                   vergence appears to be fast.  Other applications of MPBS
+posed cutoﬀ, the number of variational parameters of the                   ansatz to 1D systems are reported in Supplemental Ma-
+ansatz is independent of the system size N, resulting in                   terials.
+a reduced computational cost for the Monte-Carlo simu-                       Two dimensional Ising model.  —    To corroborate the
+lation.  In the ﬁrst optimization stage, we write the HS                   ﬂexibility of MPBS in describing higher dimensional sys-
+hamiltonian as a Matrix Product Operator (MPO) and                         tems, we now start analyzing 2D QMB models living on
+use standard two-sites DMRG [12] to get the optimized  A                   a  square  lattice  of  size Nx×Ny  with  Open  Boundary
+tensors.  In the second stage, a VMC optimization of the                   Conditions (OBC). A simple way to adapt MPS to the
+F  tensors is realized, adopting the Stochastic Reconﬁgu-                  description of such a system is to order the sites of the
+ration [43]      natural gradient descent approach. SinceHHS               grid following a one-dimensional “snaking” path connect-
+commute with the total z−magnetization Σz =∑Ni=1σzi                        ing  all  the  sites  (see  Figure1     b))  [44].   Others  2D  to
+and the parity operator P  = σx1σx2...σxN, we restrict the                 1D mappings have been also studied [45], leading to in-
+ground-state search to the Σz  = 0 sector of the Hilbert                   creased numerical precision but not to a signiﬁcant im-
+space.   In  Figure2,  we  show  some  selected  results,  ob-             provement in the codiﬁcation of entanglement in 2D sys-
+tained with a relatively small value of the MPBS bond                      tems.  The main issue is that, since area law in 2D im-
+dimension (χ = 5) and rc = 3.  First subplot shows the                     plies that EE grows linearly with the length of the sub-
+                                                                                                                                                     4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 3.  MPBS of bond dimension χ = 7 tested with the 2D Ising model on a square lattice (Nx  = 11, Ny  = 11):  energy
+density convergence (left) and czz correlator (right).PEPS result is taken from [41].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 4.  MPBS of bond dimension χ = 12 tested with the J1−J2  model on a square lattice (Nx = 8, Ny = 8).  PEPS and
+EPS results are taken from Ref.[27].  In the right plot, ﬁlled (empty) markers represent DMRG results for     cver(r) (chor(r)),
+whereas red points are MPBS results.
+
+
+system  perimeter,  any  MPS  cannot  describe  eﬃciently                    results  are  compared  with  DMRG  ﬁndings  at  diﬀerent
+typical ground-states of 2D hamiltonians.  As a possible                     bond dimensions and with the energy value obtained by
+improvement,  we  propose  to  arrange  the  MPBS  ansatz                    Lubasch and others by means of PEPS [41].  As in the
+in  order  to  codify  correlations  between  sites  which  are              previous case, MPBS with extremely small bond dimen-
+adjacent  in  the  2D  geometry  but  which  are  placed  at                 sion leads, after≈ 100 VMC optimization iterations, to
+distance Ny  along  the  1D  snaking  path.   This  can  be                  results  signiﬁcantly  better  than  DMRG,  both  in  terms
+done  by  setting  the F [i](σi,σj)  matrices  diﬀerent  from                of energy density and energy variance.  Since the system
+zero  in  the  cases  in  which j =i±Ny,  where  we  label                   has rotational symmetry, during the last≃ 150 Monte-
+the  lattice  sites  with  a  single  integer i = 1, 2,...N.   As            Carlo iterations we explicitly symmetrize the MPBS with
+already  mentioned,  an  MPBS  of  this  kind  can  encode                   respect  to  the C4  group  of  fourfold  rotations.    To  do
+the  area  law  for  the  EE  and,  at  least  for  a  particular            this,  we  consider  the  following  modiﬁed  wave  function
+choice  of  the  parameters,  the  volume  law  (see  Supple-                ψ′[A,F ](σσσ) =∑3k=0ψ[A,F ](Rkσσσ), whereR is a rotation
+mental Material).  To benchmark the eﬃcacy of MPBS                           ofπ/2 of the spin conﬁguration.  This results in a further
+in simulating 2D systems, we consider the following Ising                    improvement  of  the  energy  and  energy  variance.   The
+hamiltonian H =−∑⟨iii,jjj⟩σziiiσzjjj +h∑iiiσxiii  on a lattice of            value of energy density we ﬁnd at the end of the optimiza-
+dimensionNx =Ny =11.  In Figure3, we show the results                        tion is⟨H⟩/N =−3.17208(1).  In the second subplot, we
+of an MPBS optimization, runned with bond dimension                          show  the  correlator czz(r) = 1/Nr·∑rrr,|rrr|=r⟨σziiicσziiic+rrr⟩,
+χ  =  5  and  transverse  ﬁeld h  =  3.0,  close  to  the  quan-             where iiic  indicates the central site of the grid and Nr  is
+tum critical point of the system hc≃ 3.044 [46].  These                      the number of sites placed at distancer from this.  MPBS
+                                                                                                                                                      5
+
+points seem to be in good agreement with the trend of                         structure takes its root from the usual MPS, whose de-
+DMRG results for increasing bond dimension.                                   scriptive power is augmented by introducing a new class
+  Two dimensional J1−J2  model.  —    Finally we con-                         of long-ranged tensors.  The new arranged network is well
+sider the anti-ferromagnetic J1−J2  model, with hamil-                        suited  for  a  two-step  optimization  scheme,  i.e.  DMRG
+tonianH  = J1∑                                                                followed by VMC. The second step takes tremendous ad-
+                       ⟨iii,jjj⟩σiii·σjjj +J2∑⟨⟨iii,jjj⟩⟩σiii·σjjj,  where    vantages from using an already reasonably good initial-
+the ﬁrst (second) sum is on ﬁrst (second) nearest neigh-                      ization  of  the  QMB  wave  function  and  also  to  the  use
+bors  couples  of  sites.   This  is  a  prototypical  frustrated             of  an  exact  contraction  scheme.   The  results  presented
+magnetic  system.   Despite  active  research  in  the  past                  in  this  work  regarding  some  well-known  models,  as  1D
+decades  [47–50],  the  nature  of  the  ground-state  around                 and 2D Ising model and 1D Haldane-Shastry model, pro-
+the  point  of  maximum  frustration J2/J1 = 0.5  remains                     vide  evidences  that  MPBS  constitute  a  good  ansatz  to
+unclear.  We address the problem Hamiltonian by means                         approximate ground-states of QMB systems both in 1D
+of MPBS arranged as in the previous paragraph and also                        and 2D, via a purely variational approach.  It can also be
+adding F  tensors  connecting  second  nearest  neighbors                     employed to study highly non-trivial systems, as the 2D
+sites (see Supplemental Materials for details).  As in the                    J1−J2 frustrated model.  The ﬁnal optimized wave func-
+HS  model,  we  reduce  the  simulation  to  the  zero  mag-                  tion can be easily used to compute useful observables, as
+netization  sector.   In  Figure4we  show  some  selected                     for instance spin-spin correlators.  Signiﬁcantly, the out-
+results  obtained  with  a  system  of  size Nx  = Ny  = 8,                   lined two-steps method can be in principle applied also
+OBC  and J1  =  1,J2  =  0.5.    After ≃  350  VMC  op-                       to the real-time dynamics problems.  In this case, Time-
+timization  iterations,  we  apply C4  wave  function  sym-                   Depedent Variational Principle (TDVP) [51] followed by
+metrization.  We compare our results with the EPS and                         time-dependent VMC can be used.
+PEPS results reported in [27] and with Monte-Carlo op-
+timized PEPS results reported in [50].  The ﬁnal energy
+density  of  our  simulation  is⟨H⟩/N  =−1.9273(9)  and
+is  lower  than  both  values  reported  in  [27],  whereas  it
+is  about≈  7· 10−3  greater  than  the  value  reported  in                    [1]R. P. Feynman, Simulating physics with computers, In-
+[50].   It  should  be  however  remarked  that  the  value  in                     ternational journal of theoretical physics 21, 467 (1982).
+[50]  is  not  strictly  variational,  because  of  the  approx-                [2]P. Schauß, M. Cheneau, M. Endres, T. Fukuhara, S. Hild,
+imate  contraction  scheme  adopted  for  PEPS.  Finally,                           A.  Omran,  T.  Pohl,  C.  Gross,  S.  Kuhr,  and  I.  Bloch,
+we  measure  some  relevant  observables  as  the  correla-                         Observation  of  spatially  ordered  structures  in  a  two-
+tors cver(r)  =  1/Nx·∑                                                             dimensional rydberg gas,Nature     491, 87 (2012).
+                                 j⟨σσσ1,j·σσσ1+r,j⟩  and chor(r)  =             [3]H.  Labuhn,   D.  Barredo,   S.  Ravets,   S.  de  L´es´eleuc,
+1/Ny·∑i⟨σσσi,1·σσσi,1+r⟩, which are shown in the second                             T.  Macr`ı,  T.  Lahaye,  and  A.  Browaeys,  Tunable  two-
+half of Figure4.  These are respectively the average spin-                          dimensional arrays of single rydberg atoms for realizing
+spin correlators along the columns and the rows of the                              quantum ising models,Nature       534, 667 (2016).
+grid.  Since the wave function ψ′[A,F ](σσσ) is symmetric                       [4]H. Bernien, S. Schwartz, A. Keesling, H. Levine, A. Om-
+under  rotation  of π/2,  we  always  ﬁnd  values  for  these                       ran,   H.  Pichler,   S.  Choi,   A.  S.  Zibrov,   M.  Endres,
+correlators compatible within the uncertainty bars.  On                             M. Greiner, V. Vuleti´c, and M. D. Lukin, Probing many-
+the contrary, DMRG results show that MPS are unable                                 body dynamics on a 51-atom quantum simulator,Nature
+                                                                                    551, 579 (2017).
+to encode power-law decaying correlations along the hor-                        [5]P. Schauss, Quantum simulation of transverse ising mod-
+izontal direction.  We also measure the structure factor                            els with rydberg atoms,Quantum Science and Technol-
+S2(qqq) = 1/(N(N + 2))·∑iii,jjj⟨σσσiii·σσσjjj⟩e−iqqq·(iii−jjj) for diﬀer-           ogy 3, 023001 (2018).
+ent pitch vectorsqqq.  We ﬁndS2(0,π)≃ 3.19(5)·10−2 and                          [6]A. Omran, H. Levine, A. Keesling, G. Semeghini, T. T.
+S2(π,π)≃ 0.241(3).  The latter corresponds to the N´eel                             Wang,  S.  Ebadi,  H.  Bernien,  A.  S.  Zibrov,  H.  Pichler,
+order parameter. Both values are compatible with similar                            S.  Choi,  J.  Cui,  M.  Rossignolo,  P.  Rembold,  S.  Mon-
+ﬁndings in [49].  We also obtain   S2(0, 0) = 1.3(2)· 10−4,                         tangero, T. Calarco, M. Endres, M. Greiner, V. Vuleti´c,
+                                                                                    and   M.   D.   Lukin,   Generation   and   manipulation   of
+which is consistent with the expectation that theJ1−J2                              schr¨odinger  cat  states  in  rydberg  atom  arrays,Science
+ground state is in a singlet under SU(2) global symmetry.                           365, 570 (2019).
+  Conclusions  and  outlook.   —    We  have  introduced  a                     [7]I.  Bloch,   J.  Dalibard,  and  W.  Zwerger,  Many-body
+                                                                                    physics  with  ultracold  gases,Rev.  Mod.  Phys.         80,  885
+novel variational ansatz which exploit state-of-the-art nu-                         (2008).
+merical  techniques  based  on  Tensor  Networks  and  au-                      [8]F.  Sch¨afer,  T.  Fukuhara,  S.  Sugawa,  Y.  Takasu,  and
+tomatically diﬀerentiable Variational Monte Carlo.  The                             Y. Takahashi, Tools for quantum simulation with ultra-
+new many-body wave function encodes area law entangle-                              cold atoms in optical lattices,Nature Reviews Physics            2,
+ment for high dimensional QMB systems.  The eﬃciency                                411–425 (2020).
+of MPBS allows to study challenging 2D models, encod-                           [9]S.  R.  White,  Density  matrix  formulation  for  quantum
+ing  accurate  long-range  correlations  and  going  beyond                         renormalization groups,Phys. Rev. Lett.           69, 2863 (1992).
+
+the  standard  PEPS  and  DMRG  ansatze.    The  MPBS
+                                                                                                                                                               6
+
+[10]P.   Silvi,   F.   Tschirsich,   M.   Gerster,   J.   J¨unemann,               [27]F. Mezzacapo, N. Schuch, M. Boninsegni, and J. I. Cirac,
+     D. Jaschke, M. Rizzi, and S. Montangero, The tensor net-                            Ground-state properties of quantum many-body systems:
+     works anthology:  Simulation techniques for many-body                               entangled-plaquette  states  and  variational  monte  carlo,
+     quantum lattice systems,SciPost Phys. Lect. Notes , 8                               New Journal of Physics 11, 083026 (2009).
+     (2019).                                                                       [28]F.  Mezzacapo  and  J.  I.  Cirac,  Ground-state  proper-
+[11]S.-J.  Ran,  E.  Tirrito,  C.  Peng,  X.  Chen,  L.  Taglia-                         ties of the spin-1/2 antiferromagnetic heisenberg model
+     cozzo,  G.  Su,  and  M.  Lewenstein,  Tensor  network  con-                        on  the  triangular  lattice:  a  variational  study  based  on
+     tractions,  Lecture  Notes  in  Physics10.1007/978-3-030-                           entangled-plaquette  states,New  Journal  of  Physics        12,
+     34489-4(2020).                                                                      103039 (2010).
+[12]U. Schollw¨ock, The density-matrix renormalization group                       [29]W.-Y. Liu, S.-J. Dong, Y.-J. Han, G.-C. Guo, and L. He,
+     in  the  age  of  matrix  product  states,Annals  of  Physics                       Gradient optimization of ﬁnite projected entangled pair
+     326, 96 (2011), january 2011 Special Issue.                                         states,Phys. Rev. B          95, 195154 (2017).
+[13]S.  Paeckel,  T.  K¨ohler,  A.  Swoboda,  S.  R.  Manmana,                     [30]J.  Hasik,  D.  Poilblanc,  and  F.  Becca,  Investigation  of
+     U.  Schollw¨ock,  and  C.  Hubig,  Time-evolution  methods                          the N´eel phase of the frustrated Heisenberg antiferromag-
+     for matrix-product states,Annals of Physics          411, 167998                    net by diﬀerentiable symmetric tensor networks,SciPost
+     (2019).                                                                             Phys. 10, 12 (2021).
+[14]M. Kliesch, D. Gross, and J. Eisert, Matrix-product oper-                      [31]R. P. Feynman and M. Cohen, Energy spectrum of the
+     ators and states:  Np-hardness and undecidability, Physi-                           excitations in liquid helium,Phys. Rev.           102, 1189 (1956).
+     cal Review Letters 113,10.1103/physrevlett.113.160503                         [32]L. F. Tocchio, F. Becca, A. Parola, and S. Sorella, Role
+     (2014).                                                                             of backﬂow correlations for the nonmagnetic phase of the
+                                                                                            ′  hubbard model,Phys. Rev. B      78, 041101 (2008)
+[15]F. Verstraete and J. I. Cirac, Renormalization algorithms                            t–t                                                        .
+     for  quantum-many  body  systems  in  two  and  higher  di-                   [33]D.  Luo  and  B.  K.  Clark,  Backﬂow  transformations  via
+     mensions, arXiv:  Strongly Correlated Electrons  (2004).                            neural networks for quantum many-body wave functions,
+[16]Y.-Y. Shi,  L.-M. Duan, and G. Vidal, Classical simula-                              Phys. Rev. Lett. 122, 226401 (2019).
+     tion of quantum many-body systems with a tree tensor                          [34]R. Penrose, Applications of negative dimensional tensors,
+     network,Phys. Rev. A      74, 022320 (2006).                                        Combinatorial  Mathematics  and  its  Applications  ,  221
+[17]T.  Felser,   S.  Notarnicola,  and  S.  Montangero,  Eﬃ-                            (1971).
+     cient  tensor  network  ansatz  for  high-dimensional  quan-                  [35]M. B. Hastings, An area law for one-dimensional quan-
+     tum many-body problems,Phys. Rev. Lett.              126, 170603                    tum systems, J. Stat. Mech. P08024  (2007).
+     (2021).                                                                       [36]K.  E.  Schmidt,  M.  A.  Lee,  M.  H.  Kalos,  and  G.  V.
+[18]G. Carleo, I. Cirac, K. Cranmer, L. Daudet, M. Schuld,                               Chester,  Structure  of  the  Ground  State  of  a  Fermion
+     N. Tishby, L. Vogt-Maranto, and L. Zdeborov´a, Machine                              Fluid,Physical Review Letters         47, 807 (1981), publisher:
+     learning and the physical sciences,Rev. Mod. Phys.             91,                  American Physical Society.
+     045002 (2019).                                                                [37]V. Alba and P. Calabrese, Entanglement and thermody-
+[19]G.  Carleo  and  M.  Troyer,  Solving  the  quantum  many-                           namics  after  a  quantum  quench  in  integrable  systems,
+     body  problem  with  artiﬁcial  neural  networks,Science                            Proceedings  of  the  National  Academy  of  Sciences 114,
+     355, 602 (2017).                                                                    7947 (2017).
+[20]R. G. Melko, G. Carleo, J. Carrasquilla, and J. I. Cirac,                      [38]G.  Carleo,   K.  Choo,   D.  Hofmann,   J.  E.  T.  Smith,
+     Restricted Boltzmann machines in quantum physics,Na-                                T.  Westerhout,  F.  Alet,  E.  J.  Davis,  S.  Efthymiou,
+     ture Physics 15, 887 (2019).                                                        I. Glasser, S.-H. Lin, M. Mauri, G. Mazzola, C. B. Mendl,
+[21]O. Sharir, A. Shashua, and G. Carleo, Neural tensor con-                             E. van Nieuwenburg, O. O’Reilly, H. Th´eveniaut, G. Tor-
+     tractions and the expressive power of deep neural quan-                             lai,  F.  Vicentini,  and  A.  Wietek,  Netket:   A  machine
+     tum states (2021),arXiv:2103.10293 [quant-ph].                                      learning toolkit for many-body quantum systems,Soft-
+[22]G.  Carleo,  Y.  Nomura,  and  M.  Imada,  Constructing                              wareX , 100311 (2019).
+     exact  representations  of  quantum  many-body  systems                       [39]Netket,       https://github.com/netket/netket.
+     with  deep  neural  networks,  Nature  Communications 9,                      [40]F.  Vicentini,  D.  Hofmann,  A.  Szab´o,  D.  Wu,  C.  Roth,
+     10.1038/s41467-018-07520-3(2018).                                                   C.  Giuliani,  G.  Pescia,  J.  Nys,  V.  Vargas-Calderon,
+[23]M. Hibat-Allah, M. Ganahl, L. E. Hayward, R. G. Melko,                               N.  Astrakhantsev,  and  G.  Carleo,  Netket  3:   Machine
+     and J. Carrasquilla, Recurrent neural network wave func-                            learning toolbox for many-body quantum systems (2021),
+     tions,  Physical  Review  Research  2, 10.1103/physrevre-                           arXiv:2112.10526 [quant-ph].
+     search.2.023358(2020).                                                        [41]M. Lubasch,  J. I. Cirac, and M.-C. Ba˜nuls, Algorithms
+[24]M. Collura, L. Dell’Anna, T. Felser, and S. Montangero,                              for ﬁnite projected entangled pair states, Physical Review
+     On  the  descriptive  power  of  neural-networks  as  con-                          B 90,10.1103/physrevb.90.064425(2014).
+     strained tensor networks with exponentially large bond                        [42]X. L. Dong-Ling Deng and S. D. Sarma, Quantum entan-
+     dimension,  SciPost  Physics  Core  4, 10.21468/scipost-                            glement in neural network states, Phys. Rev. X 7, 021021
+     physcore.4.1.001(2021).                                                             (2017).
+[25]M. Bartholomew-Biggs, S. Brown, B. Christianson, and                           [43]S.  Sorella,  Green  function  monte  carlo  with  stochastic
+     L. Dixon, Automatic diﬀerentiation of algorithms,Jour-                              reconﬁguration,Physical Review Letters                      80, 4558–4561
+     nal of Computational and Applied Mathematics 124, 171                               (1998).
+     (2000), numerical Analysis 2000. Vol. IV: Optimization                        [44]I. Glasser, N. Pancotti, M. August, I. D. Rodriguez, and
+     and Nonlinear Equations.                                                            J. I. Cirac, Neural-network quantum states, string-bond
+[26]H.-J.  Liao,  J.-G.  Liu,  L.  Wang,  and  T.  Xiang,  Diﬀer-                        states,  and  chiral  topological  states,  Phys.  Rev.  X  8,
+     entiable programming tensor networks,Phys. Rev. X        9,                         011006  (2018).
+     031041 (2019).
+                                                                                                                                                      7
+
+[45]G. Cataldi, A. Abedi, G. Magniﬁco, S. Notarnicola, N. D.                        B 98, 241109 (2018).
+     Pozza, V. Giovannetti, and S. Montangero, Hilbert curve                  [51]L.  Vanderstraeten,   J.  Haegeman,  and  F.  Verstraete,
+     vs hilbert space: exploiting fractal 2d covering to increase                   Tangent-space   methods   for   uniform   matrix   product
+     tensor network eﬃciency,Quantum  5, 556 (2021).                                states, SciPost Physics Lecture Notes10.21468/scipost-
+[46]H.  W. J.  Bl¨ote and  Y. Deng,  Cluster monte carlo  sim-                      physlectnotes.7(2019).
+     ulation of the transverse ising model,Phys. Rev. E      66,              [52]D. Suess and M. Holz¨apfel, mpnum:  A matrix product
+     066110 (2002).                                                                 representation library for python,Journal of Open Source
+[47]W.-J.  Hu,  F.  Becca,  A.  Parola,  and  S.  Sorella,  Direct                  Software 2, 465 (2017).
+     evidence for a gapless Z2  spin liquid by frustrating n´eel              [53]J.  Bradbury,  R.  Frostig,  P.  Hawkins,  M.  J.  Johnson,
+     antiferromagnetism,Phys. Rev. B                         88, 060402 (2013).     C. Leary,  D. Maclaurin,  G. Necula,  A. Paszke,  J. Van-
+[48]L. Capriotti and S. Sorella, Spontaneous plaquette dimer-                       derPlas, S. Wanderman-Milne, and Q. Zhang,JAX: com-
+     ization in the j1−−j2 heisenberg model,Phys. Rev. Lett.                        posable  transformations  of  Python+NumPy  programs
+     84, 3173 (2000).                                                               (2018).
+[49]K. Choo,  T. Neupert, and G. Carleo, Two-dimensional                      [54]J.  Heek,  A.  Levskaya,  A.  Oliver,  M.  Ritter,  B.  Ronde-
+     frustrated   j1-j2   model   studied   with   neural   network                 pierre, A. Steiner, and M. van Zee,Flax:  A neural net-
+     quantum states, Physical Review B 100,10.1103/phys-                            work library and ecosystem for JAX(2020).
+     revb.100.125124(2019).                                                   [55]G.   B.   Mbeng,    A.   Russomanno,   and   G.   E.   San-
+[50]W.-Y. Liu, S. Dong, C. Wang, Y. Han, H. An, G.-C. Guo,                          toro,  The  quantum  ising  chain  for  beginners  (2020),
+     and L. He, Gapless spin liquid ground state of the spin- 12                    arXiv:2009.09208 [quant-ph].
+     J1−J2 heisenberg model on square lattices,Phys. Rev.
+
+
+                                                   SUPPLEMENTARY MATERIALS
+
+                                                                 Implementation
+
+  All the numerical simulations were performed on SISSA’s Ulysses cluster.  The code implementing the MPBS ansatz
+and its optimization was fully written in Python.  The ﬁrst step of the alghoritm, i.e. DMRG, has been written by
+means of the Python package mpnum [52].  In all the shown simulations, a two-site DMRG approach with initial random
+MPS was used.  The second step, i.e. the VMC code, has been written with version 3 of  NetKet [38–40].             NetKet is
+an open-source project delivering cutting-edge methods for the study of many-body quantum systems with artiﬁcial
+neural  networks  and  machine  learning  techniques.   It  is  a  Python  library  built  on  JAX  [53],  a  package  providing
+Automatic Diﬀerentiation routines.  NetKet oﬀers several methods to deﬁne custom models.  The MPBS model was
+implemented by using the Flax Linen API framework [54].  The VMC optimization was written in NetKet, by using
+the Stochasitc-Reconﬁguration (SR) preconditioner (also known as Natural Gradient Descent, in the machine learning
+literature) [43].  As sampler routines, we used or the standard local Metropolis algorithm or, in the cases in which the
+total magnetization was keep ﬁxed, a variant in which new system conﬁgurations are generated by ﬂipping couples
+of  spins,  thus  preserving  the  total z−magnetization  (see  [39]  for  details).   In  all  the  shown  simulations,  4  Markov
+chains runned in parallel on a single process, while between 2 and 4 cluster nodes were used.  The number of samples
+per Monte-Carlo step was chosen between 103  to 104, depending on the simulation.  At the beginning of the VMC
+optimization, F  tensors were initialized as follows
+
+                                                      F [i,j](σi,σj) =ϵ(1χ×χ +σζχ×χ) ,                                                             (3)
+
+where 1χ×χ  is the identity matrix of dimension χ, ζχ×χ  is a random matrix with normally distributed entries and
+0<σ,ϵ≪ 1 are (small) real numbers (usually we set to ϵ = 0.01 or 0.005 and σ = 0.1).
+
+
+                                                           Other numerical results
+
+  In this section we provide some additional numerical results, obtained with the MPBS ground-state search scheme.
+
+
+                                                        Modiﬁed Haldane-Shastry model
+
+  Figure5shows the two-points correlators      czz(r) as estimated at the end of the VMC optimization (red points), for
+the same simulation shown in the main text.  Since translational invariance was explicitly realized by our ansatz, a
+spatial average over was taken, i.e.  we considered czz(r) = 1/N∑i⟨σziσzi+r⟩.  Results are substantially in agreement
+with the ones displayed in [42].  The other points represent DMRG results for increasing values of the bond dimension.
+                                                                                                                                              8
+
+In the inset, we plotted the absolute value of the diﬀerence between the DMRG correlators and the estimated VMC
+correlators.  By increasing χ, the DMRG correlators goes monotonically to the VMC values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    Figure 5.  The spin-spin correlator czz(r) of the 1D HS Model (N = 70).  The inset represent|cMPSzz    (r)−cMBPSzz       (r)|.
+
+
+
+
+                                                               1D Ising model
+
+  We also performed simulations with the standard Transverse-Field Periodic Ising Chain (TFPIC), with nearest-
+neighbours interactions and PBC. Our hamiltonian wasH =−∑Ni=1σziσzi+1−h∑Ni=1σxi , with σzN+1 = σz1.  To use
+DMRG for this hamiltonian, we developed an appropriate trick to implement PBCs (see last section of Supplemental
+Materials).  As far as we know, this trick is not explicitly present in literature.  In Figure6, we show some results of
+simulations obtained with a system of size N = 100 and h = 1.1 (i.e. close to the quantum critical point at h = 1.0).
+The  MPBS  cut-oﬀ  was rc  =  3  and  we  considered  diﬀerent  bond  dimensions χ  =  3, 5, 10  Since  the  TFPIC  can  be
+solved exactly by means of the Jordan-Wigner transformation [55], we computed deviations of the variational energies
+per site from exact energy per site.  It is known that this model does not present any particular diﬃculty for standard
+two-sites DMRG aloghoritm and indeed with a bond dimension χ = 30 DMRG reaches a deviation of order 10−7 (see
+the orange line in Figure6).  We reached deviations of the same order of magnitude by means of MPBS with      χ = 10,
+optimized with DMRG followed by≃ 300 Monte-Carlo iterations.  Remarkably, MPBS were able to get values of the
+energy variance even smaller of the ones obtained by DMRG with MPS and χ = 10, 30, 50.
+
+
+                                                               2D Ising model
+
+  Figure7shows the correlator      cxx(r) = 1/Nr·∑rrr,|rrr|=r⟨σziiicσziiic+rrr⟩, whereiiic indicates the central site of the 11× 11
+grid andNr is the number of sites placed at distance r from this.  As usual, this observable were measured at the end
+of the two steps optimization.  The simulation is the same shown in the main text.  DMRG points seems to ﬂow into
+the VMC results by increasing the bond dimension χ of the MPS.
+
+  In the colour plot in Figure8, instead we show the norms of the   F  tensors obtained at the ﬁnal step of the VMC
+optimization.  Norms are deﬁned as||F|| = tr(F†F ),  where F  and F†  are contracted on all their indices (i.e. two
+physical indices and two auxiliary indices).  Site by site, we also performed an average between the norms of the two
+tensors F (i,i±Ny).In order  to compare MPBS  performance  with the extremely  accurate results  obtained in Ref.  [23] by means  of
+
+Recurrent Neural Network (RNN) wave functions, we also performed a simulation of an Ising model of sizeNx =Ny =
+12.  We set again h = 3.0 and we usedC4 symmetryzation trick in the last≈ 70 Monte-Carlo iterations.  Results are
+                                                                                                                                               9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                      Figure 6.  MPBS tested on the TFPIC at h = 1.1.  The system size used was N = 100.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                  Figure 7.  The spin-spin correlator cxx(r) of the 2D Ising model.
+
+
+shown in Figure9.  The energy density we found at the end of the optimization was    ⟨H⟩/N =−3.17385(1), whereas
+in Ref.  [23] the authors obtain  ⟨H⟩/N =−3.1739018(2) with a single layer of 2D RNN with 100 memory units.
+
+
+                                                                J1−J2  model
+
+  In  order  to  simulate  the  highly  non-trivial  ground  state  of  the  2D J1−J2  model,  in  addition  to  the F  tensors
+connecting nearest neighbors sites, we also considered new tensors connecting second nearest neighbors sites.  These
+are graphically represented in Figure10and correspond to term as   F [i](σi,σi±Ny±1), if we label the sites with a single
+integer running along the snaking path.
+
+
+                                            Decomposing the MPBS as a sum of MPS
+
+  As mentioned,  the MPBS wavefunction can be expanded in a series of terms at diﬀerent orders in powers of F :
+ψ[A,F ](σσσ) =∑Nn=0ψ(n)[A,F ](σσσ).  The ﬁrst ones are
+                                                                                                                                                      10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 8.  Site by site norm of the F  tensors, as computed at the end of the optimization.  Only the 9× 9 inner part of the
+lattice in considered.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+       Figure 9.  MPBS of bond dimension χ = 7 tested with the 2D Ising model on a square lattice (Nx = 12,Ny = 12)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                     Figure 10.  A generic second nearest neighbors connections in the two dimensional MPBS.
+                                                                                                                                                11
+
+
+
+                                        ψ[A,F ](σσσ) =A[1]α1(σ1)...A[N]αN (σN)|{z}+
+
+                                                              ψ(0)[A](σσσ)
+                                                            (                                            )
+                                                     +∑       A[1]α1(σ1)...F [i,j]αi−1αi(σi,σj)...A[N]αN (σN)                                   (4)
+                                                        i⁄=j
+                                                       |                        {z                        }
+                                                                           ψ(1)[A,F](σσσ)
+                                                     + o(F 2) .
+
+  The zero order term ψ(0) is just the MPS wave function, whereas the ﬁrst order term ψ(1) consists of N  pieces as
+the one graphically represented in Figure1with the usual TN graphical notation [12,34].  In a generic term          ψ(n)
+of the expansion, we would ﬁnd n F  tensors, each connecting a couple of physical indices. ψ(N) can give rise to the
+well-known Jastrow wave function as a particular case (when setting χ = 1, A = 0)
+
+                                                      ψJastrow(σσσ) =∏      F [i,j](σi,σj) .                                                               (5)
+                                                                        i<j
+
+Let us now focus on the linear term.  We can reshape the tensor F  into a square matrix  ˜F  of dimension 2χ
+
+                                                F [i,j]αi−1αi(σi,σj) =  ˜F(αi−1σi),(αiσj) =  ˜Faa′ ,
+
+where αi−1,αi  are  the  two  original  auxiliary  indices.   We  introduced  the  indices a,a′  =  1, 2... 2χ.   By  applying  a
+QR-decomposition, we obtain
+                                                 ˜Faa′ =QabRba′ =Qαi−1b(σi)Rbαi(σj) .
+
+In order to simplify the notation, let us consider the particular case j =i + 2 (the generalization to the general case
+will be trivial).  By applying another QR-decomposition, we get
+
+                                    ...Qαi−1b(σi)Rbαi(σi+2)A[i+1]αiαi+1(σi+1)A[i+2]αi+1αi+2(σi+2)... =
+                                  =...Qαi−1b(σi)(R·A[i+1])bαi+1(σi+2,σi+1)A[i+2]αi+1αi+2(σi+2)... =
+                                  =...Qαi−1b(σi)(R·A[i+1])(bσi+1),(αi+1σi+2)A[i+2]αi+1αi+2(σi+2)... =
+                                  =...Qαi−1b(σi)Q′bc(σi+1)R′cαi+1(σi+2)A[i+2]αi+1αi+2(σi+2)... =
+                                  =...Qαi−1b(σi)Q′bc(σi+1)A′cαi+2(σi+2)...
+
+where the new index c runs from 1 to 2χ.  All these steps are represented in Figure11.  Now,  it becomes obvious
+that, by means of these tricks, one can easily re-write ψ(1)[A,F ](σσσ) as a sum of MPS with maximum bond dimension
+equal to 2χ.  By summing these N  MPS, we will get an MPS with maximum bond dimension 2Nχ, which can be
+eventually compressed.  With similar tricks, higher order terms can be formally recast in an MPS with locally larger
+bond dimension.  In particular, it is not diﬃcult to realize that ψ(n) contains terms, as the one represented in Figure
+12, that give rise to a local bond dimension 2  nχ.
+
+
+                                                 MPBS encoding volume law for EE
+
+  The aim of this section is to show, by means of an explicit example, that MPBS can eﬃciently encode a volume
+law for the entanglement-entropy (EE), thus representing an excellent generalization of MPS. In particular, we will
+focus on MPBS as readjusted to be applied on 2D systems.  For this purpose, we will ﬁrst consider an example of
+Restricted Boltzman Machine (RBM) state given in [42], showing that it can be rewritten as MPBS. Then, we will
+follow the proof given in [42] to demonstrate that this wave function, with a particular choice of the parameters, can
+encode a volume law for EE in the two dimensional geometry.  To begin, let us write the generic expression for the
+RBM representation of a quantum state ψ, i.e.
+                                                            [ N∑            M∑                              ]
+                                   ψRBM(σσσ) =∑exp                 aiσi +        hmbm +∑        Wimσihm        ,
+                                                   {h}        i=1          m=1              i,m
+                                                                                                                                                12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 11.  decomposition of one term ofψ(1)[A,F ] as MPS. We arbitrarily setj =i+2.  Double dotted lines represent auxiliary
+bonds/indices with local bond dimension 2χ, whereas dotted lines have bond dimension χ.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                     Figure 12.  A term contained in ψ(n) (n = 3) with n overlapping long-range connections.
+
+
+where hm  =±1, m  =  1, 2...M  are  the  so-called  hidden-variables  and a,b,W  are  the  parameters  of  the  network.
+We will set ai  = 0,∀i.  The parameters W  give rise to connections between visible spin variables and hidden spin
+variables.  In the case in which the connections are short-range, an area law for the EE can be proven [42].  However,
+when the connections are long-range, this is no longer true.
+
+  For  our  purpose,  let  us  set N  = NxNy  and M  =  (N− 1) +Ny(Nx− 1)  =  2N−Ny− 1.   It  is  useful  to  split
+the  hidden  neurons  in  two  sets: hl  (l  =  1, 2...N−1)  and  ˜hn  (n  =  1, 2...Ny(Nx− 1)),  and  deﬁne  the  respective
+connection parameters as Wil  = W (δi,l +δi,l+1) and  ˜Win  = W (δi,n +δi,n+Ny).  The physical meaning under these
+choices is schematically represented in Figure13, where visible (hidden) variables are colored blue (red) and black
+lines represents W  connections.  The idea is to use ˜hn variables to give rise to MPBS terms connecting spins on the
+same row but diﬀerent columns, whereas hl variables will give rise to the ”snaking path” structure of the MPBS.
+
+  The wave function becomes the product of two terms (ψRBM(σσσ) =φ1(σσσ)φ2(σσσ)):
+
+                                             N−1∏ (                                        N−1∏
+                                  φ1(σσσ) =         2 cosh[bl +W (σl +σl+1)])           =        T1(σl,σl+1)
+                                             l=1                                            l=1
+                                     Ny(Nx−1)∏  (                                          Ny(Nx−1)∏
+                          φ2(σσσ) =               2 cosh[˜bl +W (σl +σl+Ny)])           =              T2(σl,σl+Ny) .
+                                        l=1                                                    l=1
+
+Let us consider the ﬁrst one.  We can set T1(σl,σl+1) =(vvv(l))Twww(l+1), where
+                                        (www(l+1))T  =( exp[b +Wσl+1],  exp[−b−Wlσl+1])
+                                           (vvv(l))T  =( exp[Wσl],  exp[−Wσl]) .
+                                                                                                                                                     13
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 13.   Graphical representation of the RBM state considered in the state.  Visible layer variables (blue dots) are arranged
+in a two dimensional grid of shape Nx,Ny.  Hidden variables (red shapes) give rise to connections.
+
+
+Thus, we get
+
+                               φ1(σσσ) =(vvv(1))Twww(2)(vvv(2))Twww(3)...(vvv(N−1))Twww(N) =A[1]A[2]... A[N] ,
+
+where we deﬁned the following matrices
+                                                           (vvv(1))T   if l = 1
+
+                                                  A[l] =   www(l)(vvv(l))T   if l = 2...N− 1
+                                                             www(N)   if l =N
+
+Let us observe thatA[l] depends only on the local physical variableσl, thereforeφ1(σσσ) is in the form of an MPS, with
+bond dimension χ = 2.  The MPS follows the “snaking-path”, as displayed in Figure13.  The wave function can now
+be written as
+
+          ψRBM(σσσ) =AAA(σ1)T (σ1,σ1+Ny)AAA(σ2)T (σ2,σ1+Ny)...AAA(σN−Ny)T (σN−Ny,σN)AAA(σN−Ny+1)...AAA(σN) ,
+
+where  we  used  bold  letters  to  distinguish  the  matrices  (i.e.  objects  with  two  virtual  indices)  from  the  scalars  (i.e.
+objects with no virtual indices).  We can reabsorb the scalars in the matricesAAA, obtaining
+
+          ψRBM(σσσ) =(AAA(σ1) +FFF [1](σ1,σ1+Ny)) ...(AAA(σN−Ny) +FFF [N−Ny](σN−Ny,σN))AAA(σN−Ny+1)...AAA(σN) ,        (6)
+
+where we deﬁned theFFF  matrices as follows
+
+                                               FFF [l](σl,σl+Ny) =AAA(σl)(√T (σl,σl+Ny)− 1)
+
+for l = 1, 2...N−Ny.  Equation6is just a particular case of our MPBS representation.  Let us now set the RBM
+parameters as follows: bl  =−iπ4 , ˜bn  = iπ2   and W  = iπ4 .  It is not diﬃcult to realize that with this choice, φ1(σσσ) =
+±c,∀σσσ, and T2(σ,σ′) =±c′δσ,σ′, where c and c′  are numerical constants and the sign depends on the spins.  Thus,
+the RMB state will take the form
+
+                                                          |ψRBM⟩ =∑         ±C|σσσc...σσσc⟩ ,                                                                 (7)
+                                                                        σσσc
+
+with C  being  a  constant,  and  where  we  used σσσc  to  indicate  the  spin  conﬁguration  of  the  ﬁrst  column  (i.e.
+σσσc  =  (σ1,σ2...σNy)).   Equation7means  that  the  state     |ψRBM⟩  is  the  equal  weights  superposition  of  all  the  basis
+states corresponding to spin conﬁgurations in which the Nx columns have all the same conﬁgurationσσσc.
+
+   Let us now consider a bipartition of our 2D systemA andB (see Figure14).  The subsystem density matrix      ρA can
+be computed as
+
+                             ρA = trB[|ψRBM(σσσ)⟩⟨ψRBM(σσσ)|] = ∑               C2∑      ⟨σσσB|σσσc...σσσc⟩⟨σσσ′c...σσσ′c|σσσB⟩ .
+                                                                          σσσc,σσσ′c σσσB
+                                                                                                                                                14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 14.  Bipartition of a 2D system in two sub-systemsA andB.  In the text, lattice sites are labelled by using the ”snaking
+path” convention.
+
+
+If subsystemB contains at least one whole column, then ﬁxingσσσc also ﬁxσσσB (andσσσ′c).  Therefore, we get
+
+                                                            ρA∝∑        |σσσA⟩⟨σσσA| .
+                                                                    σσσc
+
+By reintroducing the overall normalization constant,  we get ρA  = 1/2|A|,  where|A| indicates the total number of
+lattice sites within the regionA.  This result shows thatA andB are maximally entangled and therefore the R´enyi
+entropies associated with the bipartition are
+
+                                                         Sα(A|B) =|A| ln 2 ∀α .
+
+These observations provide us a simple example of a wave function in the form of an MPBS eﬃciently encoding a
+volume law for the EE in the 2D geometry (the number of non-zero parameters A,F  scale polinomially with N).
+
+
+
+                                                           DMRG technicalities
+
+  It is well known that to employ DMRG with 1D periodic systems can be challenging.  In this section, we will show
+how we performed our simulations.
+
+
+
+                                           1D Ising model with Periodic Boundary Conditions
+
+  Let us consider the 1D short-range Transverse Field Periodic Ising Chain (TFPIC). Let us notice that by deﬁning
+the following matrices of operators
+                                                                                                 
+                          W [1] =   −hσx1 Jσz1    110        0 −σz1 ,   W [i] =   1i       0     0−σzi      0     0  i = 2, 3...N                             (8)
+                                         0        0       0                       −hσxi Jσzi   1i
+
+we can rewrite the TFPIC hamiltonian in the form of a periodic MPO, i.e.
+                                     [                                N−1∑                             N∑
+                                   tr  W [1]W [2]...W [N]]    =−J          σziσzi+1−JσzNσz1−h             σxi .                                        (9)
+                                                                      i=1                             i=1
+
+The trace can be trivially re-written as a sum over three contractions
+               [
+             tr  W [1]...W [N]]   =(v(1))TW [1]...W [N]v(1) +(v(2))TW [1]...W [N]v(2) +(v(3))TW [1]...W [N]v(3) ,           (10)
+                                                                                                                                               15
+
+where
+                                                        1               0               0
+                                               v(1) =   0  v(2) =       1  v(3) =       0
+                                                          0                 0                 1
+
+are the usual basis-vectors of R3.  It is not diﬃcult to realize that the third term of eq.10, i.e. the contraction with
+v(3), vanishes.  Thus, we obtain
+                                               [
+                                             tr  W [1]...W [N]]   =VVV [1]WWW [2]...WWW [N−1]VVV [N] ,                                                   (11)
+
+where we deﬁned the following tensors
+                                      (W [i]     0  )                                 )                   ((v(1))T (v(2))T)
+         WWW [i] =W [i]⨁W [i] =           0  W [i]      ,   VVV [N] =WWW [N](v(1)v(2)     ,   VVV [1] =                          WWW [1] .
+
+Equation11is a representation of the TFPIC hamiltonian as an MPO with OBC and bond dimension equals to 6.
+DMRG can now be applied in a straightforward way.  Another possible trick is to write the TFPIC hamiltonian as
+an MPO of bond dimension N + 1 and then apply an iterative compression alghoritm.  However, our scheme seems
+to be much more simpler and fast.
+
+
+
+
+                                                      Modiﬁed Haldane-Shastry model
+
+  Let us now consider the HS model.  In this case, we ﬁtted the couplings (1/~dij)2 with a sum ofM > 1 symmetrically
+decreasing and increasing exponentials, i.e.
+                                        (  1  )2       M∑     (                                       )
+                                           ~dij   ≃        cm   e−|i−j|/ξm +e−N/ξme+|i−j|/ξm             ,                                            (12)
+                                                     m=1
+where ξm  are the characteristic lengths of the exponentials and cm  are numerical coeﬃcients.  Let us observe that
+both the sides of the equality are symmetric under|i−j|↔N−|i−j|.  The results of this ﬁt are excellent, also for
+small values of M  (see Figure15).  By using these, we can rewrite the HS hamiltonian as
+
+                                       M∑  ∑    (cmλ−|i−j|m       +cmλ−Nm λ+|i−j|m )(−σxiσxj−σy                    ) .
+                            HHS≃                                                                    iσyj +σziσzj
+                                      m=1   j<i
+
+It is well known how to rewrite this operator as an MPO [12].  In this case the bond dimension will be 3  M + 2.
+                                                                                                                                                           16
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 15.  Fit of the HS couplings (1/dchordij     )2  as a sum of M  symmetrically decreasing/increasing exponentials.  The values
+shown in the legend represent the maximum values of the diﬀerences between the ﬁt and the HS couplings.

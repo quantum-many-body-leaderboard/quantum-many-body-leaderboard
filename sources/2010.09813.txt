@@ -1,0 +1,906 @@
+Finite Temperature Auxiliary Field Quantum Monte Carlo in the
+Canonical Ensemble
+           Tong Shen,1 Yuan Liu,2 Yang Yu,3 and Brenda M. Rubenstein1, a)
+           1)Department of Chemistry, Brown University, Providence, RI 02912
+           2)Center for Ultracold Atoms, Research Laboratory of Electronics, Massachusetts Institute of Technology, Cambridge,
+           Massachusetts 02139
+           3)Department of Physics, University of Michigan, Ann Arbor, MI 48109
+
+           (Dated: 21 October 2020)
+           Finite temperature auxiliary ﬁeld-based Quantum Monte Carlo methods, including Determinant Quantum Monte Carlo
+           (DQMC) and Auxiliary Field Quantum Monte Carlo (AFQMC), have historically assumed pivotal roles in the inves-
+           tigation of the ﬁnite temperature phase diagrams of a wide variety of multidimensional lattice models and materials.
+           Despite their utility, however, these techniques are typically formulated in the grand canonical ensemble, which makes
+           them difﬁcult to apply to condensates like superﬂuids and difﬁcult to benchmark against alternative methods that are
+           formulated in the canonical ensemble.  Working in the grand canonical ensemble is furthermore accompanied by the
+           increased overhead associated with having to determine the chemical potentials that produce desired ﬁllings.  Given
+           this backdrop, in this work, we present a new recursive approach for performing AFQMC simulations in the canonical
+           ensemble that does not require knowledge of chemical potentials.  To derive this approach, we exploit the convenient
+           fact that AFQMC solves the many-body problem by decoupling many-body propagators into integrals over one-body
+           problems to which non-interacting theories can be applied. We benchmark the accuracy of our technique on illustrative
+           Bose and Fermi Hubbard models and demonstrate that it can converge more quickly to the ground state than grand
+           canonical AFQMC simulations.  We believe that our novel use of HS-transformed operators to implement algorithms
+           originally derived for non-interacting systems will motivate the development of a variety of other methods and antici-
+           pate that our technique will enable direct performance comparisons against other many-body approaches formulated in
+           the canonical ensemble.
+           Keywords:  Auxiliary Field Quantum Monte Carlo, Determinant Quantum Monte Carlo, Canonical Ensemble, Finite
+           Temperature, Hubbard Model, bosons, fermions
+
+
+I.    INTRODUCTION                                                              eigenvalues and weighting them to compute its partition func-
+                                                                                tion and related observables in a process termed exact diago-
+   For decades, chemical physicists have focused on develop-                    nalization (ED).13 While this technique is numerically exact,
+ing a constellation of electronic structure methods, from mean                  as  its  name  implies,  its  computational  cost  scales  exponen-
+ﬁeld1,2   to perturbation1,2   to coupled cluster theories,2,3   to de-         tially with system size. On the other end of the spectrum, ﬁnite
+scribe the ground and low-lying excited states of molecules                     temperature mean ﬁeld theories, including ﬁnite temperature
+and solids. While it is undoubtedly true that many phenomena                    Hartree Fock14,15     and Density Functional (DFT) theories,16,17
+involve electrons that reside in their ground states, it is becom-              trade accuracy for computational expediency by approximat-
+ing increasingly apparent that there are a wealth of phenomena                  ing the many-body problem as a one-body problem in which
+for which this assumption does not hold: atoms and molecules                    an electron is coupled to an average or “mean” ﬁeld of the
+in the centers of large planets and stars can experience GPa                    other electrons.  While such mean ﬁeld theories continue to
+of pressure and temperatures of over 10,000 K,4,5    and lasers                 improve and hold great promise, they still struggle to achieve
+can be used to heat and thereby steer chemical reactions along                  the  accuracy  often  needed  to  correctly  capture  many-body
+different mechanistic pathways to facilitate processes such as                  physics.  Between these two poles lie a variety of techniques
+catalysis.6–8    Temperature is moreover one of the key param-                  that are generalizations of their ground state counterparts. The
+eters that can be used to tune the electronic properties of the                 past few years, for example, have seen a resurgence of inter-
+materials that make up many of modern society’s most impor-                     est in ﬁnite temperature coupled cluster techniques18–22      and
+tant technologies9–11    and is responsible for the pernicious loss             perturbation theories.23–28      Closer to the mean ﬁeld end of the
+of coherence in physical realizations of qubits.12                              spectrum, ﬁnite temperature embedding theories that partition
+   Reﬂecting this growing list of applications, a growing num-                  systems into correlated regions embedded within uncorrelated
+ber of methods have recently been developed to study them.                      baths29 such as Dynamical Mean Field Theory (DMFT)30,31
+One of the most straightforward ways of determining the ﬁ-                      and the ﬁnite temperature SEET and GF2 methods32–34      are
+nite temperature properties of quantum systems is by diago-                     distinctively capable of directly obtaining the full frequency-
+nalizing the system’s Hamiltonian to determine all of its many                  dependent spectra of the systems they model.  Nevertheless,
+                                                                                all of these methods struggle to balance computational cost
+                                                                                with the need to account for the numerous electronic states
+                                                                                that contribute to ﬁnite temperature expectation values.
+a)Electronic  mail:Author  to  whom  correspondence  should  be  addressed:        Finite temperature Quantum Monte Carlo (FT-QMC) meth-
+brenda_rubenstein@brown.edu.                                                    ods are particularly advantageous in this regard because they
+                                                                                                                                                             2
+
+have the exceptional ability to access numerous states with-                      This makes comparing results from grand canonical ensem-
+out  the  exponential  or  high  polynomial  costs  of  other  tech-              ble approaches to results from canonical ensemble approaches
+niques by randomly sampling multidimensional state spaces                         challenging and can also introduce additional statistical noise
+for the most important states.35–38      One of the most success-                 which  can  make  arriving  at  meaningful  statistical  averages
+ful of these techniques is Determinant Quantum Monte Carlo                        more  challenging  than  in  the  canonical  ensemble.   Because
+(DQMC)39–41      and  its  more  recent  extension,  FT  Auxiliary                of the differences between these ensembles, properties mea-
+Field Quantum Monte Carlo (FT-AFQMC).42–44      DQMC has                          sured in these ensembles may also converge to their limits in
+a long history of being employed to study a wide variety of                       different manors,  meaning that one ensemble may converge
+lattice models.  One of the key reasons why DQMC has been                         certain properties more rapidly than the other.
+so  widely  adopted  is  because,  for  certain  important  classes                  Given this context, in this work, we derive a new recursive
+of  problems,39,45     it  does  not  suffer  from  the  infamous  sign           formulation for performing ﬁnite temperature AFQMC simu-
+or  phase  problems46  that  limit  the  practical  utility  of  many             lations in the canonical ensemble.  Unlike past canonical en-
+other  stochastic  methods.    AFQMC  methods  grew  out  of                      semble formalisms that relied upon Fourier extracting canon-
+DQMC methods and were developed with the aim of being                             ical  results  from  grand  canonical  simulations  and  thus  also
+able  to  accurately  model  systems  with  clear  sign  problems                 depended  upon  a  costly  tuning  of  chemical  potentials,63–67
+by leveraging its more sophisticated sampling techniques and                      our  technique  does  not  require  knowledge  of  the  chemical
+phaseless  approximation.38,47–49          These  methods  have  since            potential.   To  accomplish  this,  our  method  exploits  one  of
+shed  light  on  such  sign-  and  phaseful  systems  as  the  Hub-               the  key,  yet  often  overlooked  features  of  the  AFQMC  for-
+bard  model  off  of  half-ﬁlling46,50,51         and  many  different  ab        malism:   by  decoupling  two-body  operators  into  an  inte-
+initio molecular44,52–54          and solid state systems.55–58      Further-     gral over one-body operators, the Hubbard-Stratonovich (HS)
+more, these QMC techniques are versatile – they can be ap-                        Transformation38,68,69         used in AFQMC produces an ensem-
+plied to virtually any second-quantized Hamiltonian – and, by                     ble of non-interacting systems to which theories developed for
+sampling the overcomplete space of non-orthogonal determi-                        non-interacting systems can be applied. In particular, to derive
+nants,  they are able to sample large portions of Fock space                      our approach,  we apply a recursive formalism for obtaining
+with a high accuracy, yet comparatively mild computational                        the partition functions of ideal gases to the one-body opera-
+cost of O(N3)-O(N4), where N  denotes the number of basis                         tors in AFQMC to ultimately yield a many-body recursive the-
+functions.38                                                                      ory. In the following, we derive this formalism for systems of
+   This said,  one of the Janus-faced features of these meth-                     bosons, spinless fermions, and spinful fermions, and demon-
+ods is that they are formulated in the grand canonical ensem-                     strate its accuracy and practical advantages for several bench-
+ble, in which a system’s internal energy and particle number                      mark Hubbard models.  Interestingly, we show that energies
+are allowed to ﬂuctuate according to its ﬁxed temperature and                     computed in the canonical ensemble converge more quickly to
+chemical potential.59 In many systems, it is more natural to ﬁx                   the ground state than energies computed in the grand canoni-
+intensive properties rather than extensive quantities (imagine                    cal ensemble.  Ultimately, we believe that this formalism will
+the inherent difﬁculty involved with ﬁxing the number of elec-                    be most useful for studying condensates as well as systems of
+trons in a solid) and auxiliary ﬁeld-based methods formulated                     fermions approaching their ground states,  and will motivate
+in the grand canonical ensemble may therefore be viewed as                        the integration of other useful non-interacting theories into the
+being better suited for modeling these systems. Nevertheless,                     AFQMC formalism.
+it can be challenging to ascribe a meaningful chemical poten-
+tial to systems such as condensates, superﬂuids, and supercon-                       We thus begin in SectionIIby deriving our formalism for
+ductors that, by deﬁnition,60 can undergo large ﬂuctuations in                    bosons and fermions and contrasting it with the conventional
+their particle numbers.61 Indeed, for this very reason, past at-                  grand  canonical  DQMC  and  AFQMC  formalism.   We  then
+tempts at using grand canonical FT-AFQMC to model bosons                          benchmark the accuracy and highlight interesting features of
+and Bose-Fermi mixtures were largely unsuccessful.62 How-                         our method in SectionIII. Finally, in SectionIV, we conclude
+ever, even for the majority of systems for which the chemi-                       with a discussion of the applications for which we expect our
+cal potential is well-deﬁned,  the process of determining the                     methodology to be of the greatest future use.
+correct chemical potential to achieve a desired ﬁlling or av-
+erage particle number can be unwieldy.  In current auxiliary
+ﬁeld techniques that work in the grand canonical ensemble,
+practitioners must scan through tens to hundreds of possible
+chemical potentials before recovering the desired one for ev-
+ery Hamiltonian they study, which can accumulate into a sub-
+stantial cost.  Moreover, sampling in the grand canonical en-                     II.    METHODS
+semble is not equivalent to sampling in the canonical ensem-
+ble, particularly at the particle numbers far from the thermo-
+dynamic limit used in many simulations. Sampling the grand                           To contrast our canonical ensemble formalism with previ-
+canonical  ensemble  involves  sampling  a  much  larger  Fock                    ous formalism, we begin by outlining the conventional grand
+space of states, many of which minimally contribute to ther-                      canonical  DQMC  algorithm  before  describing  our  own  for-
+modynamic averages, than sampling the canonical ensemble.                         malism.
+                                                                                                                                                                3
+
+A.    Review of Determinant Quantum Monte Carlo (DQMC)                              where φ  is a so-called “auxiliary ﬁeld.”   As e−φ 2/2/√2π  is
+in the Grand Canonical Ensemble                                                     a Gaussian, it may be viewed as a probability and the over-
+                                                                                    all transformation may be viewed as re-expressing a two-body
+   The central quantity in any grand canonical ensemble for-                        propagator into an integral over effective, one-body mean ﬁeld
+malism is the grand partition function, Z , because it is from                      propagators parameterized by different auxiliary ﬁelds.  Note
+this quantity that all other thermodynamic quantities can be                        that, while this continuous transformation is more general and
+obtained. In the grand canonical ensemble, the internal energy                      can be used to decouple a wide variety of fermion and boson
+and particle number are allowed to ﬂuctuate around average                          Hamiltonians,38,69,73         it is often more efﬁcient when treating
+values that can be tuned by the temperature and chemical po-                        Fermi Hubbard models to employ the discrete version of the
+tential, respectively.59 The grand partition function may thus                      HS Transformation.68,69     Nevertheless, because it is more gen-
+be expressed as the trace over the Boltzmann factor containing                      eral, we will proceed to base our remaining derivations off of
+both the temperature and the chemical potential.                                    the continuous HS Transformation.
+   In DQMC39,41     and AFQMC48,62     methods that work in the                        Substituting Equation (4) into Equation (1), the grand par-
+grand canonical ensemble,  the grand partition function may                         tition function may ﬁnally be written in a form that can be
+be re-expressed into a form amenable to sampling by ﬁrst dis-                       sampled
+cretizing it into L imaginary time slices                                                        (   L∏
+              (                        (         L∏                )                   Z≈ Tr            e−∆τ ˆK/2∫  ∞                    l√−∆τλγ ˆvγ
+   Z  = Tr      e−β( ˆH−µ ˆN))  = Tr      lim       e−∆τ( ˆH−µ ˆN)   .     (1)                        l             −∞ d⃗φl p(⃗φl)e∑γ φ γ)
+                                         ∆τ→0    l
+                                                                                                                           × e−∆τ ˆK/2                        (5)
+Here,   ˆH  denotes the many-body Hamiltonian, µ  denotes the                                     (  L∏                         )
+chemical potential,  ˆN = ∑i,σ ˆc†iσ ˆciσ  denotes the particle num-                                    ∫  ∞
+ber operator, and ∆τ = β/L.  In order to facilitate its subse-                             = Tr                                                               (6)
+                                                                                                      l   −∞ d⃗φl p(⃗φl) ˆB(⃗φl)
+quent evaluation, the propagator, e−∆τ( ˆH−µ ˆN), is factored into                            ∫  ∞                  ∫  ∞                 (  L∏         )
+short imaginary time kinetic and potential propagators via a                               =                                                    ˆB(⃗φl)   ,     (7)
+Suzuki-Trotter factorization70,71     such that                                                 −∞ d⃗φ1 p(⃗φ1)···    −∞ d⃗φL p(⃗φL)Tr        l
+                        (  L∏                               )
+              Z≈ Tr           [e−∆τ ˆK/2e−∆τ ˆV e−∆τ ˆK/2]     .             (2)    as was our initial goal. In the above, ⃗φl≡{φ γl}, the vector of
+                            l                                                       all auxiliary ﬁelds, p(⃗φl) is the multivariate Gaussian distribu-
+As discussed in SectionIII A, in this work, we focus on mod-                        tion formed from the product of each ﬁeld’s Gaussian distri-
+els whose Hamiltonians can be written as  ˆH =  ˆK + ˆV , where  ˆK                 bution, and
+denotes the collection of all one-body operators, including the                                   ˆB(⃗φl) = e−∆τ ˆK/2e∑γ φ γl√−∆τλγ ˆvγ e−∆τ ˆK/2.             (8)
+chemical potential term, and  ˆV  denotes that of all two-body
+operators.  The exact grand partition function is recovered in                         One important advantage of working in the grand canoni-
+the limit that (∆τ→ 0).  This factorization enables us to treat                     cal ensemble is that, by taking the trace over fermions explic-
+the one-body and two-body operators separately.  While one-                         itly,  the  numerical  complexities  of  evaluating  Tr(∏Ll  ˆB(⃗φl))
+body propagators, e−∆τ ˆK, may be neatly expressed as matrices                      are avoided and we obtain
+in a given basis,40 two-body propagators, e−∆τ ˆV , may not be                                ∫  ∞                 ∫  ∞
+as easily expressed. Fortunately, two-body propagators of the                          Z≈
+form e−∆τ ˆV  can be re-expressed in terms of one-body propa-                                   −∞ d⃗φ1p(⃗φ1)···     −∞ d⃗φL p(⃗φL)det(I+
+gators (i.e., linearized).68 In general, two-body operators such                                   B↑(⃗φL)...B↑(⃗φ1))det(I + B↓(⃗φL)...B↓(⃗φ1)),    (9)
+as  ˆV may be decomposed into combinations of squares of one-
+body operators72                                                                    where  taking  the  trace  over  the  product  of  the   ˆB(⃗φl)  leads
+                               ˆV =∑                                                to a product of determinants, one from each of the two spin
+                                      γ  λγ ˆv2γ,                                  (3)sectors,40 Bσ(⃗φl) is the matrix representation of  ˆBσ(⃗φl) in the
+                                                                                    single-particle basis, and I  is the identity matrix.  The grand
+where  the  ˆvγ  denote  linear  combinations  of  (and  are  there-                partition  function  may  thus  be  expressed  as  a  multidimen-
+fore also linear) one-body operators and the λγ  weight each                        sional integral over auxiliary ﬁeld space,  which can be efﬁ-
+of  those  operators’  contributions  to  the  potential  operator.                 ciently computed via Monte Carlo sampling. It is based upon
+Using  such  decompositions,  these  propagators  may  then  be                     auxiliary ﬁeld conﬁgurations sampled according toZ  that ob-
+re-expressed  as  one-body  propagators  using  the  continuous                     servables such as energies and site/orbital occupancies may
+Hubbard-Stratonovich (HS) Transformation69                                          be determined.  While this formalism has proven remarkably
+                             ∫  ∞                                                   useful,  it can be exceedingly costly to repeatedly determine
+              e−∆τλγ ˆv2γ =             √            −∆τλγ ˆvγ ,              (4)   the correct chemical potential at every temperature and sys-
+                              −∞ dφ e−φ 2/22π  eφ√                                  tem size one wants to model.
+                                                                                                                                                                 4
+
+B.    Obtaining Canonical Ensemble Properties from the Grand                        of  Equation  (4)  essentially  transforms  our  interacting  prob-
+Canonical Formalism                                                                 lems into integrals over non-interacting problems. Therefore,
+                                                                                    so long as we can perform an HS Transformation on a many-
+   One can modify the grand canonical ensemble formalism                            body Hamiltonian to decouple its interactions, we can then ap-
+described above to compute canonical ensemble quantities by                         ply the same recursive relations that have been used for ideal
+replacing the Boltzmann factor containing the chemical po-                          gases to interacting systems.
+tential term in Equation (1) with    e−β  ˆH and taking the trace in                   We  begin  by  deriving  our  recursive  formalism  for  the
+Equation (7) over all states in the    canonical ensemble instead                   canonical partition function and then one- and two-body ob-
+of in the grand canonical ensemble.  Nevertheless, evaluating                       servables for bosons and spinless fermions.  As we will show
+the trace over canonical ensemble states is far more compli-                        in the following derivations, our canonical ensemble formula-
+cated than evaluating the trace over grand canonical ensemble                       tion is the same for both types of species except for the dif-
+states as the particle number must be ﬁxed.                                         ferent signs that arise in their ﬁnal expressions due to their
+   This said, several approaches have been advanced over the                        disparate counting statistics.
+years  to  transform  sampling  of  the  grand  canonical  ensem-
+ble into sampling of the canonical ensemble without explic-                         1.    Derivation of a Recursive Approach for Obtaining the
+itly  taking  the  trace  over  canonical  ensemble  states.    One                 Canonical Partition Function
+technique that takes advantage of grand canonical treatments
+while  still  ﬁxing  particle  number  is  the  particle  projection                   Therefore, we denote  ˆa† and  ˆa as particle creation and an-
+method.63–66      In this technique,  the grand partition function,                 nihilation operators that can create/annihilate either fermions
+as  written  in  Equation  (7),  is  multiplied  by  a  constraint  on              or bosons, respectively.  The N-particle, canonical ensemble
+the particle number in the form of a Kronecker delta, δ ˆN,N.                       partition function may be expressed as
+It  turns  out  that,  by  re-expressing  the  Kronecker  delta  as  a
+Fourier transform and integrating, one can arrive at a version                                                  ZN = Trc(e−β  ˆH),                             (11)
+of Equation (9) in which the determinants are multiplied by a
+phase factor:63                                                                     which we can factor and transform just as we did the grand
+            ∫                  Ns∑                                                  partition function to obtain
+     ZN =       d⃗φ p(⃗φ) 1Ns      e−iψmNdet[1+ eiψmB(⃗φ)],       (10)                         ∫  ∞                  ∫  ∞                    L∏
+                              m=1                                                       ZN≈                                                      ˆB(⃗φl)).     (12)
+                                                                                                 −∞ d⃗φ1 p(⃗φ1)···    −∞ d⃗φL p(⃗φL)Trc(      l
+where ψm≡ 2πm/Ns  is  the  frequency  of  the  Fourier  trans-                      In the above,  we have added a subscript to the trace to dif-
+form. As the key grand canonical equations remain intact, one                       ferentiate it from that in Equation (7), as the trace can only
+can sample the grand canonical ensemble as before but with a                        be taken over all N-particle quantum states in the canonical
+chemical potential that constrains the particle number to ﬂuc-                      ensemble.
+tuate around a predetermined value.  Nevertheless, the same                            Using basic commutation/anticommutation rules, it can be
+need  to  scan  through  chemical  potentials  to  target  particle                 proven40 that the product of the  ˆB(⃗φl) exactly corresponds to
+numbers as in the grand canonical formalism makes this ap-                          an exponential of some one-body operator parameterized by
+proach almost equally burdensome.  A more direct canonical                          the auxiliary ﬁeld vector ⃗φ≡{⃗φ1,...,⃗φL}, which we denote
+ensemble formalism is therefore crucial for boosting the com-                       as  ˆA(⃗φ)
+putational efﬁciency, if not, feasibility, of many ﬁnite temper-
+ature auxiliary ﬁeld simulations.                                                              L∏             L∏
+                                                                                                   ˆB(⃗φl) =     e−∆τ ˆK/2e∑γ φ γl√−∆τγγ ˆvγ e−∆τ ˆK/2
+
+                                                                                                l              l
+C.    Canonical Ensemble AFQMC Algorithm for Spinless                                                     = e−β ˆA(⃗φ).                                               (13)
+Bosons and Fermions
+                                                                                    We can subsequently deﬁne a set of new boson/fermion coor-
+   Given  this  backdrop,  we  have  approached  this  problem                      dinates in which  ˆA(⃗φ) is diagonal40
+from a very different angle:  motivated by the simple recur-                                   e−β ˆA(⃗φ) = e−β ∑i, j ˆa†i A(⃗φ)i j ˆa j = e−β ∑γ  ˆa†γ ˜εγ(⃗φ) ˆaγ ,       (14)
+sive relations that can be used to construct the canonical par-
+tition functions of ideal gases,74,75     we have derived an anal-                  where we call the set of{˜εγ(⃗φ)} the effective single-particle
+ogous set of recursive relations to construct canonical parti-                      spectrum, because of the following relation
+tions functions in AFQMC. While such recursive relations are
+comparatively  easy  to  construct for  non-interacting  systems                                 A(⃗φ) =∑|i⟩A(⃗φ)i j⟨ j| =∑
+because the energy spectra of such systems remain invariant                                                 i, j                   γ |γ⟩˜εγ(⃗φ)⟨γ|,          (15)
+under the addition/removal of particles, they are far harder to                     and
+construct  for  interacting  systems  which  possess  many-body
+correlations. To surmount this fundamental problem, we have                                           ˆa†γ =∑⟨i|γ⟩ ˆa†i ,       ˆaγ =∑⟨γ|i⟩ ˆai.               (16)
+made use of the pivotal realization that the HS Transformation                                               i                        i
+                                                                                                                                                                   5
+
+Since e− ˆA(⃗φ)  is an independent-particle propagator that only                     bears a strong resemblance to a recursive formalism recently
+depends on the auxiliary ﬁeld vector, ⃗φ, the effective single-                      leveraged to incorporate particle statistics into Path Integral
+particle  spectrum, {˜εγ(⃗φ)},  is  independent  of  the  particle                   Molecular Dynamics simulations.76,77     However, whereas that
+number.   For an N-particle,  Ns-site system,  taking the trace                      formalism was derived with real space path integrals in mind,
+while constraining the particle number yields                                        ours was designed with an eye towards Fock space.
+                                                                                        Combining Equations (12), (13), and (22), we thus arrive
+              Trc(e−β ˆA(⃗φ)) = Trc(e−β ∑γ  ˆa†γ ˜εγ(⃗φ) ˆaγ )                 (17)  at our ﬁnal recursive expression for the many-body partition
+                                                                                     function
+                               =∑⟨Γ|e−β ∑γ  ˆa†γ ˜εγ(⃗φ) ˆaγ|Γ⟩           (18)                         ∫
+                                   Γ                                                           ZN≈        d⃗φ p(⃗φ)ZN(⃗φ),
+                               =∑     e−β ∑Nsγ=1 nγ ˜εγ(⃗φ).                    (19)                   ∫
+                                   Γ                                                                =     d⃗φ p(⃗φ) 1N ∑(±1)k+1zk(⃗φ)ZN−k(⃗φ),      (24)
+                                                                                                                        k=1
+Here, Γ is used to represent the set of N-particle states, and                       which  demonstrates  that  the  many-body  partition  function
+thus, ∑Γ≡ ∑n1+···+nNs=N  and nγ  denotes the number of par-                          may be recovered by taking the integral over auxiliary ﬁeld
+ticles  in  the  γth  eigenstate.    For  bosons,  nγ  = 0,1,...,N,                  space of all recursively-constructed, ﬁeld-dependent partition
+whereas for fermions, nγ = 0,1.  A more detailed derivation                          functions.   As  is  customary,  this  integral  may  be  evaluated
+of these equations can be found in the Appendix. The key im-                         through Monte Carlo sampling.
+plication of Equation (19) is that, for a speciﬁed ﬁeld     ⃗φ, the
+single-particle spectrum can be decoupled from the particle
+number. Hence, the many-particle energy given such ﬁelds is                          2.    Derivation of a Recursive Approach for Obtaining
+simply the sum of all of the single-particle energies.                               Canonical Ensemble Observables
+   This   key   fact   enables   us   to   move   beyond   previous
+projection-based approaches and calculate Equation (19) in a                            In the grand canonical ensemble, most observables of inter-
+recursive fashion.  To do so, we generalize the recursive ap-                        est can be easily expressed in terms of elements of the one-
+proach to calculating canonical ensemble partition functions                         body density matrix using thermal Wick’s theorem.78 Unfor-
+ﬁrst developed for ideal gases.74,75     For an ideal gas of N par-                  tunately, thermal Wick’s theorem cannot be applied to prod-
+ticles whose total energy can be written as the sum of single-                       ucts  of  ﬁeld  operators  in  the  canonical  ensemble.79  In  this
+particle energies{εi}, we can express ZN  in terms of its sub-                       Section, we therefore present an alternative approach to ob-
+system partition functions, ZN−k,                                                    taining the expectation values of such products in the canoni-
+                     ZN =  1        (±1)k+1zkZN−k,                    (20)           cal ensemble based upon their occupation numbers, which is
+                             N ∑k=1                                                  in the spirit of Schönhammer’s derivations for non-interacting
+                                                                                     fermions.80
+with Z0 = 1 and zk,  which can be identiﬁed as the partition                            In the canonical ensemble, the (i, j)-th element of the one-
+function of the system at temperature kβ, given by                                   body density matrix may be expressed as
+
+                              zk =∑e−kβεi.                               (21)                               ⟨ ˆa†               i ˆa je−β  ˆH)
+                                      i                                                                        i ˆa j⟩ = Trc( ˆa†Trc(e−β  ˆH)   .                      (25)
+Because  we  can  write  our  decoupled  many-body  energy  in                       Since the denominator can be explicitly evaluated via Equa-
+terms of its single-particle energies, just as in the ideal case,                    tion (24), we must determine an approach for evaluating the
+we can then denote Trc(e−β ˆA(⃗φ)) as ZN(⃗φ) and re-express it                       numerator, the unnormalized version of the one-body density
+using the same recursive formalism                                                   matrix element, which we denote as  ˜Di j.  We can proceed to
+              ZN(⃗φ) =  1         (±1)k+1zk(⃗φ)ZN−k(⃗φ),            (22)             re-express the numerator as we did the partition function by
+                           N ∑                                                       performing  an  imaginary-time  breakup  and  HS  transforma-
+                              k=1                                                    tion of the propagators, which leads to
+
+with the same starting value Z0(⃗φ) = 1 and                                                     ˜Di j = Trc( ˆa†
+                                                                                                       ∫       i ˆa je−β  ˆH)                                             (26)
+                          zk(⃗φ) =∑                                                                 ≈      d⃗φ p(⃗φ)Trc( ˆa†i ˆa je−β ˆA(⃗φ))                         (27)
+                                      γ  e−kβ ˜εγ(⃗φ).                          (23)                   ∫
+In Equations (20) and (22), the plus sign should be employed                                        =      d⃗φ p(⃗φ)∑⟨Γ| ˆa†i ˆa j|Γ⟩e−β ∑Mγ=1 nγ ˜εγ(⃗φ).      (28)
+whenever Bose statistics are imposed,  while the minus sign                                                           Γ
+should be employed whenever Fermi statistics are imposed.                            As is done in Equation (16), we can simplify this Equation by
+Otherwise, our formalism is identical for systems of bosons                          applying a change of basis to  ˆc†i ˆc j to yield
+and spinless fermions, since these systems involve only a sin-
+gle  particle  type  and  the  total  particle  number  can  be  con-                             ˆa†i ˆa j = ∑⟨λ|i⟩⟨ j|µ⟩ ˆa†λ ˆaµ = ∑U i jλ µ ˆa†λ ˆaµ,        (29)
+strained by a single value of N.  Interestingly, this formalism                                            λ,µ                         λ,µ
+                                                                                                                                                                    6
+
+where U i jλ µ≡⟨λ|i⟩⟨ j|µ⟩ is an overlap matrix.  This formula                        Observe that the expression for⟨ ˆn2λ⟩N  only possesses a plus
+allows the integrand to be expressed as                                               sign, which stems from the fact that two fermions cannot in-
+                                                                                      habit the same site.  Again, the plus sign in the above equa-
+          ˜Di j(⃗φ) =∑        U i jλ µ⟨Γ| ˆa†λ ˆaµ|Γ⟩e−β ∑Mγ=1 nγ ˜εγ(⃗φ)      (30)   tions corresponds to Bose statistics, while the minus sign core-
+                       Γ ∑λ,µ                                                         sponds to Fermi statistics.  The elements of higher order den-
+                   =∑         U i j                                                   sity matrices can be evaluated using the same basic scheme,
+                       Γ ∑λ     λλ⟨Γ| ˆa†λ ˆaλ|Γ⟩e−β ∑Mγ=1 nγ ˜εγ(⃗φ)      (31)       which  essentially  requires  manipulating  the  order  of  opera-
+                   =∑U i j                                                            tors using commutation/anti-commuatation relations to create
+                            λλ⟨nλ⟩NZN(⃗φ),                                (32)        a sequence of occupation numbers that can be recursively cal-
+                       λ                                                              culated.   With  these  one-  and  two-body  matrix  elements  in
+where the second equality comes from the orthogonality of                             hand, we can subsequently compute such important quantities
+the eigenstates.  We also deﬁne the mean occupation number,                           as energies and correlation functions.
+nλ , of the λth eigenstate with total particle number N as
+
+                    ⟨nλ⟩N = ∑Γ nλ e−β ∑Mγ=1 nγ ˜εγ(⃗φ)                                D.    Canonical Ensemble AFQMC Algorithm for Spinful
+                                  ∑Γ e−β ∑Mγ=1 nγ ˜εγ(⃗φ)  ,                  (33)    Fermions
+
+which, as is illustrated in detail in the Appendix, can also be                          Developing  a  canonical  ensemble  treatment  for  spinful
+calculated in a recursive fashion                                                     fermion  systems  is  naturally  more  difﬁcult  than  developing
+                                                                                      a treatment for spinless fermion systems due to the additional
+               ⟨ ˆnλ⟩N = ZN−1(⃗φ)ZN(⃗φ)  e−βελ⟨1± ˆnλ⟩N−1.             (34)           constraint(s) that must be imposed on the partition function
+                                                                                      to  constrain  the  spin  in  each  spin  sector.   Moreover,  more
+Here, the plus sign is again used to preserve Bose statistics,                        complicated anticommutation relations make generalizing our
+while the minus sign is used to preserve fermion statistics. As                       formalism to arbitrary spinful Hamiltonians, such as ab initio
+such, combining Equations (28), (32), and (34), we arrive at                          Hamiltonians, far more challenging. Nevertheless, to simplify
+the ﬁnal expression for the one-body matrix elements                                  our discussion, here we focus on developing a formalism for
+                         ∫ d⃗φ p(⃗φ)[∑λ U i j                                         treating the Fermi Hubbard Model given by Equation (55) as
+                                             λλ⟨nλ⟩N]ZN(⃗φ)                           a special, but important case given the model’s long history in
+            ⟨ ˆa†i ˆa j⟩≈          ∫ d⃗φ p(⃗φ)ZN(⃗φ)           .         (35)         condensed matter physics.
+                                                                                         Since spin degrees of freedom may also be decoupled via
+   Following a similar scheme, the unnormalized (i, j,k,l)−th                         an HS transformation for Hamiltonians of this type, Equation
+element of the two-body density matrix can be expressed as                            (7) can be rewritten as
+                       ˜Di jkl = Trc( ˆa†i ˆa j ˆa†k ˆale−β  ˆH)                                          ∫                                 L∏
+                                ∫                                                                 ZN≈        d⃗φ p(⃗φ)Trc(   L∏   ˆB↑(⃗φl)      ˆB↓(⃗φl)),        (41)
+                             ≈     d⃗φ p(⃗φ) ˜Di jkl(⃗φ),                     (36)                                             l            l
+
+where                                                                                 which means that spin up and spin down states are propagated
+     ˜Di jkl(⃗φ) =[ ∑     (U i jkl                                                    separately, and we can accordingly deﬁne two one-body oper-
+                     λ⁄=ν    λλνν±U i jklλνλν)⟨ ˆnλ ˆnν⟩N                  (37)       ators,  ˆA↑(⃗φ) and  ˆA↓(⃗φ), such that
+
+                ± ∑     U i jklλνλν⟨ ˆnλ⟩N +∑U i jklλλλλ⟨ ˆn2λ⟩N]ZN(⃗φ),                                                        L∏  ˆB↑(⃗φl)                         (42)
+                   λ⁄=ν                      λ                                                                  e−β ˆA↑(⃗φ) =
+                                                                                                                                 l
+
+             ⟨ ˆn2λ⟩N = ZN−1(⃗φ)                                                      and
+                           ZN(⃗φ)  e−βελ⟨(1+ ˆnλ)2⟩N−1,          (38)                                                           L∏
+                                                                                                               e−β ˆA↓(⃗φ) =        ˆB↓(⃗φl).                         (43)
+          ⟨ ˆnλ ˆnν⟩N = ZN−1(⃗φ)      [e−βεν                                                                                    l
+                           ZN(⃗φ)         2 ⟨ ˆnλ(1± ˆnν)⟩N−1                         As a result, the partition function under a speciﬁed auxiliary
+                      + e−βελ                                                         ﬁeld can be decomposed into the product of two subpartition
+                             2 ⟨ ˆnν(1± ˆnλ)⟩N−1],                    (39)            functions with N↑ and N↓ particles, respectively
+and the change of basis is performed in the following way
+        ˆa†                    ⟨λ|i⟩⟨ j|µ⟩⟨ν|k⟩⟨l|ξ⟩ ˆa†                                                    ZN(⃗φ) = ZN↑(⃗φ)× ZN↓(⃗φ),                     (44)
+         i ˆa j ˆa†k ˆal =  ∑                               λ ˆaµ ˆa†ν ˆaξ
+                       λ,µ,ν,ξ                                                        which  implies  that  we  can  perform  iterations  over  particle
+                    =  ∑       U i jklλ µνξ ˆa†λ ˆaµ ˆa†ν ˆaξ.                        (40)number for spin up and spin down partition functions sepa-
+                       λ,µ,ν,ξ                                                        rately.  Thus, in line with our previous discussion, we end up
+                                                                                                                                                                  7
+
+with                                                                                sum Equation (34) over      λ and use the conservation of particle
+          ∫                                                                         number to obtain
+   ZN≈        d⃗φ p(⃗φ)[  1N↑ ∑   (−1)k+1zk(⃗φ)ZN↑−k(⃗φ)]                                        Ns∑                         Ns∑
+                              k=1                                                        N =        ⟨ ˆnλ⟩N = ZN−1(⃗φ)           e−βελ⟨1± ˆnλ⟩N−1.      (50)
+                          ×[  1        (−1)l+1zl(⃗φ)ZN↓−l(⃗φ)].    (45)                        λ=1                ZN(⃗φ)    λ=1
+                              N↓ ∑k=1                                               Some reordering yields
+
+Although expressions for the one- and two-body density ma-                                          ZN−1(⃗φ)
+trix  elements  are  more  difﬁcult  to  obtain  for  more  general
+Hamiltonians, in the case of the Hubbard model, we can inde-                                          ZN(⃗φ)   =                   N∑Nsλ=1 e−βελ⟨1± ˆnλ⟩N−1 .            (51)
+pendently calculate matrix elements in the different spin sec-
+tors given a set of sampled auxiliary ﬁeld vectors, ⃗φ.  Thus,                      Observables may be obtained for each sampled ﬁeld at a dra-
+even though the ﬁeld vectors that are ultimately sampled de-                        matically  reduced  cost  based  upon  this  equation  as  its  cost
+pend on both spin sectors, once these are obtained, the density                     only scales linearly with the particle number.
+matrix elements can be calculated separately.  Hence, the un-                           In order to calculate observables that are expressed in terms
+normalized (i, j)-th elements of the spin up/down one-body                          of combinations of particle operators, we need to average ap-
+matrices take the same form as Equation (32)                                        propriate combinations of density matrices through a Monte
+             ˜Dσi j(⃗φ) =∑                                                          Carlo technique.  As an illustration, we use an arbitrary one-
+                            U i jλλ,σ⟨nλσ⟩Nσ ZN↑(⃗φ)ZN↓(⃗φ),         (46)           body operator  ˆT =−∑i, j ti j ˆa†i ˆa j and plug in Equation (35) to
+                          λ                                                         yield
+with the recursive relation being                                                               ⟨ ˆT⟩ =−∑ti j⟨ ˆa†
+                                                                                                            i, j     i ˆa j⟩
+           ⟨nλσ⟩Nσ = ZNσ−1(⃗φ)                                                                           ∫ d⃗φ p(⃗φ)[−∑λ ti jU i j
+                           ZNσ (⃗φ)  e−βελσ⟨1− ˆnλσ⟩Nσ−1.       (47)                                  ≈               ∫ d⃗φ p(⃗φ)ZN(⃗φ)λλ⟨nλ⟩N]ZN(⃗φ)
+Additionally,  the  unnormalized (i, j,k,l)-th  elements  of  the
+two-body density matrix may be obtained via                                                           ≈ 1n ∑[−∑ti jU i jλλ⟨nλ⟩N],                           (52)
+    ˜Di jkl(⃗φ) = ∑   U i j                                                                                 ⃗Φ      λ
+                  λ,µ   λλ,↑U klνν,↓⟨ ˆnλ↑⟩N↑⟨ ˆnν↓⟩N↓ZN↑(⃗φ)ZN↓(⃗φ),
+                                                                         (48)       with n being the number of Monte Carlo samples and ⃗Φ being
+where the change of basis is applied in the following way                           sampled from a Boltzmann-like distribution
+
+      ˆc†i↑ ˆc j↑ ˆc†k↓ ˆcl↓ = ∑⟨λ|i⟩⟨ j|λ⟩⟨ν|k⟩⟨l|ν⟩ ˆc†λ↑ ˆcλ↑ ˆc†ν↓ ˆcν↓                                P(⃗Φ) =     p(⃗Φ)ZN(⃗Φ)∫ d⃗φ p(⃗φ)ZN(⃗φ).                      (53)
+                         λ,ν
+                     = ∑U i jλλ,↑U klνν,↓ ˆc†λ↑ ˆcλ↑ ˆc†ν↓ ˆcν↓.               (49) This can be accomplished by using standard sampling algo-
+                         λ,ν                                                        rithms like the heat-bath or Metropolis algorithms.81
+Note that, for the Hubbard model in which repulsions occur                              In  this  paper,  we  elect  to  use  the  heat-bath  algorithm  to
+locally,  only the (i,i,i,i)-th elements of Equation (48) have                      perform  our  integration  over  auxiliary  ﬁelds  because  of  its
+nonzero contributions.                                                              greater efﬁciency. If we deﬁne R as the ratio of the new ﬁeld-
+                                                                                    dependent partition function ZN(⃗Φ′) to the old partition func-
+                                                                                    tion ZN(⃗Φ), the acceptance ratio of a random ﬂip of discrete
+E.    Computational Details                                                         auxiliary ﬁelds or a random perturbation to continuous auxil-
+                                                                                    iary ﬁelds may be written as
+   Although  our  formulas  for  the  ﬁeld-dependent  partition
+functions  are  exact,  as  written,  these  formulas  are  not  nec-                                                P =    R1+ R.                                  (54)
+essarily computationally expedient to evaluate.  First, the nu-
+merical effort to evaluate Equation (22) scales with the square                         To benchmark this formalism against ED calculations and
+of the particle number N.  Moreover, zk(⃗φ) grows exponen-                          assess its performance relative to grand canonical ensemble
+tially with the inverse temperature β  and the particle number                      algorithms, we implemented our own algorithms in Julia. Ex-
+N, which could cause severe numerical overﬂow issues at low                         cept where otherwise indicated, we set ∆τ = 0.02 in our cal-
+temperatures.                                                                       culations  to  yield  accurate  results  comparable  to  those  pro-
+   To  mitigate  these  issues,  notice  that  in  all  mean  occupa-               duced by ED, which we also implemented ourselves for both
+tion  number  recursions,  namely  Equations  (34),  (38),  (39),                   canonical and grand canonical ensemble calculations. In gen-
+and (47), the partition functions appear as ratios.  Hence, we                      eral, smaller ∆τs lead to more accurate results.  However, the
+may circumvent these computational challenges by calculat-                          effective single-particle spectrum,{˜εγ(⃗φ)}, is ∆τ-dependent
+ing the ratios of these partition functions instead of the indi-                    and becomes extremely large when ∆τ  is too small, exacer-
+vidual partition functions themselves. To achieve this, we may                      bating the numerical sign problem illustrated in SectionIII B.
+                                                                                                                                                              8
+
+∆τ = 0.02 thus is a balance point for us to investigate the mod-
+els described in the following over physically meaningful pa-
+rameter regimes without sign problems. All canonical ensem-
+ble AFQMC results are averaged over 50 walkers, which each
+sweep through the full lattice 2×105 times. The grand canoni-
+cal ensemble results reported were obtained using a version of
+our previously-described ﬁnite temperature ab initio AFQMC
+code modiﬁed to accommodate the Fermi Hubbard model.44
+All of the codes that accompany this work can be found in our
+project Github repository.82
+
+
+
+III.     RESULTS AND DISCUSSION
+
+A.    Benchmarks Against Exact Diagonalization Results for
+the Bose and Fermi Hubbard Models
+
+   To test the accuracy and analyze the computational perfor-
+mance of our canonical ensemble AFQMC (CE-AFQMC) al-
+gorithm, we benchmarked it against ED results for both the
+Bose and Fermi Hubbard models.   These models have long
+been used to illustrate and study the effects of strong corre-
+lation in materials, free of complicating material-speciﬁc de-
+tails.   As  its  name  suggests,  the  Fermi  Hubbard  model  (or,
+just the “Hubbard” model) exempliﬁes the two most basic be-
+haviors  of  fermions,  hopping  and  repulsion/attraction,  on  a
+lattice whose sites represent the locations of atoms within a
+material.83–85      The spinful version of this model is deﬁned by
+the Hamiltonian
+             ˆH =  ˆK + ˆV
+               =−t  ∑       ( ˆc†iσ ˆc jσ + h.c.)+U∑     ˆni↑ ˆni↓,         (55)
+                      ⟨i, j⟩,σ                        i
+
+where  the  ﬁrst,  one-body  term  describes  the  hopping  of
+fermions  from  site  i  to  nearest-neighbor  sites   j  (⟨i j⟩  de-
+notes  all  pairs  of  nearest-neighbor  sites  i j),  while  the  sec-
+ond term denotes the local, two-body fermion-fermion attrac-                      FIG. 1.   Total (Etot),  kinetic (Ek),  and potential (Ep) energies of a
+tion/repulsion on the same site i. t denotes the hopping param-                   three-site Bose-Hubbard model simulated for several values of U  at
+eter, which quantiﬁes the relative magnitude of the hopping                       t = 1 and N = 3. Energies are given in units of t.
+contribution to the Hamiltonian; U  is the attraction/repulsion
+constant which quantiﬁes the relative magnitude of the two-
+body interaction to the Hamiltonian.  If U > 0, the fermion-
+fermion interaction is repulsive and the fermions are discour-                    been employed to describe the physics of bosons in an optical
+aged from occupying the same site; if U < 0, the fermions are                     lattices86 and superﬂuids.87
+attracted to one another.↑ and↓ denote the up and down spins                          In Figure1, we compare our canonical ensemble AFQMC
+of the fermions.                                                                  results against canonical ensemble results obtained using ED
+   The Bose Hubbard model is a generalization of this model                       for  a  1D,  three-site  Bose-Hubbard  model  containing  three
+adapted to model bosons                                                           bosons, while in Figure2, we compare our CE-AFQMC and
+                      ˆH =  ˆK + ˆV                                               ED results for a 1D, six-site Hubbard model at half-ﬁlling. In
+                                    ˆb†                                           order to obtain the total energies of these systems, we must
+                        =−t ∑        i ˆb j +U∑     ˆn2i ,                     (56)compute their kinetic energies, Ek, which are one-body quan-
+                               ⟨i, j⟩            i                                tities, and potential energies, Ep, which are two-body quanti-
+                                                                                  ties, which serve as direct tests of the formalism we presented
+where  ˆb†i /ˆbi  denote  boson  creation/annihilation  operators  at             for  computing  many-body  density  matrices  in  SectionsII C
+site i and  ˆni = ˆb†i ˆbi  denotes the boson number operator.  As                andII D. For both systems,  we make these comparisons for
+before, t and U modulate the relative contributions of the bo-                    several different positive values of U from high temperatures
+son hopping and interaction terms. In the past, this model has                    down to sufﬁciently low temperatures that their energies be-
+                                                                                                                                                                9
+
+                                                                                                                 ED      QMC, ξ = 103       QMC, ξ = 104
+                                                                                          Ns = 6,⟨n⟩ = 1       -3.6429       -3.61(3)           -3.67(6)
+                                                                                        Ns = 8,⟨n⟩ = 0.75      -6.6298       -6.61(1)           -6.64(5)
+                                                                                          Ns = 8,⟨n⟩ = 1       -4.5002       -4.44(3)           -4.51(5)
+
+                                                                                   TABLE  I.  Comparison  of  QMC  calculations  with  different  cutoff
+                                                                                   thresholds  (ξ )  against  Exact  Diagonalization  (ED)  results  for  the
+                                                                                   U = 4 Hubbard model at β = 5.   The λlth eigenstate is discarded()
+                                                                                   in the recursive calculation if exp     −β(εN(⃗φ)− ελl(⃗φ))       > ξ holds,
+                                                                                   where N =  12⟨n⟩Ns.
+
+
+
+                                                                                   B.    Emergence of the Sign Problem
+
+                                                                                       The results presented for the Fermi Hubbard model above
+                                                                                   naturally beg the question:  how does the sign problem arise
+                                                                                   in this formalism?   After all,  the sign problem should arise
+                                                                                   in this QMC approach, just as it arises in all previous QMC
+                                                                                   approaches.88 We observe two origins of the sign problem in
+                                                                                   our  formalism  –  one  “physical”  and  one  “numerical.”   The
+                                                                                   unavoidable “physical” origin of the sign problem in our ap-
+                                                                                   proach stems from the fact that the expectation value of the
+                                                                                   propagator for the states of certain systems in Equation (19)
+                                                                                   can become negative,  resulting in a mixture of positive and
+                                                                                   negative terms that can cancel one another out during sam-
+                                                                                   pling.  This physical sign problem corresponds to that which
+                                                                                   emerges  in  grand  canonical  ensemble  algorithms  when  the
+                                                                                   trace over grand canonical states yields products of determi-
+                                                                                   nants that can also be negative.46
+                                                                                       While we did not observe such a sign problem in the Fermi
+                                                                                   Hubbard simulations presented above, we did observe the sec-
+                                                                                   ond  numerical  form  of  the  sign  problem.    This  numerical
+                                                                                   sign  problem  arises  from  rounding  errors  that  can  accumu-
+                                                                                   late during the calculation of Equation (34) and has been re-
+                                                                                   ported in several previous papers describing recursive treat-
+                                                                                   ments of ideal Fermi gases.79,80,89         More speciﬁcally, when a
+                                                                                   large e−βελ (⃗φ) appears in the recursive calculation, its corre-
+FIG. 2. Total (Etot), kinetic (Ek), and potential (Ep) energies of a six-          sponding mean occupation number,⟨nλ⟩N, tends to approach
+site Hubbard model simulated for several values of U  at t = 1 and                 1, yielding⟨1− nλ⟩N values as small as 10−15. As illustrated
+N↑ = N↓ = 3. Energies are given in units of t.                                     in Table IV of the Supplemental Materials, when this occurs,
+                                                                                   the corresponding occupation number cannot be correctly rep-
+                                                                                   resented by ﬁnite precision arithmetic and corrupts the recur-
+                                                                                   sion.  As a result, there exists a critical particle number, Nc,
+gin to plateau to their ground state values. It is apparent from                   at which⟨nλ⟩Nc begins to exceed 1 for the λ that corresponds
+these  ﬁgures  that  our  algorithm  yields  exact  results,  within               to the largest eigenvalue of e−βA(⃗φ), which violates the Pauli
+statistical  error  bars,  for  both  of  these  models  across  all  of           Exclusion Principle and causes the ratio of partition functions
+the U  values  and  temperatures  surveyed.   Direct  numerical                    in Equation (51) to become negative in turn. This is illustrated
+comparisons are presented in the tables in the Supplemental                        for a 16-site Hubbard model in Figure3, from which we can
+Materials.   Interestingly,  whereas  the  Bose-Hubbard  results                   clearly see a rapid collapse of the average sign as the number
+monotonically converge to their ﬁnal plateaus with decreas-                        of particles surpasses Nc at β = 2 and ξ = ∞ (meaning that no
+ing temperature, the Fermi Hubbard results manifest kinks at                       approximations were invoked).  In contrast with the physical
+larger U values in their potential energy curves between 0.75                      sign problem described above, if left untreated, this numerical
+and 2 1/kBT , illustrating the competition that occurs between                     sign problem renders the simulation either completely sign-
+the model’s kinetic and potential contributions.  These results                    problem-free or completely noisy as a function of ﬁlling.
+verify that our formalism can achieve exact results using the                          To  curb  this  problem,  we  have  developed  an  approxima-
+heat bath algorithm described above over physically meaning-                       tion similar in spirit to the selection of active spaces in other
+ful parameter regimes.                                                             electronic structure techniques that strikes a balance between
+                                                                                                                                                            10
+
+                                                                                  the emergence of physical sign problem in our algorithm. As
+                                                                                  illustrated in Figure3, we ﬁnd that when the cutoff approxi-
+                                                                                  mation is applied, the overall sign problem is greatly improved
+                                                                                  at β = 2, and the physical sign problem emerges at⟨n⟩ = 1,
+                                                                                  which is a consequence of the fact that, as one iterates over
+                                                                                  the particle number, some extreme auxiliary ﬁeld conﬁgura-
+                                                                                  tions are more likely to occur. For the β = 4 curve, one ﬁnds
+                                                                                  that the physical sign problem emerges at⟨n⟩ = 0.75 and de-
+                                                                                  creases as the ﬁlling increases.  These examples demonstrate
+                                                                                  that a reasonable choice of ξ  can mitigate the numerical sign
+                                                                                  problem without signiﬁcantly biasing the algorithm’s results,
+                                                                                  highlighting the algorithm’s overall scalability.
+
+
+
+
+                                                                                  C.    Convergence to the Ground State
+FIG. 3.  The average sign of ZN(⃗φ) as a function of ﬁlling for a 16-
+site, U = 4 Hubbard model for various βs and ξ cutoff values. ξ = ∞                  One of the advantages that accompanies simulating in a dif-
+means that no cut-off approximation is employed.                                  ferent ensemble is that properties computed in that ensemble
+                                                                                  may converge to the ground state as a function of tempera-
+                                                                                  ture in a different manner than in the original ensemble.  Any
+alleviating the numerical sign problem and biasing the simula-                    differences  in  convergence  to  the  ground  state  between  the
+tion. This approximation is motivated by the observation that                     canonical and grand canonical ensembles would be particu-
+the numerical instabilities our simulations incur stem from the                   larly  important  to  note  in  the  context  of  AFQMC  because,
+fact that, at low temperatures, the e−βελ (⃗φ) become extremely                   the  higher  the  temperature  at  which  properties  approximate
+large for small λs and extremely small for large λs.   Thus,                      ground state properties, the more likely that those properties
+to prevent our results from being corrupted by round-off er-                      can be reliably modeled without a signiﬁcant sign problem.
+rors, the inﬂuence of these large and small e−βελ (⃗φ)s on the                    To  draw  this  comparison  between  ensembles,  we  therefore
+other e−βελ (⃗φ)s must be reduced.  To accomplish this, notice                    simulated the same six-site Fermi Hubbard model described
+that εN(⃗φ) is the energy level closest to the Fermi level and,                   in SectionIII Ausing both our CE and GCE                    44,62     algorithms
+at low temperatures, the occupancies of energy levels far be-                     from high to low temperatures at which the model’s proper-
+low the Fermi level tend to be “frozen” around 1. Based upon                      ties approach their ground state values.  Note that, although
+this observation, a coarse-grained scheme can be devised in                       CE and GCE properties may differ at ﬁnite temperatures, they
+which the occupancies of the energy levels ελl(⃗φ) (where l de-                   should converge to the same ground state values.  This is be-
+                                                                                  cause, while states with particle numbers that differ from the
+notes lower) are set to 1 (⟨nλl⟩N = 1) if e−β(εN(⃗φ)−ελl (⃗φ)) > ξ ,              average may be readily accessed in grand canonical simula-
+where  ξ  is  a  cutoff  value.    A  similar  approximation  can                 tions at ﬁnite temperatures, the step-like nature of the particle
+then be made by setting⟨nλu⟩N = 0 for energy levels ελu(⃗φ)                       number vs.  chemical potential curve that arises at low tem-
+(where u denotes upper) well above the Fermi level such that                      peratures ensures that only states with a ﬁxed N are sampled
+e−β(ελu(⃗φ)−εN(⃗φ)) > ξ .  The smaller the ξ , the smaller the nu-                in the grand canonical ensemble at temperatures approaching
+merical sign problem, but the larger the bias.  Conversely, the                   the  ground  state.   This  consequently  ensures  that  the  same
+larger the ξ ,  the larger the numerical sign problem,  but the                   ground state energy will be attained in both ensembles. As il-
+smaller the bias.                                                                 lustrated in Figure4for             U = 2, we ﬁnd that our CE-AFQMC
+   That said, we benchmarked the performance of this approx-                      algorithm converges signiﬁcantly more rapidly than its GCE
+imation against ED for the Hubbard model for different ξ val-                     counterpart  –  by  about  a  factor  of  a  few  1/kBT  units.   Al-
+ues at different temperatures and Us, as reported in TableI.                      though this may seem small, a few 1/kBT  units can make the
+As expected, a ﬁner approximation, ξ = 104, yields more ac-                       difference between being able to secure coveted insights into
+curate results, and with this cutoff value, less than 1% of the                   low-temperature physics or not. The intuitive reason why the
+samples are corrupted by the numerical sign problem. In con-                      canonical ensemble converges more rapidly is because, as al-
+trast, a coarser approximation with ξ = 103 completely elimi-                     luded to above, it accesses fewer higher-energy states at any
+nates the numerical sign problem for all parameter regimes we                     given temperature than the grand canonical ensemble. We ex-
+investigated, but its results are more biased. To better analyze                  pect this convergence difference to grow with increasing U,
+the applicability of this scheme, we performed several simu-                      as evidenced in the Supplemental Materials. This ﬁnding sug-
+lations on the 16-site Hubbard model with U = 4, and plotted                      gests that our canonical algorithm may assume an essential
+the average sign of the partition function ZN(⃗φ) as function of                  role  in  future  research  focused  on  understanding  how  ﬁnite
+                                                                                  temperature algorithms and properties converge to the ground
+ﬁlling,⟨n⟩ =  N↑+N↓N    . We chose ξ = 103 to get rid of any effects              state – especially given that ground state AFQMC algorithms
+from the numerical sign problem, in order to better investigate                   are performed at ﬁxed particle number.
+                                                                                                                                                            11
+
+                                                                                  canonical ensemble.  Unlike previous canonical ensemble al-
+                                                                                  gorithms,  which  relied  upon  projecting  canonical  ensemble
+                                                                                  properties out from grand canonical simulations, our formal-
+                                                                                  ism is based upon recursions among purely canonical ensem-
+                                                                                  ble  quantities,  eliminating  the  costly  need  to  scan  through
+                                                                                  chemical  potentials  to  ﬁx  average  particle  numbers  in  most
+                                                                                  DMC and AFQMC simulations. To verify the accuracy of our
+                                                                                  approach while also demonstrating its broad applicability, we
+                                                                                  used our algorithm to calculate thermal properties of the Bose
+                                                                                  and Fermi Hubbard models, quintessential models of strong
+                                                                                  correlation, and benchmarked it against ED results. We more-
+                                                                                  over demonstrated that our canonical algorithm converges to
+                                                                                  ground states more rapidly with decreasing temperature than
+                                                                                  conventional grand canonical AFQMC algorithms, which il-
+                                                                                  lustrates its promise for studying how low temperature phe-
+                                                                                  nomena ultimately give rise to ground state phenomena.
+FIG. 4.  Six-site Fermi Hubbard model simulated within the canon-                    Although  we  presented  a  rather  limited  range  of  illus-
+ical ensemble with N↑ = N↓ = 3 and the grand canonical ensemble                   trations  of  our  algorithm  here,  we  foresee  our  algorithm
+with⟨N⟩ = 6 (half-ﬁlling) at U = 2. ∆τ is set to 0.05 at β = 8 to avoid           having  a  wide  variety  of  practical  applications.    First  and
+numerical sign problems. The horizontal dashed line at E =−5.4095                 foremost,  because  our  canonical  ensemble  approach  deﬁni-
+is the exact ground state energy.                                                 tively  ﬁxes  particle  number,  we  believe  that  it  will  elimi-
+                                                                                  nate  the  ‘rogue  eigenvalue  problem’  that  curtails  the  direct
+                                                                                  application  of  grand  canonical  AFQMC  algorithms  to  bo-
+D.    Scaling Relative to the Grand Canonical AFQMC                               son and fermion condensates whose average particle numbers
+Algorithm                                                                         become  challenging  to  ﬁx  at  low  temperatures.62  This  will
+                                                                                  enable  the  study  of  low  temperature  Bose  and  Bose-Fermi
+   Given  our  algorithm’s  encouraging  ground  state  conver-                   condensates62 as well as superconductors91 with the high ac-
+gence  properties,  one  may  ask  how  it  scales  with  sites  and              curacy typical of AFQMC techniques.  In addition, our algo-
+ﬁlling relative to the grand canonical algorithm.   Because it                    rithm will enable apples-to-apples, canonical ensemble com-
+relies upon the same imaginary time propagation of matrices                       parisons  between  FT-AFQMC  and  other  canonical  ensem-
+as the DQMC and GCE-AFQMC algorithms before it,42,90     it                       ble ﬁnite temperature electronic structure techniques, such as
+requires O(LN3s ) operations to construct its full propagator. If                 Density Matrix QMC92 and ﬁnite temperature coupled cluster
+we group all L imaginary time steps into m sets, the algorithm                    approaches,18–21      for  the  ﬁrst  time.   Some  of  these  compar-
+moreover  requires  O( L2                                                         isons will necessitate generalizing our formalism to arbitrary
+                            m2 N3s )  operations  for  numerical stabi-           ab initio Hamiltonians, which is an ongoing effort.  This will
+lizations,  as  have  previous  algorithms.90  The  distinguishing                provide the community with the critical ability to compare and
+feature of our algorithm is its use of recursions.   To initial-                  reﬁne ﬁnite temperature methods, much as has been recently
+ize recursions, we must diagonalize the matrix e−βA(⃗φ) and to                    done for ground state electronic structure techniques.93,94
+account for N particles, O(N) recursions are required.  These
+two operations thus involve an additional computational cost
+that scales as O(N3s + N). Therefore, unless N≫ Ns, the cost                      SUPPLEMENTARY MATERIALS
+of performing recursions is negligible compared to the usual
+cost of propagating matrices.  However, previous DQMC al-                            Supplementary data, including additional benchmarks and
+gorithms can rely on the Sherman-Morrison formula, which                          an illustration of the numerical sign problem, may be found in
+only requires O(N2s ) operations to update the determinant of                     the Supplementary Materials.
+a matrix with a rank-one perturbation, to quickly update their
+Green’s functions.37,39     Because no analogous formula exists
+for updating the eigenvalues of a matrix with a rank-one per-                     DATA AVAILABILITY
+turbation,  as is needed in our algorithm,  the numerical cost
+of updating quantities after each Monte Carlo step in our ap-                        The   data   that   support   the   ﬁndings   of   this   study
+proach scales as O(N3s ), making it the most expensive part of                    are   also   openly   available   in   our   Zenodo   Repository   at
+our algorithm.                                                                    https://doi.org/10.5281/zenodo.3991899.95
+
+
+
+IV.     CONCLUSIONS                                                               ACKNOWLEDGMENTS
+
+   In  this  work,  we  have  presented  a  new  ﬁnite  tempera-                     The  authors  thank  Richard  Stratt,  Hongxia  Hao,  James
+ture AFQMC formalism for computing observables within the                         Shepherd,  and  members  of  the  Center  for  Predictive  Simu-
+                                                                                                                                                                     12
+
+lation of Functional Materials for stimulating conversations.                          for any positive integer n. Hence,
+T.S. received partial support from the Brown Open Graduate
+Education program, while Y.L. was graciously supported by
+the Brown Presidential Fellows program. B.R. acknowledges                                              e− ˆAb ˆb† = ˆb†e−(A+I ˆAb) = ˆb†e−Ae− ˆAb,             (A9)
+funding from the U.S. Department of Energy, Ofﬁce of Sci-                                               e− ˆA f ˆc† = ˆc†e−(A+I ˆA f ) = ˆc†e−Ae− ˆA f             (A10)
+ence,  Basic  Energy  Sciences,  Materials  Sciences  and  Engi-
+neering Division, as part of the Computational Materials Sci-
+ences Program and Center for Predictive Simulation of Func-                            can be shown inductively, where in the last step of both equa-
+tional Materials.   Y.Y. contributed to this work while a part                         tions, the exponential is allowed to be broken up because the
+of the International Exchange Program for Excellent Students                           two terms in the exponent commute, as noted above.  These
+of University of Science and Technology of China.  All cal-                            results allow e−β ˆA(⃗φ) in Equation (17) to “walk through” the
+culations were conducted using computational resources and                             string  of  creation  operators  that  deﬁnes  the  N-particle  state
+services at the Brown University Center for Computation and                            |Γ⟩.  More speciﬁcally, by expanding|Γ⟩ in terms of particle
+Visualization.                                                                         creation operators, we have
+
+
+Appendix A: Detailed Derivation of Partition Functions and                                          e− ˆA(⃗φ)|Γ⟩ = e−β ∑γ  ˆa†γ ˜εγ(⃗φ) ˆaγ ∏
+Unnormalized Density Matrices                                                                                                            γ  ( ˆa†γ)nγ|0⟩
+                                                                                                                    [                        ]
+   In this Appendix, we provide detailed derivations of several                                                  =    ∏                        e− ˆA(⃗φ)|0⟩
+recursive relations that are essential to obtaining the partition                                                       γ  ( ˆa†γe−β ˜εγ(⃗φ))nγ
+functions and density matrices for a speciﬁc auxiliary ﬁeld.                                                        [                        ]
+Some of these equations have been derived in other contexts                                                      =    ∏                        |0⟩,               (A11)
+before.62,96–98                                                                                                         γ  ( ˆa†γe−β ˜εγ(⃗φ))nγ
+   First, we derive Equations (17), (18), and (19), which un-
+dergird our expressions for the canonical partition function.
+Suppose we have an arbitrary N×N matrix A expressed in the                             where, in the last step, we have used the fact e− ˆA(⃗φ)|0⟩ =|0⟩.
+single-particle basis and form two Fock-space operators that                           Thus, sandwiching e− ˆA(⃗φ) between⟨Γ| and|Γ⟩ yields
+operate on boson and fermion Fock states respectively
+                                 ˆAb = ˆb†Aˆb,                                 (A1)
+                                 ˆA f = ˆc†A ˆc.                                 (A2)                       ⟨Γ|e− ˆA(⃗φ)|Γ⟩ =∏
+                                                                                                                                  γ  e−βnγ ˜εγ(⃗φ),                (A12)
+We  then  consider  the  operations   ˆAb ˆb†  and   ˆA f ˆc†.     Using
+the elementary commutation/anticommutation relations, it is                            which enables us to proceed from Equation (18) to Equations
+straightforward to show that                                                           (19).  Notice that Equations (A9) and (A10) have exactly the
+                   ˆAb ˆb†k =∑   ˆb†i Ai j ˆb j ˆb†k                                   same form. As such, Equation (A12) holds true for both boson
+                              i j                                                      and fermion propagators, as they propagate the corresponding
+                          =∑     ˆb†               ˆb†                                 states in the same manner.
+                              i    i Aik + ˆb†k∑i j i Ai j ˆb j,                (A3)      Next,  we  show  how  to  iteratively  obtain  the  mean  occu-
+                   ˆA f ˆc†      ˆc†                                                   pation numbers of the eigenstates, as well as the products of
+                        k =∑i j   i Ai j ˆc j ˆc†k                                     those occupancies, i.e., Equations (34), (38), and (39).  These
+                          =∑     ˆc†           ˆc†                                     are needed to evaluate a system’s energy and correlation func-
+                                  i Aik−∑       i ˆc†kAi j ˆc j                        tions.   Since  bosons  and  fermions  possess  different  particle
+                              i             i j                                        statistics, we provide their derivations separately, starting with
+                          =∑     ˆc†i Aik + ˆc†k∑  ˆc†i Ai j ˆc j                  (A4)those for bosons.
+                              i                i j                                        To arrive at Equation (34),  without loss of generality,  we
+which gives                                                                            consider the λ = 1 case of Equation (33). By deﬁnition,
+                           ˆAb ˆb† = ˆb†(A+ I ˆAb),                         (A5)
+                           ˆA f ˆc† = ˆc†(A+ I ˆA f ),                         (A6)
+where I is the N×N unit matrix. Note that the elements of the                                              ⟨ ˆn1⟩N = ∑{nλ}N1 n1e−β ∑Nsγ=1 nγεγZN             ,              (A13)
+matrices A and I are c numbers in Fock space and  ˆA is a scalar
+relative to the N× N matrices. As a result, I ˆA and A commute                         where we have introduced the shorthand{nγ}N1  to denote all
+as matrices. Repeatedly applying these two equations yields                            states that conserve their particle number such that ∑Nsγ=1 nγ =
+                          ˆAnb ˆb† = ˆb†(A+ I ˆAb)n,                         (A7)      N and have omitted all ﬁeld dependence for clarity.  Since n1
+                          ˆAnf ˆc† = ˆc†(A+ I ˆA f )n                          (A8)    can take values from 0 up to N for bosons, the above equation
+                                                                                                                                                                                   13
+
+can be re-expressed as                                                                         1A.  Szabo  and  N.  Ostlund,  Modern  Quantum  Chemistry:  Introduction  to
+                     N∑                                                                          Advanced Electronic Structure Theory, Dover Books on Chemistry (Dover
+   ⟨ ˆn1⟩NZN =            n1e−βn1ε1   ∑            e−β ∑Nsγ=2 nγεγ                               Publications, 1996).
+                                                                                               2I. Shavitt and R. Bartlett, Many-Body Methods in Chemistry and Physics:
+                   n1=0                 {nγ}N−n1                                                 MBPT and Coupled-Cluster Theory, Cambridge Molecular Science (Cam-
+                                             2
+                     N∑                                                                          bridge University Press, 2009).
+                                                                                               3R. J. Bartlett and M. Musiał, “Coupled-cluster theory in quantum chem-
+                =        (1+ n1)e−β(1+n1)ε1    ∑                    e−β ∑Nsγ=2 nγεγ              istry,”Rev. Mod. Phys.   79, 291–352 (2007).
+                   n1=1                              {nγ}N−n1−1                                4W. Lorenzen, A. Becker,  and R. Redmer, “Progress in warm dense matter
+                                                           2
+                                                                                                 and planetary physics,”  (Springer International Publishing, 2014) pp. 203–
+                = e−βε1  ∑           (1+ n1)e−β ∑Nsγ=1 nγεγ                                      234.
+                                                                                               5J. M. McMahon, M. A. Morales, C. Pierleoni,  and D. M. Ceperley, “The
+                            {nγ}N−11                                                             properties of hydrogen and helium under extreme conditions,” Rev. Mod.
+                = e−βε1⟨1+ ˆn1⟩N−1ZN−1,                             (A14)                        Phys.  (2012).
+                                                                                               6S. Mukherjee, F. Libisch, N. Large, O. Neumann, L. V. Brown, J. Cheng,
+where in the ﬁrst equality, we can perform the sum over n1 ﬁrst                                  J. B. Lassiter, E. A. Carter, P. Nordlander,  and N. J. Halas, “Hot electrons
+and leave the rest constrained by the particle number conser-                                    do the impossible: Plasmon-induced dissociation of h2 on au,” Nano Letters
+vation constraint{nγ}N−n1                                                                        13, 240–247 (2013).
+                                2  ≡ ∑Nsγ=2 nγ = N− n1, while in the                           7L. Zhou, C. Zhang, M. J. McClain, A. Manjavacas, C. M. Krauter, S. Tian,
+second equality, we have used the fact that the enumerations                                     F. Berg, H. O. Everitt, E. A. Carter, P. Nordlander,  and N. J. Halas, “Alu-
+of{n2,...,nNs} are independent of{n1 = 0}.  This allows us                                       minum nanocrystals as a plasmonic photocatalyst for hydrogen dissocia-
+to count n1 from n1 = 1 instead of n1 = 0. Replacing  ˆn1 with                                   tion,”Nano Letters   16, 1478–1484 (2016).
+                                                                                               8H. Yong, N. Zotev, J. M. Ruddock, B. Stankus, M. Simmermacher, A. M.
+ˆn21 in the expectation values above gives                                                       Carrascosa, W. Du, N. Goff, Y. Chang, D. Bellshaw, M. Liang, S. Carbajo,
+            ⟨ ˆn21⟩NZN = e−βε1⟨(1+ ˆn1)2⟩N−1ZN−1.              (A15)                             J. E. Koglin, J. S. Robinson, S. Boutet, M. P. Minitti, A. Kirrander,   and
+                                                                                                 P. M. Weber, “Observation of the molecular response to light upon pho-
+   The  procedure  leading  to  Equation  (A14)  can  easily  be                                 toexcitation,” Nature Communications 11, 2157 (2020).
+                                                                                               9M. Imada, A. Fujimori,  and Y. Tokura, “Metal-insulator transitions,”Rev.
+extended to calculate expectation values of products of dif-                                     Mod. Phys. 70, 1039–1263 (1998).
+ferent  occupation  numbers,  i.e., ⟨nin j⟩N  with  i⁄=  j.    Re-                            10J. Orenstein and A. J. Millis, “Advances in the physics of high-temperature
+placing  ˆn1 with  ˆn1 ˆn2 and observing that the enumerations of                                superconductivity,”Science   288, 468–474 (2000).
+                                                                                              11Q.  Si,  R.  Yu,    and  E.  Abrahams,  “High-temperature  superconductivity
+{n3,...,nNs} are independent from{n1 = 0,n2 = 0}, one ob-                                        in iron pnictides and chalcogenides,” Nature Reviews Materials 1, 16017
+tains                                                                                            (2016).
+                                                                                              12T. D. Ladd, F. Jelezko, R. Laﬂamme, Y. Nakamura, C. Monroe,  and J. L.
+    ⟨ ˆn1 ˆn2⟩N = ZN−2ZN   e−β(ε1+ε2)⟨(1+ ˆn1)(1+ ˆn2)⟩N−2,     (A16)                            O’Brien, “Quantum computers,”Nature   464, 45–53 (2010).
+                                                                                              13S. A. Jafari, “Introduction to Hubbard Model and Exact Diagonalization,”
+which  is  equivalent  to  Equation  (39)  as  the  indices  in  that                            arXiv e-prints , arXiv:0807.4878 (2008),arXiv:0807.4878 [cond-mat.str-
+equation are dummy variables and hence the equation can be                                       el].
+                                                                                              14N. Mermin, “Stability of the thermal hartree-fock approximation,” Annals
+rewritten into a symmetric form.                                                                 of Physics 21, 99 – 121 (1963).
+   Since nγ  can only be 0 and 1 for fermions, we arrive at the                               15G. Sanyal, S. H. Mandal,  and D. Mukherjee, “On optimal mean-ﬁeld de-
+following two identities                                                                         scriptions in ﬁnite-temperature many-body theories:  Use of thermal Bril-
+                                                                                                 louin and Bruckner conditions,”Proceedings of the Indian Academy of Sci-
+                                ∑      nγe−βnγεγ = e−βεγ                (A17)                    ences - Chemical Sciences 106, 407 (1994).
+                              nγ=0,1                                                          16V. V. Karasiev, T. Sjostrom, J. Dufty,  and S. B. Trickey, “Accurate homoge-
+                                                                                                 neous electron gas exchange-correlation free energy for local spin-density
+                        ∑     (1− nγ)e−βnγεγ = 1.                      (A18)                     calculations,”Phys. Rev. Lett.   112, 076403 (2014).
+                      nγ=0,1                                                                  17A.  Pribram-Jones,  S.  Pittalis,  E.  K.  U.  Gross,   and  K.  Burke,  “Thermal
+Substituting these identities into the recursive relation for the                                density functional theory in context,” in Frontiers and Challenges in Warm
+                                                                                                 Dense Matter, edited by F. Graziani, M. P. Desjarlais, R. Redmer,  and S. B.
+mean occupation number, Equation (A13), yields                                                   Trickey (Springer International Publishing, Cham, 2014) pp. 25–60.
+                                                                                              18G. Harsha, T. M. Henderson,  and G. E. Scuseria, “Thermoﬁeld theory for
+                                      nγ=0,1∑                                                    ﬁnite-temperature quantum chemistry,” The Journal of Chemical Physics
+            ⟨ ˆn1⟩NZN = e−βε1                  e−β ∑Nsγ=2 nγεγ                                   150, 154109 (2019).
+                                     {nγ}N−1                                                  19G. Harsha, T. M. Henderson,  and G. E. Scuseria, “Thermoﬁeld theory for
+                                          2
+                                      nγ=0,1∑                                                    ﬁnite-temperature coupled cluster,” Journal of Chemical Theory and Com-
+                                                                                                 putation 15, 6127–6136 (2019).
+                         = e−βε1               (1− n1)e−β ∑Nsγ=1 nγεγ                         20A. F. White and G. K.-L. Chan, “A time-dependent formulation of coupled-
+                                     {nγ}N−12                                                    cluster theory for many-fermion systems at ﬁnite temperature,” Journal of
+                                                                                                 Chemical Theory and Computation 14, 5690–5700 (2018).
+                         = e−βε1⟨1− ˆn1⟩N−1ZN−1                    (A19)                      21A. F. White and G. Kin-Lic Chan, “Finite-temperature coupled cluster: Efﬁ-
+                                                                                                 cient implementation and application to prototypical systems,” The Journal
+Proceeding along similar lines yields the fermion version of                                     of Chemical Physics 152, 224104 (2020).
+Equation (A16)                                                                                22P. Shushkov and T. F. Miller, “Real-time density-matrix coupled-cluster ap-
+                                                                                                 proach for closed and open systems at ﬁnite temperature,” The Journal of
+    ⟨ ˆn1 ˆn2⟩N = ZN−2                                                                           Chemical Physics 151, 134107 (2019).
+                      ZN   e−β(ε1+ε2)⟨(1− ˆn1)(1− ˆn2)⟩N−2.     (A20)                         23P.  K.  Jha  and  S.  Hirata,  “Chapter  one  -  numerical  evidence  invalidating
+                                                                                                 ﬁnite-temperature many-body perturbation theory,”  (Elsevier, 2019) pp. 3
+These are precisely the equations referenced in the text.                                        – 15.
+                                                                                                                                                                                               14
+
+
+24P. K. Jha and S. Hirata, “Finite-temperature many-body perturbation theory                         47S. Zhang, J. Carlson,  and J. E. Gubernatis, “Constrained path monte carlo
+  in the canonical ensemble,”Phys. Rev. E   101, 022106 (2020).                                        method for fermion ground states,”Phys. Rev. B   55, 7464–7477 (1997).
+25A.  F.  White  and  G.  Kin-Lic  Chan,  “Comment  on  “Numerical  Evidence                         48S.  Zhang  and  H.  Krakauer,  “Quantum  monte  carlo  method  using  phase-
+  Falsifying Finite-Temperature Many-Body Perturbation Theory”,” arXiv e-                              free random walks with slater determinants,”Phys. Rev. Lett.   90, 136401
+  prints , arXiv:1810.03653 (2018),arXiv:1810.03653 [physics.chem-ph].                                 (2003).
+26S. Hirata and P. K. Jha, “Chapter two - converging ﬁnite-temperature many-                         49S.  Zhang,  J.  Carlson,   and  J.  E.  Gubernatis,  “Constrained  path  quantum
+  body perturbation theory in the grand canonical ensemble that conserves the                          monte carlo method for fermion ground states,”Phys. Rev. Lett.   74, 3652–
+  average number of electrons,”  (Elsevier, 2019) pp. 17 – 37.                                         3655 (1995).
+27S. Hirata and P. K. Jha, “Finite-temperature many-body perturbation theory                         50B.-X. Zheng, C.-M. Chung, P. Corboz, G. Ehlers, M.-P. Qin, R. M. Noack,
+  in the grand canonical ensemble,” The Journal of Chemical Physics 153,                               H. Shi,  S. R. White,  S. Zhang,   and G. K.-L. Chan, “Stripe order in the
+  014103 (2020).                                                                                       underdoped region of the two-dimensional hubbard model,”Science   358,
+28R.  Santra  and  J.  Schirmer,  “Finite-temperature  second-order  many-body                         1155–1160 (2017).
+  perturbation  theory  revisited,”  Chemical  Physics  482,  355  –  361  (2017),                   51J. P. F. LeBlanc, A. E. Antipov, F. Becca, I. W. Bulik, G. K.-L. Chan, C.-
+  electrons and nuclei in motion - correlation and dynamics in molecules (on                           M. Chung, Y. Deng, M. Ferrero, T. M. Henderson, C. A. Jiménez-Hoyos,
+  the occasion of the 70th birthday of Lorenz S. Cederbaum).                                           E. Kozik, X.-W. Liu, A. J. Millis, N. V. Prokof’ev, M. Qin, G. E. Scuse-
+29D. Zgid and E. Gull, “Finite temperature quantum embedding theories for                              ria,  H.  Shi,  B.  V.  Svistunov,  L.  F.  Tocchio,  I.  S.  Tupitsyn,  S.  R.  White,
+  correlated systems,”New J. Phys.   19, 023047 (2017).                                                S.  Zhang,  B.-X.  Zheng,  Z.  Zhu,   and  E.  Gull  (Simons  Collaboration  on
+30A.  Georges,  G.  Kotliar,  W.  Krauth,   and  M.  J.  Rozenberg,  “Dynamical                        the Many-Electron Problem), “Solutions of the two-dimensional hubbard
+  mean-ﬁeld theory of strongly correlated fermion systems and the limit of                             model:   Benchmarks  and  results  from  a  wide  range  of  numerical  algo-
+  inﬁnite dimensions,”Rev. Mod. Phys.   68, 13–125 (1996).                                             rithms,” Phys. Rev. X 5, 041041 (2015).
+31G. Kotliar, S. Y. Savrasov, K. Haule, V. S. Oudovenko, O. Parcollet,   and                         52W.  Purwanto,  S.  Zhang,   and  H.  Krakauer,  “An  auxiliary-ﬁeld  quantum
+  C. A. Marianetti, “Electronic structure calculations with dynamical mean-                            monte  carlo  study  of  the  chromium  dimer,”  The  Journal  of  Chemical
+  ﬁeld theory,”Rev. Mod. Phys.   78, 865–951 (2006).                                                   Physics 142, 064302 (2015).
+32A. R. Welden, A. A. Rusakov,   and D. Zgid, “Exploring connections be-                             53M.  Suewattana,  W.  Purwanto,  S.  Zhang,  H.  Krakauer,    and  E.  J.  Wal-
+  tween  statistical  mechanics  and  green’s  functions  for  realistic  systems:                     ter, “Phaseless auxiliary-ﬁeld quantum monte carlo calculations with plane
+  Temperature dependent electronic entropy and internal energy from a self-                            waves and pseudopotentials:  Applications to atoms and molecules,”Phys.
+  consistent second-order green’s function,” The Journal of Chemical Physics                           Rev. B 75, 245123 (2007).
+  145, 204106 (2016).                                                                                54J.  Shee,  S.  Zhang,  D.  R.  Reichman,    and  R.  A.  Friesner,  “Chemical
+33A. A. Kananenka, A. R. Welden, T. N. Lan, E. Gull,  and D. Zgid, “Efﬁcient                           transformations  approaching  chemical  accuracy  via  correlated  sampling
+  temperature-dependent green’s function methods for realistic systems: Us-                            in auxiliary-ﬁeld quantum monte carlo,” Journal of Chemical Theory and
+  ing cubic spline interpolation to approximate matsubara green’s functions,”                          Computation 13, 2667–2680 (2017).
+  Journal of Chemical Theory and Computation 12, 2250–2259 (2016).                                   55Y. Liu, T. Shen, H. Zhang,  and B. Rubenstein, “Unveiling the ﬁnite temper-
+34A.  A.  Kananenka,  J.  J.  Phillips,    and  D.  Zgid,  “Efﬁcient  temperature-                     ature physics of hydrogen chains via auxiliary ﬁeld quantum monte carlo,”
+  dependent green’s functions methods for realistic systems:  Compact grids                            Journal of Chemical Theory and Computation 16, 4298–4314 (2020).
+  for  orthogonal  polynomial  transforms,”  Journal  of  Chemical  Theory  and                      56F. Ma, W. Purwanto, S. Zhang,   and H. Krakauer, “Quantum monte carlo
+  Computation 12, 564–571 (2016).                                                                      calculations in solids with downfolded hamiltonians,”Phys. Rev. Lett.   114,
+35W. M. C. Foulkes,  L. Mitas,  R. J. Needs,   and G. Rajagopal, “Quantum                              226401 (2015).
+  monte carlo simulations of solids,”Rev. Mod. Phys.   73, 33–83 (2001).                             57W. Purwanto, S. Zhang,  and H. Krakauer, “Frozen-orbital and downfolding
+36J. Toulouse, R. Assaraf,  and C. J. Umrigar, “Chapter ﬁfteen - introduction                          calculations with auxiliary-ﬁeld quantum monte carlo,” Journal of Chemi-
+  to the variational and diffusion monte carlo methods,” in Electron Corre-                            cal Theory and Computation 9, 4825–4833 (2013).
+  lation in Molecules, ab initio Beyond Gaussian Quantum Chemistry, Ad-                              58S.  Zhang,  F.  D.  Malone,   and  M.  A.  Morales,  “Auxiliary-ﬁeld  quantum
+  vances in Quantum Chemistry, Vol. 73, edited by P. E. Hoggan and T. Oz-                              monte carlo calculations of the structural properties of nickel oxide,” The
+  dogan (Academic Press, 2016) pp. 285 – 314.                                                          Journal of Chemical Physics 149, 164102 (2018).
+37J. Gubernatis, N. Kawashima,  and P. Werner, Quantum Monte Carlo Meth-                             59D. McQuarrie, Statistical Mechanics (University Science Books, 2000).
+  ods: Algorithms for Lattice Models (Cambridge University Press, 2016).                             60J. F. Annett, Superconductivity, superﬂuids and condensates, Oxford master
+38M. Motta and S. Zhang, “Ab initio computations of molecular systems by                               series in physics (Oxford Univ. Press, Oxford, 2004).
+  the auxiliary-ﬁeld quantum monte carlo method,” WIREs Computational                                61W.  J.  Mullin  and  J.  P.  Fernendez,  “Bose-einstein  condensation,  ﬂuctua-
+  Molecular Science 8, e1364 (2018).                                                                   tions, and recurrence relations in statistical mechanics,” American Journal
+39S. R. White, D. J. Scalapino, R. L. Sugar, E. Y. Loh, J. E. Gubernatis,  and                         of Physics 71, 661–669 (2003).
+  R. T. Scalettar, “Numerical study of the two-dimensional hubbard model,”                           62B.  M.  Rubenstein,  S.  Zhang,   and  D.  R.  Reichman,  “Finite-temperature
+  Phys. Rev. B 40, 506–516 (1989).                                                                     auxiliary-ﬁeld  quantum  monte  carlo  technique  for  bose-fermi  mixtures,”
+40J.  E.  Hirsch,  “Two-dimensional  hubbard  model:   Numerical  simulation                           Physical Review A 86, 053606 (2012).
+  study,”Phys. Rev. B   31, 4403–4419 (1985).                                                        63W. E. Ormand, D. J. Dean, C. W. Johnson, G. H. Lang,  and S. E. Koonin,
+41Z. Bai, W. Chen, R. Scalettar,   and I. Yamazaki, “Numerical methods for                             “Demonstration of the auxiliary-ﬁeld monte carlo approach for sd-shell nu-
+  quantum  monte  carlo  simulations  of  the  hubbard  model,”  in  Multi-Scale                       clei,”Phys. Rev. C   49, 1422–1427 (1994).
+  Phenomena in Complex Fluids, pp. 1–110.                                                            64R. D. Sedgewick, D. J. Scalapino, R. L. Sugar,  and L. Capriotti, “Canoni-
+42S.  Zhang,  “Finite-temperature  monte  carlo  calculations  for  systems  with                      cal and grand canonical ensemble expectation values from quantum monte
+  fermions,”Phys. Rev. Lett.   83, 2777–2780 (1999).                                                   carlo simulations,”Phys. Rev. B   68, 045120 (2003).
+43Y.-Y. He, H. Shi,   and S. Zhang, “Reaching the continuum limit in ﬁnite-                          65C. N. Gilbreth, S. Jensen,   and Y. Alhassid, “Reducing the complexity of
+  temperature ab initio ﬁeld-theory computations in many-fermion systems,”                             ﬁnite-temperature auxiliary-ﬁeld quantum Monte Carlo,” arXiv e-prints ,
+  Phys. Rev. Lett. 123, 136402 (2019).                                                                 arXiv:1907.10596 (2019),arXiv:1907.10596 [physics.comp-ph].
+44Y. Liu,  M. Cho,   and B. Rubenstein, “Ab initio ﬁnite temperature auxil-                          66S. Rombouts and K. Heyde, “An accurate and efﬁcient algorithm for the
+  iary ﬁeld quantum monte carlo,” J. Chem. Theory Comput. 14, 4722–4732                                computation of the characteristic polynomial of a general square matrix,”
+  (2018).                                                                                              Journal of Computational Physics 140, 453 – 458 (1998).
+45Z.-X. Li and H. Yao, “Sign-problem-free fermionic quantum monte carlo:                             67Z. Wang, F. F. Assaad,  and F. Parisen Toldin, “Finite-size effects in canon-
+  Developments  and  applications,”  Annual  Review  of  Condensed  Matter                             ical and grand-canonical quantum monte carlo simulations for fermions,”
+  Physics 10, 337–356 (2019).                                                                          Phys. Rev. E 96, 042131 (2017).
+46E. Y. Loh, J. E. Gubernatis, R. T. Scalettar, S. R. White, D. J. Scalapino,  and                   68J. E. Hirsch, “Discrete hubbard-stratonovich transformation for fermion lat-
+  R. L. Sugar, “Sign problem in the numerical simulation of many-electron                              tice models,” Phys. Rev. B 28, 4059–4061 (1983).
+  systems,”Phys. Rev. B   41, 9301–9307 (1990).                                                      69G.  M.  Buendia,  “Comparative  study  of  the  discrete  and  the  continu-
+                                                                                                                                                                                              15
+
+
+  ous  hubbard-stratonovich  transformation  for  a  one-dimensional  spinless                         phase transition from a superﬂuid to a Mott insulator in a gas of ultracold
+  fermion model,”Phys. Rev. B   33, 3519–3521 (1986).                                                  atoms,”Nature   415, 39–44 (2002).
+70H. F. Trotter, “On the product of semi-groups of operators,”Proceedings of                        87M. P. A. Fisher, P. B. Weichman, G. Grinstein,   and D. S. Fisher, “Boson
+  the American Mathematical Society 10, 545–551 (1959).                                                localization and the superﬂuid-insulator transition,” Phys. Rev. B 40, 546–
+71M.  Suzuki,  “Relationship  between  d-Dimensional  Quantal  Spin  Systems                           570 (1989).
+  and  (d+1)-Dimensional  Ising  Systems:   Equivalence,  Critical  Exponents                       88M. Troyer and U.-J. Wiese, “Computational complexity and fundamental
+  and  Systematic  Approximants  of  the  Partition  Function  and  Spin  Corre-                       limitations to fermionic quantum monte carlo simulations,”Phys. Rev. Lett.
+  lations,” Progress of Theoretical Physics 56, 1454–1469 (1976).                                      94, 170201 (2005).
+72S.  Zhang,  “Ab  Initio  Electronic  Structure  Calculations  by  Auxiliary-                      89W. Magnus and F. Brosens, “Occupation numbers in a quantum canonical
+  Field Quantum Monte Carlo,” arXiv e-prints , arXiv:1807.06688 (2018),                                ensemble: A projection operator approach,” Physica A: Statistical Mechan-
+  arXiv:1807.06688 [cond-mat.str-el].                                                                  ics and its Applications 518, 253–264 (2019).
+73H. Shi and S. Zhang, “Symmetry in auxiliary-ﬁeld quantum monte carlo                              90R. Blankenbecler, D. J. Scalapino,   and R. L. Sugar, “Monte carlo calcu-
+  calculations,”Phys. Rev. B   88, 125132 (2013).                                                      lations of coupled boson-fermion systems. i,”Phys. Rev. D   24, 2278–2286
+74P. Borrmann and G. Franke, “Recursion formulas for quantum statistical                               (1981).
+  partition functions,” The Journal of chemical physics 98, 2484 (1993).                            91C. N. Gilbreth and Y. Alhassid, “Pair condensation in a ﬁnite trapped fermi
+75P. Borrmann, J. Harting, O. Mülken,  and E. R. Hilf, “Calculation of ther-                           gas,”Phys. Rev. A   88, 063643 (2013).
+  modynamic properties of ﬁnite bose-einstein systems,” Physical Review A                           92H. R. Petras, S. K. Ramadugu, F. D. Malone,   and J. J. Shepherd, “Using
+  60, 1519 (1999).                                                                                     density matrix quantum monte carlo for calculating exact-on-average en-
+76B.  Hirshberg,  V.  Rizzi,   and  M.  Parrinello,  “Path  integral  molecular  dy-                   ergies for ab initio hamiltonians in a ﬁnite basis set,” Journal of Chemical
+  namics for bosons,”Proceedings of the National Academy of Sciences   116,                            Theory and Computation 16, 1029–1038 (2020).
+  21445–21449 (2019).                                                                               93K. T. Williams, Y. Yao, J. Li, L. Chen, H. Shi, M. Motta, C. Niu, U. Ray,
+77B. Hirshberg, M. Invernizzi,   and M. Parrinello, “Path integral molecular                           S. Guo, R. J. Anderson, J. Li, L. N. Tran, C.-N. Yeh, B. Mussard, S. Sharma,
+  dynamics for fermions:  Alleviating the sign problem with the bogoliubov                             F. Bruneval, M. van Schilfgaarde, G. H. Booth, G. K.-L. Chan, S. Zhang,
+  inequality,” The Journal of Chemical Physics 152, 171102 (2020).                                     E.  Gull,  D.  Zgid,  A.  Millis,  C.  J.  Umrigar,    and  L.  K.  Wagner  (Si-
+78A. L. Fetter and J. D. Walecka, Quantum Theory of Many-Particle Systems                              mons Collaboration on the Many-Electron Problem), “Direct comparison
+  (McGraw-Hill, Boston, 1971).                                                                         of many-body methods for realistic electronic hamiltonians,”Phys. Rev. X
+79K. Schönhammer, “Deviations from wick’s theorem in the canonical en-                                 10, 011041 (2020).
+  semble,” Physical Review A 96, 012102 (2017).                                                     94M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez, E. Gull, S. Guo,
+80K. Schönhammer, “Thermodynamics and occupation numbers of a fermi                                    C. A. Jiménez-Hoyos, T. N. Lan, J. Li, F. Ma, A. J. Millis, N. V. Prokof’ev,
+  gas  in  the  canonical  ensemble,”  American  Journal  of  Physics  68,  1032–                      U. Ray, G. E. Scuseria, S. Sorella, E. M. Stoudenmire, Q. Sun, I. S. Tupit-
+  1037 (2000).                                                                                         syn,  S. R. White,  D. Zgid,   and S. Zhang (Simons Collaboration on the
+81D. Landau and K. Binder, A Guide to Monte Carlo Simulations in Statistical                           Many-Electron Problem), “Towards the solution of the many-electron prob-
+  Physics (Cambridge University Press, USA, 2005).                                                     lem in real materials: Equation of state of the hydrogen chain with state-of-
+82http://doi.org/10.5281/zenodo.3991899.                                                               the-art many-body methods,”Phys. Rev. X   7, 031059 (2017).
+83J.  Hubbard  and  B.  H.  Flowers,  “Electron  correlations  in  narrow  energy                   95T. Shen, “Canonical ensemble afqmc for bose/fermi hubbard models data,”
+  bands,” Proceedings of the Royal Society of London. Series A. Mathemat-                              (Zenodo: https://doi.org/10.5281/zenodo.3991899, 2020).
+  ical and Physical Sciences 276, 238–257 (1963).                                                   96D.  Hamann  and  S.  Fahy,  “Energy  measurement  in  auxiliary-ﬁeld  many-
+84J.  Hubbard  and  B.  H.  Flowers,  “Electron  correlations  in  narrow  energy                      electron calculations,” Physical Review B 41, 11352 (1990).
+  bands.  ii.  the  degenerate  band  case,”  Proceedings  of  the  Royal  Society                  97H. Schmidt, “Eine einfache herleitung der verteilungsfunktionen für bose-
+  of London. Series A. Mathematical and Physical Sciences 277, 237–259                                 und fermi-statistik,” Zeitschrift für Physik 134, 430–431 (1953).
+  (1964).                                                                                           98H.  Schmidt,  “A  simple  derivation  of  distribution  functions  for  bose  and
+85T. Esslinger, “Fermi-hubbard physics with atoms in an optical lattice,” An-                          fermi statistics,” AmJPh 57, 1150–1151 (1989).
+  nual Review of Condensed Matter Physics 1, 129–152 (2010).
+86M. Greiner, O. Mandel, T. Esslinger, T. W. Hänsch,  and I. Bloch, “Quantum

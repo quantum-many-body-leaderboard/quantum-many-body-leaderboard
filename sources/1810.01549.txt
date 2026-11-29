@@ -1,0 +1,1007 @@
+                Eﬃcient  ab  initio  auxiliary-ﬁeld  quantum  Monte  Carlo calculations
+                             in  Gaussian  bases  via  low-rank  tensor decomposition
+
+                        Mario  Motta,1,     ∗  James  Shee,2  Shiwei  Zhang,3, 4  and  Garnet  Kin-Lic  Chan1,                †
+
+                                            1Division  of  Chemistry  and  Chemical  Engineering,
+                                     California  Institute  of  Technology,  Pasadena,  CA  91125,  USA
+                            2Department  of  Chemistry,  Columbia  University,  New  York,  NY  10027,  USA
+                  3Center  for  Computational  Quantum  Physics,  Flatiron  Institute,  New  York,  NY  10010,  USA
+                   4Department  of  Physics,  College  of  William  and  Mary,  Williamsburg,  VA  23187-8795,  USA
+
+                   We describe  an  algorithm  to reduce the cost  of  auxiliary-ﬁeld  quantum Monte  Carlo  (AFQMC)
+                calculations for the electronic structure problem.  The technique uses a nested low-rank factorization
+                of  the  electron  repulsion  integral  (ERI).  While  the  cost  of  conventional  AFQMC  calculations  in
+                Gaussian bases scales as O(N 4) where N  is the size of the basis, we show that ground-state energies
+                can be computed through tensor decomposition with reduced memory requirements and sub-quartic
+                scaling.  The algorithm is applied to hydrogen chains and square grids, water clusters, and hexagonal
+                BN. In all cases we observe signiﬁcant memory savings and, for larger systems, reduced, sub-quartic
+                simulation time.
+
+
+                     I.     INTRODUCTION                                      only M  = O(N)  vectors for a ﬁxed error per  atom as a
+                                                                              function  of  increasing  system  size[13].  Using  the  DF  or
+  Correlated  electronic  structure  calculations  often  re-                 CD  approximations reduces  the  cost of  storing  the  ERI
+quire  one  to  store  and  manipulate  tensors,  that  have                  from O(N 4) to O(N 3) [13], although the computational
+high  rank  and  act  on  vector  spaces  of  high  dimension.                scaling of most electronic structure methods using DF or
+Frequently,  the  input-output  and  algebraic  operations                    CD integrals is not changed.
+involving  such  high-rank  tensors  constitute  a  computa-                     More recently, several strategies to represent the  ERI
+tional bottleneck of the calculations.                                        by contractions of rank-2 tensors have been introduced.
+  The  cost  of  tensor  manipulations  and  storage  can  be                 One   well   known   scheme   is   tensor   hyper-contraction,
+signiﬁcantly  reduced  by  low-rank  decompositions  [1–5],                   which [4,    14–18] unlike CD or DF, can be used to obtain
+in which a higher-rank tensor is represented by contrac-                      lower-computational scaling in many diﬀerent electronic
+tions  of  lower-rank  tensors.   The  most  common  tensor                   structure methods, including coupled-cluster [17,                19–22]
+appearing  in  Gaussian  basis  calculations  is  the  rank-4                 and Moller-Plesset perturbation theory [18].  Another re-
+electron-repulsion integral (ERI)                                             cently proposed scheme is nested matrix diagonalization,
+             ∫                                                                introduced  in  Ref.  [23].   This  has  been  used  to  improve
+   Vprqs =       drdr′χp(r)χq (r′)      1                                     quantum  computing  algorithms  for  simulating  the  elec-
+                                        |r − r′|χr(r)χs (r′) ,    (1)         tronic structure Hamiltonian [24].
+                                                                                 In  the  present  work,  we  explore  nested  matrix  diag-
+where  the  real-valued  Gaussian  atomic  orbitals  (AOs)                    onalization  in  the  context  of  the  auxiliary-ﬁeld  quan-
+{χp(r)}Mp=1   form  a  non-orthogonal  basis  for  the  one-                  tum Monte Carlo (AFQMC) method in a Gaussian basis
+electron Hilbert space.  Density-ﬁtting (DF) [1,              6–8] and        [25–27].   While  the  cost  of  conventional  Gaussian  basis
+modiﬁed Cholesky (CD) [2,           9, 10] are commonly applied               AFQMC  scales  as  O(N 4)  even  after  using  CD  or  DF
+to obtain a low-rank decomposition of the ERI in the AO                       [28],  we  ﬁnd  that  low-rank  nested  matrix  diagonaliza-
+basis in terms of a rank-3 tensor Lγpr,                                       tion reduces the computational complexity to sub-quartic
+                                                                              (asymptotically  cubic),  while  retaining  the  O(N 3)  stor-
+                                 Nγ∑                                          age  cost  of  CD  and  DF.  As  we  show,  this  is  because
+                      vprqs ≃        LγprLγqs    .                         (2)nested  matrix  diagonalization  eﬀectively  implements  a
+                                γ=1                                           form of  integral screening,  by  exposing  it  as  a  low-rank
+                                                                              tensor  structure.  While  cubic  scaling  is  only  achievable
+(To obtain the form (2) in DF, one can apply a Cholesky                       for  very large systems, in  the  applications presented we
+decomposition or eigenvalue decomposition to the inverse                      always observe a reduction of computation time and sub-
+density  ﬁtting  metric,  as  is  done  in  density  ﬁtted  ex-               quartic scaling.
+change  algorithms  [11,       12]).    Importantly,  it  is  known              It  is  well  known  that  cubic  computational  scaling  is
+that the error in such approximations of the ERI decays                       also  achieved  in  AFQMC  calculations  with  plane-waves
+exponentially with the number of vectors Nγ, and require                      as the one-electron basis, where the ERI is naturally rep-
+                                                                              resented in a factorized form, and the fast Fourier trans-
+                                                                              form leads to the reduced scaling [29].  However, in most
+                                                                              scenarios,  Gaussian  basis  sets  are  more  compact  than
+∗ mmotta@caltech.edu                                                          plane-wave  bases  [30].   Thus  the  current  algorithm  has
+† gkc1000@gmail.com                                                           the potential to exhibit reduced computational times due
+                                                                                                                                                      2
+
+to a smaller prefactor than plane wave implementations.                       yield  ground-state  averages.   AFQMC  projects  ΨT  to-
+  The rest of the paper is organized as follows.  In Section                  wards Ψ0 iteratively, writing
+II we provide a brief description of the AFQMC method.                                                         (
+In Section    III, we describe some of the properties of the                                        e−β ˆH =     e−∆τ  ˆH)n     ,                        (6)
+nested  matrix  decomposition  and  show  how  a  low-rank
+approximation can be used to accelerate the most expen-                       where ∆τ  =  β
+sive  part  of  an  AFQMC  simulation,  namely,  the  calcu-                  agator  is  represented,  through  a  Hubbard-Stratonovichn  is a small imaginary-time step.  The prop-
+lation  of  the  local  energy.   In  Section     IV,  we  assess  the        transformation [31,       32], as
+performance and accuracy of AFQMC calculations using                                                          ∫
+Gaussian  bases  and  low-rank  decompositions,  and  con-                                       e−∆τ  ˆH =      dx p(x)  ˆB(x)    ,                    (7)
+clusions are drawn in Section          V.
+
+                                                                              where
+               II.     THE  AFQMC  METHOD                                                                                       Nγ∑        
+                                                                                         ˆB(x) = exp−∆τ  ˆH1 + i√∆τ                 xγ ˆvγ        (8)
+  In this Section, we introduce the AFQMC method and                                                                             γ=1
+illustrate  that  the  origin  of  its  quartic  cost  for  general
+electronic structure problems lies in the local energy cal-                   is   an   independent-particle   propagator   that   depends
+culation.  Throughout the rest of the paper, we use letters                   on  the  vector  of  ﬁelds  x,   p(x)  is  the  standard  nor-
+pqrs  to  indicate  a  general basis  function  χp  (part  of  an             mal  M-dimensional  probability  distribution  and   ˆH1  =
+orthogonal or non-orthogonal set over the range 1 . . . N),                   ∑
+ijkl  for  particles  (indices  range  from  1 . . . O),  γµν  for               pq tpq ˆEpq  is  the  one-body  part of   ˆH.  The  representa-
+auxiliary indices associated with the low-rank decompo-                       tion (7) maps the original interacting many-fermion sys-
+sitions (range 1 . . . M  for γ, 1 . . . ργ  for µν).  Spin labels            tem onto an ensemble of non-interacting systems subject
+are suppressed for compactness.                                               to  a  ﬂuctuating  potential.   The  imaginary-time  projec-
+  AFQMC [25,        27] is a projective quantum Monte Carlo                   tion can be realized as an open-ended random walk over
+(QMC) method, which estimates the ground-state prop-                          paths of auxiliary-ﬁelds x [25].  Importance sampling the
+erties of a many-fermion system by statistically sampling                     trajectories of the random walk leads to a representation
+the ground-state wavefunction                                                 of Ψβ  as a stochastic weighted average of Slater determi-
+                                                                              nants,
+
+                                         β→∞                                                                     ∑
+          |Ψβ⟩ =     e−β ˆH |ΦT ⟩⟨ΦT |e−β ˆH|ΦT ⟩−−−→     |Ψ0⟩⟨ΦT |Ψ0⟩     .        (3)     |Ψβ⟩ ≃       1∑           Ww    |Φw⟩⟨ΦT |Φw⟩    .            (9)
+                                                                                                         w Ww      w
+In  Eq.  (3),  Ψ0  is  the  ground-state  wavefunction  of  the               Because the phase in ˆvγ  can be complex for general two-
+system,  ΦT  is  an initial wavefunction not orthogonal to                    body interactions, AFQMC suﬀers from a phase problem.
+Ψ0, which for simplicity we assume to be a single Slater                      This  can  be  controlled  using  a  trial  state  |ΦT ⟩  and  im-
+determinant,  and   ˆH  is  the  Hamiltonian  of  the  system,                posing the phaseless approximation (Ph) and a real local
+which  without  loss  of  generality  [27]  can  be  written  in              energy estimator [25,        27];  the  error of these  approxima-
+the form                                                                      tions vanishes if the trial state is exact.
+                                       ∑                                         The  accuracy  of  Ph-AFQMC  calculations  of  ground-
+      ˆH = E0 + ∑       tpq ˆEpq + 12       Vprqs ˆEpr ˆEqs    .       (4)    and  excited-state  energies  has  been  extensively  bench-
+                    pq                 prqs                                   marked  both  in  ab  initio   studies  [33–36]  and  lattice
+                                                                              models  of  correlated  electrons  [37,          38].    The  random
+ˆH is comprised of a constant term, a one-body part writ-                     walks take place in the over-complete manifold of Slater
+ten in terms of the excitation operator  ˆEpq  = ˆa†pˆaq, and                 determinants,  in  which  fermion  antisymmetry  is  main-
+a  two-body  part.    The  underlying  single-particle  basis                 tained by construction in each walker.  Recently, the Ph-
+in  Eq.  (4)  must  be  an  orthonormal  basis.   Thus,  when                 AFQMC  has  also  been  extended  to  the  calculation  of
+employing a Gaussian AO basis, the AO ERI in Eq. (1)                          general  ground-state  properties,  energy  diﬀerences  and
+must ﬁrst be transformed to an orthogonal basis, as must                      interatomic forces in realistic materials [39–41].
+the  DF  or  CD  vectors  in  the  decomposition  (2).   Using                   In ab initio  computations, the electron repulsion inte-
+the  transformed  CD  vectors,  the  two-body  part  can  be                  grals  entering  into  the  AFQMC  calculation  can  be  ob-
+written as a sum of squares of one-body operators,                            tained  in  diﬀerent  computational  bases,  such  as  plane-
+  ∑                                                                           waves and pseudo-potentials [25,           42] or Gaussian type or-
+       Vprqs ˆEpr ˆEqs = ∑      ˆv2γ    ,     ˆvγ = ∑Lγpr ˆEpr    .   (5)     bitals [26].  This choice of representation is important be-
+  prqs                       γ                    pr                          cause it aﬀects the cost of the AFQMC algorithm.  When
+                                                                              plane-waves  are  used,  the  standard  AFQMC  methodol-
+These  are  illustrated  in  Figure       1(a)  and  (b).   For  suf-         ogy  is  known  to  scale  as   ˜O(N 3),  [43]  as  documented  in
+ﬁciently  large  β,  expectation  values  computed  over  Ψβ                  Appendix      A. When using a Gaussian basis, on the other
+                                                                                                                                                         3
+
+hand,  state-of-the-art  calculations  feature  O(N 4)  cost.                   and trial wave-function respectively,
+The computational bottleneck in both cases tends to be
+the local energy calculation, which we describe below.                                |Φ⟩ = ∏     ˆa†φi|∅⟩    ,     |φi⟩ = ∑   Φpi|χp⟩
+                                                                                               i                            p
+                                                     p              s               ⟨ΦT | = ⟨∅| ∏     ˆaφTi     ,     ⟨φTi | = ∑ ΦT ip⟨χp|    .     (13)
+        p    s           p             s                    γ                                      i                          p
+                                γ                    X             U
+  (a)     V       (b)    L             L       (c)      µ       ν               In  Eq.    (12),  Θ  =  Φ(ΦT Φ)−1.  Note  that  the  expres-
+                                                                                sion  Eq.  (12)  for  the  RDM1  sample  resembles  the  ex-
+        r   q            r             q             U             X            pression  for  the  RDM1  of  the  trial  Slater  determinant,
+                                                            γ                   GT  = Φ†T ΦT , with one ΦT  matrix (walker independent)
+                                                     r              q           replaced by Θ (dependent on the walker).  Explicit eval-
+                                                                                uation of  (12) costs O(ON 2) per sample while the sum-
+FIG.   1.      (color   online)   Pictorial   illustrations   (a)   of   the    mation  in  the  two-body  local  energy  costs  O(N 4)  per
+rank-4  electron  repulsion  integral  (ERI)  tensor  Vprqs,   (b)              sample.    For  N   ≫  O,  it  is  more  eﬃcient  [26]  to  ﬁrst
+of  its  Cholesky  (CD)  or  density-ﬁtting  (DF)  decomposition                contract the two-body matrix elements with ΦT ,
+Vprqs = ∑Mγ=1 LγprLγqs, and (c) of the low-rank decomposition∑ργ                                    ¯Vpiqj  = ∑
+Vprqs  =  ∑M          µν=1 Xγµp   U γµr   Xγνq   U γνs     used  in  the  present                                 ΦT irΦT jsVprqs,                   (14)
+              γ=1
+work.   Lines  emerging  from  colored  blocks  indicate  free  in-                                           rs
+dices, and lines connecting blocks, indices summed over.  Ap-                   which may be carried out once and stored at the start of
+proximate  decompositions  in  (b,  c)  break  the  original  ERI               the  AFQMC  calculation  at  a  cost  of  O(ON 4 + O2N 3).
+into tensors of low rank, decreasing the memory requirements                    The local energy then follows as the sum
+and cost to evaluate the local energy.
+                                                                                                  2Eloc,2(Φ) = ∑        ¯VpiqjΘpiΘqj                  (15)
+
+                                                                                                                   piqj
+
+                A.     Local  energy  calculation                               at a cost of O(O2N 2) per sample.  When memory is not
+                                                                                a  limitation,  this  is  the  most  eﬃcient  conventional  al-
+                                                                                gorithm  for  local  energy  evaluation  and  is  the  one  we
+   AFQMC  calculations  require  the  computation  of  the                      compare against in this work.
+following local energy functional for each sample,                                 As mentioned in the introduction, the Cholesky decom-
+                                                                                position (2) allows one to signiﬁcantly reduce the storage
+                                                                                requirements by replacing the 4-index integrals by a trun-
+                     Eloc(Φ) =  ⟨ΦT | ˆH|Φ⟩⟨ΦT |Φ⟩       ,                      (10)cated set of 3-index quantities.  However, it does not re-
+                                                                                duce  the  computational cost  of  local  energy  evaluation.
+from   which   the   total   energy   is   obtained   as   E    =               Inserting  (12)  into  (11)  and  using  the  CD  form  in  (2)
+∑                                                                               (after transformation to an orthogonal basis) gives
+   w WwEloc(Φw).  The local energy is also needed to de-
+termine the weights in Ph calculations [25,               27,  34].  The                        2Eloc,2(Φ) = ∑        f γ
+most  demanding  part  of  its  calculation  comes  from  the                                                           iif γjj − f γijf γij,               (16)
+two-body  term   ˆH2  which,  from  the  generalized  Wick’s                                                      ijγ
+theorem [44], can be written as                                                 with the intermediate f γij  deﬁned as
+                                                                                                     f γ         (ΦT ipLγpr) Θrj.                     (17)
+               2Eloc,2(Φ) = 2 ⟨ΦT | ˆH2|Φ⟩                                                            ij = ∑
+                                     ⟨ΦT |Φ⟩     =                                                           pr
+                                                                     (11)       This  is  computed  most  eﬃciently  by  precomputing  and
+                = ∑      Vprqs (GprGqs − GpsGqr)                                storing  the  quantity  in  brackets,  ¯Lγ
+                   prqs                                                                                                       ir  =  ∑p ΦT ipLγpr,  at
+                                                                                the  beginning  of  the  AFQMC  run,  at  cost  O(ON 2M),
+where the one-body reduced density matrix (RDM1)                                and subsequently carrying out the second contraction for
+                                                                                each  sample  with  O(O2NM)  ∼  O(N 4)  cost.   However,
+                                     [                   ]                      as  M  >  N,  the  reduced  memory  cost  aﬀorded  by  CD
+       Gpr =  ⟨ΦT |ˆa†pˆar|Φ⟩⟨ΦT |Φ⟩      =Φ(ΦT Φ)−1ΦT     rp                   is  oﬀset  by  an  increased  computational  cost  of  the  lo-
+                                                                     (12)       cal  energy  evaluation,  compared  with  the  conventional
+             = ∑     ΘriΦT ip                                                   algorithm  in  (11).   The  operations  described  so  far  are
+                  i                                                             illustrated diagrammatically in Figure             2.
+                                                                                   To overcome this increased cost, we now describe how
+is deﬁned in terms of the matrices Φ (of dimension N ×O)                        we can exploit additional structure in the Cholesky vector
+and  ΦT  (O × N)  parametrizing  the  Slater  determinant                       Lγpr.
+                                                                                                                                                       4
+
+
+
+                  p            s         p   G  s                              grows logarithmically with increasing system size [23].  In
+                         γ                   γ                                 fact, we have found that the data presented in Ref. [23]
+ (a)    2Eloc,2(Φ) =GL       L    G  −   L       L
+                  r            q         r      q                              can  be  ﬁt  just  as  well  by  a  variety  of  functional  forms,
+                                             G
+             p                                                                 including by αN β  with β ∼ 1/2.  However, we now argue
+      p                p             ii         i    j           j
+             ΦT              γ           γ       ,γ      γ           γ         that in large systems, ⟨ργ⟩ →  ˜O(1), because the number
+ (b)  G     = i  , ΦT    L       ==  ¯L¯L       Θ    ¯L      =   f             of  eigenvalues  above  a  given  threshold  is  related  to    1
+      r      Θ                                                                                                                                        N
+                    i    r           rr           r              i             times the number of Coulomb integrals above an integral
+             r                               j
+                                                                               threshold, which is asymptotically O(1).  To see this, as-
+                         γ                   γ                                 sume the Gaussian basis has minimum exponent α.  Then
+ (c)    2Eloc,2(Φ) =if       f           j      −ff
+                                                                               on length scales longer than α−1/2, we can simplify Vprqs
+                                             i                                 to a two-index quantity
+FIG. 2.  (color online) (a) Pictorial representation of the local                                         { c|P − Q|−1   P  ⁄= Q
+energy calculation based on the CD decomposition of the ERI.                                    VP Q =       V0                  P  = Q                  (22)
+(b) separable structure of the RDM1, as used in precomputing
+the tensors  ¯L and f.  (c) Expression of the local energy based               where  V0  is  related  to  the  maximum  exponent  of  the
+on the f  tensor.                                                              basis.   The  Cholesky  decomposition  VP Q  =  ∑γ LγP LγQ
+                                                                               yields  Cholesky  vectors  that  are  already  “diagonal”  for
+      III.     LOW-RANK  FACTORIZATION VIA                                     each γ.  Thus eigenvalue truncation in Eq. (20) truncates
+  NESTED  MATRIX  DIAGONALIZATION  AND                                         elements of the Cholesky vectors by absolute value, and
+       ACCELERATION  OF  LOCAL  ENERGY                                         the  average  number  of  signiﬁcant  eigenvalues  ργ  is  the
+                          EVALUATION                                           average number  of  signiﬁcant  elements  of  the  Cholesky
+                                                                               vectors LγP .
+   Ref.  [23] introduced a truncated nested matrix diago-                         We  now  introduce  a  simple  model  to  understand  the
+nalization, corresponding to an additional truncated fac-                      behaviour of ργ.  First consider a one-dimensional lattice
+torization of Lγ.  This starts from a truncated CD of the                      of  Gaussian  functions  (e.g.   1s  functions)  evenly  spaced
+ERI, Eq.  (2), such that all elements of the residual                          for  simplicity.  If  integral  screening  is  used  with  thresh-
+                                                                               old ε, we truncate VP Q such that it is a banded matrix of
+                   Rprqs = Vprqs − ∑         LγprLγqs                   (18)   width w(ε).  Then, the Cholesky vectors are also strictly
+                                          γ                                    banded, i.e.  Lγp  = 0, |γ − p| > w,  and we  rigorously ob-
+                                                                               tain ργ  = O(1).  This is not precisely a statement about
+are  kept  smaller  in  absolute  value  than  a  predeﬁned                    truncating  Cholesky  elements  of  the  full  (untruncated)
+threshold  εCD.    Note  that,  since  |Rprqs|  ≤  Rprpr  [2],                 Coulomb  matrix,  but  as  we  see  in  Fig.            3  and  Fig.    4
+bounding R requires computing and bounding its diago-                          the  behaviour  of  ⟨ργ⟩  in  these  two  settings  is  exactly
+nal only.                                                                      the  same.   For  VP Q  corresponding  to  a  general  graph,
+   Then, after transformation to an orthogonal basis, we                       the number of non-zeros of the Cholesky vectors above a
+carry out an eigenvalue decomposition of the matrix Lγpr                       threshold is  well-studied as  the  problem of  ﬁll-in gener-
+for each γ,                                                                    ated  by  threshold-based  incomplete  Cholesky  factoriza-
+                     Lγpr = ∑U γpµσγµU γrµ    ,                      (19)      tion [45].  While rigorous bounds are diﬃcult to prove, we
+                                                                               numerically  compute  ⟨ργ⟩  for  2D  and  3D  cubic  lattices
+                               µ                                               both for VP Q  ﬁrst truncated by a threshold ε, as well as
+and only eigenvalues larger in absolute value than a pre-                      for the untruncated VP Q.  The behaviour is very similar in
+deﬁned  threshold εET  are kept,  |σγµ| ≥ εET .  This  addi-                   both cases.  While we cannot rule out nested logarithmic
+tional  eigenvalue  truncation  (ET)  leads  to  the  approxi-                 factors such as log(N) or log(log(N)), this numerical ev-
+mation                     ∑                                                   idence strongly suggests that ⟨ργ⟩ saturates at  ˜O(1), just
+           Vprqs ≃ ∑           (U γpµσγµ)U γrµ(U γqνσγν )U γsν                 as it does  in 1D. Finally,  the  same numerical behaviour
+                       γ    µν                                                 can be seen when decomposing the 4-index integral ten-
+                           ∑                                        (20)       sor, which we show in Figure         5 for hydrogen chains, where
+                   = ∑          XγpµU γrµXγqνU γsν                             we can reach suﬃciently large sizes to see saturation un-
+                       γ    µν                                                 ambiguously for suﬃciently large thresholds.  For a ﬁxed
+where ργ  ≤ N  is the  number of retained eigenvalues for                      truncation accuracy and up  to  possible  logarithmic  fac-
+the  matrix  Lγ  and  Xγpµ  =  U γpµσγµ.   The  decomposition                  tors, we consider the evidence to be strong that ⟨ργ⟩ sat-
+(20) is diagrammatically illustrated in Figure              1(c).              urates to become independent of system size.
+   In Ref. [23] it was suggested, without detailed analysis,
+that  the  average number  of eigenvalues of  the Cholesky                              A.     Accelerated  local  energy  evaluation
+vectors
+                        ⟨ργ⟩ =   1    ∑   ργ    ,                         (21)    The  low-rank structure  revealed in  the  Cholesky  vec-
+                                 M     γ                                       tors  directly  reduces  the  computational  and  memory
+                                                                                                                                                                                                                                                              5
+
+
+                                                  ε =  10−4,   truncated  CD                                                ε =  10−4,   truncated  CD                                               ε =  10−3,   truncated  CD
+                                                  ε =  10−2,   truncated  CD                                                ε =  10−2,   truncated  CD                                               ε =  10−2,   truncated  CD
+
+
+
+                                            8                                                                                               8
+                                103
+
+
+                                            4                                                                                               4
+
+
+
+
+                                            0102                                 103                                 104                    0102                                 103                                 104
+                                102                         N                                                                                               N
+
+
+
+
+
+
+                                101                                                                                         1D                                                                                             1D
+
+
+                                           101                                                     102                                                     103                                                     104101                                                     102                                                     103                                                     104
+
+
+
+                                104         8                                                                                               8
+
+
+
+                                            4                                                                                               4
+
+                                103
+
+                                            0    101                102                103                104                               0    101                102                103                104
+
+                                                            N                                                                                               N
+                                102
+
+
+
+
+                                101                                                                                         2D                                                                                             2D
+
+                                           101                                                        102                                                        103                                                        104101                                                        102                                                        103                                                        104
+
+
+
+                                104         8                                                                                               8
+
+
+
+
+                                            4                                                                                               4
+                                103
+
+                                            0  101                 102                 103                 104                              0  101                 102                 103                 104
+
+                                                            N                                                                                               N
+                                102
+
+
+
+
+                                101                                                                                         3D                                                                                             3D
+
+                                           101                                                        102                                                        103                                                        104101                                                        102                                                        103                                                        104
+                                                                                                                                    N
+
+FIG.  3.     Main  plots:  Growth  of  the average  number of  eigenvalues  ⟨ργ⟩,  on  a  log-log  scale,  for  the  model  electron  repulsion
+integral  (22)  in  1D,  2D,  3D  (top  to  bottom),  using  ε  =  10−2, 10−3, 10−4  (red,  green,  blue).   The  parameters  in  (22)  are
+c, V0  = 1/2, 1.  We  either  perform  a  truncated  CD  over  the  exact  ERI  (left,  empty  symbols)  or  an  untruncated  CD  over  the
+truncated  ERI  (right,  ﬁlled  symbols).   Note  that  on  the  log-log  scale,  the  slope  α  gives  ⟨ργ⟩  ∼  N α;  in  all  cases  α  <  1  and
+asymptotically approaches 0.  Insets:  the same quantities, on a log-linear scale.
+
+
+costs of the AFQMC algorithm.  In the present work we                                                                                where   A   can   be   evaluated   at   the   beginning   of   the
+choose  εCD  =  εET ,  although  the  two  thresholds  can  in                                                                       AFQMC  run  with  cost  O(NM⟨ργ⟩),  B  is  evaluated  for
+principle be chosen separately [23].                                                                                                 each sample with cost O(ONM⟨ργ⟩),  and the  assembly
+     In the case of the local energy, the intermediate f γij can                                                                     into f γij is O(O2M⟨ργ⟩) per sample.  For a sublinear (con-
+be built as (see also Figure                                 6)                                                                      stant) ⟨ργ⟩, this is then gives sub-quartic (cubic) cost for
+                                                                                                                                     the energy evaluation.
+                           f γij  = ∑(ΦT ipU γpµσγµ)(U γrµΘrj)                                                                            The memory reduction from the low-rank factorization
+                                        prµ
+                                   = ∑          Aγµ                                                                                  is shown in Figure                        7, where the ratio between the size of
+                                                    i   Bγµj                                         (23)                            the tensors  ¯V  and A, B is shown for hydrogen chains and
+                                          µ                                                                                          grids.  As seen, for a large system, the size of A, B is only
+                                                                                                                                                                                                                                                    6
+
+
+                                                ε =  10−4,   truncated  CD                                            ε =  10−4,   truncated  CD                                             ε =  10−3,   truncated  CD
+                                                ε =  10−2,   truncated  CD                                            ε =  10−2,   truncated  CD                                             ε =  10−2,   truncated  CD
+
+
+
+                                          4                                                                                           6
+                               103
+
+
+                                          2                                                                                           3
+
+
+
+
+                                          0102                                 103                                 104                0102                                 103                                 104
+                               102                       N                                                                                            N
+
+
+
+
+
+
+                               101                                                                                    1D                                                                                          1D
+
+
+                                         101                                                     102                                                     103                                                     104101                                                     102                                                     103                                                     104
+
+
+
+                               104        4                                                                                           6
+
+
+
+                                          2                                                                                           3
+
+                               103
+
+                                          0    101               102               103               104                              0    101               102               103               104
+
+                                                         N                                                                                            N
+                               102
+
+
+
+
+                               101                                                                                    2D                                                                                          2D
+
+                                         101                                                        102                                                        103                                                        104101                                                        102                                                        103                                                        104
+
+
+
+                               104        4                                                                                           6
+
+
+
+
+                                          2                                                                                           3
+                               103
+
+                                          0  101                 102                 103                 104                          0  101                 102                 103                 104
+
+                                                         N                                                                                            N
+                               102
+
+
+
+
+                               101                                                                                    3D                                                                                          3D
+
+                                         101                                                        102                                                        103                                                        104101                                                        102                                                        103                                                        104
+                                                                                                                              N
+
+                                                             FIG. 4.    Same as ﬁgure                        3  but with parameters c, V0 = 1/10, 1.
+
+
+≃ 5% of that of  ¯V .                                                                                                          cated  low-rank factorization implements  a  form  of  inte-
+    Note  that  eigenvalue  truncation  should  not  be  per-                                                                  gral  screening,  we  brieﬂy  compare  the  low-rank  factor-
+formed  for  the  mean-ﬁeld  energy,  because  it  eﬀectively                                                                  ization to  directly  screening the  local energy  evaluation
+truncates the Coulomb interaction leading to an incorrect                                                                      in  Eq.  (11).   A  direct  screening  of  the  sum  in  Eq.  (11)
+treatment  of  the  classical  electrostatics  of  the  electron                                                               will  give  O(N 2)  cost  for  moderate  sized  and  systems,
+distribution  (overall  charged  without  the  nuclei)  from                                                                   and asymptotically O(N) cost (although formation of the
+truncating charge-charge terms.  Consequently, we com-                                                                         Green’s function and other operations still require O(N 3)
+pute  the  mean-ﬁeld  energy  with  and  without  CD+ET,                                                                       cost).  However, unless one evaluates the ERI on the ﬂy,
+and add the corresponding correction to the local energy                                                                       this  requires  O(N 4)  storage,  and,  for  larger  basis  sets,
+computed from Eq.                         23,                                                                                  there will be a very large number of signiﬁcant ERIs, as
+                               (                                               )                                               one  does  not  achieve  the  basis  compression aﬀorded  by
+     EAF QMC  =                   ECD+ETAF QMC − ECD+ETRHF                         + ERHF  .     (24)                          CD or DF. Thus, except for large systems in small basis
+                                                                                                                               sets, we  expect the CD+ET approach to  be  superior to
+    Since we achieve a reduction in cost because the trun-                                                                     simple integral screening.
+                                                                                                                                                                  7
+
+
+                                                          ε =  1 ·  10−2           ε =  1 ·  10−3           ε =  1 ·  10−4
+                                                          ε =  5 ·  10−3           ε =  5 ·  10−4
+                                             300
+
+
+
+
+
+
+                                             100
+
+
+
+
+
+
+                                               30
+
+
+
+
+
+
+                                               1030                                                     100                                              300                                                 1000                                          3000
+                                                                                   NH
+
+FIG.  5.   (color  online)  Average  number  ⟨ργ⟩  of  eigenvalues  for  H  chains  on  a  log-log  scale,  at  the  representative  bondlength
+R = 1.8aB, at the STO-6G level, using thresholds ε between 10−4  and 10−2  au.  The black dotted line represents the number
+N  of basis functions, providing an upper bound for ⟨ργ⟩.  Coloured  lines are the result of a ﬁt to        xαβ+γxα .  Sub-linear growth is
+visible in all cases, and saturation is reached for the looser thresholds.
+
+
+
+                            p           s               p    G     s                                            IV.     RESULTS
+                                  γ                          γ
+                            X          U               X           U                    We now apply the formalism outlined in Section                      III  to
+ (a)    2Eloc,2(Φ) = G         µ     ν         G     −    µ      ν                  several test systems, including both molecules and crys-
+
+                            U          X               U           X                talline solids.  In each case we compare the local energy
+                                  γ                          γ                      evaluation  time  TEloc  from  conventional  AFQMC  and
+                            r           q               r    G     q                AFQMC  with  CD+ET,  assess  the  accuracy  of  the  ET
+            p                    i                                                  procedure, and investigate the  scaling with system size.
+                     γ                 γ                                            Timing  calculations  were  performed  on  a  cluster  with
+       ΦT      X           =     A                 i                                nodes having 2 CPUs with 14 cores each (Intel E5-2680,
+         i                                               γ         i                2.4 GHz).
+                                                   A                     γ
+  (b)          µ                 µ            ,                          =µ
+                ν                ν                                 f
+        j                                          B               j                                    A.     Networks  of  H  atoms
+        Θ      U           =     B                       γ
+                     γ                 γ           j
+            p                    i                                                      We ﬁrst consider the test case of hydrogen (H) chains
+                                                                                    [36,  46], at a representative bondlength R = 1.8 aB, using
+FIG.  6.   (color  online)  Pictorial  illustrations  (a)  of  the  local           the minimal STO-6G basis and RHF trial wavefunction.
+energy  calculation  based  on  the  CD+ET  decomposition  of                       We use identical thresholds for CD and eigenvalue trun-
+the  ERI,  (b)  of  the  precomputed  and  intermediate  tensors                    cation,  εCD  =  εET  =  10−4,  10−5,  10−6  a.u.   The  local
+involved in the calculation.  The ﬁnal expression for the local                     energy evaluation time (per walker, averaged over many
+energy coincides with the one in Figure             2(c).                           walkers)  using  the  conventional  AFQMC  formula  with
+                                                                                    Cholesky  decomposition,  Eq.   (15),  and  CD+ET-based
+                                                                                    AFQMC (CD+ET-AFQMC) of Section                            III,  is  shown in
+   A hybrid strategy would be to use the sparsity of the                            Figure     8.  The reported times reﬂect the cumulative im-
+Cholesky vectors directly (e.g.  implement the  construc-                           pact  of  ﬂoating-point  and  fundamental  memory  opera-
+tion of all intermediates in the local energy using sparse                          tions  (e.g.   allocations  of  arrays).   The  overhead due  to
+matrix multiplication).  Compared to low-rank factoriza-                            memory  operations,  which  we  estimate  of  the  order  of
+tion,  sparse matrix multiplication often incurs  overhead                          ∼ 1 ms, becomes increasingly less important as the  size
+for  smaller  problem  sizes.   However,  a  detailed  compar-                      of  the  studied  systems  increases.   Local  energy  calcula-
+ison  between  the  direct  use  of  sparsity  in  the  Cholesky                    tions times are reproduced well by the formulae
+vectors versus the nested matrix factorization is an inter-
+esting question to explore in the future.                                                        TCD ≃ t0 N α    ,     TCD+ET  ≃ t0 N β    .        (25)
+                                                                                                                                                              8
+
+
+
+                  CD, ET,   ε =  10−4                                    CD, ET,   ε =  10−5                                    CD, ET,   ε =  10−6the estimator
+        0.6                                                                                              ∑
+                                                                                         ∆Ec =   1Nw          [Eloc,c(Φw) − E′loc,c(Φw)]    ,        (26)
+        0.5                                                                                               w
+
+        0.4                                                                       where  Eloc,c(Φ)  =  Eloc(Φ) − EHF   is  deﬁned  in  terms
+                                                                                  of  the  standard  local  energy  functional  (15),  but  us-
+                                                                                  ing  integrals  reconstructed  from  the  CD  vectors,  while
+        0.3                                                                       E′loc,c(Φ) = E′loc(Φ) − E′HF  is formulated in terms of the
+                                                                                  CD+ET expression, Section (III), for the local energy.  In
+        0.2                                                                       Figure    8, ∆Ec is evaluated on 6 independently generated
+                                                                                  populations  of  walkers  equilibrated  for  β  =  2E−1Ha.   Us-
+        0.1                                                                       ing all thresholds, the energies per atom agree to within
+                                                                                  0.02% of the total correlation energy extrapolated to the
+        0.0                                                                       thermodynamic  limit  (TDL),  conﬁrming  the  good  ac-
+                                                                                  curacy  of  the  CD+ET  decomposition  for  conservative
+        1.0                                                                       choices of the threshold ε.
+                                                                                      As a simple application, we next study the asymmetric
+        0.8                                                                       dissociation  of  the  inﬁnite  H  chain  using  the  STO-6G
+                                                                                  basis in Figure      9.  Note that, as seen in Figure           8, the cost
+        0.6                                                                       of CD+ET calculations is reduced by a factor of roughly
+                                                                                  10  for  NH  =  100,  so  the  full  study  of  the  asymmetric
+        0.4                                                                       dissociation  can  be  carried  out  at  appreciably  reduced
+                                                                                  computational cost, comparable with the cost of studying
+        0.2                                                                       the symmetric dissociation only.
+                                                                                      More  speciﬁcally,  we  compute  the  potential  energy
+        0.0                                                                       surface  of  a  network  of  H  atoms  at  positions  Rk,±  =
+           0                                       40                                     80                                   120                                 160                                 200(0, 0, zk,±) with zk,± = ± R2  + k(R′ + R), k = 0 . . .  N2  − 1,
+                                         NH
+                                                                                  for  a  total  number  of  atoms  between  NH   =   10  and
+FIG.  7.     (color  online)  Ratio  between  the  memory  required               NH   =   100,  as  function  of  the  intra-bond  and  inter-
+for  local  energy  precomputing  for  AFQMC  with  CD  (MCD)                     bond  lengths  R,  R′.   We  use  the  UHF  Slater  determi-
+and AFQMC with  CD+ET (MCD+ET ), as a function  of  the                           nant  as  a  trial  wavefunction.   For  all  R, R′  in  a  mesh
+number NH  of hydrogen atoms for H chains (top) and square                        of  points  between  1.2  and  3.6  aB,  we  extrapolate  the
+grids (bottom) at the representative bondlength R = 1.8 a.u.                      energy  per  atom  E(R, R′, N)  to  the  TDL  using  stan-
+at STO-6G level of theory.  Three diﬀerent truncation thresh-                     dard  procedures  [36],  and  compute  correlation  energies
+olds, ε = 10−4, 10−5, 10−6 a.u.  are explored (red circles, green                 using AFQMC with CD+ET and the truncation thresh-
+squares, blue diamonds).                                                          old ε = 10−5 au.  The extrapolated potential energy sur-
+                                                                                  face E(R, R′) = limN→∞ E(R, R′, N) is shown in Figure
+                                                                                  9, and values for R′ = 1.6, 2.4, 3.2 aB are given in Table
+                                                                                  I.
+                                                                                      The diagonal of Figure         9  corresponds to the symmetric
+We  observe exponents α = 3.91(2), 3.99(1), 3.99(1) and                           dissociation of the chain, R = R′  [36], the minimum en-
+β  =  3.46(3),  3.54(2),  3.74(3)  for  ε  =  10−4,  10−5,  10−6                  ergy being reached at the saddle point R = R′ ≃ 1.83 aB.
+a.u.   respectively.   The  untruncated  local  energy  calcu-                    For large R, R′ the potential energy surface increases to-
+lation displays the anticipated quartic scaling, while the                        wards  the  energy  EH  =  0.471 EHa  of  a  single  H  atom
+looser  CD+ET  truncation  thresholds  reach  sub-quartic                         in  the  STO-6G  basis,  and  the  global  minimum  of  the
+scaling for these system sizes.  Given the relationship be-                       energy is  reached for  R′  → ∞,  R ≃ 1.4 aB,  correspond-
+tween ET and integral screening, it is unsurprising that                          ing  to  a  collection  of  uncoupled  H2  molecules,  with  en-
+saturation  of  ⟨ργ⟩  (responsible  for  cubic  scaling)  is  not                 ergy EH2  = −0.573 EHa.  This illustrates the well-known
+reached for the tightest threshold.  Nonetheless, the local                       Peierls instability of equally spaced atomic chains under
+energy  evaluation  time  is  still  reduced  relative  to  using                 lattice distorsions.
+only CD. The prefactors in the two functions determine                                We  continue  our  assessment  of  accuracy  and  perfor-
+the  number  N ∗H  of H atoms required for  the two curves                        mance by studying, in Figure             10, two-dimensional square
+to  cross.    We  ﬁnd  that  N ∗H   ≃  25, 35, 40  for  the  three                grids  of  H  atoms,  where  the  H  atoms  occupy  positions
+thresholds we have considered.                                                    Rij  = (0, iR, jR), i, j = 0 . . . n − 1.  Here n is related to
+                                                                                  the  number  NH  of  atoms  in  the  grid  as  NH  =  n2,  and
+   In the insets, we compute the diﬀerence ∆Ec  between                           we work at the representative bondlength R = 1.8 aB.
+the  correlation  energies  per  atom  from  AFQMC  and                               The trends seen for H chains are conﬁrmed:  the stan-
+CD+ET,  as  function  of  the  number  of  H  atoms,  using                       dard  and  CD+ET-based  local  energy  calculation  times
+                                                                                                                                                                                                           9
+
+
+
+                          AFQMC,   CD +  ET,   ε =  10−4            AFQMC,   CD,   ε =  10−4
+                          AFQMC,   CD +  ET,   ε =  10−5            AFQMC,   CD,   ε =  10−5                       R′  E(R = 1.6, R′)  E(R = 2.4, R′)  E(R = 3.2, R′)
+                          AFQMC,   CD +  ET,   ε =  10−6            AFQMC,   CD,   ε =  10−6                       1.2     -0.51517(6)        -0.55578(9)         -0.5652(1)
+
+
+                       2                           0.0128                                                          1.4     -0.52857(9)         -0.5619(2)          -0.5704(1)
+             10−0
+                       1                           0.0064                                                          1.6     -0.53362(6)         -0.5582(2)          -0.5660(3)
+
+                       0                           0.0                                                             1.8     -0.54288(8)         -0.5507(2)          -0.5569(4)
+
+                       -1                          -0.0064                                                         2.0      -0.5498(1)          -0.5411(1)          -0.5454(3)
+             10−1
+                       -20                              60                          120                        180-0.01282.4      -0.5582(2)          -0.5233(1)          -0.5223(1)
+                                    NH
+                                                                                                                   2.8      -0.5634(2)          -0.5219(1)          -0.5037(1)
+                                                                                                                   3.2      -0.5660(2)          -0.5223(1)          -0.4915(1)
+             10−2
+                                                                                                                   3.6      -0.5672(2)          -0.5228(1)          -0.4902(1)
+
+                                                                                                          TABLE  I.  Energy  per  atom  of  the  H  chain  at  the  STO-6G
+             10−3                                                                                         level  of  theory,  extrapolated  to  the thermodynamic  limit,  as
+
+
+                       2                           0.0128                                                 a function of the inter-bond length R′ for R = 1.6, 2.4, 3.2 a.u.
+             10−0                                                                                         (left to right).
+                       1                           0.0064
+
+                       0                           0.0
+
+                       -1                          -0.0064
+             10−1
+                       -20                              60                          120                        180-0.0128
+                                    NH                                                                                              R                                                                     R
+                                                                                                               3.6                                                                                   −0.455
+             10−2                                                                                                                             R′
+
+                                                                                                               3.2                                                                                   −0.475
+
+
+             10−3
+
+
+                       2                           0.0128                                                      2.8                                                                                   −0.495
+             10−0
+                       1                           0.0064
+
+                       0                           0.0
+                                                                                                               2.4                                                                                   −0.515
+                       -1                          -0.0064
+             10−1
+                       -20                              60                          120                        180-0.0128
+                                    NH                                                                         2.0                                                                                   −0.535
+
+
+
+             10−2
+                                                                                                               1.6                                                                                   −0.555
+
+
+
+
+             10−3
+                                                                                                               1.21.2                     1.6                     2.0                     2.4                     2.8                     3.2                     3.6−0.575
+                      30                                 40                                                  60                                                                100                                                                                        200
+                                                    NH                                                                                                R[aB]
+
+FIG.  8.       (color  online)  Main  ﬁgures:   Log-log  plot  of  the                                    FIG.  9.     (color  online)  Energy  per  atom  of  the  H  chain
+local  energy  evaluation  time TEloc  as a function  of the num-                                         at  the  STO-6G  level  of  theory,  as  a  function  of  the  intra-
+ber  NH  of  hydrogen  atoms  for  H  chains  at  the  representa-                                        bond and  inter-bond lengths R, R′.  Results are obtained  for
+tive  bondlength  R  =  1.8  a.u.   at  the  STO-6G  level  of  the-                                      R, R′  = 1.2, 1.4, 1.6, 1.8, 2.0, 2.4, 2.8, 3.2, 3.6  a.u.,  and  the po-
+ory,  from  AFQMC  with  CD  (empty  markers)  and  AFQMC                                                 tential energy surface  is produced via cubic spline interpola-
+with  CD+ET  (ﬁlled  markers).   Truncation  thresholds,  ε  =                                            tion.
+10−4, 10−5, 10−6  a.u.   (top  to  bottom)  are  explored.   Solid,
+dashed lines are the result of ﬁt of AFQMC with CD, CD+ET
+to  (25).  Insets:  average  diﬀerence  in  the  correlation  part  of
+the  local  energy,  per  atom,  between  AFQMC  with  CD  and
+CD+ET.                                                                                                    crossover  before  saturation,  with  the  1D  curve  growing
+                                                                                                          more steeply, but saturating at smaller system size, than
+                                                                                                          the 2D curve).  Crossover between the two approaches is
+are  well  described  by  (25)  with  exponents  α  =  4.09(2),                                           seen for N ∗H  ≃ 50, 120, 170 for increasingly small thresh-
+4.14(3),  4.11(3)  and  β   =  3.14(2),  3.25(1),  3.47(2)  for                                           old.  The  discrepancy  ∆Ec  between  correlation energies
+ε  =  10−4, 10−5, 10−6  au  respectively.   (Note  that  the  β                                           based on AFQMC with CD and AFQMC with CD+ET
+exponents here are slightly lower than in 1D which may                                                    is consistently below 0.01% of the correlation energy per
+seem surprising, but the model analysis shows that ⟨ργ⟩                                                   atom  extrapolated  to  the  TDL,  further  conﬁrming  the
+as  a  function  of  system  size  in  1D  and  2D  can  actually                                         accuracy of the truncation scheme.
+                                                                                                                                                                       10
+
+
+
+                      AFQMC,   CD +  ET,   ε =  10−4    AFQMC,   CD,   ε =  10−4        for  H),  a  truncation  threshold  ε  =  10−4  a.u.    and  a
+                      AFQMC,   CD +  ET,   ε =  10−5    AFQMC,   CD,   ε =  10−5
+                      AFQMC,   CD +  ET,   ε =  10−6    AFQMC,   CD,   ε =  10−6        RHF  trial  wavefunction.   Also  in  this  case,  the  average
+
+           101                                                                          number  of  retained  eigenvalues  ⟨ργ⟩  grows  sub-linearly
+                   2                       0.01                                         with  the  size  of  the  system,  as  measured  by  the  num-
+
+                   1                       0.005                                        ber  of  H2O  molecules,  leading  to  a  sub-quartic  scaling
+
+           100     0                       0.0                                          local  energy  evaluation (upper  panel).  The  dependence
+
+                   -1                      -0.005                                       of  the  local  energy  calculation  time  on  the  number  of
+
+                   -20                     50                 100               150               200-0.01water molecules,  shown in  the  inset  of the  upper  panel,
+          10−1                NH                                                        is  again well  represented by  Eq.   (25)  with  α  =  4.01(1)
+                                                                                        and β = 3.21(3), so that crossover between conventional
+                                                                                        AFQMC with CD and CD+ET local energy calculation
+          10−2                                                                          times is seen at NH2O ≃ 13.
+                                                                                           In  the  inset  of  the  lower  panel,  we  show  the  diﬀer-
+                                                                                        ence ∆Ec between the correlation energies per atom from
+          10−3                                                                          AFQMC  with  CD  integrals  and  CD+ET,  as  a  function
+                   2                       0.01
+                                                                                        of the number of monomers.  ∆Ec is evaluated on 6 inde-
+                   1                       0.005
+                                                                                        pendently generated populations of walkers equilibrated
+           100     0                       0.0
+                                                                                        for  β  =  2E−1Ha  and,  for  a  given  cluster  size  ∆Ec  is  av-
+                   -1                      -0.005
+                                                                                        eraged over all cluster structures with the same number
+                   -20                     50                 100               150               200-0.01
+                              NH                                                        of monomers.  For example, for N  = 5, ∆Ec  is averaged
+          10−1
+                                                                                        over  the  6  water  pentamers  labelled  CYC,  CAA,  CAB,
+                                                                                        CAC, FRA, FRB, FRC in [47].  The  error is only  a few
+                                                                                        µ kcal/mol.
+          10−2
+                                                                                           The  binding  energy  per  water  molecule  for  the  most
+                                                                                        stable  clusters,  labelled  2Cs,  3UUD,  4S4,  5CYC,  6PR,
+                                                                                        7PR1,  8D2d,  9D2dDD,  10PP1  in  [47],  is  shown  in  the
+          10−3
+                   2                       0.01                                         lower panel of Figure          11.  As seen, the binding energy per
+
+                   1                       0.005                                        molecule decreases almost monotonically with the num-
+
+           100     0                       0.0                                          ber of monomers in the cluster, reaching Eb/NH2O ≃ −9
+
+                   -1                      -0.005                                       kcal/mol for NH2O ≥ 8.
+
+                   -2                      -0.01                                           Numerical  data  supplied  in  Table                 II  provide  a  com-
+                    0                     50                 100               150               200
+          10−1                NH                                                        parison with RHF, MP2, CCSD and CCSD(T). Energies
+                                                                                        from these methodologies are computed without perform-
+                                                                                        ing  any  truncation  on  the  Hamiltonian,  while  AFQMC
+
+          10−2                                                                          energies  are  estimated  using  Eq.   (24).   As  seen,  corre-
+                                                                                        lated methods are in relatively good agreement with each
+                                                                                        other.   AFQMC  is  in  good  agreement  with  CCSD(T),
+
+          10−3    30                               40                                               60                                                            100                                                                                  200with  an  average  deviation  of  ∆  =  −0.59(29)  kcal/mol.
+                                           NH                                           Data for the diﬀerent water pentamers are showed in Fig-
+                                                                                        ure   12.  Binding energies from correlated methods are in
+FIG.  10.    (color  online)  Main  ﬁgures:   local  energy  evalua-                    good  agreement  with  each  other  and  display  the  same
+tion time as a function of the number NH  of hydrogen atoms,                            trends.   The  average  deviation  between  CCSD(T)  and
+for  H  square grids  at  the representative  bondlength  R = 1.8                       AFQMC is ∆ = 0.06(61) kcal/mol.
+a.u.    at  the  STO-6G  level  of  theory,  from  AFQMC  with
+CD  (empty  markers)  and  AFQMC  with  CD  and  ET  (ﬁlled
+markers).   Crossover  between  the  two  strategies  is  seen  for                          C.     Two-dimensional hexagonal  boron  nitride
+NH  ≃ 50, 100, 150 for increasingly small threshold.  Insets:  av-
+erage diﬀerence in the correlation part of the local energy, per
+atom,  between  state-of-the-art  AFQMC  and  AFQMC  with                                  We   now   consider   a   crystalline   solid,   2D   hexago-
+eigenvalue truncation.                                                                  nal   boron   nitride   (BN).   To   perform   these   calcula-
+                                                                                        tions   we   used   an   underlying   single-particle   basis   of
+                          B.     Water  clusters                                        crystalline  Gaussian-based  atomic  orbitals,   which  are
+                                                                                        translational-symmetry-adapted  linear  combinations  of
+                                                                                        Gaussian  atomic  orbitals  [48].   Core  electrons  were  re-
+   To test larger basis sets and heavier elements, in Fig-                              placed with separable norm-conserving GTH-LDA pseu-
+ure   11,  we  investigate  38  water  clusters  (motivated  by                         dopotentials  [49,        50],  removing  sharp  nuclear  densities.
+studies  of  water  clusters  in  the  terrestrial  atmosphere)                         Matrix elements for the Hamiltonian of the system were
+containing  2-10  water  molecules  [47],  using  the  heavy-                           computed with the PySCF [51] package, using the GTH-
+augmented cc-pVDZ basis (aug-cc-pVDZ for O, cc-pVDZ                                     DZV  Gaussian  basis  set  [52].   The  RHF  state  was  used
+                                                                                                                                                                                            11
+
+
+            220                                                                                                        RHF                                    MP2                                    CCSD                                    CCSD(T)                                    AFQMC
+
+                                                                                                             40
+
+
+            165
+
+
+                                                                                                             35
+                                                  102
+            110                                   101
+
+                                                  100
+                                                 10−1                                                        30
+
+             55                                  10−2
+                                                 10−3
+                                                 10−4
+                                                       1                                                     5                   10                 20
+              0                                                   NH2O                                       25
+               0                                                                          3                                                                          6                                                                          9                                                                        12
+                                                 NH2O
+
+
+              3
+                                                   12                                                        20
+                                                                                                                     5-CYC              5-CAA              5-CAB              5-CAC              5-FRA                5-FRB                5-FRC
+                                                    6                                                                                              cluster
+              0
+
+                                                    0                                              FIG. 12.    Binding energy for water pentamers by RHF, MP2,
+
+             -3                                    -6                                              CCSD, CCSD(T) and AFQMC(CD+ET), in kcal/mol, using
+                                                                                                   the heavy-augmented cc-pVDZ basis.
+                                                  -12
+             -6                                      0                               3                               6                               9                             12
+                                                                    NH2O
+                                                                                                    cluster      Eb,RHF  Eb,MP 2  Eb,CCSD  Eb,CCSD(T )  Eb,AF QMC
+             -9                                                                                     2Cs            -3.815     -5.217      -4.912         -5.179        -5.11(31)
+                                                                                                    3UUD       -10.521  -15.833    -14.670       -15.619      -14.78(64)
+            -12                                                                                     4S4            -19.001  -28.358    -26.210       -27.865      -26.49(46)
+                   1                           2                           3                           4                           5                           6                           7                           8                           9                         10
+                                                 NH2O                                               5CYC       -25.297  -37.482    -34.627       -36.776      -36.27(59)
+FIG. 11.  (color online) Top:  average number ⟨ργ⟩ of retained                                      6PR          -29.917  -47.246    -43.727       -46.823      -46.25(66)
+eigenvalues  as  function  of  the  number  of  H2O  molecules  in                                  7PR1        -37.486  -59.149    -54.619       -58.470      -60.04(77)
+small  water  clusters  [47],  using  ε  =  10−4  au.   Inset:   local                              8D2s         -46.650  -74.924    -69.023       -74.044       -74.7(1.1)
+energy calculation time from AFQMC with CD and CD+ET                                                9D2dDD  -53.395  -84.816    -78.164       -83.739       -81.3(1.4)
+(empty,  ﬁlled  symbols).   Solid,  dot-dashed  lines  indicate  ﬁt                                 10PP1      -60.449  -96.615    -89.029       -95.453       -93.7(1.4)
+to (25).  Bottom:  AFQMC binding energy per monomer,  for
+the  most  stable  water  clusters  with  given  number  NH2O  of                                  TABLE  II.  Binding  energy  for  the  most  stable  water  clus-
+monomers.  Inset:  diﬀerence ∆Ec  between correlation energy                                       ters  reported  in  [47],  by  RHF,  MP2,  CCSD,  CCSD(T)  and
+per monomer from  AFQMC with CD and with CD+ET, for                                                AFQMC(CD+ET),  in  kcal/mol,  using  the heavy-augmented
+all clusters.                                                                                      cc-pVDZ basis.
+
+
+as trial wavefunction.
+   Size  eﬀects  were  removed  studying  increasingly  large                                      For  a  widegap  semiconductor  like  BN,  as  discussed  be-
+supercells  at  the  Γ  point.   Supercells  were  obtained  re-                                   low, supercells of this size are suﬃcient to converge mean-
+peating the primitive, two-atom cell Nx = Ny = 1, . . . , 5                                        ﬁeld and correlation energies to the thermodynamic limit.
+times along directions ax, ay  sketched in Figure                               13, and            We  thus  expect  the  DF+ET  approach to  be  even  more
+we  operated  at  the  representative  bondlength  RBN   =                                         beneﬁcial  for  materials  with  smaller  or  vanishing  gap
+2.5˚A to illustrate the eﬀects of the eigenvalue truncation                                        (e.g.  metals), that require even larger supercells or Bril-
+on top of the DF approximation.  The ERI was obtained                                              louin  zone  meshes  to  reliably  converge  energies  to  the
+using the Gaussian DF approximation [53],                                                          TDL. In the lower panel of Figure                        13, we extrapolate the
+                                                                                                   AFQMC correlation energy to the TDL using the power-
+     (pr|qs) = ∑(pr|L)Ω−1LM (qs|M) = ∑                              DγprDγqs      (27)             law  Ansatz  Ec(Nx)  =  α + βN −1x     [48].   We  add  to  the
+                       L                                        γ                                  extrapolated  AFQMC  correlation  energy  α  the  extrap-
+                                                                                                   olated RHF energy, obtained following the procedure in
+with  Dγpr  = ∑L(pr|L)Ω−1/2Lγ    ,  and  eigenvalue  truncation                                    [48].   The extrapolated total energy is shown in the inset
+was performed on the DF operators Dγpr with truncation                                             of the lower panel of Figure                   13.
+thresholds ε = 10−4, 5 · 10−4, 10−3 a.u.                                                               In  the  inset  of  the  upper  panel,  we  illustrate  the  dif-
+   In  the  upper  panel  of  Figure                  13   we  illustrate  the  lo-                ference ∆Ec between the correlation energy per cell from
+cal  energy  evaluation  time  from  AFQMC  with  DF  and                                          AFQMC with DF and DF+ET, estimated on 3 popula-
+DF+ET as a function of supercell size Nx ·Ny.  Crossover                                           tions of walkers equilibrated for β = 4 E−1Ha.  As naturally
+is  seen  for  Nx  ≃  5, 6  for  increasingly  small  thresholds.                                  expected,  ∆Ec  increases  monotonically  with  the  trun-
+                                                                                                                                                                                     12
+
+cation  threshold,  though  remaining  consistently  below                                     diagonalization.  This  approach will  be  useful  in studies
+0.03%  of  the  AFQMC  correlation  energy  extrapolated                                       of larger molecules, and of crystalline solids requiring ex-
+to the TDL.                                                                                    trapolations  to  the  thermodynamic  limit.   We  also  ﬁnd
+                                                                                               that  the  memory  requirements  using  this  approach  are
+                      AFQMC,   DF                         AFQMC,   DF +  ET,   ε =  5 ·  10−4
+                      AFQMC,   DF +  ET,   ε =  10−4      AFQMC,   DF +  ET,   ε =  10−3       signiﬁcantly reduced from the  conventional AFQMC al-
+
+           100                                                                                 gorithm using Cholesky decomposition alone.  The algo-
+                                                                                               rithmic  advances  may  also  be  used  in  conjunction  with
+
+          10−1        ax                                                      ay               parallel eﬀorts  to accelerate AFQMC through improved
+                        B                                    N                                 hardware implementations [54].  While more work is nec-
+                            RB N
+          10−2                                                                                 essary to establish the relative beneﬁts in AFQMC of ex-
+
+                                                 75                        0.032               posing sparsity through low rank, as in the current work,
+                                                 50                        0.016               versus the direct utilization of sparse operations, we ex-
+          10−3                                   25
+                                                  0                        0.0                 pect such combinations to greatly advance the practical
+                                                -25                        -0.016              possibilities for AFQMC calculations on large systems.
+          10−4                                  -50
+                                                -75 0              5            10          15          20          25-0.032
+                                                            Nx ·  Ny
+          10−5        4                                                                                              9                                                                16                                              25                                    36VI.     ACKNOWLEDGMENTS
+                                             Nx ·  Ny
+
+
+                      AFQMC,   DF +  ET,   ε =  10−4                                                                                                                                                              TDLM.  M.  and  G.  K.  C.  were  supported  by  the  US  NSF
+
+         -0.140
+                                          -12.60                                               (Grant No.  1665333).  S. Z. acknowledges support from
+                                                                                               DOE  (Grant  No.  DE-SC0001303).  Additional  software
+                                          -12.65                                               developments  for  the  AFQMC periodic  calculations im-
+         -0.145
+                                          -12.70                                               plemented in PySCF were supported by US NSF (Grant
+
+                                          -12.75                                               No.  1657286).  Computations were carried out on facili-
+
+         -0.150                                                                                ties supported by the National Energy Research Scientiﬁc
+                                          -12.800                                                   2−13−1                                                                      1
+                                                            N−1                                Computing Center  (NERSC), on facilities  supported by
+                                                             x
+                                                                                               the Scientiﬁc Computing Core at the Flatiron Institute,
+         -0.155
+                                                                                               a division of the Simons Foundation, on the Pauling clus-
+                                                                                               ter at the California Institute of Technology, and on the
+
+         -0.160                                                                                Storm  and  SciClone  Clusters  at  the  College  of  William
+               0                                                                                                                                                                                                                                                                                                     2−15−14−13−1
+                                              N−1x                                             and  Mary.    M.  M.  acknowledges  Narbe  Mardirossian,
+                                                                                               Yuliya Gordiyenko and Qiming Sun for useful discussion
+FIG.  13.     (color  online)  Top:  Local  energy  evaluation  time                           about  electronic  structure  calculations  for  H2O  clusters
+TEloc   from  AFQMC  with  DF  approximation  for  the  ERI                                    and BN.
+(purple stars), and AFQMC with DF+ET (red circles, green
+squares,  blue  triangles  for  ε  =  10−3,  5 · 10−4,  10−4  a.u.   re-
+spectively),  for  2D  hexagonal  BN  at  RBN  =  2.5˚A,  as  func-                                     Appendix  A:  Relationship  with  plane-wave
+tion of supercell size.  Inset:  diﬀerence in the correlation part                                                               formulations
+of  the  local  energy  per  unit  cell.   Bottom:   extrapolation  to
+the  thermodynamic  of  AFQMC  correlation  (main  plot)  and                                      Many calculations in solid-state systems are often per-
+total (inset) energy (orange diamonds) per unit cell.  Extrap-                                 formed  using  a  plane  wave  basis.   AFQMC  simulations
+olations to the thermodynamic limit are indicated by orange                                    using  this  computational  basis  [25,                   29]  have  an  O(N 3)
+crosses.
+                                                                                               scaling.  We here brieﬂy outline the relationship between
+                                                                                               the  cubic  scaling  achieved  in  the  plane-wave  basis  and
+                                                                                               that  achieved  using  the  factorization  techniques  in  this
+                          V.     CONCLUSIONS                                                   paper.
+                                                                                                   In  the  plane-wave  basis,  the  Hamiltonian  with  pseu-
+   In  the  present  work  we  have  shown  that,  through  a                                  dopotentials takes the form
+simple  and  eﬃcient  low-rank  factorization  of  the  ERI,                                     ˆH = H0 + ∑                                       ∑      Vq ˆEG+qG ˆE†
+it  is  possible  to  reduce  the  asymptotic  complexity  of                                                                                 2                             G′G′+q
+AFQMC  calculations  for  electronic  structure  problems                                                         GG′ tGG′ ˆEGG′ + 1             GG′q
+in  Gaussian  bases  from  its  conventional  quartic  scaling                                                                                                                   (A1)
+with  system  size.    While  the  asymptotic  cubic  scaling                                  where G is a wave-vector in the reciprocal lattice, corre-
+is  attained  only  for  large  systems,  at  the  intermediate
+sizes  studied  we  nevertheless  observed  sub-quartic  scal-                                 sponding to the plane-wave state ⟨r|G⟩ =  eiG·r√Ω   where Ω
+ing accompanied by signiﬁcant memory savings and high                                          is the computational cell volume.  The vectors q are the
+accuracy.  This reduction arises from exposing the spar-                                       transfer momenta, and, due to momentum conservation,
+sity  of  ERI  in  Gaussian  bases  through  a  nested  matrix                                 their  number  is  proportional  to  number  of  plane-waves
+                                                                                                                                                                 13
+
+N.  Thus Eq. (A1) is a low-rank factorization of the inte-                           Unlike  in  the  case  of  the  atomic  orbital  basis,  the  Lq
+grals (with q playing the role of γ) but it is not a Cholesky                        matrices contain N, rather than O(log N), elements, and
+factorization, because the analogous quantity                                        do not display the same low-rank structure.  However, Lq
+                                                                                     encodes a periodic delta function, which means that (A2)
+                        LqGG′ = √VqδG,G′+q                       (A2)                is a convolution,
+
+is not a lower triangular matrix for each q.
+   The  local  energy  formula  can  be  written  analogously
+to (16),                                                                                                      f qij = ∑    ΦσiGΘσG+qj.                       (A5)
+                                                                                                                       G
+                Eloc,2(Φ) = ∑f qiif −qjj   −  f qijf −qji   ,            (A3)
+                                 ijq
+with f q                                                                             Consequently, using the fast Fourier transform, comput-
+        ij  deﬁned formally as                                                       ing f qij  requires only O(O2N log N) ∼  ˜O(N 3) time,  and
+                                                                                     the local energy evaluation can be computed in soft cubic
+                     f qij =  ∑      GG′ΦT iGΘG′j                   (A4)             time.
+                             GG′ Lq
+
+
+
+ [1]  J. L. Whitten,     The Journal of Chemical Physics 58, 4496                          rish,      and   T.   J.   Mart´ınez,     The   Journal   of   Physi-
+     (1973),    https://doi.org/10.1063/1.1679012.                                         cal  Chemistry  B  117,  12972  (2013),  pMID:  23964979,
+ [2]  N. H. F. Beebe and J. Linderberg,            International Journal                   https://doi.org/10.1021/jp4021905.
+     of Quantum Chemistry 12, 683 (1977).                                            [17]  R.    M.    Parrish,     C.    D.    Sherrill,     E.    G.    Hohen-
+ [3]  J. Yang, Y. Kurashige, F. R. Manby,  and G. K. L. Chan,                              stein,   S.   I.   L.   Kokkila,      and   T.   J.   Mart´ınez,    The
+     The  Journal  of  Chemical  Physics  134,  044123  (2011),                            Journal    of    Chemical    Physics    140,    181102    (2014),
+     https://doi.org/10.1063/1.3528935.                                                    https://doi.org/10.1063/1.4876016.
+ [4]  E.  G.  Hohenstein,  R.  M.  Parrish,    and  T.  J.  Mart´ınez,               [18]  S.     I.     L.     Kokkila     Schumacher,     E.     G.     Hohen-
+     The  Journal  of  Chemical  Physics  137,  044103  (2012),                            stein,    R.    M.    Parrish,    L.-P.    Wang,        and    T.    J.
+     https://doi.org/10.1063/1.4732310.                                                    Mart´ınez,     Journal    of    Chemical    Theory    and    Com-
+ [5]  F. D. Malone, S. Zhang,   and M. A. Morales,                Journal of               putation      11,      3042      (2015),      pMID:      26575741,
+     Chemical Theory and Computation 15, 256 (2019).                                       https://doi.org/10.1021/acs.jctc.5b00272.
+ [6]  B. I. Dunlap, J. W. D. Connolly,   and J. R. Sabin,               Inter-       [19]  U. Benedikt, A. A. Auer, M. Espig,   and W. Hackbusch,
+     national Journal of Quantum Chemistry 12, 81 (1977).                                  The  Journal  of  Chemical  Physics  134,  054118  (2011),
+ [7]  B.  I.  Dunlap,  J.  W.  D.  Connolly,     and  J.  R.  Sabin,                       https://doi.org/10.1063/1.3514201.
+     The   Journal   of   Chemical   Physics   71,   4993   (1979),                  [20]  N.   Shenvi,    H.   van   Aggelen,    Y.   Yang,    W.   Yang,
+     https://aip.scitation.org/doi/pdf/10.1063/1.438313.                                   C.    Schwerdtfeger,        and    D.    Mazziotti,        The    Jour-
+ [8]  H.-J.   Werner,   F.   R.   Manby,      and   P.   J.   Knowles,                     nal     of     Chemical     Physics     139,     054110     (2013),
+     The   Journal   of   Chemical   Physics   118,   8149   (2003),                       https://doi.org/10.1063/1.4817184.
+     https://doi.org/10.1063/1.1564816.                                              [21]  F.   Hummel,   T.   Tsatsoulis,      and   A.   Gr¨uneis,           The
+ [9]  H.    Koch,    A.    S.    de    Meras,        and    T.    B.    Ped-               Journal    of    Chemical    Physics    146,    124105    (2017),
+     ersen,      J.      Chem.      Phys.      118,      9481      (2003),                 https://doi.org/10.1063/1.4977994.
+     http://dx.doi.org/10.1063/1.1578621.                                            [22]  R. Schutski, J. Zhao, T. M. Henderson,  and G. E. Scuse-
+[10]  F.  Aquilante,  L.  De  Vico,  N.  Ferr´e,  G.  Ghigo,  P.-A.                        ria, The Journal of Chemical Physics 147, 184113 (2017),
+     Malmqvist,  P.  Neogr´ady,  T.  B.  Pedersen,  M.  Piton´ak,                          https://doi.org/10.1063/1.4996988.
+     M.  Reiher,  B.  O.  Roos,  L.  Serrano-Andr´es,  M.  Urban,                    [23]  B.  Peng  and  K.  Kowalski,          Journal  of  Chemical  The-
+     V.  Veryazov,   and  R.  Lindh,         Journal  of  Computational                    ory and Computation 13, 4179 (2017), pMID: 28834428,
+     Chemistry 31, 224 (2010).                                                             https://doi.org/10.1021/acs.jctc.7b00605.
+[11]  F.  Weigend,  Physical  Chemistry  Chemical  Physics  4,                       [24]  M.  Motta,  E.  Ye,  J.  R.  McClean,  Z.  Li,  A.  Minnich,
+     4285 (2002).                                                                          R.   Babbush,     and   G.   K.-L.   Chan,   arXiv:1808.02625
+[12]  F. Aquilante, T. B. Pedersen,  and R. Lindh, The Journal                             (2018).
+     of chemical physics 126, 194106 (2007).                                         [25]  S. Zhang and H. Krakauer,            Phys. Rev. Lett. 90, 136401
+[13]  M.   Sierka,    A.   Hogekamp,       and   R.   Ahlrichs,           The              (2003).
+     Journal    of    Chemical    Physics    118,    9136    (2003),                 [26]  W.    A.    Al-Saidi,    S.    Zhang,        and    H.    Krakauer,
+     https://doi.org/10.1063/1.1567253.                                                    J.         Chem.         Phys.         124,         224101         (2006),
+[14]  R.  M.  Parrish,  E.  G.  Hohenstein,  T.  J.  Mart´ınez,    and                     http://dx.doi.org/10.1063/1.2200885.
+     C.  D.  Sherrill,    The  Journal  of  Chemical  Physics  137,                  [27]  M. Motta and S. Zhang,          WIREs Comput Mol Sci e1364,
+     224106 (2012),       https://doi.org/10.1063/1.4768233.                               1 (2018).
+[15]  R.  M.  Parrish,  E.  G.  Hohenstein,  N.  F.  Schunck,  C.  D.                [28]  W. Purwanto, H. Krakauer, Y. Virgus,   and S. Zhang,                   J.
+     Sherrill,     and  T.  J.  Mart´ınez,       Phys.  Rev.  Lett.  111,                  Chem. Phys. 135, 164105 (2011).
+     132505 (2013).                                                                  [29]  M.  Suewattana,  W.  Purwanto,  S.  Zhang,  H.  Krakauer,
+[16]  E.   G.   Hohenstein,    S.   I.   L.   Kokkila,    R.   M.   Par-                   and E. J. Walter,       Phys. Rev. B 75, 245123 (2007).
+                                                                                                                                                               14
+
+[30]  G.   H.   Booth,   T.   Tsatsoulis,   G.   K.-L.   Chan,      and             [42]  F.  Ma,  S.  Zhang,    and  H.  Krakauer,        Phys.  Rev.  B  95,
+     A.   Gr¨uneis,    The   Journal   of   Chemical   Physics   145,                     165103 (2017).
+     084111 (2016),      https://doi.org/10.1063/1.4961301.                         [43]  Here, and the remainder of the present work, we rely on
+[31]  R. L. Stratonovich, Soviet Physics Doklady 2, 416 (1958).                           the  soft-O  notation,  well-established  in  complexity  the-
+[32]  J. Hubbard,     Phys. Rev. Lett. 3, 77 (1959).                                      ory:  g(x) =  ˜O (f(x)) if there exists an integer k such that
+[33]  W. A. Al-Saidi, S. Zhang,  and H. Krakauer,             The Journal                 g(x) = O (f(x) logk(x)).
+     of Chemical Physics 127, 144101 (2007).                                        [44]  R. Balian and E. Brezin,       Nuovo Cimento B 64, 37 (1969).
+[34]  W.  Purwanto,  H.  Krakauer,   and  S.  Zhang,            Phys.  Rev.         [45]  C.-J.  Lin  and  J.  J.  Mor´e,  SIAM  Journal  on  Scientiﬁc
+     B 80, 214116 (2009).                                                                 Computing 21, 24 (1999).
+[35]  Y.  Virgus,  W.  Purwanto,  H.  Krakauer,    and  S.  Zhang,                  [46]  J.   Hachmann,   W.   Cardoen,      and   G.   K.-L.   Chan,
+     Phys. Rev. Lett. 113, 175502 (2014).                                                 The  Journal  of  Chemical  Physics  125,  144101  (2006),
+[36]  M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,                               https://doi.org/10.1063/1.2345196.
+     E. Gull, S. Guo, C. A. Jim´enez-Hoyos, T. N. Lan, J. Li,                       [47]  B. Temelso, K. A. Archer,   and G. C. Shields,             The Jour-
+     F. Ma, A. J. Millis, N. V. Prokof’ev, U. Ray, G. E. Scuse-                           nal of Physical Chemistry A 115, 12034 (2011).
+     ria, S. Sorella, E. M. Stoudenmire, Q. Sun, I. S. Tupitsyn,                    [48]  J.   McClain,   Q.   Sun,   G.   K.-L.   Chan,      and   T.   C.
+     S.  R.  White,  D.  Zgid,   and  S.  Zhang  (Simons  Collabo-                        Berkelbach,        Journal     of     Chemical     Theory     and
+     ration on the Many-Electron Problem),               Phys. Rev. X 7,                  Computation    13,    1209    (2017),    pMID:    28218843,
+     031059 (2017).                                                                       https://doi.org/10.1021/acs.jctc.7b00049.
+[37]  J.  P. F.  LeBlanc,  A. E.  Antipov, F.  Becca,  I. W.  Bulik,                [49]  S. Goedecker, M. Teter,  and J. Hutter,            Phys. Rev. B 54,
+     G. K.-L. Chan, C.-M. Chung, Y. Deng, M. Ferrero, T. M.                               1703 (1996).
+     Henderson,  C.  A.  Jim´enez-Hoyos,  E.  Kozik,  X.-W.  Liu,                   [50]  C. Hartwigsen, S. Goedecker,   and J. Hutter,             Phys. Rev.
+     A.  J.  Millis,  N.  V.  Prokof’ev,  M.  Qin,  G.  E.  Scuseria,                     B 58, 3641 (1998).
+     H.  Shi,  B.  V.  Svistunov,  L.  F.  Tocchio,  I.  S.  Tupitsyn,              [51]  Q.  Sun,  T.  C.  Berkelbach,  N.  S.  Blunt,  G.  H.  Booth,
+     S. R. White, S. Zhang, B.-X. Zheng, Z. Zhu,  and E. Gull                             S. Guo, Z. Li, J. Liu, J. D. McClain, E. R. Sayfutyarova,
+     (Simons Collaboration  on  the Many-Electron  Problem),                              S. Sharma, S. Wouters,  and G. K.-L. Chan,               Wiley Inter-
+     Phys. Rev. X 5, 041041 (2015).                                                       disciplinary  Reviews:  Computational  Molecular  Science
+[38]  M. Qin, H. Shi,   and S. Zhang,         Phys. Rev. B 94, 235119                     8, e1340.
+     (2016).                                                                        [52]  B.  Lundqvist,     Physik  der  kondensierten  Materie  6,  193
+[39]  M.  Motta  and  S.  Zhang,        Journal  of  Chemical  Theory                     (1967).
+     and  Computation   13,  5367   (2017),  pMID:  29053270,                       [53]  Q.  Sun,  T.  C.  Berkelbach,  J.  D.  McClain,    and  G.  K.-
+     https://doi.org/10.1021/acs.jctc.7b00730.                                            L.  Chan,   The  Journal  of  Chemical  Physics 147,  164119
+[40]  M. Motta and S. Zhang,        The Journal of Chemical Physics                       (2017),   https://doi.org/10.1063/1.4998644.
+     148, 181101 (2018),        https://doi.org/10.1063/1.5029508.                  [54]  J.   Shee,    E.   J.   Arthur,    S.   Zhang,    D.   R.   Reich-
+[41]  J. Shee, S. Zhang, D. R. Reichman,   and R. A. Friesner,                            man,     and  R.  A.  Friesner,      Journal  of  Chemical  The-
+     J. Chem. Theor. Comput. 13, 2667 (2017).                                             ory and Computation 14, 4109 (2018), pMID: 29897748,
+                                                                                          https://doi.org/10.1021/acs.jctc.8b00342.

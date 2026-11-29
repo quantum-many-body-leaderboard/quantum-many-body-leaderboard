@@ -1,0 +1,648 @@
+         A single-layer tensor-network study of kagome Heisenberg model with chiral interaction
+
+                                             R.  Haghshenas1,  Shou-Shu  Gong2,  and  D.  N.  Sheng1
+                    1Department of Physics and Astronomy, California State University, Northridge, California 91330, USA
+                                        2Department of Physics,  Beihang University,  Beijing,  100191,  China
+
+                    We study the antiferromagnetic kagome Heisenberg model with additional scalar-chiral interaction by using
+                 the  inﬁnite  projected  entangled-pair  state  (iPEPS)  ansatz.   We  discuss  in  detail  the  implementation  of  opti-
+                 mization algorithm in the framework of the single-layer tensor network based on the corner-transfer matrix
+                 technique.  Our benchmark based on the full-update algorithm shows that the single-layer algorithm is stable,
+                 which leads to the same level of accuracy as the double-layer ansatz but with much less computation time. We
+                 further apply this algorithm to study the nature of the kagome Heisenberg model with a scalar-chiral interaction
+                 by computing the bond dimension scaling of magnetization, bond energy difference, chiral order parameter and
+                 correlation length. In particular, we ﬁnd that for strong chiral coupling the correlation length, which is extracted
+                 from the transfer matrix, saturates to a ﬁnite value for large bond dimension, representing a gapped spin-liquid
+                 state.  Further comparison with density matrix renormalization group results supports that our iPEPS faithfully
+                 represents the time-reversal symmetry breaking chiral state.  Our iPEPS simulation results shed new light on
+                 constructing PEPS for describing gapped chiral topological states.
+
+                 PACS numbers: 75.40.Mg, 75.10.Jm, 75.10.Kt, 02.70.-c
+
+
+                         I.    INTRODUCTION                                             One  of  the  well  established  spin  liquids  in  microscopic
+                                                                                    models  is  the  chiral  spin  liquid,  which  was  ﬁrst  introduced
+   Understanding    low-energy    physics    of    geometrically-                   by Kalmeyer and Laughlin on a two-dimensional lattice30,31    .
+frustrated  quantum  spin  systems  has  been  one  of  the  main                   This  state  actually  represents  a  lattice  version  of  the  frac-
+active areas of research in modern condensed matter physics                         tional quantum Hall state in which the time-reversal and par-
+in last decades1,2  .  Generally, in a frustrated system, quantum                   ity  symmetries  are  broken,  relating  to  non-zero  scalar  chi-
+ﬂuctuations are enhanced as the local energetic interactions                        rality term Si· (Sj× Sk) mimicking orbital magnetic ﬁeld.
+cannot be simultaneously minimized. This property may lead                          For  this  exotic  phase  of  matter,  the  sharp  property  is  the
+the  system  into  novel  liquid-like  phases  in  which  magnetic                  emergence of semionic fractional statistics—exchanging two
+long-range order is absent3–9   . Speciﬁcally, spin-liquid phases                   semions, resulting in multiplying the wave function by a com-
+exhibit exotic characteristics including long-range entangle-                       plex phasei—and their striking topologically protected chiral
+ment10  and anyonic braiding statistics of quasiparticle exci-                      edge physics described by a chiral conformal ﬁeld theory6,8,32    .
+tations8,11  ,  making them an important playground to realize                      It has been shown recently that some local Hamiltonians, on
+quantum computation12.  Besides quantum spin liquids, frac-                         the kagome and square lattices, could host such chiral spin-
+tional quantum Hall effects13 can also realize topological or-                      liquid states33–37    .  Based on DMRG studies38, a chiral spin-
+dered states, which have been discovered in two-dimensional                         liquid phase was established on the kagome Heisenberg model
+correlated electron gas subject to a magnetic ﬁeld. Such states                     with an additional scalar-chiral interaction.  It is shown that
+are characterized by Abelian or non-Abelian fractional statis-                      this chiral spin-liquid state inherits universal features of the
+tics,  the bulk gap (insulator) and gapless chiral edge modes                       ν  =  12  Laughlin state, which remains stable in a wide range
+with universal spectra14,15    .                                                    of coupling parameter38.
+   Among various frustrated magnetic systems, the spin-1/2                              Theoretically, a well-controlled analytical tool for studying
+kagome Heisenberg model with nearest-neighbor interaction                           strongly correlated systems is rare, and large-scale quantum
+has been studied extensively as a promising candidate to host                       Monte Carlo simulation suffers from sign problem.  In recent
+a spin-liquid state in frustrated quantum magnetism16–18    . The                   years, the promising two-dimensional tensor-network ansatz
+most promising numerical studies, i.e.  density matrix renor-                       inﬁnite projected entangled-pair state (iPEPS) has become a
+malization  group  (DMRG)  and  tensor-network-based  meth-                         powerful method to study such systems39,40    .  The iPEPS pro-
+ods,  in  the  last  few  years,  have  predicted  a  possible  spin-               vides  a  variational  ansatz,  which  approximates  the  ground-
+liquid state, although its nature is still controversial19–23    . The              state  wavefunction  of  a  two-dimensional  system  directly  in
+gappedZ2 spin liquid and gaplessU(1) Dirac spin liquid24–27                         the thermodynamic limit. Its success lies in the fact that it can
+are  the  main  candidates  for  this  phase,  referred  as  kagome                 capture the entanglement area law—which is the case for the
+spin liquid in this paper.  Experimentally, the Herbertsmithite                     ground states of a wide range of two-dimensional local Hamil-
+ZnCu3(OH)6Cl2  has  been  considered  as  one  of  the  leading                     tonians.  The only essential parameter which controls the ac-
+candidate  materials  for  the S   =  1/2  kagome  Heisenberg                       curacy of the ansatz is the so-called bond dimension D.  In
+model. In particular, the inelastic neutron scattering28 and nu-                    order to obtain highly accurate results, one should use a novel
+clear magnetic resonance measurements29 on Herbertsmithite                          optimization scheme to access large bond dimension and to
+provide strong evidence to support a spin-liquid ground state,                      perform  reliable  bond-dimension  scaling.   iPEPS  has  been
+but it is unclear whether the low-energy excitations are gapped                     shown successful to study challenging problems of interacting
+or gapless.                                                                         fermions (including t-J  and Hubbard models)41–43      and frus-
+                                                                                                                                                            2
+
+trated spin systems44–49    . Besides model simulation, PEPS can                 network  framework.   We  further  show  in  detail  how  to  do
+also be constructed to strictly describe novel quantum states.                   contractions based on corner transfer matrix (Sec.II B) and
+While non-chiral topologically ordered states have been accu-                    full-update optimization (Sec.II C) in a single-layer tensor-
+rately characterized in PEPS formalism50–52    , the chiral topo-                network framework. We present benchmark results on square
+logical PEPS that have been proposed so far are always gap-                      Heisenberg model in Sec.II D. In Sec.III, we introduce the
+less53–56    .  Although the topological properties such as chiral               kagome Heisenberg model with an additional chiral interac-
+edge mode and topological entanglement entropy have been                         tion  and  present  our  iPEPS  results  of  local  order  parame-
+found  in  the  chiral  PEPS,  the  correlation  length  is  diverg-             ters and correlation length extracted from transfer matrix.  In
+ing, which indicates gapless bulk excitations53–56    .  Therefore,              Sec.IVwe summarize and discuss our results.
+how to construct a gapped chiral topological PEPS is still a
+challenging question. Meanwhile, model simulations for cor-
+related  systems  to  identify  gapped  chiral  topological  states                          II.    IPEPS ANSATZ IN A SINGLE-LAYER
+based on PEPS are rare.                                                                         TENSOR-NETWORK FRAMEWORK
+   In this paper, our main objectives include (1) to examine                                                 A.    iPEPS ansatz
+an  efﬁcient  optimization  technique  in  the  framework  of  the
+single-layer  tensor  network  proposed  in  Ref.57,  which  en-
+ables us to further increase bond dimension D in the iPEPS                           An iPEPS is a tensor-network state deﬁned by a set of local
+simulation without losing accuracy; (2) to investigate the bulk                  interconnected tensors to efﬁciently describe the ground-state
+properties of the kagome Heisenberg model with additional                        wave  function  of  a  two-dimensional  quantum  system.   The
+scalar-chiral interactionJchSi· (Sj× Sk) (Jch is the strength                    tensors,  shown by{A},  are connected to each other by the
+of the chiral coupling). We present details on implementation                    so-called virtual bonds to form a geometrical pattern similar
+of the so-called full-update optimization method used in the                     to the actual lattice.  As depicted in Fig.1(a), we have shown
+iPEPS ansatz in a single-layer tensor network by using corner                    an uniform iPEPS wavefunction|Ψ⟩ on the square lattice (re-
+transfer matrix (CTM) method58. We show how to accomplish                        specting one-site translational invariant symmetry)
+this algorithm with a computational cost that scales with bond                                       |Ψ⟩ = ∑      F({Ai})|···i···⟩
+dimension asO(D9). In addition, we provide benchmark data
+for the square Heisenberg model and compare it with previous                                                   i
+well-known results. We demonstrate that this algorithm is sta-                   whereF  stands for tensor contraction (of virtual bonds) and
+ble and we can obtain accurate results that are similar to the                   indexi represents the physical Hilbert space with dimension
+conventional double-layer algorithm but with less computa-                       d—i.e. i ={0,··· ,d− 1}. The open bonds are called phys-
+tion time.                                                                       ical bonds representing spins.  The virtual bonds with the so-
+   By  using  our  scheme  to  study  the  kagome  Heisenberg                    called bond dimensionD control the amount of entanglement
+model with chiral interaction, we show that the iPEPS ansatz                     in the wavefunction. The iPEPS could be used as a variational
+provides quite competitive variational energy compared to the                    ansatz to approximate the ground-state wavefunction of a two-
+energy from DMRG. We calculate the local order parameters                        dimensional system:  the main goal is to optimize the tensors
+including magnetization, local bond energy difference (detect-                   in order to minimize the variational ground-state energy. The
+ing lattice symmetry breaking) and chiral order to study the                     bond dimensionD controls the number of variational param-
+nature of the system. Speciﬁcally, forJch > 0.2 (we take the                     eters and hence the accuracy of ansatz. In order to accomplish
+Heisenberg coupling as energy scale) where the system has                        an iPEPS algorithm, one needs to do two key tasks: (i) ﬁnding
+been shown in the gapped chiral spin-liquid phase in DMRG                        an efﬁcient algorithm to contract a two-dimensional tensor-
+calculation38, the magnetization and lattice order parameters                    networkE  produced  by,  e.g.,  the  scalar  product⟨Ψ|Ψ⟩  and
+vanish quite fast with growing bond dimension.  By studying                      (ii) an optimization method to determine tensors{A}, so that
+the correlation length extracted from the transfer matrix, we                    the  variational  ground-state  energy  becomes  minimum.   As
+ﬁnd ﬁnite correlation length in large bond dimensionD> 12                        it  has  been  discussed  extensively  in  literature39,40,59,60           ,  both
+and thus identify the ground state as a gapped chiral spin liq-                  tasks could be done in the framework of corner transfer ma-
+uid.   Furthermore,  by checking the coupling dependence of                      trix renormalization group approach with computational cost
+the scalar-chiral order, we estimate the quantum phase transi-                   O(D12).  Our goal is to reformulate these algorithms into a
+tion between the chiral spin liquid and the kagome spin-liquid                   more  efﬁcient  approach57  with  reduced  computational  cost
+phase at Jch ≈  0.14 based on our studied bond dimension.                        O(D9)  and  compare  its  accuracy  with  that  of  previous  ap-
+Some difference between iPEPS and DMRG results at small                          proaches.
+Jch will be discussed. This chiral spin-liquid phase with ﬁnite
+correlation length found in our study not only shows an exam-
+ple of gapped chiral state identiﬁed by iPEPS simulation, but                            B.    A single-layer corner transfer matrix approach
+also sheds new light on PEPS construction of gapped chiral
+topological states in the future study.                                              In  order  to  calculate,  e.g.,  the  scalar  product⟨Ψ|Ψ⟩,  the
+   This paper is organized as follows: In Sec.II A, we brieﬂy                    standard  approach  is  to  ﬁrst  trace  over  physical  index  of
+review iPEPS ansatz by discussing the contraction scheme and                     tensors A  and A†  as  depicted  in  Fig.1(b)  to  make  a  re-
+the full-update optimization method in a double-layer tensor-                    duced  tensor a.   We  could  then  fuse  virtual  bonds  together
+                                                                                                                                                            3
+
+to make one with larger bond dimensionD2—we ﬁnally end
+up with a four-rank tensor a (shown by violet circles) with
+bond dimensionD2.  As shown in Fig.1(c), the scalar prod-
+uct⟨Ψ|Ψ⟩ is obtained by contracting an inﬁnite double-layer
+tensor-networkE,  consisting  of  the  reduced  tensors a  with
+bond  dimension D2.   The  word  double-layer  is  pointing  to
+this  fact  that  tensor-networkE  is  obtained  from  compress-
+ing two one-layer tensor-networks|Ψ⟩ and⟨Ψ|.  The double-
+layer tensor-networkE  could be approximated by a smaller
+ﬁnite tensor-networkG based on CTM approach, as shown in
+Fig.1(d).  The corner tensors    E1,E4,E7,E10 and edge ten-
+sors E2,E4,E6,E8  respectively represent a quadrant and a
+half row/column of tensor networkE. The bond dimension of
+environment tensors is denoted byχ controlling the accuracy
+of the CTM approach.   Generally speaking,  to approximate
+wellE  byG, one expects to set χ∼ D2.  Thus, the leading
+cost of carrying out this algorithm would beO(D12) in com-
+putational time.
+   A  more  efﬁcient  strategy,  as  discussed  in  Ref.57,  is  to
+resketch tensor-network representation of⟨Ψ|Ψ⟩ in a single-
+layer picture without tracing over physical index as shown in
+Fig.1(e, Left). In order to do that we just need to shift tensors
+(either in|Ψ⟩ or⟨Ψ|) along thex-axis (or similarlyy-axis) by
+half of a unit cell and express whole inﬁnite tensor network
+⟨Ψ|Ψ⟩  in a single layer.   We denote this tensor network by
+M, which includes bonds with bond dimension either D or
+d—note the double-layer tensor-networkE  has a larger bond
+dimension D2.   This networkM could be approximated in
+the  framework  of  CTM  approach  as  follows58:  we  replace
+the crossing lines with identity tensorse ande′ and then relo-
+cate the physical bonds by absorbing them into tensorse′ as
+shown in Fig.1(e, Right)—tensors    e ande′ actually are triv-
+ial crossing lines.   We ﬁnally end up with a 2× 2 unit cell                     FIG.  1.    (Color  online)  (a)  Tensor-network  representation  of  the
+tensor-networkM,  including tensor A, A†, e and e′  which                        iPEPS|Ψ⟩,  made from local ﬁve-rank tensors{A} (solid circles).
+could  be  handled  with  a  standard  CTM  approach.   We  no-                  The virtual bonds have bond dimensionD.  (b) The tensora is de-
+tice that the largest bond dimension in tensor-networkM is                       ﬁned by contraction on physical index of tensorsA andA†.  In ten-
+Dd, which is much smaller thanD2, asd is typically small.                        sora, virtual bonds have bond dimensionD2.  (c) the scalar prod-
+The inﬁnite tensor-networkM could be easily approximated                         uct⟨Ψ|Ψ⟩ is obtained by contracting an inﬁnite double-layer tensor-
+by an effective ﬁnite one  speciﬁed by the environment ten-                      networkE.  (d) A ﬁnite tensor-networkG, made from environment
+sorsE1,··· ,E6, as shown in Fig.1(f). The major advantage                        tenorsE1,··· ,E8 which are obtained by CTM approach, to approx-
+of representing the tensor-networkE  in a single layer is that                   imate tensor-networkE.  The boundary bond dimensionχ controls
+                                                                                 accuracy of this approximation.   (e) The one-layer  tensor-network
+the leading computation cost scales asO(d3D3χ3). If we set                       M  represents  the  scalar  product⟨Ψ|Ψ⟩,  obtained  without  tracing
+χ  = D2  that would becomeO(D9) (d is also small) which                          over physical index as before. The right ﬁgure, representing a 2× 2
+is much smaller thanO(D12).  In the iTEBD scheme of this                         unit cell tensor network, is driven from left one by reshaping physical
+single-layer tensor network, the computation cost also scales                    bonds and inserting identity tensorse ande′ for crossing bonds.  (f)
+asO(D9)57, the same efﬁciency as the CTM method.                                 The tensor-networkM, made from tensors{A,A†,e,e′}, could be
+   We notice that in the single-layer tensor-network approach,                   approximated by using a standard CTM approach adapted to a 2× 2
+to handle contraction of scalar product⟨Ψ|Ψ⟩, we need to en-                     unit cell.
+
+large original unit-cell of iPEPS|Ψ⟩: for example in Fig.1(c),
+in  double-layer  tensor-network  approach  we  end  up  with  a
+1× 1 unit-cell tensor-networkE, while in order to handle the                                   C.    A single-layer full-update simulation
+same contraction in single-layer tensor-network approach,  a
+2× 2 unit cell tensor networkM is needed.  Speciﬁcally, in
+general, to perform contraction of aLx×Ly unit-cell iPEPS                           The  usual  optimization  method,   used  to  minimize  the
+|Ψ⟩  in  a  single-layer  tensor-network  approach,  an  enlarged                ground-state  energy  of  iPEPS  ansatz,  is  the  so-called  full-
+tensor network with 2Lx× 2Ly unit cell should be used.  To                       update  scheme.   In  this  scheme,  the  local  tensors  are  opti-
+treat arbitrary unit cells, one could use the approach presented                 mized by using the imaginary-time evolution in the class of
+in Ref.41.                                                                       the iPEPS ansatz. Our goal here is to discuss how this scheme
+                                                                                                                                                           4
+
+could be adapted in a single-layer tensor-network framework,
+called single-layer full update.  We aim to obtain the ground
+state  of  a  local  Hamiltonian H,  containing  only  nearest-
+neighbor interactions ∑ihi by using the imaginary-time evo-
+lution.  In order to accomplish this task the imaginary time-
+evolution operatore−τH should be applied to an initial iPEPS
+state inτ→∞ limit. There are two main obstacles to accom-
+plish this approach: (i) to efﬁciently expresse−τH and (ii) to
+design a truncation procedure as applying time-evolution op-
+erator would exponentially increase the bond dimension.  We
+use a ﬁrst-order Trotter-Suzuki decomposition61, while keep-
+ingτ  quite small to approximate the time-evolution operator
+as follows
+
+  e−τH∼e−τHre−τHle−τHue−τHd +O(τ 2),  τ << 1,
+
+where  indices {r,l,u,d}  stand  for  the  links  labeled  by
+{right, left, up, down}.    We  notice  that,  e.g., Hr  only  in-
+cludes the operator terms which commute with each other, i.e.
+e−τHr =⊗re−τhr. Thus, we need to evolve an initial iPEPS
+state|ψi⟩ with bond dimensionD given by
+                                                                                 FIG. 2.  (Color online) (a) The one-layer tensor network representa-
+                         |ψi+1⟩∼e−τhr|ψi⟩,                                       tion of the scalar product⟨ψ|ψ⟩, where|ψ⟩ represent a 2×2 unit cell
+where|ψi+1⟩ at each step i is effectively represented by an                      iPEPS, made of tensors{a,b,c,d}. (b) To approximate that, we need
+                                                                                 to use a standard CTM approach adapted to a 4× 4 unit cell, made
+updated iPEPS|ψi+1⟩ with the same bond dimensionD.  As                           from tensors{a,b,c,d,a†,b†,c†,d†,e,e′}. (c) Tensor-network dia-
+at each step,  the time-evolution operator increases the bond                    gram of reduced-tensor application: Tensors{a,b} are decomposed
+dimension,  so  a  truncation  procedure  should  be  applied  to                to low-rank tensors{l,r,Q,Q′} by using LQ and QR decomposi-
+prevent exponential growth of parameters.  We utilize appli-                     tion.   (d) Tensor-network representation of norm tensorN .   Right
+cations of positive approximant59,62     and reduced tensors60 in                panel is obtained from left one by using reduced-tensor application
+an iterative way to handle the truncation algorithm.                             and  removing  tensors{l,r,l†,r†}.   The  norm  tensorN  obtained
+   We assume the iPEPS|ψi⟩ is made of a 2× 2 unit cell in-                       by  contracting  whole  right  network,  so  that  the  optimal  computa-
+cluding tensors{a,b,c,d} and also assume that, e.g., interac-                    tion time scales likeO(D9), achieved by a left-to-right step-by-step
+tione−τhr acts on tensors{a,b}. We need to ﬁnd new tensors                       contraction.
+{a′,b′} to minimize the following cost function
+
+             min{a′,b′} f(|ψi+1(a′,b′)⟩,e−τhr|ψi(a,b)⟩),                         norm tensorN  by replacingN  byN+  in the cost function:
+                                                                                           √
+where tensors{a′,b′} are considered as variational parame-                       N+  =        N 2,  where    N  =  (N  +N†)/2.   We then use an
+ters. The cost functionf which stands for the square distance                    iterative way to minimize the cost function: we minimize the
+deﬁned by                                                                        cost function with respect tol by solving equation∂l†f  = 0
+                                                                                 by holding ﬁxed tensorr.  Then we repeat this procedure for
+           f =⟨ψi|e−τhr†e−τhr|ψi⟩ +⟨ψi+1|ψi+1⟩                                   tensor r  with  holding  ﬁxed l  until  cost  function  converges.
+                                                                                 A careful analysis of the computational cost shows that, for
+             −⟨ψi+1|e−τhr|ψi⟩−⟨ψi|e−τhr†|ψi+1⟩.                                  all steps explained in this section,  it scales asO(D9) .  We
+We use a a single-layer tensor network to represent the terms                    ﬁnd that this single-layer full-update simulation is quite robust
+like⟨ψi+1|ψi+1⟩ as shown in Fig.2(a).  They could then be                        providing the same accuracy and same advantage as double-
+approximated by a CTM approach adapted to 4× 4 unit cells,                       layer one.
+as depicted in Fig.2(b).  To reduce computational cost of the
+optimization algorithm, we use a reduced-tensor scheme. The
+tensors{a′,b′} are split to subtensors{l,r,Q, ¯Q} using QR                                               D.    Benchmark results
+and  LQ  decomposition,  see  Fig.2(c).   We  rewrite  the  cost
+function as follows                                                                 We  benchmark  the  single-layer  full-update  scheme  by
+         min{r,l} f =const +r†l†Nlr−r†l†N−N†rl,                                  studying the Heisenberg model on an inﬁnite square lattice.
+                                                                                 Our goal is to directly compare the single-layer scheme with
+                                                                                 double-layer one and show that the former provides the same
+whereN  is  called  ‘norm  tensor’  as  shown  Fig.2(d)—note                     level of accuracy for local and non-local quantities (similar
+that the ﬁrst term does not play any role in the optimization                    to double-layer scheme) with much less computational time.
+procedure.   We  explicitly  eliminate  the  negative  part  of  the             Thus, one might choose the single-layer schemes (as a more
+                                                                                                                                                              5
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                   FIG. 4. (Color online) Tensor-network representation of transfer ma-
+                                                                                   trix. (a)Td and (b)Td provide two difﬁdent representations to esti-
+                                                                                   mate correlation length of the system—with difﬁdent computational
+                                                                                   cost and accuracy. In theχ→∞ limit, estimated correlation lengths
+                                                                                   should converge to the same valueξd→ ξs.Td andTs are respec-
+                                                                                   tively used in double-layer and single-layer tensor-network ansatz.
+
+
+
+                                                                                   and  bond  dimension D   =  5.    We  have  used  the  precise
+                                                                                   Monte Carlo energy−0.669464  as the reference energy.   In
+                                                                                   both cases, while starting from the same initial iPEPS state,
+                                                                                   the variational energy converges to the same value at the end,
+                                                                                   providing the same accuracy.  But in single-layer simulation,
+                                                                                   the convergence rate (to reach a speciﬁc value) is remarkably
+FIG.  3.      (Color  online)  A  comparison  between  single-  and  two-          faster, as expected due to the cheaper computational cost of
+layer tensor-network ansatz. (a) The variational energyE as a func-                the algorithm.  We also observe that, when τ →  0, both al-
+tion of computational time (seconds) in log scale for imaginary time               gorithms provide the same accuracy as there is no difference
+τ  = 0.2 and bond dimensionD  = 5.  (b) The iteration number in                    in the ﬁnal variational ground-state energy:  for example for
+the CTM approachNCTM (to meet a threshold value) versus bond di-                   bond dimension (D,χone-layer,χtwo-layer)  =  (6, 230, 120), the
+mensionD.  (c) the characteristic correlation lengthsξ, obtained by                ﬁnal variational ground-state energy would beE =−0.66932
+transfer matrix, as a function of boundary bond dimensionχ for both                for both methods—which is close to Monte Carlo result. This
+single-layer and two-layer tensor-network ansatz.   (d) The Linear-                observation is also valid for other bond dimensions.
+log plot of spin-spin (onlyz component) correlation function versus
+distantr.                                                                             We  notice  that,  although,  leading  computational  cost  of
+                                                                                   the single-layer algorithm is smaller, but the prefactor (even
+efﬁcient toolkit) over double-layer ones. We study its stability                   in sub-leading computational costs) could play a key role in
+and to compare its accuracy with that of previous double-layer                     practical running times.  For example, as shown in Fig.3(a),
+ones—say, double-layer full-update scheme. The model is de-                        the iteration numberNCTM (to obtain converged results) in the
+ﬁned by                                                                            CTM approach is much larger in the single-layer case.  This
+                                                                                   is understandable as in a single-layer picture, we need to treat
+                           H = ∑        Si· Sj,                                    4× 4 unit cells, which requires more iteration number to con-
+                                                                                   verge than a 2×2 unit cell in the double layer. This factor turns
+                                   ⟨i,j⟩                                           out to be 2, 3 for this case and roughly remains the same for all
+where  Si ≡  (Sxi, Syi, Szi )  are  spin-1/2  operators—the  sum                   bond dimensions. In addition, a larger boundary dimension is
+goes over the ﬁrst-neighbor sites.   We use a 2× 2 unit-cell                       required for single-layer algorithm to provide the same accu-
+iPEPS ansatz, made of tensors{a,b,c,d}, to obtain ground-                          racy as double-layer one57, as empirically we ﬁnd to have the
+state wave function of the Heisenberg model.   We have ex-                         same level of accuracy one should chooseχsinlge∼ 2χdouble.
+plicitly used the same algorithm explained in Sec.II Cto per-                         We also study correlation function to see how a single-layer
+form  the  optimization  algorithms.   The  observables  are  ob-                  algorithm could capture the non-local properties of the sys-
+tained  by  a  modiﬁed  CTM  renormalization  group  approach                      tem.  Speciﬁcally, we study the correlation lengthξ obtained
+explained in Refs.42and63.   In this study,  we do not en-                         by the row-to-row transfer matrixT  as depicted in Fig.4(a,
+force any symmetry on the tensors, ﬁlling them with total ran-                     b)  and  also  spin-spin  correlation  function Cs(r)  as  a  func-
+dom complex numbers.  The maximum bond dimensions that                             tion of distancer.  As a side remark, we notice that two dif-
+we could afford for a single-layer iPEPS ansatz with simple-                       ferent representations of transfer matrixT  is possible to be
+update simulation and full-update simulation are respectively                      used to estimate the correlation length ξ:  one is only made
+(D,χ)  =  (10, 100)  and (D,χ)  =  (16, 400)  on  square  or                       of environment tensors, denoted byTs, and other one which
+Kagome lattice.                                                                    also includes local tensors{a,,b,c,d}, denoted byTd. In the
+   In Fig.3(a), we have compared the variational energy ob-                        χ→∞ limit, one expects the correlation lengths, extracted
+tained by a single-layer and double-layer full-update simula-                      from different representations, to converge to the same value,
+tions versus computational time for imaginary timeτ  = 0.2                         ξd→ ξs  (as environment tensors truly represent the inﬁnite
+                                                                                                                                                             6
+
+column  of  tensors).   However,  for  a  ﬁxed  value  of χ,  one                 represent this chiral spin liquid. Furthermore, we estimate the
+expects  thatTd  would  estimate  more  accurately  correlation                   quantum phase transition between the two spin liquid phases
+length thanTs—as it provides a more accurate representation                       by studying the derivative of the chiral order parameter.  We
+of an inﬁnite row of tensors.  Although the representation of                     also compare our iPEPS results with those from DMRG cal-
+Ts  has this advantage that it requires cheaper computational                     culation.
+cost, i.e. χ5, to obtain correlation length—by using an eigen-
+solver library like Arnoldi. The leading eigenvaluesλi of the
+transfer matrix provide an estimation of correlation length, as                                        A.    Local order parameters
+ξ =  −1log(|λ2
+           λ1|)  whereλ1 andλ2 (|λ1| >|λ2|) are respectively
+the largest eigenvalues.
+   In Fig.3(c), we have plotted the correlation lengths    ξ as a
+function of boundary bond dimensionχ, obtained from sim-
+ulations of single-layer and double-layer full-update scheme
+for Heisenberg model. We respectively utilize representations
+ofTs andTd for single-layer and double-layer algorithms to
+extract correlation length.  It seems that both methods predict
+the same value of the correlation lengths in theχ→∞ limit,
+although larger boundary bond dimensions are required in the
+single-layer algorithm to do a reliable scaling. The same con-
+sistency is observed in spin-spin correlation function, shown
+in  Fig.3(d).   It  implies  that  a  single-layer  algorithm  could
+faithfully capture also long-range behavior of the system sim-
+ilar to double-layer one.
+
+
+   III.    ANTIFERROMAGNETIC HEISENBERG MODEL
+           WITH SCALAR-CHIRAL INTERACTION
+
+   The  second  model  we  consider  is  the  spin-1/2  kagome-
+lattice Heisenberg model with scalar-chiral interaction, which
+is deﬁned as
+                                         ∑                                        FIG. 5.  (Color online) (a) The iPEPS variational ground-state energy
+         H = ∑        Si· Sj +Jch               Si· (Sj× Sk),                     E, obtained by using full and simple update in a single-layer tensor-
+                ⟨i,j⟩                  i,j,k∈∆                                    network framework, versus bond dimension 1/D at pointJch = 0.5.
+                                                                                  DMRG result is for a cylinder with widthLy = 12. (b) The magnetic
+where for the three-spin scalar-chiral interactionJchSi· (Sj×                     order parameterm as a function of bond dimension 1/D at points
+Sk) the sum goes over all elementary triangles of the kagome                      Jch  =  0, 0.5.   The  dashed  lines  stands  for  an  algebraic  ﬁt m ∼
+lattice.  The three spinsi,j,k for all the triangles follow the                   D−β. Our estimation of the exponentβ is 0.6 and 5 respectively for
+clockwise  direction.   This  chiral  term  breaks  time-reversal                 pointsJch = 0 andJch = 0.5 by using full update.  (c) The lattice
+symmetry and parity symmetry. In the pure Heisenberg model                        symmetry-breaking parameter ∆T  and (d) the scalar chirality term
+withJch  = 0, the ground state has been identiﬁed as a spin                       Hc as a function of bond dimension 1/D.
+liquid state.  The recent promising studies mostly support ei-
+ther a gappedZ2 spin liquid19–21     or a gaplessU(1) Dirac spin                     First of all, we study the variational ground-state energyE,
+liquid22,23     as the ground-state candidate. Here we refer to this              magnetic  order  parameter m,  and  local  bond  energy  differ-
+spin liquid of the Heisenberg model as kagome spin liquid.                        ence ∆T to investigate the accuracy of the single-layer iPEPS
+   In the other extreme caseJch =∞ (equivalent to the model                       ansatz and to study the nature of the system65.  In Fig.5(a),
+with only the chiral interaction term), a recent DMRG study38                     we show the variational ground-state energyE as a function
+identiﬁes the phase to be a gapped chiral spin liquid, inher-                     of bond dimension 1/D atJch  = 0.5 (for this point the sys-
+iting  the  universal  features  of  the ν  =  1/2  Laughlin  state               tem is in the chiral spin liquid phase as predicted by DMRG
+including the chiral edge mode and the modular matrix that                        study38).   It  can  be  seen  that  full-update  simulation  obtains
+describes the statistic properties of the quasiparticles.  In ad-                 the lower energy compared to simple-update for a ﬁxed bond
+dition, based on the ground-state ﬁdelity, an upper bound of                      dimension D.   Nonetheless,  we  could  always  get  the  opti-
+quantum phase transition point is predicted atJch≃ 0.16 (we                       mized variational energy by using simple-update simulation
+take the Heisenberg coupling as the energy scale), where the                      as the larger bond dimensionD could be accessed.  In addi-
+growing Jch  coupling  drives  the  kagome  spin  liquid  to  the                 tion, we ﬁnd that simple-update simulation never gets stuck
+gapped chiral spin liquid38. Our main goal is to study the bulk                   in local minimum as the energy decreases monotonically in
+properties of this gapped phase by using a single-layer iPEPS                     our calculation (also see Ref.23for the similar discussion).
+ansatz to investigate whether the iPEPS state could faithfully                    By using a polynomial ﬁtting, the ground-state energy in the
+                                                                                                                                                          7
+
+thermodynamic  limit  is  estimated  as EiPEPS ≃ −0.4775  in                                      Jch       EiPEPS      m     ∆Tx−y     ⟨Hc⟩
+theD→∞ limit.  As discussed in Ref.23at     Jch  = 0, the                                     Jch = 0.5    −0.4768    0.004    0.004    0.172
+authors ﬁnd an algebraic scaling behavior of ground-state en-                                 Jch = 2.0    −0.6889    0.006    0.002    0.231
+ergy asE∼e0 +b×D−α. Here we could still faithfully ﬁt                                          Jch =∞      −0.1715    0.009   0.0005    0.254
+our data using the same function, as shown by the blue dashed
+lines in Fig.5(a). The exponents    α for simple- and full-update               TABLE I. The iPEPS results for difﬁdent coupling parametersJch
+are nearly 2 and 3,  respectively.   Here we remark that with                   and bond dimensionD = 14.
+our current data points,  it would be difﬁcult to say that the
+energy  could  only  be  scaled  algebraically  as  other  types  of            to the DMRG result 0.1717 obtained on a cylinder with width
+polynomial ﬁttings could also be valid.  For a benchmark, we                    Ly = 8.
+also show the energy obtained bySU(2)-symmetric DMRG                               We observe almost the same behaviors of these local order
+on a cylinder with the widthLy  =  12 (Ly  is the number of                     parameters as a function of bond dimensionD forJch≥ 0.5.
+sites along the circumference of cylinder). The DMRG results                    In Table.I, we show some results at    Jch = 0.5, 2.0 andJch =
+converge fast with cylinder circumference (as expected for a
+gapped state), which isEDMRG≃−0.4773 forLy = 12.  We                            ∞ with bond dimensionD = 14 for further reference.
+can see the good agreement between DMRG and single-layer
+iPEPS ansatz, demonstrating the validity of our iPEPS results.
+√Next  we  calculate  the  magnetic  order  parameter m   =
+   ⟨Sx⟩2 +⟨Sy⟩2 +⟨Sz⟩2  for  different Jch.    As  shown  in
+Fig.5(b),  the  magnetic  order    m  for Jch  =  0.5  decreases
+rapidly with increasing bond dimensionD, reaching the value
+of about 10−3  for the largest bond dimension D  =  16.  We
+also notice that for full-update simulation,m drops off faster
+than simple-update simulation,  which seems to vanish even
+for a ﬁnite bond dimension. The vanishing magnetic order pa-
+rameter indicates the absent magnetic order in this phase. We
+also compare these results with the one of the kagome spin
+liquid withJch = 066.  As discussed in Ref.23, the magnetic
+order parameterm atJch = 0 shows an algebraic fall-off with
+respect to bond dimensionD, i.e. m∼ D−β  withβ≃ 0.6,
+which has also been observed in our calculation as shown in
+Fig.5(b).  This algebraic vanishing of the magnetization has
+been suggested as evidence of a gapless spin liquid in Ref.23.
+ForJch  = 0.5 we ﬁnd that the scaling behavior ofm could
+also be ﬁtted as m∼ D−β  with β  =  3 and 5 for simple-
+update and full-update simulations, respectively. On the other
+hand, these extrapolation behaviors ofm seem more reason-
+able to be ﬁtted by an exponential decay,  especially for the
+largest bond dimensions, which may be related to the gapped
+nature of the chiral spin-liquid phase.                                         FIG. 6.     (Color online) (a)-(b) The correlation length ξ, extracted
+   We  also  calculate  bond  energy  difference  ∆T   to  study                from transfer matrixTs, as a function of boundary bond dimension
+translational  symmetry  breaking:    ∆Tx    =   max(Ex)−                       χ forJch = 2, 0.5. (c) The correlation lengthξ versus bond dimen-
+min(Ex),  and ∆Tx−y  =  max(Ey)− min(Ex).   The sym-                            sion D  for Jch  =  0.5, 2,∞.  Here ξ  has been extrapolated to the
+bolsEx andEy denote the bond energy for the horizontal and                      inﬁnite-χ limit. (d) The linear-log plot of spin-spin and dimer-dimer
+vertical  directions  in  the  unit  cell.   A  non-zero  value  of  ei-        correlation functions versus distance r for Jch  =  0.5.  The slopes
+ther ∆Tx or ∆Tx−y in theD→∞ limit represents a sponta-                          show inverse of the associated spin and dimer correlation lengthξ−1s
+neous lattice symmetry breaking. In Fig.5(c), we demonstrate                    andξ−1d   .
+these  bond  energy  differences  as  a  function  of 1/D,  where
+both ∆Tx  and ∆Tx−y  are vanishing-small (∼  10−4) in the
+large-D limit.  These results indicate the absence of a lattice
+rotational/translational symmetry breaking, which is in agree-                                           B.    Correlation length
+ment with the chiral spin-liquid phase found by DMRG38.
+   In addition, we present the results of the scalar chiral order                  To  further  characterize  the  chiral  spin-liquid  phase,  we
+⟨Hc⟩ =⟨Si·(Sj×Sk)⟩ as a function of bond dimension 1/D.                         compute the correlation length ξ  of the system by calculat-
+As depicted in Fig.5(d), the expectation value of  ⟨Hc⟩ (av-                    ing  the  leading  eigenvalue  of  the  transfer  matrixTs37,67     as
+eraged on all local triangles) converges quite fast, especially                 sketched in Fig.4(b).   We expect a short correlation length
+for large bond dimensionsD > 10.  The chiral order is esti-                     in gapped chiral spin-liquid phase. We focus on the phase re-
+mated to be 0.1721 in theD→∞ limit, which is quite close                        gion with 0.3<Jch≤∞. Since the correlation length could
+                                                                                                                                                          8
+
+be computed by using a row-to-row or a column-to-column                                                   C.    phase diagram
+transfer matrix, here we only report the maximum value. First
+of all, we investigate the boundary bond dimension (χ) depen-                      To establish the phase diagram of the model, in which the
+dence of correlation length, which are shown in Fig.6(a-b).                     kagome spin liquid is separated from the chiral spin liquid,
+One can see that correlation length has a strong dependence on                  we calculate the derivative of the chiral order⟨Hc⟩ (⟨Hc⟩ =
+χ in the calculations with a large bond dimensionD. For each                    ⟨Si· (Sj× Sk)⟩) with respect to Jch.  We ﬁrst compare the
+given bond dimensionD, we estimate the correlation length                       chiral order⟨Hc⟩ obtained by iPEPS with the DMRG results
+in theχ→∞ limit by using a linear ﬁtting on the largest val-                    (obtained on theLy = 8 cylinder) to check the validity of our
+ues ofχ, which always leads to a ﬁnite correlation length in                    data. As seen in Fig.7(a), it seems that both data are in good
+the inﬁnite-χ limit for our studied bond dimensions. Interest-                  agreement for Jch >  0.25 although DMRG results are ob-
+ingly, with growing bond dimensionD, the correlation length                     tained on ﬁnite-size system. The ﬁrst derivative of⟨Hc⟩ with
+extrapolated in the inﬁnite-χ limit displays different behav-                   respect toJch has been shown for difﬁdent bond dimensions
+iors.  ForJch = 0.5,ξ monotonically increases with growing                      in Fig.7(b).  For iPEPS results, we do not observe a singu-
+D, but forJch≥ 2.0 correlation length reaches a ﬁxed value                      larity in the ﬁrst derivative ∂⟨Hc⟩/∂Jch  by increasing bond
+or starts to decrease slightly for large bond dimension, which                  dimension. Interestingly, the second derivative∂2⟨Hc⟩/∂J2ch
+are shown in Fig.6(c).  For    Jch = 0.5 and∞, the correlation                  shows different behavior, see Fig.7(b, inset): it increases with
+length that seems to be ﬁnite in the inﬁnite-D limit is consis-                 growingJch and goes through a peak aroundJch≃ 0.17 (for
+tent with the nature of a gapped spin liquid. Furthermore, our                  bond dimension D  =  11), and it drops off for larger Jch68.
+results indicate that although the system has a short correlation               This peak which shifts with increasing bond dimension may
+length, a relatively large bond dimension may be required to                    indicate a quantum phase transition from the kagome spin liq-
+demonstrate the ﬁnite correlation length in our present iPEPS                   uid to the chiral spin liquid.  A ﬁnite-D scaling of the peak
+ansatz.   At the smaller Jch  =  0.5,  correlation length keeps                 is required to accurately determine the transition point in the
+growing in our studied bond dimension.   Since this point is                    D→∞ limit.  These iPEPS data may be consistent with a
+still in the gapped chiral spin-liquid phase, we believe that a                 transition aroundJch≈ 0.14, while a similar transition region
+ﬁnite correlation length might be observed by keeping larger                    (transition Jch <  0.16) was estimated by computing wave-
+bond dimension, which is however beyond the capability of                       function overlap in previous DMRG calculation38.  However,
+our current computation.                                                        we emphasize that in current SU(2) DMRG calculations, the
+   To get more insight into the behavior of correlation length,                 ﬁrst derivative ∂⟨Hc⟩/∂Jch  clearly deviates from the iPEPS
+we also study the correlation functions.  We extract the cor-                   results for Jch ≲  0.1, which grows rapidly with decreasing
+relation lengths associated with physical operators and com-                    Jch, showing a strong response of the kagome spin liquid to
+pare them with the one obtained from the transfer matrix. As                    the chiral interaction.  From these results, we conjecture that
+shown in Fig.6(d) for    Jch = 0.5, we plot spin-spin and dimer-                the criticalJch may be quite small based on our DMRG data,
+dimer correlation functionsC(r) versus site and bond distance                   as the quantum system may enter the gapped chiral state from
+r  in the logarithmic scale.   A ﬁnite bond dimension D  pre-                   a gapless state for very smallJch∼ 0.01.  iPEPS results by
+sumably induces an exponential decay of correlation function                    keeping larger bond dimension and DMRG data on larger sys-
+for long distance, i.e. C(r)∼ e−rξ .  Thus, we could use the                    tem sizes are required in future study to pin down the chiral
+formula log(C(r))  =−rξ  +const for large r to extract the                      response of the kagome spin liquid for weak chiral interac-
+associated correlation length ξ.   We ﬁnd that both spin (ξs)                   tions.
+and dimer (ξd) correlation lengths are quite close to the one
+obtained from the transfer matrix.  ForJch > 0.5 we observe
+a similar behavior, which we do not show here.                                                 IV.    SUMMARY AND DISCUSSION
+
+                                                                                   In  this  paper,  we  have  discussed  in  detail  the  implemen-
+                                                                                tation of iPEPS ansatz in the framework of the single-layer
+                                                                                tensor network  by using  corner transfer  matrix method57,58    .
+                                                                                It is shown  that all the steps could  be accomplished with a
+                                                                                computational costO(D9) (O(D12) in the double-layer algo-
+                                                                                rithm).   By studying the square Heisenberg model,  we pro-
+                                                                                vide the benchmark data to show the stability and accuracy
+                                                                                of this single-layer algorithm and compare it with the previ-
+                                                                                ous double-layer-based method.  We ﬁnd that the single-layer
+                                                                                algorithm is quite stable and provides the same level of ac-
+                                                                                curacy as the double-layer method.   Additionally,  by study-
+FIG. 7.  (Color online) The scalar chiral order⟨Hc⟩ and its deriva-             ing correlation length and correlation function, we observe it
+tive as a function of coupling parameter Jch  for different bond di-            truly captures long-range behavior of the system,  similar to
+mensions.  The DMRG results are obtained on theLy  = 8 cylinder                 the double-layer algorithm. Our study shows that only disad-
+system.                                                                         vantage of this single-layer scheme is that it requires larger
+                                                                                boundary bond dimension and larger number of iterations for
+                                                                                                                                                                  9
+
+CTM (as we are dealing with larger unit cells) to reach the                          liquid to the additional chiral term found in iPEPS simulation
+same level of accuracy as double-layer one.                                          seems quite different from our DMRG results. This disagree-
+   By using our single-layer iPEPS ansatz, we investigate the                        ment may come from the reason that for weak Jch, a much
+bulk properties of the kagome Heisenberg model with addi-                            larger bond dimension may be required to obtain well con-
+tional scalar-chiral interaction.   We systematically study the                      verged chiral order parameter.
+bond-dimension (D) scaling of magnetization and local bond                              Our study of a single-layer iPEPS ansatz could be signif-
+energy  difference  (measuring  lattice  symmetry  breaking)  in                     icant progress toward addressing more challenging problems
+the  chiral  spin  liquid  phase.   It  is  observed  that  both  order              of frustrated magnetism. One can consider possible other av-
+parameters rapidly go to zero in theD→∞ limit, support-                              enues to further improve it. For example, a large bond dimen-
+ing the chiral spin liquid identiﬁed by DMRG38.  In order to                         sion could be reached by simply implementing global sym-
+examine the gap nature of this spin liquid in our iPEPS rep-                         metry  into  this  scheme  and  better  ground-state  energy  may
+resentation, we calculate the correlation length extracted from                      be reached by using a variational ansatz.  This scheme could
+row-to-row transfer matrix.  We observe that for strong chi-                         promisingly shed light on the true nature of phases of inter-
+ral  interactions Jch >  2,  correlation  length  increases  with                    acting fermionic systems such as thet-J and Hubbard models
+growing bond dimensionD and ﬁnally reaches a ﬁxed value                              with competing orders.
+for  the  largest  bond  dimensions D >  13.   It  indicates  the                       Note: Upon ﬁnishing this work, we noticed a recent related
+gapped nature of the chiral spin-liquid phase, which is con-                         work presented in Ref.69.
+sistent with DMRG results.  In addition, this observation im-
+plies that iPEPS ansatz may require large bond dimension to
+faithfully capture the gap nature of a gapped chiral spin liquid.
+For small bond dimension, correlation lengthξ grows with the                                                ACKNOWLEDGMENTS
+behavior likeξ∼D1.1. Simulations with small bond dimen-
+sion may lead to the wrong conclusion. The ﬁnite correlation
+length identiﬁed in our iPEPS simulation for the gapped chiral                          Work by RH and DNS was supported by the Department of
+spin liquid may shed new light on further PEPS construction                          Energy, Ofﬁce of Basic Energy Sciences, Division of Materi-
+of  gapped  chiral  topological  states.   Furthermore,  we  study                   als Sciences and Engineering, under Contract No. DE-AC02-
+the derivative of the chiral order and we estimate the quantum                       76SF00515 through SLAC National Accelerator Laboratory.
+phase transition between the kagome spin liquid and the chi-                         The  research  was  partly  supported  by  the  National  Natural
+ral spin liquid. While a criticalJch≃ 0.14 is found based on                         Science  Foundation  of  China  Grants  11834014,  11874078
+our studied bond dimensions of iPEPS, which may be an up-                            (S.S.G.), and by the Fundamental Research Funds for the Cen-
+per bound of the transition point entering gapped chiral phase.                      tral Universities (S.S.G.). We have used Uni1070 as a middle-
+For smallJch (Jch ≲ 0.1), the response of the kagome spin                            ware library to build the iPEPS ansatz.
+
+
+
+
+
+
+
+1  Leon Balents, “Spin liquids in frustrated magnets,”Nature   464,                     renormalization, and topological order,”Phys. Rev. B   82, 155138
+   199–208 (2010).                                                                      (2010).
+2  Lucile  Savary  and  Leon  Balents,  “Quantum  spin  liquids:  a  re-             11  Xiao-Gang  Wen,  Quantum  ﬁeld  theory  of  many-body  systems:
+   view,”Reports on Progress in Physics   80, 016502 (2016).                            from the origin of sound to an origin of light and electrons (Ox-
+3  N.  Read  and  Subir  Sachdev,  “Valence-bond  and  spin-peierls                     ford University Press, Oxford, 2007).
+   ground  states  of  low-dimensional  quantum  antiferromagnets,”                  12  A. Kitaev, “Anyons in an exactly solved model and beyond,”An-
+   Phys. Rev. Lett. 62, 1694–1697 (1989).                                               nals of Physics 321, 2–111 (2006).
+4  N.  Read  and  Subir  Sachdev,  “Spin-peierls,  valence-bond  solid,              13  H.      L.      Stormer      and      D.      C.      Tsui,      “The      quan-
+   and n´eel ground states of low-dimensional quantum antiferromag-                     tized     hall     effect,”   Science      220,     1241–1246     (1983),
+   nets,”Phys. Rev. B   42, 4568–4589 (1990).                                           http://science.sciencemag.org/content/220/4603/1241.full.pdf.
+5  R. B. Laughlin, “Quantized hall conductivity in two dimensions,”                  14  X.  G.  Wen,  “Gapless  boundary  excitations  in  the  quantum  hall
+   Phys. Rev. B 23, 5632–5633 (1981).                                                   states and in the chiral spin states,”Phys. Rev. B  43, 11025–11036
+6  Kun Yang, L. K. Warman,  and S. M. Girvin, “Possible spin-liquid                     (1991).
+   states on the triangular and kagom´e lattices,”Phys. Rev. Lett.   70,             15  Xiao-Gang Wen, “Theory of the edge states in fractional quantum
+   2641–2644 (1993).                                                                    hall effects,”International Journal of Modern Physics B  06, 1711–
+7  P.W. Anderson, “Resonating valence bonds: A new kind of insu-                        1762 (1992),https://doi.org/10.1142/S0217979292000840.
+   lator?”Materials Research Bulletin           8, 153 – 160 (1973).                 16  Subir  Sachdev,  “Kagome  and  triangular-lattice  heisenberg  anti-
+8  X. G. Wen, “Chiral luttinger liquid and the edge excitations in the                  ferromagnets: Ordering from quantum ﬂuctuations and quantum-
+   fractional  quantum  hall  states,”Phys.  Rev.  B   41,  12838–12844                 disordered ground states with unconﬁned bosonic spinons,”Phys.
+   (1990).                                                                              Rev. B 45, 12377–12396 (1992).
+9  N.  Read  and  Subir  Sachdev,  “Large-N  expansion  for  frustrated              17  M. B. Hastings, “Dirac structure, rvb, and goldstone modes in the
+   quantum  antiferromagnets,” Phys.  Rev.  Lett.    66,  1773–1776                     kagome antiferromagnet,”Phys. Rev. B   63, 014413 (2000).
+   (1991).                                                                           18  Rajiv R. P. Singh and David A. Huse, “Ground state of the spin-
+10  Xie Chen, Zheng-Cheng Gu,  and Xiao-Gang Wen, “Local unitary                        1/2 kagome-lattice heisenberg antiferromagnet,”Phys. Rev. B   76,
+   transformation, long-range quantum entanglement, wave function                       180407 (2007).
+                                                                                                                                                                             10
+
+
+19  Simeng   Yan,    David   A.   Huse,       and   Steven   R.   White,                       (2018).
+   “Spin-liquid   ground   state   of   the   s   =   1/2   kagome   heisen-               38  B. Bauer, L. Cincio, B. P. Keller, M. Dolﬁ, G. Vidal, S. Trebst,
+   berg    antiferromagnet,”  Science     332,    1173–1176    (2011),                         and A. W. W. Ludwig, “Chiral spin liquid and emergent anyons in
+   http://science.sciencemag.org/content/332/6034/1173.full.pdf.                               a kagome lattice mott insulator,”Nature Communications  5, 5137
+20  Hong-Chen Jiang, Zhenghan Wang,  and Leon Balents, “Identify-                              EP – (2014).
+   ing topological order by entanglement entropy,”Nature Physics  8,                       39  Romn  Ors,  “A  practical  introduction  to  tensor  networks:   Ma-
+   902 (2012).                                                                                 trix product states and projected entangled pair states,”Annals of
+21  Stefan Depenbrock, Ian P. McCulloch,   and Ulrich Schollw¨ock,                             Physics 349, 117 – 158 (2014).
+   “Nature of the spin-liquid ground state of the s  =  1/2 heisen-                        40  F. Verstraete, V. Murg,  and J.I. Cirac, “Matrix product states, pro-
+   berg model on the kagome lattice,”Phys. Rev. Lett.   109, 067201                            jected entangled pair states, and variational renormalization group
+   (2012).                                                                                     methods  for  quantum  spin  systems,”Advances  in  Physics   57,
+22  Yin-Chen He, Michael P. Zaletel, Masaki Oshikawa,   and Frank                              143–224 (2008),http://dx.doi.org/10.1080/14789940801912366.
+   Pollmann,  “Signatures  of  dirac  cones  in  a  dmrg  study  of  the                   41  Philippe Corboz,  Steven R. White,  Guifr´e Vidal,   and Matthias
+   kagome heisenberg model,”Phys. Rev. X   7, 031020 (2017).                                   Troyer,  “Stripes  in  the  two-dimensional t-j  model  with  inﬁnite
+23  H. J. Liao, Z. Y. Xie, J. Chen, Z. Y. Liu, H. D. Xie, R. Z. Huang,                         projected entangled-pair states,”Phys. Rev. B   84, 041108 (2011).
+   B.  Normand,   and  T.  Xiang,  “Gapless  spin-liquid  ground  state                    42  Philippe Corboz, T. M. Rice,   and Matthias Troyer, “Competing
+   in the s  =  1/2 kagome antiferromagnet,”Phys. Rev. Lett.   118,                            states in thet-j model: Uniformd-wave state versus stripe state,”
+   137202 (2017).                                                                              Phys. Rev. Lett. 113, 046402 (2014).
+24  Ying  Ran,  Michael  Hermele,  Patrick  A.  Lee,    and  Xiao-Gang                     43  Philippe  Corboz,  “Improved  energy  extrapolation  with  inﬁnite
+   Wen, “Projected-wave-function study of the spin-1/2 heisenberg                              projected  entangled-pair  states  applied  to  the  two-dimensional
+   model on the kagom´e lattice,”Phys. Rev. Lett.  98, 117205 (2007).                          hubbard model,”Phys. Rev. B   93, 045116 (2016).
+25  Yasir  Iqbal,  Federico  Becca,   and  Didier  Poilblanc,  “Projected                  44  Bela Bauer,  Philippe Corboz,  Andreas M. L¨auchli,  Laura Mes-
+   wave function study of Ϝ2 spin liquids on the kagome lattice for                            sio,  Karlo  Penc,  Matthias  Troyer,   and  Fr´ed´eric  Mila,  “Three-
+   the spin- 12 quantum heisenberg antiferromagnet,”Phys. Rev. B  84,                          sublattice order in the su(3) heisenberg model on the square and
+   020407 (2011).                                                                              triangular lattice,”Phys. Rev. B   85, 125116 (2012).
+26  Yasir  Iqbal,  Federico  Becca,  Sandro  Sorella,   and  Didier  Poil-                 45  Philippe Corboz and Fr´ed´eric Mila, “Tensor network study of the
+   blanc, “Gapless spin-liquid phase in the kagome spin- 12  heisen-                           shastry-sutherland model in zero magnetic ﬁeld,”Phys. Rev. B  87,
+   berg antiferromagnet,”Phys. Rev. B   87, 060405 (2013).                                     115144 (2013).
+27  Yasir  Iqbal,  Didier  Poilblanc,   and  Federico  Becca,  “Vanishing                  46  Juan Osorio Iregui, Philippe Corboz,  and Matthias Troyer, “Prob-
+   spin gap in a competing spin-liquid phase in the kagome heisen-                             ing the stability of the spin-liquid phases in the kitaev-heisenberg
+   berg antiferromagnet,”Phys. Rev. B   89, 020407 (2014).                                     model using tensor network algorithms,”Phys. Rev. B  90, 195102
+28  J. S. Helton, K. Matan, M. P. Shores, E. A. Nytko, B. M. Bartlett,                         (2014).
+   Y.  Yoshida,  Y.  Takano,  A.  Suslov,  Y.  Qiu,  J.-H.  Chung,  D.  G.                 47  R.  Haghshenas,  Wang-Wei  Lan,  Shou-Shu  Gong,    and  D.  N.
+   Nocera,  and Y. S. Lee, “Spin dynamics of the spin-1/2 kagome                               Sheng,  “Quantum  phase  diagram  of  spin-1 J1−J2  heisenberg
+   lattice  antiferromagnet  zncu3(OH)6cl2,”Phys.  Rev.  Lett.   98,                           model on the square lattice:  An inﬁnite projected entangled-pair
+   107204 (2007).                                                                              state and density matrix renormalization group study,”Phys. Rev.
+29  Mingxuan Fu, Takashi Imai, Tian-Heng Han,  and Young S. Lee,                               B 97, 184436 (2018).
+   “Evidence  for  a  gapped  spin-liquid  ground  state  in  a  kagome                    48  R. Haghshenas and D. N. Sheng, “u(1)-symmetric inﬁnite pro-
+   heisenberg   antiferromagnet,” Science    350,   655–658   (2015),                          jected entangled-pair states study of the spin-1/2 square J1−J2
+   http://science.sciencemag.org/content/350/6261/655.full.pdf.                                heisenberg model,”Phys. Rev. B   97, 174408 (2018).
+30  V. Kalmeyer and R. B. Laughlin, “Equivalence of the resonating-                        49  Saeed S. Jahromi,  Rom´an Or´us,  Mehdi Kargarian,   and Abdol-
+   valence-bond and fractional quantum hall states,”Phys. Rev. Lett.                           lah Langari, “Inﬁnite projected entangled-pair state algorithm for
+   59, 2095–2098 (1987).                                                                       ruby and triangle-honeycomb lattices,”Phys. Rev. B   97, 115161
+31  X. G. Wen, Frank Wilczek,   and A. Zee, “Chiral spin states and                            (2018).
+   superconductivity,”Phys. Rev. B   39, 11413–11423 (1989).                               50  Michael A. Levin and Xiao-Gang Wen, “String-net condensation:
+32  B.  I.  Halperin,  “Quantized  hall  conductance,  current-carrying                        a physical mechanism for topological phases,”Phys. Rev. B   71,
+   edge  states,   and  the  existence  of  extended  states  in  a  two-                      045110 (2005).
+   dimensional disordered potential,”Phys. Rev. B   25, 2185–2190                          51  Norbert Schuch,  Didier Poilblanc,  J. Ignacio Cirac,   and David
+   (1982).                                                                                     P´erez-Garc´ıa,  “Resonating  valence  bond  states  in  the  peps  for-
+33  Shou-Shu Gong,  Wei Zhu,   and D. N. Sheng, “Emergent chiral                               malism,”Phys. Rev. B   86, 115108 (2012).
+   spin liquid: Fractional quantum hall effect in a kagome heisenberg                      52  Didier Poilblanc, Norbert Schuch, David P´erez-Garc´ıa,  and J. Ig-
+   model,”Scientiﬁc Reports   4, 6317 EP – (2014).                                             nacio  Cirac,  “Topological  and  entanglement  properties  of  res-
+34  Alexander Wietek, Antoine Sterdyniak,  and Andreas M. L¨auchli,                            onating valence bond wave functions,”Phys. Rev. B   86, 014404
+   “Nature of chiral spin liquids on the kagome lattice,”Phys. Rev.                            (2012).
+   B 92, 125122 (2015).                                                                    53  J. Dubail and N. Read, “Tensor network trial states for chiral topo-
+35  Yin-Chen He, D. N. Sheng,   and Yan Chen, “Chiral spin liquid                              logical phases in two dimensions and a no-go theorem in any di-
+   in a frustrated anisotropic kagome heisenberg model,”Phys. Rev.                             mension,”Phys. Rev. B   92, 205307 (2015).
+   Lett. 112, 137202 (2014).                                                               54  T.  B.  Wahl,  H.-H.  Tu,  N.  Schuch,   and  J.  I.  Cirac,  “Projected
+36  Didier  Poilblanc,  “Investigation  of  the  chiral  antiferromagnetic                     entangled-pair states can describe chiral topological states,”Phys.
+   heisenberg  model  using  projected  entangled  pair  states,”Phys.                         Rev. Lett. 111, 236805 (2013).
+   Rev. B 96, 121118 (2017).                                                               55  Shuo  Yang,  Thorsten  B.  Wahl,  Hong-Hao  Tu,  Norbert  Schuch,
+37  Ji-Yao Chen, Laurens Vanderstraeten, Sylvain Capponi,  and Di-                             and J. Ignacio Cirac, “Chiral projected entangled-pair state with
+   dier Poilblanc, “Non-abelian chiral spin liquid in a quantum anti-                          topological order,”Phys. Rev. Lett.   114, 106803 (2015).
+   ferromagnet revealed by an ipeps study,”Phys. Rev. B  98, 184409
+                                                                                                                                                                            11
+
+
+56  Didier  Poilblanc,  J.  Ignacio  Cirac,   and  Norbert  Schuch,  “Chi-                    spin chains,”Phys. Rev. B   86, 235102 (2012).
+   ral topological spin liquids with projected entangled pair states,”                     64  Anders W. Sandvik, “Finite-size scaling of the ground-state pa-
+   Phys. Rev. B 91, 224431 (2015).                                                            rameters of the two-dimensional heisenberg model,”Phys. Rev. B
+57  Z. Y. Xie, H. J. Liao, R. Z. Huang, H. D. Xie, J. Chen, Z. Y. Liu,                        56, 11678–11690 (1997).
+   and T. Xiang, “Optimized contraction scheme for tensor-network                          65  We  always  use  the  outcome  of  iPEPS  ansatz  with  the  reduced
+   states,”Phys. Rev. B   96, 045128 (2017).                                                  bond dimensionD− 1 to initialize the one with bond dimension
+58  This method has also been used in some calculations of Ref. [23],                         D. It might increase the chance of getting stuck in a local mini-
+   private communication.                                                                     mum, but we ﬁnd this way reliable to obtain the best variational
+59  Ho N. Phien, Johann A. Bengua, Hoang D. Tuan, Philippe Cor-                               energy.
+   boz,  and Rom´an Or´us, “Inﬁnite projected entangled pair states al-                    66  For magnetizationm at the pointJc = 0, we have used the data
+   gorithm improved: Fast full update and gauge ﬁxing,”Phys. Rev.                             of the projected entangled simplex states, obtained in Ref.23, to
+   B 92, 035142 (2015).                                                                       compare the behaviour.
+60  Philippe  Corboz,  Rom´an  Or´us,  Bela  Bauer,   and  Guifr´e  Vidal,                 67  Philippe Corboz, Piotr Czarnik, Geert Kapteijns,  and Luca Tagli-
+   “Simulation of strongly correlated fermions in two spatial dimen-                          acozzo, “Finite correlation length scaling with inﬁnite projected
+   sions with fermionic projected entangled-pair states,”Phys. Rev.                           entangled-pair states,”Phys. Rev. X   8, 031031 (2018).
+   B 81, 165104 (2010).                                                                    68  We could not obtain smooth curve for the second derivative of the
+61  Masuo Suzuki, “Fractal decomposition of exponential operators                             chiral order by using DMRG data.
+   with applications to many-body theories and monte carlo simula-                         69  Chih-Yuan  Lee,   B.  Normand,     and  Ying-Jer  Kao,  “Gapless
+   tions,”Physics Letters A   146, 319 – 323 (1990).                                          spin   liquid   in   the   kagome   heisenberg   antiferromagnet   with
+62  Michael Lubasch, J Ignacio Cirac,  and Mari-Carmen Bauls, “Uni-                           dzyaloshinskii-moriya  interactions,”Phys.  Rev.  B   98,  224414
+   fying projected entangled pair state contractions,”New Journal of                          (2018).
+   Physics 16, 033014 (2014).                                                              70  Ying-Jer  Kao,  Yun-Da  Hsieh,   and  Pochung  Chen,  “Uni10:  an
+63  Yu-Kun  Huang,  Pochung  Chen,    and  Ying-Jer  Kao,  “Accurate                          open-source  library  for  tensor  network  algorithms,”Journal  of
+   computation  of  low-temperature  thermodynamics  for  quantum                             Physics: Conference Series 640, 012040 (2015).

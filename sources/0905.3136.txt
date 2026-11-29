@@ -1,0 +1,555 @@
+     Quantum  Monte Carlo  study  of  the two-dimensional  electron gas  in  presence  of
+                                                           Rashba  interaction
+
+                                            A.  Ambrosetti,∗  F.Pederiva,†  and  E.  Lipparini‡
+               Dipartimento  di  Fisica,  University  of  Trento,  via  Sommarive  14,  I–38050,  Povo,  Trento,  Italy  and
+                                             INFN,  Gruppo  Collegato  di  Trento,  Trento,  Italy
+
+                                                                    S.  Gandolﬁ§
+                   International  School  for  Advanced  Studies,  SISSA  Via  Beirut  2/4  I-34014  Trieste,  Italy  and
+                                                   INFN,  Sezione  di  Trieste,  Trieste,  Italy
+
+                   We introduce a variant to the Diﬀusion Monte Carlo algorithm that can be employed to study the
+                eﬀects  of  the  Rashba  interaction  in  a  many  electron  systems.  Because  of  the  spin–orbit  nature  of
+                Rashba interaction a standard algorithm cannot be applied and therefore a speciﬁc imaginary time
+                spin dependent propagator has been developed and implemented following previous work developed
+                in the framework  of nuclear physics.  We computed the ground state energy of the 2D electron gas
+                at diﬀerent densities for several values of the Rashba interaction strength as a function of “Rashba
+                spin states” polarization.  Comparison is given with analytically known Hartree-Fock results and for
+                the system in absence of Coulomb interaction.
+
+                PACS numbers:
+
+
+                     I.     INTRODUCTION                                       tum k two possible solutions exist:
+                                                                                                                   ( ± ky+ikx     )
+   The Rashba interaction, an electric ﬁeld induced spin-                                         χ(r) = eik·r√2            k1       .                    (2)
+orbit coupling, has been experimentally observed in semi-                      These  solutions  correspond  to  two  diﬀerent  spin  states,
+conductor  hetero-structures,  depending  on  their  sym-                      with the following dispersion law:
+metry,  and  has  been  proved  to  be  tunable  in  strength
+through a gate voltage1,2.  The external voltage can then                                               ε(k) =  k2
+be  used  to  control  the  spin  state  of  the  system.   This                                                 2m ±λ|k|.                            (3)
+property becomes extremely interesting in view of spin-                           This spin splitting causes non interacting electrons to
+tronics applications.  Several experiments have also been                      arrange  in  two  bands  with  diﬀerent  ﬁllings  depending
+performed  with  the  aim  of  studying  the  dependence  of                   on  the  interaction strength λ,  therefore  inducing  a  nat-
+the interaction strength on applied gate voltage and well                      ural  polarization  of  the  system.    In  this  case  two  dif-
+thickness3.                                                                    ferent  Fermi  surfaces  are  generated,  as  also  shown  ex-
+   The  typical  experimental  setup  consists  of  a  device                  perimentally  by  beating  patterns  in  the  Shubnikov-De
+etched on a two-dimensional quantum well formed at the                         Haas  oscillations1,2.   Being λ  proportional to  the  inten-
+interface  of  two  semiconductors.   In  such  devices  elec-                 sity of the external electric ﬁeld, it is possible to manip-
+trons are constrained to move in a two-dimensional space                       ulate the occupation numbers and to induce at the same
+(Oˆx−Oˆy) forming a 2D gas.  The asymmetry of the quan-                        time  precession  on  the  electron  spin.   These  properties
+tum well generates an electric ﬁeld, along the ˆz–direction,                   induced  new  studies  in  the  direction  of  spin  ﬁeld  eﬀect
+perpendicular to the plane containing the electrons.  This                     transistors5.
+causes  electrons  to  be  subject  to  an  eﬀective  magnetic                    Once the Coulomb interaction is included in the Hamil-
+ﬁeld Beff  ∝ p × E coupling to their spin.  Such coupling                      tonian, no analytic solution is available.  Several methods
+gives rise to the well known Rashba potential4:                                can  be  used  to  study  this  system  and  much  theoretical
+                                                                               work has been  done so far  (for  a  review see  e.g.6).  The
+                                  N∑                                           Hartree-Fock method gives a simple analytical solution,
+                 VRashba =λ          [py                                       and  though  it  totally  ignores  the  eﬀect  of  correlations,
+                                       iσxi  −pxiσyi ],                  (1)   it provides a useful insight on the structure of the single
+                                 i=1                                           particle levels.  Another interesting approach consists in
+                                                                               applying a unitary transformationU 7,8 giving, to leading
+where pi is the momentum of thei −th electron, andσxi                          order in the spin-orbit strength, a transformed Hamilto-
+andσyi  are the Pauli matrices acting over the spin of par-                    nian   ˜H  = U −1HU  whose  eigenstates  are  also  spin  and
+ticle i.   Neglecting  the  Coulomb  interaction  among  the                   angular  momentum  eigenstates.   Though  approximate,
+electrons  the  Hamiltonian  is  a  sum  of  one  body  terms,                 this method allows the use of standard Quantum Monte
+and  the  problem  is  analytically  solvable.   Single  parti-                Carlo techniques9.
+cle solutions are given by plane waves with k–dependent                           In   this   work   a   particular   implementation   of   the
+spinors.  In particular, for each wave vector with momen-                      Diﬀusion  Monte  Carlo,  directly  dealing  with  spin–orbit
+                                                                                                                                                      2
+
+interactions, is  proposed in order to  obtain an ab–initio                   G0  is  the  exact  Green’s  function  of  a  two–dimensional
+method giving accurate ground state energies of the sys-                      non–interacting system:
+tem.  No transformation is needed because the spin-orbit                                                                   [ (R−R′)2 ]
+term is included in the imaginary time propagator.                                           G0(R, R′,τ) =      14πDτe         2Dτ     ,               (8)
+
+  The  paper  is  organized  as  follows:  in  Sec.   II  we  de-             whereD = ℏ2/m is the diﬀusion constant.  The exponen-
+scribe  the  Diﬀusion  Monte  Carlo  method  and  the  way                    tial of the kinetic term gives rise to a free particle imag-
+in  which  the  Green’s  function  used  for  treating  Rashba                inary time Green’s function G0,  while  the  other term is
+interaction is derived.  The trial wave function used as a                    viewed as a weighting term.
+starting point for the projection is described in Sec.  II C.                    The algorithm makes use of walkers, i.e.  points in the
+Finally in Sec.  III the results are presented and discussed                  coordinate  space,  in  order  to  sample  the  ground  state
+together with Hartree-Fock energies for the ground state                      wave  function.   The  propagation  is  obtained  by  diﬀus-
+of the system, and conclusions are given in Sec.  IV.                         ing the walkers according the displacements distribution
+                                                                              given byG0.  Afterwards a weight is assigned to the walk-
+                                                                              ers according to the other factor in the propagator given
+                          II.     METHOD                                      by  the  potential  energy  of  the  system.   Because  of  the
+                                                                              Trotter  approximation,  the  Green’s  function  is  correct
+    A.     Diﬀusion Monte  Carlo  method  for  general                        only  at  order O(τ).   The  problem  is  overcome  by  using
+         spin–independent many–body  problems                                 short  time  propagation  repeatedly  in  order  to  achieve
+                                                                              long  enough  imaginary  times  and  adequate  statistics,
+  The  Diﬀusion  Monte  Carlo  (DMC)  method  is  based                       minimizing  at  the  same  time  the  time  step  error.   The
+on  imaginary  time  evolution  projection.    Through  the                   result is given after an extrapolation to ∆τ  → 0.
+use  of  an  appropriate  Green’s  function,  an  initial  state                 In order to enhance the eﬃciency, importance sampling
+is projected over its lowest energy component having the                      is  implemented  in  DMC  algorithms10,11.   The  idea  con-
+same nodes or the same phase as the trial wave function                       sists in sampling a density of points proportional to the
+ψT .  The propagation in imaginary time τ  is given by                        ground  state  distribution  multiplied  by  an  importance
+                                                                              function.  In standard cases the importance function will
+        ψ(R,τ)  =  exp [−(H −E0)τ]ψ(R, 0) =                                   only  depend  on  space  coordinates  being  the  spin  ﬁxed,
+                        ∑cn exp [−(H −E0)τ]φn(R),      (4)                    thus:
+
+
+                         n                                                               ψT (R)φ(R,τ) =
+                                                                                         ∫
+where E0  is  a  normalization  factor,  and  R  represents                                  G(R, R′,τ)ψT (R)ψT (R′)ψT (R′)φ(R′, 0)dR.     (9)
+the  space coordinates of the  system.  The  amplitudes of
+higher  energy  states,  due  to  propagation,  decay  expo-                  This  can  be  shown  to  introduce  a  drift  in G0  and  to
+nentially withτ, with a lifetime inversely proportional to                    modify  the  weighting  factor,  which  will  not  only  con-
+their energy relative to E0.  If ψ(R, 0) is not orthogonal                    tain  the  potential,   but  also  the   local  energy EL   =
+to  the  ground state, ψ(R,τ  →  ∞)  will  be  proportional                   HψT (R)/ψT (R) of the system.
+to the ground state itself.
+  A   typical   many–body   system   is   described   with   a
+Hamiltonian of the form                                                            B.     Many–body  spin–dependent  Hamiltonian
+
+                            H =  ˆT +  ˆV ,                                 (5)  The system we are studying is a two-dimensional elec-
+where  ˆT  is the sum of single–particle kinetic energy op-                   tron  gas  at T   =  0,  in  presence  of  both  Coulomb  and
+erators,  and  the  potential   ˆV   between  all  the  electrons             Rashba interaction, with the addition of a uniform charge
+only  depends  on  spatial  coordinates.   The  evolution  in                 background12,13.  The Hamiltonian for the system can be
+imaginary time can be achieved by means of the Green’s                        written as
+Function  of  the  Hamiltonian  that  can  be  approximated                              N∑  P 2i       N∑
+by using Trotter’s formula:                                                      H =         2m +λ         (pyiσxi  −pxiσyi ) +VCoul(R),    (10)
+                                                                                        i=1            i=1
+                  e−τ  ˆH =e−τ ˆVe−τ ˆT +O(τ).                     (6)        where VCoul  includes  the  electron–electron  interaction
+In space representation the propagator (6) can be written                     and  the  eﬀects  of  the  background.  The  Hamiltonian  in
+as:                                                                           this case does not only contain space coordinate depen-
+                                                                              dent  potentials.  The  Rashba  interaction,  because  of  its
+             G(R, R′,τ) = ⟨R|e−( ˆH−E0)τ |R′⟩                                 spin-orbit  character,  contains  spin  and  momentum  op-
+                                                                              erators,  which  therefore  cannot  be  treated  like  simple
+                    ≃e[V (R)−E0]τG0(R, R′,τ).                  (7)            weighting  factors  as  in  the  case  shown  above.   In  order
+                                                                                                                                                     3
+
+to  apply the  DMC technique,  a new propagator form is                          The  approximations introduced  after  Eq.  (11)  gener-
+needed, taking into account the particular features of non                    ate  an  error  which  must  be  now  taken  into  account  at
+locality and spin-dependence14,15.                                            least  to  order ∆τ.   If  the  spin-orbit propagator just  de-
+  In  order  to  simplify  the  following  calculations  let  us              rived were correct, we would expect to obtain
+ﬁrst consider the single-particle Hamiltonian given by the                          ∫
+kinetic term and the Rashba interaction for only one elec-                             e−i λD (σx∆y−σy∆x)G0(r, r′, ∆τ)ψ(r′)dr′ =
+tron.   By  applying  Trotter’s  formula  the  following  form
+of the Green’s function can be obtained                                                  e−λ(pyσx−pxσy)∫        G0(r, r′, ∆τ)ψ(r′)dr′.        (16)
+
+    G(r, r′, ∆τ) =e−λ(pyσx−pxσy)∆τG0(r, r′, ∆τ),      (11)
+where the Pauli matricesσx andσy  act on the spin com-                        This equation does not hold unless the propagator is cor-
+ponents of the electron, and r and r′ are the coordinates                     rected for a weighting factor
+of  the  electron  after  and  before  the  diﬀusion  generated                                                 λ2
+by G0.  The last factor G0  will again give the space dis-                                                    e D ∆τ.                                    (17)
+placement,  while  the  second  one,  including  the  Rashba                  It  is  important  to  note  that  the  results  obtained  fol-
+interaction,  contains  both  momentum  and  spin  opera-                     lowing  this  approach  coincide  with  the  analytical  form
+tors, and can be viewed as acting on the free propagator.                     of  the  Green’s  function  for  the  system  in  absence  of
+Expanding to ﬁrst order in ∆τ the ﬁrst factor of Eq.  (11),                   Coulomb potential.  In this case no error is introduced in
+and applying the  derivatives given by p = −iℏ∇ to G0,                        G(R, R′, ∆τ) because the Rashba interaction commutes
+we have                                                                       with the kinetic term of the Hamiltonian.
+       [                              ]
+        1 −iλ                           G0(r, r′, ∆τ) ≃                          By considering the full many–particle Hamiltonian, in-
+            [  D (σx∆y −σy∆x)            ]                                    cluding the Coulomb interaction, the total Green’s func-
+                                                                              tion is
+       exp    −iλD (σx∆y −σy∆x)           G0(r, r′, ∆τ).          (12)                                       h                      i
+                                                                                     G(R, R′, ∆τ) =e−          VCoul(R)−E0− N λ2D    ∆τ ×
+The  ﬁrst  part  can  be  interpreted  as  a  spin  rotation  de-                           PN
+pending on ∆x =x−x′ and ∆y =y−y′, i.e.  the displace-                                e−i λD   i=1(∆ryi σxi −∆rxi σyi )∆τG0(R, R′, ∆τ).         (18)
+ment  generated  by  the  Gaussian  free  particle  Green’s                      When  a  spin-orbit  term  is  introduced  in  the  Hamil-
+function G0.  The appearance of the spin-rotating factor                      tonian,  as  shown  before,  the  propagator  will  not  leave
+in the Green’s function implies that the spin coordinates                     spin  unchanged  because  space  coordinate  diﬀusion  be-
+of  the  electrons  must  be  explicitly  used.  Making  use of               comes related to spin rotation.  This means that also the
+a  spinorial  representation,  the  spin-state  for  the i −th                importance sampling should not be naively applied, but
+electron is given by                                                          in the total weight, a factorψT (R,S)/ψT (R′,S′), where
+                       |si⟩ =αi|↑⟩ +βi|↓⟩,                         (13)       S′  and S  respectively  are  the  old  and  new  spin  states,
+                                                                              should be taken into account.  It is possible to apply the
+whereα andβ are the amplitudes of the spin state in the                       importance sampling adding a drift term in G0  as usual
+{|↑⟩} and {|↓⟩} basis.                                                        by considering
+  The propagation of the  spin–dependent Green’s func-
+tion can then be realized with a rotation of spinors.  For                            ψT (R,S)
+each  electron i  the  spin–dependent  propagator  can  be                            ψT (R′,S′)  =
+written using the following matrix form:                                              ψT (R,S′)     ψT (R,S)                        ψT (R′,S)
+         [                           ]                                                ψT (R′,S′)    ψT (R,S′)  ≈ ψT (R,S′)ψT (R′,S′)ψT (R′,S′),(19)
+    exp   −iλD (σx∆y −σy∆x)             ≡Oi =
+    (                                                              )          where  the  two  forms  of  Eq.   (19)  are  equivalent  to  ﬁrst
+              cos( λD ∆ri)            sin( λD ∆ri)  −i∆yi+∆xi∆ri       ,      order in ∆τ.  The factor where spins are unchanged can
+       − sin( λD ∆ri)  i∆yi+∆xi∆ri                 cos( λD ∆ri)               be  included  as  usual,  while  the  second  one  can  be  in-
+                                                                   (14)       terpreted  as  an  additional  weighting  factor.   We  point
+                                                                              out  that  in  this  case  the  local  energy  appearing  in  the
+where ∆ri =√∆x2i  + ∆y2i .  Therefore, during the prop-                       weight  includes  only  the  the  spin–independent  part  of
+agation in imaginary time, an electron with initial coor-                     the Hamiltonian.
+dinates  (ri,αi,βi),  will  be  ﬁrst moved to  (r′i,αi,βi) due
+to the free propagatorG0, and then to (r′i,α′i,β′i) due to                                            C.     Wavefunction
+rotation according to
+                                       (αiβi  )                                  We used a trial wave function made of a Slater deter-
+                      (α′i,β′i) =Oi              .                       (15) minant  of  single  particle  states  multiplied  by  a  Jastrow
+                                                                                                                                                      4
+
+factor accounting for correlations, according to the form                                             III.     RESULTS
+
+                                          N∑
+   ψT (R,S) =D(R,S) exp−                     u(|ri − rj|) ,     (20)           In  order  to  verify  our  method  a  check  has  been  per-
+                                         i<j                                  formed  by  comparing  numerical  results  with  the  exact
+                                                                              solution obtained neglecting the electron–electron inter-
+where u(r) is  a two body pseudopotential of the double                       action.  As  mentioned in  the  introduction,  the  Hamilto-
+Yukawa form12,13.                                                             nian
+  Single particle states used to build the determinant are
+chosen as the eigenstates of the Hamiltonian in absence of                                           N∑  P 2i       N∑
+Coulomb  interaction,  coinciding  also  with  Hartree-Fock                                 H0 =         2m +λ          [pyiσxi  −pxiσyi ]            (25)
+single particle solutions, written in Eq.  (2)                                                      i=1             i=1
+                              [                      ]                        can be diagonalized by the single particle wave functions
+          φk,±(r,α,β) =         ±αky +ikx|k|      +β   eik·r,       (21)      (21).  The analytical solution toN  fermions only subject
+where α  and β  are  respectively  the  up  and  down  spin                   to Rashba interaction is therefore a N ×N  Slater deter-
+components  with  respect to  the z  axis.  These  are pairs                  minant  of  these  single  particle  solutions.   For  a  given λ
+of wave functions which we will call quasi–up  (plus sign)                    value,  the  ground  state  has  a  well  deﬁned  polarization.
+and quasi–down  (minus sign) states.                                          As a test for our DMC we multiplied the exact wave func-
+  DMC  simulations  of  inﬁnite  systems  are  usually  per-                  tion by a Slater determinant in order to obtain a wrong
+formed  in  close  shell  conﬁgurations  in  order  to  obtain                state with the same nodes as the real ground state.  Our
+a  real  wave  function  and  to  reduce  the  ﬁnite  size  ef-               algorithm  indeed  proved  to  be  able  to  project  out  the
+fects  mainly  due  to  the  kinetic  energy.     This  makes                 ground state obtaining the analytical result within error-
+it  possible  to  apply  the  ﬁxed  node  approximation  in                   bars.
+order  to  obtain  a  state  with  the  same  symmetry  as                       In this work we make use of the dimensionless param-
+ψT .   In  our  case  the  trial  wave  function  cannot  be  re-             eter rs =r0/a0, deﬁned as a function of the Bohr radius
+duced  to  a  real  form  because  of  the  phase  change  in-                a0 = ℏ2/me2 and the radius containing only one particle
+duced by spin rotation.  Therefore we employ the ﬁxed–                        on  average V/N  = πr20.   Energies  are  given  in  units  of
+phase  approximation15,16,17,18,19,20.     For  any  complex                  Rydberg/electron (1 Ry =e2/2a0) and the Hamiltonian
+wave function it is always possible to factorize the mod-                     of Eq.  (10) in these units is
+ulus in the following way                                                                        N∑ [−∇2i                               ]
+               ψT (R,S) = |ψT (R,S)|eiθT (R,S).              (22)                        H =            r2s    − 2iλrs  (∂yiσxi  −∂xiσyi )+       (26)
+                                                                                                i=1
+Using  ﬁxed  node  approximation means  ﬁnding  the  low-                                                   2e2   N∑       1
+est   energy   state φ(R)   whose   product   with   the   (in                                               rs       |ri − rj| +Vback,       (27)
+this  case  real)  trial  wave  function  is  positively  deﬁned                                                 i<j
+φ(R)ψ∗T (R) =φ(R)ψT (R)> 0.  In our case this product                         whereVback contains the eﬀects of the charge background.
+does  not  have  a  deﬁned  sign  and  cannot  be  used  as  a                   The main numerical results presented in this work con-
+sampling density:
+       φ(R,S)ψ∗T (R,S) =                                                      cern  the  ground  state  energies  of  the  two–dimensional
+                                                                              electron  gas  with  Coulomb  and  Rashba  interaction  at
+       |φ(R,S)||ψT (R,S)| exp[i(θ(R,S) −θT (R,S))].(23)                       diﬀerent  densities  (expressed  in  terms  of  the rs  param-
+In  the  ﬁxed  phase  approximation  the  problem  is  over-                  eter),  diﬀerent  values  of  the  intensity λ  of  the  Rashba
+come assuming                                                                 interaction and diﬀerent polarizations deﬁned as
+
+                exp[i(θ(R,S) −θT (R,S))] = 1,              (24)                                          ξ = N+ −N−
+which  corresponds  to  ﬁnding  a  solution  with  the  same                                                       N   ,                             (28)
+phase  as  the  trial  wave  function.   Under  this  assump-                 where N−  and N+  are  the  numbers  of  electrons  in  the
+tion Eq.  (23) becomes positive deﬁnite and the sampled                       quasi–down  and  quasi–up  spin  states  respectively,  and
+distribution will only depend on the wave functions mod-                      the  total  number  of  electrons  in  the  simulation  is  ﬁxed
+ulus.                                                                         to N  = 58.  All the values obtained for the ground state
+  In order to calculate the ground state energy at diﬀer-                     energies as a function of rs, λ and ξ  are reported in the
+ent polarizations and to  reduce ﬁnite  size eﬀects,  Twist                   appendix, where the DMC and the Hartree–Fock results
+Averaged  Boundary  Conditions  (TABC)  have  been  in-                       are compared.
+troduced in the algorithm15,21.  As shown in the electron                        In  particular  the rs  values  1,  5,  10  and  20  were  cho-
+gas without spin–orbit interactions, this allows to obtain                    sen  and,  for  each  density,  calculations  were  performed
+good results  without  the  need  to  use  a  very  large  num-               at  diﬀerent λ  values  of  ground  state  energy  as  a  func-
+ber of electrons, giving therefore a great improvement in                     tion  of  quasi-up  -  quasi-down  occupation  numbers,  the
+terms of the computational time required.                                     total  number  of  electrons  in  our  simulation  being  ﬁxed
+                                                                                                                                                            5
+
+to N  = 58.  Coulomb interaction was  treated by  means
+of the Ewald sums22.  As a comparison, besides DMC re-                                 0.75
+sults, we also give Hartree-Fock energies, which are given,
+in  this  case,  by  the  following  analytic  form  for  inﬁnite                       0.5
+systems:
+                                       [                                               0.25
+           E                         2   (λ −  2                                          0
+           N  = (1 −ξ2)r2s       + 2√r3s        π )(1 +ξ)3/2
+                                             ]                                        -0.25
+                  − (λ +  2π )(1 −ξ)3/2        .                            (29)        -0.5
+
+                                                                                      -0.75
+where ξ  was deﬁned in (28).
+                                                                                         -1 -1         -0.75        -0.5        -0.25          0           0.25         0.5         0.75
+                                                                                                                    Polarization
+
+
+
+     1.75                                                                        FIG.  2:   (color  online)  Energy  values  obtained  at  rs   =  1
+      1.5                                                                        for  three  diﬀerent  λ  values,  respectively  0.1  (triangles),  0.2
+     1.25                                                                        (squares)  and  0.5  (circles).    The  arrows  indicate  the  point
+                                                                                 of  minimum  energy  for  each  λ.   For  increasing  λ  the  energy
+        1                                                                        minimum shifts to larger (in modulus) polarization.
+
+     0.75
+
+      0.5                                                                        depends on the intensity of the spin-orbit interaction, in-
+
+     0.25                                                                        creasing in module with largerλ.  Calculations have been
+        0                                                                        performed at diﬀerentrs  values, corresponding to diﬀer-
+     -0.25                                                                       ent  densities.  The  onset  of  polarization occurs  at  lower
+                                                                                 and lower strengths of the  Rashba interaction when the
+      -0.5-0.75           -0.5           -0.25             0              0.25            0.5            0.75density is decreased.  This is an eﬀect of the Rashba in-
+                                  Polarization                                   teraction dependence  on the  momentum.  In the  Hamil-
+                                                                                 tonian of Eq.  (27) the 1/rs prefactors for the interaction
+                                                                                 terms,  compared  to  the  1/r2s  of  the  kinetic  energy  let
+FIG.  1:  (color  online)  Energy  values  at  rs  =  1  λ  =  0.1  re-          interactions  become  more  eﬃcient  at  high rs  (low  den-
+spectively obtained with DMC (triangles), HF (squares) and                       sity) compared to the kinetic term.  While at high density
+without Coulomb interaction (circles).                                           the  system  will  look  less  interacting,  and  therefore  also
+                                                                                 less  polarized,  at  larger  values  of rs  the  system  will  be
+   DMC results at non zero polarization are obtained by                          more sensitive to  the  the  spin-orbit interaction and will
+projecting  out of  a  trial wave  function ψT  whose  Slater                    be more polarized also for smallerλ.
+determinant contains diﬀerent numbers ofquasi−up and                                At  lower  densities  correlations  among  electrons  play
+quasi −down  spin  states.   The  approach  is  apparently                       a major role.  In Fig.  1  and 3  DMC energies are shown
+similar to what is commonly done for the electron gas in                         together with the corresponding results from HF approxi-
+absence  of  spin-orbit  interaction.   However,  in  this  case                 mation.  We see a worsening agreement whenrs increases.
+the Hamiltonian does not commute with thez spin com-                             This must be due to the fact that HF approximation does
+ponent.   The  choice  of  the  quasi–up,  quasi–down  basis                     not  take  correlations  into  account,  causing  a  larger  de-
+was  made  by  comparison  with  the  results  obtained  us-                     viation when the N-electrons wave function becomes less
+ing the standard spin–up and spin–down basis.  The lat-                          similar to a Slater determinant.
+ter consistently gives higher values of the energy for the                          In Fig.  4 energies for the 2D electron gas from Ref.23
+ground state polarization.  Results in absence of Coulomb                        are  compared  with  ground  state  results  in  presence  of
+interaction  predict  spin  state  polarization  as  a  conse-                   spin-orbit  interaction  with  ﬁxed  strength λ  =  0.1.   In
+quence  of  a  two  band  dispersion  law.    A  very  similar                   presence of Rashba interaction ground states have a dif-
+behavior  for  the  energy  as  a  function  of  polarization  is                ferent  structure  and  their  polarization  varies  with  the
+found in our results (see Fig.  1 ).  This suggests the exis-                    density.  However the ground state energy is always lower
+tence of an analogous two band structure also in presence                        than in absence  of spin-orbit interaction over the  whole
+of Coulomb interaction as experimentally proved by the                           density range.
+Shubnikov-De Haas oscillations.                                                     In Fig.  5 the pair correlation functiong(r) decomposed
+   In Fig.  2  energies at diﬀerent λ  are shown as  a func-                     into  triplet  and  singlet  components  is  reported.  Triplet
+tion of the polarizationξ.  As expected, the polarization                        and singlet components were obtained collecting the fol-
+                                                                                                                                                                   6
+
+                                                                                     The  results  show  a  tendency  for  the  triplet  and  singlet
+      0.05                                                                           ﬁrst  peaks  to  become  smaller  and  closer  to  eachother
+                                                                                     when  spin-orbit  interaction  is  switched  on.    This  sug-
+                                                                                     gests a decrease in the antiferromagnetic character of the
+        0                                                                            electrons, probably due to the induced spin polarization.
+
+
+     -0.05
+
+                                                                                              2
+      -0.1
+
+
+     -0.15                                                                                  1.5
+
+
+
+      -0.2 -1         -0.75        -0.5        -0.25          0           0.25         0.5         0.751
+                                    Polarization
+
+
+                                                                                            0.5
+FIG. 3:  (color online) Energy values at rs = 10 λ = 0.05 as in
+the  ﬁgure  above.  DMC  results  are  represented  by  triangles,
+HF by squares and results in absence of Coulomb interaction                                   0
+by circles.                                                                                    0              1              2              3              4              5              6              7
+                                                                                                                             r (r0)
+
+
+
+  0.03                                                                               FIG.  5:  (color  online)  Pair  correlation  function  g(r)  decom-
+                                                                                     posed  into singlet  (circles)  and  triplet  (squares)  channels for
+                                                                                     rs  =  5  with  (closed  symbols)  and  without  (open  symbols)
+                                                                                     spin-orbit  interaction.  For  better  comparison  the  curves  are
+  0.02                                                                               all normalized to give g(r) → 1 for r → ∞
+
+
+
+
+
+  0.01
+                                                                                                            IV.     CONCLUSIONS
+
+                                                                                        We  have  implemented  a  DMC  algorithm  for  treating
+     00                            5                          10                          15                         20Rashba  spin-orbit  interaction  in  the  electron  gas.   We
+                                         rs                                          have calculated the equation of state of 2D electron gas
+                                                                                     in the presence of Rashba interaction.  We computed the
+                                                                                     energy  per  particle  as  a  function  of  the  strength λ  of
+FIG. 4:  Diﬀerence between energies without and in presence                          the Rashba potential, rs  and the polarizationξ  showing
+of Rashba interaction (λ = 1).  Data were taken from23.                              system polarization and comparing the  results  with  an-
+                                                                                     alytical HF  results.  Our work not only gives results  for
+                                                                                     the 2D electron gas, but also provides a good test for the
+lowing quantities:                                                                   algorithm, opening  new  possibilities  for  implementation
+                                         ⟨ψT |δ(rij −r)|ψT ⟩                         on  other  systems,  in  particular  quantum  dots  or  quan-
+                     gc(r) =N∑                  ⟨ψT |ψT ⟩                (30)        tum wires involving both the Rashba and the Dresselhaus
+                                    i<j                                              potential24.  A similar treatment can also be extended to
+                                ⟨ψT |δ(rij −r)σi · σj|ψT ⟩                           ﬁnite systems such as atoms and molecules.
+           gσ(r) =N∑                        ⟨ψT |ψT ⟩                      (31)
+                          i<j
+where N  is a normalization factor, and composing them                                                V.     ACKNOWLEDGMENTS
+according to the triplet and singlet spin projectors15:
+                                                                                        This  work  was  partially  supported  by  INFM.  Com-
+                      gS=0(r) =  14 [gc(r) −gσ(r)]                 (32)              puter calculations were performed on the WIGLAF clus-
+                                                                                     ter  of  the  Department  of  Physics,  University  of  Trento,
+                   gS=1(r) =  1                                                      on  the  BEN  cluster  at  ECT*  in  Trento,  and  also  using
+                                   4[3gc(r) +gσ(r)].                 (33)            CINECA resources.
+                                                                                                                                                               7
+
+
+
+
+
+
+
+ ∗  Electronic address:  ambrosetti@science.unitn.it                                  Rev. C 68, 024308 (2003).
+ †  Electronic address:  pederiva@science.unitn.it                                 15  S. Gandolﬁ, A. Y. Illarionov,  K. E. Schmidt, F. Pederiva,
+ ‡  Electronic address:  lipparin@science.unitn.it                                    and S. Fantoni (2009), arXiv:0903.2610  [nucl-th].
+ §  Electronic address:  gandolﬁ@sissa.it                                          16  F. Bolton, Phys. Rev. B 54, 4780 (1996).
+ 1  J. Nitta, T. Akazaki, and H. Takayanagi, Phys. Rev. Lett.                      17  L.  Colletti,  F. Pederiva,  E. Lipparini,  and  C.  J.  Umrigar,
+   78, 1335 (1997).                                                                   Eur. Phys. J. B 27, 385 (2002).
+ 2  G. Engels, J. Lange, T. Schrapers, and H. Luth, Phys. Rev.                     18  S.  Gandolﬁ,  F.  Pederiva,  S.  Fantoni,  and  K.  E.  Schmidt,
+   B 55, R1958 (1996).                                                                Phys. Rev. Lett. 98, 102503 (2007).
+ 3  M.  Kohda,  T.  Nihei,  and  J.  Nitta,  Physica  E  40,  1194                 19  S.  Gandolﬁ,  F.  Pederiva,  S.  Fantoni,  and  K.  E.  Schmidt,
+   (2008).                                                                            Phys. Rev. Lett. 99, 022507 (2007).
+ 4  E. Rashba, Phys. Rev. B 70, 201309 (2004).                                     20  S. Gandolﬁ, A. Y. Illarionov, S. Fantoni, F. Pederiva, and
+ 5  S. Datta and B. Das, Appl. Phys. Lett. 56, 665 (1990).                            K. E. Schmidt, Phys. Rev. Lett. 101, 132501 (2008).
+ 6  E.  Lipparini,  Modern  Many  Particle  Physics,  2nd  edition                 21  C.  Lin,  F.  H.  Zhong,  and  D.  M.  Ceperley,  Phys.  Rev.  E
+   (World Scientiﬁc, Singapore, 2008).                                                64, 016702 (2001).
+ 7  L.  Aleiner  and  V.  Fal’ko,  Phys.  Rev.  Lett.  87,  256801                 22  Y. Xiao, M. F. Thorpe, and J. B. Parkinson, Phys. Rev. B
+   (2001).                                                                            59, 277 (1999).
+ 8  L.  S.  M.  Valin-Rodriguez,  A.  Puente  and  E.  Lipparini,                  23  C. Attaccalite, S. Moroni, P. Gori-Giorgi, and G. Bachelet,
+   Phys. Rev. B 66, 165302 (2002).                                                    Phys. Rev. Lett. 88, 256601 (2002).
+ 9  A. Emperador,  E. Lipparini,  and  F. Pederiva,  Phys. Rev.                    24  G. Dresselhaus, Phys. Rev. 100, 580 (1955).
+   B 70, 125302 (2004).
+10  R. S. R.C. Grimm, J. Comp. Phys 7, 134 (1971).
+11  D.  Ceperley  and  M.  Kalos,  Monte  Carlo  Methods  in  Sta-
+   tistical  Physics,  2nd  edition  (Springer,  Berlin,  1979),  p.                     APPENDIX  A:  TABLES  WITH  RESULTS
+
+   145.
+12  D. Ceperley, Phys. Rev. B 18, 3126 (1978).                                        In  the  following  tables  the  Diﬀusion  Monte  Carlo  re-
+13  B.  Tanatar  and  D.  M.  Ceperley,  Phys.  Rev.  B  39,  5005                 sults  are reported together  with corresponding Hartree-
+   (1989).                                                                         Fock  energies  and  results  for  the  system  without  the
+14  A. Sarsa, S. Fantoni, K. E. Schmidt, and F. Pederiva, Phys.                    Coulomb interaction with the Rashba interaction only.
+                                                                                                                                                                                  8
+
+
+TABLE I: Energies of the system at rs = 1 and λ = 0.1, 0.2,
+and 0.5 for various polarizations ξ as deﬁned in Eq.  (28).  The
+DMC result  is computed with Coulomb  and Rashba interac-
+tion, ERashba  is the energy given by the Rashba Hamiltonian
+(25),  and  in  the  last  column  the  Hartree–Fock  result  is  re-
+ported.  All the energies are expressed in Ry.
+
+                                      λ = 0.1
+                 ξ      N−  N+        EDMC    ERashba   EHF
+              0.690     9     49     0.243(4)      1.67      0.244
+              0.414    17    41     -0.128(3)     1.29      0.009
+              0.276    21    37     -0.259(3)     1.15     -0.081
+              0.138    25    33     -0.354(2)     1.06     -0.151
+              0.069    27    31     -0.388(4)    1.024    -0.178
+                0.0      29    29   -0.414(3)     1.00     -0.200
+              -0.069   31    27     -0.427(4)    0.985    -0.217
+              -0.138   33    25     -0.432(3)     0.98     -0.229
+              -0.207   35    23     -0.428(3)    0.984    -0.235
+              -0.276   37    21     -0.416(5)    0.998    -0.237
+              -0.414   41    17     -0.360(4)     1.06     -0.223
+              -0.690   49     9     -0.136(4)     1.29     -0.137
+                                      λ = 0.2
+                 ξ      N−  N+        EDMC    ERashba   EHF
+              0.690     9     49     0.437(4)      1.86      0.435
+              0.414    17    41     -0.008(4)     1.40      0.125
+              0.276    21    37     -0.184(5)     1.23     -0.022
+              0.138    25    33     -0.306(5)      1.1      -0.112
+                0.0      29    29   -0.411(4)     1.00     -0.200
+              -0.138   33    25     -0.469(3)     0.94     -0.268
+              -0.276   37    21     -0.514(5)     0.92     -0.314
+              -0.414   41    17     -0.474(5)     0.94     -0.340
+              -0.690   49     9     -0.322(4)     1.09     -0.328
+                                      λ = 0.5
+                 ξ      N−  N+        EDMC    ERashba   EHF
+              0.690     9     49     1.013(7)      2.43      1.008
+              0.276    21    37      0.053(6)      1.47      0.230
+                0.0      29    29   -0.410(6)     1.00     -0.200
+              -0.207   35    23     -0.660(3)     0.75     -0.469
+              -0.414   41    17     -0.821(5)     0.59     -0.688
+              -0.690   49     9     -0.888(8)     0.52     -0.900
+                -1.0     58     0   -0.741(7)     0.67     -1.031
+                                                                                                                                                                           9
+
+
+TABLE  II:  Energies  of  the  system  at  rs  =  5  and  λ  =  0.02,
+and 0.1 for various polarizations ξ as deﬁned in Eq.  (28).  The
+DMC result  is computed with Coulomb  and Rashba interac-
+tion, ERashba  is the energy given by the Rashba Hamiltonian
+(25),  and  in  the  last  column  the  Hartree–Fock  result  is  re-
+ported.  All the energies are expressed in Ry.
+                                   λ = 0.02
+               ξ      N−  N+        EDMC     ERashba    EHF
+            0.690     9     49   -0.2719(5)   0.0667   -0.2178
+            0.414    17    41    -0.2861(5)   0.0515   -0.2042
+            0.138    25    33    -0.2947(5)   0.0423   -0.1995
+              0.0      29    29  -0.2971(5)   0.0400   -0.2001
+            -0.138   33    25    -0.2978(4)   0.0392   -0.2026
+            -0.414   41    17    -0.2951(5)   0.0422   -0.2125
+            -0.690   49     9    -0.2867(4)   0.0514   -0.2330
+             -1.0     58     0   -0.2748(5)   0.0693   -0.2702
+                                    λ = 0.1
+               ξ      N−  N+        EDMC     ERashba    EHF
+            0.690     9     49   -0.2403(5)   0.0972   -0.1872
+            0.414    17    41    -0.2668(4)   0.0701   -0.1856
+            0.138    25    33    -0.2879(4)   0.0486   -0.1932
+              0.0      29    29  -0.2964(4)   0.0400   -0.2001
+            -0.138   33    25    -0.3033(3)   0.0330   -0.2088
+            -0.414   41    17    -0.3127(3)   0.0236   -0.2321
+            -0.690   49     9    -0.3155(5)   0.0209   -0.2635
+             -1.0     58     0   -0.3099(5)   0.0267   -0.3129
+                                                                                                                                                                         10
+
+
+TABLE III: Energies of the system at rs = 10 and λ = 0.02,
+0.05 and 0.1 for various polarizations ξ as deﬁned in Eq.  (28).
+The DMC result is computed with  Coulomb  and  Rashba in-
+teraction, ERashba  is the energy given by the Rashba Hamil-
+tonian  (25),  and  in  the  last  column  the  Hartree–Fock  result
+is reported.  All the energies are expressed in Ry.
+                                   λ = 0.02
+               ξ      N−  N+        EDMC     ERashba    EHF
+            0.690     9     49   -0.1621(5)   0.0186   -0.1236
+            0.414    17    41    -0.1660(2)   0.0140   -0.1138
+            0.138    25    33    -0.1688(3)   0.0110   -0.1099
+              0.0      29    29  -0.1694(2)   0.0100   -0.1100
+            -0.138   33    25    -0.1698(2)   0.0094   -0.1149
+            -0.414   41    17    -0.1700(2)   0.0094   -0.1184
+            -0.690   49     9    -0.1699(2)   0.0109   -0.1313
+             -1.0     58     0   -0.1684(3)   0.0147   -0.1551
+                                   λ = 0.05
+               ξ      N−  N+        EDMC     ERashba    EHF
+            0.690     9     49   -0.1561(4)   0.0243   -0.1179
+            0.414    17    41    -0.1625(3)   0.0175   -0.1103
+            0.138    25    33    -0.1669(3)   0.0122   -0.1088
+              0.0      29    29  -0.1690(2)   0.0100   -0.1100
+            -0.138   33    25    -0.1714(2)   0.0082   -0.1127
+            -0.414   41    17    -0.1736(2)   0.0059   -0.1219
+            -0.690   49     9    -0.1746(2)   0.0052   -0.1370
+             -1.0     58     0   -0.1742(2)   0.0067   -0.1631
+                                    λ = 0.1
+               ξ      N−  N+        EDMC     ERashba    EHF
+            0.690     9     49   -0.1459(4)   0.0338   -0.1084
+            0.414    17    41    -0.1565(3)   0.0233   -0.1045
+            0.138    25    33    -0.1656(3)   0.0141   -0.1068
+              0.0      29    29  -0.1696(2)   0.0100   -0.1100
+            -0.138   33    25    -0.1733(2)   0.0063   -0.1146
+            -0.414   41    17    -0.1792(2)   0.0001   -0.1277
+            -0.690   49     9    -0.1837(2)   -0.0043   -0.1465
+             -1.0     58     0   -0.1861(2)   -0.0067   -0.1764
+                                                                                                                                                                         11
+
+
+TABLE IV: Energies of the system at rs = 20 and λ = 0.01,
+0.02 and 0.1 for various polarizations ξ as deﬁned in Eq.  (28).
+The DMC result is computed with  Coulomb  and  Rashba in-
+teraction, ERashba  is the energy given by the Rashba Hamil-
+tonian  (25),  and  in  the  last  column  the  Hartree–Fock  result
+is reported.  All the energies are expressed in Ry.
+                                   λ = 0.01
+               ξ      N−  N+        EDMC     ERashba    EHF
+            0.690     9     49   -0.0901(3)   0.0046   -0.0665
+            0.414    17    41    -0.0912(2)   0.0035   -0.0604
+            0.138    25    33    -0.0919(2)   0.0027   -0.0577
+              0.0      29    29  -0.0921(2)   0.0025   -0.0575
+            -0.138   33    25    -0.0923(2)   0.0024   -0.0581
+            -0.414   41    17    -0.0923(3)   0.0023   -0.0616
+            -0.690   49     9    -0.0920(3)   0.0017   -0.0684
+             -1.0     58     0   -0.0912(4)   0.0037   -0.0812
+                                   λ = 0.02
+               ξ      N−  N+        EDMC     ERashba    EHF
+            0.690     9     49   -0.0892(2)   0.0056   -0.0655
+            0.414    17    41    -0.0906(2)   0.0041   -0.0598
+            0.138    25    33    -0.0918(3)   0.0029   -0.0575
+              0.0      29    29  -0.0922(2)   0.0025   -0.0575
+            -0.138   33    25    -0.0924(2)   0.0022   -0.0583
+            -0.414   41    17    -0.0928(2)   0.0018   -0.0622
+            -0.690   49     9    -0.0928(3)   0.0018   -0.0693
+             -1.0     58     0   -0.0924(5)   0.0023   -0.0825
+                                    λ = 0.1
+               ξ      N−  N+        EDMC     ERashba    EHF
+            0.690     9     49   -0.0811(3)   0.0132   -0.0579
+            0.414    17    41    -0.0856(2)   0.0087   -0.0552
+              0.0      29    29  -0.0918(2)   0.0045   -0.0560
+            -0.138   33    25    -0.0937(2)   0.0006   -0.0599
+            -0.414   41    17    -0.0972(2)   -0.0029   -0.0668
+            -0.690   49     9    -0.1001(2)   -0.0058   -0.0770
+             -1.0     58     0   -0.1026(2)   -0.0083   -0.0932

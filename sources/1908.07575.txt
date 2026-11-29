@@ -1,0 +1,740 @@
+    Sparse sampling approach to eﬃcient ab  initio calculations at ﬁnite temperature
+
+      Jia Li,1 Markus Wallerberger,1 Naoya Chikano,2 Chia-Nan Yeh,1 Emanuel Gull,1, 3 and Hiroshi Shinaoka2
+                           1Department  of  Physics,  University  of  Michigan,  Ann  Arbor,  MI  48109,  USA
+                               2Department  of  Physics,  Saitama  University,  Saitama  338-8570,  Japan
+           3Center for Computational Quantum Physics,  The Flatiron Institute,  New York,  New York,  10010,  USA
+
+                  Eﬃcient ab initio calculations of correlated materials at ﬁnite temperature require compact repre-
+                sentations of the Green’s functions both in imaginary time and Matsubara frequency.  In this paper,
+                we introduce a general procedure which generates sparse sampling points in time and frequency from
+                compact orthogonal basis representations, such as Chebyshev polynomials and intermediate repre-
+                sentation (IR) basis functions.  These sampling points accurately resolve the information contained
+                in the Green’s function,  and eﬃcient transforms between diﬀerent representations are formulated
+                with  minimal  loss  of  information.   As  a  demonstration,  we  apply  the  sparse  sampling  scheme  to
+                diagrammatic GW  and GF2 calculations of a hydrogen chain, of noble gas atoms and of a silicon
+                crystal.
+
+
+                    I.    INTRODUCTION                                       and spline interpolations [28] have been proposed, as well
+                                                                             as high frequency tail expansions [54–56].
+  The ﬁnite temperature Green’s function formalism [1–                         Green’s  function  representations,  in  addition  to  be-
+4]  is  a  standard  approach  to  study  equilibrium  proper-               ing  compact,  also  need  to  enable  eﬃcient  calculations.
+ties  of  correlated  quantum  systems  at  ﬁnite  tempera-                  The two main stages in most methods are the evaluation
+ture.   Many-body  theories,  approximations,  and  meth-                    of self-energy diagrams (usually best done in imaginary
+ods  based  on  this  formalism  are  widely  used  in  con-                 time,  as the interaction is instantaneous) and the solu-
+densed  matter  physics,  quantum  chemistry,  and  mate-                    tion of the Dyson equation (usually best done in Matsub-
+rial science.  Applications to low-energy eﬀective model                     ara space, where the equation is diagonal in frequency).
+Hamiltonians include lattice Monte Carlo [5], dynamical                      Some  of  the  representations  mentioned  above  are  only
+mean-ﬁeld theory [6] with its cluster [7], multi-orbital ex-                 compact  in  either  time  or  frequency,  and  transforming
+tensions [8, 9], and diagrammatic extensions [10–12], and                    between  those  domains  is  expensive  or  involves  a  loss
+diagrammatic or continuous-time quantum Monte Carlo                          of accuracy.  Others, such as the orthogonal polynomial
+methods  [13,  14].   In  the  context  of  ab  initio  calcula-             bases, can eﬃciently and accurately be transformed be-
+tions of correlated materials, examples include the GW                       tween  coeﬃcients  and  imaginary  time  sampling  points,
+method [15–23], the self-consistent second order approx-                     but frequency transforms result in a loss of compactness.
+imation (GF2) [24–31], variants of the dynamical mean
+ﬁeld  theory  [8,  32–36],  and  the  self-energy  embedding                   It is therefore natural to ask if there is a set of ‘sparse’
+theory [37–43].                                                              sampling  points  in  both  frequency  and  time  such  that,
+  The fundamental object of these theories are numeri-                       if the Green’s function is evaluated on these points, one
+cally computed one- and two-particle Green’s functions                       may reconstruct the continuous Green’s functions in both
+and  derived  quantities  such  as  self-energies  and  vertex               time and frequency to high precision. This will then allow
+functions.  These quantities are known on a ﬁnite Mat-                       to perform diagram calculations in time, Dyson equation
+subara frequency or imaginary time grid.                                     solutions  in  frequency,  and  transformations  in  between
+  In  ab  initio  calculations,  the  diﬀerence  between  the                with minimal loss of accuracy.
+scales  of  the  bare  Hamiltonian  (which  sets  a  frequency                 This paper presents such a compact representation in
+range),  temperature  (which  dictates  the  frequency  res-                 both time and frequency by proposing a sparse sampling
+olution),  and  the  energy  scales  for  competing  quantum                 scheme for ﬁnite temperature Green’s functions.  We il-
+phenomena spans many orders of magnitude.  As a conse-                       lustrate the scheme at the example of Chebyshev [47] and
+quence, a naive representation of the Green’s function re-                   IR basis functions [49].  Our method aims to accurately
+quires an imaginary-time grid too large to store in mem-                     resolve  all  the  information  contained  within  ﬁnite  tem-
+ory,  and  solving  equations  such  as  the  Dyson  equation                perature Green’s functions in a compact set of sampling
+to  the  required  accuracy  becomes  prohibitively  expen-                  points, and enables eﬃcient and accurate transforms be-
+sive.  This issue becomes even more pronounced for two-                      tween imaginary time and Matsubara frequency.
+particle response functions, which are generically a func-
+tion of multiple time and orbital indices.                                     The paper will proceed as follows.  In Sec. II we will in-
+  Compact representations of Green’s functions are cru-                      troduce and derive the sparse sampling method.  Sec. III
+cial to address this problem.  Representations based on                      will  discuss  the  application  to  low-order  diagrammatic
+power  meshes  [44,  45],  Legendre  polynomials  [27,  46],                 methods such as GW  and GF2.  Sec. IV will show appli-
+Chebyshev polynomials [47, 48], intermediate numerical                       cations to well-known systems in order to illustrate the
+representations  (IR)  [49–51],  quadrature  rules  [52,  53],               power of the method.
+                                                                                                                                                       2
+
+          II.    SPARSE SAMPLING METHOD
+
+          A.    General description and notation
+
+  The main object of this paper is the Green’s function
+Gα,  which  we  assume  is  expanded  into  a  compact  rep-
+resentation  in  terms  of N  basis  functions,  such  that  in
+imaginary time and Matsubara frequencies
+
+                                N−1∑
+                    Gα(τ) =           GαlFαl  (τ),                       (1)   FIG. 1.  Schematic illustration of relations between diﬀerent
+                                 l=0                                           representations.  Solid lines denote transformations between
+                                N−1∑                                           the basis representation coeﬃcients Gαl  (center) and Green’s
+                 ˆGα(iωαn) =          Gαl  ˆFαl  (iωαn)                    (2) functions evaluated at imaginary time or frequency sampling
+                                 l=0                                           points  via  transformation  matrices.   Dashed  lines  represent
+                                ∫ β                                            basis  expansions  of Gαl   to  arbitrary  imaginary  time  or  fre-
+                 ˆFαl  (iωαn) =                     nτ,                (3)     quency points.
+                                  0 dτFαl  (τ)eiωα
+where Gαl   are  expansion  coeﬃcients, Fαl  (τ)  imaginary                    This procedure only requires evaluating the Green’s func-
+time  basis  functions  with  Fourier  transform   ˆFαl  (iωαn)                tion onN sampling points, and linear transforms between
+(the  ‘hat’  denoting  frequency  representations), ωαn   =                    the time or frequency domain and the basis representa-
+π(2n +δα,F )/β  Matsubara  frequencies,  and α  denotes                        tionGαl  become invertible. Gαl  can thus serve as a proxy
+the statistics (F for fermions and B for bosons).                              to transform between imaginary time and frequency sam-
+  In the Chebyshev representation [47]                                         pling points, as well as evaluation at arbitraryτ  andiωn
+                                                                               values, as illustrated in Fig. 1.
+                         Fαl  (τ)≡Tl[x(τ)],                          (4)          For M > N  (more sampling points than basis coeﬃ-
+where Tl(x) are Chebyshev polynomials of the ﬁrst kind                         cients), the inverses in Eqs. (6) and (7) are replaced by
+and x(τ) = 2τ/β− 1.  In the IR basis [51]                                      the corresponding pseudoinverses F+≡ (F†F)−1F†, and
+                                                                               the exact transform is replaced by a least squares ﬁtting
+                          Fαl  (τ)≡Uαl  (τ)                            (5)     procedure.
+                                                                                  In practical calculations, diﬀerent choices of basis func-
+where Uαl  (τ) depend on the statistics and a dimension-                       tions and sampling points lead to diﬀerently conditioned
+less parameter Λ =βωmax with a cutoﬀ frequency ωmax.                           equation  systems.   A  naive  choice  of  sampling  points,
+Appendix A summarizes notations for Chebyshev and IR.                          such  as  uniformly  distributed  time  or  frequency  grids,
+  To determineGαl  fromGα(τ), we choose a ﬁnite set of                         results in almost linearly dependent basis vectors and ill-
+M  sampling points  ¯τα0,..., ¯ταM−1∈ [0,β] (M ≥ N).  If                       conditioned transforms, which improve very slowly when
+{¯ταk}  are  chosen  such  that  the  discretized  basis  vectors              additional grid points are added. For an eﬃcient method,
+{Fα0 (¯ταk )},...,{FαN−1(¯ταk )} are linearly independent, the                 a  minimal  set  of  sampling  points  that  generates  well-
+exact values of Gαl  can be computed (transformed) from                        conditioned  transformation  matrices  is  desired  in  order
+sampled values of Gα(τ).  Similarly, if a subset of Mat-                       to minimize the number of function evaluations and the
+subara  frequencies{i¯ωαk}  is  chosen  such  that  the  basis                 loss of accuracy during transforms.
+functions are linearly independent, Gαl   can be obtained                         In  the  remainder  of  this  section,  we  show  that  such
+from  ˆGα(i¯ωαk ).                                                             a  set  with M  = N  can  be  generated  according  to  the
+  If as many sampling pointsM are chosen as imaginary                          distribution of the roots of the basis functions.
+time points N, these transformations are
+
+                           N−1∑                                                                B.    Imaginary time sampling
+                   Gαl  =       [F−1α  ]lkGα(¯ταk )                      (6)      Chebyshev.–  For  a  truncated  Chebyshev  basis  of  size
+                            k=0
+                           N−1∑                                                N, theN sampling points inτ are naturally given by the
+                        =       [ˆF−1α  ]lk ˆGα(i¯ωαk ),                   (7) roots of the (N + 1)-th basis function TN(τ) as
+                            k=0                                                                            (      (            ))
+where Fα and  ˆFα are N×N  matrices:                                                              ¯ταk ≡τ     cos   π 2k + 12N      ,                 (10)
+
+                        [Fα]kl =Fαl  (¯ταk )                            (8)    for k  =  0,...,N− 1  with  the  mapping τ(x)  = β(x +
+                        [ˆFα]kl =  ˆFαl  (i¯ωαk ).                          (9)1)/2. These sampling points lead to very well conditioned
+                                                                               transformation matrices due to the discrete orthogonality
+                                                                                                                                                    3
+
+of Chebyshev polynomials, and the condition number of
+Fα  (deﬁned  as‖Fα‖2‖F−1α ‖2)  takes  the  constant  value
+of√2.
+  IR basis.– For the IR basis withN basis functions and
+given β  and ωmax,  we choose the sampling points{¯ταk}
+to be the midpoints of the grid composed of the N− 1
+roots of the highest order basis functionUαN−1(τ) and the
+boundary points 0 andβ.  We choose not to use the roots
+of the next basis function UαN(τ) like in the Chebyshev
+case due to the fact that the IR basis is a numerical basis,
+and  thus  it  is  more  convenient  to  determine  sampling
+points from the available basis functions.
+
+                                                                             FIG. 2.     Distribution of sampling points and results trans-
+           C.    Matsubara frequency sampling                                formed from imaginary time (left panels) and Matsubara fre-
+                                                                             quency  (right  panels)  for  the  IR  basis  by  sparse  sampling.
+                                                                             We consider a model of a semicircular density of states of half
+  We  generate  sampling  points  in  Matsubara  frequen-                    width 1 atβ = 100 deﬁned in Eq. (11).  We takeωmax = 1 for
+cies following an algorithm similar to the imaginary time                    the IR basis. The sampling points are denoted by crosses. Top
+cases, with two additional considerations.  First, function                  row:  The  basis  functions  used  to  generate  sampling  points
+values should only be evaluated on the discrete Matsub-                      (l  =  33).   Bottom  row:   Comparison  of  the  reconstructed
+ara frequencies.  Second, fermionic and bosonic Matsub-                      Green’s function to exact results.
+ara  frequencies  have  to  be  treated  separately,  and  the
+zero bosonic frequency (which represents static physics)                     we conclude that by requiringN to be even (lmax odd) for
+has to be considered explicitly.                                             fermionic basis and odd (lmax even) for bosonic basis, the
+  Chebyshev.–In the Chebyshev representation, we follow                      number of sampling points is exactlyN, and the bosonic
+the  same  heuristics  as  in  the τ  sampling  by  ﬁnding  or               sampling points naturally include zero.
+approximating zeros of the next basis function  ˆTαN(iωαn)
+deﬁned in Matsubara frequency.
+  For fermions and even N, when continued to continu-                                       D.    Numerical demonstration
+ous Matsubara frequency space,  ˆT FN(iωαn) hasN roots on
+the  imaginary  axis  (−i∞,i∞).   We  take N  Matsubara                         The transformation deﬁned in Eqs. (6) and (7) is ex-
+frequencies closest to these roots as sampling points.                       act if the Green’s function is a linear combination of a
+  For bosons and odd N,  ˆT BN(iωαn) has N− 1 roots.  We                     ﬁnite  set  of  basis  functions  (1).   With  physical  Green’s
+deﬁne N− 1 sampling points as the Matsubara frequen-                         functions, this is seldom the case, and any ﬁnite expan-
+cies closest to the roots.  We take the zero bosonic fre-                    sion incurs a truncation error.  Fortunately, in both the
+quency iωBn  =  0  as  the  last  sampling  point.   The  zero               IR  and  the  Chebyshev  expansion,  the  truncation  error
+bosonic frequency, which corresponds to a constant oﬀ-                       is  controlled:   the  analyticity  of  the  ﬁnite-temperature
+set in τ  and often has to be treated separately, serves as                  Green’s function in (0,β) guarantees exponential conver-
+a natural complement.                                                        gence of the Chebyshev expansion, and the construction
+  The  requirement  that  even N   should  be  used  for                     of the IR basis from analytic continuation guarantees the
+fermions and odd N  for bosons is necessary because the                      same thing for the IR expansion [49].
+other cases (odd N  for fermions or even N  for bosons)                         To  demonstrate  the  behavior  of  the  sparse  sampling
+will not yield adequate number of sampling points due to                     scheme  when  applied  to  physical  Green’s  functions,  we
+the analytic structure of  ˆTαN(iωαn).  See Appendix B for a                 consider a model with semicircular density of states (full
+discussion.                                                                  bandwidth is 2) for the IR basis in Fig. 2:
+  IR  basis.–For the IR basis,  the procedure for getting                                                        √
+frequency sampling points is more empirical due to the                                               ρ(ω) =  2      1−ω2.                       (11)
+numerical nature of the basis function.  We partition all                                                      π
+Matsubara frequencies into contiguous groups such that                          As an example, the top left panel showsU F34 as a func-
+the highest order basis function  ˆUαlmax(iωαn) has the same                 tion  of  imaginary  time  (blue  lines)  and  illustrates  the
+sign  within  each  group  (lmax ≡ N− 1).   ˆUαlmax(iωαn)  is                N = 34 sampling points for the fermionic basis ofβ = 100
+either purely real (for evenlmax) or purely imaginary (for                   and ωmax = 1 (red crosses).  The sampling points cluster
+oddlmax).  We therefore use the sign of the corresponding                    near τ  =  0  and β,  where  this  basis  function  is  rapidly
+real  or  imaginary  part  as  the  sign  of  ˆUαlmax(iωαn).   The           oscillating.
+sampling pointsi¯ωαk are chosen to be those that maximize                       The  top  right  panel  of  Fig.  2  shows  the  distribution
+| ˆUαlmax(iωαn)| in each group.                                              of  the  Matsubara  frequency  sampling  points  generated
+  By checking the resulting sampling points numerically,                     for the same basis for N = 34.  The Fourier transformed
+                                                                                                                                                  4
+
+basis function  ˆU F33(iωn) (blue lines) exhibits N− 1 = 33                 strate the numerical stability and computational advan-
+sign changes, which deﬁne N  = 34 sampling points (red                      tage of the sparse sampling scheme.
+crosses).  The sampling points are distributed almost log-                     In  ab  initio  calculations of molecules,  a ﬁnite spatial
+arithmically, which allows us to capture all the features                   basis set is chosen for each atom.  Since the energy scale
+of  ˆU Flmax(iωn) from low to high frequency.                               ωmax in IR basis is only well deﬁned for Green’s functions
+  In  the  bottom  row  of  Fig.  2,  the  left  and  right  pan-           under orthogonal spatial orbitals, for better estimations
+els  illustrate  the  sampling  of G(τ)  and  ˆG(iωn),  respec-             ofωmax or Λ we perform canonical orthogonalizations [57]
+tively.  The sampling points capture relevant features of                   on the atomic orbitals for a chosen basis set in each sys-
+the Green’s function in both cases. We compare the inter-                   tem, and use the resulting orthogonal spatial basis in all
+polated and extrapolated results with the numerically ex-                   calculations.  The Hamiltonian reads
+act values.  For imaginary time, one can see agreement at                                                   ∑    ∑
+the level of∼ 10−12 in the whole interval of [0,β], which                      H =∑       hijc†iσcjσ + 12                   iσc†kσ′clσ′cjσ    (12)
+matches  the  singular  value  cutoﬀ  we  used  (10−12).For                           ijσ                   ijkl σσ′Vijklc†
+Matsubara  frequency,  the  coeﬃcients  obtained  by  the
+sparse sampling not only interpolate  ˆG(iωn) but also ex-                  where h is the single-particle Hamiltonian, and V  is the
+trapolate  it  precisely  beyond  the  highest  sampling  fre-              Coulomb integrals deﬁned on the orthogonalized orbitals.
+quency.                                                                        The self-consistency in GF2 andGW  is deﬁned by the
+                                                                            Dyson equation
+
+                     E.    Technical details                                           ˆG(iωFn) = [(iωFn +µ)I−F− ˆ˜Σ(iωFn)]−1.       (13)
+
+  In practical applications, it is advisable to precompute                  The  Fock  matrix F  = h + ΣHF  includes  the  frequency
+the sampling points and transformation matrices for the                     independent Hartree-Fock contribution
+basis  functions  employed,  to  avoid  unnecessary  evalua-                                    ΣHFij   = (2Vijkl−Vilkj)ρkl,                  (14)
+tions of  ˆTαl  (iωαn) and  ˆUαl  (iωαn).
+  The  irbasis  library  [51]  provides  numerical  data  of                where i,j,k,l are orbital indices.  GF2 approximates the
+the IR basis functions in the dimensionless form for se-                    frequency-dependent self-energy  ˜Σ as
+lected  values  of  Λ  from  Λ  =  10  up  to  Λ  =  107.   The
+numerical evaluation of the basis functions in Matsubara                                  ˜Σij(τ) =−Gkl(τ)Gqm(τ)Gnp(−τ)×
+frequency is also implemented.                                                                    ×Vikpq(2Vljmn−Vmjln),                (15)
+  The procedures we have presented are not unique, and
+we do not claim that they are optimal deﬁnitions of sam-                    while GW  approximates  ˜Σ as
+pling points.  One may design other choices with similar
+or, potentially, better numerical performance.  The num-                                       ˜Σij(τ) =−Glk(τ) ˜Wilkj(τ),                 (16)
+ber  of  sampling  points  may  also  exceed  the  basis  size
+N, as long as inversions in Eqs. (6) and (7) are replaced                   where  ˜W  =W−V  is the frequency-dependent part of the
+with a pseudoinverse, and the resulting transformations                     screened interaction W . W  is calculated by the random
+are well-conditioned.  Nevertheless, the algorithms intro-                  phase approximation (RPA) [58] as
+duced in this section provide a systematic and unambigu-
+ous way to obtain the minimum sets of sampling points                           ˆWijkl(iωBn ) =Vijkl +Vijpq ˆPqpsr(iωBn ) ˆWrskl(iωBn ),   (17)
+which  yield  well-conditioned  numerical  transforms  and
+high accuracy.  Appendix B includes numerical investiga-                    where the bare polarization is given by
+tions of the transformation matrices.
+                                                                                              Pijkl(τ) =−Gil(τ)Gjk(−τ).                (18)
+
+    III.    SPARSE SAMPLING APPROACH TO                                        At  self-consistency,  physical  properties  are  evaluated
+     SOLVING DIAGRAMMATIC EQUATIONS                                         from G and Σ.  For example,  density matrix ρ is given
+                                                                            by ρij  = Gji(0−)  =−Gji(β),  and  the  total  electronic
+  Self-consistent  second  order  Green’s  function  theory                 energy is
+(GF2) is a second order perturbation theory which renor-
+malizes  the  Green’s  function  [24–31].    Self-consistent                               E = Tr [ρH0] + 1
+GW  [15, 17, 21–23] further renormalizes the interaction.                                               ∑      2 Tr [ρΣHF]
+  GF2 and GW  calculations involve evaluations of dia-                                           +  1        Tr [ˆ˜Σ(iωFn) ˆG(iωFn)].            (19)
+grams inτ and solving convolution equations in Matsub-                                              2β    n
+ara frequencies.  Quantities such as the Green’s function
+and  the  screened  interaction  are  repeatedly  converted                    Fig.  3  illustrates  how  the  self-consistent  calculations
+back and forth between time and frequency.  These calcu-                    can  be  performed  by  sparse  sampling.   In  a  GF2  cal-
+lations therefore serve as a good test platform to demon-                   culation, we ﬁrst evaluate Green’s function at sampling
+                                                                                                                                                   5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.   Illustration of GF2 and GW  procedures using the sparse sampling scheme.  The red and blue lines denote GF2-only
+and GW -only steps, respectively.  Dashed arrows indicate evaluations that change the statistics of the representation.
+
+
+points  ¯τ Fk ,  and  construct  the  self-energy  ˜Σ(¯τ Fk )  follow-       energy mode exists in a bosonic quantity, in which case
+ing second-order approximation (15).  The self-energy is                     the IR basis function cannot describe the constant shift
+then transformed to the basis representation  ˜ΣFl  follow-                  in imaginary time [50].
+ing  Eq.  (6),  which  is  then  evaluated  on  the  frequency
+sampling points to get ˆ˜Σ(i¯ωFk ).  The Dyson equation (13)
+is solved for each i¯ωFk  to obtain  ˆG(i¯ωFk ).  We then trans-                                      IV.    RESULTS
+form the Green’s function to its basis representation GFl
+following Eq. (7).  The updated Green’s function in τ  is                                          A.    Hydrogen chain
+recovered by evaluating GFl  on sampling points ¯τ Fk .  The
+procedure is repeated using the updated Green’s function                        We ﬁrst apply our sparse sampling scheme to GF2 and
+until self-consistency, which corresponds to the inner loop                  GW  caculations  of  a  system  composed  of  10  hydrogen
+in Fig. 3.  We can see that the compact basis represen-                      atoms placed on a straight line with equal spacingr.  The
+tations GFl  and  ˜ΣFl  serve as proxies to convert back and                 hydrogen chain, due to its simplicity, serves as a bench-
+forth betweenτ  and frequency domains, all evaluated on                      mark  platform  for  testing  numerical  methods  of  corre-
+corresponding sampling points.                                               lated  electrons.   Reference  data  for  the  hydrogen  chain
+  While  all  quantities  involved  in  GF2  are  fermionic,                 were  carefully  compared  and  analyzed  in  Ref.  59  with
+in GW  we have to switch between fermionic quantities                        many methods including GF2 and GW .  It is therefore
+(G and Σ) and bosonic quantities (P  and W ).  This is                       convenient to use this system to analyze the sparse sam-
+achieved again by using compact basis representations as                     pling scheme.
+proxies:  when calculating the polarization P , we evalu-                       We  perform  GF2  and GW  calculations  for  H10  with
+ate GFl  on the bosonic sampling points ¯τ Bk  and assemble                  r = 1a0 and β = 1000Eh−1 (T∼ 315.8 K).  We use the
+P (¯τ Bk ) following Eq. (18).  We then carry out the calcu-                 minimal basis set STO-6g with only one 1s orbital per
+lation of  ˜W  on the frequency sampling points i¯ωBk , and                  atom.  Hartree-Fock calculations show that the diﬀerence
+obtain the compact basis representation  ˜W Bl  .  Finally we                between the highest and the lowest Hartree-Fock energy
+evaluate  ˜W Bl   back on the fermionic sampling points ¯τ Fk ,              levels  is  about  ∆E≈  5.76Eh  (∼  156 eV).   The  dimen-
+and  compute  self-energy  using  the GW  approximation                      sionless parameter for the IR basis can thus be estimated
+(16).  The rest of the procedure is identical to GF2.                        by taking Λ to bound the value β∆E≈ 5.76× 103.  We
+  Collective physical observables such as the total energy                   take Λ = 105 in all our calculations.
+and the density matrix can be evaluated accurately from                         Both  Chebyshev  and  IR  basis  functions  are  used  to-
+the compact basis representation of G and Σ.  Eﬃcient                        gether with the sparse sampling scheme.  To demonstrate
+evaluation of the density is beneﬁcial in calculations with                  convergence, we examine a series of calculations with dif-
+a ﬁxed number of electrons, where one has to adjust the                      ferent sizes of basis functions.  Typically we choose N  to
+chemical  potential  in  each  self-consistent  iteration  [25].             be an even number, which is then used as the size of the
+Appendix C discusses these technical aspects in detail.                      fermionic  basis.   For  corresponding  bosonic  basis  func-
+                                                                             tions  in GW ,  we  used  the  closest  odd  number N− 1
+  Note that since most basis functions, including Cheby-                     as  the  basis  size.   The  Python  library  irbasis  version
+shev and IR, cannot capture constant shifts in frequency                     2.0.0b1 [51] is used for calculating IR basis functions.
+(which correspond to a delta function atτ = 0), it is im-                       With  each  basis  of  ﬁxed  size N,  we  perform  self-
+portant that one only expands the frequency-dependent                        consistent GF2 andGW calculations following the proce-
+components such as  ˜Σ and  ˜W  using compact basis rep-                     dures described in the previous section.  The initial guess
+resentations.   One  also  needs  to  be  careful  when  zero-               of the Green’s function is constructed from Hartree-Fock
+                                                                                                                                                    6
+
+calculations using the PySCF library [60].  Self-consistent
+calculations, as illustrated in Fig. 3, are then executed re-
+peatedly until the energy diﬀerence is below the conver-
+gence tolerance Etol = 10−8Eh between two consecutive
+iterations.  Energy values converged with respect to basis
+size N  are  cross-checked  with  reference  data  to  ensure
+correctness.  All results are then compared to converged
+values to assess errors in energy and density matrix as a
+function of basis size N.
+  In  the  left  panel  of  Fig.  4,  we  show  the  convergence
+of  errors  in  total  energy  with  respect  to N.   GF2  and               FIG.  4.   Error  in  total  energy  and  density  from  converged
+GW  share similar convergence behavior, in that the er-                      GF2 and GW  calculations for H10  in minimal basis at β  =
+ror decreases almost exponentially with respect to N  in                     103Eh−1.   The  left  panel  shows  the  convergence  of  the  to-
+either basis representation.  In the Chebyshev represen-                     tal  energy  with  the  dashed  horizontal  line  representing  the
+tation, we obtain convergence of the total energy below                      convergence threshold of 10−8Eh.  The right panel shows the
+the  tolerance Etol  with  around  350  Chebyshev  polyno-                   convergence of the density.
+mials.   With  IR  basis,  convergence  is  reached  with  less
+than  100  basis  functions.   Similarly,  the  right  panel  of
+Fig.  4  illustrates  the  convergence  of  the  maximum  er-
+ror in density matrix, exhibiting an exponential decay of
+errors.  This indicates that with a reasonable number of
+sampling points, we can reach very high precision in both
+global observables such as the energy and local proper-
+ties like the density matrix.  The observation that GW
+shows  a  convergence  behavior  similar  to  GF2  indicates
+that no substantial additional errors are introduced dur-
+ing the frequent switching between fermionic and bosonic
+representations.                                                             FIG. 5.  Relative size of basis expansion coeﬃcients with con-
+  The  sparse  sampling  scheme  is  stable  thanks  to  the                 verged  GF2  (left  panel)  and GW  (right  panel)  calculations
+well-conditioned transformation matrices generated from                      for H10 in STO-6g at r = 1.0 a.u., β = 1000Eh−1.
+the  sampling  points.    We  demonstrate  this  in  Fig.  5,
+which  shows  the  relative  magnitude  of  basis  expansion                                       B.    Noble gas atoms
+coeﬃcients for the converged solution. N  is chosen large
+enough  to  ensure  that  all  quantities  are  well  approxi-
+mated  by  the  basis  representations,  with N  =  600  for                    Noble gas atoms such as Kr have deep core states, if no
+Chebyshev  and N  =  130  for  IR  with  Λ  =  105.   Even                   pseudopotentials are employed.  Due to the large energy
+after several iterations with multiple transforms forward                    scale caused by the core states, it is computationally very
+and backward between diﬀerent types of sampling points,                      demanding for conventional methods to resolve sharp fea-
+we see that for all quantities, expansion coeﬃcients decay                   tures close to τ  = 0 or β  in G(τ) or the slow decay of
+at least exponentially as we expect from the properties of                    ˆG(iωn) at high frequency.  Even with a compact polyno-
+the basis, down to a relative size below 10−12.  The trun-                   mial basis such as Chebyshev,  thousands of basis func-
+cation error due to the ﬁnite basis expansion is therefore                   tions are required to represent the Green’s functions [47],
+controlled, and no ampliﬁcation of error is observed dur-                    and eﬀective core potentials (ECP), which absorb elec-
+ing the self-consistent iterations.                                          tron in inner orbitals to the ionic potential,  have to be
+  The sparse sampling scheme ensures that the number                         employed in most practical calculations.  We choose this
+ofτ grid points and the number of Matsubara frequencies                      problem  to  demonstrate  the  power  of  the  sparse  sam-
+is the same as the basis sizeN.  We reach a precision of 8                   pling method when dealing with large energy scales, while
+digits in total energy with only hundreds ofτ  points and                    avoiding additional physical or technical diﬃculties.
+Matsubara  frequencies,  a  signiﬁcant  improvement  from                       The IR basis is a natural choice for systems with large
+the conventional approach used in Ref. 59, where∼ 104                        energy scales.  As long as the spectral cutoﬀ ωmax is cho-
+Matsubara frequencies were used for higher temperature                       sen to include all energy scales in the system, exponential
+(β∼ 100Eh−1) and bigger convergence threshold (Etol∼                         convergence of the coeﬃcients is guaranteed by construc-
+10−6Eh or 10−7Eh).  This greatly reduces the computa-                        tion, usually with no more than a couple hundred basis
+tional cost and memory requirement in all parts of the                       functions [49].  The full potential of IR basis is realized
+calculations while still being accurate.  The sparse sam-                    when combined with the sparse sampling scheme devel-
+pling  scheme  thus  allows  to  tackle  problems  that  were                oped in this paper.  Numerical diﬃculties in either τ  or
+too costly to calculate, especially low temperature calcu-                   frequency domain are reduced to a single issue:  whether
+lations of systems with large energy scales.                                 the  basis  functions  can  capture  all  relevant  quantities
+                                                                                                                                                   7
+
+
+                                                                             TABLE I.GW  total energy of the silicon crystal per unit cell
+                                                                             at β  = 1000Eh−1, with self-consistency convergence thresh-
+                                                                             old Etol = 10−6Eh.
+
+                                                                                  Chebyshev                IR Λ = 104                IR Λ = 105
+                                                                             N    Etot [Eh]    N   Etot [Eh]    N    Etot [Eh]
+                                                                             100      -8.0270874      80      -7.8804300      110      -7.8804300
+                                                                             150      -7.8861508      82      -7.8804300      112      -7.8804300
+                                                                             200      -7.8806642      84      -7.8804300
+                                                                             250      -7.8804379      86      -7.8804300
+                                                                             300      -7.8804302
+                                                                             350      -7.8804298
+
+
+
+
+
+
+FIG. 6.  Total energy convergence in GF2 and GW  calcula-                                       C.    Application to solids
+tions  of  noble  gas  atoms  with  respect  to  the  number  of  IR
+basis  functions N.   Left  and  right  columns  show  GF2  and
+GW  results respectively.  Top row:  absolute diﬀerences in to-                 One can apply the sparse sampling technique to peri-
+tal energy to the converged value.  Dashed black horizontal                  odic systems the same way as in molecules.  Additional
+line illustrates the energy convergence threshold of 10−8Eh.
+Bottom row:  relative diﬀerences in total energy.                            momentum dependence can be viewed as an extra “or-
+                                                                             bital index”.  As an example, we apply our method to the
+                                                                             GW  calculation of a silicon crystal, using a 4× 4× 4 mo-
+                                                                             mentum mesh, inverse temperature β = 1000Eh−1, and
+well.  Therefore, by using a sparse sampling method with                     energy  self-consistency  threshold Etol  =  10−6Eh.   We
+the IR basis,  we are able to treat noble gas atoms eﬃ-                      choose  the  GTH-DZVP  basis  of  Gaussian  orbitals  [62],
+ciently even in all-electron calculations.                                   which has  13 orbitals per Si atom.  The initial Green’s
+                                                                             function  is  constructed  from  the  LDA  solution  in  this
+  We choose the all-electron correlation consistent basis                    basis  set  with  a  GTH-LDA  pseudopotential.    We  or-
+set  cc-pVDZ  [61],  and  perform  GF2  and GW  calcula-                     thogonalize the spatial basis set in all GW  calculations.
+tions  of  four  noble  gas  atoms:  He,  Ne,  Ar,  and  Kr,  at             The  LDA  spectrum  shows  a  maximum  energy  scale  of
+β = 1000Eh−1.  Similar to the case for H10, we estimate                      ∆E≈ 3Eh, thus we choose Λ = 104 and 105 for IR basis
+the dimensionless parameter Λ according to the Hartree-                      to bound the value β∆E≈ 3× 103 .
+Fock energy spectrum for each individual atom:  Λ = 104
+for  He,  Λ  =  105  for  Ne,  and  Λ  =  106  for  Ar  and  Kr.                Table  I  shows  the  total  energy  convergence  with  re-
+The sparse sampling scheme is used in all calculations,                      spect to the size of basis representations N.  With both
+and we vary the basis size N  to explore the convergence                     Chebyshev  and  IR,  the  total  energy  per  unit  cell  con-
+behavior.   The  energy  convergence  threshold  is  set  to                 verges below the self-consistency threshold of 10−6Eh to
+Etol  = 10−8Eh, which is much smaller than the energy                        the same valueEtot =−7.880 430Eh asN increases. The
+scale of Kr (∼ 103Eh).                                                       Chebyshev basis converges at around N≈ 300, and the
+  Fig. 6 shows the energy convergence of all four atoms                      IR basis at N≈ 80 for Λ = 104, N≈ 110 for Λ = 105.
+with respect to basis size N  with GF2 (left column) and                     In contrast, conventional approaches using uniform Mat-
+GW  (right column).  The upper panels indicate that the                      subara frequency grid and high frequency tail expansions
+basis  converges  for  all  atoms,  with  absolute  diﬀerence                require∼ 105 frequency points.
+in  energy  dropping  in  an  exponential  trend  below  the                    The  sparse  sampling  method  thus  allows  us  to  ob-
+convergence  tolerance Etol.   The  lower  panels  put  the                  tain  numerically  precise  values  for  physical  quantities
+convergence in a relative scale, where all atoms in both                     with  much  less  computational  cost.   Fig.  7  shows  the
+GF2 and GW  can reach∼ 10−10 relative convergence.                           momentum-resolved  spectral  functions  calculated  from
+  Our  results  show  that  we  can  obtain  fast  basis  con-               the converged GW  Green’s function via analytical con-
+vergence with around 100 basis functions for all systems                     tinuation to the real frequency axis using the maximum
+studied.  This is consistent with the property of IR ba-                     entropy (MaxEnt) method.  The indirect band gap of the
+sis that the basis size N  scales only logarithmically with                  silicon crystal between Γ and X points is well captured,
+Λ [50].                                                                      with an estimated value of 1.84 eV.
+                                                                                                                                                8
+
+                                                                           extensions of DMFT [10, 65].  Two-particle quantities are
+                                                                           diﬃcult to handle even in eﬀective model calculations due
+                                                                           to  the  multiple  indices  for  frequencies  and  spin/orbital
+                                                                           degrees of freedom.  The IR basis has recently been ex-
+                                                                           tended to two-particle quantities [66].  The application of
+                                                                           the sparse sampling scheme to two-particle quantities is
+                                                                           an interesting topic for future research.
+
+
+                                                                                             ACKNOWLEDGMENTS
+
+                                                                              HS is grateful to R. Arita, D. Geﬀroy, J. Kuneˇs, T. Ko-
+                                                                           retsune, Y. Nagai, T. Nomoto, J. Otsuki and K. Yoshimi
+                                                                           for fruitful discussions. HS was supported by JSPS KAK-
+                                                                           ENHI Grant Nos.  16H01064 (J-Physics),  18H04301 (J-
+FIG.  7.   Momentum  resolved  spectral  function  of  silicon  at         Physics), 18H01158, 16K17735.  JL, MW, CNY, and EG
+β = 1000Eh−1, calculated from convergedGW  Green’s func-                   are supported by NSF DMR 1606348.  This research par-
+tions.  Blue and red lines highlight spectra at Γ and X points,            tially used resources of the National Energy Research Sci-
+which are the locations of the indirect band gap.                          entiﬁc Computing Center, a DOE Oﬃce of Science User
+                                                                           Facility  supported  by  the  Oﬃce  of  Science  of  the  U.S.
+                                                                           Department  of  Energy  under  Contract  No.   DE-AC02-
+                    V.    CONCLUSIONS                                      05CH11231.
+
+  We  have  introduced  a  sparse  sampling  scheme  for                    Appendix A: Compact orthogonal representation of
+imaginary-time Green’s functions which greatly reduces                                             Green’s function
+the  size  of  imaginary  time  and  frequency  grids  in  re-
+alistic  calculations.   We  have  developed  general  proce-                                   1.    Chebyshev basis
+dures  to  generate  imaginary  time  and  frequency  sam-
+pling  points  from  basis  representations  such  as  Cheby-
+shev and IR, with eﬃcient transformations between time                        The Chebyshev polynomials of the ﬁrst kindTl(x) form
+and frequency domain.  We have applied the procedure to                    an orthogonal system in the interval [−1, 1],  which can
+low-order diagrammatic methods and demonstrated the                        be mapped in to the interval [0,β] via
+numerical performance in realistic molecules and solids.
+With no more than a few hundred sampling points, the                                     x(τ) = 2τβ − 1,  τ(x) = β(x + 1)2                (A1)
+sparse  sampling  scheme  can  accurately  capture  physics
+in realistic systems with large energy scales and at low                   such that Fαl  (τ) = Tl[x(τ)].  We use the notation Tl(τ)
+temperatures.                                                              to represent the order l Chebyshev polynomial mapped
+  The sparse sampling reveals the full power of compact                    onto the interval [0,β].
+basis representations of the Green’s function as the com-                     Approximating an analytical function with the ﬁrst N
+pactness is maintained in all stages of a calculation.  The                Chebyshev polynomials is convenient due to the discrete
+number of sampling points necessary for the required pre-                  orthogonality on the roots of the (N + 1)-th Chebyshev
+cision scales slowly as temperature is lowered and energy                  polynomial
+scales  are  increased.   Our  work  therefore  allows  ﬁnite-
+temperature  many-body  methods  to  access  physics  of                                  1  N−1∑
+correlated electrons at larger energy scale and lower tem-                               N        Ti(xk)Tj(xk) = 1 +δi,02  δij           (A2)
+perature.                                                                                    k=0
+  Potential  applications  of  the  sparse  sampling  scheme               where xk  are  the  roots  of TN(x).   The  Chebyshev  co-
+include  state-of-the-art  methods  for  strongly  correlated              eﬃcients are therefore well approximated by Clenshaw–
+materials  such  as GW +DMFT  [32–36]  and  the  self-                     Curtis quadrature:
+energy embedding theory (SEET) [41].  Quantitative es-                                               N−1∑
+timates of superconducting temperature Tc based on the                        Gαl  =         2            Gα(τk)Tl(τk) +O(2−N)    (A3)
+Migdal-Eliashberg  theory  in  ab  initio  calculations  may                          N(1 +δ0,l)
+beneﬁt from the sparse sampling scheme so that the con-                                              k=1
+stant density of states approximation is no longer neces-                  where τk =τ(xk) deﬁned in (A1).
+sary [63].                                                                    With the Chebyshev coeﬃcients Gαl , one can perform
+  In addition, two-particle quantities play a key role in                  fast interpolation of Gα(τ) at any τ∈ [0,β] using recur-
+many diagrammatic calculations such as computing lat-                      sion relations.  Fourier transforms of the basis functionˆTαl  (iωαn) can also be computed, see Ref. 47.
+tice susceptibility in DMFT [64] as well as diagrammatic
+                                                                                                                                                    9
+
+                           2.    IR basis                                       The IR basis  ˆUαl  (iωαn) does not compactly describe a
+                                                                             constant shift in Matsubara frequency which corresponds
+  The IR basis introduced in Refs. 49 is designed to bet-                    to  an  unbounded  spectrum.   Thus,  any  constant  term
+ter  capture  properties  of  Green’s  functions  in  physical               must  be  subtracted  beforehand  particularly  when  ex-
+systems  rather  than  arbitrary  analytic  functions.   The                 panding the self-energy.  Also,U Bl  (τ) does not describe a
+IR basis has been applied to numerical analytic contin-                      constant shift in imaginary time, corresponding to a zero-
+uation  [67]  and  DMFT  calculations  [68].   This  section                 energy mode.  Such terms must be treated separately as
+provides a brief description of the IR basis following the                   well [50].
+notation used in Ref. 51.  The IR basis originates from                         The dimensionless form of the IR basis is deﬁned as
+the Lehmann representation of the single-particle Green’s                                        √  2
+function                                                                             Uαl  (τ) =     βuαl (x(τ)),                                  (A10)
+                           ∫ ωmax                                                 ˆUαl  (iωαn) =√βuαln
+            Gα(τ) =−                dωKα(τ,ω)ρα(ω),        (A4)                                  √     ∫  1
+                            −ωmax                                                                   β
+where  the  spectrum ρα(ω)  is  bounded  in  the  interval                                    =     2
+                                                                                                        −1dxeiπ{n+(1/2)δα,F}(x+1)uαl (x),
+[−ωmax,ωmax] (ωmax  is a cutoﬀ frequency).  The kernel                                                                                        (A11)
+Kα(τ,ω) reads                                                                where uαl (x)  form  an  orthonormalized  basis  for x ∈
+                                                                             [−1, 1].
+                   Kα(τ,ω)≡ωδα,B  e−τω1±e−βω                 (A5)
+
+for τ ∈  [0,β],  where  the  +  and −  signs  are  used  for                       Appendix B: Sampling points and condition
+fermions  and  bosons,  respectively.   The  extra ω  factor                                               numbers
+for bosons in Eq.  (A5) is introduced in order to avoid a
+singularity of the kernel at ω = 0.                                              1.    Matsubara sampling points for Chebyshev
+  For  a  ﬁxed  value  of β  and ωmax,  the  IR  basis  func-
+tions are deﬁned through the singular value decomposi-                          In the Chebyshev representation,  we follow the same
+tion (SVD)                                                                   heuristics as in theτ sampling by ﬁnding or approximat-
+                                ∞∑                                           ing zeros of the next basis function  ˆTαN(iωαn).  The follow-
+                Kα(τ,ω) =           Sαl Uαl  (τ)Vαl  (ω)             (A6)    ing properties can be shown using the recursion relation
+                                                                             developed in Ref. 47.
+                               l=0
+where  one  observes  an  exponential  decay  of  the  sin-                       •  ˆTαl  (iωαn) can be written as a polynomial Iαl (zn) =
+                                                                                     ˆTαl  (z−1n  ) with respect to the inverse frequencyzn =
+gular  values Sαl   (>  0)  with  increasing l.  Ul(τ)  and                         1/ωαn.
+Vl(ω)  form  an  orthonormal  system  for τ ∈  [0,β]  and
+y∈ [−ωmax,ωmax], respectively.                                                    • In the fermionic case, IFl (z) has order l + 1.  It has
+  A Green’s function can be expanded as                                             l roots away from z = 0 when l is even, and l− 1
+                                  ∞∑                                                when l is odd.
+                     Gα(τ) =          GαlUαl  (τ),                   (A7)         • In the bosonic case, IBl  (z) has order l.  It has l− 1
+                                 l=0                                                roots  away  from z  =  0  when l  is  odd,  and l− 2
+                         Gαl  =−Sαl ραl,                            (A8)            when l is even except for l = 0, where there is no
+                                                                                    root.
+where                                                                        Since zn →  0  implies ωαn  going  to  inﬁnity,  we  cannot
+                         ∫ ωmax                                              use z  =  0  to  deﬁne  our  sampling  points.   In  order  to
+                 ραl ≡            dωρα(ω)Vαl  (ω).               (A9)        take full advantage of the root structure of Iαl (z) while
+                          −ωmax                                              being  able  to  have  at  least N  sampling  points,  we  put
+If|ραl|  does  not  grow,  the  exponential  decay  of Sαl   en-             the following restrictions on the basis size N,  based on
+sures  exponential  convergence  of Gαl .   The  accuracy  of                whether fermionic or bosonic statistics is concerned.
+the expansion can be controlled by applying a cut-oﬀ on                         In the fermionic case, we require that basis size N  to
+the singular values.                                                         be even, such that IFN(z) has exactly N  roots{zk} away
+  In calculations of realistic systems,  one can set ωmax                    fromz = 0.  In general, z−1k    do not coincide exactly with
+large enough to capture the expected spectral width. The                     Matsubara frequencies.  We therefore approximate them
+basis functions change their shapes through the change of                    by  choosing  the  sampling  points  ¯ωFk  to  be  the  closest
+the dimensionless quantity Λ =βωmax as temperature is                        Matsubara frequency to z−1k   .
+lowered.  This leads to a logarithmic growth of the basis                       In the bosonic case,  even if we require N  to be odd,
+size with respect to β.                                                      there  still  are  only N− 1  roots  away  from z  =  0  from
+                                                                                                                                                    10
+
+                                                                                 Appendix C: Technical details of self-consistent
+                                                                                  calculations using the sparse sampling method
+
+                                                                                1.    Transforming between fermionic and bosonic
+                                                                                                            statistics
+
+                                                                                 Besides the transformation matrices deﬁned in Eqs. (8)
+                                                                              and  (9),  two  additional  matrices  may  be  precomputed
+                                                                              to  allow  fast  switching  between  fermionic  and  bosonic
+                                                                              representations in GW
+FIG.  8.   Condition  number  of  the  transformation  matrices.
+Left  panel  shows  the  condition  number  of  frequency  trans-                                    [FF→B]kl =F Fl  (¯τ Bk )                      (C1)
+formation  matrices  as  a  function  of  basis  size N,  for  both                                  [FB→F]kl =F Bl  (¯τ Fk ).                     (C2)
+Chebyshev and IR. Right panel shows the condition number
+of  both τ  and iωn  transformation  matrices  with  respect  to              Note that the inverse transform of those matrices are not
+Λ  for  the  fermionic  IR  basis. N  is  chosen  to  be  the  maxi-          well deﬁned in general, since sampling points generated
+mum number of coeﬃcients with the same cutoﬀ in singular,                     for  one  type  of  statistics  usually  do  not  serve  as  good
+provided in the irbasis library.                                              sampling points for the other.
+
+
+IBN(z).  The zero bosonic frequency iωBn  = 0, which cor-                       2.    Evaluation of total energy and density matrix
+responds  to  a  constant  shift  in τ,  serves  as  a  natural                  In the total energy evaluation (19), the frequency sum-
+complement.  The sampling points  ¯ωBk  is therefore com-                     mation term can be rewritten using an auxiliary scalar
+posed ofN− 1 non-zero frequencies from approximating                          quantity S such that
+roots of IBl  (z) and one zero-frequency point.
+  Following this algorithm, we are able to get exactly N                          1  ∑Tr [ˆ˜Σ(iωFn) ˆG(iωFn)] =   1       ∑    ˆS(iωFn)
+sampling points for either fermionic or bosonic statistics.                      2β   n                               2β   n
+
+                                                                                                                  = 12S(0−) =−12S(β)   (C3)
+
+                                                                              where
+
+ 2.    Condition numbers of transformation matrices                                             ˆS(iωFn) = Tr [ˆ˜Σ(iωFn) ˆG(iωFn)].              (C4)
+
+                                                                              We  ﬁrst  evaluate   ˆS(i¯ωFk )  on  the  frequency  sampling
+  Every time Eqs. (6) and (7) are evaluated, numerical                        pointsi¯ωFk , which is then transformed to the basis repre-
+errors,  such  as  round-oﬀ  error  in  ﬂoating  point  opera-                sentationSFl .  The value ofS(β) is now a straightforward
+tions,  may  be  ampliﬁed  due  to  the  (pseudo-)inversion                   basis expansion at τ =β
+process.   This  error  ampliﬁcation  can  be  quantiﬁed  by                                                  N−1∑
+the condition number of the transformation matrices Fα                                              S(β) =          SFl F Fl  (β).                    (C5)
+and  ˆFα,  deﬁned  as  the  product  of  the  2-norms  of  the                                                 l=0
+matrix  and  its  inverse.   In  Fig.  8  we  show  the  behav-               For the Chebyshev basis we simply have Tl(β) = 1.  In
+iors of the condition numbers as a function of the basis                      the case of IR basis, it is desirable to also tabulate the
+sizeN  for Chebyshev and IR (left panel), and as a func-                      valuesU Fl  (β) along with the transformation matrices for
+tion of Λ for IR basis (right panel).  We can see that up                     eﬃcient evaluations of relevant quantities.
+to a signiﬁcant number of basis functions, the condition                         Similarly, the calculation of the density matrix ρ is a
+numbers are < 104, which indicates well-conditioned in-                       straightforward evaluation atτ =β fromGFl .  In calcula-
+version  problems.   Since  the  values  of N  and  Λ  shown                  tions where the number of electrons is ﬁxed, the chemical
+in Fig. 8 cover most values used in the calculations for                      potential µ needs to be adjusted in each self-consistent
+this paper, the sparse sampling scheme guarantees stable                      iteration  through  a  root  ﬁnding  procedure  to  conserve
+numerical routines to get accurate results.                                   particle number [25].  This step involves repeated density
+  We   observe   that   the   condition   number   scales   as                evaluations  and  solutions  of  the  Dyson  equation  using
+O(N 3/2)  for  Chebyshev,  and O(N 1/2)  for  IR.  It  also                   the frequency-dependent self-energy, and sometimes be-
+showsO(Λ1/2) scaling for IR. Although the origin of the                       comes the bottleneck of the calculation.  The sparse sam-
+condition  number  still  requires  further  analysis,  we  be-               pling scheme massively reduces the number of frequency
+lieve that the algorithms we propose in this paper yield                      points needed in this process, which leads to a signiﬁcant
+stable and predictable numerical procedures.                                  speedup over traditional approaches.
+                                                                                                                                                           11
+
+
+
+
+
+ [1]T. Matsubara, A New Approach to Quantum-Statistical                                M. Scheﬄer, F. Liu, J. Lischner, L. Lin, J. R. Deslippe,
+     Mechanics,   Progress   of   Theoretical   Physics  14,   351                     S. G. Louie, C. Yang, F. Weigend, J. B. Neaton, F. Evers,
+     (1955).                                                                           and P. Rinke, GW100:  Benchmarking G0W0  for Molec-
+ [2]A. A. Abrikosov, L. P. Gorkov, and I. E. Dzyaloshinski,                            ular Systems, Journal of Chemical Theory and Compu-
+     Methods of Quantum Field Theory in Statistical Physics                            tation 11, 5665 (2015).
+     (Dover Publications, New York, 1975).                                        [20]E.  Maggio,  P.  Liu,  M.  J.  van  Setten,  and  G.  Kresse,
+ [3]J. W. Negele and H. Orland,     Quantum many-particle sys-                         GW 100: A Plane Wave Perspective for Small Molecules,
+     tems (Advanced Book classics) (Westview Press, 1998).                             Journal  of  Chemical  Theory  and  Computation 13,  635
+ [4]J. M. Luttinger and J. C. Ward, Ground-State Energy of                             (2017).
+     a Many-Fermion System. II, Physical Review 118, 1417                         [21]M. Grumet, P. Liu, M. Kaltak, J. Klimeˇs, and G. Kresse,
+     (1960).                                                                           Beyond  the  quasiparticle  approximation:    Fully  self-
+ [5]D. J. Scalapino and R. L. Sugar, Monte Carlo calculations                          consistent GW   calculations,  Physical  Review  B  98,
+     of coupled boson-fermion systems. II, Physical Review B                           155143 (2018).
+     24, 4295 (1981).                                                             [22]A.  L.  Kutepov,  Electronic  structure  of  Na,  K,  Si,  and
+ [6]A.  Georges,  G.  Kotliar,  W.  Krauth,  and  M.  J.  Rozen-                       LiF from self-consistent solution of Hedin’s equations in-
+     berg, Dynamical mean-ﬁeld theory of strongly correlated                           cluding vertex corrections, Physical Review B 94, 155101
+     fermion systems and the limit of inﬁnite dimensions, Re-                          (2016).
+     views of Modern Physics 68, 13 (1996).                                       [23]A. L. Kutepov, Self-consistent solution of Hedin’s equa-
+ [7]T.  Maier,  M.  Jarrell,  T.  Pruschke,  and  M.  H.  Hettler,                     tions: Semiconductors and insulators, Physical Review B
+     Quantum  cluster  theories,  Reviews  of  Modern  Physics                         95, 195120 (2017).
+     77, 1027 (2005).                                                             [24]N.  E.  Dahlen  and  R.  Van  Leeuwen,  Self-consistent  so-
+ [8]G. Kotliar, S. Y. Savrasov, K. Haule, V. S. Oudovenko,                             lution  of  the  Dyson  equation  for  atoms  and  molecules
+     O. Parcollet, and C. A. Marianetti, Electronic structure                          within a conserving approximation, Journal of Chemical
+     calculations with dynamical mean-ﬁeld theory, Reviews                             Physics 122, 164102 (2005).
+     of Modern Physics 78, 865 (2006).                                            [25]J. J. Phillips and D. Zgid, Communication:  The descrip-
+ [9]K. Held, I. A. Nekrasov, G. Keller, V. Eyert, N. Bl¨umer,                          tion  of  strong  correlation  within  self-consistent  Green’s
+     A.  K.  McMahan,  R.  T.  Scalettar,  T.  Pruschke,  V.  I.                       function  second-order  perturbation  theory,  Journal  of
+     Anisimov,  and  D.  Vollhardt,  Realistic  investigations  of                     Chemical Physics 140, 241101 (2014).
+     correlated electron systems with LDA + DMFT, physica                         [26]J. J. Phillips, A. A. Kananenka, and D. Zgid, Fractional
+     status solidi (b) 243, 2599 (2006).                                               charge and spin errors in self-consistent Green’s function
+[10]H.  Hafermann,  S.  Brener,  A.  N.  Rubtsov,  M.  I.  Kat-                        theory, Journal of Chemical Physics 142, 194108 (2015).
+     snelson, and A. I. Lichtenstein, Cluster dual fermion ap-                    [27]A.  A.  Kananenka,  J.  J.  Phillips,  and  D.  Zgid,  Eﬃcient
+     proach  to  nonlocal  correlations,  JETP  Letters  86,  677                      Temperature-Dependent Green’s Functions Methods for
+     (2008).                                                                           Realistic Systems:  Compact Grids for Orthogonal Poly-
+[11]A. Toschi, A. A. Katanin, and K. Held, Dynamical ver-                              nomial  Transforms,  Journal  of  Chemical  Theory  and
+     tex approximation:  A step beyond dynamical mean-ﬁeld                             Computation 12, 564 (2016).
+     theory, Physical Review B 75, 045118 (2007).                                 [28]A.  A.  Kananenka,  A.  R.  Welden,  T.  N.  Lan,  E.  Gull,
+[12]G. Rohringer, H. Hafermann, A. Toschi, A. A. Katanin,                              and  D.  Zgid,  Eﬃcient  Temperature-Dependent  Green’s
+     A. E. Antipov, M. I. Katsnelson, A. I. Lichtenstein, A. N.                        Function  Methods  for  Realistic  Systems:   Using  Cubic
+     Rubtsov,  and  K.  Held,  Diagrammatic  routes  to  nonlo-                        Spline Interpolation to Approximate Matsubara Green’s
+     cal correlations beyond dynamical mean ﬁeld theory, Re-                           Functions, Journal of Chemical Theory and Computation
+     views of Modern Physics 90, 25003 (2018).                                         12, 2250 (2016).
+[13]N. V. Prokof’ev and B. V. Svistunov, Polaron problem                          [29]A. A. Rusakov and D. Zgid, Self-consistent second-order
+     by diagrammatic quantum monte carlo, Physical Review                              Green’s  function  perturbation  theory  for  periodic  sys-
+     Letters 81, 2514 (1998).                                                          tems, Journal of Chemical Physics 144, 54106 (2016).
+[14]E. Gull, A. J. Millis, A. I. Lichtenstein, A. N. Rubtsov,                     [30]A.  R.  Welden,  A.  A.  Rusakov,  and  D.  Zgid,  Exploring
+     M. Troyer, and P. Werner, Continuous-time Monte Carlo                             connections  between  statistical  mechanics  and  Green’s
+     methods for quantum impurity models, Reviews of Mod-                              functions  for  realistic  systems:    Temperature  depen-
+     ern Physics 83, 349 (2011).                                                       dent electronic entropy and internal energy from a self-
+[15]L. Hedin, New Method for Calculating the One-Particle                              consistent second-order Green’s function, The Journal of
+     Green’s Function with Application to the Electron-Gas                             Chemical Physics 145, 204106 (2016).
+     Problem, Physical Review 139, A796 (1965).                                   [31]S. Iskakov, A. A. Rusakov, D. Zgid, and E. Gull, Eﬀect of
+[16]F. Aryasetiawan and O. Gunnarsson, The GW method,                                  propagator renormalization on the band gap of insulating
+     Reports on Progress in Physics 61, 237 (1998).                                    solids, Physical Review B 100, 085112 (2019).
+[17]A.  Stan,  N.  E.  Dahlen,  and  R.  van  Leeuwen,  Levels  of                [32]P. Sun and G. Kotliar, Extended dynamical mean-ﬁeld
+     self-consistency in the GW approximation, The Journal                             theory and GW  method, Physical Review B 66, 085120
+     of Chemical Physics 130, 114105 (2009).                                           (2002).
+[18]A.  Kutepov,  S.  Y.  Savrasov,  and  G.  Kotliar,  Ground-                   [33]S.  Biermann,  F.  Aryasetiawan,  and  A.  Georges,  First-
+     state  properties  of  simple  elements  from  GW  calcula-                       Principles   Approach   to   the   Electronic   Structure   of
+     tions, Physical Review B 80, 041103 (2009).                                       Strongly  Correlated  Systems:  Combining  the GW  Ap-
+[19]M.  J.  Van  Setten,  F.  Caruso,  S.  Sharifzadeh,  X.  Ren,                      proximation and Dynamical Mean-Field Theory, Physi-
+                                                                                                                                                           12
+
+     cal Review Letters 90, 086402 (2003).                                        [51]N.   Chikano,   K.   Yoshimi,   J.   Otsuki,   and   H.   Shi-
+[34]J.  M.  Tomczak,  M.  Casula,  T.  Miyake,  F.  Aryaseti-                           naoka,  irbasis:   Open-source  database  and  software  for
+     awan, and S. Biermann, Combined GW and dynamical                                   intermediate-representation basis functions of imaginary-
+     mean-ﬁeld theory:  Dynamical screening eﬀects in transi-                           time  Green’s  function,  Computer  Physics  Communica-
+     tion metal oxides, EPL (Europhysics Letters) 100, 67001                            tions 240, 181 (2019).
+     (2012).                                                                      [52]L. Steinbeck, A. Rubio, L. Reining, M. Torrent, I. White,
+[35]J. M. Tomczak, P. Liu, A. Toschi, G. Kresse, and K. Held,                           and  R.  Godby,  Enhancements  to  the  GW  space-time
+     Merging GW with DMFT and non-local correlations be-                                method,  Computer  Physics  Communications  125,  105
+     yond,  European  Physical  Journal:  Special  Topics 226,                          (2000).
+     2565 (2017).                                                                 [53]M. Kaltak, J. Klimeˇs, and G. Kresse, Low scaling algo-
+[36]P.  Werner  and  M.  Casula,  Dynamical  screening  in  cor-                        rithms for the random phase approximation:  Imaginary
+     related electron systems—from lattice models to realis-                            time  and  laplace  transformations,  Journal  of  Chemical
+     tic materials, Journal of Physics:  Condensed Matter 28,                           Theory and Computation 10, 2498 (2014).
+     383001 (2016).                                                               [54]A. A. Rusakov, J. J. Phillips, and D. Zgid, Local Hamilto-
+[37]A. A. Kananenka, E. Gull, and D. Zgid, Systematically                               nians for quantitative Green’s function embedding meth-
+     improvable multiscale solver for correlated electron sys-                          ods, Journal of Chemical Physics 141, 194105 (2014).
+     tems, Physical Review B 91, 121111 (2015).                                   [55]A.-B. Comanac,       Dynamical Mean Field Theroy of Corre-
+[38]T.  N.  Lan,  A.  A.  Kananenka,  and  D.  Zgid,  Communi-                          lated Electron Systems:  New Algorithms and Applications
+     cation:  Towards ab initio self-energy embedding theory                            to Local Observables, Ph.D. thesis, Columbia University
+     in quantum chemistry, The Journal of Chemical Physics                              (2007).
+     143, 241102 (2015).                                                          [56]N. Bl¨umer,       Mott-Hubbard Metal-Insulator Transition and
+[39]D.  Zgid  and  E.  Gull,  Finite  temperature  quantum  em-                         Optical  Conductivity  in  High  Dimensions, Ph.D. thesis,
+     bedding theories for correlated systems, New Journal of                            Universit¨at Augsburg (2002).
+     Physics 19, 023047 (2017).                                                   [57]A.  Szabo  and  N.  S.  Ostlund,        McGraw-Hili,  New  York
+[40]T. N. Lan and D. Zgid, Generalized Self-Energy Embed-                               (Dover Publications Inc New edition edn, 1989).
+     ding Theory, The Journal of Physical Chemistry Letters                       [58]D. Bohm and D. Pines, A Collective Description of Elec-
+     8, 2200 (2017).                                                                    tron Interactions:  III. Coulomb Interactions in a Degen-
+[41]T. N. Lan, A. Shee, J. Li, E. Gull, and D. Zgid, Testing                            erate Electron Gas, Physical Review 92, 609 (1953).
+     self-energy embedding theory in combination with GW,                         [59]M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,
+     Physical Review B 96, 155106 (2017).                                               E. Gull, S. Guo, C. A. Jim´enez-Hoyos, T. N. Lan, J. Li,
+[42]L.  N.  Tran,  S.  Iskakov,  and  D.  Zgid,  Spin-Unrestricted                      F. Ma, A. J. Millis, N. V. Prokof’ev, U. Ray, G. E. Scuse-
+     Self-Energy Embedding Theory, The Journal of Physical                              ria, S. Sorella, E. M. Stoudenmire, Q. Sun, I. S. Tupitsyn,
+     Chemistry Letters 9, 4444 (2018).                                                  S. R. White, D. Zgid, and S. Zhang, Towards the Solution
+[43]A. A. Rusakov, S. Iskakov, L. N. Tran, and D. Zgid, Self-                           of the Many-Electron Problem in Real Materials:  Equa-
+     Energy Embedding Theory (SEET) for Periodic Systems,                               tion  of  State  of  the  Hydrogen  Chain  with  State-of-the-
+     Journal  of  Chemical  Theory  and  Computation 15,  229                           Art Many-Body Methods, Physical Review X 7, 031059
+     (2019).                                                                            (2017).
+[44]W.  Ku,       Electronic  Excitations  in  Metals  and  Semicon-              [60]Q.  Sun,  T.  C.  Berkelbach,  N.  S.  Blunt,  G.  H.  Booth,
+     ductors:   Ab  Initio  Studies  of  Realistic  Many-Particle                       S. Guo, Z. Li, J. Liu, J. D. McClain, E. R. Sayfutyarova,
+     Systems, Ph.D. thesis, University of Tennessee (2000).                             S. Sharma, S. Wouters, and G. K. L. Chan, PySCF: the
+[45]W.   Ku   and   A.   G.   Eguiluz,   Band-Gap   Problem   in                        Python-based  simulations  of  chemistry  framework,  Wi-
+     Semiconductors  Revisited:   Eﬀects  of  Core  States  and                         ley Interdisciplinary Reviews:  Computational Molecular
+     Many-Body  Self-Consistency,  Physical  Review  Letters                            Science 8, e1340 (2018).
+     89, 126401 (2002).                                                           [61]T. H. Dunning, Gaussian basis sets for use in correlated
+[46]L. Boehnke, H. Hafermann, M. Ferrero, F. Lechermann,                                molecular calculations. I. The atoms boron through neon
+     and O. Parcollet, Orthogonal polynomial representation                             and hydrogen, The Journal of Chemical Physics 90, 1007
+     of imaginary-time Green’s functions, Physical Review B                             (1989).
+     84, 075145 (2011).                                                           [62]S. Goedecker, M. Teter, and J. Hutter, Separable dual-
+[47]E.   Gull,   S.   Iskakov,   I.   Krivenko,   A.   A.   Rusakov,                    space Gaussian pseudopotentials, Physical Review B 54,
+     and  D.  Zgid,  Chebyshev  polynomial  representation  of                          1703 (1996).
+     imaginary-time  response  functions,  Physical  Review  B                    [63]W.  Sano,  T.  Koretsune,  T.  Tadano,  R.  Akashi,  and
+     98, 75127 (2018).                                                                  R. Arita, Eﬀect of Van Hove singularities on high-Tc su-
+[48]A. Kutepov,  K. Haule,  S. Y. Savrasov, and G. Kotliar,                             perconductivity  in  H3S,  Physical  Review  B 93,  094525
+     Electronic  structure  of  Pu  and  Am  metals  by  self-                          (2016).
+     consistent  relativistic GW  method,  Physical  Review  B                    [64]M.  Jarrell,  Hubbard  model  in  inﬁnite  dimensions:   A
+     85, 155129 (2012).                                                                 quantum  Monte  Carlo  study,  Physical  Review  Letters
+[49]H.  Shinaoka,  J.  Otsuki,  M.  Ohzeki,  and  K.  Yoshimi,                          69, 168 (1992).
+     Compressing Green’s function using intermediate repre-                       [65]K. Held, A. A. Katanin, and A. Toschi, Dynamical Vertex
+     sentation between imaginary-time and real-frequency do-                            Approximation, Progress of Theoretical Physics Supple-
+     mains, Physical Review B 96, 35147 (2017).                                         ment 176, 117 (2009).
+[50]N.  Chikano,  J.  Otsuki,  and  H.  Shinaoka,  Performance                    [66]H.  Shinaoka,  J.  Otsuki,  K.  Haule,  M.  Wallerberger,
+     analysis of a physically constructed orthogonal represen-                          E. Gull, K. Yoshimi, and M. Ohzeki, Overcomplete com-
+     tation of imaginary-time Green’s function, Physical Re-                            pact  representation  of  two-particle  Green’s  functions,
+     view B 98, 35104 (2018).                                                           Physical Review B 97, 205111 (2018).
+                                                                                                                                                           13
+
+[67]J.  Otsuki,  M.  Ohzeki,  H.  Shinaoka,  and  K.  Yoshimi,                    [68]Y.  Nagai  and  H.  Shinaoka,  Smooth  Self-energy  in  the
+     Sparse modeling approach to analytical continuation of                            Exact-diagonalization-based Dynamical Mean-ﬁeld The-
+     imaginary-time quantum Monte Carlo data, Physical Re-                             ory:    Intermediate-representation  Filtering  Approach,
+     view E 95, 061302(R) (2017).                                                      Journal  of  the  Physical  Society  of  Japan  88,  064004
+                                                                                       (2019).

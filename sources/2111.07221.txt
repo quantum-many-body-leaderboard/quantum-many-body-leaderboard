@@ -1,0 +1,1324 @@
+A Promising Intersection of Excited-State-Speciﬁc Methods from
+Quantum Chemistry and Quantum Monte Carlo
+           Leon Otis1 and Eric Neuscamman2, 3, a)
+           1)Department of Physics, University of California Berkeley, CA 94720,USA
+           2)Department of Chemistry, University of California Berkeley, CA 94720,USA
+           3)Chemical Sciences Division,  Lawrence Berkeley National Laboratory,  Berkeley,  CA, 94720,
+           USA
+           (Dated: 7 February 2023)
+           We present a discussion of recent progress in excited-state-speciﬁc quantum chemistry and quantum Monte Carlo along-
+           side a demonstration of how a combination of methods from these two ﬁelds can offer reliably accurate excited state
+           predictions across singly excited, doubly excited, and charge transfer states.  Both of these ﬁelds have seen important
+           advances  supporting  excited  state  simulation  in  recent  years,  including  the  introduction  of  more  effective  excited-
+           state-speciﬁc optimization methods, improved handling of complicated wave function forms, and ways of explicitly
+           balancing the quality of wave functions for ground and excited states. To emphasize the promise that exists at this inter-
+           section, we provide demonstrations using a combination of excited-state-speciﬁc complete active space self-consistent
+           ﬁeld theory, selected conﬁguration interaction, and state-speciﬁc variance minimization.  These demonstrations show
+           that combining excited-state-speciﬁc quantum chemistry and variational Monte Carlo can be more reliably accurate
+           than either equation of motion coupled cluster theory or multi-reference perturbation theory, and that it can offer new
+           clarity in cases where existing high-level methods do not agree.
+
+
+I.  INTRODUCTION                                                                and has played a leading role in the modeling of absorption
+                                                                                spectra.1 However, TDDFT has historically struggled, at least
+A.  Challenges Faced by Current Methods                                         for its most common functional choices within the adiabatic
+                                                                                approximation, to describe some classes of excited states ac-
+   The  wide  variety  of  different  excited  states  in  molecules            curately, with double excitations and charge transfer (CT) as
+poses  an  ongoing  challenge  for  traditional  electronic  struc-             two notorious examples.2–5 While excited state DFT methods
+ture methods.  Many of the most widely applied and scalable                     continue to beneﬁt from extensive research6–9 analyzing and
+methods may provide satisfyingly accurate predictions for one                   improving  approximate  functionals,  these  categories  of  ex-
+class of excited states, only to fail on others. When surveying                 cited states remain challenging. One alternative approach is to
+the landscape of electronic structure techniques, this problem                  employ Green’s function techniques such as GW-BSE, which
+of inconsistent performance can be traced to the difﬁculty of                   can obtain improved excitation energies over TDDFT,10–12 but
+simultaneously satisfying the multiple requirements for accu-                   these methods in practice rely on an initial set of DFT eigen-
+rate treatment of all classes of excited states.  First, a method               values and eigenstates and are sensitive to this choice of start-
+should have the means of correctly describing multiconﬁgura-                    ing point.  These challenges, and the ever-growing array13,14
+tional character, which is more common among excited states                     of possible functional choices, motivate the development and
+compared to ground states.   At the same time,  for quantita-                   use of methods with greater predictive power for difﬁcult cat-
+tively accurate energies, the method must possess an ability                    egories of excited states.
+to capture weak correlation effects.  This effective treatment                     Among wave function approaches to excited states, coupled
+of strong and weak correlation should be maintained in a bal-                   cluster theory has much to recommend it, given its prowess
+anced fashion for both ground and excited state in order to ob-                 for ground state properties and its effective treatment of weak
+tain correct energy differences, and accounting for orbital re-                 correlation.15–17  Excited  state  extensions  of  coupled  clus-
+laxations may be necessary for cases where orbital shapes dif-                  ter, particularly the equation-of-motion formulation18 (EOM-
+fer signiﬁcantly between the two states. Any potential method                   CC), have become widely used at different levels of cluster
+with general-purpose applicability to excited states must also                  truncation.  For single valence excitations, limiting the exci-
+satisfy the above considerations in larger molecules and ba-                    tation level to singles and doubles with EOM-CCSD obtains
+sis sets.  After discussing the individual strengths and weak-                  balanced results with a systematic error of only a few tenths of
+nesses of some widely used quantum chemistry approaches,                        an eV.19 Approaches which include higher orders can achieve
+we will review recent advances in excited-state-speciﬁc meth-                   even better accuracy.  Notably, the approximate inclusion of
+ods  in  variational  Monte  Carlo  and  quantum  chemistry  and                triple excitations, as in iterative models such as CC3, is sufﬁ-
+explore the promise offered by their combination.                               cient to achieve comparable accuracy to EOM-CCSDT (a few
+   Time-dependent density functional theory (TDDFT) is by                       hundredths of an eV) for this category of excitations.20
+far  the  most  commonly  used  approach  for  excited  states                     However,  for  double  excitations,  EOM-CCSD  produces
+                                                                                substantially  larger  errors  than  for  single  excitations21  and,
+                                                                                while higher orders of coupled cluster can obtain accurate re-
+                                                                                sults in some cases,22 their errors can still be as large as half
+a)Electronic mail: eneuscamman@berkeley.edu
+                                                                                an eV or worse for pure double excitations.23  Besides these
+                                                                                                                                                              2
+
+inaccuracies,  the  cost-scalings  of  high-level  coupled  cluster               As  has  long  been  true  in  ground  state  simulations,  it  is  in-
+methods (N8 for EOM-CCSDT and N10 for EOM-CCSDTQ)                                 creasingly  possible  for  excited  state  theories  from  quantum
+hinders their application to large molecules, even for types of                   chemistry to partner with quantum Monte Carlo to deliver sys-
+excited states for which they are well suited.                                    tematically improvable descriptions of excited states.  When
+   The difﬁculties faced by coupled cluster theory in strongly                    these  two  methodologies  work  together  in  a  fully  excited-
+correlated states like many double excitations helps motivate                     state-speciﬁc manner, it is possible to handle strong correla-
+the use of multi-reference approaches such as complete active                     tion, weak correlation, and post-excitation orbital relaxations
+space second order perturbation theory (CASPT2).23–35 While                       in a way that leads to reliable accuracy for singly excited, dou-
+CASPT2 faces its own limitations due to intruder states, sen-                     bly excited, and charge transfer states in system sizes beyond
+sitivity  to  active  space  and  state-averaging  choices,  and  the             what  is  currently  possible  for  DMRG,  sCI,  and  FCIQMC.
+limiting of its weak correlation treatment to the PT2 level, it                   To  see  how  these  advantages  come  about,  let  us  begin  by
+is still capable of obtaining accurate excitation energies, most                  overviewing the progress that has made them possible before
+notably in double-excitation-dominated states where coupled                       discussing  the  QC/QMC  excited  state  intersection  more  di-
+cluster  struggles.23  In  CT  states,  however,  the  situation  is              rectly.
+reversed,  with  CASPT2’s  accuracy  suffering36–38  as  state-
+averaging39  prevents the orbitals it uses from fully relaxing
+in  the  presence  of  the  charge  transfer.    Indeed,  recent  ef-             B.  Recent Developments in Variational Monte Carlo
+forts to build accurate benchmark sets for CT states,  which
+are currently less common than for other classes of excited                       1.  Optimization
+states, have relied upon coupled cluster theory.40–42 Whether
+it is coupled cluster’s difﬁculties with double excitations or                       Whether aiming to describe a ground or excited state, the
+CASPT2’s difﬁculties with charge transfer or TDDFT’s difﬁ-                        optimization of sophisticated wave function approximations
+culties with both, the limitations of the most widely used ex-                    is a key challenge in VMC that has seen substantial progress
+cited state methods motivate the development of approaches                        in recent years.   In the early years of VMC optimization,  it
+that can offer accurate treatments regardless of which type of                    was  often  only  a  handful  of  Jastrow  factor  parameters  that
+excited state is being considered.                                                were optimized, with the remaining parameters (such as those
+   While a number of methods,43,44 including selected conﬁg-                      that  control  orbital  shapes)  typically  left  at  whatever  val-
+uration  interaction  (sCI),20,23,45–47  density  matrix  renormal-               ues had been determined by DFT or quantum chemistry.64–67
+ization group (DMRG),48,49 and full conﬁguration interaction                      Progress on methods that incorporate second-derivative infor-
+quantum  Monte  Carlo  (FCIQMC),50–54  can  achieve  this  re-                    mation — such as modiﬁed Newton,68 the linear method69–72
+liability with systematic exploitation of wave function spar-                     (LM), and stochastic reconﬁguration73–76  (SR) — made full
+sity  and/or  compressibility,  their  exponential  scaling  limits               wave function optimization,  including Jastrow,  orbital,  con-
+their prospects for extensions beyond small systems.   A re-                      ﬁguration interaction, and pairing function parameters, more
+cent study43 of benzene is a useful demonstration of the state-                   routine.70–72,74–84 However, most optimizations were limited
+of-the-art capabilities of this collection of high accuracy tech-                 to hundreds of parameters, which stands in stark contrast to
+niques.  The determination of benzene’s ground state energy                       the thousands and millions of parameters involved in quantum
+in a double-ζ  basis set is both an important example of the                      chemistry  methods  like  coupled  cluster  theory  or  recently-
+molecular sizes that these high-level approaches can now treat                    introduced neural-network wave functions for VMC.85–89 LM
+and a reminder of the challenges they face in larger systems                      and SR optimizations of large parameter sets (which we will
+and the larger basis sets needed for excited state accuracy. So                   deﬁne  as  those  beyond  a  few  thousand  parameters)  have  to
+far, the role of sCI, DMRG, and FCIQMC in larger molecules                        contend with two signiﬁcant challenges: the memory required
+beyond benzene has been limited to mostly serving as (im-                         to store these methods’ matrices and the need to take large
+pressively large) active space solvers.55–59 Thus, whether one                    enough samples so that the statistical uncertainty in these ma-
+looks  to  coupled  cluster,  multi-reference  perturbation  the-                 trices’ elements does not spoil the optimization.
+ory, or the modern array of sparsity and compressibility ap-                         Consider the memory issue ﬁrst.  In the original formula-
+proaches, it remains challenging to deliver consistently accu-                    tion of both the LM and SR, one constructs the overlap matrix
+rate excitation energies in larger molecules, larger basis sets,                  in the basis of the wave function’s ﬁrst derivatives with re-
+and across the wide variety of excitation types.                                  spect to optimizable parameters (the LM also constructs the
+   In this Focus Article, we will discuss advances in excited-                    Hamiltonian in this basis).  Storage for these matrices grows
+state-speciﬁc methods in quantum chemistry (QC) and quan-                         quadratically  with  dimension,  leading  for  example  to  quar-
+tum  Monte  Carlo  (QMC)  and  the  opportunities  offered  by                    tic memory growth with system size for parameter sets (like
+their  intersection.   Variational  Monte  Carlo60–62  (VMC)  in                  the elements of the orbital coefﬁcient matrix and the param-
+particular has seen a great deal of progress in modeling ex-                      eters of some Jastrow factors) that themselves grow quadrati-
+cited states in recent years.63 Thanks to improved methods for                    cally in number with system size.  The last decade has seen
+handling large Slater determinant expansions and performing                       three  promising  developments  that  each  allow  for  substan-
+wave function optimization,  excited state VMC is now in a                        tial  reductions  in  memory  footprint.   First,  it  is  possible  to
+much  stronger  position  to  take  full  advantage  of  recent  ad-              employ Krylov-subspace-based algorithms to solve the linear
+vances in sCI and excited-state-speciﬁc quantum chemistry.                        equation  in  SR  or  the  eigenvalue  equation  in  the  LM  with-
+                                                                                                                                                              3
+
+out  ever  constructing  the  matrices  in  question.90,91  Second,               havior of AD gradually convert them into stochastic gradient
+accelerated descent (AD) methods adapted from the machine                         descent (SGD), they beneﬁt from SGD’s guarantee of even-
+learning community allow for optimization without involving                       tual  convergence.   However,  this  guarantee  does  not  ensure
+these matrices at all,92–95 and, although AD methods are typ-                     that such convergence occurs in a manageable number of op-
+ically not as effective at driving an optimization close to the                   timization steps, which in practice means that the total number
+exact minimum,96 they can be applied to far larger parameter                      of samples needed by AD across all optimization steps is of-
+sets with less concern for the effects of statistical uncertainty.                ten larger than for the LM.96 The blocking approach97 and its
+Third, the memory footprint can be reduced by methods that                        hybridizations with AD96,98 exist as a middle ground, reduc-
+approximate either SR or the LM in ways that allow them to                        ing the size of and thus the degree of nonlinearity in the matrix
+avoid having to store or even evaluate all the matrix elements.                   equations without dropping them entirely.
+Examples of this approach include multi-stage blocking97 for                         Now, none of these optimization techniques would be vi-
+the LM and variants of the Kronecker-factored approximate                         able  without  the  ability  to  efﬁciently  evaluate  the  neces-
+curvature (KFAC) method that are closely related to SR.86 We                      sary  derivatives  of  the  wave  function  and  its  local  energy
+have found that hybrids that combine AD methods with ap-                          at  each  random  sample.   Recent  years  have  seen  especially
+proximated matrix methods are especially effective,96,98  and                     strong progress in this regard in the area of multi-Slater Jas-
+indeed this hybrid approach is used in the VMC optimization                       trow  wave  functions  with  the  introduction  of  fast  analytic
+stage for the results presented later in this article.                            gradients103,104  that  fully  exploit  the  structure  of  the  table
+   Turning to the somewhat less straightforward issue of sta-                     method  algorithm.105,106  This  and  similar  approaches  have
+tistical uncertainty,  it is important to recognize that the key                  been  applied  to  wave  functions  with  tens  of  thousands  of
+working equations of the LM and SR involve either the diag-                       determinants,107 excited states,108 orbital-space VMC,109 and
+onalization or inversion of a matrix and that, when the matrix                    even geometry optimizations.107 These advances in optimiza-
+dimension becomes large, the results of these operations are                      tion and gradient methods have made it increasingly possible
+highly  nonlinear  functions  of  the  matrix  elements.   Indeed,                for VMC to beneﬁt from the recent progress in sCI methodol-
+a  matrix’s  eigenvalues  come  from  its  characteristic  polyno-                ogy, and it is to this combination to which we now turn.
+mial,  whose degree of  nonlinearity is the  matrix dimension
+itself.  Thus, the basic expectation that the LM and SR will,
+as Monte Carlo methods, produce statistically uncertain op-                       2.  Selected Conﬁguration Interaction and VMC
+timization  steps  is  compounded  by  the  fact  that  uncertain-
+ties in the matrix elements are run through highly nonlinear                         Although multi-determinant trial functions have long been
+operations, with the degree of nonlinearity growing with the                      used  within  VMC,72,105,106,110–114  the  approach  has  been
+number  of  parameters  being  optimized.   It  would  therefore                  invigorated  in  recent  years  by  connections  to  progress  in
+not  be  surprising  if  the  number  of  samples  needed  to  pro-               sCI  methodology.    sCI  methodology  has  improved  to  the
+duce a healthy optimization grew with parameter number, es-                       point  that,  for  molecules  with  two  or  three  heavy  (non-
+pecially considering that, in the extreme limit of a sample size                  hydrogen) atoms, there are now many sCI methods available
+smaller than the number of optimizable parameters, the LM                         that  can  offer  affordable,  FCI-quality  results  in  large  basis
+and SR working equations become straightforwardly under-                          sets.45,46,58,115–120  Although they are far less expensive than
+determined and thus ill-deﬁned. A further complication arises                     FCI, sCI methods share its exponential cost-scaling with sys-
+in variance optimization, as the variance of the energy vari-                     tem size, and so this exquisite accuracy is, for now at least,
+ance is not ﬁnite when employing the usual|Ψ|2 importance                         not available in larger molecules.  However, unconverged sCI
+sampling function,99,100 although this issue can be resolved by                   calculations  in  such  molecules  still  contain  a  wealth  of  in-
+employing other importance sampling functions.98,101                              formation,  and  in  particular  can  serve  as  an  efﬁcient  way
+   While taking a large enough sample size is in principle suf-                   for identifying the most important determinants to include in
+ﬁcient to overcome these optimizations’ compounded statis-                        QMC  calculations.96,98,107,108,121–128  The  basic  idea  is  that,
+tical uncertainty issues so long as importance sampling has                       although any multi-Slater expansion extracted from sCI in a
+been  handled  correctly,  arbitrarily  large  samples  are  not  al-             large molecule will not be capable of an exhaustive treatment
+ways possible in practice and so alternatives must be pursued.                    of  electron  correlation,  it  does  not  have  to  be  if  it  can  be
+AD methods have an obvious advantage in this regard, as they                      complemented  by  Jastrow  factors  or  diffusion  Monte  Carlo
+avoid matrix-based working equations entirely and with them                       (DMC). If the incomplete expansion taken from sCI provides
+the complications that come from running statistically uncer-                     a good accounting of any strong correlation effects, then wave
+tain quantities through highly-nonlinear equations. While pa-                     function components like Jastrow factors that are better suited
+rameter gradients possess an inﬁnite variance when estimated                      to the details of weak correlation such as cusp effects can be
+with the|Ψ|2 distribution,102 the same strategies for address-                    employed to produce a highly-accurate multi-Slater Jastrow
+ing the energy variance’s inﬁnite variance, such as employing                     ansatz. With the recent advances in optimization methods dis-
+other importance sampling functions,98,101 can be straightfor-                    cussed above, this approach has made great strides in recent
+wardly applied to these quantities.  AD methods are thereby                       years.
+able to operate stably with far smaller sample sizes at each                         An  early  ground  state  application  to  the  oxygen  atom121
+optimization step than either SR or the LM. In fact, because                      bypassed  VMC  optimization  entirely  by  merely  performing
+the damping factors92 employed to stabilize the long-term be-                     DMC with the nodes set by a pure sCI wave function with
+                                                                                                                                                              4
+
+no Jastrow term.   A further study on ﬁrst-row atoms122  ex-                      C.  Excited-State-Speciﬁc Methods
+plored  the  advantages  of  reoptimizing  sCI  determinant  co-
+efﬁcients  together  with  the  Jastrow  factor  and  more  recent                1.  Variational Monte Carlo
+molecular  applications  have  employed  full  VMC  optimiza-
+tion of wave functions with thousands of determinants to ob-                          Another approach to excited states in VMC is to pursue in-
+tain  VMC  geometries  in  medium-sized  molecules.107,127,128                    dividual  excited  states  by  minimizing  an  objective  function
+In the solid state, systematic reduction of the ﬁxed-node er-                     for which they are the unique global minimum. The existence
+ror through larger sCI expansions has been demonstrated in                        of such objective functions was recognized at least as early as
+diamond.125 Another important success of the combination of                       the late 1960s,151,152  and they were ﬁrst connected to VMC
+sCI and QMC, which we will add to through the demonstra-                          theory in 1988.153 More recently, this class of objective func-
+tions below, has been the calculation of highly accurate exci-                    tions has been explored further in order to improve the abil-
+tation energies in molecules.98,107,108,128,129                                   ity to target an individual excited state.154 The essential strat-
+                                                                                  egy behind these VMC-friendly, excited-state-speciﬁc objec-
+                                                                                  tive functions is to exploit the fact that the energy uncertainty
+                                                                                  σ (or, equivalently, the energy variance σ 2) is zero if and only
+3.  Excited States                                                                if the wave function is a Hamiltonian eigenstate.  Thus, each
+                                                                                  non-degenerate excited state exists as a local minimum of the
+   Although most uses of QMC methods focus on the ground                          energy variance. With some manipulation, objective functions
+state, there has also been a substantial amount of work apply-                    related to the energy variance129,153–155 can be built such that
+ing QMC, and especially VMC, to excited states.   In many                         a user-controlled energy value ω can be used to select which
+cases, and especially in earlier applications, researchers have                   excited state will be the global minimum and thus targeted by
+relied on quantum chemistry methods like DFT and CASSCF                           the optimization.  Interestingly, the simplest versions of these
+to  determine  the  fermionic  part  of  the  wave  function,  with               objective functions break size-consistency if the targeting en-
+only  the  Jastrow  factor  optimized  within  VMC.130–135  Al-                   ergy ω  is held ﬁxed,  but in practice it can be automatically
+though in this Focus Article we will for efﬁciency’s sake ad-                     adjusted on the ﬂy so as to turn these approaches into excited-
+vocate a partial return to this reliance on quantum chemistry in                  state-speciﬁc variance minimization methods.155
+the context of excited-state-speciﬁc CASSCF, we emphasize                             It is important to note that care must be taken in the de-
+that these early uses of quantum chemistry to determine the                       sign  of  the  numerical  methods  used  in  the  nonlinear  mini-
+ﬁnal orbitals and/or determinant coefﬁcients typically did not                    mization of these objective functions to ensure they are sta-
+have the luxury of employing excited-state-speciﬁc quantum                        ble.   As  has  been  recently  reported,  some  numerical  meth-
+chemistry methods.                                                                ods choices can lead to unstable, failed optimizations.129 Al-
+                                                                                  though  a  technical  discussion  of  this  issue  lies  outside  the
+   Of course, the optimal orbital shapes and determinant co-                      scope of this Focus Article, we will say that our own investi-
+efﬁcients  for  an  excited  state  change  upon  the  introduction               gations indicate that such instabilities in excited-state-speciﬁc
+of  a  Jastrow  factor,  and  much  work  has  focused  on  relax-                variance optimization arise from the way in which statistical
+ing  excited  states’  orbital  and  CI  parameters  within  VMC.                 uncertainty interacts with optimization step control measures
+In many cases, molecular symmetry causes the excited state                        such as step damping and trust radius methods. Some classes
+of  interest  to  be  the  lowest  energy  eigenstate  within  its  ir-           of step control appear to be ineffective in this context, while
+reducible  representation,  allowing  ground  state  VMC  tech-                   others are well-suited for dealing with the ways in which sta-
+niques to be applied.136–138 In other cases, energy minimiza-                     tistical  uncertainty  affects  parameter  update  steps.   We  will
+tion with root targeting can be successful,136  but in general                    address this topic in detail in an upcoming publication.  For
+this  approach  is  prone  to  root  ﬂipping.139,140  Multiple  ap-               this Focus Article,  let us simply stress that the step control
+proaches  have  been  taken  to  avoid  this  issue,  including  a                measures built into the hybrid optimization method discussed
+recently-introduced penalty method141  that, like similar pro-                    below produced stable optimizations in all the states investi-
+jector Monte Carlo methods before it,52 seeks to optimize an                      gated for this article. Beyond the design of the numerical min-
+energy eigenstate that is orthogonalized against lower states.                    imization method, it is also important to use importance sam-
+By far the most widely used approach, however, both to com-                       pling functions that avoid the inﬁnite variance-of-the-variance
+bat root ﬂipping and in excited state VMC more generally, is                      issue99–101  that,  if  not  addressed,  prevents  accurate  estima-
+state averaging,77,80–83,107,128,142–150 in which one minimizes                   tions of these objective functions.
+the average energy of the ground state and some number of                             Although the application of excited-state-speciﬁc VMC to
+excited states using a common set of molecular orbitals and                       real molecular and materials systems is still in its early days,
+(often) a common Jastrow factor. Regardless of the optimiza-                      a number of promising results can already be found in the lit-
+tion approach, an imbalance in the quality of the descriptions                    erature.   These include modeling doubly excited states with
+of ground and excited state can lead to poor accuracy for ex-                     both geminal power wave functions154  and multi-Slater Jas-
+citation energies, and so it is becoming increasingly common                      trow expansions.98  Other applications involving multi-Slater
+to use measures of wave function quality such as the VMC                          Jastrow wave functions include charge transfer states,108 core
+variance101  or the sCI variance or PT2 correction size107,128                    excitations,156  and the band edge optical states in solids.157
+to ensure this balance is indeed present.                                         These  objective  functions  have  also  supported  the  develop-
+                                                                                                                                                             5
+
+ment of a variation-after-response wave function ansatz158,159                    now discuss and demonstrate through examples, SS-CASSCF
+and its use as a starting point for excited-state diffusion Monte                 is an excellent example of a quantum chemistry method whose
+Carlo.160  These  examples  show  that  excited-state-speciﬁc                     combination  with  excited-state-speciﬁc  VMC  offers  signiﬁ-
+VMC has promise in its own right, but, as we will argue in                        cant opportunities.
+this Focus Article, the opportunities that arise when it is com-
+bined with excited-state-speciﬁc quantum chemistry are espe-
+cially compelling.                                                                3.  A Promising Intersection
+
+
+2.  Quantum Chemistry                                                                In the same way that ground state quantum chemistry meth-
+                                                                                  ods  are  often used  to  supply  good  initial wave  functions  to
+                                                                                  ground  state  quantum  Monte  Carlo  methods,  excited-state-
+   Excited-state-speciﬁc methods in quantum chemistry also                        speciﬁc methods in quantum chemistry and quantum Monte
+have a long history and have beneﬁted from a number of re-                        Carlo are maturing to the point that a similar partnership holds
+cent  developments.   Perhaps  the  longest-standing  approach                    great promise for modeling excited states.  The remainder of
+is ∆-self-consistent-ﬁeld161–164  (∆SCF),  in  which  one  seeks                  this Focus Article will argue this point while also providing
+to  converge  the  optimization  of  a  single-determinant  wave                  demonstrations  of  what  is  already  possible  with  a  particu-
+function to a non-ground-state energy stationary point,  typ-                     lar combination of excited-state-speciﬁc quantum chemistry
+ically by solving for higher roots of the Roothaan equation.                      and quantum Monte Carlo.  This combination will focus on
+The  efﬁcacy  of  this  approach  was  substantially  improved                    SS-CASSCF, sCI, and excited state variance minimization in
+by  the  introduction  of  maximum  overlap  methods,165,166                      VMC, aiming to provide reliable accuracy across singly ex-
+and  can  be  made  more  robust  still  by  using  quantum-                      cited, doubly excited, and charge transfer excitations in con-
+chemistry-friendly  excited  state  variational  principles  based                texts beyond the reach of DMRG, FCI-QMC, and sCI-PT2.
+on  the  norm  of  the  energy  gradient.8,167  Similarly,   it  is               However, this combination is just one example of the opportu-
+also  possible  to  use  energy-variance-based  variational  prin-                nities at this intersection, and it does not touch on major areas
+ciples  in  quantum  chemistry,  which  has  facilitated  the  de-                like projector Monte Carlo and excited-state-speciﬁc DFT. We
+velopment  of  the  σ-SCF  method  for  excited  states.168,169                   therefore hope that it can help motivate further explorations at
+Other excited-state-speciﬁc approaches that center on mean-                       this intersection, from which we have every expectation that
+ﬁeld   ideas   include   constrained   DFT,170   square-gradient-                 even more promising methods will arise.
+minimization  DFT8,9,171,172  (SGM-DFT),  and  excited  state                        The ability of SS-CASSCF to deliver excellent excited state
+mean  ﬁeld  theory167,173–177  and  its  corresponding  second-                   orbital  shapes  allows  it,  in  conjunction  with  sCI  and  state-
+order perturbation theory (ESMP2).173,178 Very recently, more                     speciﬁc variance minimization,  to partner with VMC to de-
+robust methods for excited-state-speciﬁc optimizations of the                     liver the orbital relaxation, strong correlation, and weak cor-
+multi-reference  complete  active  space  self-consistent  ﬁeld                   relation treatments necessary for reliable accuracy in a wide
+(CASSCF)  method  have  also  been  introduced.38,179,180  To-                    range of excited states.  Although it is increasingly possible
+gether,  these  advances  allow  post-excitation  orbital  relax-                 to optimize orbital shapes together with large determinant ex-
+ations  to  be  treated  on  an  equal  footing  with  ground  state              pansions and Jastrow factors in VMC,103,104  our experience
+approaches,  which  contrasts  with  state-averaging  methods                     has been that VMC orbital optimization remains more expen-
+(where multiple states must come to a compromise over the                         sive  and  challenging  than  VMC  optimizations  in  which  the
+orbital shapes),  EOM-CC (where orbital relaxations are ap-                       orbitals are held ﬁxed.  Hoping that SS-CASSCF has already
+proximated by linear response), and TDDFT (where the adi-                         done  a  good  job  at  providing  any  necessary  post-excitation
+abatic approximation prevents orbital relaxations for all elec-                   orbital  relaxation,  we  therefore  hold  our  orbitals  ﬁxed  af-
+trons other than the one being excited).                                          ter  the  SS-CASSCF  calculation  is  complete.   Although  this
+   The   recent   advances   in   excited-state-speciﬁc   quantum                 will  certainly  limit  the  absolute  accuracy  of  the  individual
+chemistry are already offering new capabilities in challenging                    states,  we  will  see  that  it  does  not  prevent  the  overall  ap-
+excited  state  scenarios.   Both  SGM-DFT171  and  ESMP2177                      proach from delivering reliably high accuracy for excitation
+now offer more accurate descriptions of valence relaxations                       energies. We expect that this success for SS-CASSCF orbitals
+in the presence of a core hole for 2nd-row K-edge states than                     is  due  in  part  to  our  post-CASSCF  use  of  sCI  in  a  greatly
+EOM-CC, and the former has been successfully extended to                          expanded active space, which, among other things, can pick
+core excitations in radical species.172 Although there is only                    up determinants that are singly-excited out of the smaller SS-
+a limited amount of data in the literature so far, ESMP2 has                      CASSCF  active  space  and  thus  approximate  further  orbital
+shown signiﬁcant promise for charge transfer excitations.178                      relaxations that may be appropriate in light of correlation ef-
+For  double  excitations  dominated  by  a  single  determinant,                  fects.  It is important to note that this sCI is not run to con-
+both SGM-DFT8  and σ-SCF168  show considerable promise.                           vergence  as  it  need  only  identify  the  most  important  deter-
+Beyond  vertical  excitation  energies,  state-speciﬁc  CASSCF                    minants for use in VMC, allowing the extended active space
+(SS-CASSCF) has proven capable of making qualitative im-                          to reach beyond what sCI methods could tackle on their own.
+provements to potential energy surfaces as compared to state-                     Like many combinations of sCI and QMC,107,123–125,128,181,182
+averaging179 and in some cases offers smooth surfaces where                       this approach beneﬁts from the relative sparsity of most low-
+state-averaging creates artiﬁcial discontinuities.38 As we will                   lying electronic states in Fock space and the ability of Jastrow
+                                                                                                                                                            6
+
+factors74,153,183–193  to  address  much  of  the  remaining  weak                EOM-CC should be. When these methods agree about a chal-
+correlation treatment that exhaustive determinant expansions                      lenging excitation energy, such as in the 31A′ state of uracil,
+are inefﬁcient for.                                                               the fact that they rely on very different assumptions and ap-
+   Since our orbital shapes are already state-speciﬁc, we rely                    proximations increases our conﬁdence in the accuracy of the
+on  a  recently  developed  approach  to  state-speciﬁc  variance                 prediction.   We  therefore  hope  that,  in  addition  to  its  long-
+minimization98 to further optimize the CI coefﬁcients in tan-                     standing role in providing ground state reference data in both
+dem with the Jastrow parameters. Again, it is possible to also                    molecular194 and solid-state67 settings, quantum Monte Carlo
+relax the orbitals at this point, but we have found that this does                can, in tandem with excited-state-speciﬁc quantum chemistry
+not offer much advantage in terms of accurate excitation en-                      and coupled cluster theory, be increasingly helpful in this re-
+ergies relative to the starting SS-CASSCF orbitals.   Finally,                    gard in challenging molecular excited states.
+since these multi-Slater Jastrow wave functions will still not
+be exhaustively accurate in larger molecules and basis sets,
+we balance the quality of the ground and excited state through                    II.  THEORY
+VMC  variance  matching.98,101,108,156  Recent  work  suggests
+that it may be even more effective to perform quality match-                      A.  Excited State-Speciﬁc Variational Monte Carlo
+ing at the sCI stage,107,128 but for the demonstrations in this
+article we have employed VMC variance matching for sim-                              The application of VMC to excited states is an active area
+plicity.  As a ﬁnal note on the method we will demonstrate, it                    of research with multiple optimization objectives that can be
+is worth paying attention to the relatively small determinant                     employed, including both state-averaged energy minimization
+expansions that are employed. While it is now possible to use                     (ESA)77,80,82,128,129,144,149   and   state-speciﬁc   variance-based
+tens and even hundreds of thousands of determinants in VMC,                       minimization (Ω and W).98,108,153–156
+the more determinants that are employed, the more limited the
+approach will be in the system sizes it can treat.  Indeed, the
+ability of Jastrow factors and variance matching to mitigate
+the shortcomings of modest determinant expansions makes it                                 Ω(Ψ) = ⟨Ψ|(ω− H)|Ψ⟩⟨Ψ|(ω− H)2|Ψ⟩  =       ω− E(ω− E)2 +σ 2         (1)
+easier to deploy the method in situations (e.g. the charge trans-
+fer state of benzonitrile in aug-cc-pVTZ) that are beyond the
+current reach of methods like sCI-PT2 and FCIQMC. To em-
+phasize this point, let us stress that none of the calculations                            W (Ψ) =⟨Ψ⏐⏐(ω− H)2⏐⏐Ψ⟩ = (ω− E)2 +σ 2        (2)
+presented below required parallelization beyond ten 40-core
+computing nodes, which, at least by the standards of QMC, is
+not a huge computational investment.                                                                                    ⟨ΨI⏐⏐H⏐⏐ΨI⟩
+   This combination of quantum chemistry with VMC offers                                                ESA =∑wI
+a number of key advantages.  The explicitly multi-reference                                                       I       ⟨ΨI|ΨI⟩                            (3)
+character is essential when treating difﬁcult double excitations
+and in states with signiﬁcant mixtures of singly- and doubly-                     For the demonstrations in this article,  we employ the state-
+excited character.  By avoiding state averaging, charge trans-                    speciﬁc objective function154 Ω, which targets the lowest state
+fer states are provided with fully appropriate post-excitation                    above ω  in  energy  when  minimized.  Ω  and W  are  nonlin-
+orbital relaxations.   For weak correlation effects,  the use of                  ear functions of the energy E  and variance σ 2,  which leads
+Jastrow factors and a modest but sCI-chosen conﬁguration in-                      to  a  failure  of  size-consistency.155  This  can  be  veriﬁed  by
+teraction expansion appears to be sufﬁcient for the error can-                    considering subsystems A and B with a product factorizable
+cellation balance of variance matching to do its job and deliver                  ansatz.  In this case, the energy and variance will be additive
+0.1 eV accuracies in all systems tested in which a reliable the-                  (E = EA + EB and σ 2 = σ 2A + σ 2B), but Ω and W  will not, due
+oretical  benchmark  exists.   This  interplay  between  variance                 to their nonlinearity. To achieve size-consistent results, the in-
+matching, Jastrow factors, and the limited CI expansion is cru-                   put ω  must be updated to E− σ, the difference between the
+cial, as it allows us to push into larger molecules and basis sets                energy and its standard deviation,  which transforms the op-
+than could be reached by relying on determinant expansions                        timization of Ω into state-speciﬁc variance minimization.155
+alone. Compared to widely used quantum chemistry methods                          There are multiple approaches to varying ω, but in this work
+like TDDFT, EOM-CC, and CASPT2, the approach is note-                             we simply conduct multiple ﬁxed-ω  calculations and change
+worthy in its ability to offer 0.1 eV accuracy across singly ex-                  the  value  of ω  between  each  one  until  self-consistency  be-
+cited, doubly excited, and charge transfer states, which none                     tween it and E− σ  is reached.  In practice, only a few such
+of these quantum chemistry methods can deliver across all of                      ﬁxed-ω optimizations are needed for any one state.
+these excitation classes.                                                            In contrast to the deterministic methods that are predom-
+   It is important to emphasize that the approximations em-                       inantly  used  in  quantum  chemistry,  QMC  makes  stochastic
+ployed  in  this  approach  are  quite  different  than  those  used              estimates of the energy and all related quantities such as gra-
+in EOM-CC, which allows us to validate coupled cluster re-                        dients and second derivatives.  The quality of these estimates
+sults in some circumstances where it is not otherwise obvi-                       can depend on the probability distribution from which sam-
+ous (e.g. due to partial doubly excited character) how accurate                   ples are drawn, and practitioners have useful ﬂexibility in the
+                                                                                                                                                             7
+
+choice of this distribution. While ρ(R) =     Ψ(R)2∫ dRΨ(R)2  is a com-              In  this  study,  we  improve  the  efﬁcacy  of  this  hybrid  ap-
+mon choice and has a zero variance property195  for the en-                       proach further by ﬁltering which parameters are involved in
+ergy when Ψ is an exact eigenstate,  it suffers from an inﬁ-                      the  blocked  LM  steps  at  all  by  the  statistical  signiﬁcance
+nite variance problem with approximate Ψ in the estimation                        of  the  target  function’s  parameter  derivatives,  an  approach
+of  other  key  quantities,  particularly  the  variance99–101  and               that has been used successfully in other optimization contexts
+some wave function derivatives.   To address this issue,  reg-                    before.200 We employ the criterion
+ularization schemes,102,196  estimator modiﬁcations,195,197,198                                                ⏐⏐⏐⏐⏐⏐      ⏐⏐⏐⏐⏐⏐ > 1                                 (5)
+and other importance sampling functions98–101,108,199 have all                                                  <  ∂Ω∂ p  >
+been  variously  employed  by  the  QMC  community.   In  this                                                     σ ∂Ω
+study, we use the same importance sampling function                                                                  ∂ p
+
+    |Φ|2 =|Ψ|2 + c1∑|Ψi|2 + c2∑|Ψ j|2 + c3∑|Ψk|2      (4)                         to determine which parameters will be involved in the blocked
+                          i                j               k                      LM  steps.   Thus,  the  mean  value  of  the  parameter  deriva-
+                                                                                  tive must be at least as large as the standard deviation of that
+that was previously used and more fully discussed in recent                       derivative estimate in order for the parameter to be included
+work.98 The coefﬁcients c1,c2,c3 weight the sums of squares                       for the blocked LM update on that iteration. The number and
+of wave function parameter derivatives, divided between Jas-                      identity of the parameters that are turned off by this ﬁltration
+trow, CI, and orbital parameters respectively.  We have found                     stage will in practice vary from LM step to LM step, but we
+that setting (c1,c2,c3) = (0.0,0.0001,0.0) is a reasonably ef-                    have found that it is typical for roughly a third of the parame-
+fective choice for the molecules we consider.                                     ter set to be ﬁltered out in any given blocked LM iteration in
+                                                                                  our optimizations.
+                                                                                     We also note that the ﬁltered parameter space is further re-
+B.  Hybrid Optimization                                                           duced by the blocked LM algorithm,97 which divides the pa-
+                                                                                  rameter set into blocks for LM-style diagonalizations. A lim-
+   The stochastic nature of QMC increases the difﬁculty of its                    ited number of eigenvectors are retained from each block to
+wave function ansatz optimization compared to the analogous                       form the space for a second diagonalization that determines
+problem encountered in deterministic methods.  Optimization                       the  ﬁnal  parameter  update.   In  our  optimizations,  we  have
+has been a long-running challenge in QMC method develop-                          found that dividing the parameters that survive the ﬁltration
+ment for many years with a variety of algorithms being intro-                     into 5 blocks and retaining 30 parameter directions from each
+duced.  These include the linear method69–72 and accelerated                      block for the second stage of the blocked LM to be effective.
+descent92–96  approaches.   Neither  of  these  classes  of  meth-                The use of the initial ﬁltration stage allows for an automated
+ods is fully satisfactory, with the LM possessing a tendency                      identiﬁcation of a smaller variable space that the blocked LM
+for poor parameter updates due to stochastic step uncertainty                     can thereby treat with reduced step uncertainty.  The AD sec-
+with large numbers of variables and AD suffering from slow                        tions of the hybrid method continue to optimize all of the vari-
+convergence to optimal parameter values.                                          ational parameters. This reﬁnement of the hybrid method en-
+   We  have  recently  developed  a  hybrid  combination  of  the                 hances the blocked LM’s ability to make signiﬁcant updates to
+blocked version of the LM97  with AD, ﬁrst for ground state                       the most important parameters while allowing AD to handle
+energy  minimization96  and  then  for  variance-based  excited                   the remaining ﬁner-grained parameter adjustments.
+state  optimization.98  In  this  approach,  alternating  between
+sections of descent optimization and the blocked LM enables                       C.  Wave Functions
+more efﬁcient convergence to the minimum than using either
+method on its own. The blocked LM is able to move parame-
+ters to the vicinity of the minimum more swiftly than descent,                       The wave function ansatzes we use in our VMC optimiza-
+but descent is able to correct for any poor parameter updates                     tions are constructed from a preceding set of quantum chem-
+made by the blocked LM due to step uncertainty, which makes                       istry  calculations.    In  particular,  we  obtain  molecular  or-
+it useful for converging more tightly.  Throughout all our op-                    bitals from a recently developed SS-CASSCF approach,38,179
+timizations, we alternate between 100 iterations of AD and 3                      which  uses a  density-matrix-based scheme  to  track  individ-
+steps of blocked LM and refer to one set of both as a macro-                      ual  states  during  CASSCF’s  CI  and  orbital  relaxation  op-
+iteration.  A typical optimization consists of a small number                     timization  steps.    This  tracking  approach  overcomes  root-
+of macro-iterations followed by 1100 iterations of AD with                        ﬂipping and obtains orbitals tailored speciﬁcally for the tar-
+ﬁnal energy, target function, and variance averages taken over                    geted excited state.   We then employ sCI, speciﬁcally heat-
+the ﬁnal 500 iterations.  These averages and the excited state                    bath CI,117,118  to generate a set of the most important deter-
+optimizations are then used in our variance matching proce-                       minants  for  the state  from  an  expanded  active space  within
+dure, discussed below, to obtain a ﬁnal excitation energy re-                     the now-state-speciﬁc orbital basis.  We emphasize that con-
+sult. More extensive discussions of our hybrid method can be                      verging this sCI is unnecessary and that in practice we often
+found in earlier papers96,98 and in this Focus Article, we use                    need only the ﬁrst few hundred to few thousand most impor-
+the same combination of Nesterov momentum with RMSprop                            tant determinants for use within VMC. With the addition of
+and the same hyperparameter choices as before.98                                  spline-based one- and two-body Jastrow factors, we arrive at
+                                                                                                                                                                8
+
+the form of the multi-Slater Jastrow (MSJ) ansatz used for all
+the molecules considered in this work.
+
+
+
+                               Ψ = ψMSψJ                                   (6)
+
+
+
+
+                                       ND∑
+                             ψMS =         ciDi                                 (7)
+                                       i=0
+
+
+               {                                                    }
+   ψJ = exp      ∑       χi j(|ri− R j|) +∑         ukl(|rk− rl|)         (8)
+                   i ∑j                       k ∑l>k
+                                                                                   FIG. 1.  Example of the linear interpolation used in variance match-
+We construct the Jastrow factor ψJ with splines for the func-                      ing.  The points are variances and corresponding excitation energies
+tions  χk  and  ukl.201  As  we  will  show  in  our  results,  only               for individual blocked LM iterations in ground state optimizations of
+limited numbers of the determinants Di are needed to obtain                        100 and 500 determinants.  Each set of blocked LM points is taken
+highly accurate excitation energies in many molecules.                             from the last two macro-iterations of the converged hybrid method
+                                                                                   optimization.  The excited state variance and the matched excitation
+   In all our VMC results, only the Jastrow factors and the de-                    energy value are marked by the green dashed lines. As shown in Ta-
+terminant coefﬁcients ci are optimized by our hybrid method,                       ble II below, the resulting excitation energy prediction of 5.93 eV is
+while the orbitals are left at their SS-CASSCF shapes. While                       in good agreement with literature benchmarks.
+recent developments103,104 with the table method have made
+orbital  optimization  at  the  VMC  level  more  efﬁcient,  it  re-
+mains more computationally demanding than the Jastrow and                          III.  RESULTS
+CI optimization,  and signiﬁcantly increases the difﬁculty of
+our optimization problem.  Our decision to use SS-CASSCF                           A.  Computational Protocol and Technical Details
+orbital  shapes  and  avoid  any  VMC  orbital  optimization  en-
+ables us to obtain signiﬁcant computational savings while re-
+taining  the  beneﬁts  of  state-speciﬁcity,  particularly  in  cases                  All  our  VMC  calculations  used  a  development  version
+with important orbital relaxation effects such as charge trans-                    of  QMCPACK.201,202  In  all  cases,  we  used  the  pseudopo-
+fer.   As  our  results  show,  leaving  the  orbitals  at  their  SS-             tentials  and  associated  basis  sets  developed  by  Mitas  and
+CASSCF shapes does not prevent us from obtaining accurate                          coworkers.203   Molecular   geometries   and   theoretical   best
+results, suggesting that the lion’s share of orbital relaxation is                 estimates   (TBEs)   were   taken   from   literature   benchmark
+present already in the active space picture.                                       sets,20,23,29,41,204  with  the  molecular  coordinates  also  listed
+                                                                                   in  Appendix  A.  State-speciﬁc  molecular  orbitals  were  gen-
+                                                                                   erated by an implementation of SS-CASSCF38,179 in a devel-
+                                                                                   opment  version  of  PySCF.205  We  generated  sCI  expansions
+D.  Variance Matching                                                              in expanded active spaces with Dice,117,118  iterating until at
+                                                                                   least a million determinants had been selected and then taking
+                                                                                   those with the largest coefﬁcients into our VMC wave func-
+   Another key part of obtaining a high level of accuracy with                     tion. The particular active space and basis set choices for dif-
+compact wave functions is ensuring a balanced treatment of                         ferent molecules are given in the following sections for each
+both ground end excited state in order to beneﬁt from cancel-                      set of excited states.  For the charge transfer states we study,
+lation of errors.  Past work98,101,108,156 has shown that match-                   we have performed CASPT2 and coupled cluster calculations
+ing the variance between ground and excited state improves                         in Molpro206  and GAMESS207  for comparisons against our
+excitation energy predictions, and in our demonstrations be-                       VMC results.
+low we adopt a recently developed interpolation procedure156                           Once our ansatzes were generated, the CI coefﬁcients were
+and in one case obtain an explicit variance match.  In our in-                     optimized  within  VMC  simultaneously  with  one-  and  two-
+terpolations, we perform ground state optimizations at multi-                      body  Jastrow  factors.   The Jastrow  factor splines  each con-
+ple determinant expansion lengths to straddle the excited state                    sisted  of  10  coefﬁcients  deﬁning  the  function  within  a  dis-
+variance and linearly interpolate to determine the excitation                      tance of 10 bohr. With two exceptions, the initial value of the
+energy for a variance match.  An example is shown in Figure                        Jastrow coefﬁcients was set to zero in all cases and CI coef-
+1 for the case of the carbon trimer and further discussion of                      ﬁcients were begun at their values from sCI. In the case of
+the procedure can found in the original publication.156                            nitrosomethane, the ﬁnal 1000 determinant excited state opti-
+                                                                                                                                                                   9
+
+mization began from the result of a previous optimization of                         TABLE I. Excitation energies for thioformaldehyde,  methanimine,
+the Jastrow and 500 determinants, with the next 500 most im-                         and  ketene.   The  VMC  uncertainties  on  the  ﬁnal  digits  are  given
+portant determinants from sCI added with initial coefﬁcients                         in parentheses.  The included literature values use an aug-cc-pVTZ
+of zero.  For benzonitrile, the ﬁnal ground and excited state                        basis  set  for  sCI  and  coupled  cluster,  and  the  literature  TBEs  are
+optimizations began from the respective optimized wave func-                         obtained from applying a basis set correction using CC3 to the sCI
+tions obtained with initial guesses for ω.                                           result.20
+                                                                                     Method   Thioformaldehyde  Methanimine  Ketene
+                                                                                     VMC                  2.29(2)               5.20(2)          3.92(2)
+                                                                                     CC2                    2.34                    5.32               4.17
+                                                                                     CCSD                 2.29                    5.28               3.97
+                                                                                     CC3                    2.23                    5.20               3.88
+                                                                                     CCSDT              2.21                    5.19               3.87
+B.  Valence Single Excitations: Thioformaldehyde,                                    sCI                      2.22                    5.23               3.86
+Methanimine, and Ketene                                                              Lit TBE              2.20                    5.21               3.86
+
+   In testing our methodology,  we begin by considering va-                             Our results for this trio of small molecules, depicted visu-
+                                                                                     ally in Figure 2 with precise values in Table I, show that our
+lence single excitations, speciﬁcally the 1A2(n→ π∗) excited                         VMC methodology is highly accurate.  In all cases, our ﬁnal
+                                            ′′(n→ π∗) state in metha-
+state in thioformaldehyde,  the  1A                                                  excitation energies are within 0.1 eV of the theoretical best
+nimine, and the  1A2(π→ π∗) state in ketene.  For these three                        estimates determined by Loos and coworkers from basis set
+excited  states,  sCI  and  high  level  coupled  cluster  results20                 corrected sCI calculations. We also emphasize that our results
+from Loos and coworkers are reliable references for assessing                        require  only  relatively  simple  wave  function  ansatzes.   For
+the accuracy of our approach. We generated our SS-CASSCF                             thioformaldehyde, we used 300 determinants for the excited
+orbitals using a (12e,10o) active space for thioformaldehyde,                        state  and  the  variance  matching  interpolation  used  700  and
+a  (12e,12o)  space  for  methanimine  and  a  (8e,8o)  space  for                   1000 determinant calculations for the ground state.   Metha-
+ketene, with pseudopotentials and cc-pVTZ basis sets for all                         nimine  used  1000  determinants  for  the  excited  state  while
+molecules.203 The subsequent sCI calculations in Dice117,118                         the ground state calculations used 100 and 300.  In the case
+correlated 12 electrons in 17 orbitals for thioformaldehyde, 12                      of  ketene,  the  excited  state  used  700  determinants  and  50
+electrons in 18 orbitals for methanimine, and 16 electrons in                        and 500 determinants were used for the ground state calcu-
+22 orbitals for ketene.                                                              lations.   Thioformaldehyde was somewhat unusual with the
+                                                                                     ground  state  having  the  higher  variance  for  fewer  determi-
+                                                                                     nants so longer expansions were optimized to straddle the ex-
+                                                                                     cited state variance for performing the matching interpolation.
+                                                                                     The VMC wave functions used in these systems are signif-
+                                                                                     icantly less complex than those obtainable by coupled clus-
+                                                                                     ter and the absolute energies from VMC are comparable to
+                                                                                     those of CCSD. The excitation energy differences from VMC
+                                                                                     are also most comparable to CCSD in terms of accuracy, as
+                                                                                     CC3 and CCSDT are within one or two hundredths of an eV
+                                                                                     of the sCI-based TBEs.  While our approach does not obtain
+                                                                                     the exquisite accuracy of higher level coupled cluster in these
+                                                                                     cases, these results are a reassuring check that our approach
+                                                                                     agrees  with  very  well  established  quantum  chemistry  treat-
+                                                                                     ments of this generally easier class of excited states, and we
+                                                                                     now turn our attention to more challenging categories.
+
+
+                                                                                     C.  Double Excitations: Carbon Trimer, Nitrosomethane,
+                                                                                     Hexatriene, and Benzene
+
+                                                                                        We next address double excitations, which are a far more
+                                                                                     challenging class of excited states for coupled cluster.   Past
+                                                                                     work98  applying VMC to double excitations showed a high
+                                                                                     level of accuracy and we again draw from the wealth of bench-
+                                                                                     marking data23 from Loos and coworkers, comparing our SS-
+FIG.  2.    From  left  to  right,  excitation  energies  in  thioformalde-          CASSCF/sCI/VMC methodology to their quantum chemistry
+hyde,  methanimine,  and  ketene  for  VMC  and  quantum  chemistry                  values. We ﬁrst consider two small systems, the carbon trimer
+approaches.  See also Table I. Reference values for coupled cluster                  and nitrosomethane, where highly reliable excitation energies
+and selected CI are taken from the work of Loos and coworkers.20                     can  still  be  established  by  sCI,  before  studying  hexatriene
+                                                                                                                                                                      10
+
+and benzene, which are considerably larger cases where less                             TABLE  II.  Excitation  energies  for  the  carbon  trimer  and  nitro-
+deﬁnitive methods must be used. For our ansatz construction,                            somethane.  The VMC uncertainties on the ﬁnal digits are given in
+SS-CASSCF orbitals were obtained from a (12e,12o) space                                 parentheses.  The included literature23  values use an aug-cc-pVQZ
+for  the  carbon  trimer,  a  (12e,9o)  space  for  nitrosomethane,                     basis set for the carbon trimer and the CC3 and CASPT2 values for
+and  (6e,6o)  spaces  for  hexatriene  and  benzene.   At  the  sCI                     nitrosomethane.  The literature nitrosomethane CCSDT and sCI re-
+stage,  these  spaces  were  expanded  to  (12e,18o),  (18e,22o),                       sults used an aug-cc-pVTZ basis set.
+(32e,46o), and (30e,46o) respectively. For all four molecules,                          Method    Carbon Trimer  Nitrosomethane
+we have used cc-pVTZ basis sets and pseudopotentials.203                                VMC                5.93(2)              4.82(3)
+                                                                                        CC3                  7.22                   5.74
+                                                                                        CCSDT             6.58                   5.29
+                                                                                        CASPT2           5.82                   4.78
+   Concentrating ﬁrst on the two smaller systems, we see in                             sCI                    5.86                   4.76
+Figure 3 and Table II that our VMC approach is again highly                             Lit TBE            5.86                   4.74
+accurate and within 0.1 eV of the TBEs obtained from sCI.
+Both states can be classiﬁed as pure double excitations based
+on the low percentage of T1 amplitudes in CC323 and we see
+that CC3 makes substantial errors of an eV or worse for this
+type of doubly excited state.  Shouldering the expense of full
+triples with CCSDT only manages to eliminate about half of
+CC3’s errors.  In contrast, CASPT2’s multi-reference nature
+makes it far more successful in this situation and it achieves
+comparable accuracy to our VMC results in both molecules.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3. Excitation energies in the carbon trimer and nitrosomethane
+in the left and right panels respectively. See also Table II. For the car-
+bon trimer, VMC used 500 determinants for the excited state and in-                     FIG.  4.   Excitation  energies  in  hexatriene  and  benzene  in  the  left
+terpolated between 100 and 500 for the ground state. Nitrosomethane                     and right panels respectively.  See also Table III. In both molecules,
+used  1000  determinants  for  the  excited  state  and  interpolated  be-              VMC used 1000 determinants for the excited state and interpolated
+tween 10 and 300 for the ground state.  Reference values for cou-                       between 5 and 500 for the ground state.
+pled cluster, and selected CI are taken from the work of Loos and                       Reference  values  for  coupled  cluster,  CASPT2  and  NEVPT2  are
+coworkers.23                                                                            taken from the work of Loos and coworkers.23
+                                                                                                                                                                    11
+
+TABLE  III.  Excitation  energies  for  hexatriene  and  benzene.   The               EOM-CCSD  has  a  substantial  error  of  about  0.8  eV  even
+VMC uncertainties on the ﬁnal digits are given in parentheses.  The                   with augmentation, showing the importance of both including
+included literature23  values use an aug-cc-pVDZ basis set for CC3                    some triples in the coupled cluster and using diffuse functions
+and CCSDT in hexatriene and an aug-cc-pVQZ basis set for all vari-                    for quantitative accuracy.  We also note that CASPT2 with a
+eties of CASPT2 and NEVPT2, except for PC-NEVPT2 in benzene,                          (2e,6o) active space, a 6 state state-average (necessary to even
+which used aug-cc-pVTZ.                                                               see the CT state), and IPEA shift of 0.25 has an error com-
+Method              Hexatriene    Benzene                                             parable to EOM-CCSD’s, while increasing the active space to
+VMC                        5.68(3)       10.65(3)                                     (6e,8o) with the same state averaging and shift improves the
+CC3                          5.77                                                     accuracy by only 0.14 eV. CASPT2’s difﬁculties are likely due
+BSC CC3                 5.75                                                          to the limitations of state-averaging for CT states, which we
+CCSDT                    5.65                                                         can avoid through our state-speciﬁc methodology.  The high
+CASPT2                   5.58            10.27                                        accuracy of our VMC in this CT example indicates that we
+PC-NEVPT2            5.64            10.00                                            can obtain reliable excitation energies regardless of the type
+SC-NEVPT2            5.67            10.36                                            of excited state, a versatility that neither coupled cluster nor
+MS-CASPT2                               10.97                                         CASPT2 enjoys.
+XMS-CASPT2                            10.54
+
+   For molecules at the scale of hexatriene and benzene, high
+accuracy excitation energies from sCI are now unaffordable
+and various ﬂavors of coupled cluster and multi-reference per-
+turbation theory are left as the main quantum chemistry tools.
+This leaves space for our VMC approach to provide reliable
+excitation energies that can help determine whichever other
+methods are most accurate in larger systems.  For the hexa-
+triene results shown in the left panel of Figure 4 and Table III,
+we see that VMC is in closer agreement with coupled cluster,
+particularly CCSDT, instead of CASPT2. This aligns with the
+conclusions of Loos and coworkers that the 2  1Ag state has a
+high level of singles character, making coupled cluster with
+triples more reliable than it is for pure double excitations.  In
+the case of the 2 1A1g state in benzene, the literature23 values
+consist only of different varieties of CASPT2 and NEVPT2,
+which show a signiﬁcant spread of almost an entire eV in their
+excitation energy predictions without an obvious reason to fa-
+vor any particular value. Our VMC result lands closest to the
+XMS-CASPT2 value, but is higher by about 0.1 eV and it may
+serve as a useful point of comparison for any other methods
+that are applied to this state in the future.
+
+
+D.  Charge Transfer: Ammonia-diﬂuorine                                                FIG.  5.    Excitation  energy  of  the  lowest  CT  state  in  ammonia-
+                                                                                      diﬂuorine for VMC and quantum chemistry approaches.   See also
+                                                                                      Table IV. The VMC used 500 determinants for the excited state and
+   Turning  now  to  a  benchmark  charge  transfer  system,  we                      interpolated between 5 and 300 for the ground state.
+test whether our approach can maintain the high accuracy it
+has displayed in single and double excitations.   The bench-
+mark  we  use  is  the  well-known  ammonia-diﬂuorine  test
+system40,41,208,209  at a separation of 6 Å. Our wave function
+generation proceeds as before with a (2e,6o) active space for
+the SS-CASSCF and a (22e,40o) space for the sCI using pseu-                           TABLE  IV.  Excitation  energies  for  the  CT  state  in  ammonia-
+dopotentials and an aug-cc-pVTZ basis set.203 Note that aug-                          diﬂuorine.The VMC uncertainty for the last digit is given in paren-
+mentation in the basis is important here, as the charge trans-                        theses.
+fer  essentially  creates  an  anion.    For  comparison,  we  per-                    Method                                                Excitation Energy (eV)
+formed δ-CR-EOMCC(2,3)D210 calculations in GAMESS207                                   VMC                                                                   8.09(4)
+and EOM-CCSD and CASPT2 calculations in Molpro.206                                     (2e,6o) CASPT2 aug-cc-pVTZ                          8.81
+   From  Figure  5  and  Table  IV,  we  see  that  our  VMC                           (6e,8o) CASPT2 aug-cc-pVTZ                          8.67
+                                                                                       CCSD cc-pVTZ                                                  9.23
+is  in  excellent  agreement  with  the  aug-cc-pVTZ  δ-CR-                            CCSD aug-cc-pVTZ                                           8.86
+EOMCC(2,3)D  result.   With  only  a  cc-pVTZ  basis  set,  the                        δ-CR-EOMCC(2,3)D cc-pVTZ                         8.43
+δ-CR-EOMCC(2,3)D excitation energy is 0.4 eV larger and                                δ-CR-EOMCC(2,3)D aug-cc-pVTZ                  8.03
+                                                                                                                                                                    12
+
+E.  Larger Systems: Benzonitrile and Uracil                                           TABLE V. Excitation energies for the CT state in benzonitrile.  The
+                                                                                      VMC  uncertainty  for the  ﬁnal  digits  is  given  in  parentheses.   The
+                                                                                      literature TBE was obtained by applying basis set corrections based
+                                                                                      on CCSD, CC3, and CC2 to a CCSDT result in cc-pVDZ.42
+                                                                                       Method                           Excitation Energy (eV)
+   We now turn our attention to somewhat larger molecules,                             VMC                                              7.15(4)
+where brute-force reference values from exhaustive determi-                            CASPT2 aug-cc-pVTZ                  7.40
+nant  expansions  in  sCI  are  not  currently  possible.   We  ﬁrst                   CCSD cc-pVDZ                             7.54
+address  the  CT  state  in  benzonitrile,  which  is  a πCN  to π∗                    CCSD cc-pVTZ                             7.36
+excitation.42  We  used  a  (10e,6o)  active  space  for  the  SS-                     CCSD aug-cc-pVDZ                      7.40
+                                                                                       CCSD aug-cc-pVTZ                      7.30
+CASSCF which we then extended to (38e,50o) for the sCI, all                            Lit CCSDT cc-pVDZ                     7.27
+using pseudopotentials and an aug-cc-pVTZ basis set.203 We                             Lit TBE                                          7.05
+compare our results against a coupled cluster benchmark42 by
+Loos and coworkers and our own EOM-CCSD and CASPT2
+calculations  in  Molpro.   We  see  in  Figure  6  that  our  VMC
+methodology is again very accurate in this larger CT system,
+within 0.1 eV of the literature benchmark based on basis-set-
+corrected coupled cluster. In contrast, state-averaged CASPT2
+(4 states with a (10e,6o) space and 0.25 IPEA shift) again has
+a more substantial error in modeling CT, although not as se-
+vere as in the ammonia-diﬂuorine system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                           ′  and  3  1A′  states  in
+                                                                                          Our  ﬁnal  excited  states  are  the  2  1A
+                                                                                      uracil, which appear as part of the Thiel set29 and other bench-
+                                                                                      marking studies.211,212  To generate our ansatzes,  we used a
+                                                                                      (10e,8o)  active  space  for  the  SS-CASSCF  and  a  (42e,42o)
+                                                                                      space for the sCI with pseudopotentials and a cc-pVTZ basis
+                                                                                      set.203 These states have been previously studied with differ-
+                                                                                      ent levels of coupled cluster and CASPT2, giving a signiﬁcant
+                                                                                                                                                     ′  state and al-
+                                                                                      range of answers that spans 0.7 eV for the 2  1A
+                                                                                                                                ′  state.  The latter state is no-
+                                                                                      most an entire eV for the 3  1A
+                                                                                      table for having a signiﬁcant, though non-dominant, amount
+                                                                                      of double excitation character, in the range of 15 to 20 percent
+                                                                                      based on CASSCF analysis,  which might lead to hesitation
+                                                                                      over whether to trust coupled cluster or CASPT2.   VMC is
+                                                                                      in a position to provide the necessary guidance, with our re-
+FIG. 6.  Excitation energy of the CT state in benzonitrile for VMC                    sults ending up in good agreement with the CCSD(T) results
+and quantum chemistry approaches.   See also Table V. The VMC                         of Szalay and coworkers212 for both states and more generally
+used 1000 determinants for the ground state and 200 for the excited                   supporting the higher excitation energy predictions of coupled
+state for an explicit variance match without interpolation.  Benzoni-                 cluster over the CASPT2 results of Roos211 and Thiel.29 We
+trile is an atypical case where the ground state has the higher variance              also note that while the numbers of determinants needed in
+for fewer determinants.  The SS-CASSCF hole and particle orbitals                     VMC  after  systematic  expansion  are  larger  than  those  used
+for the CT excitation are shown respectively on the left and right of                 for smaller molecules,  they remain modest compared to the
+the VMC result.  Literature values taken from the work of Loos and                    tens of thousands of determinants used on other recent VMC
+coworkers.42                                                                          studies.
+                                                                                                                                                                 13
+
+                                                                                     has focused on one class of methods that exist at this intersec-
+                                                                                     tion, we prefer to see these methods and the reliable accuracy
+                                                                                     they offer primarily as motivations for further development at
+                                                                                     this intersection rather than any sort of ﬁnal word on what is
+                                                                                     possible through combinations of excited-state-speciﬁc quan-
+                                                                                     tum chemistry and quantum Monte Carlo.  Whole classes of
+                                                                                     methods that could contribute to this fruitful intersection, such
+                                                                                     as excited-state-speciﬁc DFT and diffusion Monte Carlo, bear
+                                                                                     further investigation,  and there are many more excited state
+                                                                                     situations to consider, such as core states and Rydberg states,
+                                                                                     than we have discussed here.  We therefore see this intersec-
+                                                                                     tion as offering a range of exciting opportunities for further
+                                                                                     dramatic improvements in excited state simulation.
+                                                                                        In the demonstrations we have included above, we showed
+                                                                                     how  a  combination  of  SS-CASSCF,  sCI,  and  excited-state-
+                                                                                     speciﬁc VMC offers reliably accurate excitation energy pre-
+                                                                                     dictions  across  singly  excited,  doubly  excited,  and  charge
+                                                                                     transfer  states.   Unlike  CASPT2,  this  approach  avoids  state
+                                                                                     averaging  and  is  thus  able  to  fully  accommodate  the  post-
+                                                                                     excitation  orbital  relaxations  that  are  important  in  charge
+                                                                                     transfer states.   Unlike EOM-CC, the approach is explicitly
+                                                                                     multi-conﬁgurational, making it much more reliable in dou-
+                                                                                     bly excited states.  Unlike sCI and sCI-PT2 acting alone, the
+FIG. 7. Excitation energies in uracil. The left panel depicts values for             method is able to arrive at accurate excitation energies with
+         ′  state and the right panel for the 3 1A′  state.  See also Table
+the 2 1A                                                                             relatively  short  determinant  expansions  thanks  to  the  com-
+VI. The VMC used 1500 determinants for each of the excited states                    bined  effect  of  Jastrow  factors  and  variance  matching.   To-
+and interpolated between calculations with 50 and 500 determinants                   gether, these advantages lead to reliable excitation energy pre-
+for the ground state.                                                                dictions in a wider variety of excited states than either coupled
+                                                                                     cluster or multi-reference perturbation theory while reaching
+                                                                                     system sizes beyond the current limits of sCI. In some sys-
+
+                                                         ′ and 3 1A′ states in       tems, such as uracil and benzonitrile, agreement between this
+TABLE VI. Excitation energies in eV for the 2 1A                                     approach and coupled cluster methods affords an especially
+uracil.  The VMC uncertainty for the last digit is given in parenthe-                high degree of conﬁdence in the accuracy of the results thanks
+ses.  The literature results from Thiel29 and Szalay212 used a TZVP                  to the signiﬁcant differences in these methods’ underlying ap-
+basis set, with the Thiel set using an aug-cc-pVQZ CC2 result as its                 proximations.
+reference.  Details on the ANO type basis set used by Roos can be
+found in the original paper.211                                                         From  a  methodological  perspective,  a  key  ﬁnding  is  that
+
+                              ′             3 1A′                                    SS-CASSCF  orbitals  are  accurate  enough  that  further  opti-
+Method                      2 1A                                                     mization within VMC is not necessary for producing accurate
+VMC                           5.54(4)         6.35(4)                                excitation energies.  The practical advantage of this ﬁnding is
+Roos CASPT2            5.00              5.82
+Thiel Ref CC2             5.35              6.26                                     that, while more efﬁcient than it used to be, orbital optimiza-
+Thiel CCSD                5.70              6.76                                     tion within VMC remains more difﬁcult than CI coefﬁcient
+Thiel CASPT2            5.23              6.15                                       and  Jastrow  optimization,  and  by  avoiding  it  we  can  there-
+Szalay CC3                 5.44              6.29                                    fore  reduce  computational  cost.   We  also  ﬁnd  that,  in  most
+Szalay CCSD(T)         5.52              6.43                                        cases, effective variance matching can be performed without
+                                                                                     the need for interpolations based on multiple wave function
+                                                                                     expansion lengths by instead using linear extrapolations based
+IV.  CONCLUSIONS                                                                     on  optimization  history.   Finally,  removing  low-priority  pa-
+                                                                                     rameters from the blocked linear method steps while still op-
+   We  have  discussed  how  recent  advances  in  excited  state                    timizing them with accelerated descent did not prevent high
+methods in the ﬁelds of quantum Monte Carlo and quantum                              accuracies from being attained, which allows us to work with
+chemistry have created opportunities for fruitful method de-                         smaller sample sizes than would otherwise be necessary for
+velopment at the intersection of these two ﬁelds, in particu-                        accurately estimating the elements of the linear method matri-
+lar in the area of excited-state-speciﬁc methods.   These op-                        ces.
+portunities are especially important in light of the continued                          Looking forward, we are excited to explore wider applica-
+difﬁculty  that  established  quantum  chemistry  methods  have                      tions of  the methodology  presented here,  as well  as further
+in maintaining their accuracies across different classes of ex-                      method development at the intersection between excited state
+cited states,  with double excitations and charge transfer ex-                       quantum chemistry and quantum Monte Carlo.  Core excita-
+citations being two common spoilers.   Although this article                         tions are one area where VMC has already demonstrated high
+                                                                                                                                                                  14
+
+accuracy in preliminary work,156  and we expect that the ap-                                    TABLE IX. Structure of ketene. Coordinates in Å.
+proach  presented  here  will  offer  similar  advantages  in  that
+context.   Excited  state  absorption213  is  another  setting  that                         C            0.000000            0.000000  −1.295479
+challenges  both  CASPT2  and  coupled  cluster  methods  but                                C            0.000000            0.000000            0.018514
+should  pose  much  less  difﬁcultly  for  methods  that  operate                            O            0.000000            0.000000            1.183578
+in an excited-state-speciﬁc mode.  Finally, the discrete states                              H            0.000000            0.938930  −1.818814
+that exist at defects offer opportunities for usefully applying                              H            0.000000  −0.938930  −1.818814
+state-speciﬁc  methodology  in  the  solid  state.   Methodologi-
+cally, further improvements in user-accessibility are an obvi-
+ous priority, as much of the machinery behind modern excited
+state VMC is relatively new and not yet familiar to many re-                                TABLE X. Structure of carbon trimer. Coordinates in Å.
+searchers. Systematic determination and automation of effec-
+tive  choices  in  optimization  details  such  as  the  mixture  be-                        C            0.000000            0.000000            0.000000
+tween accelerated descent and the blocked linear method steps                                C            0.000000            0.000000            1.298313
+in hybrid optimizations, as well as the choice of guiding func-                              C            0.000000            0.000000  −1.298313
+tions should help streamline workﬂows. Most importantly, we
+fully expect that even more effective combinations of meth-
+ods at the intersection of excited state quantum chemistry and                             TABLE XI. Structure of nitrosomethane. Coordinates in Å.
+quantum Monte Carlo will be developed in the years ahead.
+                                                                                             C  −0.944193            0.000000  −0.567405
+                                                                                             N  −0.002867            0.000000            0.571831
+                                                                                             O            1.157919            0.000000            0.229939
+ACKNOWLEDGMENTS                                                                              H  −0.409287            0.000000  −1.515646
+                                                                                             H  −1.574151            0.882677  −0.457339
+                                                                                             H  −1.574151  −0.882677  −0.457339
+   This work was supported by the Ofﬁce of Science, Ofﬁce of
+Basic Energy Sciences, the U.S. Department of Energy, Con-
+tract No.   DE-AC02-05CH11231.   Computational work was
+performed with the Berkeley Research Computing Savio clus-                                   TABLE XII. Structure of hexatriene. Coordinates in Å.
+ter, the LBNL Lawrencium cluster, and the National Energy
+Research Scientiﬁc Computing Center, a DOE Ofﬁce of Sci-                                     C  −0.000131            0.672998            0.000000
+ence User Facility supported by the Ofﬁce of Science of the                                  C            0.000131  −0.672998            0.000000
+U.S. Department of Energy under Contract No.   DE-AC02-                                      C            1.201720            1.480569            0.000000
+05CH11231.                                                                                   C  −1.201720  −1.480569            0.000000
+                                                                                             C            1.201720            2.821239            0.000000
+                                                                                             C  −1.201720  −2.821239            0.000000
+                                                                                             H  −0.949240            1.200063            0.000000
+                                                                                             H            0.949240  −1.200063            0.000000
+Appendix A: Molecular Geometries                                                             H            2.145737            0.948370            0.000000
+                                                                                             H  −2.145737  −0.948370            0.000000
+                                                                                             H            0.274043            3.378403            0.000000
+                                                                                             H  −0.274043  −3.378403            0.000000
+                                                                                             H            2.122561            3.385081            0.000000
+   TABLE VII. Structure of thioformaldehyde. Coordinates in Å.                               H  −2.122561  −3.385081            0.000000
+
+
+        C            0.000000            0.000000  −1.104273
+        S             0.000000            0.000000            0.514631                        TABLE XIII. Structure of benzene. Coordinates in Å.
+        H            0.000000            0.918957  −1.677563
+        H            0.000000  −0.918957  −1.677563                                          C            0.000000            1.392503            0.000000
+                                                                                             C  −1.205943            0.696252            0.000000
+                                                                                             C  −1.205943  −0.696252            0.000000
+                                                                                             C            0.000000  −1.392503            0.000000
+                                                                                             C            1.205943  −0.696252            0.000000
+     TABLE VIII. Structure of methanimine. Coordinates in Å.                                 C            1.205943            0.696252            0.000000
+                                                                                             H  −2.141717            1.236521            0.000000
+        C            0.056604            0.000000            0.587869                        H  −2.141717  −1.236521            0.000000
+        N            0.056961            0.000000  −0.686225                                 H            0.000000  −2.473041            0.000000
+        H  −0.842138            0.000000            1.202802                                 H            2.141717  −1.236521            0.000000
+        H            1.007951            0.000000            1.108065                        H            2.141717            1.236521            0.000000
+        H  −0.899369            0.000000  −1.038338                                          H            0.000000            2.473041            0.000000
+                                                                                                                                                                    15
+
+
+TABLE XIV. Structure of ammonia-ﬂuorine. Coordinates in Å.
+
+     N            0.000000  −0.234913  −3.520527
+     H            0.000000            0.704739  −3.904943
+     H            0.813763  −0.704739  −3.904943
+     H  −0.813763  −0.704739  −3.904943
+     F             0.000000  −0.234913            2.479473
+     F             0.000000  −0.234913            3.904943
+
+
+
+
+    TABLE XV. Structure of benzonitrile. Coordinates in Å.
+
+     C            0.000000            0.000000  −1.973927
+     C            0.000000            0.000000  −0.543573
+     C            1.210548            0.000000            0.151304
+     C  −1.210548            0.000000            0.151304
+     C            0.000000            0.000000            2.234561
+     C            1.206839            0.000000            1.539834
+     C  −1.206839            0.000000            1.539834
+     N            0.000000            0.000000  −3.136116
+     H            2.137508            0.000000  −0.397299
+     H  −2.137508            0.000000  −0.397299
+     H            2.140821            0.000000            2.076766
+     H  −2.140821            0.000000            2.076766
+     H            0.000000            0.000000            3.312081
+
+
+
+
+       TABLE XVI. Structure of uracil. Coordinates in Å.
+
+     H  −2.025413  −1.517742            0.000000
+     H  −0.021861            1.995767            0.000000
+     H            2.182391  −1.602586            0.000000
+     H  −0.026659  −2.791719            0.000000
+     C  −1.239290            0.359825            0.000000
+     C            1.279718            0.392094            0.000000
+     C            1.243729  −1.064577            0.000000
+     C            0.055755  −1.709579            0.000000
+     O  −2.308803            0.954763            0.000000
+     O            2.287387            1.092936            0.000000
+     N  −1.139515  −1.026364            0.000000
+     N            0.000000            0.978951            0.000000
+                                                                                                                                                                                                16
+
+
+
+ 1M.  Casida  and  M.  Huix-Rotllant,  “Progress  in  time-dependent  density-                          https://doi.org/10.1063/1.464746.
+  functional  theory,”  Annual  Review  of  Physical  Chemistry  63,  287–                            19D.  Kánnár  and  P.  G.  Szalay,  “Benchmarking  coupled  cluster  meth-
+  323 (2012), pMID: 22242728, https://doi.org/10.1146/annurev-physchem-                                 ods   on   valence   singlet   excited   states,”   Journal   of   Chemical   The-
+  032511-143803.                                                                                        ory   and   Computation   10,   3757–3765   (2014),   pMID:   26588520,
+ 2N.  T.  Maitra,   F.  Zhang,   R.  J.  Cave,     and  K.  Burke,  “Double  ex-                        https://doi.org/10.1021/ct500495n.
+  citations   within   time-dependent   density   functional   theory   linear   re-                  20P.-F.  Loos,  A.  Scemama,  A.  Blondel,  Y.  Garniron,  M.  Caffarel,    and
+  sponse,”  The  Journal  of  Chemical  Physics  120,  5932–5937  (2004),                               D.  Jacquemin,  “A  mountaineering  strategy  to  excited  states:   Highly
+  https://doi.org/10.1063/1.1651060.                                                                    accurate   reference   energies   and   benchmarks,”   Journal   of   Chemical
+ 3B.  G.  Levine,   C.  Ko,   J.  Quenneville,     and  T.  J.  MartÍnez,  “Con-                        Theory  and  Computation  14,  4360–4379  (2018),  pMID:  29966098,
+  ical   intersections   and   double   excitations   in   time-dependent   den-                        https://doi.org/10.1021/acs.jctc.8b00406.
+  sity   functional   theory,”   Molecular   Physics  104,   1039–1051   (2006),                      21S.  Hirata,  M.  Nooijen,     and  R.  J.  Bartlett,  “High-order  determinan-
+  https://doi.org/10.1080/00268970500417762.                                                            tal equation-of-motion coupled-cluster calculations for electronic excited
+ 4A. Dreuw,  J.  L. Weisman,   and M.  Head-Gordon, “Long-range  charge-                                states,” Chemical Physics Letters 326, 255 – 262 (2000).
+  transfer excited states in time-dependent density functional theory require                         22M.   A.   Watson   and   G.   K.-L.   Chan,   “Excited   states   of   butadi-
+  non-local exchange,” The Journal of Chemical Physics 119, 2943–2946                                   ene   to   chemical   accuracy:     Reconciling   theory   and   experiment,”
+  (2003), https://doi.org/10.1063/1.1590951.                                                            J.  Chem.  Theory  Comput.  8,  4013–4018  (2012),  pMID:  26605568,
+ 5A.  Dreuw  and  M.  Head-Gordon,  “Failure  of  time-dependent  density                               https://doi.org/10.1021/ct300591z.
+  functional  theory  for  long-range  charge-transfer  excited  states:    The                       23P.-F.    Loos,     M.    Boggio-Pasqua,     A.    Scemama,     M.    Caffarel,
+  zincbacteriochlorin-bacteriochlorin  and  bacteriochlorophyll-spheroidene                             and     D.     Jacquemin,     “Reference     energies     for     double     excita-
+  complexes,” Journal of the American Chemical Society 126, 4007–4016                                   tions,”     J.     Chem.     Theory     Comput.    15,     1939–1956     (2019),
+  (2004), pMID: 15038755, https://doi.org/10.1021/ja039556n.                                            https://doi.org/10.1021/acs.jctc.8b01205.
+ 6P.  Elliott,  S.  Goldson,  C.  Canahui,   and  N.  T.  Maitra,  “Perspectives  on                  24L. Serrano-Andrés, M. Merchán, I. Nebot-Gil, R. Lindh,  and B. O. Roos,
+  double-excitations in tddft,” Chemical Physics 391, 110–119 (2011), open                              “Towards an accurate molecular orbital theory for excited states:  Ethene,
+  problems and new solutions in time dependent density functional theory.                               butadiene,  and hexatriene,” The Journal of Chemical Physics 98, 3151–
+ 7N. T. Maitra, “Charge transfer in time-dependent density functional the-                              3162 (1993), https://doi.org/10.1063/1.465071.
+  ory,” Journal of Physics: Condensed Matter 29, 423001 (2017).                                       25L. Serrano-Andrés, M. Merchán, M. Fülscher,  and B. O. Roos, “A theo-
+ 8D. Hait and M. Head-Gordon, “Excited state orbital optimization via min-                              retical study of the electronic spectrum of thiophene,” Chemical Physics
+  imizing  the  square  of  the  gradient:   General  approach  and  application                        Letters 211, 125 – 134 (1993).
+  to singly and doubly excited states via density functional theory,” Jour-                           26K. Nakayama, H. Nakano,  and K. Hirao, “Theoretical study of the π→ π∗
+  nal of Chemical Theory and Computation 16, 1699–1710 (2020), pMID:                                    excited states of linear polyenes: The energy gap between 1 1bu+ and 2 1ag
+  32017554, https://doi.org/10.1021/acs.jctc.9b01127.                                                   states and their character,” International Journal of Quantum Chemistry 66,
+ 9D.   Hait   and   M.   Head-Gordon,   “Orbital   optimized   density   func-                          157–175 (1998).
+  tional   theory   for   electronic   excited   states,”   The   Journal   of   Phys-                27B. Ostoji´c and W. Domcke, “Ab initio investigation of the potential energy
+  ical   Chemistry   Letters   12,   4517–4529   (2021),   pMID:   33961437,                            surfaces involved in the photophysics of s-trans-1,3-butadiene,” Chemical
+  https://doi.org/10.1021/acs.jpclett.1c00744.                                                          Physics 269, 1 – 10 (2001).
+10F. Bruneval, S. M. Hamed,  and J. B. Neaton, “A systematic benchmark of                             28M. Dallos and H. Lischka, “A systematic theoretical investigation of the
+  the ab initio bethe-salpeter equation approach for low-lying optical excita-                          lowest valence- and Rydberg-excited singlet states of trans-butadiene. The
+  tions of small organic molecules,” The Journal of Chemical Physics 142,                               character of the 11Bu (V) state revisited,” Theoretical Chemistry Accounts
+  244101 (2015), https://doi.org/10.1063/1.4922489.                                                     112, 16–26 (2004).
+11D.   Jacquemin,   I.   Duchemin,      and   X.   Blase,   “Benchmarking   the                       29M. Schreiber, M. R. Silva-Junior, S. P. A. Sauer,   and W. Thiel, “Bench-
+  bethe–salpeter  formalism  on  a  standard  organic  molecular  set,”  Journal                        marks  for  electronically  excited  states:  Caspt2,  cc2,  ccsd,  and  cc3,”  J.
+  of  Chemical  Theory  and  Computation  11,  3290–3304  (2015),  pMID:                                Chem. Phys. 128, 134110 (2008), https://doi.org/10.1063/1.2889385.
+  26207104, https://doi.org/10.1021/acs.jctc.5b00304.                                                 30M. R. Silva-Junior, M. Schreiber, S. P. A. Sauer,   and W. Thiel, “Bench-
+12T. Rangel, S. M. Hamed, F. Bruneval,  and J. B. Neaton, “An assessment of                             marks of electronically excited states: Basis set effects on caspt2 results,”
+  low-lying excitation energies and triplet instabilities of organic molecules                          J. Chem. Phys. 133, 174318 (2010), https://doi.org/10.1063/1.3499598.
+  with an ab initio bethe-salpeter equation approach and the tamm-dancoff                             31S. Duman, Y. Cakmak, S. Kolemen, E. U. Akkaya,  and Y. Dede, “Heavy
+  approximation,”  The  Journal  of  Chemical  Physics 146,  194108  (2017),                            atom  free  singlet  oxygen  generation:  Doubly  substituted  conﬁgurations
+  https://doi.org/10.1063/1.4983126.                                                                    dominate s1 states of bis-bodipys,” The Journal of Organic Chemistry 77,
+13N. Mardirossian and M. Head-Gordon, “Thirty years of density functional                               4516–4527 (2012), pMID: 22530939, https://doi.org/10.1021/jo300051v.
+  theory in computational chemistry: an overview and extensive assessment                             32J. Wen, B. Han, Z. Havlas,   and J. Michl, “An ms-caspt2 calculation of
+  of 200 density functionals,” Molecular Physics 115, 2315–2372 (2017),                                 the excited electronic states of an axial diﬂuoroborondipyrromethene (bod-
+  https://doi.org/10.1080/00268976.2017.1333644.                                                        ipy) dimer,” Journal of Chemical Theory and Computation 14, 4291–4297
+14A.  D.  Laurent  and  D.  Jacquemin,  “Td-dft  benchmarks:    A  review,”                             (2018), pMID: 29874458, https://doi.org/10.1021/acs.jctc.8b00136.
+  International  Journal  of  Quantum  Chemistry  113,  2019–2039  (2013),                            33C. Rauer, J. J. Nogueira, P. Marquetand,  and L. González, “Cyclobutane
+  https://onlinelibrary.wiley.com/doi/pdf/10.1002/qua.24438.                                            thymine photodimerization mechanism revealed by nonadiabatic molec-
+15K.   L.   Bak,   P.   Jørgensen,   J.   Olsen,   T.   Helgaker,      and   W.   Klop-                 ular dynamics,” Journal of the American Chemical Society 138, 15911–
+  per,   “Accuracy   of   atomization   energies   and   reaction   enthalpies   in                     15916 (2016), pMID: 27682199, https://doi.org/10.1021/jacs.6b06701.
+  standard   and   extrapolated   electronic   wave   function/basis   set   calcu-                   34N. Ben Amor, A. Soupart,   and M. C. Heitz, “Methodological CASPT2
+  lations,”  The  Journal  of  Chemical  Physics  112,  9229–9242  (2000),                              study of the valence excited states of an iron-porphyrin complex,” Journal
+  https://doi.org/10.1063/1.481544.                                                                     of Molecular Modeling 23 (2017), 10.1007/s00894-017-3226-y.
+16S. Coriani, D. Marchesan, J. Gauss, C. Hättig, T. Helgaker,   and P. Jør-                           35P.-F.   Loos,   F.   Lipparini,   M.   Boggio-Pasqua,   A.   Scemama,      and
+  gensen, “The accuracy of ab initio molecular geometries for systems con-                              D. Jacquemin, “A mountaineering strategy to excited states:  Highly ac-
+  taining second-row atoms,” The Journal of Chemical Physics 123, 184107                                curate  energies  and  benchmarks  for  medium  sized  molecules,”  Journal
+  (2005), https://doi.org/10.1063/1.2104387.                                                            of  Chemical  Theory  and  Computation  16,  1711–1741  (2020),  pMID:
+17R. J. Bartlett and M. Musiał, “Coupled-cluster theory in quantum chem-                                31986042, https://doi.org/10.1021/acs.jctc.9b01216.
+  istry,” Rev. Mod. Phys. 79, 291–352 (2007).                                                         36A. Domingo, M. À. Carvajal, C. de Graaf, K. Sivalingam, F. Neese,  and
+18J.  F.  Stanton  and  R.  J.  Bartlett,  “The  equation  of  motion  coupled-                         C. Angeli, “Metal-to-metal charge-transfer transitions:  reliable excitation
+  cluster  method.  a  systematic  biorthogonal  approach  to  molecular  ex-                           energies from ab initio calculations,” Theoretical Chemistry Accounts 131,
+  citation   energies,    transition   probabilities,    and   excited   state   prop-                  1264 (2012).
+  erties,”   The   Journal   of   Chemical   Physics  98,   7029–7039   (1993),                       37B. Meyer,  A. Domingo,  T. Krah,   and V. Robert, “Charge transfer pro-
+                                                                                                                                                                                               17
+
+
+  cesses: the role of optimized molecular orbitals,” Dalton Trans. 43, 11209–                           tronic wavefunctions of the mn4cao5 cluster in photosystem ii,” Nature
+  11215 (2014).                                                                                         Chemistry 5, 660–666 (2013).
+38L. N. Tran, J. A. R. Shea,  and E. Neuscamman, “Tracking excited states in                         56F. Liu, Y. Kurashige, T. Yanai,  and K. Morokuma, “Multireference ab ini-
+  wave function optimization using density matrices and variational princi-                             tio density matrix renormalization group (dmrg)-casscf and dmrg-caspt2
+  ples,” J. Chem. Theory Comput. 15, 4790–4803 (2019), pMID: 31393725,                                  study on the photochromic ring opening of spiropyran,” Journal of Chem-
+  https://doi.org/10.1021/acs.jctc.9b00351.                                                             ical  Theory  and  Computation 9,  4462–4469  (2013),  pMID:  26589164,
+39H. Werner and W. Meyer, “A quadratically convergent mcscf method for                                  https://doi.org/10.1021/ct400707k.
+  the simultaneous optimization of several states,” The Journal of Chemical                          57S. Sharma,  K. Sivalingam,  F. Neese,   and G. K.-L. Chan, “Low-energy
+  Physics 74, 5794–5801 (1981), https://doi.org/10.1063/1.440892.                                       spectrum of iron–sulfur clusters directly from many-particle quantum me-
+40A.   K.   Dutta,   M.   Nooijen,   F.   Neese,      and   R.   Izsák,   “Exploring                    chanics,” Nature Chemistry 6, 927–933 (2014).
+  the   accuracy   of   a   low   scaling   similarity   transformed   equation   of                 58D.  S.  Levine,  D.  Hait,  N.  M.  Tubman,  S.  Lehtola,  K.  B.  Whaley,   and
+  motion  method  for  vertical  excitation  energies,”  Journal  of  Chemi-                            M.  Head-Gordon,  “Casscf  with  extremely  large  active  spaces  using  the
+  cal   Theory   and   Computation  14,   72–91   (2018),   pMID:   29206453,                           adaptive  sampling  conﬁguration  interaction  method,”  Journal  of  Chem-
+  https://doi.org/10.1021/acs.jctc.7b00802.                                                             ical Theory and Computation 16, 2340–2354 (2020), pMID: 32109055,
+41B. Kozma, A. Tajti, B. Demoulin, R. Izsák, M. Nooijen,  and P. G. Szalay,                             https://doi.org/10.1021/acs.jctc.9b01255.
+  “A new benchmark set for excitation energy of charge transfer states: Sys-                         59W.  Dobrautz,  O.  Weser,  N.  A.  Bogdanov,  A.  Alavi,   and  G.  Li  Manni,
+  tematic investigation of coupled cluster type methods,” Journal of Chem-                              “Spin-pure stochastic-casscf via guga-fciqmc applied to iron–sulfur clus-
+  ical Theory and Computation 16, 4213–4225 (2020), pMID: 32502351,                                     ters,”  Journal  of  Chemical  Theory  and  Computation  17,  5684–5703
+  https://doi.org/10.1021/acs.jctc.0c00154.                                                             (2021), pMID: 34469685, https://doi.org/10.1021/acs.jctc.1c00589.
+42P.-F.  Loos,  M.  Comin,  X.  Blase,    and  D.  Jacquemin,  “Reference  en-                       60J. Toulouse, R. Assaraf,  and C. J. Umrigar, “Introduction to the variational
+  ergies  for  intramolecular  charge-transfer  excitations,”  Journal  of  Chem-                       and diffusion monte carlo methods,” in Advances in Quantum Chemistry,
+  ical Theory and Computation 17, 3666–3686 (2021), pMID: 33955742,                                     Vol. 73 (Elsevier, 2016) pp. 285–314.
+  https://doi.org/10.1021/acs.jctc.1c00226.                                                          61B.  Rubenstein,  “Introduction  to  the  variational  monte  carlo  method  in
+43J. J. Eriksen, T. A. Anderson, J. E. Deustua, K. Ghanem, D. Hait, M. R.                               quantum  chemistry  and  physics,”  in  Variational  Methods  in  Molecular
+  Hoffmann,  S. Lee,  D. S. Levine,  I. Magoulas,  J. Shen,  N. M. Tubman,                              Modeling (Springer, 2017) pp. 285–313.
+  K. B. Whaley, E. Xu, Y. Yao, N. Zhang, A. Alavi, G. K.-L. Chan, M. Head-                           62F. Becca and S. Sorella, Quantum Monte Carlo approaches for correlated
+  Gordon, W. Liu, P. Piecuch, S. Sharma, S. L. Ten-no, C. J. Umrigar,  and                              systems (Cambridge University Press, 2017).
+  J. Gauss, “The ground state electronic energy of benzene,” The Journal                             63J. Feldt and C. Filippi, “Excited-state calculations with quantum monte
+  of Physical Chemistry Letters 11, 8922–8929 (2020), pMID: 33022176,                                   carlo,” Quantum Chemistry and Dynamics of Excited States: Methods and
+  https://doi.org/10.1021/acs.jpclett.0c02621.                                                          Applications , 247–275 (2020).
+44J.  J.  Eriksen,  “The  shape  of  full  conﬁguration  interaction  to  come,”                     64S. Fahy, X. W. Wang,  and S. G. Louie, “Variational quantum monte carlo
+  The  Journal  of  Physical  Chemistry  Letters 12,  418–432  (2021),  pMID:                           nonlocal pseudopotential approach to solids: Cohesive and structural prop-
+  33356287, https://doi.org/10.1021/acs.jpclett.0c03225.                                                erties of diamond,” Phys. Rev. Lett. 61, 1631–1634 (1988).
+45J. B. Schriber and F. A. Evangelista, “Adaptive conﬁguration interaction                           65S. Fahy, X. W. Wang,  and S. G. Louie, “Variational quantum monte carlo
+  for computing challenging electronic excited states with tunable accuracy,”                           nonlocal pseudopotential approach to solids: Formulation and application
+  Journal  of  Chemical  Theory  and  Computation  13,  5354–5366  (2017),                              to diamond, graphite, and silicon,” Phys. Rev. B 42, 3503–3522 (1990).
+  pMID: 28892621, https://doi.org/10.1021/acs.jctc.7b00725.                                          66A. J. Williamson, S. D. Kenny, G. Rajagopal, A. J. James, R. J. Needs,
+46A. A. Holmes, C. J. Umrigar,  and S. Sharma, “Excited states using semis-                             L.  M.  Fraser,  W.  M.  C.  Foulkes,   and  P.  Maccullum,  “Optimized  wave
+  tochastic  heat-bath  conﬁguration  interaction,”  The  Journal  of  Chemical                         functions for quantum monte carlo studies of atoms and solids,” Phys. Rev.
+  Physics 147, 164111 (2017), https://doi.org/10.1063/1.4998614.                                        B 53, 9640–9648 (1996).
+47A.  D.  Chien,  A.  A.  Holmes,  M.  Otten,  C.  J.  Umrigar,  S.  Sharma,                         67W. M. C. Foulkes, L. Mitas, R. J. Needs,   and G. Rajagopal, “Quantum
+  and   P.   M.   Zimmerman,   “Excited   states   of   methylene,    polyenes,                         Monte Carlo simulations of solids,” Rev. Mod. Phys. 73, 33–83 (2001).
+  and  ozone  from  heat-bath  conﬁguration  interaction,”  The  Journal  of                         68C. Umrigar and C. Filippi, “Energy and variance optimization of many-
+  Physical   Chemistry   A  122,   2714–2722   (2018),   pMID:   29473750,                              body wave functions,” Physical review letters 94, 150201 (2005).
+  https://doi.org/10.1021/acs.jpca.8b01554.                                                          69M. P. Nightingale and V. Melik-Alaverdian, “Optimization of ground- and
+48O.  Legeza,  J.  Roder,    and  B.  A.  Hess,  “Qc-dmrg  study  of  the  ionic-                       excited-state wave functions and van der waals clusters,” Phys. Rev. Lett.
+  neutral curve crossing of lif,” Molecular Physics 101, 2019–2028 (2003),                              87, 43401 (2001).
+  https://www.tandfonline.com/doi/pdf/10.1080/0026897031000155625.                                   70C. J. Umrigar, J. Toulouse, C. Filippi, S. Sorella,  and R. G. Hennig, “Al-
+49S.  Sharma,  T.  Yanai,  G.  H.  Booth,  C.  J.  Umrigar,   and  G.  K.-L.  Chan,                     leviation of the fermion-sign problem by optimization of many-body wave
+  “Spectroscopic accuracy directly from quantum chemistry: Application to                               functions,” Phys. Rev. Lett. 98, 110201 (2007), 0611094 [cond-mat].
+  ground and excited states of beryllium dimer,” The Journal of Chemical                             71J.  Toulouse  and  C.  J.  Umrigar,  “Optimization  of  quantum  monte  carlo
+  Physics 140, 104112 (2014), https://doi.org/10.1063/1.4867383.                                        wave functions by energy minimization,” The Journal of Chemical Physics
+50G.  H.  Booth  and  G.  K.-L.  Chan,  “Communication:  Excited  states,  dy-                          126, 084102 (2007), https://doi.org/10.1063/1.2437215.
+  namic correlation functions and spectral properties from full conﬁguration                         72J. Toulouse and C. J. Umrigar, “Full optimization of jastrow–slater wave
+  interaction quantum monte carlo,” The Journal of Chemical Physics 137,                                functions  with  application  to  the  ﬁrst-row  atoms  and  homonuclear  di-
+  191102 (2012), https://doi.org/10.1063/1.4766327.                                                     atomic molecules,” The Journal of Chemical Physics 128, 174101 (2008),
+51A. Humeniuk and R. Mitri´c, “Excited states from quantum monte carlo in                               https://doi.org/10.1063/1.2908237.
+  the basis of slater determinants,” The Journal of Chemical Physics 141,                            73S. Sorella, “Generalized lanczos algorithm for variational quantum monte
+  194104 (2014), https://doi.org/10.1063/1.4901020.                                                     carlo,” Phys. Rev. B 64, 024512 (2001).
+52N.   S.   Blunt,   S.   D.   Smart,   G.   H.   Booth,      and   A.   Alavi,   “An                74M. Casula, C. Attaccalite,  and S. Sorella, “Correlated geminal wave func-
+  excited-state   approach   within   full   conﬁguration   interaction   quantum                       tion  for  molecules:   An  efﬁcient  resonating  valence  bond  approach,”  J.
+  monte  carlo,”  The  Journal  of  Chemical  Physics  143,  134117  (2015),                            Chem. Phys. 121, 7110–7126 (2004), https://doi.org/10.1063/1.1794632.
+  https://aip.scitation.org/doi/pdf/10.1063/1.4932595.                                               75S.  Sorella,  “Wave  function  optimization  in  the  variational  monte  carlo
+53N. S. Blunt, A. Alavi,  and G. H. Booth, “Krylov-projected quantum monte                              method,” Phys. Rev. B 71, 241103 (2005).
+  carlo method,” Phys. Rev. Lett. 115, 050603 (2015).                                                76S. Sorella, M. Casula,   and D. Rocca, “Weak binding between two aro-
+54N. S. Blunt, G. H. Booth,  and A. Alavi, “Density matrices in full conﬁg-                             matic rings: Feeling the van der Waals attraction by quantum Monte Carlo
+  uration interaction quantum monte carlo:  Excited states, transition dipole                           methods,” J. Chem. Phys. 127, 014105 (2007), arXiv:0702349 [cond-mat].
+  moments, and parallel distribution,” The Journal of Chemical Physics 146,                          77F. Cordova, L. J. Doriol, A. Ipatov, M. E. Casida, C. Filippi,  and A. Vela,
+  244105 (2017), https://doi.org/10.1063/1.4986963.                                                     “Troubleshooting  time-dependent  density-functional  theory  for  photo-
+55Y. Kurashige,  G. K.-L. Chan,   and T. Yanai, “Entangled quantum elec-                                chemical applications: Oxirane,” J. Chem. Phys. 127, 164111 (2007).
+                                                                                                                                                                                              18
+
+
+78J. W. Lawson, C. W. Bauschlicher, J. Toulouse, C. Filippi,  and C. Umrigar,                      100J. R. Trail, “Alternative sampling for variational quantum monte carlo,”
+  “Quantum monte carlo study of the cooperative binding of no2 to frag-                                Phys. Rev. E 77, 016704 (2008).
+  ment models of carbon nanotubes,” Chemical Physics Letters 466, 170–                             101P. J. Robinson, S. D. Pineda Flores,  and E. Neuscamman, “Excitation vari-
+  175 (2008).                                                                                          ance matching with limited conﬁguration interaction expansions in varia-
+79M. Zaccheddu,  C. Filippi,   and F. Buda, “Anion-π and π-π cooperative                               tional monte carlo,” J. Chem. Phys. 147, 164114 (2017).
+  interactions regulating the self-assembly of nitrate-triazine-triazine com-                      102S.  Pathak  and  L.  K.  Wagner,  “A  light  weight  regularization  for  wave
+  plexes,”  The  Journal  of  Physical  Chemistry  A 112,  1627–1632  (2008),                          function parameter gradients in quantum monte carlo,” AIP Advances 10,
+  pMID: 18211047, https://doi.org/10.1021/jp711225x.                                                   085213 (2020), https://doi.org/10.1063/5.0004008.
+80C. Filippi, M. Zaccheddu,  and F. Buda, “Absorption spectrum of the green                        103C.  Filippi,  R.  Assaraf,   and  S.  Moroni,  “Simple  formalism  for  efﬁcient
+  ﬂuorescent protein chromophore:  A difﬁcult case for ab initio methods?”                             derivatives and multi-determinant expansions in quantum Monte Carlo,” J.
+  J. Chem. Theory Comput. 5, 2074–2087 (2009).                                                         Chem. Phys. 144, 194105 (2016), arXiv:1602.05490.
+81O.  Valsson  and  C.  Filippi,  “Photoisomerization  of  model  retinal  chro-                   104R.  Assaraf,  S.  Moroni,    and  C.  Filippi,  “Optimizing  the  Energy  with
+  mophores:  Insight  from  quantum  monte  carlo  and  multiconﬁgurational                            Quantum   Monte   Carlo:    A   Lower   Numerical   Scaling   for   Jastrow-
+  perturbation  theory,”  Journal  of  Chemical  Theory  and  Computation  6,                          Slater  Expansions,”  J.  Chem.  Theory  Comput.  13,  5273–5281  (2017),
+  1275–1292 (2010), https://doi.org/10.1021/ct900692y.                                                 arXiv:1706.07588.
+82R.  Send,  O.  Valsson,   and  C.  Filippi,  “Electronic  excitations  of  simple                105B.  K.  Clark,  M.  A.  Morales,  J.  McMinis,  J.  Kim,   and  G.  E.  Scuseria,
+  cyanine dyes: Reconciling density functional and wave function methods,”                             “Computing the energy of a water molecule using multideterminants:  A
+  Journal of Chemical Theory and Computation 7, 444–455 (2011), pMID:                                  simple, efﬁcient algorithm,” The Journal of chemical physics 135, 244105
+  26596164, https://doi.org/10.1021/ct1006295.                                                         (2011).
+83C. Filippi, F. Buda, L. Guidoni,  and A. Sinicropi, “Bathochromic shift in                       106M.  A.  Morales,  J.  McMinis,  B.  K.  Clark,  J.  Kim,   and  G.  E.  Scuseria,
+  green ﬂuorescent protein:  A puzzle for qm/mm approaches,” Journal of                                “Multideterminant  wave  functions  in  quantum  monte  carlo,”  Journal  of
+  Chemical Theory and Computation 8, 112–124 (2012), pMID: 26592874,                                   chemical theory and computation 8, 2181–2188 (2012).
+  https://doi.org/10.1021/ct200704k.                                                               107M. Dash, J. Feldt, S. Moroni, A. Scemama,  and C. Filippi, “Excited states
+84F.  Fracchia,  C.  Filippi,    and  C.  Amovilli,  “Size-extensive  wave  func-                      with  selected  conﬁguration  interaction-quantum  monte  carlo:   Chemi-
+  tions for quantum monte carlo: A linear scaling generalized valence bond                             cally  accurate  excitation  energies  and  geometries,”  Journal  of  Chemi-
+  approach,” Journal of Chemical Theory and Computation 8, 1943–1951                                   cal  Theory  and  Computation 15,  4896–4906  (2019),  pMID:  31348645,
+  (2012), pMID: 26593829, https://doi.org/10.1021/ct3001206.                                           https://doi.org/10.1021/acs.jctc.9b00476.
+85G. Carleo and M. Troyer, “Solving the quantum many-body problem with                             108S. D. P. Flores and E. Neuscamman, “Excited State Speciﬁc Multi-Slater
+  artiﬁcial neural networks,” Science 355, 602–606 (2017).                                             Jastrow  Wave  Functions,”  J.  Phys.  Chem.  A  123,  1487–1497  (2019),
+86D. Pfau, J. S. Spencer, A. G. Matthews,  and W. M. C. Foulkes, “Ab ini-                              arXiv:1811.00583.
+  tio solution of the many-electron schrödinger equation with deep neural                          109A. Mahajan and S. Sharma, “Efﬁcient local energy evaluation for multi-
+  networks,” Physical Review Research 2, 033429 (2020).                                                slater wave functions in orbital space quantum monte carlo,” The Journal
+87J.  Hermann,  Z.  Schätzle,    and  F.  Noé,  “Deep-neural-network  solution                         of Chemical Physics 153, 194108 (2020).
+  of  the  electronic  schrödinger  equation,”  Nature  Chemistry 12,  891–897                     110R. Harrison and N. Handy, “Quantum monte carlo calculations on be and
+  (2020).                                                                                              lih,” Chemical Physics Letters 113, 257–263 (1985).
+88K. Choo, A. Mezzacapo,  and G. Carleo, “Fermionic neural-network states                          111C. J. Umrigar, M. P. Nightingale,   and K. J. Runge, “A diffusion monte
+  for ab-initio electronic structure,” Nature communications 11, 1–7 (2020).                           carlo algorithm with very small time-step errors,” The Journal of Chemical
+89Z.  Schätzle,  J.  Hermann,   and  F.  Noé,  “Convergence  to  the  ﬁxed-node                        Physics 99, 2865–2890 (1993), https://doi.org/10.1063/1.465195.
+  limit in deep variational monte carlo,” The Journal of Chemical Physics                          112M. D. Brown, J. R. Trail, P. López Ríos,   and R. J. Needs, “Energies of
+  154, 124108 (2021).                                                                                  the ﬁrst row atoms from quantum monte carlo,” The Journal of Chemical
+90E. Neuscamman, C. J. Umrigar,  and G. K. L. Chan, “Optimizing large pa-                              Physics 126, 224110 (2007), https://doi.org/10.1063/1.2743972.
+  rameter sets in variational quantum Monte Carlo,” Phys. Rev. B 85, 045103                        113P.   K.   V.   V.   Nukala   and   P.   R.   C.   Kent,   “A   fast   and   efﬁcient   al-
+  (2012).                                                                                              gorithm  for  slater  determinant  updates  in  quantum  monte  carlo  sim-
+91I. Sabzevari, A. Mahajan,  and S. Sharma, “An accelerated linear method                              ulations,”   The   Journal   of   Chemical   Physics  130,   204105   (2009),
+  for optimizing non-linear wavefunctions in variational monte carlo,” The                             https://doi.org/10.1063/1.3142703.
+  Journal of chemical physics 152, 024111 (2020).                                                  114P. Seth, P. L. Ríos,  and R. J. Needs, “Quantum monte carlo study of the
+92L. R. Schwarz, A. Alavi,   and G. H. Booth, “Projector Quantum Monte                                 ﬁrst-row atoms and ions,” The Journal of Chemical Physics 134, 084105
+  Carlo  Method  for  Nonlinear  Wave  Functions,”  Phys.  Rev.  Lett.  118,                           (2011), https://doi.org/10.1063/1.3554625.
+  176403 (2017), arXiv:1610.09326.                                                                 115F.    A.    Evangelista,    “Adaptive    multiconﬁgurational    wave    func-
+93I.  Sabzevari  and  S.  Sharma,  “Improved  Speed  and  Scaling  in  Or-                             tions,”    The    Journal    of    Chemical    Physics   140,    124114    (2014),
+  bital  Space  Variational  Monte,”  J.  Chem.  Theory  Comput.  14  (2018),                          https://doi.org/10.1063/1.4869192.
+  10.1021/acs.jctc.8b00780.                                                                        116N. M. Tubman, J. Lee, T. Y. Takeshita, M. Head-Gordon,  and K. B. Wha-
+94D. Luo and B. K. Clark, “Backﬂow transformations via neural networks                                 ley, “A deterministic alternative to the full conﬁguration interaction quan-
+  for quantum many-body wave functions,” Phys. Rev. Lett. 122, 226401                                  tum monte carlo method,” J. Chem. Phys. 145, 044112 (2016).
+  (2019).                                                                                          117A. A. Holmes,  N. M. Tubman,   and C. J. Umrigar, “Heat-Bath Conﬁg-
+95A. Mahajan and S. Sharma, “Symmetry-projected jastrow mean-ﬁeld wave                                 uration  Interaction:  An  Efﬁcient  Selected  Conﬁguration  Interaction  Al-
+  function in variational monte carlo,” J. Phys. Chem. A 123, 3911–3921                                gorithm Inspired by Heat-Bath Sampling,” J. Chem. Theory Comput. 12,
+  (2019), https://doi.org/10.1021/acs.jpca.9b01583.                                                    3674–3680 (2016), 1606.07453.
+96L. Otis and E. Neuscamman, “Complementary ﬁrst and second derivative                             118S. Sharma, A. A. Holmes, G. Jeanmairet, A. Alavi,   and C. J. Umrigar,
+  methods for ansatz optimization in variational monte carlo,” Phys. Chem.                             “Semistochastic  Heat-Bath  Conﬁguration  Interaction  Method:   Selected
+  Chem. Phys. 21, 14491–14510 (2019).                                                                  Conﬁguration  Interaction  with  Semistochastic  Perturbation  Theory,”  J.
+97L. Zhao and E. Neuscamman, “A Blocked Linear Method for Optimiz-                                     Chem. Theory Comput. 13, 1595–1604 (2017), arXiv:1610.06660v2.
+  ing Large Parameter Sets in Variational Monte Carlo,” J. Chem. Theory                            119Y. Garniron,  A. Scemama,  E. Giner,  M. Caffarel,   and P.-F. Loos, “Se-
+  Comput. 13, 2604–2611 (2017).                                                                        lected conﬁguration interaction dressed by perturbation,” J. Chem. Phys.
+98L.   Otis,    I.   Craig,       and   E.   Neuscamman,   “A   hybrid   approach                      149, 064103 (2018).
+  to   excited-state-speciﬁc   variational   monte   carlo   and   doubly   excited                120N. M. Tubman, C. D. Freeman, D. S. Levine, D. Hait, M. Head-Gordon,
+  states,”   The   Journal   of   Chemical   Physics   153,   234105   (2020),                         and K. B. Whaley, “Modern approaches to exact diagonalization and se-
+  https://doi.org/10.1063/5.0024572.                                                                   lected  conﬁguration  interaction  with  the  adaptive  sampling  ci  method,”
+99J. R. Trail, “Heavy-tailed random error in quantum monte carlo,” Phys.                               Journal  of  Chemical  Theory  and  Computation  16,  2139–2159  (2020),
+  Rev. E 77, 016703 (2008).                                                                            pMID: 32159951, https://doi.org/10.1021/acs.jctc.8b00536.
+                                                                                                                                                                                               19
+
+
+121E. Giner, A. Scemama,   and M. Caffarel, “Using perturbatively selected                           139J. J. Dorando, J. Hachmann,   and G. K.-L. Chan, “Targeted excited state
+   conﬁguration interaction in quantum monte carlo calculations,” Canadian                              algorithms,” The Journal of chemical physics 127, 084109 (2007).
+   Journal  of  Chemistry  91,  879–885  (2013),  https://doi.org/10.1139/cjc-                       140M. Lewin, “On the computation of excited states with mcscf methods,”
+   2013-0017.                                                                                           Journal of mathematical chemistry 44, 967–980 (2008).
+122E.   Giner,   R.   Assaraf,      and   J.   Toulouse,   “Quantum   monte   carlo                  141S. Pathak, B. Busemeyer, J. N. Rodrigues,   and L. K. Wagner, “Excited
+   with    reoptimised    perturbatively    selected    conﬁguration-interaction                        states in variational monte carlo using a penalty method,” The Journal of
+   wave     functions,”     Molecular     Physics    114,     910–920     (2016),                       Chemical Physics 154, 034101 (2021).
+   https://doi.org/10.1080/00268976.2016.1149630.                                                    142F. Schautz and C. Filippi, “Optimized jastrow–slater wave functions for
+123A. Scemama, A. Benali, D. Jacquemin, M. Caffarel,  and P.-F. Loos, “Ex-                              ground and excited states: Application to the lowest states of ethene,” The
+   citation energies from diffusion monte carlo using selected conﬁguration                             Journal of chemical physics 120, 10931–10941 (2004).
+   interaction nodes,” The Journal of Chemical Physics 149, 034108 (2018),                           143F. Schautz, F. Buda,  and C. Filippi, “Excitations in photoactive molecules
+   https://doi.org/10.1063/1.5041327.                                                                   from quantum monte carlo,” The Journal of chemical physics 121, 5836–
+124A. Scemama, M. Caffarel, A. Benali, D. Jacquemin,  and P.-F. Loos, “In-                              5844 (2004).
+   ﬂuence of pseudopotentials on excitation energies from selected conﬁgura-                         144R. Guareschi and C. Filippi, “Ground- and excited-state geometry opti-
+   tion interaction and diffusion monte carlo,” Results in Chemistry 1, 100002                          mization  of  small  organic  molecules  with  quantum  monte  carlo,”  Jour-
+   (2019).                                                                                              nal of Chemical Theory and Computation 9, 5513–5525 (2013), pMID:
+125A.  Benali,  K.  Gasperich,  K.  D.  Jordan,  T.  Applencourt,  Y.  Luo,  M.  C.                     26592286, https://doi.org/10.1021/ct400876y.
+   Bennett, J. T. Krogel, L. Shulenburger, P. R. C. Kent, P.-F. Loos, A. Sce-                        145O. Valsson, P. Campomanes, I. Tavernelli, U. Rothlisberger,   and C. Fil-
+   mama,  and M. Caffarel, “Toward a systematic improvement of the ﬁxed-                                ippi, “Rhodopsin absorption from ﬁrst principles: Bypassing common pit-
+   node  approximation  in  diffusion  monte  carlo  for  solids—a  case  study                         falls,” Journal of chemical theory and computation 9, 2441–2454 (2013).
+   in  diamond,”  The  Journal  of  Chemical  Physics  153,  184111  (2020),                         146F. M. Floris, C. Filippi,  and C. Amovilli, “Electronic excitations in a di-
+   https://doi.org/10.1063/5.0021036.                                                                   electric continuum solvent with quantum monte carlo: Acrolein in water,”
+126A.  Scemama,  E.  Giner,  A.  Benali,   and  P.-F.  Loos,  “Taming  the  ﬁxed-                       The Journal of Chemical Physics 140, 034109 (2014).
+   node error in diffusion monte carlo via range separation,” The Journal of                         147R. Guareschi, F. M. Floris, C. Amovilli,   and C. Filippi, “Solvent effects
+   Chemical Physics 153, 174107 (2020), https://doi.org/10.1063/5.0026324.                              on excited-state structures: A quantum monte carlo and density functional
+127M. Dash, S. Moroni, A. Scemama,  and C. Filippi, “Perturbatively selected                            study,” Journal of chemical theory and computation 10, 5528–5537 (2014).
+   conﬁguration-interaction wave functions for efﬁcient geometry optimiza-                           148C. Amovilli and F. M. Floris, “Study of dispersion forces with quantum
+   tion in quantum monte carlo,” Journal of chemical theory and computation                             monte carlo:  Toward a continuum model for solvation,” The Journal of
+   14, 4176–4182 (2018).                                                                                Physical Chemistry A 119, 5327–5334 (2015).
+128M. Dash,  S. Moroni,  C. Filippi,   and A. Scemama, “Tailoring cipsi ex-                          149R. Guareschi, H. Zulﬁkri, C. Daday, F. M. Floris, C. Amovilli, B. Men-
+   pansions for qmc calculations of electronic excitations: The case study of                           nucci,  and C. Filippi, “Introducing qmc/mmpol: Quantum monte carlo in
+   thiophene,” Journal of Chemical Theory and Computation 17, 3426–3434                                 polarizable force ﬁelds for excited states,” J. Chem. Theory Comput. 12,
+   (2021), pMID: 34029098, https://doi.org/10.1021/acs.jctc.1c00212.                                    1674–1683 (2016).
+129A. Cuzzocrea, A. Scemama, W. J. Briels, S. Moroni,  and C. Filippi, “Vari-                        150H. Zulﬁkri, C. Amovilli,  and C. Filippi, “Multiple-resonance local wave
+   ational principles in quantum monte carlo: The troubled story of variance                            functions for accurate excited states in quantum monte carlo,” Journal of
+   minimization,” J. Chem. Theory Comput. 16, 4203–4212 (2020), pMID:                                   chemical theory and computation 12, 1157–1168 (2016).
+   32419451, https://doi.org/10.1021/acs.jctc.0c00147.                                               151R.  P.  Messmer,  “On  a  variational  method  for  determining  excited  state
+130J.  C.  Grossman,  M.  Rohlﬁng,  L.  Mitas,  S.  G.  Louie,    and  M.  L.  Co-                      wave functions,” Theoretica chimica acta 14, 319–328 (1969).
+   hen, “High accuracy many-body calculational approaches for excitations                            152J. H. Choi, C. F. Lebeda,   and R. P. Messmer, “Variational principle for
+   in molecules,” Physical Review Letters 86, 472 (2001).                                               excited states: Exact formulation and other extensions,” Chemical Physics
+131A. Aspuru-Guzik, O. El Akramine, J. C. Grossman,  and W. A. Lester Jr,                               Letters 5, 503–506 (1970).
+   “Quantum monte carlo for electronic excitations of free-base porphyrin,”                          153C. J. Umrigar, K. G. Wilson,   and J. W. Wilkins, “Optimized trial wave
+   The Journal of chemical physics 120, 3049–3050 (2004).                                               functions  for  quantum  monte  carlo  calculations,”  Phys.  Rev.  Lett.  60,
+132M.  L.  Tiago,  P.  Kent,  R.  Q.  Hood,   and  F.  A.  Reboredo,  “Neutral  and                     1719–1722 (1988).
+   charged excitations in carbon fullerenes from ﬁrst-principles many-body                           154L. Zhao and E. Neuscamman, “An Efﬁcient Variational Principle for the
+   theories,” The Journal of chemical physics 129, 084311 (2008).                                       Direct  Optimization  of  Excited  States,”  J.  Chem.  Theory  Comput.  12,
+133T. Bouabça, N. Ben Amor, D. Maynau,  and M. Caffarel, “A study of the                                3436–3440 (2016).
+   ﬁxed-node error in quantum monte carlo calculations of electronic transi-                         155J.  A.  R.  Shea  and  E.  Neuscamman,  “Size  consistent  excited  states
+   tions:  The case of the singlet n→ π∗(co) transition of the acrolein,” The                           via   algorithmic   transformations   between   variational   principles,”   J.
+   Journal of chemical physics 130, 114107 (2009).                                                      Chem.   Theory   Comput.  13,   6078–6088   (2017),   pMID:   29140699,
+134J. Toulouse,  M. Caffarel,  P. Reinhardt,  P. E. Hoggan,   and C. Umrigar,                           https://doi.org/10.1021/acs.jctc.7b00923.
+   “Quantum monte carlo calculations of electronic excitation energies: The                          156S. M. Garner and E. Neuscamman, “A variational monte carlo approach for
+   case of the singlet n→ π∗(co) transition in acrolein,” in Advances in the                            core excitations,” The Journal of Chemical Physics 153, 144108 (2020),
+   Theory of Quantum Systems in Chemistry and Physics (Springer, 2012) pp.                              https://doi.org/10.1063/5.0020310.
+   343–351.                                                                                          157L. Zhao and E. Neuscamman, “Variational excitations in real solids: Opti-
+135D. Y. Zubarev, B. M. Austin,  and W. A. Lester Jr, “Quantum monte carlo                              cal gaps and insights into many-body perturbation theory,” Physical review
+   for the x-ray absorption spectrum of pyrrole at the nitrogen k-edge,” The                            letters 123, 036402 (2019).
+   Journal of Chemical Physics 136, 144301 (2012).                                                   158E. Neuscamman, “Communication:  Variation after response in quantum
+136P. M. Zimmerman, J. Toulouse, Z. Zhang, C. B. Musgrave,  and C. Umri-                                monte carlo,” The Journal of Chemical Physics 145, 081103 (2016).
+   gar, “Excited states of methylene from quantum monte carlo,” The Journal                          159N.   S.   Blunt   and   E.   Neuscamman,   “Charge-transfer   excited   states:
+   of chemical physics 131, 124103 (2009).                                                              Seeking  a  balanced  and  efﬁcient  wave  function  ansatz  in  variational
+137M.  Dubeck`y,  R.  Derian,  L.  Horváthová,  M.  Allan,   and  I.  Štich,  “Dis-                     monte  carlo,”  The  Journal  of  Chemical  Physics  147,  194101  (2017),
+   entanglement of triplet and singlet states of azobenzene: direct eels detec-                         https://doi.org/10.1063/1.4998197.
+   tion and qmc modeling,” Physical Chemistry Chemical Physics 13, 20939–                            160N. S. Blunt and E. Neuscamman, “Excited-state diffusion monte carlo cal-
+   20945 (2011).                                                                                        culations: a simple and efﬁcient two-determinant ansatz,” Journal of chem-
+138N.  Dupuy,  S.  Bouaouli,  F.  Mauri,  S.  Sorella,    and  M.  Casula,  “Verti-                     ical theory and computation 15, 178–189 (2018).
+   cal  and  adiabatic  excitations  in  anthracene  from  quantum  monte  carlo:                    161P. S. Bagus, “Self-consistent-ﬁeld wave functions for hole states of some
+   Constrained  energy  minimization  for  structural  and  electronic  excited-                        ne-like and ar-like ions,” Phys. Rev. 139, A619 (1965).
+   state properties in the jagp ansatz,” The Journal of chemical physics 142,                        162H.-l. Hsu,  E. R. Davidson,   and R. M. Pitzer, “An scf method for hole
+   214109 (2015).                                                                                       states,” J. Chem. Phys. 65, 609–613 (1976).
+                                                                                                                                                                                                20
+
+
+163A. Naves de Brito, N. Correia, S. Svensson,  and H. Ågren, “A theoretical                             symmetry  and  cusp  conditions,”  J.  Chem.  Phys.  142,  084111  (2015),
+   study of x-ray photoelectron spectra of model molecules for polymethyl-                               https://doi.org/10.1063/1.4909554.
+   methacrylate,” J. Chem. Phys. 95, 2965–2974 (1991).                                               186C. J. Huang,  C. J. Umrigar,   and M. P. Nightingale, “Accuracy of elec-
+164N. A. Besley, A. T. Gilbert,  and P. M. Gill, “Self-consistent-ﬁeld calcula-                          tronic wave functions in quantum Monte Carlo:  The effect of high-order
+   tions of core excited states,” J. Chem. Phys. 130, 124308 (2009).                                     correlations,” J. Chem. Phys. 107, 3007–3013 (1997).
+165A. T. Gilbert, N. A. Besley,   and P. M. Gill, “Self-consistent ﬁeld calcu-                       187M. Casula and S. Sorella, “Geminal wave functions with Jastrow correla-
+   lations of excited states using the maximum overlap method (mom),” The                                tion: A ﬁrst application to atoms,” J. Chem. Phys. 119, 6500–6511 (2003),
+   Journal of Physical Chemistry A 112, 13164–13171 (2008).                                              arXiv:0305169v1 [arXiv:cond-mat].
+166G. M. Barca, A. T. Gilbert,   and P. M. Gill, “Simple models for difﬁcult                         188F.   Sterpone,   L.   Spanu,   L.   Ferraro,   S.   Sorella,      and   L.   Guidoni,
+   electronic  excitations,”  Journal  of  chemical  theory  and  computation 14,                        “Dissecting  the  hydrogen  bond:    A  quantum  monte  carlo  approach,”
+   1501–1509 (2018).                                                                                     J.  Chem.  Theory  Comput.  4,  1428–1434  (2008),  pMID:  26621429,
+167J.  A.  Shea,  E.  Gwin,   and  E.  Neuscamman,  “A  generalized  variational                         https://doi.org/10.1021/ct800121e.
+   principle with applications to excited state mean ﬁeld theory,” Journal of                        189T. D. Beaudet, M. Casula, J. Kim, S. Sorella,  and R. M. Martin, “Molecu-
+   chemical theory and computation 16, 1526–1540 (2020).                                                 lar hydrogen adsorbed on benzene: Insights from a quantum Monte Carlo
+168H.-Z. Ye, M. Welborn, N. D. Ricke,   and T. Van Voorhis, “σ-scf:  A di-                               study,” J. Chem. Phys. 129, 164711 (2008).
+   rect energy-targeting method to mean-ﬁeld excited states,” The Journal of                         190M.   Marchi,    S.   Azadi,    M.   Casula,       and   S.   Sorella,   “Resonat-
+   chemical physics 147, 214104 (2017).                                                                  ing  valence  bond  wave  function  with  molecular  orbitals:    Applica-
+169H.-Z. Ye and T. Van Voorhis, “Half-projected σ  self-consistent ﬁeld for                              tion   to   ﬁrst-row   molecules,”   J.   Chem.   Phys.  131,   154116   (2009),
+   electronic excited states,” Journal of chemical theory and computation 15,                            https://doi.org/10.1063/1.3249966.
+   2954–2965 (2019).                                                                                 191A. Zen, Y. Luo, G. Mazzola, L. Guidoni,  and S. Sorella, “Ab initio molec-
+170Q.  Wu  and  T.  Van  Voorhis,  “Direct  optimization  method  to  study  con-                        ular  dynamics  simulation  of  liquid  water  by  quantum  Monte  Carlo,”  J.
+   strained  systems  within  density-functional  theory,”  Phys.  Rev.  A  72,                          Chem. Phys. 142, 144111 (2015).
+   024502 (2005).                                                                                    192B.  V.  D.  Goetz  and  E.  Neuscamman,  “Suppressing  Ionic  Terms  with
+171D. Hait and M. Head-Gordon, “Highly accurate prediction of core spectra                               Number-Counting Jastrow Factors in Real Space,” J. Chem. Theory Com-
+   of molecules at density functional theory cost: Attaining sub-electronvolt                            put. 13, 2035–2042 (2017).
+   error from a restricted open-shell kohn–sham approach,” The journal of                            193B. Van Der Goetz, L. Otis,  and E. Neuscamman, “Clean and convenient
+   physical chemistry letters 11, 775–786 (2020).                                                        tessellations for number counting jastrow factors,” J. Chem. Theory Com-
+172D.  Hait,  E.  A.  Haugen,  Z.  Yang,  K.  J.  Oosterbaan,  S.  R.  Leone,   and                      put. 15, 1102–1121 (2019), https://doi.org/10.1021/acs.jctc.8b01139.
+   M.  Head-Gordon,  “Accurate  prediction  of  core-level  spectra  of  radicals                    194B.  M.  Austin,  D.  Y.  Zubarev,    and  W.  A.  Lester,  “Quantum  monte
+   at density functional theory cost via square gradient minimization and re-                            carlo and related approaches,” Chemical Reviews 112, 263–288 (2012),
+   coupling of mixed conﬁgurations,” The Journal of chemical physics 153,                                https://doi.org/10.1021/cr2001564.
+   134108 (2020).                                                                                    195R. Assaraf and M. Caffarel, “Zero-variance principle for monte carlo algo-
+173J. A. Shea and E. Neuscamman, “Communication: A mean ﬁeld platform                                    rithms,” Phys. Rev. Lett. 83, 4682–4685 (1999).
+   for excited state quantum chemistry,” The Journal of chemical physics 149,                        196J.   van   Rhijn,   C.   Filippi,   S.   De   Palo,      and   S.   Moroni,   “Energy
+   081101 (2018).                                                                                        derivatives  in  real-space  diffusion  monte  carlo,”  Journal  of  Chemi-
+174L. Zhao and E. Neuscamman, “Density functional extension to excited-                                  cal  Theory  and  Computation  18,  118–123  (2022),  pMID:  34930005,
+   state mean-ﬁeld theory,” Journal of chemical theory and computation 16,                               https://doi.org/10.1021/acs.jctc.1c00496.
+   164–178 (2019).                                                                                   197R.  Assaraf  and  M.  Caffarel,  “Computing  forces  with  quantum  monte
+175L.  Zhao  and  E.  Neuscamman,  “Excited  state  mean-ﬁeld  theory  without                           carlo,”   The   Journal   of   Chemical   Physics  113,   4028–4034   (2000),
+   automatic differentiation,” The Journal of chemical physics 152, 204112                               https://doi.org/10.1063/1.1286598.
+   (2020).                                                                                           198R.    Assaraf    and    M.    Caffarel,    “Zero-variance    zero-bias    principle
+176T. S. Hardikar and E. Neuscamman, “A self-consistent ﬁeld formulation                                 for   observables   in   quantum   monte   carlo:     Application   to   forces,”
+   of excited state mean ﬁeld theory,” The Journal of chemical physics 153,                              The    Journal    of    Chemical    Physics   119,    10536–10552    (2003),
+   164108 (2020).                                                                                        https://doi.org/10.1063/1.1621615.
+177S. M. Garner and E. Neuscamman, “Core excitations with excited state                              199C. Attaccalite and S. Sorella, “Stable liquid hydrogen at high pressure by
+   mean ﬁeld and perturbation theory,” The Journal of chemical physics 153,                              a novel ab initio molecular-dynamics calculation,” Phys. Rev. Lett. 100,
+   154102 (2020).                                                                                        114501 (2008).
+178R.  Clune,  J.  A.  Shea,   and  E.  Neuscamman,  “N5-scaling  excited-state-                     200K. Nakano, C. Attaccalite, M. Barborini, L. Capriotti, M. Casula, E. Coc-
+   speciﬁc perturbation theory,” Journal of chemical theory and computation                              cia, M. Dagrada, C. Genovese, Y. Luo, G. Mazzola, A. Zen,  and S. Sorella,
+   16, 6132–6141 (2020).                                                                                 “Turborvb:  A many-body toolkit for ab initio electronic simulations by
+179L. N. Tran and E. Neuscamman, “Improving excited-state potential energy                               quantum  monte  carlo,”  The  Journal  of  Chemical  Physics 152,  204121
+   surfaces via optimal orbital shapes,” J. Phys. Chem. A 124, 8273–8279                                 (2020), https://doi.org/10.1063/5.0005037.
+   (2020).                                                                                           201J. Kim,  A. Baczewski,  T. D. Beaudet,  A. Benali,  M. C. Bennett,  M. A.
+180R. Hanscam and E. Neuscamman, “Applying generalized variational prin-                                 Berrill, N. S. Blunt, E. J. L. Borda, M. Casula, D. M. Ceperley, B. K. Clark,
+   ciples to excited-state-speciﬁc complete active space self-consistent ﬁeld                            R. C. C. Iii, K. T. Delaney, M. Dewing, K. P. Esler, H. Hao, O. Heinonen,
+   theory,” arXiv 2111.02590 (2021).                                                                     P. R. C. Kent, J. T. Krogel, I. Kylanpaa, Y. W. Li, M. G. Lopez, Y. Luo,
+181M.  Caffarel,  T.  Applencourt,  E.  Giner,   and  A.  Scemama,  “Communi-                            F.  D.  Malone,  R.  M.  Martin,  A.  Mathuriya,  J.  Mcminis,  C.  A.  Melton,
+   cation:  Toward an improved control of the ﬁxed-node error in quantum                                 L. Mitas, M. A. Morales, E. Neuscamman, W. D. Parker, S. D. P. Flores,
+   monte carlo:  The case of the water molecule,” The Journal of Chemical                                N. A. Romero, B. M. Rubenstein, J. A. R. Shea, H. Shin, L. Shulenburger,
+   Physics 144, 151103 (2016), https://doi.org/10.1063/1.4947093.                                        A. Tillack, J. P. Townsend, N. M. Tubman, B. Van Der Goetz, J. E. Vincent,
+182A. Scemama, T. Applencourt, E. Giner,  and M. Caffarel, “Accurate nonrel-                             D. C. Yang,  Y. Yang,  S. Zhang,   and L. Zhao, “QMCPACK : An open
+   ativistic ground-state energies of 3d transition metal atoms,” The Journal of                         source ab initio Quantum Monte Carlo package for the electronic structure
+   Chemical Physics 141, 244110 (2014), https://doi.org/10.1063/1.4903985.                               of  atoms,  molecules,  and  solids,”  J.  Phys.  Condens.  Matter 30,  195901
+183N. D. Drummond, M. D. Towler,   and R. J. Needs, “Jastrow correlation                                 (2018).
+   factor for atoms, molecules, and solids,” Phys. Rev. B 70, 235119 (2004).                         202P.  R.  C.  Kent,   A.  Annaberdiyev,   A.  Benali,   M.  C.  Bennett,   E.  J.
+184P. López Ríos, P. Seth, N. D. Drummond,  and R. J. Needs, “Framework for                              Landinez Borda, P. Doak, H. Hao, K. D. Jordan, J. T. Krogel, I. Kylän-
+   constructing generic jastrow correlation factors,” Phys. Rev. E 86, 036703                            pää, J. Lee, Y. Luo, F. D. Malone, C. A. Melton, L. Mitas, M. A. Morales,
+   (2012).                                                                                               E. Neuscamman, F. A. Reboredo, B. Rubenstein, K. Saritas, S. Upadhyay,
+185A.  Lüchow,  A.  Sturm,  C.  Schulte,    and  K.  Haghighi  Mood,  “Generic                           G. Wang, S. Zhang,   and L. Zhao, “Qmcpack:  Advances in the develop-
+   expansion  of  the  jastrow  correlation  factor  in  polynomials  satisfying                         ment,  efﬁciency,  and application of auxiliary ﬁeld and real-space varia-
+                                                                                                                                                                                                   21
+
+
+   tional and diffusion quantum monte carlo,” J. Chem. Phys. 152, 174105                                  cal Physics 152, 154102 (2020), https://doi.org/10.1063/5.0005188.
+   (2020), https://doi.org/10.1063/5.0004860.                                                          208R.   R.   Lucchese   and   H.   F.   Schaefer,   “Charge-transfer   complexes.
+203M.  C.  Bennett,  C.  A.  Melton,  A.  Annaberdiyev,  G.  Wang,  L.  Shu-                              ammonia-molecular  ﬂuorine,   ammonia-molecular  chlorine,   ammonia-
+   lenburger,    and  L.  Mitas,  “A  new  generation  of  effective  core  poten-                        chlorine  ﬂuoride,   trimethylamine-molecular  ﬂuorine,   trimethylamine-
+   tials  for  correlated  calculations,”  J.  Chem.  Phys.  147,  224106  (2017),                        molecular    chlorine,     and    trimethylamine-chlorine    ﬂuoride,”    Jour-
+   https://doi.org/10.1063/1.4995643.                                                                     nal   of   the   American   Chemical   Society   97,   7205–7210   (1975),
+204M.   Véril,    A.   Scemama,    M.   Caffarel,    F.   Lipparini,    M.   Boggio-                      https://doi.org/10.1021/ja00858a001.
+   Pasqua,   D.  Jacquemin,     and  P.-F.  Loos,  “Questdb:    A  database  of                        209Y. Zhao and D. G. Truhlar, “Density functional for spectroscopy: No long-
+   highly  accurate  excitation  energies  for  the  electronic  structure  com-                          range  self-interaction  error,  good  performance  for  rydberg  and  charge-
+   munity,”  WIREs  Computational  Molecular  Science  11,  e1517  (2021),                                transfer states, and better performance on average than b3lyp for ground
+   https://wires.onlinelibrary.wiley.com/doi/pdf/10.1002/wcms.1517.                                       states,” The Journal of Physical Chemistry A 110, 13126–13130 (2006),
+205Q.  Sun,  T.  C.  Berkelbach,  N.  S.  Blunt,  G.  H.  Booth,  S.  Guo,  Z.  Li,                       pMID: 17149824, https://doi.org/10.1021/jp066479k.
+   J.  Liu,  J.  D.  McClain,  E.  R.  Sayfutyarova,  S.  Sharma,  S.  Wouters,                        210P.  Piecuch,  J.  A.  Hansen,    and  A.  O.  Ajala,  “Benchmarking  the  com-
+   and  G.  K.-L.  Chan,  “Pyscf:  the  python-based  simulations  of  chemistry                          pletely  renormalised  equation-of-motion  coupled-cluster  approaches  for
+   framework,” WIREs Computational Molecular Science 8, e1340 (2018),                                     vertical excitation energies,” Molecular Physics 113, 3085–3127 (2015),
+   https://onlinelibrary.wiley.com/doi/pdf/10.1002/wcms.1340.                                             https://doi.org/10.1080/00268976.2015.1076901.
+206H.-J. Werner,  P. J. Knowles,  G. Knizia,  F. R. Manby,  M. Schütz, et al.,                         211J. Lorentzon, M. P. Fuelscher,  and B. O. Roos, “Theoretical study of the
+   “Molpro, version 2019.1, a package of ab initio programs,”   (2019), see                               electronic spectra of uracil and thymine,” Journal of the American Chemi-
+   http://www.molpro.net.                                                                                 cal Society 117, 9265–9273 (1995), https://doi.org/10.1021/ja00141a019.
+207G. M. J. Barca,  C. Bertoni,  L. Carrington,  D. Datta,  N. De Silva,  J. E.                        212D. Kánnár and P. G. Szalay, “Benchmarking coupled cluster methods on
+   Deustua, D. G. Fedorov, J. R. Gour, A. O. Gunina, E. Guidez, T. Harville,                              singlet excited states of nucleobases,” Journal of Molecular Modeling 20,
+   S.  Irle,  J.  Ivanic,  K.  Kowalski,  S.  S.  Leang,  H.  Li,  W.  Li,  J.  J.  Lutz,                 2503 (2014).
+   I.  Magoulas,  J.  Mato,  V.  Mironov,  H.  Nakata,  B.  Q.  Pham,  P.  Piecuch,                    213D. A. Fedotov, A. C. Paul, P. Posocco, F. Santoro, M. Garavelli, H. Koch,
+   D. Poole, S. R. Pruitt, A. P. Rendell, L. B. Roskop, K. Ruedenberg, T. Sat-                            S. Coriani,  and R. Improta, “Excited-state absorption of uracil in the gas
+   tasathuchana,  M.  W.  Schmidt,  J.  Shen,  L.  Slipchenko,  M.  Sosonkina,                            phase:  Mapping  the  main  decay  paths  by  different  electronic  structure
+   V. Sundriyal, A. Tiwari, J. L. Galvez Vallejo, B. Westheimer, M. Włoch,                                methods,” Journal of Chemical Theory and Computation 17, 1638–1652
+   P. Xu, F. Zahariev,  and M. S. Gordon, “Recent developments in the general                             (2021), pMID: 33529532, https://doi.org/10.1021/acs.jctc.0c01150.
+   atomic and molecular electronic structure system,” The Journal of Chemi-

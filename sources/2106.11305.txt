@@ -1,0 +1,1018 @@
+Variational coupled cluster for ground and excited states
+           Antoine Marie,1 F´abris Kossoski,1 and Pierre-Franc¸ois Loos1, a)
+           Laboratoire de Chimie et Physique Quantiques (UMR 5626), Universit´e de Toulouse, CNRS, UPS, France
+           In single-reference coupled-cluster (CC) methods, one has to solve a set of non-linear polynomial equations in order
+           to determine the so-called amplitudes which are then used to compute the energy and other properties.  Although it
+           is of common practice to converge to the (lowest-energy) ground-state solution, it is also possible, thanks to tailored
+           algorithms, to access higher-energy roots of these equations which may or may not correspond to genuine excited states.
+           Here, we explore the structure of the energy landscape of variational CC (VCC) and we compare it with its (projected)
+           traditional version (TCC) in the case where the excitation operator is restricted to paired double excitations (pCCD). By
+           investigating two model systems (the symmetric stretching of the linear H4 molecule and the continuous deformation of
+           the square H4 molecule into a rectangular arrangement) in the presence of weak and strong correlations, the performance
+           of VpCCD and TpCCD are gauged against their conﬁguration interaction (CI) equivalent, known as doubly-occupied
+           CI (DOCI), for reference Slater determinants made of ground- or excited-state Hartree-Fock orbitals or state-speciﬁc
+           orbitals optimized directly at the VpCCD level. The inﬂuence of spatial symmetry breaking is also investigated.
+
+
+I.    COUPLED CLUSTER AND STRONG CORRELATION                                      of brevity, we omit the single-reference preﬁx hereafter.
+                                                                                      The CC wave function|ΨCC⟩ is obtained by applying a wave
+   Single-reference (SR) coupled-cluster (CC) methods oﬀers                       operator onto a single Slater determinant reference|Ψ0⟩ as
+a reliable description of weakly correlated systems through a                                                  |ΨCC⟩ = e ˆT|Ψ0⟩.                               (1)
+well-deﬁned hierarchy of systematically improvable models.1–5
+On top of this hierarchy stands full CC (FCC), which is equiv-                    In CC theory, the wave operator is deﬁned as the exponential
+alent to full conﬁguration interaction (FCI), and consequently                    of the cluster operator
+provides, at a very expensive computational cost, the exact
+wave function and energy of the system in a given basis set.                                                             N∑
+Fortunately, more aﬀordable methods have been designed and                                                         ˆT =      ˆTk,                                   (2)
+the popular CCSD(T) method, which includes singles, doubles                                                             k=1
+and non-iterative triples, is nowadays considered as the gold
+standard of quantum chemistry for ground-state energies and                       which is the sum of the kth-degree excitation operator up to k =
+properties.6,7    Despite its success for weakly correlated sys-                   N (where N is the number of electrons). In second quantized
+tems, it is now widely known that CCSD(T) ﬂagrantly breaks                        form, we have
+down in the presence of strong correlation as one cannot eﬃ-                                                     ∑    ∑
+ciently describe such systems with a single (reference) Slater                                      ˆTk =    1            tab...i j... a†aa†b... a jai,                (3)
+determinant. This has motivated quantum chemists to design                                                (k!)2  i j...ab...
+multi-reference CC (MRCC) methods.8–12    However, it is fair
+to say that these methods are computationally demanding and                       ai and a†a being the second quantization annihilation and cre-
+still far from being black-box.                                                   ation operators, respectively, which annihilates (creates) an
+   Because SRCC works so well for weak correlation, it would                      electron in the spin-orbital i (a). The cluster amplitudes tab...i j...
+be  convenient  to  be  able  to  treat  strong  correlation  within              are the quantities of interest in order to compute the CC energy
+the very same framework.  This is further motivated by the                        (see below).
+fact that one can compensate the poor quality of the refer-                           Throughout the paper,  p, q, r, and s denote general spin-
+ence wave function by simply increasing the maximum ex-                           orbitals, i, j, k, and l refer to occupied spin-orbitals (hole states)
+citation  degree  of  the  CC  expansion.   However,  this  is  in-               and a, b, c, and d to unoccupied spin-orbitals (particle states).
+evitably associated with a rapid growth of the computational                          In quantum mechanics, one convenient way to determine the
+cost,  and  hence  one  cannot  always  aﬀord  this  brute-force                  parameters of a wave function ans¨atz is to minimize the energy
+strategy.  The development of SR-based methods for strong                         with respect to its parameters. The Rayleigh-Ritz variational
+correlation is ongoing and some of them (usually based on                         principle ensures that the energy thus obtained is an upper
+the “addition-by-subtraction” principle) have shown promis-                       bound to the exact ground-state energy. Following this strategy,
+ing  results.    A  non-exhaustive  list  includes  pair  coupled-                the variational CC (VCC) energy43–51
+cluster doubles,13–22     singlet-paired CCD,23,24     the distinguish-
+able cluster methods,25–34     CCD-based variants involving a well-
+deﬁned subset of diagrams,35–39      the nCC hierarchy,40,41     and                                     EVCC = ⟨Ψ0|e ˆT†  ˆHe ˆT|Ψ0⟩⟨Ψ0|e ˆT†e ˆT|Ψ0⟩ ,                        (4)
+parametrized CCSD.42 Each of these methods sheds new light
+on the failures of SRCC to treat static correlation. For the sake                 is thus minimized with respect to the cluster amplitudes which
+                                                                                  ensures
+
+
+a)Electronic mail:loos@irsamc.ups-tlse.fr                                                                     min
+                                                                                                               tab...i j...  EVCC≥ EFCI.                              (5)
+                                                                                                                                                               2
+
+Unfortunately, independently of the excitation rank of  ˆT, this                   for example, in the symmetric bond stretching of the nitrogen
+procedure is not tractable in practice.   Indeed,  because the                     and acetylene molecules.55–57
+series expansion of the exponential in Eq. (4)    does not truncate                   Using VCC instead of TCC has its advantages but its com-
+before the Nth-order term, VCC has an inherent exponential                         putational complexity is very nettlesome. It would be simpler
+scaling with respect to system size.                                               if one could describe strong correlation while retaining the
+   Usually, one sacriﬁces the attractive upper bound property                      projective way of solving the equations and its associated poly-
+of  the  variational  principle  in  exchange  for  computational                  nomial cost.  Surprisingly, restricting the cluster operator to
+tractability. To do so, the similarity-transformed Schr¨odinger                    paired double excitations (pCCD), which is a simpliﬁcation
+equation                                                                           with respect to CC with doubles (CCD),58 can give qualitatively
+                                                                                   good results for strongly correlated systems.13–22,24         This can be
+                   e− ˆT  ˆHe ˆT|Ψ0⟩ =  ¯H|Ψ0⟩ = E|Ψ0⟩                   (6)       understood thanks to the concept of seniority number which is
+                                                                                   deﬁned as the number of unpaired electrons in a determinant.59
+is projected onto the reference determinant|Ψ0⟩, which gives                       Indeed, the seniority-zero subspace (i.e., the set of all closed-
+                          ETCC =⟨Ψ0| ¯H|Ψ0⟩.                            (7)        shell determinants) has proven to give a good description of
+                                                                                   static correlation.60 Unfortunately, doubly-occupied conﬁgu-
+This energy can be seen as the expectation value of a similarity-                  ration interaction (DOCI), which is a CI calculation in the
+transformed Hamiltonian  ¯H = e− ˆT  ˆHe ˆT  for the reference deter-              seniority-zero subspace,  inherits the exponential scaling of
+minant|Ψ0⟩. One can expand  ¯H thanks to the Baker-Campbell-                       its FCI parent.60–66     However, benchmark results15,16,18,67            have
+Hausdorﬀ formula and show that this series naturally truncates                     shown that pCCD provides ground-state energies which are al-
+after the fourth-order term. This truncation is due to the two-                    most indistinguishable from the DOCI ones but at a mean-ﬁeld
+electron nature of the Hamiltonian and is responsible for the                      computational cost, hence providing a tractable way to qualita-
+aﬀordable polynomial scaling of this method (contrary to the                       tively describe strongly correlated systems. Note that pCCD is
+exponential cost of the variational approach). In such a case,                     equivalent to the antisymmetric product of 1-reference orbital
+the cluster amplitudes are no longer determined by minimiza-                       geminals (AP1roG)13,14,21,68–77                which has been designed as a
+tion of the VCC energy functional (4)    but via the amplitude                     computationally tractable approximation to the antisymmet-
+equations                                                                          ric product of geminals (APG),78,79     a method that has been
+                                                                                   recently further explored by the group of Scuseria.80–85
+                            ⟨Ψab...                                                   Because the seniority-zero subspace is not invariant to or-
+                               i j...| ¯H|Ψ0⟩ = 0,                              (8)bital rotations, one must energetically optimize the orbitals to
+which   are   the   projection   of   the   similarity-transformed                 obtain the optimal pairing scheme, (i.e., the orbital set that min-
+Schr¨odinger equation (6)    onto excited determinants. In Eq. (8)   ,             imizes the energy in the seniority-zero subspace).60 In Ref. 13,
+the determinant|Ψab...                                                             Limacher et al. determined this pairing scheme by optimizing
+                       i j...⟩ is obtained by promoting the electrons              the orbitals at the DOCI level and then using these orbitals
+occupying the orbitals i, j,...  in|Ψ0⟩ to the vacant orbitals                     for their geminal wave function methods. Later, Henderson et
+a, b,... .  One usually refers to this type of methods as tradi-                   al. designed an orbital-optimized pCCD (oo-pCCD) procedure
+tional CC (TCC).                                                                   which provides a more straightforward route to obtain this
+   As reported in Refs. 48, 52, and 53, VCC has been shown                         optimal pairing scheme.15
+to give correct results in situations where TCC fails.  These
+benchmark studies evidenced that the breakdowns of TCC
+cannot be explained solely by its single-reference nature, as                      II.    COUPLED CLUSTER AND EXCITED STATES
+part of the problem actually originates from its non-variational
+character. Unfortunately, because of the exponential scaling of
+VCC, it is computationally cumbersome and cannot be applied                        A.    TCC for excited states
+in practice except for small molecules in small basis sets. This
+drawback has motivated the search for approximate methods                             Excited-state  energies  and  properties  can  be  computed
+that retain the advantages of VCC but at a polynomial cost.                        within   the   TCC   paradigm   through   the   well-established
+Because VCC inherits its exponential scaling from the lack of                      equation-of-motion (EOM) formalism.86–90     In EOM-CC, one
+truncation of its energy functional [see Eq. (4)   ], some authors                 applies  a  suitably  chosen  (linear)  excitation  operator  on  a
+have designed ingenious truncation schemes.43,44     The quasi-                    ground-state CC wave function to compute excited states. This
+variational CC (QVCC) method from Knowles’ group has been                          procedure can be conveniently recast as a non-Hermitian eigen-
+designed along these lines.50,54–57         This method, which is an               value problem involving the similarity-transformed Hamilto-
+improvement of the former linked pair functional,49  can be                        nian  ¯H in a space of excited determinants.5 Like in ground-state
+seen as an inﬁnity summation of a given subset of diagrams                         TCC, one can systematically expand the excitation space to
+of the VCC energy functional.  This method has most of the                         form a well-deﬁned hierarchy of EOM methods. As an exam-
+desirable properties of an approximate VCC theory [see Ref. 54                     ple, EOM-CCSD restricts the set of excited determinants to
+for an exhaustive discussion of these properties] but is not an                    singles and doubles. EOM-CCSD is known to accurately de-
+upper bound to the exact energy. Yet, QVCC has been proved                         scribe single excitations91,92     but dramatically fails to describe
+to be much more robust than TCC in cases where the latter                          double excitations because of the lack of triples and higher
+exhibits non-variational collapse below the FCI energy like,                       excitations.93,94     This shortcoming can be corrected by the in-
+                                                                                                                                                             3
+
+clusion of these higher excitations but this is not without a                     the ﬁrst systematic study on the structure of the CC energy
+steep increase of the computational cost.95–100                                   landscape.132,133      In particular, these studies showed that, in
+   Albeit being by far the most popular excited-state formalism,                  practice, the number of CC solutions is much lower than the
+EOM is not the only route to excited states within CC theory.                     theoretical upper bound known as B´ezout’s number. We refer
+Indeed, the amplitude equations (8)     constitute a set of non-                  the interested reader to the series of papers by Jankowski et
+linear polynomial equations and consequently possess many so-                     al.134–137       and the book chapter of Piecuch and Kowalski101
+lutions. These solutions, sometimes labeled as “non-standard”,                    for an extensive discussion about the homotopy method and
+can be non-physical or correspond to genuine excited states.101                   the higher-energy solutions of the CC equations.  We should
+Therefore, performing a ﬁrst standard ground-state CC calcula-                    also mention that the homotopy method has been employed
+tion and a second one converging towards a given excited state                    to locate the CC solutions of the PPP model for some cyclic
+provides an alternative way to obtain excitation energies.102,103                 polyenes,138,139      as well as in the context of MRCC and the
+Lee et al. refers to this type of methods as ∆CC103 by analogy                    Bloch equation formalism.140–142
+with the ∆SCF methods where one basically follows the same                           More recent studies have further improved our understand-
+procedure but at the self-consistent ﬁeld (SCF) level. Indeed,                    ing of the CC energy landscape from which multiple solutions
+the use of Hartree-Fock (HF) or Kohn-Sham higher-energy                           emerge.103,143      As pointed out by Mayhall in their study of the
+solutions corresponding to excited states is becoming more                        CCSD solutions in the NiH molecule, the problem of the CC
+and more popular and new algorithms designed to target such                       solution structure still needs to be addressed for more realis-
+solutions, like the maximum overlap method (MOM)104–107                           tic systems.143 Lee et al. showed that ∆CC can provide fairly
+or more involved variants,108–122       are being actively developed.             accurate double excitation and double core-hole energies.103
+Besides providing a qualitatively good description of excited                     Recently,  we  have  pursued  along  these  lines  by  analyzing
+states,122  these solutions can also be very helpful for ∆CC                      the non-standard solutions of the pCCD equations. We have
+methods, as we shall illustrate below (see also Ref.103).                         shown that the agreement between pCCD and DOCI holds for
+   The set of orbitals used, particularly the orbitals that consti-               excited states on the condition that state-speciﬁc optimized
+tute|Ψ0⟩, strongly inﬂuences the performance of ∆CC methods.                      orbitals are employed.126 Moreover, Ref. 126 brought some
+Importantly, the use of state-speciﬁc orbitals plays the role of                  answers to Mayhall’s open question as we have shown that
+a magnifying glass and facilitates the convergence towards a                      ∆oo-pCCD provides double excitation energies that are compa-
+given CC solution by enlarging the associated basin of attrac-                    rable in terms of accuracy to the more expensive EOM-CCSDT
+tion. In addition to the orbital set, two other factors inﬂuence                  method97,98,144–146              for a set of small (yet realistic) molecules. It
+in a signiﬁcant way the solutions that can be reached: the guess                  is worth mentioning again that all the studies mentioned above
+amplitudes for the CC equations and the algorithm employed                        deal with TCC methods.Note also that Ref.                21 discusses, in
+for solving these equations.  Even if the chosen orbitals can                     particular, alternative ways to ﬁnd multiple excited states for
+enlarge or shrink the basin of attraction of a given solution, one                AP1roG (and related methods).
+still has to pick an appropriate starting point within this basin
+to be able to converge to the desired solution. Moreover, the                     B.    VCC for excited states
+type of iterative algorithms (usually based on Newton-Raphson
+method and/or supplemented by Pulay’s DIIS method123–125      )
+must also be carefully chosen so as to target,  for example,                         For the sake of clarity, from here on, we restrict ourselves
+saddle points or maxima instead of minima. For example, as                        to VCCD (i.e.,  ˆT =  ˆT2) but the procedure presented below is
+shown in Ref. 126, the usual CC iterative algorithm is inappro-                   general and can be applied to higher-order variants.  To the
+priate to converge towards excited states.                                        best of our knowledge, the present study is the ﬁrst one to
+   Because  of  the  non-linearity  of  the  CC  equations  [see                  investigate excited states at the VCC level.
+Eq. (8)   ], the number of solutions can be higher that the phys-                    Because saddle points and maxima of the HF energy func-
+ically meaningful number.  However, claiming that a given                         tional represent excited states, one can genuinely wonder if
+solution corresponds to a genuine electronic state (or not) is a                  the same holds for the VCC energy functional (4)   . Thus, we
+rather tricky task as the overall picture behind the structure of                 seek for its stationary points, i.e., the diﬀerent sets of cluster
+the CC solutions is still far from being thoroughly understood.                   amplitudes t with elements tabi j  satisfying
+Zivkovic and Monkhorst were the ﬁrst to tackle this outstand-                                                 ∂EVCC
+ing problem with their seminal work on the existence condi-                                                            = rabi j  = 0,                              (9)
+tions of the higher roots of the CC equations.127,128      However,                                            ∂tabi j
+their model was too simplistic and most of the pathological
+solutions that they found or predicted were due to this unrealis-                 where the VCCD residuals rabi j   are the elements of the ten-
+tic model as argued later by Jankowski et al. who investigated                    sor r.  The ground-state variational solution obtained via the
+the CCD solutions of 1A1 symmetry in the H4 molecule.129–131                      minimization of Eq. (4)    is also a solution of the more general
+Still, they evidenced that some non-standard solutions may be                     equations (9)    which provide all the stationary solutions of the
+non-physical. They also showed that the CC solution structure                     VCCD equations. In this study, we restrict ourselves to solu-
+highly depends on the reference.131 Few years later, the intro-                   tions with real cluster amplitudes.  The explicit expressions
+duction of the homotopy method (which gives all the solutions                     of the residual equations under this assumption are derived in
+of a set of non-linear equations) in the CC paradigm enabled                      AppendixA. Of course, stationary points of the VCC energy
+                                                                                                                                                                 4
+
+functional associated with complex cluster amplitudes may                           preserve the information about the energy curvature contained
+also exist. Indeed, the hermiticity of e ˆT†  ˆHe ˆT ensures that EVCC              in the exact Jacobian matrix, or large-scale iterative solvers
+is real for any set of amplitudes.44                                                where one does not need to construct the full Jacobian, could
+   Because VCC has an inherent exponential scaling, one can                         also be employed.
+take advantage of the more convenient FCI representation to                            In  diﬃcult  cases,  it  can  be  useful  to  damp  the  Newton-
+implement VCC algorithms.48,52     Following Van Voorhis and                        Raphson steps.   However,  one has to ensure that the struc-
+Head-Gordon, we represent the (unnormalized) CC wave func-                          ture of the Jacobian matrix is preserved during this process.
+tion as a CI vector (i.e., in the Slater determinant basis) by N                    This can be done by diagonalizing the Jacobian and adding a
+successive applications of the cluster operator  ˆT on the refer-                   positive/negative constant to the positive/negative eigenvalues,
+ence wave function:                                                                 similarly to what we have recently done for orbital optimization
+                                                                                    at the pCCD level.126
+|ΨCC⟩ = e ˆT|Ψ0⟩(          (     (                 ((         )      ))     ))         To fully specify our algorithm, we still need to choose our
+                                                                                    reference|Ψ0⟩ as well as the starting values of the cluster ampli-
+ =|Ψ0⟩ +  ˆT    |Ψ0⟩ +  ˆT2  ...  |Ψ0⟩ +      ˆTN− 1 1 +  ˆTN  |Ψ0⟩     ...   .     tudes. In this study, we rely on both ground- and excited-state
+                                                                         (10)       HF wave functions as references in order to study the inﬂuence
+                                                                                    of state-speciﬁc references. The orbitals employed to construct
+Using this CI representation, the action of second quantized                        these excited-state HF wave functions have been obtained using
+operators on the CC wave function is quite straightforward,                         initial MOM (IMOM).104–107       State-speciﬁc orbitals optimized
+and one can evaluate the energy (4)     and the residuals (A1)                      at the correlated level are also considered, as discussed below.
+by simple matrix products.  Note that the coeﬃcients of the                         Regarding the starting values of the cluster amplitudes t, once
+resulting CC wave function [see Eq.10] are equal to the cluster                     again we have taken advantage of the FCI representation by
+analysis of the CI coeﬃcients.87,147–149                                            obtaining these via a cluster analysis of the corresponding CI
+   In their VCCD benchmark study, Van Voorhis and Head-                             eigenvectors.87,148
+Gordon52  relied on the standard TCCD iterative procedure
+(where one computes an approximate diagonal Jacobian matrix                         C.    Orbital optimization for excited states
+based on the diﬀerence of the Fock matrix elements  f qp ) to
+solve Eq. (9):
+                                                                                       The  solutions  obtained  via  this  iterative  process  [see
+                    tabi j ← tabi j −             rabi j .                  (11)    Eq. (13)     ] are stationary points of the VCCD energy functional
+                                   f aa  + f b                                      with respect to the cluster amplitudes but not with respect to
+                                           b− f ii− f jj                            the orbital coeﬃcients. Indeed, the orbitals have usually been
+However, this approximate form of the Jacobian matrix can-                          obtained at the HF level and no longer represent a stationary
+not be employed to target excited states as it systematically                       point when electron correlation is introduced.  The next step
+converges towards the ground state or eventually diverges (see                      is thus to optimize the orbitals at the corresponding correlated
+Ref. 126 for an exhaustive discussion on this point).If one                         level to ﬁnd solutions that are stationary with respect to both
+aims at excited states, one should be aware that they gener-                        the cluster amplitudes and the orbital coeﬃcients.
+ally are saddle points of the energy landscape. However, local                         As usually done,150,151      we introduce a unitary operator eˆκ
+minima could also correspond to physical excited states but it                      into the VCCD energy functional,
+was not the case for the two model systems considered here.
+Therefore, to target saddle points, one should take into account                                     EVCC(ˆκ) = ⟨Ψ0|e ˆT†e−ˆκ  ˆHeˆκe ˆT|Ψ0⟩
+the curvature of the energy landscape. To do so, we consider                                                             ⟨Ψ0|e ˆT†e ˆT|Ψ0⟩   ,               (14)
+the Jacobian matrix J with elements                                                 to account for orbital rotations.  Now, Eq. (14)      can be mini-
+
+                              Jab,cd           ,                                (12)mized with respect to the cluster amplitudes tabi j  and to the or-
+                                i j,kl   = ∂rabi j∂tcd                              bital rotation parametersκpq of the one-electron anti-Hermitian
+                                            kl                                      operator ˆκ.  For a given set of cluster amplitudes, we search
+which is then used to update the amplitudes according to the                        for the stationary points with respect to the orbital rotation
+usual Newton-Raphson algorithm, i.e.,                                               parameters using the second-order Newton-Raphson method.
+                                                                                    We then expand the VCC energy around κ = 0,
+                             t← t− J−1· r.                              (13)
+The general expression of the Jacobian matrix elements is given                                  EVCC(κ)≈ EVCC(0) + g· κ + 12 κ†· H· κ,          (15)
+in AppendixA.Note that this updating scheme of the ampli-                           where g is the orbital gradient and H is the orbital Hessian,
+tudes [see Eq. (13)     ] is more computationally demanding than                    both evaluated at κ = 0, i.e.,
+the usual one [see Eq. (11)     ] as it requires to compute the entire                                        ⏐⏐⏐⏐⏐⏐κ=0                           ⏐⏐⏐⏐⏐⏐κ=0
+Jacobian matrix and invert it.We should nonetheless mention
+that alternative algorithms are available to target such solutions.                      gpq = ∂EVCC(κ)∂κpq        ,      Hpq,rs = ∂2EVCC(κ)∂κpq∂κrs   .      (16)
+For example, approximate Newton-Raphson schemes which
+                                                                                                                                                            5
+
+The orbitals are then updated following the usual Newton-                        III.    COMPUTATIONAL DETAILS
+Raphson step
+                                                                                    The computational methods investigated here (HF, MOM,
+                            C← C· e−H−1·g,                             (17)      TpCCD, VpCCD, DOCI, and FCI) have been implemented
+                                                                                 as  standalone  mathematica  modules,152  which  makes  them
+where C is the orbital coeﬃcient matrix. Then, one ﬁnds the                      easily  interconnectable  and  modiﬁable  depending  on  the
+solution of Eq. (9)    for this new set of orbitals and the procedure            actual   purpose.      These   are   provided   in   an   accompa-
+is repeated until convergence.  To compute the gradient and                      nying  notebook  available  for  download  from  Zenodo  at
+the Hessian, one must compute the one- and two-body density                      http://doi.org/10.5281/zenodo.4971904.  All the calculations
+matrices,15 with respective elements                                             have been performed in the restricted formalism.  The only
+                                                                                 required input is the one- and two-electron integrals which
+                        ∑    ⟨ΨCC|a†qσapσ|ΨCC⟩                                   are usually computed with a third-party software like quantum–155       The convergence threshold (based on the DIIS
+                γpq =                                                            package.153
+                         σ       ⟨ΨCC|ΨCC⟩   ,                     (18a)         commutator) was set to 10−10 a.u. for the restricted HF (RHF)
+                        ∑    ⟨ΨCC|a†sσa†rσ′ aqσ′ apσ|ΨCC⟩                        calculations, while the convergence thresholds (based on the
+              Γpq,rs =                                                           maximum absolute value of the gradient) for the cluster ampli-
+                        σσ′           ⟨ΨCC|ΨCC⟩     ,         (18b)              tude and orbital optimization procedures were both set to 10−6
+                                                                                 a.u.
+where the orbital index refers to spatial orbitals, and σ and
+σ′ to spin indexes. Once again, we take advantage of the CI                      IV.    RESULTS AND DISCUSSION
+representation of the VCCD wave function to compute these
+quantities. We express the string of second quantized operators
+in Eqs. (18a)        and (18b)        as a matrix in the Slater determinant      A.    Inﬂuence of the orbital set: the linear H4 molecule
+basis, and then evaluate the elements of the one- and two-body
+density matrices by simple matrix products.                                         As a ﬁrst example, we consider the symmetric stretching of
+   In the present study, we restrict the cluster operator to a pair              the linear H4 molecule in a minimal basis (STO-6G156). This
+double excitation operator                                                       corresponds to a system with 4 electrons in 4 spatial orbitals
+                                 ∑                                               with respective symmetries σg, σu, σ∗g,  and σ∗u  (in ascend-
+                            ˆT =      taaii  P†aPi,                             (19)ing energies).  Linear chains of hydrogens are prototypical
+                                  ia                                             examples of left-right correlation and, therefore, have been
+                                                                                 widely studied in order to probe electronic structure methods
+                                                                                 in presence of such correlation.13,15,25,57,60,157–164                         Hereafter, the
+(with P†q  =  a†q↑a†q↓) and investigate the properties of ground                 distance between two consecutive hydrogens is denoted by R.
+and excited states at the traditional pCCD (TpCCD) and vari-                     The ﬁrst stage of this study consists in investigating the quality
+ational pCCD (VpCCD) levels.  This choice is motivated by                        of the TpCCD and VpCCD ground- and excited-state energies
+the two following arguments.  Firstly, our aim is to compare                     in the case where the reference wave function is chosen as
+the VpCCD solution structure with its TpCCD counterpart                          the ground-state RHF determinant,  a choice that obviously
+(which has received our attention recently126) in order to pro-                  induces a bias towards the ground state. The VpCCD energies
+vide new insights into the multiple solutions of the VCC equa-                   (solid lines) are plotted alongside the DOCI ones (markers) in
+tions. Secondly, this restriction of the cluster operator signiﬁ-                the left-hand-side of Fig.1.  Thanks to the simplicity of this
+cantly lowers both the computational cost and the complexity                     model, one can access, via mathematica’s implementation of
+of the energy landscape, hence simplifying the present analysis.                 the Jenkins-Traub algorithm,165,166      the entire set of solutions
+The VpCCD equations are easily obtained from their VCCD                          (with real cluster amplitudes) associated with the system of
+analogs (see AppendixBfor their explicit expressions).  We                       polynomial equations (9)   .  These VpCDD solutions are rep-
+refer the interested reader to Ref. 15 for a complete list of equa-              resented as thin solid lines in Fig.1, while the thick parts of
+tions and an exhaustive discussion of the orbital optimization                   the curves correspond to the energies that we have been able
+algorithm in the case of ground-state TpCCD and to Ref. 126                      to obtain using the Newton-Raphson algorithm described ear-
+for the case of excited-state TpCCD.                                             lier [see Sec.II C]. Figure1also shows the TpCCD energies
+   In the following, taking the symmetric dissociation of the                    (dashed lines) which are also determined with the Jenkins-
+linear H4 molecule as a ﬁrst case study, ground- and excited-                    Traub algorithm applied to Eq. (8). In addition, the di   ﬀerence
+state energies obtained at the TpCCD and VpCCD levels are                        between TpCCD (VpCCD) and DOCI energies are also plotted
+compared to DOCI for three diﬀerent sets of orbitals: ground-                    in the top (bottom) right panel of Fig.1.
+state HF orbitals, state-speciﬁc HF orbitals and state-speciﬁc                      Considering the ground-state RHF determinant as reference
+orbitals optimized at the VpCCD level.   In a second stage,                      wave function, the convergence towards the VpCCD ground
+we look at the various TpCCD, VpCCD and DOCI electronic                          state, (σg)2(σu)2, is numerically straightforward all along the
+states in the presence of strong correlation (i.e., near degenera-               potential energy curve (PEC). On the other hand, converging
+cies) by examining the continuous deformation of H4 from a                       excited states with the Newton-Raphson algorithm has been
+square to a rectangular arrangement.                                             found to be much more challenging.  We have not been able
+                                                                                                                                                              6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  Left: Energies (in hartree) of the linear H4 molecule in the STO-6G basis set as functions of the bond length R (in bohr) for various
+methods using the ground-state RHF determinant as reference wave function: DOCI (markers), VpCCD (solid), and TpCCD (dashed). The real
+part of the complex TpCCD solutions are represented as dashed black lines. Right: Energy diﬀerences between DOCI and TpCCD (VpCCD) as
+functions of R in the top (bottom) panel.
+
+
+to converge the two lowest VpCCD excited states, (σg)2(σ∗g)2                      relation regime). At large R, the agreement between VpCCD
+and (σu)2(σ∗g)2, further than R = 2.0 a0 for this set of orbitals.                and DOCI is less obvious as we shall see below.
+Even worse, the two other doubly-excited states, (σg)2(σ∗u)2                         Thanks to previous investigations, we know that some of
+and (σu)2(σ∗u)2, have been reached only for R = 1.0 a0. This                      the  TpCCD  excited-state  solutions  can  be  labeled  as  non-
+is not the case for the (σ∗g)2(σ∗u)2 quadruply-excited state for                  physical.101,126,129–131,134–137                           For example, in the case of the
+which one can converge VpCCD calculations fairly easily all                       linear H4 molecule using the ground-state RHF determinant as
+along  the PEC with  the Newton-Raphson  algorithm.   This                        reference wave function, the lowest-lying DOCI excited state
+might be due to the fact that the corresponding stationary points                 (blue markers in Fig.1) can be represented by two TpCCD
+are maxima for the quadruply-excited state whereas doubly-                        solutions (dashed blue curves).126 These solutions eventually
+excited states correspond to saddle points (see below). Despite                   merge for R> 1.7 a0 and become a complex conjugate pair of
+such numerical diﬃculties, the complete set of solutions could                    solutions with real components represented as black dashed
+be obtained thanks to the Jenkins-Traub algorithm.                                lines in Fig.1.  The same phenomenon occurs for the fourth
+   Overall,  the  VpCCD  method  provides  a  fairly  good  ap-                   doubly-excited state, but the complex conjugate pair of so-
+proximation to the DOCI energies.  At small R (i.e., in the                       lutions exists up to R =  3.4 a0 before splitting into two real
+weak correlation regime), VpCCD is in much closer agreement                       solutions (dashed green curves). In the case of VpCCD, there
+with DOCI than TpCCD, most noticeably for the (σ∗g)2(σ∗u)2                        are only six real-amplitude solutions in the weak correlation
+quadruply-excited state.   At large R (i.e.,  in the strong cor-                  regime. However, for R & 3.5 a0, two additional real solutions
+relation regime), this comparison is trickier.  Yet, the diﬀer-                   appear as one can see in the inset of Fig.1. The fact that these
+ence between VpCCD and DOCI seems more regular (see the                           spurious solutions appear as a pair indicate that they may exist
+bottom-right panel of Fig.1) whereas the behavior of TpCCD                        for smaller R as a pair of solutions with complex conjugate
+is more erratic (top-right panel). Thus, one can state that, if one               amplitudes. Because all the solutions are energetically close in
+considers the ground-state RHF determinant as reference wave                      this region of the PECs, it is hard to tell whether a solution is
+function, the main diﬃculties associated with VpCCD calcu-                        unphysical or not, and which one models better the correspond-
+lations concern its convergence, as the energies compare very                     ing DOCI solution. This is why the curve corresponding to the
+favourably with the DOCI reference (at least in the weak cor-                     diﬀerence between VpCCD and DOCI for the fourth doubly-
+                                                                                                                                                            7
+
+                                                                                 functions as state-speciﬁc references. We have recently shown
+                                                                                 that this holds for TpCCD when one uses state-speciﬁc orbitals
+                                                                                 optimized at this correlated level,126 but it remains to be seen
+                                                                                 whether this still applies with state-speciﬁc mean-ﬁeld orbitals.
+                                                                                 Using IMOM,170 we have obtained ﬁve additional restricted
+                                                                                 solutions of the RHF equations, corresponding to the ﬁve pos-
+                                                                                 sible non-Aufbau closed-shell determinants (see Fig.2). Note
+                                                                                 that each excited-state solution corresponds to a diﬀerent set of
+                                                                                 orthogonal orbitals, but these sets are, a priori, not orthogonal
+                                                                                 to each others because they originate from distinct Fock opera-
+                                                                                 tors. Of course, spatially symmetry-broken RHF solutions do
+                                                                                 exist but we have not considered them here.  For R > 2.4 a0,
+                                                                                 an additional solution, plotted as a black line in Fig.2, has
+                                                                                 been found by systematically occupying the two highest-energy
+                                                                                 molecular orbitals at each SCF cycle. The molecular orbitals
+                                                                                 associated with this H+ H –  H –  H+ ionic conﬁguration have
+                                                                                 a more localized character than the orbitals constituting the
+                                                                                 (σ∗g)2(σ∗u)2 determinant (the orbitals associated with these two
+                                                                                 solutions are available in thesupplementary material). A stabil-
+                                                                                 ity analysis of these RHF solutions171–173       shows that the cyan
+                                                                                 curve is a maxima at small R but, for R > 2.4 a0, it becomes
+                                                                                 a saddle point whereas the ionic conﬁguration (i.e., the black
+FIG. 2.  Energies (in hartree) of various RHF solutions as functions of          curve) corresponds to a maxima.
+the bond length R (in bohr) for the linear H4 molecule in the STO-6G                 The MOM excited states represented in Fig.2can be used
+basis set.                                                                       as reference wave functions at both the TCC (see Ref. 103)
+                                                                                 and VCC levels. The energies at the three diﬀerent correlated
+                                                                                 levels (namely, DOCI, TpCCD, and VpCCD) using these state-
+excited state stops at R = 3.2 a0 in the bottom right panel of                   speciﬁc excited-state RHF reference wave functions are plotted
+Fig.1.  The same unpredictability occurs between the green                       in Fig.3and are labeled as MOM-DOCI, MOM-TpCCD, and
+and purple TpCCD curves in the strong correlation regime.                        MOM-VpCCD in the following. As one can see, these energies
+Therefore, in the weak correlation regime, the problems caused                   are visually indistinguishable, except at large R in the case of
+by unphysical solutions seem to be less severe in VpCCD than                     the (σ∗g)2(σ∗u)2 state. Still, the right panel of Fig.3shows that
+in TpCCD. Yet, when the correlation becomes strong, VpCCD                        MOM-VpCCD is closer to MOM-DOCI than MOM-TpCCD
+is also plagued by unphysical solutions.  Note that unphysi-                     by roughly one order of magnitude all along the PEC. Also,
+cal solutions at the VpCCD level are due to the approximate                      we can see in the top-right panel that the diﬀerence between
+nature of the method which originates from the truncation of                     MOM-TpCCD and MOM-DOCI is less erratic than its analog
+the cluster operator  ˆT. On the other hand, unphysical TpCCD                    using ground-state RHF orbitals (see Fig.1).
+solutions can originate from this same truncation and/or from                        As expected, using state-speciﬁc RHF determinants as ref-
+the projection step of Eq. (7).                                                  erence rather than the ground-state one signiﬁcantly improves
+   The stability analysis of the various stationary points via                   the description of excited states at the TpCCD level. Therefore,
+the  computation  of  the  eigenvalues  of  the  Jacobian  matrix                if one wants to target excited states at the TpCCD level, it
+(12)      provides useful information on the presence of additional              is worth investing in the design of proper state-speciﬁc refer-
+solutions.167,168      For example, a change in the number of nega-              ences in order to make the key projection step in Eq. (7)    more
+tive eigenvalues (the saddle point index) indicates the appear-                  eﬀective.  Even if it is less pronounced at the VpCCD level,
+ance of additional solutions.169 For R< 3.4 a0, the index of the                 state-speciﬁc RHF reference determinants also improve the
+VpCCD solutions, in ascending energies, increases smoothly                       accuracy of the excited-state energies (with respect to DOCI).
+(0, 1, 2, 2, 3, and 4) up to the cyan curve which is an index-4                  The most noticeable positive side eﬀect of these state-speciﬁc
+stationary point (i.e., a maximum).  At R = 3.4 a0, the index                    references on VpCCD is the greater ease of convergence. In-
+associated to the green VpCCD solution decreases by one unit,                    deed, as shown in Fig.3, we have been able to converge almost
+this solution becoming an index-1 saddle point. We see in the                    all the states up to R≃ 3.5 a0. Therefore, we argue that using
+inset of Fig.1that two additional solutions appear right after                   state-speciﬁc references enlarge the basin of attraction of the as-
+this index variation, these two spurious solutions being index-3                 sociated solution and consequently facilitates the convergence
+saddle points.                                                                   towards it.
+   Because the agreement between DOCI and both TpCCD                                 The logical next step is to compare DOCI, TpCCD, and
+and VpCCD ground-state energies is very satisfying when one                      VpCCD  at  the  orbital-optimized  (oo)  level  (as  described
+employs as reference the ground-state RHF wave function,                         in Sec.II C). For ground states,  DOCI and pCCD have al-
+one can reasonably wonder if the same similarity holds in the                    ready been shown to perform best when one relaxes the spa-
+case of excited states by considering excited-state RHF wave                     tial symmetry constraint as it allows the orbitals to be fully
+                                                                                                                                                             8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.   Left: Energies (in hartree) of the linear H4 molecule in the STO-6G basis set for various methods using state-speciﬁc RHF determinants
+as functions of the bond length R (in bohr): DOCI (dots), VpCCD (solid), and TpCCD (dashed). Right: Energy diﬀerences between DOCI and
+TpCCD (VpCCD) as functions of R in the top (bottom) panel.
+
+
+localized.14,70,71        On the other hand, relaxing this constraint also        when the bond is stretched, hence the PECs exhibit the correct
+considerably increases, in principle, the number of attainable                    dissociation limits.  As a direct consequence, the agreement
+solutions.  For example, multiple solutions corresponding to                      between VpCCD (and TpCCD) and DOCI is improved at large
+the ground state have already been observed.14,70,71        However,              R, as compared to MOM-VpCCD (and MOM-TpCCD). We
+in the case of excited states, we have only obtained symmetry-                    can then conclude that, in the absence of strong correlation
+adapted solutions even if the orbital optimization algorithm                      eﬀects, state-speciﬁc RHF determinants provide robust and
+could, in principle, target symmetry-broken solutions.15 It may                   cheaper alternatives to determinants made of optimized orbitals
+be due to the lack of ﬂexibility associated with the minimal ba-                  at the correlated level. To further illustrate this, we provide the
+sis. Indeed, we have shown, at the TpCCD level, that for larger                   VpCCD optimized orbitals as well as the MOM orbitals in the
+molecules in larger basis sets one could also break the spa-                      supplementary material.
+tial symmetry to improve the description of excited states.126
+We expect analog symmetry-broken excited-state solutions for
+larger molecules in the case of VpCCD.                                            B.    A strong correlation model: the ring H4 molecule
+   As shown by Henderson et al.,15  DOCI and TpCCD op-
+timized orbitals are virtually indistinguishable in molecular                        We now turn our attention to another widely known model
+systems. Here, we have observed that the VpCCD optimized                          for strong correlation, namely the ring H4 molecule where the
+orbitals are also virtually indistinguishable from the two other                  four hydrogen atoms lie on a circle of diameter d = 6.569 a0.
+sets. Therefore, as expected, oo-TpCCD and oo-VpCCD ener-                         As represented in Fig.5, varying the angle    θ with respect to
+gies are also highly similar, so that we only report oo-VpCCD                     θ = 90° connects two equivalent D2h rectangular geometries
+energies in Fig.4.  The right panel of Fig.4evidences that                        with non-degenerate molecular orbitals. Atθ = 90° though, the
+the accuracy of oo-TpCCD and oo-VpCCD is similar to their                         D4h square-planar geometry has strictly degenerate orbitals and
+MOM-TpCCD and MOM-VpCCD counterparts (see Fig.3),                                 strong multi-reference eﬀects are at play. Therefore, giving an
+at least in the weak correlation regime (always having DOCI                       accurate description of this system as a function ofθ has been
+as the reference results).  However, in the strong correlation                    shown to be a real challenge for CC methods.14,25,52,55–57,174,175
+regime, the scenario is rather diﬀerent. The orbital optimiza-                       In the following, we restrict ourselves to the minimal STO-
+tion at the correlated level allows them to strongly localize                     6G basis set in which the D2h symmetry-adapted molecular
+                                                                                                                                                            9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4.  Left: Energies (in hartree) of the linear H4 model in a STO-6G basis set for the orbital-optimized VpCCD method (solid) and DOCI
+using the same orbitals (dots) as functions of the bond length R (in bohr).  Right:  Energy diﬀerences between oo-DOCI and oo-TpCCD
+(oo-VpCCD) as functions of R in the top (bottom) panel.
+
+
+                                                                                 doubly-occupied orbitals. For example, for the ground-state de-
+                                                                                 terminant atθ = 90°, the lowest-energy a1g orbital and one of
+                                                                                 the doubly-degenerate b2u and b3u orbitals are doubly-occupied.
+                                                                                 Of course, in this case, the seniority-zero determinant is a poor
+                                                                                 approximation of the exact wave function as it tries to model an
+                                                                                 inherently multi-reference wave function with a single Slater
+                                                                                 determinant.
+
+                                                                                    We start by looking at the description of the ground state
+                                                                                 using the symmetry-adapted orbitals. The DOCI (dashed lines),
+FIG. 5. The ring H4 model. Here the diameter of the circle d is set to           VpCCD (thick solid lines), and TpCCD (thin solid lines) en-
+6.569 a0.                                                                        ergies are plotted in the bottom-left panel of Fig.6. The con-
+                                                                                 ﬁguration of the reference determinant is a21gb22u forθ < 90°
+                                                                                 and  a21gb23u  for θ >  90°.   Hereafter,  the  electronic  conﬁgu-
+orbitals are determined solely by symmetry.   The resulting                      ration of the RHF wave function is given for θ <  90°;  the
+four molecular orbitals, ordered by ascending energy, have                       corresponding conﬁguration forθ> 90° is obtained by simply
+the symmetry a1g, b2u, b3u, and b1g.  Atθ = 90°, the b2u and                     swapping b2u and b3u. The ﬁrst interesting fact is that TpCCD
+b3u orbitals are degenerate and form a pair of orbitals of eg                    does not closely match DOCI for this system.  On the other
+symmetry in the D4h point group.  Although one can choose                        hand, VpCCD provides energies in fairly good agreement with
+to break spatial symmetry to gain ﬂexibility, in a ﬁrst stage,                   DOCI. Therefore, the hermiticity property of VpCCD leads to
+we restrict ourselves to the symmetry-adapted RHF molecular                      a notable improvement over TpCCD. Yet, VpCCD exhibits a
+orbitals. In such situation, excited-state RHF wave functions                    cusp atθ = 90° which is not present in DOCI. The derivative
+correspond to non-Aufbau determinants built with this set of                     of the TpCCD PEC is also discontinuous atθ = 90° with an
+symmetry-pure orbitals, hence freeing ourselves from the or-                     upside-down cusp compared to VpCCD. The comparison of
+bital optimization issue to focus solely on the optimization of                  the two pCCD variants and DOCI for the ground-state PEC
+the cluster amplitudes. Because we deal with the seniority-zero                  provides similar insights to those reported in Ref. 52 in the
+subspace, the RHF determinants are made, by deﬁnition, of two                    case of VCCD, TCCD, and FCI. At the RHF level, the ground
+                                                                                                                                                           10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.    Center:  Energies (in hartree) of the ring H4 model in the STO-6G basis set for the VpCCD method as functions ofθ (in degree)
+using the ground-state RHF determinant of conﬁguration (a21gb22u) as reference (symmetry-adapted orbitals are considered). Bottom-left and
+bottom-right: VpCCD (thick solid), TpCCD (thin solid), and DOCI (dashed) energies of the ground and ﬁrst two excited states. Top-right and
+left panels provide the energies of the quadruply-excited state and of the highest-lying doubly-excited states, respectively.
+
+
+state and the lowest-lying excited state form a conical inter-                   Sec.IV A. The ﬁrst important point to mention here is that
+section. This is a drawback of the HF approximation as FCI                       there are more VpCCD than DOCI solutions, for all values of
+produces an avoided crossing (HF and FCI energies are given                      θ. More importantly, as we shall discuss below, it is challeng-
+in thesupplementary material). In the seniority-zero subspace,                   ing to tell which of these solutions are unphysical. We believe
+the avoided crossing between these two states is not present.                    that three VpCCD solutions can be assigned to DOCI states
+Indeed, as shown in the bottom-left panel of Fig.6, the DOCI                     with certainty: the ground state as well as the pink (quadruply-)
+dashed curves are smooth. Yet, they do not form an avoided                       and cyan (doubly-)excited states. However, even if the VpCCD
+crossing.                                                                        solution corresponding to the quadruply-excited state (top-left
+   Then, we turn to the description of the excited states. The                   panel) is attainable for allθ, it is a poor approximation to its
+simplicity of the ring H4 model in a minimal basis allows us                     DOCI counterpart, exhibiting a cusp and a local maxima at
+to access the entire set of solutions using the Jenkins-Traub                    θ  =  90°.  Meanwhile, the two highest-lying DOCI doubly-
+algorithm (see Sec.IV A). All the VpCCD solutions (with real                     excited states could correspond to some of the three VpCCD
+cluster amplitudes) obtained with a ground-state RHF refer-                      solutions (see top-right panel of Fig.6). One could argue that
+ence made of symmetry-adapted orbitals are represented in                        the brown curve should be associated with the dashed brown
+the center panel of Fig.6, except for the quadruply-excited                      curve, but for the two other VpCCD solutions it is hard to tell
+state which is plotted in the top-left panel. The convergence                    which one is unphysical. Finally, one can see in the bottom-left
+towards the ground state and the quadruply-excited state is                      panel of Fig.6that the lowest-lying doubly-excited state could
+fairly straightforward using the Newton-Raphson algorithm                        be associated with two VpCCD solutions.   However,  these
+presented in Sec.II. However, the VpCCD solutions repre-                         solutions eventually disappear aroundθ = 80° andθ = 100°.
+sented by the blue and cyan curves are the only two other                        Similarly to the spurious solutions in the linear H4 model, it
+solutions that we have been able to get for allθ values using                    is possible that beyond this region the two solutions acquire
+the Newton-Raphson algorithm. In addition, we have obtained                      complex-valued cluster amplitudes.  Even for the part of the
+some parts of the three highest VpCCD PECs of Fig.6, but                         PECs where the solutions are real, the agreement with DOCI
+the iterative algorithm was highly oscillatory and we have not                   is quite poor (except around θ =  90° for the lower VpCCD
+been able to get any of these solutions for all values ofθ.                      solution), the PECs having the wrong topology. Alternatively,
+   The  agreement  between  the  VpCCD  and  DOCI  excited                       one could argue that the green VpCCD solution is associated
+states is less evident than for the linear H4 model studied in                   with the lowest-energy DOCI excited state because it has the
+                                                                                                                                                            11
+
+                                                                                  observed in ground-state CC PECs are often claimed to be
+                                                                                  unphysical.23,52     However, it has been pointed out by Burton
+                                                                                  and Thom that these cusps are not unphysical but are conse-
+                                                                                  quences of the RHF reference used to construct the correspond-
+                                                                                  ing CC wave functions.174 They further argued that these cusps
+                                                                                  indicate crossing of solutions at the CC level. This is indeed
+                                                                                  what we observe in Fig.7where the cusps on the VpCCD PECs
+                                                                                  are actually formed by two VpCCD solutions obtained with
+                                                                                  distinct reference RHF wave functions. In short, the inherent
+                                                                                  single-reference character of pCCD prevents it from correctly
+                                                                                  describing the FCI avoided crossing.  On the other hand, a
+                                                                                  non-orthogonal CI (which is inherently multi-reference) be-
+                                                                                  tween the two RHF states reproduces the correct shape of the
+                                                                                  PEC.174 We should also mention that the projected CC method
+                                                                                  introduced by Qiu et al., in which one constructs a CCSD wave
+                                                                                  function on top of a projected HF reference, does not exhibit
+                                                                                  such a cusp.175
+                                                                                     As stated earlier, the D2h  molecular orbitals are fully de-
+                                                                                  termined by the spatial symmetry of the system.  The corre-
+                                                                                  sponding set of symmetry-adapted (sa) orbitals is represented
+                                                                                  in Fig.8and ordered by ascending energies.  However, one
+FIG. 7. Energies (in hartree) of the ring H4 model in the STO-6G basis            may wonder if there exists solutions associated with (spatial)
+set as functions ofθ (in degree) for the four lowest VpCCD solutions              symmetry-broken orbital sets. A stability analysis in the space
+obtained with two symmetry-pure RHF references: the ground-state                  of real RHF solutions reveals that the symmetry-pure ground-
+determinant of conﬁguration a21gb22u and the lowest excited-state de-             state RHF solution is a minimum with respect to occupied-
+terminant of conﬁguration a21gb23u. Note that the dashed lines are used           virtual rotations.171–173       Thus,  there is,  a priori,  no spatially
+only for readability.                                                             symmetry-broken RHF solution lower in energy.
+                                                                                     Next,  we  study  the  inﬂuence  of  orbital  rotations  on  the
+same topology as the ﬁrst RHF excited state. Moreover, this                       VpCCD energy for the ground state of the ring H4 model. The
+solution exists for all geometry in contrast with the blue and                    diagonalization of the orbital Hessian [see Eq. (16)     ] associated
+yellow ones. We think that, at this stage, it would be arbitrary                  with this solution shows that this stationary point is an index-2
+to assign a particular VpCCD solution to this DOCI state.                         saddle point.  Therefore, there is at least one additional state
+                                                                                  below the sa-VpCCD ground-state PEC. Indeed, by following
+   We now compare the previous set of VpCCD solutions with                        the direction provided by the eigenvectors associated with the
+the ones obtained using non-Aufbau reference determinants                         two distinct negative eigenvalues, we have been able to locate
+made of the same set of symmetry-adapted orbitals.  More                          two additional VpCCD solutions. The ﬁrst one, labeled as “sb1”
+speciﬁcally, we consider the lowest-lying RHF excited state                       (symmetry-broken) in Fig.8, results from occupied-occupied
+of conﬁguration a21gb23u, i.e., the other adiabatic state involved                and virtual-virtual rotations. Let us recall that, although the HF
+in the conical intersection with the a21gb22u RHF ground state                    energy is invariant under occupied-occupied and virtual-virtual
+(see thesupplementary material). At        θ = 90°, these two con-                rotations,  it is not the case for pCCD as the seniority-zero
+ﬁgurations become degenerate, and the choice of the eg orbital                    subspace depends on the orbital basis used to deﬁne it.60 The
+to occupy is arbitrary.  Therefore, it seems logic to compare                     direction associated with the second negative eigenvalue in-
+these two closely related references as function ofθ. This may                    volves occupied-virtual rotations. Going downhill following
+shed light on the meaning of the VpCCD solutions observed                         the eigenvector associated with this eigenvalue leads to a diﬀer-
+in Fig.6.  The four lowest VpCCD solutions of Fig.6,                  i.e.,       ent spatially symmetry-broken solution (see the “sb2” orbital
+the solutions obtained using the ground-state RHF determi-                        set in Fig.8).  The point group of the electron density asso-
+nant of conﬁguration a21gb22u as reference, are also reported in                  ciated with each solution and the irreducible representation
+Fig.7alongside the four lowest solutions obtained using the                       of each orbital are also given in the right panel of Fig.8.  A
+lowest-lying RHF excited state (a21gb23u) as reference. One can                   stability analysis of these two additional solutions shows that
+see that three a21gb23u-VpCCD solutions (dashed) are connected                    they are minima with respect to orbital rotations.  Note that,
+with three a21gb22u-VpCCD solutions (solid) atθ = 90°, while                      for each set of symmetry-broken orbitals, four of the six possi-
+                                                                                  ble reference determinants yield the same correlated energies.
+the remaining pair of solutions coincide betweenθ = 80° and                       The two other references, 1a211b22 and 2a212b22 for the sb1 set
+θ  =  100°.   For other θ values,  the a21gb22u-VpCCD solution                    and 1a2g2b2u and 1b2u2a2g for the sb2 set, yield energies close to
+disappears.                                                                       the quadruply-excited state obtained with symmetry-adapted
+   As already mentioned earlier, the two lowest diabatic RHF                      orbitals.
+states,  a21gb22u  and a21gb23u,  intersect at θ  =  90°.   Hence,  the              The left panel of Fig.8shows that the agreement between
+lowest adiabatic RHF state has a cusp at θ  =  90°.   Cusps                       VpCCD and DOCI is much better when one considers the
+                                                                                                                                                            12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 8. Left: Energies (in hartree) of the ring H4 model in the STO-6G basis set at various correlated levels (VpCCD, TpCCD, and DOCI) and
+for various orbital sets (see right panel) as functions ofθ (in degree). Right: Orbital representation of the set of symmetry-adapted (sa) orbitals
+and the two sets of symmetry-broken (sb) orbitals. For each set of orbitals, the reference determinant is built from the two leftmost orbitals. The
+irreducible representation of each orbital in the corresponding point group of the electron density is given in parenthesis.
+
+
+two sets of symmetry-broken orbitals. In addition, we empha-                      for weak correlation, but does not help much in the presence of
+size that the sb1-DOCI/VpCCD PECs (which exhibit a cusp                           strong correlation. In such a case, if one is willing to sacriﬁce
+atθ = 90°) are fairly good approximations of the ground-state                     the spatial symmetry of the wave function, the description of
+FCI PEC while containing only seniority-zero determinants.                        the ground state (at least) can be improved. Symmetry-broken
+Likewise, the cuspless sb2-DOCI/VpCCD PECs are close in                           excited-state wave functions also exist at the VpCCD level but
+energy to the lowest-lying FCI excited-state one. The down-                       we have struggled to systematically converge towards these
+side is that the corresponding wave functions do not possess                      solutions. Hence, their performance still need to be properly
+the correct spatial symmetry. This is the famous L¨owdin sym-                     assessed. This is left for future work.
+metry dilemma.176–178       Moreover, for these two orbital sets, the
+TpCCD energies are in good agreement with DOCI (see the
+supplementary material). Yet, VpCCD is closer to DOCI than                        V.    CONCLUSION
+TpCCD as already seen in the linear H4 case [see Sec.IV A].
+The cusps exhibited by the sb1-DOCI/VpCCD PECs are also                              Recently,  there  has  been  a  renewed  interest  in  single-
+due to a crossing between two diabatic states.  More speciﬁ-                      reference   methods   for   excited   states   in   the   context
+cally, it originates from a change of axis along which the D2h                    of  Hartree-Fock,   density-functional,   and  coupled-cluster
+symmetry breaks, leading to two diﬀerent C2v subgroups re-                        theories.103–122,126,143,169                     This has been made possible thanks
+lated by a rotation ofπ/2. Unfortunately, we have not been able                   to the development of new algorithms speciﬁcally designed to
+to converge to the higher-lying symmetry-broken C2v state.                        target higher-energy solutions of these non-linear equations.
+   One would have noticed that we have not plotted the excited-                   These so-called non-standard solutions provide genuine alter-
+state TpCCD energies in Fig.6. In fact, TpCCD su       ﬀers from                  natives to the usual linear response and equation-of-motion
+the same issues related to additional solutions and their physi-                  formalisms (which are naturally biased towards the reference
+cal meaning. Similarly to VpCCD, projection on non-Aufbau                         ground state) for the determination of accurate excited-state en-
+references leads to moderate improvements. Yet, the TpCCD                         ergies in molecular systems. This is especially true for double
+energy landscapes remain plagued by unphysical solutions.                         excitations which are known to be diﬃcult to model with the
+Consequently, it is hardly possible to assign a TpCCD solu-                       two latter formalisms.91–94,99,179–181                  There is, therefore, a real
+tion to a given DOCI excited state, as discussed in the case of                   need for a better understanding of the structure of the energy
+VpCCD.                                                                            landscape associated with these methods.  In this study, we
+   Finally,  we would like to mention that the improvement                        have focused on the case of CC.
+of VpCCD/TpCCD brought by state-speciﬁc reference wave                               Due to the non-linearity of the CC equations,  the topol-
+functions is mitigated in comparison to the case of the linear                    ogy of its energy landscape from which multiple solutions
+H4 molecule. Therefore, it seems that state-speciﬁc (MOM or                       emerge is still far from being thoroughly understood. During
+oo-pCCD) references provide a very signiﬁcant improvement                         the last decades though, several groups have been tackling this
+                                                                                                                                                       13
+
+formidable problem.101,103,126,143,182                     In a recent study,126 weto the truncation of the cluster operator,  seem unavoidable
+have pursued along these lines by investigating the structure of               in the presence of strong static correlation.   Therefore,  the
+the CC energy surface and the comparison between DOCI and                      description of excited states is much less accurate than in the
+TpCCD for excited states. More speciﬁcally, we have shown                      weak correlation regime. Even worse, these spurious solutions
+that the agreement which has been observed for ground-state                    prevent an unambiguous assignment of (some of) the excited
+energies13–16,18,67            remains in the case of excited states only if   states.  This problem remains if one considers state-speciﬁc
+one minimizes the TpCCD energy with respect to the orbital                     references at the VpCCD level. TpCCD suﬀers from the same
+coeﬃcients.  In the present study, we have investigated the                    issues,  but in a more severe way.   In addition,  inspired by
+solution structure of the VCC method, a version of CC where                    Burton and Thom,174 we have investigated the physical origin
+the cluster amplitudes and the energy are determined varia-                    of the cusps of the PEC at the VpCCD level. In agreement with
+tionally instead of the usual projective way. To the best of our               Burton and Thom,174 we have shown that, at the VpCCD level,
+knowledge, VCC excited states have never been investigated                     these cusps are due to crossing of diabatic states obtained with
+before.                                                                        distinct reference determinants.
+   Restricting ourselves to the case of pCCD (in which the                        Finally,  we have investigated spatially symmetry-broken
+cluster operator includes only pair excitations), we have looked               VpCCD solutions of the ring H4 molecule. In a minimal basis
+at the VpCCD solution structure of two model systems, namely                   set, the symmetry-adapted molecular orbitals are completely
+the linear and ring H4 molecules, both in the minimal STO-                     determined by the D2h symmetry of the system. Yet, one can
+6G basis.   The former system has been used to investigate                     deliberately break this symmetry to relax the constraints im-
+the inﬂuence of the orbital set on the VpCCD and TpCCD                         posed on the molecular orbitals. Doing so, we have shown that
+energy landscape.  In contrast to TpCCD, VpCCD provides                        it is possible to locate two symmetry-broken VpCCD ground-
+a much better approximation to the DOCI solution structure                     state wave functions with energies in much better agreement
+when one builds the reference determinant with ground-state                    with FCI, improving in the process the agreement between
+RHF orbitals, at least in the weak correlation regime. When                    DOCI and VpCCD.
+the correlation becomes strong, i.e., when the hydrogen chain
+is stretched, additional spurious solutions appear due to the                  SUPPLEMENTARY MATERIAL
+truncation of the excitation operator  ˆT, and VpCCD does not
+seem to improve with respect to TpCCD. In either regime, how-
+ever, these excited-state solutions are hardly attainable using an                Included in the supplementary material are a standalone
+iterative Newton-Raphson algorithm. Therefore, we replaced                     mathematica  notebook gathering modules for the computa-
+the ground-state RHF reference wave function by state-speciﬁc                  tional methods investigated here (HF, MOM, TpCCD, VpCCD,
+excited-state RHF references computed with MOM and tar-                        DOCI, and FCI), raw data for each ﬁgure, orbitals obtained
+geted the corresponding VpCCD solution for each of them. We                    at various levels of theory, and ﬁles containing the one- and
+have observed that these state-speciﬁc references enlarge the                  two-electron integrals for the systems studied in the present
+basin of attraction of their associated solution, hence easing                 manuscript.
+the convergence of the Newton-Raphson algorithm towards
+the targeted VpCCD solution. In addition, considering state-
+speciﬁc RHF orbitals greatly improves the TpCCD results for                    ACKNOWLEDGMENTS
+excited states. However, the diﬀerence between TpCCD and
+DOCI energies remains roughly one order of magnitude larger                       The authors thank Hugh G. A. Burton for insightful dis-
+than the one between VpCCD and DOCI.                                           cussions  on  the  energy  landscape  of  coupled-cluster  meth-
+   Then, we have turned our attention to the situation where                   ods.   This project has received funding from the European
+the reference orbitals are optimized at the correlated level. In               Research Council (ERC) under the European Union’s Horizon
+the weak correlation regime, the agreement between DOCI                        2020 research and innovation programme (Grant agreement
+and the two variants of pCCD (TpCCD and VpCCD) is only                         No. 863481).
+slightly better than with MOM orbitals. However, in the strong
+correlation regime, the orbital optimization procedure allows
+the  orbitals  to  localize  further  (while  keeping  their  spatial          DATA AVAILABILITY STATEMENT
+symmetry),  hence  improving  the  accuracy  of  VpCCD  and
+TpCCD (with respect to DOCI) at large internuclear separation.                    The data that support the ﬁndings of this study are openly
+The take-home message of this ﬁrst part is that TpCCD energies                 available in Zenodo athttp:   //doi.org/10.5281/zenodo.4971904.
+computed  with  state-speciﬁc  RHF  orbitals  provide  a  good
+balance between robustness and computational cost to describe
+excited states,  at least in the weak correlation regime.   Of                 Appendix A: VCCD residual and Jacobian matrices
+course, further studies on real molecules are required to assess
+the accuracy of these methods.                                                    In this appendix, we provide all the equations required to
+   In a second stage, we have studied the ring H4 molecule to                  implement the Newton-Raphson algorithm in order to opti-
+investigate the inﬂuence of strong correlation on the energy                   mize the VCCD amplitudes. The corresponding equations for
+landscape. We have seen that spurious VpCCD solutions, due                     VpCCD are reported in AppendixB. For the sake of clarity,
+                                                                                                                                                                             14
+
+hereafter we denote the CC wave function and its energy as                                 and the matrix elements of the VpCCD Jacobian matrix are
+|ΨCC⟩≡|Ψ⟩ and EVCC≡ E. In this case, the derivative of the
+VCC energy functional with respect to the cluster amplitudes                                         Jaa,cc
+reads                                                                                                 ii,kk  = 4⟨Ψ| ˆHa†aa†aaiaia†ca†cakak|Ψ⟩⟨Ψ|Ψ⟩
+                              (⟨Ψ| ˆH|Ψ⟩)                                                                    − 4⟨Ψ| ˆHa†aa†aaiai|Ψ⟩        ⟨Ψ|a†ca†cakak|Ψ⟩
+   rabi j  = ∂E(t)   = ∂                                                                                                 ⟨Ψ|Ψ⟩                   ⟨Ψ|Ψ⟩
+             ∂tabi j    ∂tabi j   ⟨Ψ|Ψ⟩                                                                                                     ⟨Ψ|a†aa†aaiai|Ψ⟩
+                           ⟨Ψ|Ψ⟩                      ∂⟨Ψ|Ψ⟩                                                 − 4⟨Ψ| ˆHa†ca†cakak|Ψ⟩⟨Ψ|Ψ⟩          ⟨Ψ|Ψ⟩                   (B2)
+        = ∂⟨Ψ| ˆH|Ψ⟩∂tabi j⟨Ψ|Ψ⟩2− ⟨Ψ| ˆH|Ψ⟩⟨Ψ|Ψ⟩2       ∂tabi j                                                                           ⟨Ψ|a†aa†aaiai|Ψ⟩
+                                                                                                             + 8E⟨Ψ|a†ca†cakak|Ψ⟩⟨Ψ|Ψ⟩           ⟨Ψ|Ψ⟩
+        = 2Re[⟨Ψ| ˆHa†aa†baia j|Ψ⟩]                                  baia j|Ψ⟩]
+                         ⟨Ψ|Ψ⟩    − 2E Re[⟨Ψ|a†aa†⟨Ψ|Ψ⟩                                                      − 4E⟨Ψ|a†aa†aaiaia†ca†cakak|Ψ⟩⟨Ψ|Ψ⟩      .
+        = 2⟨Ψ| ˆHa†aa†baia j|Ψ⟩                         baia j|Ψ⟩                              Following Ref. 15, in the case of pCCD, one can take advan-
+                     ⟨Ψ|Ψ⟩   − 2E⟨Ψ|a†aa†⟨Ψ|Ψ⟩   ,                                         tage of the fact that|Ψ⟩ is a linear combination of seniority-zero
+                                                                              (A1)         determinants to compute the one-body density matrix γ [see
+
+where we have used the assumptions that both the cluster ampli-                            Eq. (18a)       ] and the two-body density matrix Γ [see Eq. (18b)       ].
+tudes and orbital coeﬃcients are real to simplify the second to                            Indeed, many elements of γ and Γ are zero due to seniority
+last equality. Then, we diﬀerentiate the residual with respect to                          considerations. Therefore, one only needs to compute the “di-
+the cluster amplitudes to obtain the Jacobian matrix elements                              agonal” elementsγpp of the one-body density matrix, while
+required to target saddle points.   This yields the following                              for the two-body density matrix the only non-zero elements
+formula:                                                                                   are Γpp,qq, Γpq,pq, and Γpq,qp =− 12Γpq,pq.
+
+                                                                                             1J.  ˇC´ıˇzek,J. Chem. Phys.        45, 4256 (1966).
+                                                                                             2J. Paldus, J.  ˇC´ıˇzek,  and I. Shavitt,Phys. Rev. A       5, 50 (1972).
+                                                                                             3T. D. Crawford and H. F. Schaefer, in Reviews in Computational Chemistry
+         Jab,cdi j,kl   = ∂rabi j∂tcd= ∂2E(t)∂tabi j∂tcd                                      (John Wiley & Sons, Ltd, 2000) pp. 33–136.
+                        kl              kl                                                   4R. J. Bartlett and M. Musiał,Rev. Mod. Phys.             79, 291 (2007).
+                                                                                             5I. Shavitt and R. J. Bartlett, Many-Body Methods in Chemistry and Physics:
+                 = 4⟨Ψ| ˆHa†aa†baia ja†ca†dakal|Ψ⟩                                            MBPT and Coupled-Cluster Theory, Cambridge Molecular Science (Cam-
+                                    ⟨Ψ|Ψ⟩                                                     bridge University Press, Cambridge, 2009).
+                                                                                             6G. D. Purvis and R. J. Bartlett,J. Chem. Phys.              76, 1910 (1982).
+                                   baia j|Ψ⟩    ⟨Ψ|a†ca†dakal|Ψ⟩                             7K. Raghavachari, G. W. Trucks, J. A. Pople,  and M. Head-Gordon,Chem.
+                 − 4⟨Ψ| ˆHa†aa†⟨Ψ|Ψ⟩                  ⟨Ψ|Ψ⟩                                   Phys. Lett. 157, 479 (1989).
+                                                                              (A2)           8B. Jeziorski and H. J. Monkhorst,Phys. Rev. A                    24, 1668 (1981).
+                                   dakal|Ψ⟩     ⟨Ψ|a†aa†baia j|Ψ⟩                            9U. S. Mahapatra, B. Datta,  and D. Mukherjee,Mol. Phys.                   94, 157 (1998).
+                 − 4⟨Ψ| ˆHa†ca†⟨Ψ|Ψ⟩                  ⟨Ψ|Ψ⟩                                 10U. S. Mahapatra, B. Datta,  and D. Mukherjee,J. Chem. Phys.                    110, 6171
+                                                                                              (1999).
+                                   dakal|Ψ⟩     ⟨Ψ|a†aa†baia j|Ψ⟩                           11D. I. Lyakh, M. Musiał, V. F. Lotrich,  and R. J. Bartlett,Chem. Rev.              112,
+                 + 8E⟨Ψ|a†ca†⟨Ψ|Ψ⟩                   ⟨Ψ|Ψ⟩                                    182 (2012).
+                                                                                            12A. K¨ohn, M. Hanauer, L. A. M¨uck, T.-C. Jagau,   and J. Gauss,WIREs
+                                   baia ja†ca†dakal|Ψ⟩                                        Comput. Mol. Sci. 3, 176 (2013).
+                 − 4E⟨Ψ|a†aa†                                                               13P.  A.  Limacher,  P.  W.  Ayers,  P.  A.  Johnson,  S.  De  Baerdemacker,
+                                     ⟨Ψ|Ψ⟩      .                                             D. Van Neck,  and P. Bultinck,J. Chem. Theory Comput.                9, 1394 (2013).
+                                                                                            14P. A. Limacher, T. D. Kim, P. W. Ayers, P. A. Johnson, S. D. Baerdemacker,
+                                                                                              D. V. Neck,  and P. Bultinck,Mol. Phys.                112, 853 (2014).
+                                                                                            15T. M. Henderson, I. W. Bulik, T. Stein,  and G. E. Scuseria,J. Chem. Phys.
+                                                                                              141, 244104 (2014).
+                                                                                            16T. M. Henderson, G. E. Scuseria, J. Dukelsky, A. Signoracci,  and T. Duguet,
+Appendix B: VpCCD residual, Jacobian and density matrices                                     Phys. Rev. C 89, 054305 (2014).
+
+                                                                                            17T. Stein, T. M. Henderson,  and G. E. Scuseria,J. Chem. Phys.               140, 214113
+   For the sake of completeness,  we also provide the equa-                                   (2014).
+                                                                                            18J. J. Shepherd, T. M. Henderson,  and G. E. Scuseria,J. Chem. Phys.                144,
+tions  in  the  case  of  VpCCD.  These  can  be  easily  derived                             094112 (2016).
+from their VCCD analogs gathered in AppendixAby set-                                        19K. Boguslawski and P. Tecmer,J. Chem. Theory Comput.  13, 5966 (2017).
+ting  jσ = i ¯σ, bσ = a ¯σ, lσ = k ¯σ, and dσ = c ¯σ, where the indexes                     20K. Boguslawski,J. Chem. Phys.          147, 139901 (2017).
+                                                                                            21P. A. Johnson,  P. A. Limacher,  T. D. Kim,  M. Richer,  R. A. Miranda-
+now refer to spatial orbitals and  ¯σ is the opposite spin ofσ.                               Quintana, F. Heidar-Zadeh, P. W. Ayers, P. Bultinck, S. De Baerdemacker,
+Dropping the spin indexes, the matrix elements of the VpCCD                                   and D. Van Neck,Comput. Theor. Chem.          1116, 207 (2017).
+residual are                                                                                22K. Boguslawski,J. Chem. Theory Comput.          15, 18 (2019).
+                                                                                            23I. W. Bulik, T. M. Henderson,  and G. E. Scuseria,J. Chem. Theory Comput.
+                                                                                              11, 3171 (2015).
+                                                                                            24J. A. Gomez, T. M. Henderson,  and G. E. Scuseria,J. Chem. Phys.                144,
+       raaii  = 2⟨Ψ| ˆHa†aa†aaiai|Ψ⟩⟨Ψ|Ψ⟩   − 2E⟨Ψ|a†aa†aaiai|Ψ⟩⟨Ψ|Ψ⟩   ,        (B1)         244117 (2016).
+                                                                                                                                                                                                  15
+
+
+25D. Kats and F. R. Manby,J. Chem. Phys.  139, 021102 (2013).                                            14427 (2015).
+26D. Kats,J. Chem. Phys.         141, 061101 (2014).                                                   73K. Boguslawski and P. W. Ayers,J. Chem. Theory Comput.        11, 5252 (2015).
+27D. Kats, D. Kreplin, H.-J. Werner,  and F. R. Manby,J. Chem. Phys.  142,                             74K. Boguslawski,  P. Tecmer,   and  ¨O. Legeza,Phys. Rev. B          94, 155126
+  064111 (2015).                                                                                         (2016).
+28D. Kats,J. Chem. Phys.         144, 044102 (2016).                                                   75K. Boguslawski,J. Chem. Phys.          145, 234105 (2016).
+29D. Kats,Mol. Phys.         116, 1435 (2018).                                                         76C.- ´E. Fecteau, H. Fortin, S. Cloutier,  and P. A. Johnson,J. Chem. Phys.
+30D. Kats and A. K¨ohn,J. Chem. Phys.        150, 151101 (2019).                                         153, 164117 (2020).
+31D. Kats and D. P. Tew,J. Chem. Theory Comput.  15, 13 (2019).                                        77P. A. Johnson, C.- ´E. Fecteau, F. Berthiaume, S. Cloutier, L. Carrier, M. Grat-
+32V. Rishi, A. Perera,  and R. J. Bartlett,J. Chem. Phys.              144, 124117 (2016).                ton, P. Bultinck, S. De Baerdemacker, D. Van Neck, P. Limacher,  and P. W.
+33V. Rishi, A. Perera,  and R. J. Bartlett,Mol. Phys.              117, 2201 (2019).                     Ayers,J. Chem. Phys.         153, 104110 (2020).
+34V. Rishi and E. F. Valeev,J. Chem. Phys.  151, 064102 (2019).                                        78A. J. Coleman,Rev. Mod. Phys.                35, 668 (1963).
+35G. E. Scuseria, T. M. Henderson,  and D. C. Sorensen,J. Chem. Phys.                 129,             79A. J. Coleman,J. Math. Phys.                6, 1425 (1965).
+  231101 (2008).                                                                                       80T. M. Henderson and G. E. Scuseria,J. Chem. Phys.                151, 051101 (2019).
+36D. Peng, S. N. Steinmann, H. van Aggelen,  and W. Yang,J. Chem. Phys.                                81A. Khamoshi, T. M. Henderson,  and G. E. Scuseria,J. Chem. Phys.                151,
+  139, 104112 (2013).                                                                                    184103 (2019).
+37G. E. Scuseria, T. M. Henderson,   and I. W. Bulik,J. Chem. Phys.           139,                     82T. M. Henderson and G. E. Scuseria,J. Chem. Phys.                153, 084111 (2020).
+  104113 (2013).                                                                                       83R. Dutta, T. M. Henderson,  and G. E. Scuseria,J. Chem. Theory Comput.
+38J. J. Shepherd, T. M. Henderson,  and G. E. Scuseria,J. Chem. Phys.                140,                16, 6358 (2020).
+  124102 (2014).                                                                                       84A. Khamoshi, G. P. Chen, T. M. Henderson,  and G. E. Scuseria,J. Chem.
+39J. J. Shepherd, T. M. Henderson,  and G. E. Scuseria,Phys. Rev. Lett.               112,                Phys. 154, 074113 (2021).
+  133002 (2014).                                                                                       85R. Dutta, G. P. Chen, T. M. Henderson,  and G. E. Scuseria,J. Chem. Phys.
+40R. J. Bartlett and M. Musiał,J. Chem. Phys.             125, 204105 (2006).                            154, 114112 (2021).
+41M. Musiał and R. J. Bartlett,J. Chem. Phys.              127, 024106 (2007).                         86D. J. Rowe,Rev. Mod. Phys.       40, 153 (1968).
+42L. M. J. Huntington and M. Nooijen,J. Chem. Phys.               133, 184109 (2010).                  87H. J. Monkhorst,Int. J. Quantum Chem.                    12, 421 (1977).
+43R. J. Bartlett and J. Noga,Chemical Physics Letters    150, 29 (1988).                               88H. Koch, H. J. A. Jensen, P. Jorgensen,  and T. Helgaker,J. Chem. Phys.  93,
+44W. Kutzelnigg,Theoret. Chim. Acta                 80, 349 (1991).                                       3345 (1990).
+45P. G. Szalay,  M. Nooijen,   and R. J. Bartlett,J. Chem. Phys.               103, 281                89J. F. Stanton and R. J. Bartlett,J. Chem. Phys.              98, 7029 (1993).
+  (1995).                                                                                              90H. Koch, R. Kobayashi, A. Sanchez de Mer´as,  and P. Jorgensen,J. Chem.
+46W. Kutzelnigg,Mol. Phys.                 94, 65 (1998).                                                 Phys. 100, 4393 (1994).
+47W. Kutzelnigg, in Recent Progress in Coupled Cluster Methods: Theory and                             91P.  F.  Loos,  A.  Scemama,  A.  Blondel,  Y.  Garniron,  M.  Caﬀarel,   and
+  Applications, Challenges and Advances in Computational Chemistry and                                    D. Jacquemin,J. Chem. Theory Comput.                   14, 4360 (2018).
+  Physics, edited by P. C´arsky, J. Paldus,  and J. Pittner (Springer Netherlands,                     92P. F. Loos, F. Lipparini, M. Boggio-Pasqua, A. Scemama,  and D. Jacquemin,
+  Dordrecht, 2010) pp. 299–356.                                                                          J. Chem. Theory Comput. 16, 1711 (2020).
+48B. Cooper and P. J. Knowles,J. Chem. Phys.         133, 234102 (2010).                               93P.-F.   Loos,   M.   Boggio-Pasqua,   A.   Scemama,   M.   Caﬀarel,      and
+49P. J. Knowles and B. Cooper,J. Chem. Phys.  133, 224106 (2010).                                         D. Jacquemin,J. Chem. Theory Comput.                   15, 1939 (2019).
+50J. B. Robinson and P. J. Knowles,J. Chem. Phys.         135, 044113 (2011).                          94P.-F. Loos, A. Scemama,  and D. Jacquemin,J. Phys. Chem. Lett.                   11, 2374
+51G. Harsha, T. Shiozaki,  and G. E. Scuseria,J. Chem. Phys.                148, 044107                  (2020).
+  (2018).                                                                                              95S. A. Kucharski and R. J. Bartlett,Theor. Chim. Acta              80, 387 (1991).
+52T. Van Voorhis and M. Head-Gordon,J. Chem. Phys.                        113, 8873 (2000).            96O. Christiansen, H. Koch,   and P. Jørgensen,J. Chem. Phys.              103, 7429
+53F. A. Evangelista,J. Chem. Phys.                134, 224102 (2011).                                    (1995).
+54J. B. Robinson and P. J. Knowles,J. Chem. Theory Comput.         8, 2653 (2012).                     97S. A. Kucharski, M. Włoch, M. Musiał,  and R. J. Bartlett,J. Chem. Phys.
+55J. B. Robinson and P. J. Knowles,J. Chem. Phys.         136, 054114 (2012).                            115, 8263 (2001).
+56J. B. Robinson and P. J. Knowles,J. Chem. Phys.         137, 054301 (2012).                          98K. Kowalski and P. Piecuch, J. Chem. Phys. 115, 643 (2001).
+57J. B. Robinson and P. J. Knowles,Phys. Chem. Chem. Phys.          14, 6729                           99S. Hirata and R. J. Bartlett,Chem. Phys. Lett.              321, 216 (2000).
+  (2012).                                                                                             100S. Hirata, J. Chem. Phys. 121, 51 (2004).
+58J. A. Pople, J. S. Binkley,   and R. Seeger,Int. J. Quantum Chem.  10, 1                            101P. Piecuch and K. Kowalski, in Computational Chemistry:  Reviews of
+  (1976).                                                                                                Current Trends, Vol. 5 (World Scientﬁc, 2000) pp. 1–104.
+59P. Ring and P. Schuck, The Nuclear Many-Body Problem, Theoretical and                               102L. Adamowicz and R. J. Bartlett,Int. J. Quantum Chem.              28, 217 (1985).
+  Mathematical Physics, The Nuclear Many-Body Problem (Springer-Verlag,                               103J. Lee, D. W. Small,  and M. Head-Gordon,J. Chem. Phys.                         151, 214103
+  Berlin Heidelberg, 1980).                                                                              (2019).
+60L. Bytautas, T. M. Henderson, C. A. Jim´enez-Hoyos, J. K. Ellis,  and G. E.                         104A. T. B. Gilbert, N. A. Besley,  and P. M. W. Gill,J. Phys. Chem. A        112,
+  Scuseria,J. Chem. Phys.                135, 044119 (2011).                                             13164 (2008).
+61T. L. Allen and H. Shull,J. Phys. Chem.          66, 2281 (1962).                                   105G. M. J. Barca, A. T. B. Gilbert,  and P. M. W. Gill,J. Chem. Phys.        141,
+62D. W. Smith and S. J. Fogel,J. Chem. Phys.         43, S91 (1965).                                     111104 (2014).
+63A. Veillard and E. Clementi,Theoret. Chim. Acta                 7, 133 (1967).                      106G. M. J. Barca, A. T. B. Gilbert,   and P. M. W. Gill,J. Chem. Theory
+64F. Weinhold and E. B. Wilson,J. Chem. Phys.          46, 2752 (1967).                                   Comput. 14, 1501 (2018).
+65M. Couty and M. B. Hall,J. Phys. Chem. A         101, 6936 (1997).                                  107G. M. J. Barca, A. T. B. Gilbert,   and P. M. W. Gill,J. Chem. Theory
+66C. Kollmar and B. A. Heß,J. Chem. Phys.         119, 4655 (2003).                                       Comput. 14, 9 (2018).
+67T. M. Henderson, I. W. Bulik,   and G. E. Scuseria,J. Chem. Phys.                142,               108A. J. W. Thom and M. Head-Gordon,Phys. Rev. Lett.                        101, 193001 (2008).
+  214116 (2015).                                                                                      109L. Zhao and E. Neuscamman,J. Chem. Theory Comput.                        12, 3436 (2016).
+68P.  Tecmer,  K.  Boguslawski,  P.  A.  Johnson,  P.  A.  Limacher,  M.  Chan,                       110H.-Z. Ye, M. Welborn, N. D. Ricke,  and T. Van Voorhis,J. Chem. Phys.
+  T. Verstraelen,  and P. W. Ayers,J. Phys. Chem. A         118, 9058 (2014).                            147, 214104 (2017).
+69K. Boguslawski, P. Tecmer, P. W. Ayers, P. Bultinck, S. De Baerdemacker,                            111J. A. R. Shea and E. Neuscamman,J. Chem. Phys.                        149, 081101 (2018).
+  and D. Van Neck,Phys. Rev. B          89, 201106 (2014).                                            112L. M. Thompson,J. Chem. Phys.                   149, 194106 (2018).
+70K. Boguslawski, P. Tecmer, P. Bultinck, S. De Baerdemacker, D. Van Neck,                            113H.-Z. Ye and T. Van Voorhis,J. Chem. Theory Comput.            15, 2954 (2019).
+  and P. W. Ayers,J. Chem. Theory Comput.         10, 4873 (2014).                                    114L. N. Tran, J. A. R. Shea,  and E. Neuscamman,J. Chem. Theory Comput.
+71K. Boguslawski, P. Tecmer, P. A. Limacher, P. A. Johnson, P. W. Ayers,                                 15, 4790 (2019).
+  P. Bultinck, S. De Baerdemacker,  and D. Van Neck,J. Chem. Phys.           140,                     115H. G. A. Burton and A. J. W. Thom,J. Chem. Theory Comput.            15, 4851
+  214114 (2014).                                                                                         (2019).
+72P. Tecmer, K. Boguslawski,  and P. W. Ayers,Phys. Chem. Chem. Phys.         17,                     116L. Zhao and E. Neuscamman,J. Chem. Theory Comput.                        16, 164 (2020).
+                                                                                                                                                                                                   16
+
+
+117D. Hait and M. Head-Gordon,J. Chem. Theory Comput.                        16, 1699 (2020).          155Y. Garniron, K. Gasperich, T. Applencourt, A. Benali, A. Fert´e, J. Paquier,
+118D. Hait,  E. A. Haugen,  Z. Yang,  K. J. Oosterbaan,  S. R. Leone,   and                               B. Pradines, R. Assaraf, P. Reinhardt, J. Toulouse, P. Barbaresco, N. Renon,
+   M. Head-Gordon,J. Chem. Phys.                        153, 134108 (2020).                               G. David, J. P. Malrieu, M. V´eril, M. Caﬀarel, P. F. Loos, E. Giner,  and
+119G. Levi, A. V. Ivanov,  and H. J´onsson,J. Chem. Theory Comput.             16, 6968                   A. Scemama,J. Chem. Theory Comput.                  15, 3591 (2019).
+   (2020).                                                                                             156W. J. Hehre, R. F. Stewart,  and J. A. Pople,J. Chem. Phys.           51, 2657 (1969).
+120G. Levi, A. V. Ivanov,  and H. J´onsson,Faraday Discuss.             224, 448 (2020).               157J. Hachmann, W. Cardoen,  and G. K.-L. Chan,J. Chem. Phys.          125, 144101
+121X. Dong, A. D. Mahler, E. M. Kempfer-Robertson,  and L. M. Thompson,                                   (2006).
+   J. Chem. Theory Comput. 16, 5635 (2020).                                                            158W. A. Al-Saidi, S. Zhang,  and H. Krakauer,J. Chem. Phys.  127, 144101
+122D. Hait and M. Head-Gordon,J. Phys. Chem. Lett.                        12, 4517 (2021).                (2007).
+123P. Pulay,Chem. Phys. Lett.  73, 393 (1980).                                                         159A. V. Sinitskiy, L. Greenman,  and D. A. Mazziotti,J. Chem. Phys.                  133,
+124P. Pulay,J. Comput. Chem.  3, 556 (1982).                                                              014104 (2010).
+125G. E. Scuseria, T. J. Lee,  and H. F. Schaefer III,Chem. Phys. Lett.      130,                      160L. Stella, C. Attaccalite, S. Sorella,  and A. Rubio,Phys. Rev. B            84, 245117
+   236 (1986).                                                                                            (2011).
+126F. Kossoski, A. Marie, A. Scemama, M. Caﬀarel,  and P.-F. Loos,J. Chem.                             161M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez, E. Gull, S. Guo,
+   Theory Comput. 0, null (0).                                                                            C. A. Jim´enez-Hoyos, T. N. Lan, J. Li, F. Ma, et al.,Phys. Rev. X  7, 031059
+127T. P.  ˇZivkovi´c,Int. J. Quantum Chem.    12, 413 (1977).                                             (2017).
+128T. P.  ˇZivkovi´c and H. J. Monkhorst,J. Math. Phys.                    19, 1007 (1978).            162M. Motta,  C. Genovese,  F. Ma, Z.-H. Cui, R. Sawaya,  G. K.-L. Chan,
+129J. Jankowski, K. Kowalski,  and P. Jankowski,Chem. Phys. Lett.          222, 608                       N. Chepiga, P. Helms, C. Jim´enez-Hoyos, A. J. Millis, U. Ray, E. Ronca,
+   (1994).                                                                                                H. Shi, S. Sorella, E. M. Stoudenmire, S. R. White,  and S. Zhang (Simons
+130K. Jankowski, K. Kowalski,  and P. Jankowski,Int. J. Quantum Chem.          50,                        Collaboration on the Many-Electron Problem),Phys. Rev. X                 10, 031058
+   353 (1994).                                                                                            (2020).
+131K. Jankowski, K. Kowalski,  and P. Jankowski,Int. J. Quantum Chem.          53,                     163D. Vollhardt,Physics              13, 142 (2020).
+   501 (1995).                                                                                         164E. Giner, A. Scemama, P.-F. Loos,  and J. Toulouse,J. Chem. Phys.               152,
+132K. Kowalski and K. Jankowski,Chem. Phys. Lett.          290, 180 (1998).                               174104 (2020).
+133K. Kowalski and K. Jankowski,Phys. Rev. Lett.          81, 1195 (1998).                             165M. A. Jenkins and J. F. Traub,SIAM J. Numer. Anal.         7, 545 (1970).
+134K. Jankowski and K. Kowalski,J. Chem. Phys.          110, 9345 (1999).                              166M. A. Jenkins and J. F. Traub,Numer. Math.         14, 252 (1970).
+135K. Jankowski and K. Kowalski,J. Chem. Phys.          111, 2940 (1999).                              167P. Szak´acs and P. R. Surj´an,Int. J. Quantum Chem.      108, 2043 (2008).
+136K. Jankowski and K. Kowalski,J. Chem. Phys.          111, 2952 (1999).                              168P.  R.  Surj´an  and  ´A.  Szabados,  in Recent Progress in  Coupled Cluster
+137K. Jankowski and K. Kowalski,J. Chem. Phys.          110, 3714 (1999).                                 Methods: Theory and Applications, Challenges and Advances in Computa-
+138R. Podeszwa and L. Z. Stolarczyk,Chem. Phys. Lett.                   366, 426 (2002).                  tional Chemistry and Physics, edited by P. C´arsky, J. Paldus,  and J. Pittner
+139R. Podeszwa, L. Z. Stolarczyk, K. Jankowski,   and K. Rubiniec,Theor                                   (Springer Netherlands, Dordrecht, 2010) pp. 513–534.
+   Chem Acc 109, 309 (2003).                                                                           169H. G. A. Burton and D. J. Wales,J. Chem. Theory Comput.        17, 151 (2021).
+140J. Paldus, P. Piecuch, L. Pylypow,  and B. Jeziorski,Phys. Rev. A                47, 2738           170G. M. Barca and P.-F. Loos, in Adv. Quantum Chem., Vol. 76 (Elsevier,
+   (1993).                                                                                                2018) pp. 147–165.
+141K. Kowalski and P. Piecuch,Phys. Rev. A               61, 052506 (2000).                            171R. Seeger and J. A. Pople,J. Chem. Phys.           66, 3045 (1977).
+142K. Kowalski and P. Piecuch,Int. J. Quantum Chem.               80, 757 (2000).                      172H. Fukutome,Int. J. Quantum Chem. , 955 (1981).
+143N. J. Mayhall and K. Raghavachari,J. Chem. Theory Comput.            6, 2714                        173J. Stuber and J. Paldus, “Symmetry Breaking in the Independent Particle
+   (2010).                                                                                                Model,” in Fundamental World of Quantum Chemistry: A Tribute to the
+144J. Noga and R. J. Bartlett,J. Chem. Phys.              86, 7041 (1987).                                Memory of Per-Olov L¨owdin, Vol. 1, edited by E. J. Br¨andas and E. S.
+145G. E. Scuseria and H. F. Schaefer,Chem. Phys. Lett.  152, 382 (1988).                                  Kryachko (Kluwer Academic, Dordrecht, 2003) p. 67.
+146K. Kowalski and P. Piecuch,Chem. Phys. Lett.               347, 237 (2001).                         174H. G. A. Burton and A. J. W. Thom,J. Chem. Theory Comput.            12, 167
+147J.  ˇC´ıˇzek, J. Paldus,  and L. ˇSroubkov´a,Int. J. Quantum Chem.    3, 149 (1969).                   (2016).
+148S. Lehtola, N. M. Tubman, K. B. Whaley,  and M. Head-Gordon,J. Chem.                                175Y. Qiu, T. M. Henderson,  and G. E. Scuseria,J. Chem. Phys.               146, 184105
+   Phys. 147, 154105 (2017).                                                                              (2017).
+149I. Magoulas, K. Gururangan, P. Piecuch, J. E. Deustua,   and J. Shen,J.                             176P.-O. L¨owdin,Rev. Mod. Phys.            35, 496 (1963).
+   Chem. Theory Comput. 17, 4006 (2021).                                                               177P. Lykos and G. W. Pratt,Rev. Mod. Phys.          35, 496 (1963).
+150G. E. Scuseria and H. F. Schaefer,Chem. Phys. Lett.  142, 354 (1987).                               178P.-O.  L¨owdin,  “Some  aspects  on  the  correlation  problem  and  possible
+151U. Bozkaya, J. M. Turney, Y. Yamaguchi, H. F. Schaefer,  and C. D. Sherrill,                           extensions of the independent-particle model,” in Adv. Chem. Phys. (John
+   J. Chem. Phys. 135, 104103 (2011).                                                                     Wiley & Sons, Ltd, 1969) pp. 283–340.
+152Wolfram Research, Inc., “Mathematica, Version 12.1,” Champaign, Illinois                            179E. J. Sundstrom and M. Head-Gordon,J. Chem. Phys.                        140, 114103 (2014).
+   (2020).                                                                                             180M. A. Watson and G. K.-L. Chan,J. Chem. Theory Comput.          8, 4013 (2012).
+153Y. Garniron, A. Scemama, P.-F. Loos,  and M. Caﬀarel,J. Chem. Phys.        147,                     181M.  V´eril,  A.  Scemama,  M.  Caﬀarel,  F.  Lipparini,  M.  Boggio-Pasqua,
+   034101 (2017).                                                                                         D. Jacquemin,  and P.-F. Loos,WIREs Comput. Mol. Sci. , e1517 (2021).
+154Y. Garniron, A. Scemama, E. Giner, M. Caﬀarel,  and P. F. Loos,J. Chem.                             182M. A. Csirik and A. Laestadius, “Coupled-cluster theory revisited,”  (2021),
+   Phys. 149, 064103 (2018).                                                                              arXiv:2105.13134 [math.NA].

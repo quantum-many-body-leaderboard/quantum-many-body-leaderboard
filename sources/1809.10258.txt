@@ -1,0 +1,938 @@
+Multi-sliced Gausslet Basis Sets for Electronic Structure
+Steven R. White1 and E. Miles Stoudenmire2
+1Department of Physics and Astronomy, University of California, Irvine, CA 92697-4575 USA
+2Center for Computational Quantum Physics, Flatiron Institute, New York, NY 10010 USA
+(Dated: September 30, 2018)
+We introduce highly local basis sets for electronic structure which are very eﬃcient for correlation
+calculations near the complete basis set limit. Our approach is based on gausslets, recently intro-
+duced wavelet-like smooth orthogonal functions. We adapt the gausslets to particular systems using
+one dimensional coordinate transformations, putting more basis functions near nuclei, while main-
+taining orthogonality. Three dimensional basis functions are composed out of products of the 1D
+functions in an eﬃcient way called multislicing. We demonstrate the new bases with both Hartree
+Fock and density matrix renormalization group (DMRG) calculations on hydrogen chain systems.
+With both methods, we can go to higher accuracy in the complete basis set limit than is practical
+for conventional Gaussian basis sets, with errors near 0.1 mH per atom.
+Electronic structure calculations on molecules, solids,
+and biological systems are performed by thousands of
+groups worldwide and account for a substantial fraction
+of the world’s scientiﬁc computing. Strongly correlated
+systems, for which density functional approaches are in-
+adequate, make up a small but important fraction of
+these calculations. An almost universal problem with
+methods for strong correlation is poor computational
+scaling in both system size and accuracy. For example,
+wavefunction methods, such as coupled cluster or conﬁg-
+uration interaction, typically scale as N 6 e or higher for Ne
+electrons. Since correlation methods must deal with the
+two-electron interaction directly, scaling of at least N 4
+when using N basis functions can appear hard to avoid,
+since the two-electron interaction terms are described by
+a tensor Vijkl with four indices running over N values.
+A natural way to reduce the size of the Vijkl tensor is
+through local basis functions. In the extreme case of a
+grid descretization, the interaction is reduced by a fac-
+tor of N 2 to a matrix Vij, with Vij = 1/|⃗ri −⃗rj| for
+i ⁄= j. For the less extreme case of basis sets where
+the functions have substantial spatial compactness, we
+say that two basis functions bi and bj “overlap” if there
+is some point ⃗r where bi(⃗r)bj(⃗r) is signiﬁcantly diﬀerent
+from zero. Terms in Vijkl are negligible unless basis func-
+tions i and j overlap and also k and l overlap. However,
+in three dimensions, even for substantially localized func-
+tions, many basis functions overlap, particularly if the
+functions have been orthogonalized, and one may not re-
+alize a signiﬁcant increase in the sparseness of Vijkl for
+systems small enough to study feasibly. This is unfor-
+tunate, since basis methods have several advantages over
+grids, such as the ability to add extra atom-centered core
+functions to better resolve the nuclear cusps.
+Recently one of us introduced a novel basis function
+approach that has the same favorable scaling of the in-
+teraction as a pure grid [1]. This involved two key in-
+gredients: ﬁrst, the introduction of a wavelet-related set
+of highly localized, smooth orthogonal basis functions,
+called gausslets, where each function is deﬁned as a sum
+over an underlying grid of simple Gaussians. Second, it
+was shown that one can construct an accurate purely di-
+agonal interaction Vij for a gausslet basis. This diagonal
+interaction for a special type of basis is not new in itself:
+a basis of sinc functions also allows this construction [2].
+However, the extreme delocalization of sinc functions is a
+severe disadvantage as a basis; the gausslet development
+in Ref. 1 shows that one can get the diagonal property
+with much more localized functions, where it is based
+on the ability of gausslets to integrate like a delta func-
+tion. But the usefulness of gausslets was previously only
+demonstrated for 1D toy systems.
+Here we generalize the gausslet approach to three di-
+mensions and practical electronic structure calculations.
+Given a 1D basis, one can always generate a 3D basis as
+coordinate products, i.e. Gijk(x,y,z) = fi(x)gj(y)hk(z).
+This simple approach produces overly large basis sets.
+Instead, we introduce coordinate transformations which
+put more functions near nuclei, and a procedure called
+multislicing which allows the use of 1D coordinate trans-
+formations rather than more complicated 3D transfor-
+mations. Our multisliced gausslet (MSG) approach is a
+generalization of our earlier sliced basis approach [3]. We
+demonstrate the resulting method on hydrogen chain sys-
+tems [4], using both Hartree Fock and the density matrix
+renormalization group (DMRG) [5–7]. In both cases the
+diagonal property allows for dramatically increased ba-
+sis set size and high accuracy. The combination of MSG
+and DMRG (MSG-DMRG) allows for simultaneously ex-
+act correlation and the complete basis limit, going well
+beyond chemical accuracy in a controlled way. The MSG-
+DMRG approach also features approximately linear scal-
+ing in one of the directions (which we take to be z) along
+which the system is most extended.
+In standard orthogonal wavelet theory, basis sets are
+made of two types of functions, scaling functions, which
+carry low momentum, and wavelets, which carry a range
+of higher momenta. Gausslets are scaling-function-like
+functions, which are constructed out of sums of Gaussians
+for convenience. A set of gausslets are shown in Fig. 1(a),
+highlighting a single gausslet in the center of the ﬁgure.
+To make a 1D basis, one puts a gausslet at each point
+on an evenly spaced grid, scaling them to match the grid
+spacing. The oscillatory tails make the gausslets precisely
+arXiv:1809.10258v1  [physics.chem-ph]  26 Sep 2018
+2
+-4 -2 0 2 4x
+0
+0.5
+1
+Gi(x)
+-10 0 10x
+-4
+-2
+0
+2
+4
+u(x)
+-10 0 10
+0
+0.5
+1
+1.5
+y  ➞
+x  ➞
+Nucleus
+Gj(x)˜Gj(x)
+x
+(a) (b)
+(d)(c)
+FIG. 1. (a) Array of gausslets, with the gausslet centered at
+the origin emphasized to show detail. (b) Coordinate trans-
+formation function u(x) for a single atom, with a = s = 0.7
+in Eq. (3), to give gausslets variable resolution. (c) Distorted
+gausslet basis based on the transformation of (b), which is or-
+thonormal and allows a diagonal approximation. One of the
+functions is emphasized. (d) Schematic representation of mul-
+tislicing in 2D. The vertical lines represent slices, with three
+shown in detail. Each dot is the center of a basis function, and
+the shaded rectangles illustrate the principle support region of
+some of the functions, although they have smooth tails well
+beyond the rectangles. The multicolored shaded rectangles
+represent long, thin basis functions which one would want to
+contract at a later stage.
+orthonormal, and they can exactly represent polynomials
+up to some predetermined order (e.g. 10th order).
+Modifying the gausslets with coordinate transforma-
+tions allows spatially varying resolution. Let x(u) and
+its inverse u(x) deﬁne a 1D smooth one-to-one coordinate
+mapping, which will be used to make the grid narrow and
+closely spaced near nuclei, and wide and sparse far away.
+First consider a 1D arrangement, with just one atom at
+x = 0. Deﬁne the gausslets on a uniform grid in the
+u space and then map to x-space, inserting a Jacobian
+factor to preserve orthonormality. If Gj(u) is a gausslet
+centered at integer j, deﬁne
+˜Gj(x) = Gj(u(x)) √ u′(x) . (1)
+It is easy to see that the ˜Gj are orthonormal if the Gj
+are. An approximate local density of gausslets (i.e. in-
+verse spacing) is ρ(x) = u′(x). To choose u(x), consider
+moving from a nucleus with a high density of basis func-
+tions to the tail region with a low density. If one changes
+the density too quickly, the ability of the basis to repre-
+sent low-momentum functions will be compromised. It is
+natural to require the fractional change in ρ when mov-
+ing from one gausslet to the next to be roughly constant.
+Thus, one wants
+dρ
+du ∝ρ . (2)
+This implies that ρ falls oﬀ as ∼ 1/x. For small x, we
+need to choose a maximum ﬁnite resolution, while keep-
+ing ρ smooth. For a single atom, we choose
+ρ = 1
+s
+√
+x2 + a2 (3)
+where the parameter s, the scale, sets or adjusts the over-
+all gausslet spacing, and a, the core cutoﬀ, sets the range
+in x over which we stop decreasing the gausslet spacing.
+The smallest gausslet spacing at the nucleus is about a·s.
+This form for ρ integrates to give
+u(x) = sinh−1(x/a)/s (4)
+This transformation is shown in Fig. 1(b), with the re-
+sulting 1D functions shown in Fig. 1(c).
+For multiple atom 1D systems, one can attempt to add
+a density of this form for each atom, but the long tails
+build up too high a density in the center. In the Supple-
+mentary Material we describe the simple modiﬁcation of
+summing the densities that we use for many atoms [8]
+If there were no coordinate transformation, we could
+make 3D basis functions as single products of gausslets
+Gi(x)Gj(y)Gk(z). This coordinate-product form greatly
+simpliﬁes evaluation of integrals deﬁning the Hamilto-
+nian. To keep this form, we apply coordinate transforma-
+tions to each coordinate separately, in a method we call
+“multislicing”. In multislicing, the coordinate directions
+are sliced up sequentially, z, then y, then x. A ﬁrst coor-
+dinate transformation uz(z) determines a set of z-values
+zk (k = 1, 2,...), with uz(zk) = k, at which are centered
+distorted 1D gausslets ˜Gk(z). The plane z = zk and func-
+tion ˜Gk(z) together deﬁne a z-slice. Next we slice up each
+z-slice in the y direction, with a coordinate transforma-
+tion unique to k, uy k(y), which deﬁnes a set of y-values
+ykj. A y “slice” (or “subslice” of a “parent” z-slice) is
+the line z = zk, y = ykj, with associated 2D function
+˜Gk(z) ˜Gkj(y). Finally, for each y-slice, deﬁne a unique
+coordinate transformation ux kj(x), determining a set of x
+values xkji, and 3D basis functions ˜Gk(z) ˜Gkj(y) ˜Gkji(x).
+The key point in using this successive procedure is to
+use of the knowledge of where a slice is, relative to the
+nuclei, to make subsequent transformations with the low-
+est density of functions. This is illustrated schematically
+in 2D in Fig. 1(d). Preserving the product form via mul-
+tislicing means that some basis functions are long and
+thin; however, at a later stage on can devise methods
+to contract such functions with their neighbors, reducing
+unnecessary degrees of freedom. The details of the co-
+ordinate transformations in the multisliced case are dis-
+cussed in the Supplementary Material.
+Each basis function has a well deﬁned center
+(xkji,ykj,zk), and we can make a simple rule for which
+3
+00.10.20.30.40.50.60.7a0
+-0.5
+-0.499
+-0.498
+E
+Exact H
+Diagonal Approx
+s=0.9
+s=0.8
+s=0.7
+s=0.6
+s=0.5
+0.4 0.5 0.6 0.7 0.8 0.9
+s
+-1.138
+-1.136
+-1.134
+-1.132
+-1.130
+E
+a0=0.6s, Full H
+a0=0.6s, Diag
+cc-pVDZ
+cc-pVTZ
+cc-pVQZ
+δ corrected; a0=s
+CBS
+H2
+R=2
+(a) (b)
+FIG. 2. (a)Energies of a hydrogen atom in an MSG basis as
+a function of a and s, in Hartrees, using the full Hamiltonian
+(“exact H”) and using the integral diagonal approximation.
+The exact energy is −1/2. (b) Energy of a hydrogen molecule
+with separation R = 2 in standard Gaussian and MSG bases.
+functions to keep: if the basis function is within a dis-
+tance b of an atom, we keep it. Here b = 9 a.u. proved
+very accurate (< 0.1 mH errors compared to larger b)
+except for R = 1 for H10, where we used b = 13.
+Figure 2(a) shows energies for a single hydrogen atom
+for various a and s, using both the standard full Hamilto-
+nian and using a Hamiltonian matrix for which a diagonal
+approximation is made for the single particle potential
+[1]. Since there are only N 2 single particle terms, not N 4,
+using this diagonal approximation barely improves com-
+putational eﬃciency, but one would expect this approxi-
+mation to mimic the performance of the more important
+two-particle diagonal approximation. The diagonal ap-
+proximation is sensitive to the singularity in the poten-
+tial at the nucleus, but increasing the basis function den-
+sity near the nucleus by decreasing a, for ﬁxed s, nearly
+eliminates the diagonal approximation error. A simple
+procedure to systematically converge to the ground state
+for this system would be to ﬁx a/s to be a constant, say
+0.5-0.6, and then decrease s.
+Figure 2(b) shows the energy for a hydrogen molecule,
+compared to standard basis sets cc-pVxZ, where x=D,
+T, and Q, and also compared to the exact energy from a
+treatment in special coordinates [9]. A diagonal approx-
+imation for the two particle interaction is used here and
+in all subsequent MSG bases, since calculations would
+not be practical with the standard Vijkl form. All re-
+sults shown are exact (full CI) given the approximate
+Hamiltonian. The MSG bases systematically converge
+to the exact results, and the diagonal approximation for
+the single particle potential closely approximates the full
+Hamiltonian, particularly for smaller s.
+Also shown in Fig. 2(b) is a basis with a special delta-
+function correction for the nuclear cusp. Increasing the
+resolution near nuclei by using a small a is ineﬃcient,
+leading to many basis functions. For example, for the
+hydrogen atom of Fig. 2(a), taking a = 0.3, s = 0.6
+produced 1179 functions, which resulted in an error of
+0.13 mH. Our correction consists of adding a single-
+particle potential at each atom α of the form vαδ(⃗r−⃗rα).
+1 1.5 2 2.5 3 3.5
+R
+-0.5
+0
+0.5
+1
+(E-E5Z)/Natom (mH)
+s=0.8
+s=0.7
+s=0.6
+s=0.5
+MSG-CBS
+0.4 0.6 0.8s
+-4.16
+-4.155
+-4.15
+-4.145
+EHF
+MSG (HF)
+5ZExtrap(T-5)
+QZ
+R=1
+Extrap(D-5)
+FIG. 3. Hartree Fock energies per atom of H10 versus R,
+relative to the Gaussian basis set cc-pV5Z (5Z)[4]. The con-
+nected symbols are MSG-HF results at constant s = a, as
+labeled. For small R, they converge to a small but notice-
+ably diﬀerent result from cc-pV5Z. The inset shows MSG-HF
+data versus s = a, at R = 1. Horizontal lines show Gaussian
+results, along with two exponential extrapolations, based on
+(TZ,QZ,5Z) (labeled T-5), and on (DZ,TZ,QZ,5Z) (labeled
+D-5). The MSG-HF agrees for small s with the T-5 extrapo-
+lation, although the D-5 extrapolation was used in Ref. [4].
+The parameter vα is set by “turning oﬀ” all nuclear elec-
+tron potentials for atoms other than α (yet keeping the
+same set of functions to be used for the entire system),
+and adjusting vα so that the one-electron ground state
+energy is the exact hydrogen atom energy −1/2. The
+errors associated with choosing a too large are localized
+near the nuclei; the delta function potential alters the
+terms in the Hamiltonian only for the basis functions
+overlapping with a nucleus. Most importantly, vα → 0
+as a → 0 or s → 0, so this correction does not change
+what the basis converges to, only how fast it converges,
+accelerating the convergence. In Fig. 2 and for the rest
+of the results, we set a = s and use the delta correction.
+We now turn to a more challenging system, a linear
+chain of hydrogen atoms spaced R apart. Hydrogen chain
+systems were the subject of a recent benchmark study,
+comparing more than a dozen methods, where the main
+goal was to reach the combined limit of exact correlation,
+complete basis set, and inﬁnite number of atoms [4]. We
+ﬁrst consider unrestricted Hartree Fock (UHF) on H10,
+shown in Fig. 3. The plot shows HF energy diﬀerences
+relative to those of a large Gaussian basis, cc-pV5Z. The
+convergence of the MSG basis is irregular because the
+centers of the gausslets are not aligned with the nuclei;
+but it is easy to get very accurate results and judge the
+accuracy. At small R, the Gaussian basis sets have trou-
+ble due to linear dependence [4], leading to a small but
+noticeable discrepancy between the 5Z and MSG results.
+As shown in the inset, at R = 1 the Gaussians converge
+slowly, and diﬀerent extrapolations give diﬀerent results.
+4
+As a rough comparison of the calculational eﬀort for these
+very high accuracy calculations: for R = 1, a = s = 0.5,
+the MSG basis has just over 13, 000 basis functions; the
+number of two-electron integrals is the square of this, or
+1.7×108. The 5Z basis has 550 functions, but the number
+of integrals (N 4, ignoring symmetry) is 9.2 × 1010. The
+calculation time of our UHF algorithm, which takes ad-
+vantage of the diagonal nature of the Hamiltonian, scales
+as N 2Ne, where Ne is the number of electrons, with the
+dominant part coming from a Davidson diagonalization,
+for Ne eigenvectors, of the Fock matrix.
+For correlated calculations, to decrease the number of
+basis functions, one can use the HF occupied orbitals to
+contract the MSG basis to smaller size. This can be done
+in a way that maintains the diagonal form of the interac-
+tions. One can also extrapolate in a cutoﬀ that controls
+this contraction, to obtain results for the uncontracted
+basis. The largest systems needed for a extrapolation
+are still about a factor of 2 or 3 smaller than the uncon-
+tracted basis, and the results below follow this procedure,
+which is described in the Supplementary Material.
+We now turn to MSG-DMRG calculations for H10. Our
+DMRG implementation uses the matrix product opera-
+tor compression of our earlier sliced basis DMRG (SB-
+DMRG) approach [3]. This compression makes the cal-
+culation time for ﬁxed accuracy per atom scale linearly
+in the number of atoms in a hydrogen chain both in SB-
+DMRG and MSG-DMRG. We are currently limited to
+about 3000-4000 basis functions. (In contrast, standard
+DMRG in a Gaussian basis—with no diagonal approxi-
+mation and no compression—is limited to about 100-200
+active basis functions.) We ﬁnd that the DMRG performs
+very well. For the very high accuracy results shown be-
+low, we generally only needed to keep about 200 states
+for larger R, and up to 400-500 for R = 1 (due to its
+more metallic character). This excellent performance is
+due to the high locality of the basis, which DMRG and
+other tensor network methods [10–12] strongly prefer.
+We ﬁnd that the correlation energy converges faster
+with s than the HF energy. This is not surprising: the
+representation of the nuclear cusp is poor with a coarse
+gausslet basis, which is is primarily a single particle eﬀect.
+Therefore, to get total energies we use the HF energy
+with very small s, and add to it the correlation energy
+obtained with a larger s, where the correlation energy is
+deﬁned by subtracting the unrestricted HF energy from
+the total energy for the same basis set.
+In Fig. 4, we show a comparison of total energies
+for several methods [4] and our MSG-DMRG for var-
+ious s = a. All methods attempt to reach the CBS
+limit; for all but the MSG-DMRG and DMC methods,
+this involved an extrapolation in the basis set. The en-
+ergy diﬀerences here are generally well below chemical
+accuracy. Often such high accuracy is unnecessary, but
+studying the high accuracy limit is an excellent way to
+demonstrate the usefulness of MSG-DMRG. The ener-
+gies are measured relative to one of the diﬀusion Monte
+Carlo methods, LR-DMC-AGP (or DMC). In Ref. [4], at
+1 1.5 2 2.5 3 3.5
+R
+0
+1
+(E-EDMC)/Natom  (mH)
+UCCSD(T)
+MRCI+Q
+AFQMC
+SBDMRG
+s=0.9
+s=0.8
+s=0.7
+Chemical accuracy
+FIG. 4. Complete basis set energies per atom of H10 versus R,
+relative to a diﬀusion Monte Carlo method, for MSG-DMRG
+(labeled by s) versus various approaches from Ref. 4.
+this level of accuracy, none of the best available methods
+agreed, so it was not known which was best, and refer-
+ence plots were made relative to MRCI+Q for smaller
+systems and AFQMC for larger ones. DMRG based on
+standard Gaussian basis sets could not be done beyond
+the TZ level, so no CBS results were available. Here, we
+ﬁnd systematic convergence of MSG-DMRG to energies
+agreeing with the LR-DMC-AGP method. Agreement
+was poorer at small R with a DMC method based on an
+LDA trial function. There are systematic errors in DMC
+stemming from the ﬁxed node approximation, which are
+unusually small in this 1D system, but hard to quantify.
+Since the nature of errors in DMC and MSG-DMRG are
+completely diﬀerent, and since the MSG-DMRG energies
+converge systematically with a control parameter, we can
+be rather sure that MSG-DMRG and DMC are both get-
+ting the most accurate energies.
+The MSG-DMRG errors for ﬁxed s = a are biggest
+at small R. This is expected; at small R, it would be
+more natural to scale s with R, keeping the number of
+basis function more nearly constant. The smallest grid
+spacings are about a·s, or about 0.5 for s = 0.7. Small R
+is challenging to the Gaussian basis set methods because
+the basis functions become linearly dependent.
+In this strongly correlated test system in the CBS limit
+we have demonstrated that MSG-DMRG can be signiﬁ-
+cantly more accurate than existing approaches based on
+Gaussian basis sets. The MSG bases can be applied to
+a much wider range of systems, but more work needs
+to be done in going to larger-Z atoms. It will also be
+interesting to explore what the favorable computational
+scaling of MSG bases allows one to do when one is only
+interested in more limited (e.g. “chemical”) accuracy.
+We acknowledge useful conversations with Ryan Bab-
+bush, Jarrod McClean, Shiwei Zhang, Mario Motta, Gar-
+net Chan, and Sandro Sorella. We acknowledge support
+5
+from the Simons Foundation through the Many-Electron
+Collaboration, and from the U.S. Department of Energy,
+Oﬃce of Science, Basic Energy Sciences under award
+#DE-SC008696. The Flatiron Institute is a division of
+the Simons Foundation.
+[1] Steven R. White, “Hybrid grid/basis set dis-
+cretizations of the schrodinger equation,” The
+Journal of Chemical Physics 147, 244102 (2017),
+https://doi.org/10.1063/1.5007066.
+[2] Jeremiah R. Jones, Francois-Henry Rouet, Keith V.
+Lawler, Eugene Vecharynski, Khaled Z. Ibrahim,
+Samuel Williams, Brant Abeln, Chao Yang,
+William McCurdy, Daniel J. Haxton, Xiaoye S.
+Li, and Thomas N. Rescigno, “An eﬃcient ba-
+sis set representation for calculating electrons in
+molecules,” Molecular Physics 114, 2014–2028 (2016),
+https://doi.org/10.1080/00268976.2016.1176262.
+[3] E. Miles Stoudenmire and Steven R. White, “Sliced ba-
+sis density matrix renormalization group for electronic
+structure,” Phys. Rev. Lett. 119, 046401 (2017).
+[4] Mario Motta, David M. Ceperley, Garnet Kin-Lic Chan,
+John A. Gomez, Emanuel Gull, Sheng Guo, Carlos A.
+Jim´enez-Hoyos, Tran Nguyen Lan, Jia Li, Fengjie Ma,
+Andrew J. Millis, Nikolay V. Prokof’ev, Ushnish Ray,
+Gustavo E. Scuseria, Sandro Sorella, Edwin M. Stouden-
+mire, Qiming Sun, Igor S. Tupitsyn, Steven R. White,
+Dominika Zgid, and Shiwei Zhang (Simons Collaboration
+on the Many-Electron Problem), “Towards the solution
+of the many-electron problem in real materials: Equa-
+tion of state of the hydrogen chain with state-of-the-art
+many-body methods,” Phys. Rev. X 7, 031059 (2017).
+[5] Steven R. White, “Density matrix formulation for quan-
+tum renormalization groups,” Phys. Rev. Lett. 69, 2863–
+2866 (1992).
+[6] Steven R. White and Richard L. Martin, “Ab initio quan-
+tum chemistry using the density matrix renormalization
+group,” The Journal of Chemical Physics 110, 4127–4130
+(1999), https://doi.org/10.1063/1.478295.
+[7] Garnet Kin-Lic Chan and Sandeep Sharma, “The
+density matrix renormalization group in quan-
+tum chemistry,” Annual Review of Physical
+Chemistry 62, 465–481 (2011), pMID: 21219144,
+https://doi.org/10.1146/annurev-physchem-032210-
+103338.
+[8] See Supplemental Material for more information about
+computing integrals for a multi-sliced basis and con-
+tracting functions together using a technique based on
+Hartree-Fock. The Supplemental Material also includes
+the additional references Refs. [? ? ? ].
+[9] Wlodzimierz Kolos, Krzysztof Szalewicz, and Hen-
+drik J. Monkhorst, “New bornoppenheimer potential
+energy curve and vibrational energies for the elec-
+tronic ground state of the hydrogen molecule,” The
+Journal of Chemical Physics 84, 3278–3283 (1986),
+https://doi.org/10.1063/1.450258.
+[10] F. Verstraete and J. I. Cirac, “Renormalization al-
+gorithms for Quantum-Many Body Systems in two
+and higher dimensions,” eprint arXiv:cond-mat/0407066
+(2004), cond-mat/0407066.
+[11] Philippe Corboz, “Variational optimization with inﬁ-
+nite projected entangled-pair states,” Phys. Rev. B 94,
+035133 (2016).
+[12] M. J. O’Rourke, Z. Li, and G. Kin-Lic Chan,
+“Eﬃcient representation of long-range interactions in
+tensor network algorithms,” ArXiv e-prints (2018),
+arXiv:1807.08378 [cond-mat.str-el].
+Supplemental Material for Multi-sliced Gausslet Basis Sets for Electronic Structure
+Steven R. White and E. Miles Stoudenmire
+Department of Physics and Astronomy, University of California, Irvine, CA 92697-4575 USA
+(Dated: September 30, 2018)
+I. COORDINATE TRANSFORMATIONS FOR
+TWO OR MORE ATOMS
+In the main text we wrote down a simple the ansatz
+for the local density of gausslets around a nucleus at the
+origin in 1D
+ρ = 1
+s
+√
+x2 + a2 (1)
+where s sets the overall gausslet spacing and a sets the
+core size. It may be desirable to limit the maximum
+spacing far from atoms, in which case we can modify this
+to
+ρ = 1
+s
+√
+x2 + a2 + 1/d (2)
+where d is the maximum spacing. The density at a nu-
+cleus is thus (as)−1 + 1/d. First consider a line of atoms
+in 1D. The 1/d term, if desired, should always be in-
+cluded only in the ﬁnal expression for ρ, not summed
+over. Even with the 1/d term omitted, if we simply add
+the basis function densities ρ for each atom, we ﬁnd a
+problem: the slowly decaying 1/x tails of ρ lead to too
+high a density in central regions.
+To add densities with less buildup and to set a maxi-
+mum spacing, we can consider the ansatz
+ρ(x) =
+[∑
+α
+ρα(x)2
+]1/2
++ 1/d (3)
+where α labels nuclei. With this form we need to de-
+termine u(x) via numerical integration. This ansatz for
+ρ decreases the buildup, but it still puts a greater den-
+sity in the center of a chain compared to the edges. To
+ﬁx this, in addition to using Eq. (3), we make the core
+size an adjustable parameter for each atom, a→aα. By
+increasing aα, we can decrease the function density at
+nucleus α. We use a simple nonlinear minimization to
+adjust all the aα so that the density at each nucleus is a
+target desired density, which we take as (as)−1, the one
+atom density without any 1/d term.
+We now consider transformations for a chain of atoms
+in 3D, where atoms have locations (0, 0,zα). For the z
+transformation (there is only one) we use the recipe of
+the previous paragraph. (We would ignore the x and y
+coordinates of each atom in this case even if the atoms
+were not in a chain.) Next, consider the y slicing, where
+we need to choose the parameters deﬁning uy k(y), which
+determines the y slicing for a speciﬁc z-slice labeled by
+k. In the case of chains, where all nuclei have the same x
+and y coordinates, there is eﬀectively only one atom (at
+the origin) for the x and y slicings, and we use Eq. (2).
+A slice far from all nuclei does not need the density of
+functions that a near-nucleus slice does, so it should see
+a bigger core size, ˜a>a. Let dk be the distance from the
+nearest nucleus to z-slice k (a plane), i.e. the minimum
+of |zα −zk| over α. Then we deﬁne ˜a as
+˜a =
+√
+d2 k + a2, (4)
+Then uy k(y) is determined via Eq. (1) with ˜a in place of
+a. The x slicing is very similar, where instead of dk, we
+use dkj, the distance of the y slice (k,j), which is a line,
+to the nearest atom.
+For an arbitrary 3D arrangement of atoms, the z slicing
+would follow the same recipe. The y and x slicing would
+need to use Eq. (3), with eﬀective core sizes ˜aα. For
+nuclei far from a slice, one would not want to include
+any terms in ρ to modify the density. Precisely specifying
+how to do this in an arbitrary arrangement would take
+some experimentation with diﬀerent recipes, which we
+have not done.
+For almost all the calculations here we have set d =
+3. This choice was based mostly as a small multiple of
+the decay length in a hydrogen atom: the wavefunction
+changes on a length scale of order 1, so it does not make
+much sense to use any functions much larger than this
+scale. Changing d should only aﬀect how fast the results
+converge in s, not what they converge to. The exception
+is for H10 at R = 1. Here, during the HF calculations,
+we discovered that this system has more extended tails of
+the wavefunction. This showed up when we adjusted the
+parameter b which sets the radius around each nucleus
+within which we included basis functions, ﬁnding that we
+needed to increase b from 9 to 13 for accuracies below 0.1
+mH. The presence of long tails suggested that we increase
+d also, and we ended up using d = 9, with tests showing
+nearly identical HF energies for d = 7 and d = 5.
+II. CONTRACTIONS OF AN MSG BASIS
+USING HARTREE FOCK ORBITALS
+For correlated calculations, it is sometimes helpful or
+necessary to decrease the number of basis functions, con-
+tracting them to a smaller basis. The key question is:
+what sorts of contractions can be performed which main-
+tain the diagonal form of the two particle interaction?
+(It seems to be much easier to start with a diagonal
+form and maintain it through contractions, as opposed
+to starting with a smaller conventional non-diagonal ba-
+sis and produce a good diagonal Hamiltonian.) Consider
+arXiv:1809.10258v1  [physics.chem-ph]  26 Sep 2018
+2
+partitioning the MSG basis functions into disjoint sets
+of functions, e.g. {g1,g2,g4},{g3,g5,g10},.... If we con-
+tract each set into a single function, e.g. speciﬁcying
+contraction coeﬃcients {c1,c2,c3},..., then it is simple
+to show that the interaction for the contracted basis has
+a diagonal Vij. Also, if one contracts to Nb functions
+within each set, with no contractions straddling sets, the
+interaction takes a block diagonal form with N 2 bN′2 to-
+tal nonzero elements, where N′ is the new number of
+functions. This approach is reminiscint of the discontin-
+uous Galerkin method, which has been used for density
+functional theory calculations1; sliced basis DMRG also
+produce this blocked interaction2.
+Given the one body reduced density matrix (RDM),
+also known as the single particle equal time Green’s func-
+tion, an optimal choice for the contraction coeﬃcients for
+a set would come from diagonalizing the small block of
+the RDM connecting the functions in the set. The eigen-
+vectors with maximum occupancy (i.e. eigenvalue) give
+the optimal contraction coeﬃcients. Here, we have used
+the approximation for the RDM coming from the occu-
+pied orbitals of UHF, where we spin average the RDM
+to get purely spatial basis functions. This choice has the
+property that if the largest set occupancy which we do
+not keep is negligible, then the basis contains the UHF
+wavefunction. The energy is at least as good as, and
+normally much better than UHF.
+Generally, we want to form our disjoint sets to re-
+spect spatial locality. One simple approach is to group
+functions by atom, assigning each function to the closest
+atom. This can give quite small basis sets, with block di-
+agonal interactions. This approach could be very useful
+for use with quantum computers3. Alternatively, we can
+try to maintain the fully diagonal form with Nb = 1,
+at the expense of larger N′. This is useful in trying
+to reach the complete basis set (CBS) limit. In Fig.
+2(d) (main text) we show several long-thin colored blocks
+which would be good candidates for contracting into one
+function. We can use the contractions to improve the
+eﬃciency of the MSG basis by combining similar sets of
+functions, particularly in the outer tails of the system.
+Here we describe a contraction approach which reduces
+the N by a factor of about 2-5, which allows extrapo-
+lation in a contraction parameter, allowing us to obtain
+energies of the original MSG basis, as if there were no
+contraction.
+Let us assume we have done unrestricted Hartree Fock
+and gotten a set occupied spin orbitals. We use the occu-
+pied orbitals φp↑(i), where p labels orbitals and i labels
+MSG basis functions, to form an up reduced density ma-
+trix (RDM) as
+C↑ ij = ∑
+p
+φp↑(i)φp↑(j) (5)
+and similarly for C↓. Then we use the spin averaged
+RDM, which is (C↑ + C↓)/2.
+We can form a block of the RDM for any subset of
+the MSG basis functions, i.e. (i1, i2, ...). Let wβ be
+the eigenvalues of this blocked RDM. Let us also refer to
+this set of functions itself as a “block”. If the block was
+the whole basis set, then the corresponding eigenvectors
+would be the natural orbitals, forming an optimal ba-
+sis (in some sense) for contraction. The eigenvectors of
+the block-RDM have similar properties. In particular,
+if the second eigenvalue (sorted in decreasing value; all
+are non-negative) is neglible, we can contract to the ﬁrst
+eigenvector without making any truncation in the HF
+wavefunction. This contraction would replace the block
+by one contracted function. The contraction coeﬃcients
+would be the leading eigenvector. If we have used the
+diagonal approximation for the MSG basis for the two
+electron interaction, this contraction to a single function
+leaves the interaction fully diagonal. This process can
+be repeated for more blockings, or done simultaneously,
+keeping in mind that all blocks are disjoint, i.e. no indices
+in common.
+More practically, we can choose a cutoﬀ ϵ2 for the size
+of the second eigenvalue to control whether this contrac-
+tion is allowed. We would like to contract to as few func-
+tions as possible subject to this cutoﬀ for whether a con-
+traction is allowed. It is most eﬃcient to search through
+pairs of indices, checking whether the second eigenvalue
+satisﬁes the cutoﬀ. If it does, then we can contract those
+two functions together. This can be continued, contract-
+ing pairs of functions which have themselves already been
+contracted. The actual numerical transformation of the
+Hamiltonian matrices does not need to be done at each
+step; it can be delayed to the end. Then it is natural,
+and more optimal, to simply collect the indices making
+up each block. We can start by making N blocks, each
+containing just one index. Then we join pairs of blocks
+using the cutoﬀ criteria, but the joining is just to merge
+the sets of indices. Each diagonalization of a blocked
+RDM is over all the indices in the block, so that the opti-
+mal leading eigenvector is obtained with the full freedom
+of the joined block. How do we search through the pairs
+of blocks to ﬁnd blocks to join, if they satisfy the cutoﬀ?
+One natural way is to look for nearest neighbor blocks,
+assuming the initial functions are sorted. Once all near
+neighbor blocks that can be paired are joined, one can
+look for pairings of more distantly separated blocks. But
+the precise recipe for joining blocks does not appear to
+matter very much.
+How should the MSG functions be sorted to start this
+procedure? In 2D DMRG for square lattice models one
+typically orders sites in a way that looks like a snake:
+one proceeds column by column, going up one column
+then down the next. One could do the same thing in a
+3D cubic lattice, in order to keep adjacent sites in the
+1D list near each other in 3D. One can also do the same
+ordering in a 3D multisliced context, which we do. This
+provides an excellent ordering for DMRG even if we do
+not do any contractions.
+This procedure cannot recover the full natural orbitals.
+Even one natural orbital would extend over the whole sys-
+tem, so it would require a contraction of all functions. In-
+3
+0 0.0010.0020.0030.0040.005
+ε1
+-5.642
+-5.64
+-5.638
+-5.636
+-5.634
+-5.632
+-5.63
+E
+EHF+EC
+E
+FIG. 1. Energy of H10 with R = 2, with a = s = 0.8, versus
+ϵ1, where ϵ2 = ϵ1/100. The red circles show the energy with
+that cutoﬀ, from DMRG. The DMRG runs have been extrap-
+olated in the truncation error, with error bars shown. The
+black squares show a separate treatment of the same ener-
+gies. Here, the correlation energy is obtained (using the same
+DMRG runs as for the red squares), and a separate UHF cal-
+culation for that cutoﬀ. Then each correlation energy is added
+to the UHF energy for zero cutoﬀ. The green line shows a lin-
+ear ﬁt to the black points, ignoring the point with ϵ1 = 0.005.
+This separate correlation treatment was used for the analysis
+in the main text.
+stead, this procedure tends to contract adjacent functions
+which are locked together, say because they are both in a
+tail region of an atom and this tail could, hypothetically,
+be described by one extended Gaussian basis function.
+Nevertheless, for a reasonable cutoﬀ, this procedure can
+very substantially reduce the size of the basis, e.g. by an
+order of magnitude. In fact, it decreases the size of the
+basis more than we would like, in terms of calculating
+the correlation energy accurately.
+The ϵ2 cutoﬀ, based on HF, ignores correlation. If we
+had the exact RDM, it would not ignore correlation and
+the cutoﬀ rule would be ideal. But, given only the HF
+RDM, we ﬁnd that we can get a controlled truncation
+which includes correlation by also using a second cutoﬀ,
+ϵ1, which depends on the ﬁrst eigenvalue. The ﬁrst eigen-
+value is close to the occupancy of the block, so an equally
+good cutoﬀ would use the trace of the block-RDM. Our
+modiﬁed procedure is to allow two functions to be joined
+if the ﬁrst two eigenvalues are less than ϵ1 and ϵ2, respec-
+tively.
+The justiﬁcation for using ϵ1 is that if the occupancy
+of this block is very small, there is very low probability
+for two electrons to doubly occupy the block, so there
+is little need for a second function to describe the local
+dynamic correlation. However, while this motivation pro-
+vides a reason for trying this procedure, the key point is
+that using ϵ1 and ϵ2 together works and is useful. Using
+this procedure for contractions, we have explored the ef-
+fects of the cutoﬀs, applying DMRG so ﬁnd the ground
+state energy of the resulting Hamiltonians. We ﬁnd that
+the error in the energy from these cutoﬀs varies linearly
+with the cutoﬀ, and can be extrapolated. The ϵ2 cutoﬀ
+is more important, since it controls the representation of
+the HF wavefunction, so ϵ2 should be smaller. A rea-
+sonable choice is to lock the two together with a ﬁxed
+ratio. In Fig. 1 we show results for a typical H10 system
+with ϵ2 = ϵ1/100. For small enough cutoﬀs, we see linear
+dependence of the energy on the cutoﬀ, which can allow
+reasonable extrapolation, as shown.
+The extrapolations are somewhat improved by sepa-
+rating out the correlation energy and extrapolating that,
+rather than the total energy. The correlation energy can
+be added to the HF energy without any contractions for
+the MSG basis. This gives the energy for a particular
+MSG basis, primarily deﬁned by the parameters a and
+s, where we normally take a = s. As discussed in the
+main text, one can then also separate out the correlation
+energy to improve the convergence with a = s. In this
+case, we take the correlation energy for say a = s = 0.8,
+and add it to the HF energy obtained from much smaller
+a = s. This procedure was used for the H10 results in
+the main text.
+III. EVALUATION OF HAMILTONIAN
+MATRIX ELEMENTS FOR THE MSG BASIS
+The key “trick” in evaluating matrix elements is to
+replace the Coulomb interaction by a sum of Gaussians,
+a trick which has been known for a long time. Speciﬁcally,
+one can write
+1/r =
+∑
+i
+cie−ai r2 (6)
+with properly chosen coeﬃcients ai and ci. Since the
+integral evaluation ends up being a minor part of our
+computations, we have chosen a very accurate 220 term
+representation that is very accurate (better than 10−8)
+over a wide range of r (10−8 to 104). Representations
+with fewer terms are known and would be useful if the
+matrix element evaluation became too time-consuming.
+This trick separates 3D integrals into products of 1D
+integrals for basis functions which are in the coordinate
+product form, as MSG functions are. For example,∫
+⃗r
+e−ai r2 f(x)g(y)h(z) = (7)
+∫
+dx e−ai x2 f(x) ∫ dy e−ai y2 g(y) ∫ dz e−ai z2 h(z).
+One performs the sum over i as the outermost operation.
+For the two electron interaction the trick replaces 6D
+integrals by 2D integrals. For example,∫
+⃗r,⃗r′
+e−ai (⃗r−⃗r′ )2 f1(x)g1(y)h1(z)f2(x′)g2(y′)h2(z′)
+=
+[∫
+dxdx′e−ai (x−x′ )2 f1(x)f2(x′) ] ... (8)
+4
+where the dots represent similar terms for y and z.
+There are many such 2D integrals to do, so it is impor-
+tant to do these eﬃciently. There are a wide variety of
+approaches one could take for this computational task.
+Our approach was loosely based on the deﬁnition of 1D
+gausslets as a sum of equal-width Gaussians centered on
+a uniform grid. This deﬁning array-of-Gaussians repre-
+sentation is an excellent basis in many respects, except
+that it is not orthogonal. But for evaluating integrals,
+nonorthogonality of an underlying representation is not
+important. The widths of the Gaussians is chosen to be
+the grid spacing, but any ﬁxed width bigger than about
+this would make an excellent basis able to represent al-
+most any function smooth at the scale of the grid. If there
+were no coordinate transformations, this representation
+would immediately translate integrals over the 1D basis
+functions into sums of analytic integrals of the underlying
+Gaussians.
+Unfortunately, the coordinate transformations distort
+the representation into a nonuniform sum over distorted
+Gaussians, for which there are no analytic integrals. So,
+instead, we create a representation of the basis functions
+as a sum of undistorted but unequal width, unequally
+spaced Gaussians. The widths and locations of come
+from a coordinate transformation.
+We ﬁrst create coordinate transformations that put a
+higher density of functions near nuclei. Instead of mul-
+tislicing, we choose exactly three 1D coordinate trans-
+formations, for x, y, and z. These coordinate transfor-
+mations are choosen so that the local spacing between
+grid points is suﬃciently small to represent all details of
+the 1D basis functions arising in the multislicing. This
+makes these grids ﬁner than the basis grid where the
+MSG functions live by at least an order of magnitude.
+For the case of the x direction, we have a function x(u),
+with grid points xi = x(i), and local spacing dx/du. We
+put a Gaussian at each grid point, with a width given by
+αdx/du. We choose α > 1 to make up for the unequal
+grid spacings; for a uniform grid, α = 1 is ﬁne. We ﬁnd
+that α = 1.25 is a good choice, and we ﬁnd that it is pos-
+sible to rerepresent all our 1D basis functions in terms
+of this array-of-Gaussians representation with high accu-
+racy. We ﬁnd the coeﬃcients of the Gaussians for each
+1D basis function using a least squares procedure. The
+unequal spacing means that there are many fewer degrees
+of freedom than the simplest approach one might take,
+using a uniform very ﬁne grid to represent all the 1D
+functions.
+Once all functions are deﬁned in terms of Gaussians,
+all integrals (kinetic, and one and two particle potential
+integrals) are analytic, and the main work is summing
+over the various terms. We implemented the Hamilto-
+nian construction in the Julia language,4 and our code
+runs fast enough to take much less time than the DMRG
+calculations and also usually less time than the HF cal-
+culations.
+1 Lin Lin, Jianfeng Lu, Lexing Ying, and Weinan E, “Adap-
+tive local basis set for kohn sham density functional theory
+in a discontinuous galerkin framework i: Total energy cal-
+culation,” Journal of Computational Physics 231, 2140 –
+2154 (2012).
+2 E. Miles Stoudenmire and Steven R. White, “Sliced basis
+density matrix renormalization group for electronic struc-
+ture,” Phys. Rev. Lett. 119, 046401 (2017).
+3 Ryan Babbush, Craig Michael Gidney, Dominic W.
+Berry, Nathan Wiebe, Jarrod McClean, Alexandru Paler,
+Austin Fowler, and Hartmut Neven, “Encoding electronic
+spectra in quantum circuits with linear t complexity,”
+arXiv:1805.03662 (2018).
+4 J. Bezanson, A. Edelman, S. Karpinski, and V. Shah, “Ju-
+lia: A fresh approach to numerical computing,” SIAM Re-
+view 59, 65–98 (2017), https://doi.org/10.1137/141000671.

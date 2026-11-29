@@ -1,0 +1,843 @@
+                                     Hardware-Tailored Diagonalization Circuits
+
+                           Daniel  Miller,1, 2, 3, ∗  Laurin  E.  Fischer,3  Kyano  Levi,1  Eric  J.  Kuehnke,1
+                   Igor O. Sokolov,3, 4  Panagiotis Kl.  Barkoutsos,3, 4  Jens Eisert,1  and Ivano Tavernelli3
+               1Dahlem Center for Complex Quantum Systems,  Freie Universit¨at Berlin,  14195 Berlin,  Germany
+             2Institute for Theoretical Nanoelectronics (PGI-2), Forschungszentrum J¨ulich, 52428 J¨ulich, Germany
+                3IBM Quantum,  IBM Research Europe – Zurich,  S¨aumerstrasse 4,  8803 R¨uschlikon,  Switzerland
+                            4Current  address:  PASQAL,  7  rue  L´eonard  de  Vinci,  91300  Massy,  France
+
+                   A central building block of many quantum algorithms is the diagonalization of Pauli operators.
+                Although it is always possible to construct a quantum circuit that simultaneously diagonalizes a
+                given set of commuting Pauli operators, only resource-efficient circuits can be executed reliably on
+                near-term quantum computers.  Generic diagonalization circuits, in contrast, often lead to an unaf-
+                fordable Swap gate overhead on quantum devices with limited hardware connectivity.  A common
+                alternative is to exclude two-qubit gates altogether.  However, this comes at the severe cost of re-
+                stricting the class of diagonalizable sets of Pauli operators to tensor product bases (TPBs).  In this
+                article, we introduce a theoretical framework for constructing hardware-tailored (HT) diagonaliza-
+                tion  circuits.   Our  framework  establishes  a  systematic  and  highly  flexible  procedure  for  tailoring
+                diagonalization circuits with ultra-low gate counts.  We highlight promising use cases of our frame-
+                work and – as a proof-of-principle application – we devise an efficient algorithm for grouping the
+                Pauli operators of a given Hamiltonian into jointly-HT-diagonalizable sets.  For several classes of
+                Hamiltonians, we observe that our approach requires fewer measurements than conventional TPB
+                approaches.  Finally, we experimentally demonstrate that HT circuits can improve the efficiency of
+                estimating expectation values with cloud-based quantum computers.
+
+
+                       INTRODUCTION                                           Since  any  Pauli  operator  Pi  can  be  diagonalized  using
+                                                                              single-qubit Clifford gates, it is straightforward to mea-
+  Since first-generation quantum computers were made                          sure its expectation value ⟨Pi⟩.  Once all ⟨Pi⟩ have been
+publicly available eight years ago by IBM [1], the techno-                    obtained, ⟨O⟩ is calculated from Eq. (1).  Although the
+logical frontier is expanding at an ever increasing pace [2–                  number M of Pauli operators for molecular Hamiltonians
+12].  Nevertheless, decoherence and hardware errors still                     has a nominal scaling of up to O(n4), measuring all Pauli
+limit the applicability of these early-stage quantum de-                      expectation  values  individually  would  require  a  large
+vices, and practical quantum advantage yet remains to be                      number of quantum circuit executions (“shots”) [15].  In
+demonstrated.  To go beyond what is possible now, it is                       addition to the mere evaluation of ⟨O⟩, usually also its
+crucial to operate both classical and quantum computers                       gradient is estimated from the measured data [16,17]. To
+in an orchestrated manner that exploits their respective                      keep resource requirements at an affordable level, one can
+strengths.                                                                    make  use  of  simultaneous  measurements  of  commuting
+  For  example,  in  the  variational  quantum  eigensolver                   Pauli operators, a technique that is commonly applied.
+(VQE) algorithm [13–15], a classical computer optimizes                       For example, with a diagonalization circuit that only con-
+the  parameters  of  a  trial  quantum  state  vector |ψ⟩  to                 tains single-qubit gates, one can measure a tensor product
+accurately approximate the minimal eigenvalue of an ob-                       basis (TPB), i.e., a set of Pauli operators that are qubit-
+servable  O,  e.g.,  the  Hamiltonian  of  a  molecule.   The                 wise  commuting  (QWC) [2].  For typical problems it is
+tasks  performed  by  the  quantum  processor  are  prepar-                   possible to group an average number of three Pauli op-
+ing |ψ⟩ and gathering measurement data from which the                         erators into a common TPB [18].  To further reduce the
+expectation value ⟨O⟩ = ⟨ψ| O |ψ⟩ can be estimated.  In                       number of required diagonalization circuits from O(n4)
+practice, the observable O cannot be measured directly                        to O(n3), grouping the Pauli operators into general com-
+as this would require a quantum circuit that diagonalizes                     muting  (GC)  sets  has  been  suggested  [19–21].   Under
+it, i.e., a circuit that rotates the unknown eigenbasis of                    ideal circumstances, such GC groupings would substan-
+O  to the computational basis.  A common approach to                          tially decrease the number of shots required to estimate
+circumvent this problem is to express O as a linear com-                      ⟨O⟩ to a desired accuracy [22].  Unfortunately, the corre-
+bination of n-qubit Pauli operators Pi ∈ {I, X, Y, Z}⊗n                       sponding diagonalization circuits consist of up to  n(n−1)2
+with real coefficients ci ∈ R, as in                                          two-qubit gates and, if the connectivity of the device is
+                                                                              limited,  a  large  number  of  additional  Swap  gates.   As
+                                   M∑                                         a first step to interpolate between these extremes, diag-
+                           O =        ciPi.                            (1)    onalization circuits featuring a single layer of two-qubit
+                                  i=1                                         gates have been introduced [23,24]; however, it is an open
+                                                                              challenge to fully exploit the trade-off between QWC and
+                                                                              GC. As of today, the best method to experimentally esti-
+∗ daniel.miller@fu-berlin.de                                                  mate an expectation value ⟨O⟩ is unclear.  Besides Pauli
+                                                                                                                                                       2
+
+grouping [2,18–26], there is active research in address-
+ing this problem with classical shadows [27–32], unitary
+partitioning [33,34], low-rank factorization [35], adaptive
+estimators [36–38], and decision diagrams [39].
+  In  this  article,  we  introduce  a  theoretical  framework
+for constructing diagonalization circuits whose two-qubit
+gates  are  tailored  to  meet  the  connectivity  restrictions
+imposed by most current quantum computing architec-
+tures, e.g., super- and semiconducting qubits [2–10]. Our
+flexible approach can be applied to any hardware connec-
+tivity. We demonstrate the viability of our techniques for
+a large class of paradigmatic Hamiltonians in the context                     FIG. 1.  Graph-based diagonalization circuit.  A set of com-
+of the Pauli grouping problem.                                                muting  Pauli  operators  P1, . . . , Pm  (yellow)  is  diagonalized
+
+                                                                              in  two  steps:   first,  a  layer  of  single-qubit  Clifford  gates
+                             RESULTS                                          U  = U1 ⊗ . . . ⊗ Un (red) rotates them into a set of the form
+                                                                              S  = {±XkZΓk | k ∈ Fn2}, where Γ ∈ Fn×n2      is an adjacency
+      Framework for HT Diagonalization Circuits                               matrix.  Afterward, S  is rotated to the computational basis
+                                                                              (blue)  by  uncomputing  the  graph  state  vector |Γ⟩  (green).
+                                                                              The existence of U  and Γ is guaranteed because every stabi-
+  The purpose of our theoretical framework is the con-                        lizer state is LC-equivalent to a graph state [42].  We call a
+struction of hardware-tailored (HT) Clifford circuits that                    graph-based diagonalization circuit hardware-tailored (HT) if
+diagonalize a given set of commuting n-qubit Pauli op-                        Γ is a subgraph of the connectivity graph Γcon of the consid-
+erators P1, . . . , Pm.  After possibly replacing some of the                 ered quantum device.
+Pj by −Pj, we can assume that the group they generate,
+which is denoted by ⟨P1, . . . , Pm⟩, does not contain −I⊗n.                  (U1 ⊗ . . . ⊗ Un)|ψS⟩ = |Γ⟩.  We conclude that every set
+From now on, we will always assume that this is the case                      of commuting Pauli operators can be simultaneously di-
+since it allows us to extend ⟨P1, . . . , Pm⟩ to the stabilizer               agonalized  by  some  layer  of  single-qubit  Clifford  gates
+group S of some stabilizer state vector |ψS⟩, where |ψS⟩                      followed by some circuit of the form U†
+is defined as the common +1-eigenvector of all operators                      procedure  as  a  graph-based  diagonalization  circuit,  seeΓ.  We refer to this
+S ∈ S,  see  the  Supplementary  Material  (SM)  Sec.  III.                   Fig.1.
+Then, uncomputing the state vector |ψS⟩, i.e., applying                          The connectivity graph  of a quantum computer is the
+some Clifford circuit U†S  for which |ψS⟩ = US |0⟩⊗n, will                    graph  Γcon  whose  vertices  and  edges,  respectively,  are
+simultaneously diagonalize P1, . . . , Pm [40].                               given by qubits and pairs of qubits for which a cz gate can
+  An important class of stabilizer states is that of graph                    be physically implemented.  For quantum devices with a
+states [41].  A graph with      n vertices is defined in terms                limited connectivity, general graph-based diagonalization
+of its adjacency matrix Γ = (γi,j) ∈ Fn×n2    , where F2  is                  circuits require up to O(n2) Swap gates [43].  This over-
+the binary field; a pair (i, j) of vertices is connected via                  head renders unconstrained graph-based diagonalization
+an edge if and only if γi,j = 1.  In this article, we do not                  circuits infeasible for certain near-term applications, see
+distinguish  between  a  graph  and  its  adjacency  matrix,                  SM Sec. II. However, if Γ ⊂ Γcon is a subgraph of the con-
+and we follow the convention γi,j = γj,i and γi,i = 0 for                     nectivity graph, Swap gates are avoided completely.  We
+all i, j ∈ {1, . . . , n}.  Every graph Γ defines a graph state               refer to graph-based diagonalization circuits that are de-
+vector |Γ⟩ = UΓ |0⟩⊗n whose preparation circuit                               signed to meet this condition as hardware-tailored (HT).
+                             (∏            )                                  By construction, HT circuits have a very low cz depth
+                     UΓ =           czγi,j   H⊗n                     (2)      that is upper bounded by the maximum degree of Γcon,
+                                       i,j                                    e.g., by 3 and 4 for heavy-hex and square-lattice connec-
+                               i<j                                            tivity, respectively [44].
+consists of a layer of Hadamard gates H =   1√                                   We now derive a technical condition for the existence
+                                                            2(X + Z),         of  HT  diagonalization  circuits.   Every  n-qubit  Clifford
+followed  by  a  two-qubit  gate  cz  =  diag(1, 1, 1,−1)  for                gate U  defines a symplectic matrix
+every pair of connected vertices.  The stabilizer group of∑                                            [Axx  Axz]
+|Γ⟩ is SΓ = {XkZΓk(−1)            i<j kiγi,jkj | k ∈ Fn2}, where we                              A =                   ∈ GL(F2n2  )                 (3)
+define Xk = Xk1 ⊗ . . . ⊗ Xkn  and similarly ZΓk for the                                                 Azx  Azz
+matrix-vector product Γk.  Hence, U†Γ would diagonalize                       with the property that
+our operators P1, . . . , Pm  if only they were of the form
+±XkZΓk.                                                                                UXrZsU† = iα(r,s) XAxxr+Axzs ZAzxr+Azzs      (4)
+  Every  stabilizer  state  is  local-Clifford  (LC)  equiva-
+lent  to  a  graph  state  [42].    Thus,  there  exist  single-              holds for all vectors r, s ∈ Fn2 , see Tab.Ifor the single-
+qubit Clifford gates U1, . . . , Un and a graph Γ such that                   qubit case [40].  Hereby, a matrix      A is called symplectic
+                                                                                                                                                           3
+
+
+TABLE I. Binary representation of the single-qubit Clifford                      TABLE  II.  Performance  of  an  educated  guess  (A, Γ)  as
+group C1.  Every U ∈ C1 is a product of H and S = diag(1, i).                    measured by the number m of jointly-HT-diagonalizable  n-
+The six matrices A ∈ GL(F22) isomorphically correspond to                        qubit  Pauli  operators  P1, . . . , Pm  occurring  in  a  hydrogen
+the permutations of {X, Y, Z}.                                                   chain  Hamiltonian  O  = ∑Mi=1 ciPi  for  which  (A, Γ)  solves
+         U              I         H         S      HSH    HS      SH             Eq. (6).  The guess corresponds to the constant-depth circuit
+      UXU†             X        Z       iXZ      X    −iXZ     Z                 H⊗n(∏n/4k=1 cz4k+1,4k+2cz4k+2,4k+3)H⊗n  which makes use of
+      UZU†              Z        X         Z    −iXZ     X       iXZ             n/2 two-qubit gates and is tailored to a linear hardware con-
+      α(0, 1)           0          0          0          3          0          1 nectivity.   To diagonalize the other  M − m Pauli operators
+      α(1, 0)           0          0          1          0          3          0 in O, one would need to find additional HT circuits, e.g., by
+      [axx  axz]     [1  0] [0  1] [1  0] [1  1] [1  1] [0  1]                   making educated guesses based on careful inspection of the
+A =     azx   azz     0  1      1  0     1  1     0  1     1  0     1  1         circuits in Tab. VII of SM Sec. XIII. The performance of such
+                                                                                 guesses can be easily assessed by checking for how many of the
+                                                                                 remaining Pauli operators Eq. (6) is fulfilled.  The advantage
+                                                                                 of the here-presented HT circuit over tensor product bases is
+if AT[ 0                        1                                                quantified by NcircsTPB, which is the number of circuits needed to
+        1   0 ]A = [ 0                        11   0 ], with GL(F2n2  ) denoting the generaldiagonalize the same operators P1, . . . , Pm if two-qubit gates
+linear group of F2n2  .  For the time being, we can neglect                      are forbidden.  See methods for details about Hamiltonians.
+the phases that are given by α(r, s) ∈ Z/4Z = {0, 1, 2, 3}
+(see Eq. (46) in SM Sec. XIII for how to recover them)                              n          20          40          60          80          100         120
+and focus on the irreducible representation                                        M          7.2k      117k      595k      1.9M      4.6M      9.6M
+                                                                                    m         191        781       1771       3161       4951       7141
+                 Cn −→ GL(F2n2  ),        U ↦−→ A               (5)              NcircsTPB     19          24          25          28           30           32
+
+of the n-qubit Clifford group Cn. If U = U1⊗. . .⊗Un is a
+single-qubit Clifford layer, the blocks in Eq. (3) are diago-                    which quickly becomes infeasible due to the exponential
+nal, i.e., Axx = diag(axx1  , . . . , axxn  ), and similarly for Axz,            size of the search space.  Restricting to a polynomially-
+Azx, and Azz. Hereby, axx1   is given by the xx-entry of the                     large random subset gives rise to an efficient, probabilis-
+binary representation of U1, etc.  To construct a single-                        tic, restricted  brute-force  solver for Eq. (6), how-
+qubit Clifford layer that rotates P1, . . . , Pm  into the set                   ever, we empirically find that this approach has a vanish-
+{±XkZΓk} for a graph Γ, we write Pj = iqjXrjZsj.  By                             ingly low success probability.  After closely investigating
+Eq. (4), the application of    U, which is represented by A,                     the mathematics behind Eq. (6),  we can overcome this
+transforms the operator Pj  into P′j  = XkjZAzxrj+Azzsj                          problem  and  formulate  an  efficient  probabilistic  solver
+(up  to  a  global  phase),  where  we  have  introduced  the                    that performs well in practice.  Having available a huge
+notation kj  = Axxrj + Axzsj.  Thus,  P′j ∈ {±XkZΓk}                             search space will then turn into a powerful feature:  the
+is equivalent to Γkj = Azxrj + Azzsj.  These equivalent                          expressivity of Eq. (6) enables us to construct ultra-short
+conditions can be phrased for all j ∈ {1, . . . , m} simulta-                    diagonalization circuits.
+neously as a binary matrix equation
+
+               ΓAxxR + ΓAxzS = AzxR + AzzS,             (6)                                            Mathematical Results
+
+where R = (r1  ···  rm) and S = (s1  ···  sm) are the two                           We have reduced the task of constructing HT diago-
+matrices  that  store  the  exponent  vectors  of  P1, . . . , Pm                nalization circuits to the problem of solving Eq. (6) for a
+as their columns.                                                                subgraph Γ ⊂ Γcon and a symplectic, invertible matrix A
+   Equation (6) is our first main result.  First, by devis-                      whose blocks in Eq. (3) are diagonal.  In our case, it is
+ing  algorithms  to  solve  it,  we  can  tackle  the  challenge                 sufficient that A is invertible because every invertible ma-
+of constructing HT diagonalization circuits.  This finally                       trix Ai ∈ F2×2
+allows  us  to  explore  the  trade-off  between  single-qubit                   is  necessarily  also  symplectic,  see  Tab.I.  Because  of2    , which represents Ui in U = U1⊗. . .⊗Un,
+Clifford  layers  and  unrestricted  Clifford  circuits.    On                   det(A) = ∏n
+a related note,  merely checking whether a guess (A, Γ)                          ity of A is equivalent to det(A1) = . . . = det(An) = 1.i=1 det(Ai) and F2  = {0, 1},  the invertibil-
+solves Eq. (6) is of course much more efficient than solv-                       As we will show soon in Eq. (13),  for a fixed graph Γ,
+ing Eq. (6) from scratch.  Therefore, our formulation of                         it is possible to rewrite these determinants as quadratic
+Eq. (6) supports the design of HT diagonalization circuits                       forms
+via educated guesses or dedicated case-based research for,
+in principle, arbitrarily large system sizes.  We illustrate                                              det(Ai) = λTQiλ.                         (7)
+this idea in Tab.IIfor molecular Hamiltonians with up
+to n = 120 qubits.                                                               The equation λTQiλ = 1 defines what is known in al-
+   For a quantum chip whose connectivity graph Γcon has                          gebraic  geometry  as  a  quadric  hypersurface Li  ⊂  Fd2,
+n  vertices  and  e  edges,  there  are  6n  and  2e  potential                  i.e.,  a  generalization  of  a  conic  section,  see  Fig.2.   As
+choices for A and Γ, respectively.  Hence, a brute-force                         a consequence, det(A1) = . . . = det(An) = 1 defines the
+solver for Eq. (6) would loop through all 6    n2e choices,                      intersection L = ⋂ni=1 Li.  Note that the points in L are
+                                                                                                                                                             4
+
+                                                                                  where the vector axx  = (axx1  , . . . , axxn  ) ∈ Fn2  defines the
+                                                                                  xx-block via Axx = diag(axx), and likewise for axz, azx,
+                                                                                  and azz.  In this notation, Eq. (6) reads    Ma = 0 for the
+                                                                                  (mn × 4n)-matrix
+                                                                                              Γdiag(r1)   Γdiag(s1)   diag(r1)   diag(s1)
+                                                                                     M =           ...                 ...                ...               ... .
+
+                                                                                              Γdiag(rm)  Γdiag(sm)  diag(rm)  diag(sm)
+                                                                                                                                                          (9)
+                                                                                  Via Gaussian elimination,  we can efficiently compute a
+                                                                                  basis v1, . . . , vd  ∈ F4n2    of  the  null  space  of  M.   Thus,
+                                                                                  every vector a ∈ F4n2   with Ma = 0 is of the form
+
+FIG. 2.     Illustration of the  solution space L  (yellow dots)                                                       d∑
+of Eq. (6) for a fixed graph Γ in a hypothetical scenario with                                                 a =        λjvj                           (10)
+n = 3 qubits.  The ambient space is the d-dimensional null                                                           j=1
+space  of  the  binary  matrix  M  defined  in  Eq.  (9).   In  this              for  some  vector λ ∈ Fd2.   In  order  to  correspond  to  a
+example, L is the intersection of three quadric hypersurfaces                     physical solution, the vector a also needs to fulfill
+L1  (red), L2  (green), and L3  (blue).  Every hypersurface Li
+is the union of four non-intersecting affine subspaces Ai, Bi,                                     det(Ai) = axxi  azzi   + azxi  axzi   = 1             (11)
+Ci, and Di (parallel lines) defined in Eqs. (15)–(18).
+                                                                                  for every i ∈ {1, . . . , n} as this will allow us to invert the
+in  one-to-one  correspondence  with  single-qubit  Clifford                      irreducible representation Cn → GL(F2n2  ), U ↦→ A. Based
+layers that transform P1, . . . , Pm  into stabilizers of |Γ⟩.                    on Ansatz (10), we find
+In particular, L is non-empty if and only if it is possible                                              d∑
+to diagonalize P1, . . . , Pm with a circuit based on Γ as in                            axxi  azzi   =      λjvxxi,jvzzi,j′λj′ = λT(xizTi )λ        (12)
+Fig.1.                                                                                                j,j′=1
+   In our setting,  every quadric hypersurface Li  can be                         and  similarly  axzi  azxi     =  λT(wiyTi )λ,  where  we  have
+written as the union of at most four affine spaces. There-                        introduced  xi   =   (vxxi,1, . . . , vxxi,d),  zi   =   (vzzi,1, . . . , vzzi,d),
+fore,  their  intersection L  = ⋂ni=1 Li  is  the  union  of  at                  wi   =  (vxzi,1, . . . , vxzi,d),  and  yi   =  (vzxi,1, . . . , vzxi,d).    Fur-
+most 4n  intersections of affine subspaces, each of which                         ther inserting these expressions into Eq. (11), we obtain
+is itself an affine subspace.  Using Gaussian elimination                         det(Ai) = λT(xizTi +wiyTi )λ and, by defining the matrix
+over F2, we can efficiently probe whether such an inter-
+section is non-empty and, once a point λ ∈ L is found,                                                Qi = xizTi  + wiyTi  ∈ Fd×d
+we have successfully constructed a HT circuit.                                                                                       2    ,                (13)
+   What  is  gained?   At  first  glance,  not  much:  we  still                  we  finally  arrive  at  Eq.  (7).   To  proceed,  we  point  out
+have 2e choices for Γ ⊂ Γcon and up to 4n potential in-                           that det(Ai) = λTQiλ = 1 is equivalent to
+tersections in which a solution might lie.  Hence, also in                                                                      
+this reformulation, a brute force approach will be ineffi-                            λTxi              0       0       1      1       1      1
+cient in the worst case.  It turns out, however, that the                           λTzi    ∈   0 ,1 ,  1 ,1 ,0 , 1
+efficient but probabilistic version, where only a polyno-                             λTwi            1       1       0      0       1      1    .   (14)
+mial number of subgraphs Γ ⊂ Γcon and intersections is                                λTyi              1       1       0      1       1      0
+probed, has a sufficiently high empirical success probabil-
+ity to facilitate the construction of HT circuits for various                     For example, if λTxi = 0, the value of λTzi is irrelevant
+practical problems as we will demonstrate later in Fig.5.                         and we need λTwi = λTyi = 1 for det(Ai) = 1.  These
+   For pedagogical reasons, we have already revealed the                          are  the  first  two  cases  in  Eq.  (14).   Defining  affine  hy-
+geometry behind Eq. (6).  Let us now delve into the cor-                          perplanes X (c)i    = {λ ∈ Fd2 | λTxi = c} for c ∈ F2, and
+responding algebra and show that the picture in Fig.2                             similarly Z(c)
+is correct.  To solve Eq. (6) in practice, we have to bring                       cases as λ being contained in the affine subspacei   , W(c)i   , and Y(c)i   , we can rephrase these two
+det(A)  =  1  into  a  form  a  classical  computer  can  deal
+with.  First,  we exploit that the blocks of A in Eq. (3)                                              Ai = X (0)
+are diagonal.  Thus, we can replace A by the vector                                                              i   ∩ W(1)i   ∩ Y(1)i   .                  (15)
+                                                                                For the middle two cases in Eq. (14), the roles of (     x, z)
+                                  axx                                             and (w, y) are interchanged:  these cases are equivalent
+                          a =   axz ∈ F4n2                           (8)      to λ being contained in the affine subspace
+                                  azx
+                                  azz                                                                  Bi = W(0)i   ∩ X (1)i   ∩ Z(1)i   .                  (16)
+                                                                                                                                                       5
+
+Similarly, the remaining two cases in Eq. (14) lead to                         In  general,  IQP  is  computationally  hard  in  worst  case
+                                                                               complexity:  it is in NP, while the decision version is NP-
+                   Ci = X (1)i   ∩ Z(0)i   ∩ W(1)i   ∩ Y(1)i             (17)  complete [46]. We can reduce the complexity of the naive
+             and Di = X (1)                                                    IQP above by leveraging our mathematical insights from
+                            i   ∩ Z(1)i   ∩ W(1)i   ∩ Y(0)i   ,         (18)   the  previous  subsection.   Treating  only  one  fixed  sub-
+respectively.  Finally, by introducing                                         graph Γ ⊂ Γcon  at a time, we can compute Q1, . . . , Qn
+                                                                               via Eq. (13).  Here, however, we regard the entries of      Qi
+                     Li = Ai ∪ Bi ∪ Ci ∪ Di,                   (19)            as real numbers rather than equivalence classes of inte-
+                                                                               gers  modulo  2.   As  a  direct  alternative  to  intersecting
+we obtain that det(Ai) = 1 is equivalent to λ ∈ Li.  We                        affine subspaces, we can attempt to find a solution λ ∈ L
+defer further technical details about how to best imple-                       by executing the following IQP which we call informed
+ment the efficient probabilistic solver based on Gaussian                      numerical  solver:
+elimination  as  well  as  additional  mathematical  insights                      • Introduce  d  binary  variables λ  =  (λ1, . . . , λd)  as
+for simplifying the problem to the methods section.                                   well as n integer slack variables µ1, . . . , µn.
+
+                                                                                   • Define n quadratic constraints, λTQiλ = 1 + 2µi.
+      Reformulation as an Optimization Problem                                     • If necessary, specify a trivial target function.
+
+  It  is  possible  to  restate  Eq.  (6)  as  the  feasibility                Note  that,  by  considering  only  one  subgraph  Γ  at  a
+problem of an integer quadratically constrained program                        time,  the  quadratic  constraints  in  Eq.  (6)  become  lin-
+(IQP), a special case of a mixed integer quadratically con-                    ear  constraints  over  Boolean  variables.   This  allows  us
+strained  program  (MIQCP)  which  can  be  tackled  with                      to efficiently identify the ambient space in Fig.2, how-
+powerful  numerical  solvers  such  as  Gurobi  [45].    The                   ever, the constraints ensuring invertibility of A still define
+problem  instance  is  encoded  into  the  binary  matrices                    quadratic  constraints,  which  can  be  cast  into  the  form
+R, S  ∈ Fn×m2     ,  which  host  the  exponent  vectors  of  the              of  an  IQP.  The  structured  problems  encountered  here
+Pauli operators P1, . . . , Pm to be diagonalized, and into                    feature only n quadratic constraints and can be solved
+the  connectivity  graph  Γcon  with  e  edges.   A  straight-                 in practice for larger system sizes.  Empirically, we will
+forward  albeit  computationally  expensive  procedure  is                     demonstrate later in Fig.5that highly-optimized, com-
+the  following,  which  we  refer  to  as  naive  numerical                    mercially available MIQCP solvers constitute a viable al-
+solver:                                                                        ternative to our provably-efficient algebraic solver.
+
+    • Introduce   4n   free   binary   (Boolean)   variables
+       a  =  (axx1  , . . . , azzn )  as  vectorizations  of  matrices                                  Solver Overview
+       Axx, . . . , Azz as stated in Eq. (8).
+    • Introduce e binary (Boolean) variables γi,j, one for                        For an overview of all solvers, see Tab.III. In princi-
+       each edge in the connectivity graph Γcon.  The final                    ple, each solver (except for naive  num.) can be executed
+       values of γi,j  determine whether or not the corre-                     in  an  exhaustive  mode,  where  all  s(n)  =  2e  subgraphs
+       sponding hardware-supported cz gates are used.                          of  Γcon  instead  of  only  s(n)  =  poly(n)  are  probed.   In
+                                                                               the  exhaustive  mode,  every  solver  has  an  exponential
+    • Introduce a matrix N  = (νj,k) ∈ Zn×m  of n × m                          runtime  which  limits  their  range  of  applicability.   For
+       integer slack variables and define nm quadratic con-                    small  system  sizes  (e.g.,  n  ≲  12  in  Fig.5),  we  rec-
+       straints, one for each entry in the matrix equation                     ommend  using  the  exhaustive,  informed  numerical
+       ΓAxxR + ΓAxzS = AzxR + AzzS + 2N.  Note that                            solver  as  it  performs  best  in  practice.     For  larger
+       the  term  2N  exploits  Eq.  (6)  being  defined  over                 system  sizes,  we  recommend  either  the  restricted,
+       Fn×m                                                                    informed  numerical  solver,  which  can  be  very  fast,
+         2     , i.e., equality only needs to hold modulo 2.                   or  the  restricted  algebraic  solver,  whose  runtime
+    • Define quadratic constraints, axxi  azzi   + azxi  axzi   = 1            can be easily controlled, see methods section “Runtime
+       for  each  i ∈ {1, . . . , n},  to  ensure  invertibility  as           Analysis”.  Hereby, the hyperparameter s(n) and, if ap-
+       a  determinant  constraint.   Here,  there  is  no  need                plicable, also c(n), should be selected appropriately, see
+       to introduce additional integer slack variables that                    Fig.5, methods, and SM Sec. VII for further details and
+       account for the fact that det(Ai) = 1 is supposed to                    examples.
+       hold modulo 2 because 1 is the only odd value that
+       the expression axxi  azzi   + azxi  axzi   can possibly take.                           Experimental Demonstration
+
+    • Specify  a  target  function  to  be  minimized,  e.g.,
+       the number of two-qubit gates in the final circuit,                        Next we demonstrate that our theoretical framework
+       cost(a, Γ) = ∑i<j γi,j.                                                 can  enhance  the  efficiency  of  today’s  state-of-the-art
+                                                                                                                                                         6
+
+
+      name                runtime                   advantage
+        BF                  exp.            yields conclusive answer
+   restr.  BF               poly.                         -
+   exh.  alg.               exp.             as BF but often faster
+  restr.  alg.              poly.          performs well in practice
+  naive  num.         limited by IQP         cz count minimization
+informed  num.        limited by IQP        faster than naive  num.
+
+
+TABLE   III.   Overview   of   our   solvers   for   Equation   (6).
+The  brute-force  (BF)  solver  loops  over  all  6n2e  choices
+of  (A, Γ)  and  has  an  exponential  (exp.)  runtime  in  n.
+When   restricted   to   a   polynomial   subset   of   choices   for
+(A, Γ),  the  restricted  (restr.)  BF  solver  has  a  polyno-
+mial  (poly.)  runtime  but  a  vanishingly  low  success  proba-
+bility.   The  exhaustive  (exh.)  algebraic  (alg.)  solver
+loops  over  all  2e  subgraphs  of  Γcon  and,  in  the  worst  case,
+through  all  4n  intersections  in  Fig.2;  it  can  be  fast  as  it          FIG. 3.  Experimental shot reduction of HT readout circuits
+terminates  prematurely  when  either  a  solution  λ  ∈  L  is                 over TPBs.  The experiment is conducted with eight super-
+found  or L  = ⌀  is  concluded.   The  restricted  algebraic                   conducting  qubits  on  ibm      washington  and  compared  to  an
+solver loops over a random selection of s(n) = poly(n) sub-                     ideal Qiskit simulation [47].      (a) Error ϵ (see main text) as
+graphs of Γcon and employs a cutoff c(n) as described in the                    a function of the total number of optimally-allocated shots.
+methods  section;  it  performs  well  in  practice  (see  Fig.5)               Error  bars  show  the  error  on  the  mean  of  ϵ  averaged  over
+and  has  poly.  runtime  by  design.    The  naive  numerical                  ⌊5 × 107/Nshots⌋ independent repetitions of the experiment.
+(num.)  solver leverages an IQP solver with binary variables                    (b) Ratio NshotsTPB /NshotsHT    of shots needed to estimate ⟨O⟩ up
+a, Γ and integer slack variables νi,j  as described in the main                 to  a  total  error  of  ϵ.   In  the  absence  of  implementation  er-
+text; it is not implemented here due to the large number of                     rors  (Theo.),  this  ratio  is  independent  of  ϵ  and  given  by
+variables.   The  informed  num.  solver  reduces  the  number                  RHT/RTPB ≈ 1.87.  See SM Sec. XIII for further details.
+of  variables  by  leveraging  our  knowledge  about  the  geome-
+try  of  Eq.  (6);  this  solver  loops  over  a  random  selection  of
+s(n) = poly(n) subgraphs, for each of which it solves an IQP
+problem with binary variables λj  and integer slack variables                   error  ϵ  = |Eexp − Eideal|  by  which  the  experimentally
+µi as described in the main text.  For both numerical solvers,                  measured energy Eexp differs from the ideal one.  Hereby,
+the runtime is limited by the leveraged IQP solver which can                    one should minimize ϵ by optimally distributing the avail-
+be fast in practice.                                                            able shots among the Ncircs
+                                                                                                                TPB  = 35 or NcircsHT   = 10 read-
+                                                                                out circuits [22], see SM Sec. IV. To enable a pronounced
+                                                                                comparison between the two readout methods, we select a
+quantum computers in practice. A central task is to esti-                       product target state vector |Ψ⟩ = |ψ1⟩⊗. . .⊗|ψ8⟩ that can
+mate the expectation value ⟨O⟩ = Tr[ρO] for an observ-                          be prepared with a high fidelity.  This state has a large
+able O of interest and a state ρ prepared on the quantum                        energy  Eideal  = ⟨Ψ| O |Ψ⟩  = −0.49264 Ha  compared  to
+computer. For a fixed shot budget (total number of avail-                       the ground state energy, minΦ ⟨Φ| O |Φ⟩ = −2.26752 Ha,
+able circuit executions), the goal is to estimate ⟨O⟩ as ac-                    where  all  reported  energies  include  Coulomb  repulsion
+curately as possible.  As a concrete example, we consider                       between  the  nuclei.   We  perform  experiments  for  both
+an  eight-qubit  molecular  Hamiltonian  O  = ∑Mi=1 ciPi                        readout methods and present the results in Fig.3.  The
+with  M  =  184  Pauli  operators  that  represents  a  four-                   error ϵ is plotted in Fig.3      a as a function of the shot bud-
+atomic linear hydrogen chain,  see SM Sec. XIII for de-                         get Nshots for both TPB (blue circles) and HT (green di-
+tails.   To  enable  a  fair  comparison  of  different  estima-                amonds). We compare the experimental results (dark) to
+tion procedures, we restrict ourselves to the paradigm of                       classical, noise-free simulations (bright).  In Fig.3      b we
+non-overlapping Pauli groupings with reliably-executable                        display the shot reduction ratio NshotsTPB /NshotsHT    for achiev-
+readout circuits [25].  To the best of our knowledge, the                       ing a target error ϵ that our HT circuits offer over con-
+previous state-of-the-art method within this paradigm is                        ventional TPBs.  For very low budgets of a few hundred
+the collection of single-qubit readout circuits that arise                      shots in total, we see that the experimental data perfectly
+from  applying  the  Sorted  Insertion  algorithm  [22]  that                   agree with the simulation.  This is because sampling er-
+groups {P1, . . . , P184} into, in this case, NcircsTPB = 35 QWC                rors dominate here.  While the simulated errors generally
+subsets. As an alternative, we propose to use NcircsHT   = 10                   decrease as 1/√Nshots,  the experimental errors eventu-
+HT readout circuits which allow us to measure the same                          ally  saturate  at  a  finite  bias  b  stemming  mainly  from
+M  =  184  Pauli  operators  and  which  contain  no  more                      noise  in  the  diagonalization  circuits  and  the  readout-
+than four linearly-connected cz gates.  This reduction in                       error-mitigated  [48]      Z-measurements.    Unsurprisingly,
+the number of readout circuits is possible because being                        bHT = 0.0299(2) Ha is larger than bTPB ≈ 0.0284(2) Ha.
+jointly-HT diagonalizable is a less stringent requirement                       For shot budgets below 104, however, we observe that ϵ
+than  QWC.  What  matters  in  the  end,  however,  is  the                     is smaller for HT than for TPB. Hence, our HT readout
+                                                                                                                                                    7
+
+                                                                             sure ⟨O(d)⟩ to a fixed precision ϵ if grouped Pauli mea-
+                                                                             surements  (GPM)  and  individual  Pauli  measurements
+                                                                             (IPM) are performed.  For example, O(d = 1.0 ˚A) coin-
+                                                                             cides with the Hamiltonian from Fig.3and the estimated
+                                                                             shot reduction ratio of HT over TPB,  ˆRHT/ ˆRTPB ≈ 1.76,
+                                                                             is close to the state-dependent value, RHT/RTPB ≈ 1.87.
+                                                                             As explained above, we can see in Fig.4that          ˆR depends
+                                                                             continuously on d if a fixed Pauli grouping is reused (dark
+                                                                             dashed lines). Also shown is the piecewise continuous de-
+                                                                             pendence of  ˆRGC and  ˆRTPB if a new Pauli grouping is re-
+                                                                             computed for every value of d (bright solid lines), where
+                                                                             the  jumps  unveil  the  values  of  d  at  which  the  output
+                                                                             of the Sorted Insertion algorithm changes.  Since Sorted
+                                                                             Insertion  is  a  greedy  algorithm,  recomputing  the  Pauli
+FIG. 4. Reusability opportunity. Estimated shot reduction  ˆR                grouping can even diminish the value of  ˆR.
+defined in Ref. [22] for measuring the energy    ⟨O⟩ of a hydrogen              Finally,  note  that  Pauli  groupings  can  be  reused  for
+chain Hamiltonian as a function of the interatomic distance d                numerous other applications in the context of parameter-
+between the hydrogen atoms.  Due to continuity, there is no                  shift rules [16,17,49,50].  It is straightforward to adapt
+need to regroup the Pauli operators in O when d is updated.                  Sorted Insertion to HT Pauli groupings, see SM Sec. V.
+This enables enormous savings in preprocessing cost.                         Instead  of  checking  if  a  set  of  Pauli  operators  (qubit-
+                                                                             wise) commutes, one has to construct a HT readout cir-
+                                                                             cuit  using  one  of  the  solvers  from  Tab.III.  In  Fig.5,
+circuits outperform TPBs in the low-shot regime, which                       we investigate the performance of our various solvers by
+is of practical importance, see SM Sec. I.                                   applying a modified Sorted Insertion algorithm to three
+                                                                             classes  of  paradigmatic  Hamiltonians.   In  all  cases,  we
+                                                                             observe in Fig.5      a-c that the estimated shot reduction
+                          DISCUSSION                                         ratio,  ˆRHT/ ˆRTPB,  takes values in between 1.3 and 3.5.
+                                                                             Therefore, our HT readout circuits consistently outper-
+  In the remainder of this article, we discuss the reusabil-                 form conventional TPBs.
+ity potential of HT Pauli groupings, investigate the per-                       While Sorted Insertion has a runtime of O(M2n), the
+formance of our solvers, and highlight further potential                     runtime of our adaptation is given by O(M2f(n)), where
+use cases for our theoretical framework.                                     M still denotes the number of Pauli operators in the ob-
+  Every grouping of a fixed set {P1, . . . , PM} into jointly-               servable  O,  and  f(n)  is  the  complexity  of  the  selected
+diagonalizable subsets has vast reusability potential:  for                  solver,  e.g.,  f(n)  =  O(2e6nn3)  for  the  brute-force
+a  fixed  observable  O  =  ∑M                                               algebraic  solver  and  f(n)   =  O(poly(n))  for  the
+                                     i=1 ciPi,  one  can  estimate           restricted  algebraic  solver,   see  methods  section
+Tr[ρO] for countless experimental states ρ, e.g., different                  “Runtime  Analysis”.     For  molecular  hydrogen  chain
+eigenstates of O as well as the myriad of VQE trial states                   Hamiltonians  for  example,  two  polynomial  fits  (green
+that  are  encountered  until  such  eigenstates  are  found.                dashed lines) in Fig.5      d reveal total runtimes t(1) ∝ n9.8
+Similarly, in simulations of chemical reactions, Tr[ρ(t)O]                   and  t(2)  ∝  n9.4.   Since  the  number  of  Pauli  operators
+is mapped out for a time series of quantum states ρ(t).                      is  here  given  by  M  ≈  0.17 × n3.68,  we  can  conclude
+  Moreover, for any linear combination O′ = ∑Mi=1 c′iPi                      that the restricted  algebraic  solver has an empir-
+of the same Pauli operators, it is possible to estimate ⟨O′⟩                 ical  runtime  f(n)  lying  somewhere  in  between O(n2.0)
+with the same readout circuits as for ⟨O⟩.  Therefore, a                     and O(n2.4),  which  is  in  agreement  with  the  expected
+single Pauli grouping can suffice to map out low-energy                      runtime of f(n) = O(n3), see methods.
+Born-Oppenheimer surfaces via, e.g., VQE. At the same                           For the example of random Hamiltonians, we compare
+time,  we are guaranteed that the quality of the reused                      in  Fig.5      b  the  algebraic  solver  with  the  informed
+grouping does not deteriorate abruptly as the estimated                      numerical  solver from Tab.III, both in combination
+shot  reduction  ˆR  depends  continuously  on  the  nuclear                 with  an  exhaustive  (exh.)  search  over  all  2e  subgraphs
+coordinates [22].                                                            Γ ⊂ Γcon.  We find that both solvers produce HT Pauli
+  We illustrate this fact in Fig.4for the example of an                      groupings of the same quality, which we believe to be near
+eight-qubit Hamiltonian O(d) = ∑184i=1 ci(d)Pi  that rep-                    optimal  for  the  assumed  linear  connectivity  constraint.
+resents a four-atomic linear hydrogen chain for which the                    By construction, both exhaustive solvers are inefficient,
+interatomic spacing d is varied. For different Pauli group-                  however,  we  observe  in  Fig.5      e  that  the  numerical
+ings of O(d), we plot  ˆR, which should be regarded as a                     solver is much faster in practice. This is unsurprising as
+state-independent  estimate  of  the  shot  reduction  ratio                 this option leverages a highly-optimized MIQCP solver.
+NshotsGPM/NshotsIPM  (cf. Fig.3      b), where NshotsGPM and NshotsIPM , re-    Since the exhaustive  numerical  solver is our best
+spectively, denote the number of shots required to mea-                      option for constructing near-optimal HT Pauli groupings,
+                                                                                                                                                      8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.  Performance of a greedy Pauli grouping algorithm with various solvers from Tab.III.       (a-c) Estimated shot reduction
+ˆRHT/ ˆRTPB  for  three  classes  of  n-qubit  Hamiltonians  O.   The  HT  readout  circuits  assume  a  linear  hardware  connectivity.
+Different curves correspond to different solvers from Tab.IIIand,  in the case of random Hamiltonians (      b,e,h),  to different
+numbers M  of Pauli operators in O.  For the single data point with the red star symbol (⋆) at n = 14 in panels c and f, we
+use the restr.  alg.  solver with a fine-tuned choice of hyperparameters. (d-f) Runtime of our HT Pauli grouping algorithm.
+(g-i) Estimated shot reduction  ˆRGC/ ˆRTPB that is in principle achievable with unrestricted Clifford circuits if two-qubit errors
+are neglected, which is an unrealistic assumption for near-term quantum devices.  Therefore, HT readout circuits present the
+best viable option in this comparison.  See methods for further details.
+
+
+we  can  now  turn  to  the  question  about  how  much  the                  ter grouping with  ˆRHT/ ˆRTPB ≈ 3.42 in only 11 minutes
+quality (as measured by  ˆRHT) of the HT Pauli grouping                       (red star).
+decreases when we replace the brute-force  solver by                             The discussion above shows that the classical bottle-
+our  provably-efficient  restricted  algebraic  solver.                       neck  of  our  HT  Pauli  grouper  can  be  overcome.    To
+For  the  example  of  the  Hubbard  model  we  observe  in                   corroborate this claim, we propose and test a rudimen-
+Fig.5      c  that  both  the  restricted  numerical  solver                  tary HT Pauli grouper (Algorithm 2 in SM Sec. VI) for
+and  the  restricted  algebraic  solver  produce  HT                          which the enabled runtime savings outweigh the classical
+Pauli groupings with the same qualitative behavior of  ˆR                     preprocessing cost for a 52-qubit example.  This demon-
+as  the  (near-optimal)  exhaustive  numerical  solver.                       strates that the advantage of HT readout circuits can be
+For  all  solvers,   ˆR  first  increases  with  the  number  of              scaled up to meaningful system sizes. Finally, let us point
+qubits n,  before it drops again.   We attribute this sat-                    out that our approach also works for more sophisticated
+uration  effect  to  the  linear  hardware  connectivity  con-                molecular basis sets, see SM Sec. XIV.
+straint because  ˆRGC/ ˆRTPB  continues to grow as shown                         In this article, we have introduced a theoretical frame-
+in  Fig.5    i  (also  see  Fig.  1  in  SM  Sec.  II).  Whether  a           work for the construction of diagonalization circuits that
+similar growth is retained with 2-dimensional HT read-                        can be tailored to any given hardware connectivity.  Our
+out circuits deserves further investigation.  For n = 14,                     starting  point  was  the  observation  of  the  fact  that  ev-
+the exhaustive  numerical  solver constructs a group-                         ery  set  of  commuting  Pauli  operators  can  be  cast  into
+ing  with   ˆRHT/ ˆRTPB  ≈  3.34  after  5  hours.   By  care-                the stabilizer group of a stabilizer state which is local-
+fully balancing the hyperparameters of the  restricted                        Clifford equivalent to a graph state.  The Pauli operators
+algebraic  solver (see methods), we find an even bet-                         can  thus  be  diagonalized  with  a  quantum  circuit  that
+                                                                                                                                                   9
+
+completely avoids Swap gates whenever this graph state                       encoding fermion-to-qubit mapper, resulting in Hamilto-
+matches the connectivity of the quantum computer.  We                        nians with only n = 2nat−2 qubits, where nat is the num-
+derived  an  algebraic  criterion  for  the  existence  of  such             ber of hydrogen atoms; also here the interatomic spacing
+hardware-tailored  (HT)  diagonalization  circuits  and  in-                 is chosen as d = 1.0 ˚A.
+troduced  solvers  for  their  construction.   An  important                    In Fig.5      b, we average over twenty random Hamilto-
+empirical observation is that in many cases it is not neces-                 nians of the form O = ∑Mi=1 ciPi for each choice of qubit
+sary to apply unconstrained diagonalization circuits be-                     number n and number of Pauli operators M.  For every
+cause  also  HT  circuits  can  be  constructed.   For  super-               O,  the  Pauli  operators  Pi ∈ {I, X, Y, Z}⊗n\{I⊗n}  and
+and  semiconducting  chips,  for  which  the  connectivity                   coefficients ci ∈ [−1, 1] are drawn uniformly at random.
+graph  has  a  bounded  degree,  HT  circuits  have  a  con-                 Error bars show one standard deviation. For an in-depth
+stant depth.  In comparison to state preparation circuits                    investigation of the results, see SM Sec. VIII.
+such as UCCSD, which have a gate count of O(n4) and a                           Figure5         c features the Hubbard model of L fermionic
+gate depth of O(n3), the circuit complexity of HT read-                      modes ˆc†kj,σ with momentum kj = 2πj/L and spin σ on a
+out circuits is therefore negligible [15].  The construction                 1-dimensional lattice with L sites and periodic boundary
+of HT circuits can be computationally demanding but is                       conditions.  Its Hamiltonian is given by
+worthwhile given their reusability potential.  Finally, we
+have demonstrated the advantage of our approach over                                                 L∑
+previous ones both in theory and in experiment.                                           O =UL           ˆc†ki−kl,↑ˆc†kj+kl,↓ˆckj,↓ˆcki,↑         (20)
+  There  are  multiple  ways  to  further  improve  the  effi-                                    i,j,l=1
+ciency of our solvers for the construction of HT diagonal-                                          L∑   ∑
+ization circuits, see methods section “Ideas for Improv-                                        +               ϵkj ˆc†kj,σˆckj,σ
+ing our Solvers”. Furthermore, it would be worthwhile to                                           j=1 σ∈{↑,↓}
+combine the paradigm of HT readout circuits with com-                        where U ≥ 0 is the Coulomb energy, ϵkj  = −2t cos(kj)
+plementary state-of-the-art methods for lowering shot re-                    is  the  dispersion  relation  for  non-interacting  (U  =  0)
+quirements such as iterative measurement allocation and                      fermions,  and  t ≥  0  is  the  hopping  strength  [57].   We
+iterative coefficient splitting [26].                                        use  the  block-spin  Jordan-Wigner  encoding  to  convert
+  Lowering shot requirements,  e.g.,  in variational algo-                   this Hamiltonian into a linear combination of Pauli op-
+rithms  as  discussed  above,  is  just  one  of  many  poten-               erators.  In Fig.5, we assume         U = 1 and t = 1 to obtain
+tial applications for HT diagonalization circuits.  Other,                   concrete values for  ˆR.
+equally important use cases arise in the contexts of clas-
+sical shadows [29], Hamiltonian time simulation [51–53],
+and quantum error correction [54].  For instance, an en-                                     Choices of Hyperparameters
+coding  circuit  for  a  stabilizer  quantum  error-correcting
+code is the same as a time-reversed diagonalization cir-                        Here we report the choices of hyperparameters of our
+cuit for its stabilizer group.  For an outline how Hamil-                    solvers that were used to create Fig.5.  In all cases, we
+tonian exponentiation could potentially benefit from our                     tailor the readout circuits to a linear connectivity by ap-
+HT diagonalization circuits, see SM Sec. IX.                                 plying Algorithm 1 from SM Sec. V. The total runtime
+                                                                             and the quality of the resulting Pauli grouping depends
+                           METHODS                                           on the choice of the solver from Tab.IIIand its hyper-
+                                                                             parameters.  Unless specified otherwise, all computations
+                   Choices of Hamiltonians                                   were carried out on an 18 core Intel Xeon CPU E5-2697
+                                                                             v4 @2.30GHz device [58].
+                                                                                The exhaustive  informed  numerical  solver (dark
+  All molecular hydrogen chain Hamiltonians were com-                        blue triangles in Fig.5      d,f and dark markers with dotted
+puted  in  the  STO-3G  minimal  basis  using  Qiskit  na-                   lines in Fig.5      e) searches over all 2n−1 circuit templates
+ture  [47],  either  in  combination  with  pyquante  [55]  or               Γ ⊂ Γcon  and constructs readout circuits (one for each
+PySCF [56].  More sophisticated basis sets are discussed                     subgraph  Γ)  by  solving  the  informed  IQP  problem  (if
+in SM Sec. XIV. For Tab.II, Fig.3, and Fig.4, we use                         possible). Then, the best circuit is chosen to assign a col-
+pyquante and the Bravyi-Kitaev fermion-to-qubit map-                         lection of Pauli operators to a joint measurement, see SM
+per to obtain n-qubit Hamiltonians representing a hydro-                     Sec. V for further details.  The  exhaustive  algebraic
+gen chain with  n2  nuclei at an equidistant spacing of d,                   solver (bright markers with solid lines in Fig.5      e) sim-
+where we fix d = 1.0 ˚A in Tab.IIand Fig.3.  The exact                       ilarly  searches  over  all  2n−1  circuit  templates  but  ap-
+numbers of Pauli operators M(n) of the n-qubit Hamil-                        plies the algebraic  brute-force  solver instead of the
+tonians in Tab.IIare given by       M(20) = 7, 150, M(40) =                  informed  numerical  solver.  Both exhaustive solvers
+116, 594,   M(60)   =   594, 954,   M(80)   =   1, 886, 542,                 have an exponential runtime because they take all sub-
+M(100)  =  4, 611, 050,  and  M(120)  =  9, 559, 318.   For                  graphs Γ ⊂ Γcon into account.
+the  hydrogen  chain  Hamiltonians  in  the  left  column  of                   The  restricted  numerical  solver  has  one  hyper-
+Fig.5, on the other hand, we use PySCF and the parity-                       parameter:   the  number  s(n)  of  subgraphs  Γ  ⊂  Γcon
+                                                                                                                                                                      10
+
+                that  are  probed.   In  our  current  implementation,  the                    intersection  of  all  rank-1  hypersurfaces Li.   After  po-
+                specific  choice  of  subgraphs  is  taken  uniformly  at  ran-                tentially relabelling some of the qubits,  we can assume
+                dom.  For the Hubbard model (Fig.5       f),  we work with                     Qi  =  xizTi   and  Qj  =  wjyTj   for  all  i ∈ {1, . . . , l}  and
+                s(n) = min{1.5n2 − 0.5n, 2n−1} random subgraphs.                               j ∈ {l + 1, . . . , n − k}.  Then, the intersection of all rank-
+                   The  restricted  algebraic  solver  has  two  hyper-                        1 quadric hypersurfaces is given by
+                parameters:  the number s(n) of random subgraphs and                                n−k⋂         {           ⏐⏐⏐⏐                                }
+                the cutoff c(n) defined before Eq. (27).  For the Hubbard                                 Li =     λ ∈ Fd2
+                model  (Fig.5       f),  we  work  with  s(n)  =  min{n2, 2n−1}                      i=1
+                and c(n) = ⌊log2(n)⌋, except for the fine-tuned param-                                           {           ⏐⏐⏐ Cλ = 1}
+                eter choice (red star) where the number of subgraphs is                                       =    λ ∈ Fd2                  ,                           (22)
+                increased from s(n) = n2  = 196 to s = 1000.  For hy-
+                drogen chains (Fig.5       d), on the other hand, we use two                   where 1 = [1, . . . , 1]T and for the (2(n − k) × d)-matrix
+                different choices of constant hyperparameters:                                 C   =   [x1, z1, . . . , xl, zl,   yl+1, wl+1, . . . , yn−k, wn−k]T
+                (1) s(n) = 2000 and c(n) = 5.                                                  whose  rows  are  given  by  the  row  vectors  xT1  etc.   Us-
+                                                                                               ing  Gaussian  elimination  over F2,  we  can  compute  the
+                (2) s(n) = 1000 and c(n) = 3.                                                  reduced row-echelon form (RREF) of the extended ma-
+                                                                                               trix  [C, 1]  ∈  F2(n−k)×(l+1)2                 .   If  the  last  column  of  the
+                   Besides HT Pauli groupings, we also compute GC Pauli                        RREF is a pivot column, we are in the solutionless case
+                groupings in Figs.4and5and groupings of                 O into TPBs            L  = ⌀.   Otherwise,  this  column  is  an  offset  vector  for
+                in Figs.3–5.  These groupings were obtained by apply-                          L1 ∩ . . . ∩ Ln−k,  while  every  non-pivot  column  of  the
+                ing the Sorted Insertion algorithm [22] with the insertion                     RREF of C yields a basis vector in the standard way of
+                conditions “commute” and “qubitwise commute”, respec-                          linear algebra, see SM Sec. X for technical details.
+                tively.                                                                           Finally,    we   turn   to   the   computationally   most
+                   For additional numerical investigations about how the                       demanding   part   that   deals   with   the   rank-2   hyper-
+                choice  of  hyperparameters  influences  the  performance                      surfaces  Ln−k+1, . . . ,Ln.     Similar  to  the  matrix  C
+                of  the  HT  Pauli  grouping  algorithm,  see  SM  Secs.  VII                  in  Eq.  (22),   we  introduce  a  (4     k × d)-matrix  C′   =
+                and XIV.                                                                       [xn−k+1, zn−k+1, wn−k+1, yn−k+1, . . . , xn, zn, wn, yn]T,
+                                                                                               i.e., for every j ∈ {1, . . . , k}, the four rows of C′ from row
+                                                                                               4j − 3 to row 4j are given by xTn−k+j, zTn−k+j, wTn−k+j,
+                        Technical Details on the Algebraic Solver                              and  yTn−k+j.   Then,  a  vector  λ  ∈  Fd2  is  contained  in
+                                                                                               Ln−k+1 ∩ . . .∩Ln if and only if C′λ = bi1 ⊕ . . .⊕ bik for
+                   Here we continue our technical discussion about how to                      some i1, . . . , ik ∈ {1, . . . , 6}, where the vectors b1, . . . , b6
+                algebraically construct HT diagonalization circuits.  For                      in the direct sum                                 
+                every qubit i ∈ {1, . . . , n}, there are three cases how the                                                                 bi1...
+                hypersurface Li  = {λ ∈ Fd2 | λTQiλ  =  1}  could  look                                             bi1 ⊕ . . . ⊕ bik =                            (23)
+                like:  since the image of the F2-linear map defined by the
+                matrix Qi is contained in the span of xi and wi, the rank                                                                     bik
+                of Qi can only take one of the three values: 0, 1, and 2. If
+                rankF2(Qi) = 0, i.e., Qi = 0, then Li = ⌀ is empty, which                      are the six vectors from Eq. (14), i.e.,      b1  = [0, 0, 1, 1]T
+                implies L = ⋂ni=1 Li  = ⌀ and proves the non-existence                         etc.  If it is our goal to unambiguously ascertain whether
+                of  a  HT  diagonalization  circuit  for  the  fixed  choice  of               or not L is empty, we have to check an exponential num-
+                P1, . . . , Pm and Γ.  On the other hand, if rankF2(Qi) = 1,                   ber of cases. This is only feasible for small qubit numbers
+                e.g., xizTi  = 0 but wiyTi  ̸= 0, then we need λTwiyTi λ =                     n  or  for  graphs  with  small  components,  as  we  explain
+                1, which is equivalent to λTwi = λTyi = 1.  Thus, this                         in  SM  Sec.  XII.  To  save  computing  time,  we  treat  all
+                case is degenerate and the hypersurface collapses to an                        combinations  of  the  vectors  bi  at  once  by  introducing
+                affine subspace                                                                (4 × 6j)-matrices
+                                         Li = W(1)                                                             Bj = [b1, . . . , b1|{z}, . . . , b6, . . . , b6|{z}]            (24)
+                                                   i   ∩ Y(1)i   .                       (21)                           6j−1 times          6j−1 times
+                For a detailed explanation about how to compute inter-                         for j ∈ {1, . . . , k} and using them as blocks for enlarging
+                sections of affine subspaces numerically, see SM Sec. X.                       C′  to a matrix B ∈ F4k×(d+6k)
+                Finally,  in  the  most  general  case  of  rankF2(Qi)  =  2,                  from row (4j − 3) to row 4j of B are given by2             .  Hereby,  the four rows
+                the hypersurface Li defies a description simpler than the                                                                 
+                union of four affine subspaces as in Eq. (19).  As we show                             xTn−k+j,
+                next, the occurrence of rank-1 hypersurfaces can greatly                            zTn−k+j,      Bj, . . . , Bj        ∈ F4×(d+6k)
+                simplify the problem.                                                                  wTn−k+j,       |      {z        }           2           .      (25)
+                   Denote the number of rank-2 hypersurfaces by k.  In                                                  6k−j times
+                our  search  for  a  point  λ  ∈  L,  we  first  compute  the                          yTn−k+j,
+
+
+
+
+
+
+
+
+λTxi = λTzi = λTyj = λTwj = 1for all 1 ≤ i ≤ l < j ≤ n − k
+                                                                                                                                                   11
+
+In other words, B  is the matrix that arises from C′  by                     blocks of the form Bj. For the remaining part, we set the
+appending all vectors of the form bi1 ⊕ . . . ⊕ bik  as ad-                  three rows from row (4c + 3j − 2) to row (4c + 3j) to
+ditional columns.  Next, we use Gaussian elimination to                                    xTn−k+c+j   0  ···  0
+bring B to a row-echelon form; here, time can be saved                                     wTn−k+c+j  1  ···  1 ∈ F3×(d+6c)
+as it is not necessary to compute the RREF of B.  This                                                                       2                     (29)
+reveals the non-pivot columns of B. Every non-pivot col-                                      yTn−k+c+j   1  ···  1
+umn of the form bi1 ⊕ . . . ⊕ bik  indicates the existence                   for all j ∈ {1, . . . , k − c}, i.e., we dispose of the z-row.  In
+of at least one vector λ ∈ Ln−k−1 ∩ . . . ∩ Ln.  However,                    this way, we have effectively combined the two cases that
+we are looking for a λ that also lies in the affine space                    correspond to b1 and b2 from Eq. (14).  The remainder
+L1 ∩ . . . ∩ Ln−k.  To accomplish this, we start by com-                     of our approach stays unchanged.  By restricting from B
+puting  a  basis  and  an  offset  vector  of  the  entire  affine           to B′, we will only be able to find solutions λ ∈ Ln−k+1∩
+space                                                                        . . . ∩ Ln which are contained in the subspace
+              {λ ∈ Fd2 | C′λ = bi1 ⊕ . . . ⊕ bik} .           (26)                                                
+                                                                                    n−k+c⋂                                     n⋂
+                                                                                             Ai ∪ Bi ∪ Ci ∪ Di ∩                      Ai|{z}.    (30)
+Then, we use the procedure explained in SM Sec. X to                               i=n−k+1    |        {z         }      i=n−k+c+1
+compute the intersection of the two affine subspaces in                                               =Li                              ⊂Li
+Eqs. (22) and (26). Since this results in a subset of         L, we             Let us illustrate the working principle of the cutoff c.
+can finish if we find a non-pivot column bi1 ⊕ . . . ⊕ bik                   In the hypothetical example of Fig.2in the main text,
+in the right part of B  for which this intersection is not                   we have highlighted the affine subspaces
+empty.  Otherwise, if this approach fails for all non-pivot
+columns, we can finally infer L = ⌀.  In any case, we ob-                                       Ai ⊂ Li = Ai ∪ Bi ∪ Ci ∪ Di                (31)
+tain a conclusive answer whether or not a layer of single-                   with  an  increased  line  width  to  distinguish  them  from
+qubit  Clifford  gates  exists  such  that  the  corresponding               Bi, Ci,  and Di.  In this example,  the number of rank-2
+graph-based circuit (see main text, Fig.1) diagonalizes                      hypersurfaces  is  k  =  3.   Hence,  there  are  four  possible
+the given set of commuting Pauli operators.                                  choices for the cutoff c ∈ {0, . . . , k}.  For c = k = 3, we
+                                                                             recover the original approach and are able to probe all
+              Restricting the Algebraic Solver                               six depicted intersection spaces (yellow dots).  For c = 2,
+                                                                             the  restricted  search  space L1 ∩ L2 ∩ A3  only  contains
+  In the brute force approach of the previous subsection                     two non-empty intersection spaces, namely B1 ∩A2 ∩A3
+to algebraically solve Eq. (6) from the main text, we it-                    and D1 ∩ C2 ∩ A3.  For c = 1, only ⌀ ̸= B1 ∩ A2 ∩ A3 =
+erate  through  a  number  of  affine  subspaces  that  grows                L1 ∩ A2 ∩ A3  remains.  Note that neither A1 ∩ A2  nor
+exponentially in the number k ≤ n of qubits i for which                      A1 ∩ A3  nor A2 ∩ A3  is  empty,  but A1 ∩ A2 ∩ A3  is.
+Li  is a rank-2 quadric hypersurface.  For large problem                     Therefore, we would not be able to find any solution for
+sizes,  this  is  infeasible  and  we  can  instead  restrict  the           c = 0 in the example of Fig.2in the main text.  For a
+search to a smaller number c(n) ≤ k  of rank-2 quadric                       non-hypothetical example, see SM Sec. XI.
+
+hypersurfaces. For example, we can work with a constant
+cutoff                                                                                               Runtime Analysis
+
+                           c(n) = const.                           (27)         The  restricted  algebraic  solver  consists  of  an
+or with a logarithmically-growing cutoff                                     outer loop over s(n) ≤ 2e  subgraphs and an inner loop
+                                                                             over 4c(n) subspace intersections, where s(n) and c(n) are
+                    c(n) = const. × ⌊log(n)⌋.                  (28)          two hyperparameters that may explicitly depend on  n.
+                                                                             For each subgraph and each intersection, the restricted
+This  restriction  turns  our  algebraic  solver  (for  at-                  algebraic  solver applies Gaussian elimiation to a bi-
+tempting to find a solution λ ∈ L) into an efficient but                     nary matrix B′ of size (4c(n) + 3(k − c(n)))× (d + 6c(n)),
+probabilistic algorithm because only a polynomial num-                       where k ≤ n and d ≤ 4n.  If we choose a constant cutoff
+ber  of  intersections  of  affine  subspaces  will  be  probed,             c(n) = const. as in Eq. (27), then the size of      B′ is propor-
+see methods section “Runtime Analysis” below.  If no so-                     tional to n × n.  Hence, Gaussian elimination has a run-
+lution is found this way,  we treat this case as if L was                    time of O(n3), i.e., the restricted  algebraic  solver
+empty,  i.e.,  we  skip  the  current  subgraph  in  our  Pauli              has  a  runtime  of O(s(n) × n3).   This  is  efficient  if  we
+grouping algorithm from SM Sec. V.                                           choose s(n) = O(poly(n)).  In particular, for the hydro-
+  We can incorporate the cutoff c = c(n) by replacing the                    gen  chain  Hamiltonians  in  Fig.5where  we  work  with
+matrix B ∈ F4k×(d+6k)                                                        constant values of s(n), the solver should have a runtime
+                  2              in Eq. (25) by a smaller matrix             of  f(n)  = O(n3).   This  is  consistent  with  our  empiri-
+B′  ∈ F(4c+3(k−c))×(d+6c)2                         .   The  first  4c  rows  of  B′  arecal estimate of a runtime that lies somewhere in between
+again given by Eq. (25),  but with 6      c−j  instead of 6k−j               O(n2.0) and O(n2.4).
+                                                                                                                                             12
+
+  On  the  other  hand,  if  we  choose  a  logarithmically-                               ACKNOWLEDGEMENTS
+growing  cutoff  c(n)  =  c0 × log6(n),  the  inner  loop  of
+the restricted  algebraic  solver iterates over 6c(n) =                      This  research  is  part  of  two  projects  that  have  re-
+nc0  many  intersections.   Furthermore,  we  apply  Gaus-                ceived funding from the European Union’s Horizon 2020
+sian  elimination  of  a  matrix  B′  of  size  proportional  to          research  and  innovation  programme  under  the  Marie
+n × nc0,  which  has  a  runtime  of  O(n2+c0)  assuming                  Sk lodowska-Curie  grant  agreements  No.  847471  and
+c0 ≥ 1.  Hence,  the overall runtime of the  restricted                   No. 955479.  This research was supported by the NCCR
+algebraic  solver follows as f(n) = O(s(n) × n2c0+2),                     SPIN, funded by the Swiss National Science Foundation
+which is efficient for s(n) = O(poly(n)).                                 (SNF).  I.O.S.  acknowledges  the  financial  support  from
+                                                                          the SNF through the grant No. 200021-179312.  We ac-
+                                                                          knowledge  the  use  of  IBM  Quantum  services  for  this
+             Ideas for Improving our Solvers                              work.  The views expressed are those of the authors, and
+                                                                          do not reflect the official policy or position of IBM or the
+  There  is  much  room  to  further  improve  the  runtime               IBM Quantum team.
+of  both  the  solver  for  Eq.  (6)  and  the  Pauli  grouping              In the final phase of this project, DM received finan-
+algorithm into which it is embedded:                                      cial support from the Munich Quantum Valley (K-8), the
+                                                                          Bundesministerium f¨ur Bildung und Forschung (BMBF)
+   1.Since our solvers are highly parallelizable, a more                  via the projects HYBRID, REALISTIQ, and MUNIQC-
+       distributed software implementation would allow us                 Atoms as well as from the EU Quantum Technology Flag-
+       to trade runtime for computational resources.                      ship  via  the  project  MILLENION.  Research  was  spon-
+                                                                          sored by IARPA and the Army Research Office,  under
+   2.Currently, our Pauli grouper calls the solver with-                  the Entangled Logical Qubits program, and was accom-
+       out making use of previously computed solutions.                   plished under Cooperative Agreement Number W911NF-
+       Warm starting methods could improve upon this.                     23-2-0212.  The views and conclusions contained in this
+       For example, the RREF of M  from Eq. (9) could                     document  are  those  of  the  authors  and  should  not  be
+       perhaps be reused.                                                 interpreted as representing the official policies, either ex-
+   3.Methods for automatically tuning the hyperparam-                     pressed or implied, of IARPA, the Army Research Office,
+       eters  of  our  restricted  algebraic  solver  de-                 or the U.S. Government. The U.S. Government is autho-
+       serve further investigation.                                       rized  to  reproduce  and  distribute  reprints  for  Govern-
+                                                                          ment  purposes  notwithstanding  any  copyright  notation
+   4.Instead  of  selecting  the  polynomially-large  subset              herein.
+       of  subgraphs  at  random,  one  could  implement  a                  The  authors  are  thankful  to  Lennart  Vincent  Bittel,
+       more sophisticated approach such as simulated an-                  Libor  Caha,  Felix  Huber,  Seyed  Sajjad  Nezhadi,  Max
+       nealing.                                                           Rossmannek,  Maria  Spethmann,  David  Sutter,  Stefan
+                                                                          Woerner,  James Robin Wootton,  and Nikolai Wyderka
+   5.The geometry of the solution space   L could be fur-                 for stimulating discussions.                                     SDG
+       ther explored.  If we had access to a lexicographical
+       Gr¨obner basis for the ideal generated by λTQ1λ+1,
+       . . ., λTQnλ + 1 ∈ F2[λ1, . . . , λd] (which defines the                           COMPETING INTERESTS
+       Zariski-closed  set L ⊂ Fd2),  we  could  construct  a
+       solution λ ∈ L via elimination theory [59].                           The  authors  declare  no  competing  financial  or  non-
+
+                                                                          financial interests.
+                   DATA AVAILABILITY
+
+  All relevant data are available from the authors upon                                  AUTHOR CONTRIBUTIONS
+reasonable request.
+                                                                             DM  developed  the  theory,  implemented  and  tested
+                                                                          the  grouping  algorithm,   and  wrote  the  manuscript.
+                   CODE AVAILABILITY                                      DM  and  PB  performed  the  experiment.   DM  and  LF
+                                                                          analyzed  the  experimental  data.     DM,  LF,  IS,  PB,
+                                                                          and  IT  were  involved  in  the  design  of  the  experiment
+  An      open-source      C++      implementation      of                and  discussed  the  results.   KL  implemented  the  open-
+our     Pauli     grouping     algorithm     based     on     our         source  version  of  the  grouping  algorithm.    KL,  EK,
+informed  numerical  solver     is     available     under                JE, and IS supported DM in carrying out the study in
+https://github.com/Mc-Zen/HT-Grouper.                                     SM Sec. XIV. All authors contributed to the manuscript.
+                                                                                                                                                             13
+
+
+
+
+
+ [1]IBM, the IBM logo, and ibm.com are trademarks of In-                           [21]A.  Jena,  S.  N.  Genin,  and  M.  Mosca,  Optimization  of
+     ternational Business Machines Corp., registered in many                             variational-quantum-eigensolver  measurement  by  parti-
+     jurisdictions worldwide. Other product and service names                            tioning Pauli operators using multiqubit Clifford gates on
+     might  be  trademarks  of  IBM  or  other  companies.  The                          noisy intermediate-scale quantum hardware,Phys. Rev.
+     current  list  of  IBM  trademarks  is  available  at  https:                       A 106, 042443 (2022).
+     //www.ibm.com/legal/copytrade.                                                [22]O.  Crawford       et  al.,  Efficient  quantum  measurement  of
+ [2]A.  Kandala     et  al.,  Hardware-efficient  variational  quan-                     Pauli operators in the presence of finite sampling error,
+     tum eigensolver for small molecules and quantum mag-                                Quantum 5, 385 (2021).
+     nets,Nature        549, 242 (2017).                                           [23]I.  Hamamura  and  T.  Imamichi,  Efficient  evaluation  of
+ [3]F.  Arute      et   al.,  Quantum  supremacy  using  a  pro-                         quantum observables using entangled measurements,npj
+     grammable superconducting processor,Nature          574, 505                        Quant. Inf. 6, 56 (2019).
+     (2019).                                                                       [24]F. Escudero, D. Fern´andez-Fern´andez, G. Jaum`a, G. F.
+ [4]P. Krantz     et  al., A quantum engineer’s guide to super-                          Pe˜nas, and L. Pereira, Hardware-efficient entangled mea-
+     conducting qubits,Appl. Phys. Rev.           6, 021318 (2019).                      surements  for  variational  quantum  algorithms,Phys.
+ [5]A. Blais, A. L. Grimsmo, S. M. Girvin, and A. Wallraff,                              Rev. Appl. 20, 034044 (2023).
+     Circuit quantum electrodynamics,Rev. Mod. Phys.               93,             [25]B.  Wu,  J.  Sun,  Q.  Huang,  and  X.  Yuan,  Overlapped
+     025005 (2021).                                                                      grouping  measurement:   A  unified  framework  for  mea-
+ [6]S.  Bravyi,   O.  Dial,   J.  M.  Gambetta,   D.  Gil,  and                          suring quantum states,Quantum          7, 896 (2023).
+     Z. Nazario, The future of quantum computing with su-                          [26]T.-C.  Yen,  A.  Ganeshram,  and  A.  F.  Izmaylov,  Deter-
+     perconducting qubits,J. Appl. Phys.          132, 160902 (2022).                    ministic  improvements  of  quantum  measurements  with
+ [7]G. Burkard, T. D. Ladd, A. Pan, J. M. Nichol, and J. R.                              grouping of compatible operators, non-local transforma-
+     Petta, Semiconductor spin qubits,Rev. Mod. Phys.           95,                      tions,  and  covariance  estimates,npj  Quant.  Inf.               9,  14
+     025003 (2023).                                                                      (2023).
+ [8]S. Krinner     et al., Realizing repeated quantum error cor-                   [27]M. Ohliger, V. Nesme, and J. Eisert, Efficient and feasible
+     rection in a distance-three surface code,Nature     605, 669                        state tomography of quantum many-body systems,New
+     (2022).                                                                             J. Phys. 15, 015024 (2013).
+ [9]Y. Kim     et al., Scalable error mitigation for noisy quantum                 [28]S. Aaronson, Shadow tomography of quantum states, in
+     circuits  produces  competitive  expectation  values,Nat.                           Proceedings  of  the  50th  Annual  ACM  SIGACT  Sympo-
+     Phys. 19, 752 (2023).                                                               sium on Theory of Computing, STOC 2018 (Association
+[10]Y. Kim       et al., Evidence for the utility of quantum com-                        for Computing Machinery, New York,  NY, USA, 2018)
+     puting before fault tolerance,Nature               618, 500 (2023).                 p. 325–338.
+[11]D. Hangleiter and J. Eisert, Computational advantage of                        [29]H.-Y. Huang, R. Kueng, and J. Preskill, Predicting many
+     quantum random sampling,Rev. Mod. Phys.           95, 035001                        properties of a quantum system from very few measure-
+     (2023).                                                                             ments,Nature Phys.    16, 1050 (2020).
+[12]D. Bluvstein       et al., Logical quantum processor based on                  [30]C. Hadfield, S. Bravyi, R. Raymond, and A. Mezzacapo,
+     reconfigurable atom arrays,Nature     626, 58 (2024).                               Measurements  of  quantum  Hamiltonians  with  locally-
+[13]A.  Peruzzo        et  al.,  A  variational  eigenvalue  solver  on                  biased classical shadows,Comm. Math. Phys.      391, 951
+     a  photonic  quantum  processor,Nature  Comm.           5,  4213                    (2022).
+     (2014).                                                                       [31]H.-Y. Huang, R. Kueng, and J. Preskill, Efficient estima-
+[14]J. R. McClean, J. Romero, R. Babbush, and A. Aspuru-                                 tion of Pauli observables by derandomization,Phys. Rev.
+     Guzik,   The   theory   of   variational   hybrid   quantum-                        Lett. 127, 030503 (2021).
+     classical algorithms,New J. Phys.               18, 023023 (2016).            [32]C.  Hadfield,  Adaptive  Pauli  shadows  for  energy  esti-
+[15]S. McArdle, S. Endo, A. Aspuru-Guzik, S. C. Benjamin,                                mation,Preprint  at:   https://arxiv.org/abs/2105.12207
+     and X. Yuan, Quantum computational chemistry,Rev.                                   (2021).
+     Mod. Phys. 92, 015003 (2020).                                                 [33]A. F. Izmaylov, T.-C. Yen, R. A. Lang, and V. Vertelet-
+[16]M. Schuld, V. Bergholm, C. Gogolin, J. Izaac, and N. Kil-                            skyi, Unitary partitioning approach to the measurement
+     loran,  Evaluating  analytic  gradients  on  quantum  hard-                         problem in the variational quantum eigensolver method,
+     ware,Phys. Rev. A      99, 032331 (2019).                                           J. Chem. Theory Comput. 16, 190 (2020).
+[17]R.  Sweke       et  al.,  Stochastic  gradient  descent  for  hybrid           [34]A.  Zhao        et  al.,  Measurement  reduction  in  variational
+     quantum-classical optimization,Quantum                   4, 314 (2020).             quantum algorithms,Phys. Rev. A                 101, 062322 (2020).
+[18]V.  Verteletskyi,  T.-C.  Yen,  and  A.  F.  Izmaylov,  Mea-                   [35]W.  J.  Huggins       et  al.,  Efficient  and  noise  resilient  mea-
+     surement optimization in the variational quantum eigen-                             surements for quantum chemistry on near-term quantum
+     solver using a minimum clique cover,J. Chem. Phys.    152,                          computers,npj Quant. Inf.                7, 23 (2021).
+     124114 (2020).                                                                [36]G. Garc´ıa-P´erez       et  al., Learning to measure:  Adaptive
+[19]P.  Gokhale       et  al.,  O(N3)  measurement  cost  for  varia-                    informationally  complete  generalized  measurements  for
+     tional quantum eigensolver on molecular Hamiltonians,                               quantum algorithms,PRX Quantum                 2, 040342 (2021).
+     IEEE Trans. Quantum Eng. 1, 1 (2020).                                         [37]L. E. Fischer       et al., Ancilla-free implementation of gen-
+[20]T.-C. Yen, V. Verteletskyi, and A. F. Izmaylov, Measur-                              eralized  measurements  for  qubits  embedded  in  a  qudit
+     ing all compatible operators in one series of single-qubit                          space,Phys. Rev. Research         4, 033027 (2022).
+     measurements  using  unitary  transformations,J.  Chem.                       [38]A. Shlosberg       et al., Adaptive estimation of quantum ob-
+     Theory Comput. 16, 2400 (2020).                                                     servables,Quantum         7, 906 (2023).
+                                                                                                                                                              14
+
+[39]S.  Hillmich,  C.  Hadfield,  R.  Raymond,  A.  Mezzacapo,                           Quant. Inf. 89, 89 (2021).
+     and R. Wille, Decision diagrams for quantum measure-                          [50]T. Hubregtsen, F. Wilde, S. Qasim, and J. Eisert, Single-
+     ments with shallow circuits,IEEE Trans. Quantum Eng.                                component gradient rules for variational quantum algo-
+     2, 24 (2021).                                                                       rithms,Quant. Sc. Tech.           7, 035008 (2022).
+[40]J.  Dehaene  and  B.  De  Moor,  Clifford  group,  stabilizer                  [51]E. van den Berg and K. Temme, Circuit optimization of
+     states, and linear and quadratic operations over GF(2),                             Hamiltonian simulation by simultaneous diagonalization
+     Phys. Rev. A 68, 042318 (2003).                                                     of Pauli clusters,Quantum            4, 322 (2020).
+[41]M. Hein, J. Eisert, and H. J. Briegel, Multiparty entan-                       [52]P. K. Faehrmann, M. Steudtner, R. Kueng, M. Kieferova,
+     glement in graph states,Phys. Rev. A   69, 062311 (2004).                           and  J.  Eisert,  Randomizing  multi-product  formulas  for
+[42]M. Van den Nest, J. Dehaene, and B. De Moor, Graphical                               Hamiltonian simulation,Quantum            6, 806 (2022).
+     description of the action of local Clifford transformations                   [53]A.  Anand  and  K.  R.  Brown,  Leveraging  commuting
+     on graph states,Phys. Rev. A          69, 022316 (2004).                            groups  for  an  efficient  variational  Hamiltonian  ansatz,
+[43]D. Maslov, Linear depth stabilizer and quantum fourier                               Preprint at:  https://arxiv.org/abs/2312.08502  (2023).
+     transformation circuits with no auxiliary qubits in finite-                   [54]D. A. Lidar and T. A. Brun,       Quantum error correction
+     neighbor   quantum   architectures,Phys.   Rev.   A         76,                     (Cambridge University Press, 2013).
+     052310 (2007).                                                                [55]R.  Muller,Pyquante:  Python  quantum  chemistry(ac-
+[44]C. Chamberland, G. Zhu, T. J. Yoder, J. B. Hertzberg,                                cessed 25 February 2022).
+     and  A.  W.  Cross,  Topological  and  subsystem  codes  on                   [56]Q. Sun       et al., PySCF: the Python-based simulations of
+     low-degree  graphs  with  flag  qubits,Phys.  Rev.  X           10,                 chemistry framework,Wiley Interd. Rev.:  Comput. Mol.
+     011022 (2020).                                                                      Sci. 8, e1340 (2018).
+[45]Gurobi  Optimization,  LLC,  Gurobi  optimizer  reference                      [57]F.  H.  L.  Essler,  H.  Frahm,  F.  G¨ohmann,  A.  Kl¨umper,
+     manual (2023), https://www.gurobi.com.                                              and V. E. Korepin, The one-dimensional Hubbard model
+[46]A.  D.  Pia,  S.  S.  Dey,  and  M.  Molinaro,  Mixed-integer                        (Cambridge University Press, 2005).
+     quadratic  programming  is  in  NP,Mathematical  Pro-                         [58]Intel and Intel Xeon are trademarks or registered trade-
+     gramming 162, 225 (2017).                                                           marks  of  Intel  Corporation  or  its  subsidiaries  in  the
+[47]Qiskit:  An open-source framework for quantum comput-                                United States and other countries.
+     ing(2021).                                                                    [59]D. Cox, J. Little, and D. O’Shea,       Ideals,  varieties,  and
+[48]S.  Bravyi,  S.  Sheldon,  A.  Kandala,  D.  C.  Mckay,  and                         algorithms:  An  introduction  to  computational  algebraic
+     J. M. Gambetta, Mitigating measurement errors in mul-                               geometry  and  commutative  algebra  (Springer Science &
+     tiqubit experiments,Phys. Rev. A    103, 042605 (2021).                             Business Media, 2013).
+[49]J. J. Meyer, J. Borregaard, and J. Eisert, A variational
+     toolbox  for  quantum  multi-parameter  estimation,npj

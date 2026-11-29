@@ -1,0 +1,823 @@
+             Quantum critical phase with inﬁnite projected entangled paired states
+
+                                               Didier  Poilblanc  and  Matthieu  Mambrini1
+               1Laboratoire  de  Physique  Th´eorique,  C.N.R.S.  and  Universit´e  de  Toulouse,  31062  Toulouse,  France
+                                                            (Dated:  August 27, 2018)
+                   A classiﬁcation of SU(2)-invariant Projected Entangled Paired States (PEPS) on the square lat-
+                tice, based on a unique site tensor, has been recently introduced by Mambrini et al. [1].  It is not
+                clear whether such SU(2)-invariant PEPS can either i) exhibit long-range magnetic order (like in
+                the N´eel phase) or ii) describe a genuine quantum critical point (QCP) or quantum critical phase
+                (QCPh) separating two ordered phases.  Here, we identify a speciﬁc family of SU(2)-invariant PEPS
+                of the classiﬁcation which provides excellent variational energies for the J1−J2 frustrated Heisen-
+                berg model, especially atJ2 = 0.5, corresponding to the approximate location of the QCP or QCPh
+                separating the N´eel phase from a dimerized phase.  The PEPS are build from virtual states belonging
+                to the  1 ⊗N⊕ 0 SU(2)-representation, i.e.  with N  “colors” of virtual spin- 1
+                         2                                                                                 2.  Using a full update
+                inﬁnite-PEPS approach directly in the thermodynamic limit, based on the Corner Transfer Matrix
+                renormalization algorithm supplemented by a Conjugate Gradient optimization scheme, we provide
+                evidence of i) the absence of magnetic order and of ii) diverging correlation lengths (i.e.  showing no
+                sign of saturation with increasing environment dimension) in both the singlet and triplet channels,
+                when the number of colors N≥ 3.  We argue that such a PEPS gives a qualitative description of
+                the QCP or QCPh of the J1−J2 model.
+
+                PACS numbers:  75.10.Kt,75.10.Jm
+
+
+                    I.    INTRODUCTION
+
+  Low-dimensional quantum magnets oﬀer a rich zoo of
+phases breaking a discrete (like point group or lattice) or
+a continuous (like spin rotation) symmetry.  Often, such
+phases are separated by Quantum Critical Points (QCP),
+as  described  within  the  usual  Ginsburg-Landau  (GL)
+framework.  Interestingly, it has been proposed that some
+QCP may not be described by the GL paradigm [2,3].  A
+celebrated quantum spin model is the frustrated spin- 12
+Heisenberg  model  on  the  two-dimensional  (2D)  square
+lattice  involving  competition  between  nearest  neighbor
+(NN)  and  next-nearest  neighbor  (NNN)  antiferromag-
+netic  (AF)  couplings, J1  and J2  respectively.   Setting
+J1  =  1, J2  controls  the  amount  of  frustration  which  is
+maximum  (classically)  at J2  =  0.5.   Large-scale  Quan-
+tum  Monte  Carlo  (QMC)  simulations  [4–6]  has  shown
+that the ground state (GS) of the unfrustrated (J2 = 0)                       FIG. 1.  [Color online] Schematical behavior of the staggered
+Heisenberg  model  exhibits  long  range  (LR)  AF  order.                    magnetization of the spin- 12 J1−J2 Heisenberg model (J1 is
+In the thermodynamic limit, the (global) spin-rotational                      set to 1). mstag vanishes at the QCP. The exact location J2c
+SU(2) symmetry is spontaneously broken and the GS ac-                         of the QCP, may be close to 0.5.  Recent DMRG studies [22]
+quires a ﬁnite local staggered magnetization.  WhenJ2 is                      quote a narrow QCPh region around J2 = 0.5.
+turned on, the order parameter is gradually suppressed
+and  a  quantum  phase  transition  to  a  Quantum  Disor-
+dered (QD) phase [7–10] – such as a dimer [11–14] or a
+plaquette [15,16] Valence Bond Crystal (VBC) – takes                          Pair  States  (PEPS)  [29]  are  variational  ans¨atze  con-
+place (see Fig.1).  It was also argued that magnetic frus-                    structed  from  a  few  local  tensors,  located  on M  non-
+tration  could  stabilize  spin  liquids  (with  no  symmetry                 equivalent sites, and characterized by (i) one bond car-
+breaking), such as the Resonating Valence Bond (RVB)                          rying  the  physical  degrees  of  freedom  (of  dimension  2
+states [17] showing algebraic (short range) VBC correla-                      for spin- 12  systems) and (ii) z  “virtual” bonds (z  is the
+tions on the square (Kagome) lattice [18–21].                                 lattice  coordination  number, z  =  4  for  the  square  lat-
+  Recently, tremendous progress have been made in ten-                        tice)  of  arbitrary  dimension D  as  shown  in  Fig.2(a).
+sor  network  techniques  [23–27],  aiming  to  go  beyond                    Interestingly, any local (gauge) or global (physical) sym-
+Density Matrix Renormalization Group (DMRG) meth-                             metry can be implemented in PEPS [1,30–37].  Also, a
+ods  [28]  in  2D.  More  speciﬁcally,  Projected  Entangled                  simple bulk-edge (holographic) correspondence provides
+                                                                                                                                                     2
+
+a  remarkable  tool  to  investigate  the  properties  of  edge               cently,  Wang  and  Sandvik  [22]  argued  for  a  quantum
+states [38,39].  Many remarkable states of matter such                        critical phase (QCPh) centered around 0.5.  In all these
+as trivial paramagnets [40], topological [20,21,41] or al-                    approaches (except ED), the spin rotational SU(2) sym-
+gebraic [20] RVB spin liquids, loop spin liquids [42], su-                    metry  is  explicitly  broken  in  the  N´eel  phase.   However,
+perﬂuids [43] or unconventional correlated superconduc-                       there  is  no  obstruction  principle  to  construct  accurate
+tors [44] have simple representations in terms of PEPS.                       SU(2)-symmetric  wave  functions  exhibiting  long  range
+Numerical calculations with PEPS do not require to com-                       AF  order  [72].   Since  such  states  may  be  characterized
+pute the wave function coeﬃcients (which, conceptually,                       by  a  large  entanglement,  it  is  unclear  whether  it  can
+are given by contracting the tensor network over all vir-                     be realized with low-D symmetric PEPS. Also, whether
+tual links) but, rather, make use of transfer matrices [45]                   SU(2)-symmetric  PEPS  have  the  potential  to  describe
+based on “double-layer” tensors (see Fig.2(b-e)).  In the                     zero-temperature  QCP  or  QCPh  –  in  the  same  way  as
+inﬁnite-PEPS (iPEPS) method [46],  one works directly                         one-dimensional (1D) Matrix Product States (MPS) can
+in the thermodynamic limit by approximating the (inﬁ-                         describe critical 1D systems [73–75] – is still unclear [76].
+nite) space around a small M-site cluster by an eﬀective                      Though,  it  is  known  that  non-trivial  criticality  can  be
+“environment” (see Fig.2(f)).  One of the most accurate                       captured by PEPS, even at ﬁnite D [48,77].
+computation of the environment is based on a Renormal-                           Motivated  by  the  above  conceptual  and  practical  is-
+ization Group scheme involving Corner Transfer Matrices                       sues, we have re-visited theJ1−J2 model using some new
+(CTMRG) [47–50] as shown in Fig.2(g,h).  Unrestricted                         PEPS developments, based on a general scheme to con-
+energy  minimization  over  the MdDz  tensor  coeﬃcients                      struct  SU(2)-symmetric  PEPS  using  computer-assisted
+can be performed using Time Evolution Block Decima-                           algebra  [1].   This  enables  us  to  introduce  key  features
+tion (TEBD) [51,52] which has to be combined with a                           in the full-update iPEPS scheme :  (i) Full translational
+simple update [53,54] or a full update [55] of the envi-                      and rotational invariance is enforced by using a unique
+ronment.   A  (ﬁnite)  PEPS  method  using  a  2× 2  clus-                    SU(2)-invariant tensor on every lattice site; (ii) Full opti-
+ter  update  supplemented  by  a  ﬁnite  size  extrapolation                  mization of the (few) tensor coeﬃcients is accomplished
+has also been introduced [56].  Recently, a new optimiza-                     via  a  CG  method;  (iii)  Careful  scaling  with  environ-
+tion scheme using a Conjugate Gradient (CG) algorithm                         ment dimension χ is performed in order to address the
+has been tested on the non-frustrated [57,58] and frus-                       χ→∞ limit.  Using this procedure, we have identiﬁed
+trated [59] Heisenberg model, with iPEPS or ﬁnite PEPS,                       a  speciﬁc  (low-dimensional)  family  of  SU(2)-symmetric
+respectively.                                                                 PEPS  which  provides  excellent  variational  energies  for
+  The entanglement entropy (i.e.  the quantity measur-                        the J1−J2  frustrated  Heisenberg  model,  especially  at
+ing the amount of entanglement in a bi-partitioned sys-                       J2  =  0.5,  i.e.   close  to  the  (unknown)  QCP  or  QCPh
+tem)  in  a  spontaneously-broken  state  exhibits  anoma-                    of this model.  We show evidence that these (optimized)
+lous additive logarithmic corrections [60–62] to the area                     PEPS do not exhibit long range AF order.  We also ﬁnd
+law  (i.e.    the  linear  scaling  of  the  entropy  with  the               that, above bond dimensionD = 7, the PEPS (optimized
+length  of  the  cut).   When  the  staggered  magnetization                  for J2  =  0.5)  exhibits  diverging  spin-spin  and  dimer-
+mstag →  0,  at  the  QCP,  the  violation  of  the  area  law                dimer  correlation  lengths,  i.e.   showing  no  sign  of  sat-
+is expected to be even more severe.  This means that a                        uration up to large environment dimension.  In addition,
+good description of the QCP, or even of the N´eel state, in                   a small spurious mstag  is found to vanish in the limit of
+terms of a PEPS (which strictly fulﬁlls the area law for                      inﬁnite environment dimension.  Hence, we propose that
+any ﬁnite D) is particularly challenging.  A very simple                      this state oﬀers a realization of the QCP or QCPh.
+(D  = 3) PEPS ansatz for the N´eel state on the square
+lattice was ﬁrst proposed in terms of a (one-parameter)                                 II.    SYMMETRIC PEPS ANS¨ATZE
+spinon-doped RVB phase [63].  Also, ﬁnite size PEPS [64]
+or, more recently, state-of-the-art iPEPS calculations in-
+volving  a  Conjugate  Gradient  (CG)  minimization  algo-                       We wish here to consider transitionally invariant fully
+rithm [57,58] came up with very accurate energy for the                       symmetric PEPS in order to (i) reduce the number of in-
+N´eel GS of the 2D Heisenberg model. However, the phase                       dependent variational parameters and (ii) provide a good
+diagram  of  the J1−J2  model  is  still  heavily  debated.                   description  of  the  critical  point  (or  phase)  where  both
+No agreement has been reached between several numer-                          SU(2)  and  lattice  symmetries  are  preserved.   For  this
+ical approaches, neither on the nature of the QD region                       purpose, we shall use the elegant classiﬁcation of SU(2)-
+–  with  proposals  of  VBC  [14, 16, 65, 66],  (topological)                 invariant PEPS tensors on the square lattice [1] according
+gapped [67] or gapless [66,68–71] spin liquids – nor on the                   to (i) their virtual degrees of freedom and (ii) how they
+locationJ2 =J2c of the phase transition. While early Ex-                      transform w.r.t the (lattice) point group symmetries (see
+act Diagonalisations (ED) extrapolations [14] were brack-                     Fig.2(a)).  For simplicity, we shall a priori restrict our-
+eting J2c∈ [0.34, 0.6], DMRG studies [66,67] suggested                        selves  to  tensors  fully  invariant  under  all  operations  of
+J2c≃ 0.41− 0.44, while Variational Monte Carlo (VMC)                          the C4v  point group (i.e.  belonging to the so-called A1
+studies [70,71] give    J2c≃ 0.48− 0.5 and ﬁnite-size (clus-                  IRREP). The tensors are further classiﬁed according to
+ter update) PEPS computations [56]  J2c≃ 0.572(5).  Re-                       their  virtual  space V   given  by  a  direct  sum  of  SU(2)
+                                                                                                                                                         3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  [Color online] (a) Symmetric PEPS tensor A with one physical index s =± 12  and four virtual indices u, l, d and r
+(of dimension D). A is invariant under the generators of the C4v  point group, i.e.  the 90-degree rotation R, the reﬂection Rx
+and the inversion I  = RxRy.  (b-e) The “two layer” (TL) tensors have bond dimension D2  (double lines).  One-site, two-site
+and four-site TL tensors obtained by inserting the identity I, a one-site, a two-site and a four-site operator, respectively.  (f)
+iPEPS  CTM  method  :  a  2× 2  cluster  is  surrounded  by  a  (self-consistent)  environment  build  from  a  corner χ×χ  transfer
+matrix C  and a side χ×D2×χ tensor T .  In practice, we choose χ = kD2, k∈ N.  Here the operator inserted on the 4-site
+is  either I⊗4  (normalization)  or  the J1−J2  Hamiltonian.   (g)  Tensor  renormalisation  scheme  :  after  one  site  is  added,  the
+new χD2×χD2 CTM is diagonalized and only the largest (in modulus) χ eigenvalues are kept to get the new CTM. (h) The
+unitaries approximated by isometries (yellow pyramids) are used to compute the new edge tensor.
+
+
+
+IRREPs or “spins”, i.e. V  =⨁αsα.  We restrict here-                             D      3              4                    5            6                          7
+after to bond dimension D≤ 7.  Among all the possible                            V  ✓12⊕ 0 ✓12⊕ 0⊕ 0      12⊕ 0⊕ 0⊕ 0  1⊕  12⊕ 0 ✓12⊕  12⊕  12⊕ 0
+cases listed in TableIwe focus on the most interesting                                                       ✓1
+ones  carrying  low  virtual  spins  deﬁned  by V   =   1                                                       2⊕  12⊕ 0                          1⊕  12⊕ 0⊕ 0
+                                                                   2⊕ 0                                      ✓1⊕  1                             3
+(D = 3), V  =  1                                                                                                     2                          2⊕  12⊕ 0
+                    2⊕ 0⊕ 0 (D = 4), V  = 1⊕  12  (D = 5),                                                      3
+V  =  1                                                                                                         2⊕ 0                                          32⊕ 1
+       2⊕  12⊕ 0 (D  = 5), V  =  12⊕  12⊕  12⊕ 0 (D  = 7),                                                                                      2⊕  12
+spanned  by  a  small  numberD  of  independent  tensors,                                                                                       5
+D  = 2, 8, 4, 10, 30 respectively,  given in the Supplemen-                                                                                     2⊕ 0
+tary Materials of Ref.1(except for    D = 7 given in the
+Supplementary Materials of this paper [78]).  Note that a                       TABLE I. [Color online] List of all virtual spaces V  of bond
+π-rotation of the spin basis is assumed on the sites of one                     dimension D ≤  7  for  which V ⊗4  can  be  projected  onto  a
+of the two sublattices of the square lattice. In this basis, a                  physical spin 1/2.  The ones considered here are indicated by
+genuine q = qAF≡ (π,π) (spontaneous) magnetic order                             (green) marks.  Classes with higher spins give poorer varia-
+translates  into  a  uniform q  =  0  (spontaneous)  magne-                     tional energies than the lower spin ones of same total bond
+tization.  Subsequently,  the generator of SU(2) become                         dimension D.
+invariant only up to translations that map the sublattices
+to themselves (i.e.  shifts over two sites).                                    and J2,  respectively,  which  we  have  studied  at J2  =  0
+   The iPEPS method combined with full tensor optimiza-                         in the absence of frustration and, for strong frustration,
+tion – We shall now focus on theJ1−J2 spin- 12 Heisenberg                       at J2  =  0.5  and J2  =  0.55.   Our  ﬁrst  goal  is  to  opti-
+model with NN and NNN antiferromagnetic coupling J1                             mize  the  variational  energy  within  eachD-dimensional
+                                                                                                                                                   4
+
+class  of  SU(2)-invariant  PEPS  i.e  ﬁnding  the  optimum                  the classes V  =  1    ⊗N⊕ 0 with N  = 1, 2 and 3 (of bond
+                                                                                                  2
+linear superposition of theD independent tensors of each                     dimensions D  = 3,  5 and 7,  respectively) give the best
+class.   Since  the  number  of  variational  parameters  re-                results.   Hence,  hereafter  we  shall  focus  on  this  PEPS
+mains small (maximum ofD  = 30 for D  = 7) we have                           family  deﬁned  in  terms  of N  “colors”  of  spin- 12.   Note
+used a ”brute force” CG optimization as e.g. given in Nu-                    that the case N = 1 was studied previously in Ref. [69].
+merical Recipes [79].  However, this requires an eﬃcient                     Tensors are fully optimized up to a maximum bond di-
+iPEPS computation of the variational energy for any set                      mension χopt,  e.g.  for D  = 5, χopt  = 4D2  = 100 and,
+of variational parameters to “feed” the CG routine.  This                    for D  =  7, χopt  =  2D2  =  98.   Then,  using  environ-
+is  performed  constructing  a  self-consistent  environment                 ment dimensions χ > χopt  together with the ﬁxed opti-
+around  an  active  2× 2  cluster  (see  Fig.2(b))  using  an                mized tensor obtained at χ = χopt, one gets true  upper
+iterative  CTMRG  algorithm  [47, 49, 50]  optimized  for                    bounds of the variational energy.  In contrast, for D = 3,
+spatially symmetric tensors.  Indeed, we have introduced                     χopt = 12D2 = 108 already gives the absolute best ten-
+simple modiﬁcations:  (i) we use a unique CTMC tensor                        sor  with  enough  accuracy.   Generically,  we  found  that
+(side tensor T ) which is the same for all corners (edges)                   the  energy  always  decreases  with  increasing χ  and,  at
+and (ii) the basic Singular Value Decomposition (SVD)                        large  enough χ,  linear  ﬁts  can  be  performed  in  1/χ  to
+in  each  CTMRG  step  to  construct  the  environment  is                   provide χ → ∞  extrapolations,  also  upper  bounds  of
+replaced by a (more stable) ED, the CTM being here a                         the  (D-dependent)  variational  energies.   Note  that  our
+symmetric  matrix.   The  largest  environment  dimension                    D  = 7 extrapolation−0.49502 lies within only 0.2% of
+we  could  handle  was χ  =  400  and χ  =  294  for D  =  5                 the  extrapolated  value −0.4958  obtained  using  cluster
+and D = 7, respectively, for which up to 350 or 400 it-                      update ﬁnite sizeD = 9 PEPS [56].  We have plotted our
+erations became necessary to converge the environment.                       (χ→∞) results as a function of 1/D in Fig.3(b) show-
+Note that the initialC (T ) tensor is obtained from the E                    ing perfect consistency with the above-mentioned D = 9
+tensor of Fig.2(b) by summing over all external    l and u                   result  together  with  the  DMRG  extrapolation−0.4968
+(u) indices.                                                                 of Ref.66.  This agreement is remarkable considering the
+                                                                             fact  that  we  use  only  a  unique  tensor  parametrized  by
+                                                                             a  small  number  of  coeﬃcients.   Good  variational  ener-
+                                                                             gies have also been found for the simple NN Heisenberg
+                                                                             model (J2 = 0) as well as for larger frustrationJ2 = 0.55
+                                                                             as shown in AppendixA. Our results are summarized in
+                                                                             TableIIand compared to the best estimates, from Quan-
+                                                                             tum Monte Carlo at J2 = 0 [5,6] and from DMRG [66],
+                                                                             VMC  [70]  and  ﬁnite-size  PEPS  [56]  at     J2  =  0.5  and
+                                                                             J2  =  0.55.   We  note  however  that  our  variational  en-
+                                                                             ergies for J2 = 0 and J2 = 0.55 are slightly less accurate
+                                                                             as forJ2 = 0.5.  In fact, we believeJ2c is close to 0.5 and
+                                                                             we  argue  below  that  our  (optimized)  PEPS  is  capable
+                                                                             of picking up the critical nature of the QCP or QCPh.
+                                                                             For J2 = 0.55 translation symmetry breaking is likely to
+                                                                             occur  spontaneously,  which  is  not  captured  by  our  ho-
+                                                                             mogeneous  ansatz.   The  ansatz  does  not  either  sustain
+                                                                             magnetic LR order, that may explain its lower accuracy
+                                                                             at J2 = 0.
+
+FIG. 3.  [Color online] (a) iPEPS variational energies of the
+J1−J2 model at J2 = 0.5, versus the inverse of the environ-                            III.    CORRELATION FUNCTIONS
+ment dimension χ.  Full (open) symbols correspond to fully
+optimized (ﬁxed) tensor ans¨atze (see text). χ→∞ linear ex-
+trapolations are performed using only the last data points. (b)                 Once  the  PEPS|Ψ0⟩  =|Ψ(D,χopt)⟩  has  been  opti-
+Behavior of the χ→∞ extrapolated energies vs the inverse                     mized using the largest possible environment dimension
+of the bond dimension D. D = 9 PEPS [56] and DMRG [66]                       χ = χopt(D), various correlation functions can be com-
+extrapolated energies are shown for comparison (see also Ta-                 puted (e.g.  along the ex horizontal direction), like (i) the
+bleII).                                                                      spin-spin correlations,
+                                                                                                  Cs(d) =⟨Si· Si+dex⟩
+                                                                                                                             0,                      (1)
+  Energetics – Variational energies (per site) in each class
+of tensors are shown in Fig.3(a) for    J2 = 0.5, as a func-                 (ii)  the  (connected)  longitudinal  dimer-dimer  correla-
+tion  of  the  inverse  of  the  environment  dimension χ.   A               tions,
+rapid comparison between the diﬀerent classes (for inter-                                                       ⟩           ⟩  ⟨Dxi+dex⟩
+mediateχ) reveals that, for identical bond dimension D,                              C(L)d   (d) =⟨DxiDxi+dex     0−⟨Dxi     0            0,     (2)
+                                                                                                                                                                  5
+
+                                                                                            shown in AppendixB,     mstag(χ) vanishes in the χ→∞
+                                                                                            limit, physically corresponding to the limit of an inﬁnitely
+                                                                                            wide strip Leﬀ→∞.  This implies that the inﬁnite 2D
+                                                                                            system recovers the full SU(2) spin symmetry encoded in
+                                                                                            the tensor ansatz.  We have seen similar behaviors also
+                                                                                            forJ2 = 0 andJ2 = 0.55 as well (see AppendixB). Inter-
+                                                                                            estingly, the scaling ofmstag to zero may depend slightly
+               TABLE  II.  Comparison  between  our D  =  7  iPEPS  results                 of the initial CTM of the CTMRG procedure to converge
+               (χ→∞ extrapolations) and the best estimates in the liter-                    the environment.  In contrast, for D = 3 and D = 5 the
+               ature,  for J2  = 0, J2  = 0.5 and J2  = 0.55 : J2  = 0 results              system remains spin isotropic even for ﬁnite χ, the spin⟩
+               are obtained by QMC [5,6].  At ﬁnite   J2, we quote energies                 correlators ⟨Sαi Sαj    0  being  independent  on α  = x,y,z,
+               obtained by extrapolations to the thermodynamic limit using                  as  checked  explicitly.   This  signals  a  qualitative  change
+               DMRG [66], VMC [70] and           ﬁnite-sizeD = 9 PEPS [56].  Note           of behavior when N ≥ 3 which we identify in the next
+               that the D = 7 iPEPS energies are only upper bounds of the                   section.
+               true variational energies (see text).                                           Diverging  correlation  lengths  –  The  results  described
+                                                                                            above give some hints that, when D = 7, the spin-spin
+                                                                                            correlations become algebraic at long distance.  However,
+               and (iii) the (connected) transverse dimer-dimer correla-                    for ﬁnite bond dimension χ, the strips of Fig.4(a-c) can
+               tions,                                                                       be seen as eﬀective 1D systems.  Then, ﬁnite correlation
+                                                   ⟩          ⟩  ⟨Dy       ⟩                lengthsξD(χ) naturally emerge as the inverse of the gaps
+                       C(T)                                                                 of ﬁnite-dimensionalD2eﬀ×D2eﬀ transfer matrices, where
+                         d   (d) =⟨DyiDyi+dex       0−⟨Dyi     0    i+dex   0,     (3)      Deﬀ  = Dχ  (Fig.4(a,b))  or     Deﬀ  = D2χ  (Fig.4(c))  are
+               where dimer operatorsDxi  = Si·Si+ex andDy                                   the eﬀective dimensions of the associated 1D MPS. Using
+                                                                       i  = Si·Si+ey        empirical ﬁndings for the correlation lengthξ1D in critical
+               are oriented either along the ex  (horizontal) or ey  (ver-                  1D systems [73–75],     ξ1D(D)∼Dκ, one then expects that
+               tical) directions, respectively, and the expectation values                  ξD(χ)∼ (Deﬀ)κ,κ> 0, which should diverge withχ as a
+               are taken in the optimized|Ψ0⟩ PEPS.                                         power law for critical PEPS. Hence, criticality (if any) is
+                  The  calculations  of  correlators  are  accomplished  us-                restored only in the χ→∞ limit and ﬁnite-χ scaling is
+               ing the set-up shown in Fig.4(a-c).  Appropriate trans-                      necessary to obtain informations on the QCP or QCPh.
+               fer  matrices  are  used  so  that  one  can  construct  arbi-               Note that, when spin rotational symmetry is (artiﬁcially)
+               trarily  long  strips.   Here  the  site  tensor  is  ﬁxed  to  its          broken  at  ﬁnite χ,  it  is  important  to  consider  the  con-
+               optimized  output  using χ  = χopt(D)  (hereafter  we  use                   nected  spin-spin  correlator   ˜Cs(d)  = Cs(d)− (mstag)2.
+               χopt  = 49 for D = 7) while the environment dimension                        From  straightforward  ﬁts  of  the  long-distance  correla-
+               χ>χopt(D) can be then further increased to reach con-                        tions  at J2  =  0.5  (see  AppendixC)  we  have  extracted
+               vergence,  which  is  easily  achieved  for  short  distance r.              the correlation lengths ξD(χ) associated to the  ˜Cs, C(T)
+               A comparison between the results obtained with the two                                                                                          d
+               ans¨atze V  =  12⊕  12⊕ 0 (a) and V  =  12⊕  12⊕  12⊕ 0 (b)                  and C(L)d    correlation functions and results are shown in
+               is shown in Fig.5for    J2  = 0.5.  Although a fast decay                    Fig.6.  For    D = 3 or D = 5 we ﬁnd a clear saturation of
+               of the dimer-dimer correlations is seen in both cases, the                   the spin-spin correlation lengths to small values while the
+               behavior of the (staggered) spin-spin correlations is qual-                  dimer-dimer correlations lengths diverge linearly withχ.
+               itatively diﬀerent :  for D = 7|Cs(r)| seems to approach                     Such a behavior is typical of bi-partite dimer models [82]
+               a  ﬁnite  value  while,  for D  =  5  (or D  =  3  as  well),  it            or of the NN RVB state on the square lattice [18,20] due
+               steadily decays to zero.  This signals the emergence, for                    to U(1)-gauge symmetry.  In fact, the D = 3 PEPS can
+               D ≥  7,  of  a  ﬁnite  staggered  magnetization  as  deﬁned                  be viewed as an extended-range RVB state [69] and the
+               bymstag(χ) =√limr→∞|Cs(r)|. We note however that,                            D = 5 PEPS as an extended-range two-color RVB state.
+               strictly speaking, for ﬁniteχ the above limit should van-                    Plotting the dimer correlation lengths in Fig.6(c,e) as a
+               ish since the correlations are cut-oﬀ above some correla-                    function of χ/D2 clearly reveals the similarities between
+               tion lengthξs(χ) (see below).  In other words, the strip of                  D = 5 and D = 7.  However, in the case of the spin cor-
+               Fig.4(a) is, crudely speaking, similar to a quasi-1D phys-                   relations,  a sudden qualitative change occurs at D  = 7
+               ical  strip  (ladder)  of  eﬀective  width Leﬀ(χ)  [80],  which              for  which  we  ﬁnd  that  the  spin-spin  correlation  length
+               can not sustain long-range magnetic order from Mermin-                       no longer saturates but increases linearly with χ, as the
+               Wagner theorem (MWT) [81].  However, MWT may not,                            dimer correlation lengths do (see AppendicesCandDfor
+               strictly  speaking,  apply  to  a  transfer  operator  as  for  a            details).  No sign of saturation of the correlation lengths
+               true Hamiltonian.  In addition, forD = 7 the SU(2) sym-                      is  observed  up  to  the  largest  available  environment  di-
+               metry is spontaneously broken :  small deviations from a                     mensions.   This  suggests  that  the  (optimized) D  =  7
+               perfectly  SU(2)-symmetric  environment  act  as  a  small                   PEPS is critical in the limitχ→∞ or, at least, can very
+               symmetry-breaking  (AF)  ”ﬁeld”  and  the  local  spin  op-                  well describe a critical state.
+               erator acquires a ﬁnite value ⟨Si⟩0  = cos (qAF· i) mstag                       Power-law   exponents   –   Whenever   the   correlation
+               oscillating at the antiferromagnetic wave vector qAF.  As                    lengthξD(χ) diverges (or becomes very large), one expect
+
+
+
+        J                  0              0.5             0.55
+     QMC  −0.66944
+    DMRG       −0.4968  −0.4863
+     VMC       −0.4970(5)−0.4870(5)
+D = 9 PEPS     −0.4958(3)−0.4857(2)
+D = 7 iPEPS −0.6677 −0.4950       -0.4830
+                                                                                                                                                        6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 4.  [Color online] One dimensional strips used to compute the spin-spin (a),  the longitudinal dimer-dimer (b) and the
+transverse dimer-dimer (c) correlation functions.  A transfer matrix is applied recursively d− 1 times (a,c) or d− 2 times (b)
+in the direction of the strip.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.  [Color online] Short-distance correlation functions at                FIG.  6.   [Color  online]  )  Scaling  of  the  various  correlation
+J2  =  0.5  for V   =   12⊕  12⊕ 0  (a)  and V   =   12⊕  12⊕  12⊕ 0           lengths atJ2 = 0.5 vs (a) environment dimensionχ or (b)-(e)
+(b).  Large environment dimensions χ are used ensuring full                    χ/D2, for V  =  12⊕ 0 (open squares), V  =  12⊕  12⊕ 0 (open
+convergence of the correlations at short distance (r< 10).                     circles) and V  =  12⊕  12⊕  12⊕ 0 (large dots and crosses).  (a)
+                                                                               Spin-spin correlations; (b,c) Transverse dimer-dimer correla-
+                                                                               tions; (d,e) Longitudinal dimer-dimer correlations.
+
+to see power-law behaviors in the correlation functions,
+                         Cs(d)∼d−(1+ηs),                          (4)
+                         Cd(d)∼d−(1+ηd),                          (5)          To obtain estimates of the exponents 1 +ηs  and 1 +ηd
+                                                                               we have plotted spin-spin and (longitudinal) dimer-dimer
+in  the  range  of  distance  1<d<ξD,  where ηs  and ηd                        correlations atJ2 = 0.5 in Fig.7(a,b) using log-log scales.
+deﬁned e.g.  in Ref. [83] are the anomalous dimensions.                        For D = 3 (D = 5) the dimer correlation length is very
+Note  however  that  this  scaling  regime  can  be  observed                  large (is large) for the largest χ we can reach and, from
+only when ξD(χ) has  reached a suﬃciently large value.                         ﬁts of the data in the range 1 < d < 100 (1 < d < 20),
+                                                                                                                                                 7
+
+one can easily extract the exponent 1 +ηd≃ 1.25 (1 +                        bound to its inﬁnite-D limit, namely ηs < 0.6.
+ηd≃ 1.5).  For D = 7, it is diﬃcult to extract accurate                        Secondly,  it  is  remarkable  that  dimer-dimer  correla-
+exponents since cross-overs to exponential decays occur                     tions  (and  correlation  lengths)  become  very  similar  for
+rapidly  around d∼ ξ7≃  6,  for  both the  spin-spin  and                   N = 2 and N = 3, if compared at the same value of the
+dimer-dimer correlations.  However, the systematic trend                    ratio χ/D2.  In fact, we may speculate that, for N≥ 3,
+of the data with χ in Fig.7(a,b) suggests    ηs∼ 0.6 and                    all correlation lengths diverge as
+ηd∼ 1.2.
+                                                                                                   ξD(χ)≃fDχ/D2,                         (6)
+
+                                                                            where the prefactor fD  depends weakly on D, the main
+                                                                            eﬀect of increasing the bond dimension being to rescale
+                                                                            the environment dimension χ→ χD  = χ/D2.  We note
+                                                                            nevertheless that, although our data are consistent with
+                                                                            (6),  one  cannot  rule  out  that  some  of  the  correlation
+                                                                            lengths may saturate to a ﬁnite, although large, value.
+                                                                               Related J − Q   models   can   be   investigated   with
+                                                                            QMC [83] and   ηs≃ 0.35(2) and ηd≃ 0.20(2) have been
+                                                                            obtained (for the J−Q2 model), which seem to deviate
+                                                                            substantially from our estimates above.  However, our es-
+                                                                            timation ofηs seems consistent with the VMC result [71]
+                                                                            ηs∼ 0.5 obtained for the J1−J2  Heisenberg model at
+                                                                            J2 = 0.5.
+                                                                               Note  that  the  power-law  exponent  1 +ηd,  extracted
+                                                                            from  the  correlations  at  intermediate  distances d <
+                                                                            ξD(χ), seems to increase signiﬁcantly with D.  The pre-
+                                                                            dicted large value of theD→∞ dimer anomalous dimen-
+FIG.  7.    [Color  online]  (a)  Log-log  plot  of  spin-spin  (a)         sion might indicate that dimer correlations at the QCP or
+and  longitudinal  dimer-dimer  (b)  correlations  versus  dis-             within the QCPh are signiﬁcantly suppressed compared
+tance.     Straight  (dashed)  lines  correspond  to  power-law             to J−Q models.
+decays∼d−α.
+
+                                                                                              ACKNOWLEDGMENTS
+  Discussion  and  outlook – Above, we have found solid
+evidence that the N  = 3 (D = 7) SU(2)-invariant state                         This  project  is  supported  by  the  TNSTRONG  ANR
+exhibits slowly (possibly power law) decaying spin-spin                     grant (French Research Council).  This work was granted
+and dimer-dimer correlation functions, suggesting a crit-                   access to the HPC resources of CALMIP supercomputing
+ical behavior,  or at least very large correlation lengths.                 center under the allocations 2016-P1231 and 2017-P1231.
+We now argue that the family of SU(2)-symmetric ten-                        DP thanks Nicolas Renon (CALMIP) and Cyril Mazauric
+sors characterized by the virtual spaceV  =  1⊗N⊕0 with                     (ATOS) for assistance.  D.P. acknowledges illuminating
+                                                      2
+N≥ 3 “colors” can describe faithfully the QCP or QCPh                       discussions with Philippe Corboz, as well as helpful ad-
+of the spin- 12 J1−J2 Heisenberg model.                                     vices to implement the CTM algorithm.  M.M. and D.P.
+  First,  we  observed  that  spin-spin  correlations  decay                thank  Roman  Orus  for  insightful  comments.   D.P.  also
+less and less rapidly for increasingN (i.e. D) so we expect                 acknowledges  inspiring  conversations  with  Fabien  Alet,
+such correlations to become longer and longer range for                     Federico  Becca,  Ignacio  Cirac,  Shenghan  Jiang,  Naoki
+increasingN.  Since the anomalous dimensionηs (deﬁned                       Kawashima,  Fr´ed´eric  Mila,  David  Perez-Garcia,  Frank
+from  the  correlation  at  intermediate  distances)  generi-               Pollmann, Pierre Pujol, Ying Ran, Anders Sandvik, Nor-
+cally decreases with increasing D, one can put an upper                     bert Schuch, Frank Verstraete and Ling Wang.
+
+
+
+
+
+ [1]Matthieu  Mambrini,  Rom´an  Or´us,    and  Didier  Poil-                    tum criticality with two length scales,”Science           352, 213–
+     blanc,  “Systematic  construction  of  spin  liquids  on  the               216 (2016).
+     square lattice from tensor networks with SU(2) symme-                   [4]J. D. Reger and A. P. Young, “Monte carlo simulations
+     try,”Phys. Rev. B   94, 205124 (2016).                                      of  the  spin-1/2 heisenberg  antiferromagnet  on a  square
+ [2]T.  Senthil,  Ashvin  Vishwanath,  Leon  Balents,  Subir                     lattice,”Phys. Rev.            37, 5978 (1988).
+     Sachdev,  and Matthew P. A. Fisher, “Deconﬁned quan-                    [5]A. W. Sandvik and H. G. Evertz, “Loop updates for vari-
+     tum critical points,”Science      303, 1490–1494 (2004).                    ational and projector quantum monte carlo simulations
+ [3]Hui Shao, Wenan Guo,  and Anders W. Sandvik, “Quan-                          in the valence-bond basis,”Phys. Rev.          82, 024407 (2010).
+                                                                                                                                                                8
+
+ [6]A. W. Sandvik, “Computational studies of quantum spin                                504004 (2009),arXiv:0910.1130.
+     systems,”  in  XIV  Training  Course  in  the  Physics  of                    [24]J.   I.   Cirac,   “Entanglement   in   many-body   quan-
+     Strongly  Correlated  Systems,  Salerno  (Vietri  sul  Mare),                       tum  systems,”  in   Many-Body   Physics   with   ultracold
+     Italy,  October  5-16,  2009 ,  Vol.  1297,  edited  by  Adolfo                     atoms   (edited  by  C.Salomon,   G.V.Shlyapnikov,   and
+     Avella  and  Ferdinando  Mancini  (American  Institute  of                          L.F.Cugliandolo,  Vol.94,  Oxford  University  Press,  Or-
+     Physics, Melville, New York, 2010) p. 135.                                          ford, 2012).
+ [7]P.  Chandra  and  B.  Dou¸cot,  “Possible  spin-liquid  state                  [25]Rom´an  Or´us,  “A  practical  introduction  to  tensor  net-
+     at large S for the frustrated square heisenberg lattice,”                           works:   Matrix  product  states  and  projected  entangled
+     Phys. Rev. B 38, 9335–9338 (1988).                                                  pair states,”Annals of Physics      349, 117–158 (2014).
+ [8]E. Dagotto and A. Moreo, “Exact diagonalization study                          [26]Norbert Schuch, “Condensed matter applications of en-
+     of  the  frustrated  heisenberg  model:   A  new  disordered                        tanglement theory,” in Quantum Information Processing:
+     phase,”Phys. Rev. B           39, 4744–4747 (1989).                                 Lecture Notes, Schriften des Forschungszentrums J¨ulich.
+ [9]Subir Sachdev and N. Read, “Large N expansion for frus-                              Reihe  Schl¨usseltechnologien  /  Key  Technologies,  44th
+     trated  and  doped  quantum  antiferromagnets,”Interna-                             IFF Spring School (David P. DiVincenzo, Forschungszen-
+     tional Journal of Modern Physics B 05, 219–249 (1991).                              trum J¨ulich, 2013) p. 29.
+[10]F. Mila, D. Poilblanc,  and C. Bruder, “Spin dynamics in                       [27]Rom´an Or´us, “Advances on tensor network theory:  sym-
+     a frustrated magnet with short-range order,”Phys. Rev.                              metries,  fermions,  entanglement,  and  holography,”The
+     B 43, 7891–7898 (1991).                                                             European Physical Journal B 87, 1–18 (2014).
+[11]N.  Read  and  Subir  Sachdev,  “Valence-bond  and  spin-                      [28]S. R. White, “Density matrix formulation for quantum
+     peierls  ground  states  of  low-dimensional  quantum  anti-                        renormalization  groups,”Physical  Review  Letters             69,
+     ferromagnets,”Phys. Rev. Lett.                     62, 1694–1697 (1989).            2863–2866 (1992).
+[12]Elbio  Dagotto  and  Adriana  Moreo,  “Phase  diagram  of                      [29]David P´erez-Garc´ıa, Frank Verstraete, J. Ignacio Cirac,
+     the frustrated spin-1/2 heisenberg antiferromagnet in 2                             and Michael M. Wolf, “PEPS as unique ground states of
+     dimensions,”Phys. Rev. Lett.                  63, 2148–2151 (1989).                 local Hamiltonians,”Quant. Inf. Comp.                      8, 0650 (2008),
+[13]Didier  Poilblanc,  Eduardo  Gagliano,  Silvia  Bacci,   and                         arXiv:0707.2260.
+     Elbio  Dagotto,  “Static  and  dynamical  correlations  in  a                 [30]David P´erez-Garc´ıa, M Sanz, C E Gonz´alez-Guill´en, M M
+     spin-1/2 frustrated antiferromagnet,”Phys. Rev. B                  43,              Wolf,  and J. Ignacio Cirac, “Characterizing symmetries
+     10970–10983 (1991).                                                                 in  a  projected  entangled  pair  state,”New  Journal  of
+[14]H.J. Schulz, T.A.L. Ziman,  and D. Poilblanc, “Magnetic                              Physics 12, 025010 (2010).
+     order and disorder in the frustrated quantum heisenberg                       [31]Norbert  Schuch,  J.  Ignacio  Cirac,    and  David  P´erez-
+     antiferromagnet in two dimensions,”J. Phys. I France                  6,            Garc´ıa, “PEPS as ground states:  Degeneracy and topol-
+     675–703 (1996).                                                                     ogy,”Annals of Physics   325, 2153–2192 (2010).
+[15]M. E. Zhitomirsky and Kazuo Ueda, “Valence-bond crys-                          [32]Sukhwinder Singh, Robert N. C. Pfeifer,  and Guifr´e Vi-
+     tal phase of a frustrated spin-1/2 square-lattice antifer-                          dal, “Tensor network decompositions in the presence of
+     romagnet,”Phys. Rev. B                54, 9007–9010 (1996).                         a global symmetry,”Phys. Rev. A    82, 050301 (2010).
+[16]Matthieu Mambrini, Andreas L¨auchli, Didier Poilblanc,                         [33]Sukhwinder  Singh  and  Guifre  Vidal,  “Tensor  network
+     and Fr´ed´eric Mila, “Plaquette valence-bond crystal in the                         states  and  algorithms  in  the  presence  of  a  global  su(2)
+     frustrated  heisenberg  quantum  antiferromagnet  on  the                           symmetry,”Phys. Rev. B   86, 195114 (2012).
+     square lattice,”Phys. Rev. B    74, 144422 (2006).                            [34]Sukhwinder Singh and Guifre Vidal, “Global symmetries
+[17]P.W. Anderson, “Resonating valence bonds:  A new kind                                in tensor network states:  Symmetric tensors versus min-
+     of insulator?”Materials Research Bulletin                8, 153 – 160               imal bond dimension,”Phys. Rev. B     88, 115147 (2013).
+     (1973).                                                                       [35]Andreas Weichselbaum, “Non-abelian symmetries in ten-
+[18]A. Fabricio Albuquerque and Fabien Alet, “Critical cor-                              sor  networks:   A  quantum  symmetry  space  approach,”
+     relations for short-range valence-bond wave functions on                            Annals of Physics 327, 2972 – 3047 (2012).
+     the square lattice,”Phys. Rev. B            82, 180408 (2010).                [36]Shenghan Jiang and Ying Ran, “Symmetric tensor net-
+[19]Ying  Tang,  Anders  W.  Sandvik,    and  Christopher  L.                            works  and  practical  simulation  algorithms  to  sharply
+     Henley, “Properties of resonating-valence-bond spin liq-                            identify  classes  of  quantum  phases  distinguishable  by
+     uids and critical dimer models,”Phys. Rev. B         84, 174427                     short-range physics,”Phys. Rev. B          92, 104414 (2015).
+     (2011).                                                                       [37]Jutho Haegeman, Karel Van Acoleyen, Norbert Schuch,
+[20]Didier  Poilblanc,  Norbert  Schuch,  David  P´erez-Garc´ıa,                         J. Ignacio Cirac,  and Frank Verstraete, “Gauging quan-
+     and  J.  Ignacio  Cirac,  “Topological  and  entanglement                           tum  states:  From  global  to  local  symmetries  in  many-
+     properties  of  resonating  valence  bond  wave  functions,”                        body systems,”Phys. Rev. X              5, 011024 (2015).
+     Phys. Rev. B 86, 014404 (2012).                                               [38]J. Ignacio Cirac, Didier Poilblanc, Norbert Schuch,  and
+[21]Norbert Schuch, Didier Poilblanc, J. Ignacio Cirac,  and                             Frank Verstraete, “Entanglement spectrum and bound-
+     David P´erez-Garc´ıa, “Resonating valence bond states in                            ary theories with projected entangled-pair states,”Phys-
+     the  PEPS  formalism,”Physical  Review  B                  86,  115108              ical Review B 83, 245134 (2011).
+     (2012).                                                                       [39]S.  Yang,  L.  Lehman,  D.  Poilblanc,  K.  Van  Acoleyen,
+[22]Ling  Wang  and  Anders  Sandvik,“Critical  level  cross-                            F.  Verstraete,  J.  I.  Cirac,   and  N.  Schuch,  “Edge  the-
+     ings  and  gapless  spin  liquid  in  the  square-lattice  spin-                    ories  in  projected  entangled  pair  state  models,”Phys.
+     1/2   J1 −  J2   heisenberg   antiferromagnet,”(2017),                              Rev. Lett. 112, 036402 (2014).
+     arXiv:1702.08197.                                                             [40]Chao-Ming Jian and Michael Zaletel, “Existence of fea-
+[23]J. Ignacio Cirac and Frank Verstraete, “Renormalization                              tureless paramagnets on the square and the honeycomb
+     and  tensor  product  states  in  spin  chains  and  lattices,”                     lattices  in  2+1  dimensions,”Phys.  Rev.  B                93,  035114
+     Journal of Physics A: Mathematical and Theoretical 42,                              (2016).
+                                                                                                                                                              9
+
+[41]Didier Poilblanc and Norbert Schuch, “Simplex      Z2  spin                         nite projected entangled-pair states,”Phys. Rev. B            94,
+     liquids  on  the  kagome  lattice  with  projected  entangled                      035133 (2016).
+     pair states: Spinon and vison coherence lengths, topolog-                    [58]Laurens Vanderstraeten, Jutho Haegeman, Philippe Cor-
+     ical entropy, and gapless edge modes,”Physical Review                              boz,  and Frank Verstraete, “Gradient methods for vari-
+     B 87, 140407 (2013).                                                               ational optimization of projected entangled-pair states,”
+[42]Wei Li,  Shuo Yang,  Meng Cheng,  Zheng-Xin Liu,   and                              Phys. Rev. B 94, 155123 (2016).
+     Hong-Hao Tu, “Topology and criticality in the resonating                     [59]Wen-Yuan Liu, Shao-Jun Dong, Yong-Jian Han, Guang-
+     aﬄeck-kennedy-lieb-tasaki loop spin liquid states,”Phys.                           Can Guo,  and Lixin He, “Gradient optimization of ﬁnite
+     Rev. B 89, 174411 (2014).                                                          projected entangled pair states,”arXiv:1611.09467.
+[43]Didier Poilblanc, Norbert Schuch,  and J. Ignacio Cirac,                      [60]Ann B. Kallin,  Matthew B. Hastings,  Roger G. Melko,
+     “Field-induced superﬂuids and Bose liquids in projected                            and Rajiv R. P. Singh, “Anomalies in the entanglement
+     entangled  pair  states,”Physical  Review  B            88,  144414                properties of the square-lattice heisenberg model,”Phys.
+     (2013).                                                                            Rev. B 84, 165134 (2011).
+[44]Didier Poilblanc, Philippe Corboz, Norbert Schuch,  and                       [61]M. A. Metlitski and T. Grover, “Entanglement entropy
+     J. Ignacio Cirac, “Resonating-valence-bond superconduc-                            of  systems  with  spontaneously  broken  continuous  sym-
+     tors  with  fermionic  projected  entangled  pair  states,”                        metry,”(2011),http://arxiv.org/abs/1112.5166.
+     Physical Review B 89, 241106 (2014).                                         [62]Hyejin  Ju,  Ann  B.  Kallin,  Paul  Fendley,  Matthew  B.
+[45]Jutho  Haegeman  and  Frank  Verstraete,  “Diagonalizing                            Hastings,   and Roger G. Melko, “Entanglement scaling
+     transfer matrices and matrix product operators:  a med-                            in  two-dimensional  gapless  systems,”Phys.  Rev.  B              85,
+     ley of exact and computational methods,” Lecture Notes,                            165121 (2012).
+     Vienna University, arXiv:1611.08519.                                         [63]Didier   Poilblanc,   “Entanglement   hamiltonian   of   the
+[46]J.  Jordan,  R.  Or´us,  G.  Vidal,  Verstraete  F.,   and  J.I.                    quantum  nel  state,”Journal  of  Statistical  Mechanics:
+     Cirac,  “Classical  Simulation  of  Inﬁnite-Size  Quantum                          Theory and Experiment 2014, P10026 (2014).
+     Lattice Systems in Two Spatial Dimensions,”Phys. Rev.                        [64]Michael  Lubasch,  J.  Ignacio  Cirac,   and  Mari-Carmen
+     Letters 101, 250602 (2008).                                                        Ba˜nuls,  “Algorithms  for  ﬁnite  projected  entangled  pair
+[47]Tomotoshi Nishino and Kouichi Okunishi, “Corner trans-                              states,”Phys. Rev. B           90, 064425 (2014).
+     fer  matrix  renormalization  group  method,”Journal  of                     [65]Luca Capriotti and Sandro Sorella, “Spontaneous plaque-
+     the   Physical   Society   of   Japan  65,   891–894   (1996),                     tte dimerization in the J1−J2  heisenberg model,”Phys.
+     http://dx.doi.org/10.1143/JPSJ.65.891.                                             Rev. Lett. 84, 3173–3176 (2000).
+[48]Tomotoshi Nishino, Yasuhiro Hieida, Kouichi Okunishi,                         [66]Shou-Shu   Gong,   Wei   Zhu,   D.   N.   Sheng,   Olexei   I.
+     Nobuya Maeshima, Yasuhiro Akutsu,   and Andrej Gen-                                Motrunich,   and  Matthew  P.  A.  Fisher,  “Plaquette  or-
+     diar,  “Two-dimensional  tensor  product  variational  for-                        dered phase and quantum phase diagram in the spin- 12
+     mulation,”Progress  of  Theoretical  Physics              105,  409                J1−J2 square heisenberg model,”Phys. Rev. Lett.        113,
+     (2001).                                                                            027201 (2014).
+[49]Rom´an  Or´us  and  Guifr´e  Vidal,  “Simulation  of  two-                    [67]Hong-Chen Jiang, Hong Yao,   and Leon Balents, “Spin
+     dimensional  quantum  systems  on  an  inﬁnite  lattice  re-                       liquid ground state of the spin- 12 squareJ1-J2 heisenberg
+     visited:  Corner transfer matrix for tensor contraction,”                          model,”Phys. Rev. B       86, 024424 (2012).
+     Physical Review B 80, 094403 (2009).                                         [68]Luca  Capriotti,  Federico  Becca,  Alberto  Parola,    and
+[50]Rom´an  Or´us,  “Exploring  corner  transfer  matrices  and                         Sandro Sorella, “Resonating valence bond wave functions
+     corner  tensors  for  the  classical  simulation  of  quantum                      for  strongly  frustrated  spin  systems,”Phys.  Rev.  Lett.
+     lattice systems,”Physical Review B       85, 205117 (2012).                        87, 097201 (2001).
+[51]G. Vidal, “Classical Simulation of Inﬁnite-Size Quantum                       [69]Ling  Wang,  Didier  Poilblanc,  Zheng-Cheng  Gu,  Xiao-
+     Lattice Systems in One Spatial Dimension,”Physical Re-                             Gang Wen,  and Frank Verstraete, “Constructing a Gap-
+     view Letters 98, 5 (2007).                                                         less Spin-Liquid State for the Spin-1/2 J1−J2  Heisen-
+[52]Rom´an Or´us and G. Vidal, “Inﬁnite time-evolving block                             berg Model on a Square Lattice,”Physical Review Let-
+     decimation algorithm beyond unitary evolution,”Physi-                              ters 111, 037202 (2013).
+     cal Review B 78, 155117 (2008).                                              [70]Wen-Jun Hu, Federico Becca, Alberto Parola,  and San-
+[53]G. Vidal, “Eﬃcient Classical Simulation of Slightly En-                             dro Sorella, “Direct evidence for a gapless Z2 spin liquid
+     tangled Quantum Computations,”Physical Review Let-                                 by  frustrating  N´eel  antiferromagnetism,”Phys.  Rev.  B
+     ters 91, 147902 (2003).                                                            88, 060402 (2013).
+[54]H. C. Jiang, Z. Y. Weng,   and T. Xiang, “Accurate de-                        [71]Satoshi    Morita,    Ryui    Kaneko,        and    Masatoshi
+     termination  of  tensor  network  state  of  quantum  lattice                      Imada,    “Quantum    spin    liquid    in    spin    1/2    J1-
+     models in two dimensions,”Phys. Rev. Lett.                  101, 090603            J2    Heisenberg   model    on   square   lattice:      Many-
+     (2008).                                                                            variable   Variational   Monte   Carlo   study   combined
+[55]Ho  N.  Phien,   Johann  A.  Bengua,   Hoang  D.  Tuan,                             with     quantum-number     projections,”Journal     of
+     Philippe Corboz,   and Rom´an Or´us, “Inﬁnite projected                            the   Physical   Society   of   Japan   84,   024720   (2015),
+     entangled pair states algorithm improved:  Fast full up-                           http://dx.doi.org/10.7566/JPSJ.84.024720.
+     date and gauge ﬁxing,”Phys. Rev. B           92, 035142 (2015).              [72]Ryui Kaneko, Luca F. Tocchio, Roser Valent´ı, Federico
+[56]Ling  Wang,  Zheng-Cheng  Gu,  Frank  Verstraete,    and                            Becca,     and  Claudius  Gros,  “Spontaneous  symmetry
+     Xiao-Gang Wen, “Tensor-product state approach to spin-                             breaking in correlated wave functions,”Phys. Rev. B                93,
+      1                                                                                 125127 (2016).
+      2 squareJ1−J2 antiferromagnetic heisenberg model: Ev-
+     idence for deconﬁned quantum criticality,”Phys. Rev. B                       [73]L. Tagliacozzo, Thiago. R. de Oliveira, S. Iblisdir,   and
+     94, 075143 (2016).                                                                 J. I. Latorre, “Scaling of entanglement support for matrix
+[57]Philippe  Corboz,  “Variational  optimization  with  inﬁ-                           product states,”Phys. Rev. B           78, 024410 (2008).
+                                                                                                                                                              10
+
+[74]Frank Pollmann, Subroto Mukerjee, Ari M. Turner,  and
+     Joel  E.  Moore,  “Theory  of  ﬁnite-entanglement  scaling
+     at one-dimensional quantum critical points,”Phys. Rev.
+     Lett. 102, 255701 (2009).
+[75]B. Pirvu,  G. Vidal,  F. Verstraete,   and L. Tagliacozzo,
+     “Matrix  product  states  for  critical  spin  chains:  Finite-
+     size versus ﬁnite-entanglement scaling,”Phys. Rev. B            86,
+     075117 (2012).
+[76]Chen Liu, Ling Wang, Anders W. Sandvik, Yu-Cheng Su,
+     and Ying-Jer Kao, “Symmetry breaking and criticality in
+     tensor-product states,”Phys. Rev. B           82, 060410 (2010).
+[77]F.  Verstraete,  M.  Wolf,  David  P´erez-Garc´ıa,   and  J.  I.
+     Cirac, “Criticality, the Area Law, and the Computational
+     Power of Projected Entangled Pair States,”Physical Re-
+     view Letters 96, 220601 (2006).
+[78]Didier Poilblanc and Matthieu Mambrini,“Supplemen-
+     tal   material   :     Classiﬁcation   of   all   SU(2)-invariant
+     S=1/2 D=7  tensors  and  expressions  of  all  30  A1  D=7
+     tensors (zip ﬁle).”.
+[79]William H. Press, Saul A. Teukolsky, William P. Vetter-
+     ling,   and Brian P. Flannery,  Numerical  Recipes  (Cam-
+     bridge University Press, 2007).
+[80]T. Nishino,  K. Okunishi,   and M. Kikuchi, “Numerical
+     renormalization group at criticality,”Physics Letters A
+     213, 69 – 72 (1996).
+[81]N.  D.  Mermin  and  H.  Wagner,  “Absence  of  ferromag-
+     netism or antiferromagnetism in one- or two-dimensional
+     isotropic heisenberg models,”Phys. Rev. Lett.         17, 1133–
+     1136 (1966).
+[82]Anders W. Sandvik and R. Moessner, “Correlations and
+     conﬁnement  in  nonplanar  two-dimensional  dimer  mod-
+     els,”Phys. Rev. B       73, 144504 (2006).
+[83]Jie  Lou,  Anders  W.  Sandvik,   and  Naoki  Kawashima,
+     “Antiferromagnetic  to  valence-bond-solid  transitions  in
+     two-dimensional  SU(N)  heisenberg  models  with  multi-
+     spin interactions,”Phys. Rev. B                 80, 180414 (2009).
+                                                                                                                                                 11
+
+Appendix A: Scaling of the D = 7 variational energy                          ﬁts)  is  consistent  with  vanishing mstag  when χ → ∞.
+            vs inverse environment dimension                                 Full SU(2) invariance is recovered in this case.
+
+  We report in Fig.8(a-c) the variational energies of the
+V  =  12⊕ 12⊕ 12⊕ 0 PEPS ansatz for theJ1−J2 model at
+J2 = 0 (unfrustrated case), J2 = 0.5 and J2 = 0.55.  The
+parameters of the PEPS are optimized with an environ-
+ment dimension χopt =D2 = 49, independently for each
+value ofJ2. ForJ2 = 0.5 we also carried out the optimiza-
+tion with χopt  = 2D2  = 98,  providing a slightly better
+energy.  The environment dimension χ>χopt is then in-
+creased, keeping the PEPS tensor ﬁxed, and the energy
+is extrapolated linearly with 1/χ.  At J2 = 0.5, an excel-
+lent agreement is found with extrapolation from D = 9
+PEPS cluster update [56].  For   J2  = 0 and J2  = 0.55 a
+less good agreement is found with QMC [5,6] and   D = 9
+PEPS cluster update [56], respectively (see text for ex-
+planation).
+
+
+
+
+                                                                             FIG. 9.  [Color online] (a) D = 7 iPEPS staggered magneti-
+                                                                             zation of the J1−J2  model at J2 = 0 (a), J2 = 0.5 (b) and
+                                                                             J2 = 0.55, versus environment dimensionχ. χ→∞ extrapo-
+                                                                             lations are based on power-law ﬁts.  The exact (QMC) value
+                                                                             of mstag [5,6] at   J2 = 0 is shown.
+
+
+
+
+
+                                                                                Appendix C: Extracting the correlation lengths
+                                                                                     ξD(χ) from the long distance correlations
+
+                                                                               In order to extract the correlation lengths associated to
+                                                                             the various correlation functionsCλ(d) (λ = S, D) deﬁned
+                                                                             in the paper in Eqs. (1), (2) and (3), we have computed
+                                                                             the long-distance correlations using the transfer matrix
+FIG.  8.   [Color  online]  (a) D  =  7  iPEPS  variational  ener-           methods sketched in Fig.2.  Due to a ﬁnite gap in the
+gies  of  the J1−J2  model  at J2  =  0  (a), J2  =  0.5  (b)  and           relevant transfer matrices for all ﬁnite dimensionsD and
+J2  = 0.55,  versus the inverse of the environment dimension                 χ, one expects an exponential decay of all correlations,
+χ.  Full (open) symbols correspond to fully optimized (ﬁxed)                                  Cλ(d)∼C0 exp (−d/ξD(χ)),
+tensor ans¨atze (see text). χ→∞ linear extrapolations are
+performed using only the last data points.  Comparisons with                 at suﬃciently large distanced (typicallyd>ξD(χ)).  Let
+QMC [5,6] and       ﬁnite size D = 9 PEPS extrapolations (with               us  summarize  the  procedure  :   First,  the  local  tensors
+error bars) [56] are shown.                                                  for D = 3, 5 and 7 are obtained by a full CG optimiza-
+                                                                             tion  (for J2  =  0.5)  using  a  given  environment  dimen-
+                                                                             sion χopt  =  108,  100  and  49,  respectively.   The  corre-
+                                                                             lations  in  these  ﬁxed  PEPS  are  then  computed  for  in-
+                                                                             creasing  values  of  the  environment  dimension χ  in  two
+      Appendix B: Scaling of the D = 7 staggered                             steps  :  (i)  For  every  choice  of χ≥ χopt,  the  new  con-
+  magnetization vs inverse environment dimension                             verged  CTM C  and  edge  tensor T  are  computed  (by
+                                                                             the  iterative  renormalization  scheme)  and,  ﬁnally,  (ii)
+  We report in Fig.9(a-c) the spurious staggered mag-                        used  to  compute  the  correlation  functions  in  the  setup
+netization of theV  =  12⊕ 12⊕ 12⊕ 0 PEPS ansatz for the                     shown in Fig.2(a-c).  Results are displayed using semi-
+J1−J2  model at J2  = 0 (unfrustrated case), J2  = 0.5                       logarithmic  scales  in  Figs.10(a),11(a)  and12(a).   By
+and J2  = 0.55 (optimized using χopt  = D2  = 49).  The                      ﬁtting  the  asymptotic  linear  behaviors  of  the  data  ac-
+procedure  is  the  same  as  in  AppendixAand  the  data                    cording to lnCλ(d) =−(1/ξ)d+c0, one straightforwardly
+are plotted vsχ.  For allJ2 values, the scaling (algebraic                   gets the correlation lengths ξ from the slopes−1/ξ.
+                                                                                                                                                      12
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 10.  [Color online] (a) Spin-spin correlation versus dis-                 FIG. 11.  [Color online] (a) Transverse dimer-dimer correla-
+tance  for  (ﬁxed) D  =  3  , D  =  5  and D  =  7  tensors  and               tion  versus  distance  for D  =  3  , D  =  5  and D  =  7  and
+several dimensionχ of the environment (semi-log scale).  The                   several values of χ (semi-log scale).  Tensors are the same as
+tensors  are  obtained  from  a  full  CG  optimization  using  en-            in Fig.10.  Correlation lengths extracted from linear ﬁts of
+vironment  dimensions χopt  =  108, 100  and  49,  respectively.               the asymptotic large-distance behaviors are shown in (b) and
+Correlation  length  extracted  from  linear  ﬁts  of  the  asymp-             (c) versus χ.
+totic large-distance behaviors are shown in (b) versus χ.
+
+
+
+   The  scaling  of  the  correlation  lengths ξD  with χ  are
+shown  in  Figs.10(b),11(b,c)  and12(b,c).   For             D  =  3
+and D  = 5,  one observes a clear saturation of the spin
+correlation lengths ξ3 and ξ5 to rather small values (less
+than 2 lattice spacings) while the dimer correlation length
+scales  linearly  with χ  suggesting  that ξD →∞  in  the
+limit χ→∞, for which the calculation becomes exact.
+Note that the (extrapolated) spin correlation length in-
+creases  with D  while  the  divergence  of  the  dimer  cor-
+relation  length  becomes  weaker.   For D  =  7,  one  has
+to  consider  the  connected  part  of  the  spin-spin  correla-
+tion, subtracting oﬀ the contribution from the spurious
+staggered spin density background.  The spin correlation
+length  no  longer  saturates  but  rather  increases  linearly
+with  the  environment  dimension χ.   This  strongly  sug-
+gests thatξ7 diverges in the limitχ→∞, that is consis-
+tent with a power-law decay of the correlation function.                       FIG. 12.  [Color online] (a) Longitudinal dimer-dimer corre-
+We believe our numerical results also support the diver-                       lation  versus  distance  for D  =  3  , D  =  5  and D  =  7  and
+gence  of  both  dimer-dimer  correlation  lengths,  as  well.                 several values of χ (semi-log scale).  Tensors are the same as
+Note however that, although the transverse and longitu-                        in Fig.10.  Correlation lengths extracted from linear ﬁts of
+dinal dimer-dimer correlation lengths seem to match for                        the asymptotic large-distance behaviors are shown in (b) and
+D = 3 and D = 5, they deviate substantially for D = 7,                         (c) versus χ.
+which may be related to the non-vanishing of the spin-
+spin correlation in that case.
+
+                                                                               mensional transfer matrix of the one-dimensional tensor
+    Appendix D: Comparison between correlation                                 network structures arising in Fig.4. It would be the same
+                 functions in the D = 7 PEPS                                   transfer  matrix  for  spin-spin  and  (longitudinal)  dimer-
+                                                                               dimer correlation function,  but the diﬀerence would be
+   In principle, correlation lengths can also be extracted                     how the corresponding virtual eigenvectors of these eigen-
+directly from the low-energy eigenvalues of the zero di-                       values  transform  under  the  symmetry.    In  a  perfectly
+                                                                                                                                                      13
+
+SU(2)-symmetric state giving rise to a SU(2)-symmetric                         where n  is  a  unit  vector  along mstag, S‖i   = Si· n  and
+environment (as it occurs for D = 3 and D = 5), diﬀer-                         S⊥i   = Si−(Si·n) n.  The spin correlation function can be
+ent selection rules for the singlet (dimer) and the triplet                    then split into its longitudinal and transverse components
+(spin) channels lead to separate blocks of the transfer ma-                    as Cs(d) =C‖s (d) +C⊥s  (d) with,
+trix and, hence, to diﬀerent correlation lengths, in agree-                                                                     ⟩
+ment with our ﬁndings.  However, forD = 7 spontaneous                                               C‖s (d) =⟨Si‖· S‖i+dex       0,                  (D2)
+SU(2)  symmetry  breaking  occurs  and  the  environment                                           C⊥s  (d) =⟨Si⊥· S⊥i+dex⟩
+acquires some (staggered) magnetization mstag.  We be-                                                                            0.                 (D3)
+lieve spin-rotational invariance (U(1) symmetry) is still                      For a true singlet wave function (for which mstag  = 0),
+preserved around the direction of the staggered magneti-                       whatever  the  choice  of  the  vector n,  on  gets C⊥s  (d)  =
+zation.  The latter can be pointing in any (arbitrary) di-                     2C‖s (d).  As shown in Fig.13(a) this is also true for the
+rection in the (x,z) plane making diﬃcult the symmetry                         D  =  7  PEPS,  at  short  distance  only  (in  semi-log  scale
+analysis of the zero dimensional transfer matrix arising                       the  two  curves  are  just  shifted  by  ln 2).   At  longer  dis-
+in Fig.4.  Analysis of the correlation functions given e.g.                    tance, however, the longitudinal and transverse spin cor-
+by Eqs.1,2or3is more straightforward.                                          relations show diﬀerent exponential decays.  As shown in
+   At this point, it is not clear whether the long distance                    Fig.13(b) the correlation length of the longitudinal corre-
+spin  correlation  described  in  the  text  is  an  artifact  of              lations is much shorter than the one of the transverse cor-
+the symmetry breaking that i) may lead to a mixture of                         relations.  However, both seem to diverge with increasing
+(diverging) singlet and (short-range) triplet correlations                     χ, suggesting that both correlators are critical, possibly
+or  ii)  may  lead  to  ”Goldstone  critical  behavior”  of  the               power-law, in the χ→∞ limit.  This is diﬀerent from a
+transverse spin correlation function.  We give arguments                       ”Golstone mechanism” for which the longitudinal corre-
+below that none of the above applies and argue that the                        lations remain short-range.  Finally, we compare the two
+critical  behavior  of  the  spin  correlation  function  is  an               spin correlation lengths to the (longitudinal) dimer cor-
+intrinsic feature of the D = 7 PEPS spin liquid.                               relation length.  Fig.13(b) shows that none of the three
+                                                                               (diverging) correlation length match, suggesting that the
+                                                                               (supposedly) critical behavior of the spin-spin correlation
+                                                                               is not induced by the critical behavior of the dimer cor-
+                                                                               relation and is an intrinsic property of the D = 7 PEPS.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 13.  [Color online] (a) Longitudinal and transverse spin
+correlations  versus  distance  in  the  SU(2)-symmetry  broken
+D = 7 PEPS, for several values ofχ (semi-log scale).  Tensors
+are the same as in Fig.10.  (b) Correlation lengths extracted
+from linear ﬁts of the large-distance behaviors are shown ver-
+sus χ and compared to the (longitudinal) dimer correlations.
+Note  that,  eventually,  beyond  some  large  cross-over  length
+scale (which increases with χ), the decay of the longitudinal
+correlation  function  is  governed  by  the  asymptotic  (larger)
+correlation length of the transverse correlation function.
+
+
+   For this purpose, we decompose the local spin operator
+into its longitudinal and transverse spin components,
+
+                          Si =S‖i n + S⊥i ,                        (D1)

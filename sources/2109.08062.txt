@@ -1,0 +1,856 @@
+ Toward Practical Quantum Embedding Simulation of Realistic Chemical Systems on
+                                               Near-term Quantum Computers
+
+                        Weitang  Li,1, 2  Zigeng Huang,1  Changsu  Cao,1  Yifei  Huang,1  Zhigang Shuai,2
+                               Xiaoming  Sun,3, 4  Jinzhao  Sun,5  Xiao  Yuan,6  and  Dingshun  Lv1,∗
+               1ByteDance  Inc,  Zhonghang  Plaza,  No.  43,  North  3rd  Ring  West  Road,  Haidian  District,  Beijing.
+                               2Department  of  Chemistry,  Tsinghua  University,  Beijing  100084,  China
+                                   3Institute  of  Computing  Technology,  Chinese  Academy  of  Sciences
+                                                4University  of  Chinese  Academy  of  Sciences
+                                 5Clarendon  Laboratory,  University  of  Oxford,  Oxford  OX1  3PU,  UK
+                      6Center  on  Frontiers  of  Computing  Studies,  Peking  University,  Beijing  100871,  China
+                                                          (Dated:  September 17, 2021)
+                   Quantum computing has recently exhibited great potentials in predicting chemical properties for
+                various  applications  in  drug  discovery,  material  design,  and  catalyst  optimization.   Progress  has
+                been made in simulating small molecules, such as LiH and hydrogen chains of up to 12 qubits, by
+                using  quantum  algorithms  such  as  variational  quantum  eigensolver  (VQE).  Yet,  originating  from
+                limitations of the size and the ﬁdelity of near-term quantum hardware, how to accurately simulate
+                large realistic molecules remains a challenge.  Here, integrating an adaptive energy sorting strategy
+                and a classical computational method, the density matrix embedding theory, which eﬀectively ﬁnds
+                a shallower quantum circuit and reduces the problem size,  respectively,  we show a means  to cir-
+                cumvent the limitations and demonstrate the potential toward solving real chemical problems.  We
+                numerically test the method for the hydrogenation reaction of C6H8 and the equilibrium geometry of
+                the C18 molecule, with basis sets up to cc-pVDZ (at most 144 qubits).  The simulation results show
+                accuracies comparable to those of advanced quantum chemistry methods such as coupled-cluster or
+                even full conﬁguration interaction, while the number of qubits required is reduced by an order of
+                magnitude (from 144 qubits to 16 qubits for the C18 molecule) compared to conventional VQE. Our
+                work implies the possibility of solving industrial chemical problems on near-term quantum devices.
+
+
+                     I.    INTRODUCTION                                       qubits,  whether  VQE  with  NISQ  hardware  is  capable
+                                                                              of solving any practically meaningful chemistry problem
+  Various  methods  based  on  the  wave  function  theory,                   remains  open.   The  main  challenge  owes  to  limitations
+from the primary mean-ﬁeld Hartree-Fock to high accu-                         on the size (the number of qubits) and the ﬁdelity (the
+racy coupled-cluster singles-and-doubles and full conﬁgu-                     simulation accuracy) of NISQ hardware [12,17,18,21].
+ration interaction methods, have been developed to sim-                       Speciﬁcally, it is yet hard to scale up the hardware size
+ulate the many-electron molecular systems [1,2].  How-                        while maintaining or even increasing the gate ﬁdelity. Ex-
+ever, owing to the exponential wall [3], the exact treat-                     perimentally, when we directly implement VQE on more
+ment  of  those  systems  with  more  than  hundreds  of  or-                 than  hundreds  of  qubits,  the  number  of  gates  needed
+bitals  remains  intractable  for  classical  computers,  hin-                might become too large so that errors would accumulate
+dering  further  investigations  on  large  realistic  chemical               drastically and error mitigation would require too many
+systems.  Quantum computing is believed to be a promis-                       measurements to reach the desired chemical accuracy.
+ing approach to overcome the exponential wall in quan-                           Adaptive and hybrid classical-quantum computational
+tum  chemistry  simulation  [4–6],  which  may  potentially                   methods provide more economical ways to potentially by-
+boost  relevant  ﬁelds  such  as  material  design  and  drug                 pass the conundrum.  On the one hand,  adaptive VQE
+discovery.  Despite the great potential, fault-tolerant sim-                  algorithms [28–30] can greatly reduce the circuit depth
+ulation of realistic molecules is still far beyond the cur-                   hence alleviate the limitation on the gate ﬁdelity.  On the
+rent  reach  [7–11].    In  the  present  noisy  intermediate-                other hand, noticing the fact that most quantum many-
+scale quantum (NISQ) era [12], the variational quantum                        body  systems  have  mixed  strong  and  weak  correlation,
+eigensolver (VQE), as one of the most popular quantum-                        we only need to solve the strongly correlated degrees of
+classical algorithms [4,13–27], has been exploited to ex-                     freedom using quantum computing and calculate the re-
+perimentally  study  molecules  from  H2  (2  qubits)  [14],                  maining part at a mean-ﬁeld level using classical compu-
+BeH2  (6  qubits)  [15],  H      2O  (8  qubits)  [26],  to  H      12  (12   tational  method.   Along  this  line,  several  hybrid  meth-
+qubits) [16].  Meanwhile, the largest scale numerical sim-                    ods have been proposed by exploiting diﬀerent classical
+ulation is C2H4 (28 qubits) [27].                                             methods [31–33], such as density matrix embedding the-
+  However,  realistic  chemical  systems  with  an  appro-                    ory [34–37], dynamical mean ﬁeld theory [38–40], tensor
+priate basis generally involve hundreds or thousands of                       network [23,41], and perturbation theory [42].  Density
+                                                                              matrix  embedding  is  one  of  the  representative  embed-
+                                                                              ding  methods  that  have  been  theoretically  and  experi-
+∗ lvdingshun@bytedance.com
+                                                                              mentally developed in several works [6,34–37,43–50], yet
+                                                                                                                                                    2
+
+the practical realization toward realistic chemical systems                  by |Ψ⟩  = ∑i,j Ψij|Ai⟩|Bj⟩  in  a  Hilbert  space  of  di-
+remains a signiﬁcant technical challenge.                                    mension LA×LB.    However,  this  can  be  largely  re-
+  In this work, we integrate the adaptive energy sorting                     duced by considering the entanglement between two sub-
+strategy [51] and density matrix embedding theroy [34–                       systems.   More  speciﬁcally,  the  quantum  state|Ψ⟩  can
+37,45], and provide a systematic way with multiscale de-                     be  decomposed  into  the  rotated  basis  of  subsystems  as
+scriptions of quantum systems toward practical quantum                       |Ψ⟩ = ∑LAα λα| ˜Aα⟩| ˜Bα⟩,  where the states| ˜Bα⟩ can be
+simulation of realistic molecules.  We numerically study                     regarded  as  the  bath  states.   After  the  decomposition
+chemical  systems  with  strong  electron-electron  correla-                 we  indeed  split  the  environment  into  at  most LA  bath
+tion  at  speciﬁc  geometries,  including  the  homogeneous                  states  that  are  entangled  with  the  fragment  and  the
+stretching  of  H10  chain,  the  reaction  energy  proﬁle  for              purely  disentangled  ones.   We  could  thus  construct  the
+the  hydrogenation  of  C6H8  with  H2  and  the  potential                  embedding Hamiltonian by projecting the full Hamilto-
+energy curve of the C18 molecule [52].  While our method                     nian  ˆH⊂H into the space spanned by the basis of frag-
+only  uses  a  smaller  number  qubits  (from  144  qubits  to               ment and bath as  ˆHemb =  ˆP ˆH ˆP with the projector  ˆP de-
+16 qubits for the C18  molecule) with a shallower quan-                      ﬁned as  ˆP  =∑αβ| ˜Aα ˜Bβ⟩⟨ ˜Aα ˜Bβ|. We note that the em-
+tum circuit, it reaches high accuracy which is comparable                    bedding Hamiltonian can be represented in the rotated
+to coupled cluster or even full conﬁguration interaction                     spin-orbitals p,q,r,s  with  renormalized  coeﬃcients  ˜dp,q
+calculations.  Our work reveals the possibility of study-                    and ˜hp,q,r,s (See AppendixB 2), and admits the second-
+ing  realistic  chemical  processes  on  near-term  quantum                  quantized form as that in Eq. (1).
+devices.                                                                        We can ﬁnd that if|Ψ⟩ is the ground state of a Hamil-
+                                                                             tonian  ˆH, it must also be the ground state of  ˆHemb.  This
+                                                                             indicates that the solution of a small embedded system
+                     II.    FRAMEWORK                                        is  the  exact  equivalent  to  that  of  the  full  system  [36],
+                                                                             with the dimension of the embedded system reduced to
+  The   generic   Hamiltonian   of   a   quantum   chemical                  LA×LA.  In principle, the construction of  ˆP requires the
+system  under  Born-Oppenheimer  approximation  [4]  in                      exact ground state of the full system|Ψ⟩, which makes it
+second-quantized form can be expressed as                                    unrealistic from theory.  However, since we are interested
+                                                                             in  the  ground  state  property,  (for  instance,  the  energy,
+            ˆH =Enuc +∑          ˆDkl + ∑        ˆVklmn,              (1)    which is a local density), we can consider to match the
+                            k,l          k,l,m,n                             density or density matrix of the embedding Hamiltonian
+                                                                             and the full Hamiltonian at a self-consistency level.  More
+where Enuc is the scalar nuclear repulsion energy,  ˆDkl =                   speciﬁcally, we consider a set of coupled eigenvalue equa-
+dklˆa†                                                                       tions
+     kˆal  and  ˆVklmn  =  12hklmnˆa†kˆa†l ˆamˆan  are the one and
+two-body interaction operator, respectively, ˆap (ˆa†p) is the                         ˆHmf|Φ⟩ =Emf|Φ⟩,   ˆHemb|Ψ⟩ =Eemb|Ψ⟩,      (2)
+fermionic annihilation (creation) operator to the pth or-
+bital, and{dkl} and{hklmn} are the corresponding one-                        which describe a low-level mean-ﬁeld system and a high-
+and  two-electron  integrals  calculated  by  classical  com-                level interacting embedding system,  respectively.  Here,
+puters,  respectively.   Here,  we  denote  the  spin-orbitals               the mean-ﬁeld Hamiltonian can be constructed provided
+of the molecule by k,l,m,n.  To ﬁnd a ground state of                        the  correlation  potential   ˆC  as   ˆHmf   = ∑kl  ˆDkl  +  ˆC,
+the Hamiltonian in Eq. (1),  variational quantum eigen-                      and  we  can  eﬃciently  obtain  the  low-level  wavefunc-
+solvers  (VQE)  can  be  used  in  this  task  [4, 17].    The               tion|Φ⟩ and hence the one-body reduced density matrix
+key  idea  is  that  the  parametrized  quantum  state  Ψ(⃗θ)                1Dpq  =⟨ˆa†pˆaq⟩.   Note  that  the  embedding  Hamiltonian
+is prepared and measured on a quantum computer, while                        can  be  constructed  by  the  bath  states,  which  is  deter-
+the  parameters  are  updated  by  a  classical  optimizer  in               mined from|Φ⟩.  Therefore, the correlation potential  ˆC
+a classical computer.  The ground state can be found by                      enters into the interacting theory from the projection  ˆP .
+minimizing  the  total  energy  with  respect  to  the  varia-               Given the solution of the eigenvalue equations in Eq. (2),
+tional parameters ⃗θ,  following the variational principle,                  we can also obtain the reduced density matrix of the em-
+E = min⃗θ⟨Ψ(⃗θ)| ˆH|Ψ(⃗θ)⟩.                                                  bedded system.  At a self-consistency level, we can match
+  The  above  quantum  algorithm  entails  the  number  of                   the reduced density matrices of the multilevel systems by
+qubits no smaller than the system size, making it inac-                      adjusting  the  correlation  potential  ˆC  in  the  mean-ﬁeld
+cessible  to  the  large  realistic  molecular  systems.   Here,             Hamiltonian  ˆHmf, and we obtain a guess for the ground
+we  introduce  the  quantum  embedding  approach  to  re-                    state solution at convergence.
+duce the required quantum resources, originally proposed                        Next, we discuss how to get the solution of the high-
+in  Ref.  [34].    We  consider  to  divide  the  total  Hilbert             level embedding Hamiltonian using variational quantum
+spaceH  of  the  quantum  system  into  two  subsystems,                     quantum eigensolvers.  The key ingredient in VQE is to
+the fragment A with LA  bases{|Ai⟩} and environment                          design  a  proper  circuit  ansatz  to  approximate  the  un-
+B  with LB  bases{|Bj⟩},  respectively.   The  full  quan-                   known ground state of the chemical system.  Here, we use
+tum state in the bases of subsystems can be represented                      the unitary coupled-cluster (UCC) ansatz [53–55], which
+                                                                                                                                                  3
+
+eﬀectively  considers  the  excitations  and  de-excitations                can now be written as
+above a reference state.  The UCC ansatz is deﬁned as                           L (µglobal) =
+|Ψ⟩ = exp ( ˆT−  ˆT†)|Ψ0⟩, where|Ψ0⟩ is chosen as Hartree-                        (∑                                                   )2
+Fock ground state represented in the basis of the embed-                                   LA∑
+ded system,  and  ˆT  is the cluster operator.  The cluster                                     1Dfrag,A                                   ,     (3)
+                                                                                                   rr      (µglobal) +Nmf−Nocc
+operator truncated at single- and double-excitations has                              A  r∈ΩA
+the form                                                                                            ∑
+                                                                            where Nmf  = ∑A            r∈ΩAmf 1Dmfrr   is  the  number  of  elec-
+          ˆT (⃗θ) = ∑     θpr ˆTpr + ∑         θpqrs ˆTpqrs,                trons in the inactive orbitals obtained at the mean-ﬁeld
+
+                   p∈virr∈occ        p>q,r>s:                               level, termed as the single-shot embedding [36].  We note
+                                      p,q∈virr,s∈occ
+                                                                            that  1Dmfrr  is irrelevant to the self-consistency condition
+                                                                            for  DMET,  and  thus Nmf  is  not  a  function  of µglobal.
+where the one- and two-body terms are deﬁned as  ˆTpr =                     This feature distinguishes the the approach from simply
+ˆa†pˆar  and  ˆTpqrs  = ˆa†pˆa†qˆarˆas, respectively.  Then, we can         adopting an active space high-level solver.  More details
+get the high-level wavefunction by optimizing the energy                    can be found in AppendixB 3.
+of  the  embedded  system, E  =  minθ⟨Ψ(⃗θ)| ˆHemb|Ψ(⃗θ)⟩,                     For  the  ESVQE  part,  an  eﬃcient  ansatz  for  each
+and  thus  can  obtain  the  reduced  density  matrices  1D.                of   the   fragment   is   constructed   by   selecting   domi-
+By matching the reduced density matrices with those of                      nant  excitation  operators  in  the  operator  pool O   =
+the mean-ﬁeld system, this forms a self-consistency loop                    { ˆTpr, ˆTpqrs}.     Here,   the  importance  of  the  operator
+until convergence.                                                          ˆTi ∈ O   is  evaluated  by  the  energy  diﬀerence  be-
+                                                                            tween  the  reference  state  as  ∆Ei   = Ei− Eref  with
+                                                                            Ei = minθi⟨Ψref|e−θi( ˆTi− ˆT †i ) ˆHeθi( ˆTi− ˆT †i )|Ψref⟩ andEref =
+                 III.    IMPLEMENTATION                                     ⟨Ψref| ˆH|Ψref⟩.  The operators with contributions above a
+                                                                            threshold |∆Ei| > ε  are  picked  out  and  used  to  per-
+                                                                            form  the  VQE  optimization.   Extra  ﬁne-tuning  can  be
+  Here,  we discuss the implementation of the quantum                       performed  by  iteratively  adding  more  operators  to  the
+embedding theory in practice.  In this work, we employ                      ansatz until the energy diﬀerence E(k−1)−E(k) between
+the  energy  sorting  strategy  (ES)  proposed  in  Ref.  [51]              the (k− 1)th and thekth iteration is smaller than a cer-
+to  select  only  the  dominant  excitations  in  the  original             tain convergence criterion.  In this work we skip this step
+operator  pool  and  construct  a  compact  quantum  cir-                   for simplicity.  The overall procedure eﬀectively reduces
+cuit in VQE procedures.  An overall schematic ﬂowchart                      the resource requirements for the quantum devices.
+for DMET-ESVQE, including both the DMET algorithm                              In the DMET-ESVQE scheme,  the number of qubits
+and the ESVQE solver,  is presented in Fig.1.  A com-                       for the quantum solver is determined by the maximum
+plex chemical system is ﬁrst decomposed into fragments                      number  of  orbitals  in  each  of  the  fragment.   Suppose
+by DMET in a bootstrap manner and each fragment is                          in  fragment A  there  are LA  spin  orbitals  and  accord-
+solved by ESVQE to obtain the reduced density matrices.                     ingly there areLA spin orbitals for the bath, then under
+The DMET iteration is carried out on classical computers                    the  fermion-to-qubit  mapping  (such  as  Jordan-Wigner
+indicated by the green box.                                                 transformation)  2LA  qubits  are  required  for  the  quan-
+  In practical implementation for molecular systems, in-                    tum solver.
+stead of partitioning the fragment in terms of the atoms,
+we determine the fragment partition based on the basis of
+atomic orbitals, such that coupling of the atomic orbitals                             IV.    RESULTS AND DISCUSSION
+could be captured in a more natural way.  Once the parti-
+tion is determined, the set of single-particle basis for frag-                 To benchmark our algorithm, we ﬁrst show the simu-
+ment A, ΩA ={|φAi⟩}, is often chosen as ΩA =⋃j ΩAj ,                        lated potential energy curve for the homogeneous stretch-
+where  ΩAj   is  the  set  of  basis  located  on  the jth  atom            ing of a hydrogen chain composed of 10 atoms in Fig.2,
+of  fragment A.   However,  such  straight-forward  scheme                  which  is  widely  used  as  a  benchmark  platform  for  ad-
+is ineﬃcient for NISQ devices especially when large ba-                     vanced many-body computation methods [56–58].  Clas-
+sis set is incorporated.  Here, we use a reduced basis set                  sical quantum chemistry calculations are performed with
+ΩA =⋃j ΩAj\ΩAmf, where ΩAmf is a set of inactive orbitals                   the PySCF package [59] (the same hereinafter unless oth-
+treated at mean-ﬁeld level and excluded from the DMET                       erwise  stated).   In  our  DMET-ESVQE  simulation,  we
+iteration, and ΩAmf could be an empty set.  The resulting                   consider each hydrogen atom as a fragment.  With both
+ΩA can eﬀectively capture the entanglement between the                      STO-3G  and  6-31G  basis  set,  DMET-ESVQE  is  in  ex-
+orbitals  and  is  more  compact  for  the  VQE  procedure.                 cellent agreement with FCI result.  The coupled-cluster
+During  the  DMET  optimization,  we  introduce  a  global                  singles and doubles (CCSD) method performs well near
+chemical potentialµglobal to preserve the total number of                   equilibrium bond distance;  however,  in the dissociation
+electrons Nocc,  and the DMET cost functionL(µglobal)                       limit  (bond  distance >  1.7  ˚A)  its  calculation  fails  to
+                                                                                                                                                   4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                             FIG. 3.     The potential energy curve for the hydrogenation
+                                                                             reaction of C6H8  with H2.  (a) A schematic view for the hy-
+FIG. 1.  The workﬂow for the DMET-ESVQE method.  The                         drogenation  reaction  of  C6H8  with  H2.   Each  atom  in  the
+chemical  system  is  ﬁrst  decomposed  into  fragments.   Then              magenta  box  is  considered  as  a  single  fragment.   (b)  Com-
+the eﬀective embedding HamiltonianHemb(µglobal) in DMET                      parison  of  the  energies  obtained  with  RHF,  B3LYP,  CCSD
+iteration  is  solved  by  ESVQE.  The  ESVQE  module  utilizes              and DMET-ESVQE along the IRC of the reaction.  The rela-
+quantum devices in the blue box to prepare quantum states                    tive energy Erel isE −ETS whereETS is the transition state
+and measure physical observables.  Both DMET iteration and                   energy.  Note that ETS is diﬀerent for diﬀerent methods.
+ESVQE parameter optimization are carried out on a classical
+computer, indicated by green boxes.
+                                                                                Next, we study the energy proﬁle for the addition re-
+                                                                             action  between  C6H8  and  H2  in  gas  phase,  which  is  a
+                                                                             simpliﬁed model for the addition of hydrogen to conju-
+                                                                             gated hydrocarbons, an essential step for many organic
+                                                                             synthesis  routes  [60–62].   A  schematic  diagram  of  the
+                                                                             addition reaction is depicted in Fig.3(a).  A large frac-
+                                                                             tion of the molecule is involved in conjugated π  bonds,
+                                                                             which  poses  a  challenge  for  quantum  embedding  theo-
+                                                                             ries.  Besides, the transition state, which is deﬁned as the
+                                                                             ﬁrst order saddle point in the potential energy surface,
+                                                                             is known to be diﬃcult for electronic structure methods.
+FIG. 2.  DMET-ESVQE simulated homogeneous stretching of                      In DMET-ESVQE simulation, each atom in the magenta
+a evenly-spaced hydrogen chain composed of 10 atoms in (a)                   box is considered as a single fragment with the 1s orbitals
+STO-3G and (b) 6-31G basis set, in comparison with RHF,                      for carbon atoms frozen.  The transition state and the in-
+CCSD and FCI results.  The MRCI+Q+F12@CBS results in                         trinsic  reaction  coordinates  (IRC)  [63]  for  the  reaction
+both panels can be considered as the exact reference in the                  are determined with hybrid DFT functional B3LYP un-
+complete basis set (CBS) limit [57]. For the STO-3G basis set,               der STO-3G basis set using the Gaussian 09 package [64].
+we  also  show  the  results  obtained  by  conventional  ESVQE.             In Fig.3(b), we plot the relative energy    Erel =E−ETS
+The grey horizontal line indicates the exact dissociation limit              along  with  the  IRC  where ETS  is  the  transition  state
+composed of non-interacting hydrogen atoms.
+                                                                             energy.    The  absolute  value  of ETS  can  be  found  in
+                                                                             the  AppendixC 1.   In  agreement  with  common  quan-
+converge  [57].   For  STO-3G  basis  set,  conventional  ES-                tum chemistry perception, it is observed that restricted
+VQE with 20 qubits is performed for a limited number                         Hartree-Fock (RHF) overestimates the reaction barrier,
+of bond distances due to the prohibitive computational                       while  B3LYP  (DFT)  underestimates  the  reaction  bar-
+cost.   It  is  found  that  in  the  dissociation  limit  DMET-             rier.   On  the  other  hand,  the  energy  proﬁle  generated
+ESVQE is more accurate than conventional ESVQE de-                           by DMET-ESVQE is in remarkable agreement with the
+spite the drastic reduction of the number of qubits.  This                   highly accurate and time-consuming CCSD method.  We
+seemingly surprising outcome, along with a detailed anal-                    note that using basis set larger than STO-3G is essential
+ysis of the errors, are discussed in AppendixC 2.  To eval-                  for a more realistic description of the reaction.
+uate the error introduced by the limited basis set STO-                         The last system studied is the C18  molecule,  a novel
+3G, we include results from the MRCI+Q+F12 method                            carbon allotrope with many potential applications such
+in  the  complete  basis  set  (CBS)  limit  [57],  which  can               as  molecular  devices  due  to  its  exotic  electronic  struc-
+be considered as the ground truth for the potential en-                      ture [65–68].  Before its experimental identiﬁcation [52],
+ergy curve of H10,  By comparing Fig.2(a) and (b),  we                       the equilibrium geometry of the molecule is under heated
+ﬁnd that using larger basis set brings the potential en-                     debate:  DFT and perturbation theory (MP2) often con-
+ergy curve produced by DMET-ESVQE much closer to                             cludeD18h cumulenic structure, yet high-level CCSD cal-
+the MRCI+Q+F12@CBS reference curve and the exact                             culations indicate that bond-length and bond-angle alter-
+dissociation limit.                                                          nated polyynic structure is more energetically favoured
+                                                                                                                                                 5
+
+                                                                           dom  optimization  at  the  B3LYP  level  yields  cumulenic
+                                                                           structure [68–70], we believe the slight advantage of the
+                                                                           polyynic structure shown in Fig.4(b) is an artifact of the
+                                                                           ﬁxedR. In DMET-ESVQE simulation, we treat each car-
+                                                                           bon atom as a fragment with 1s orbital frozen.  Unlike
+                                                                           UHF  and  B3LYP,  DMET-ESVQE  correctly  reproduces
+                                                                           the polyynic structure.  We note that solving the ground
+                                                                           state of the full molecule with conventional VQE requires
+                                                                           144  qubits  under  frozen  core  approximation,  while  for
+                                                                           DMET-ESVQE 16 qubits are suﬃcient for a correlated
+                                                                           treatment of the whole molecule.  Fig.4(c) shows the re-
+                                                                           sults with Dunning’s correlation-consistent basis set cc-
+                                                                           pVDZ [71].  In DMET-ESVQE simulation, the 2  s and 2p
+                                                                           basis orbitals for each carbon atom are considered as a
+                                                                           single fragment and thus the eﬀect of high angular mo-
+FIG. 4.  (a) A schematic diagram of the C18  molecule. θ  is               mentum orbitals are treated at the mean-ﬁeld level.  The
+the angle between the two interleaving C9  nonagons, one of                general  trends  reﬂected  by  Fig.4(b)  and  Fig.4(c)  are
+which is indicated with orange dashed lines. R is the radius               consistent and only CCSD and DMET-ESVQE are able
+of the regular nonagons. d1  and d2  are the two sets of C-C               to produce the correct equilibrium geometry.
+bond lengths, respectively.  (b)(c) Comparison of the energies
+obtained with UHF, B3LYP, CCSD and DMET-ESVQE for
+the  potential  energy  curve  of  the  C18  molecule  within  (b)                               V.    CONCLUSION
+STO-3G and (c) cc-pVDZ basis set.  The relative energy Erel
+is deﬁned asE−Ecumu whereEcumu is the energy for theθ =                       In  this  work,  we  propose  to  integrate  ESVQE  with
+20◦ cumulenic structure.  The DMET-ESVQE results suggest
+that the bond-length alternating structure is favoured, which              DMET for the study of realistic chemical problems.  For
+agrees with experimental observation.                                      benchmarking purpose, the typical model system H10 is
+                                                                           ﬁrst  tested  with  STO-3G  basis  set,  and  we  ﬁnd  that
+                                                                           DMET-ESVQE reaches near FCI accuracy.  DMET also
+[69].  In 2019, the polyynic structure is conﬁrmed unam-                   enables ESVQE simulation of H10 with 6-31G basis set,
+biguously via experimental synthesis of the molecule [52].                 producing potential energy curve much closer to the ref-
+In this work we investigate a series of geometries of C18                  erence result in the complete basis set limit.  The study of
+molecule, shown in Fig.4(a), to determine the molecule’s                   the hydrogenation reaction between C6H8 and H2 shows
+equilibrium geometry. These geometries are generated by                    that  the  accuracy  of  DMET-ESVQE  is  comparable  to
+relatively rotating two interleaving C9 regular nonagons                   CCSD while the number of qubits required for VQE is
+by an angle ofθ∈ [0, 40◦), with all carbon atoms located                   reduced from 68 qubits to 16 qubits.  The last case stud-
+on the same plane.  We deﬁne d1  and d2  as the lengths                    ied in this work is the equilibrium geometry of the C18
+of  the  two  sets  of  C-C  bonds  in  the  molecule  and  the            molecule  and  it  is  found  that  DMET-ESVQE  correctly
+bond length alternation (BLA) as d1−d2.  The θ = 20◦                       predicts the experimentally observed polyynic structure
+geometry is known as the cumulenic structure, while for                    with a signiﬁcant reducetion of quantum resource, from
+other cases the geometries withD9h symmetry are called                     144  qubits  to  16  qubits.   Our  results  suggest  that  the
+polyynic structure.  The radiusR of the regular nonagon                    DMET embedding scheme can eﬀectively extend the sim-
+is determined to be 3.824  ˚A via geometry optimization                    ulation scale of the state of the art NISQ quantum com-
+at CCSD/STO-3G level using Gaussian 09 package [64].                       puters.
+  In Fig.4(b), we present the potential energy curve in                       To further expand the capability of the quantum em-
+the physically intriguing region θ∈ [16.8◦, 23.2◦] within                  bedding simulation, the eﬀort could be divided into two
+STO-3G  basis  set.   The  relative  energy Erel  is Erel  =               directions:  the ﬁrst is related to the embedding scheme
+E−Ecumu,  where Ecumu  is the energy for the θ  = 20◦                      and the other is related to the high-level quantum solvers.
+cumulenic structure.  The absolute value ofEcumu can be                    For the embedding scheme part, the eﬀorts could be fur-
+found in the AppendixC 1.  For this pathological system,                   ther divided into three sub-directions.  Firstly, one may
+RHF  is  known  to  suﬀer  from  convergence  problem  [68]                need to develop more eﬀective partition scheme to cap-
+and  thus  the  unrestricted  Hartree-Fock  (UHF)  results                 ture the correlation between the fragment and bath.  Sec-
+are shown.  However,  the UHF energy curve is qualita-                     ondly,  one  may  apply  the  self  consistent  ﬁtting  feature
+tively incorrect in that it anticipates the cumulenic struc-               with a correlation potential to the DMET iteration and
+ture to be more stable.  The representative DFT method                     try other cost functions,  respectively [36].  Particularly,
+B3LYP predicts rather ﬂat potential energy curve around                    one may consider speed up the convergence through pro-
+θ  = 20◦  and the polyynic structure is slightly favoured                  jected DMET [43] and enhance the robustness and eﬃ-
+by  11  mH  compared  to  that  of  cumulenic  structure.                  ciency of DMET via semideﬁnite programming and local
+Because  it  is  well  documented  that  full  degree  of  free-           correlation potential ﬁtting [46].  Finally,  one may con-
+                                                                                                                                                        6
+
+sider the bootstrap embedding scheme,  which has been                          cal systems in future.  For example, one of the holy grails
+tested on larger molecule system to achieve better accu-                       for quantum chemistry is the electronic structure of the
+racy and faster convergence [72–74].                                           iron-sulfur clusters of nitrogenase [7,86], which contains
+   For the high-level quantum solvers part,  there are at                      eight transition metal atoms and exhibits strong correla-
+least  several  directions  that  one  can  pursue.    For  the                tion.  Within polarized triple-zeta basis set,  each metal
+ESVQE  part,  one  may  reduce  the  energy  threshold ε                       atom  requires  about  50  basis  functions  to  describe.   If,
+to increase the operator pool size selected for the VQE                        in the future, 200 qubits with suﬃciently long coherence
+iteration,  thus  further  increasing  the  accuracy.   Apart                  time and high gate ﬁdelity are available, the clusters can
+from the energy sorting scheme, it is worth trying other                       be divided into fragments consisting of individual transi-
+schemes  such  as k-UpCCGSD  [75]  to  prepare  the  trial                     tion metal atom, such that the fragment+bath problem
+states in the high-level quantum solver.  Note that if one                     of the embedded transition metal atoms can be solved ac-
+jumps out of the current quantum-classical VQE frame-                          curately using eﬃcient VQE algorithms.  The successful
+work, one may resort to the quantum imaginary time evo-                        implementation of the proposed protocol may elucidate
+lution solver, which could avoid high-dimensional param-                       the complicated interaction of the transition metal atoms
+eter optimization [76].  When implemented the high-level                       and push the boundary of theoretical chemistry.
+quantum  solver  on  real  quantum  systems,  one  may  ex-
+plore quantum error mitigation methods to improve the                                             ACKNOWLEDGEMENT
+accuracy of the measurement results [77–82].  For more
+eﬃcient simulation of larger molecule systems, advanced                           The authors gratefully thank Jiajun Ren, Chong Sun,
+measurement  schemes  can  be  used  to  reduce  the  mea-                     Hongzhou Ye, Hung Q. Pham, He Ma and Xuelan Wen,
+surement cost, such as (derandomized) classical shadows                        Nan  Sheng,  Zhihao  Cui,  Zhen  Huang,  and  Ji  Chen  for
+or  Pauli  grouping  methods  to  reduce  the  measurement                     helpful  discussions  and  Hang  Li  for  support  and  guid-
+overhead [13,15,83–85].                                                        ance.
+   The synergic development of quantum embedding the-                             Note    added.—    During    the    preparation    of    our
+ory, high-level quantum solver and quantum devices pro-                        manuscript,  the  work  [87]  appears  recently,  which  uses
+vides a great chance of solving strongly correlated chemi-                     DMET combined VQE to solve the Hubbard model.
+
+
+
+
+
+ [1]A. Szabo,  N. S. Ostlund,      Modern  Quantum  Chemistry:                       her,  M.  Roetteler,  M.  Troyer,  Quantum  computing  en-
+     Introduction  to  Advanced  Electronic  Structure  Theory                       hanced  computational  catalysis.     Phys.  Rev.  Res.  3,
+     (Courier Corporation, 2012).                                                    033055 (2021).
+ [2]I. N. Levine, D. H. Busch, H. Shull,     Quantum Chemistry,                [11]J.  Lee,  D.  W.  Berry,  C.  Gidney,  W.  J.  Huggins,  J.  R.
+     vol.  6  (Pearson  Prentice  Hall  Upper  Saddle  River,  NJ,                   McClean,  N.  Wiebe,  R.  Babbush,  Even  more  eﬃcient
+     2009).                                                                          quantum computations of chemistry through tensor hy-
+ [3]W.   Kohn,   Nobel   lecture:     Electronic   structure   of                    percontraction.  PRX Quantum 2, 030305 (2021).
+     matter—wave  functions  and  density  functionals.   Rev.                 [12]J. Preskill, Quantum computing in the nisq era and be-
+     Mod. Phys. 71, 1253–1266 (1999).                                                yond.  Quantum 2, 79 (2018).
+ [4]S. McArdle, S. Endo, A. Aspuru-Guzik, S. C. Benjamin,                      [13]P. J. O’Malley, R. Babbush, I. D. Kivlichan, J. Romero,
+     X. Yuan, Quantum computational chemistry.  Rev. Mod.                            J.  R.  McClean,   R.  Barends,   J.  Kelly,   P.  Roushan,
+     Phys. 92, 015003 (2020).                                                        A. Tranter, N. Ding, et al., Scalable quantum simulation
+ [5]A.  Aspuru-Guzik,  A.  D.  Dutoi,  P.  J.  Love,  M.  Head-                      of molecular energies.  Phys. Rev. X  6, 031007 (2016).
+     Gordon,  Simulated  quantum  computation  of  molecular                   [14]A. Peruzzo,  J. McClean,  P. Shadbolt,  M.-H. Yung,  X.-
+     energies.  Science 309, 1704–1707 (2005).                                       Q.  Zhou,  P.  J.  Love,  A.  Aspuru-Guzik,  J.  L.  O’brien,
+ [6]B. Bauer, S. Bravyi, M. Motta, G. K.-L. Chan, Quantum                            A  variational  eigenvalue  solver  on  a  photonic  quantum
+     algorithms for quantum chemistry and quantum materi-                            processor.  Nat. Commun. 5, 1–7 (2014).
+     als science.  Chem. Rev. 120, 12685-12717 (2020).                         [15]A.  Kandala,   A.  Mezzacapo,   K.  Temme,   M.  Takita,
+ [7]M. Reiher, N. Wiebe, K. M. Svore, D. Wecker, M. Troyer,                          M.  Brink,  J.  M.  Chow,  J.  M.  Gambetta,  Hardware-
+     Elucidating reaction mechanisms on quantum computers.                           eﬃcient   variational   quantum   eigensolver   for   small
+     Proc. Natl. Acad. Sci. U.S.A. 114, 7555–7560 (2017).                            molecules and quantum magnets.  Nature 549, 242–246
+ [8]Z. Li, J. Li, N. S. Dattani, C. Umrigar, G. K.-L. Chan,                          (2017).
+     The electronic complexity of the ground-state of the femo                 [16]F. Arute, K. Arya, R. Babbush, D. Bacon, J. C. Bardin,
+     cofactor  of  nitrogenase  as  relevant  to  quantum  simula-                   R. Barends, S. Boixo, M. Broughton, B. B. Buckley, D. A.
+     tions.  J. Chem. Phys. 150, 024302 (2019).                                      Buell,  et  al.,  Hartree-fock  on  a  superconducting  qubit
+ [9]D.  W.  Berry,  C.  Gidney,  M.  Motta,  J.  R.  McClean,                        quantum computer.  Science 369, 1084–1089 (2020).
+     R.  Babbush,  Qubitization  of  arbitrary  basis  quantum                 [17]M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin,
+     chemistry leveraging sparsity and low rank factorization.                       S. Endo, K. Fujii, J. R. McClean, K. Mitarai, X. Yuan,
+     Quantum 3, 208 (2019).                                                          L. Cincio, P. J. Coles (2020).
+[10]V. von Burg, G. H. Low, T. H¨aner, D. S. Steiger, M. Rei-                  [18]K.  Bharti,  A.  Cervera-Lierta,  T.  H.  Kyaw,  T.  Haug,
+                                                                                                                                                             7
+
+     S.  Alperin-Lea,  A.  Anand,  M.  Degroote,  H.  Heimonen,                         quantum chemistry. J. Chem. Theory Comput. 12, 2706-
+     J.  S.  Kottmann,  T.  Menke,  W.-K.  Mok,  S.  Sim,  L.-C.                        2719 (2016).
+     Kwek, A. Aspuru-Guzik (2021).                                                [37]N. C. Rubin (2016).
+[19]W.  J.  Huggins,  J.  R.  McClean,  N.  C.  Rubin,  Z.  Jiang,                [38]B.  Bauer,  D.  Wecker,  A.  J.  Millis,  M.  B.  Hastings,
+     N. Wiebe, K. B. Whaley, R. Babbush, Eﬃcient and noise                              M.  Troyer,  Hybrid  quantum-classical  approach  to  cor-
+     resilient measurements for quantum chemistry on near-                              related materials.  Phys. Rev. X  6, 031045 (2016).
+     term quantum computers.  npj Quantum Information 7,                          [39]I.  Rungger,  N.  Fitzpatrick,  H.  Chen,  C.  H.  Alderete,
+     23 (2021).                                                                         H. Apel, A. Cowtan, A. Patterson, D. M. Ramo, Y. Zhu,
+[20]S. Endo, J. Sun, Y. Li, S. C. Benjamin, X. Yuan, Vari-                              N. H. Nguyen, E. Grant, S. Chretien, L. Wossnig, N. M.
+     ational quantum simulation of general processes.  Phys.                            Linke, R. Duncan (2020).
+     Rev. Lett. 125, 010501 (2020).                                               [40]H.  Chen,  M.  Nusspickel,  J.  Tilly,  G.  H.  Booth,  Varia-
+[21]S.  Endo,  Z.  Cai,  S.  C.  Benjamin,  X.  Yuan,  Hybrid                           tional quantum eigensolver for dynamic correlation func-
+     quantum-classical algorithms and quantum error mitiga-                             tions.  Physical Review A 104 (2021).
+     tion. Journal of the Physical Society of Japan 90, 032001                    [41]R. Or´us, Tensor networks for complex quantum systems.
+     (2021).                                                                            Nature Reviews Physics 1, 538–550 (2019).
+[22]C. Hempel, C. Maier, J. Romero, J. McClean, T. Monz,                          [42]J. Sun, S. Endo, H. Lin, P. Hayden, V. Vedral, X. Yuan,
+     H. Shen, P. Jurcevic, B. P. Lanyon, P. Love, R. Babbush,                           Perturbative quantum simulation (2021).
+     A. Aspuru-Guzik, R. Blatt, C. F. Roos, Quantum chem-                         [43]X. Wu, Z.-H. Cui, Y. Tong, M. Lindsey, G. K.-L. Chan,
+     istry  calculations  on  a  trapped-ion  quantum  simulator.                       L. Lin, Projected density matrix embedding theory with
+     Phys. Rev. X  8, 031022 (2018).                                                    applications to the two-dimensional hubbard model.  J.
+[23]X.  Yuan,  J.  Sun,  J.  Liu,  Q.  Zhao,  Y.  Zhou,  Quantum                        Chem. Phys. 151, 064108 (2019).
+     simulation with hybrid tensor networks. Phys. Rev. Lett.                     [44]Y. Kawashima, M. P. Coons, Y. Nam, E. Lloyd, S. Mat-
+     127, 040501 (2021).                                                                suura, A. J. Garza, S. Johri, L. Huntington, V. Senicourt,
+[24]K.  Fujii,  K.  Mitarai,  W.  Mizukami,  Y.  O.  Nakagawa                           A.  O.  Maksymov,  et  al.,  Eﬃcient  and  accurate  elec-
+     (2020).                                                                            tronic structure simulation demonstrated on a trapped-
+[25]X. Xu, J. Sun, S. Endo, Y. Li, S. C. Benjamin, X. Yuan,                             ion quantum computer. arXiv preprint arXiv:2102.07045
+     Variational  algorithms  for  linear  algebra.   Science  Bul-                     (2021).
+     letin (2021).                                                                [45]J. Tilly, P. V. Sriluckshmy, A. Patel, E. Fontana, I. Rung-
+[26]Y.  Nam,  J.-S.  Chen,  N.  C.  Pisenti,  K.  Wright,  C.  De-                      ger, E. Grant, R. Anderson, J. Tennyson, G. H. Booth,
+     laney,  D. Maslov,  K. R. Brown,  S. Allen,  J. M. Amini,                          Reduced  density  matrix  sampling:   Self-consistent  em-
+     J. Apisdorf, et al., Ground-state energy estimation of the                         bedding  and  multiscale  electronic  structure  on  current
+     water molecule on a trapped-ion quantum computer. npj                              generation quantum computers (2021).
+     Quantum Inf. 6, 1–6 (2020).                                                  [46]X. Wu, M. Lindsey, T. Zhou, Y. Tong, L. Lin, Enhancing
+[27]C. Cao, J. Hu, W. Zhang, X. Xu, D. Chen, F. Yu, J. Li,                              robustness  and  eﬃciency  of  density  matrix  embedding
+     H. Hu, D. Lv, M.-H. Yung (2021).                                                   theory  via  semideﬁnite  programming  and  local  correla-
+[28]H. R. Grimsley, S. E. Economou, E. Barnes, N. J. May-                               tion potential ﬁtting.  Phys. Rev. B 102, 085123 (2020).
+     hall, An adaptive variational algorithm for exact molecu-                    [47]Z.-H.  Cui,  T.  Zhu,  G.  K.-L.  Chan,  Eﬃcient  implemen-
+     lar simulations on a quantum computer.  Nat. Commun.                               tation of ab initio quantum embedding in periodic sys-
+     10, 3007 (2019).                                                                   tems:  Density matrix embedding theory.  J. Chem. The-
+[29]H. L. Tang, V. Shkolnikov, G. S. Barron, H. R. Grimsley,                            ory Comput. 16, 119-129 (2020).
+     N. J. Mayhall, E. Barnes, S. E. Economou, qubit-adapt-                       [48]E. Fertitta, G. H. Booth, Energy-weighted density matrix
+     vqe:  An adaptive algorithm for constructing hardware-                             embedding of open correlated chemical fragments.  The
+     eﬃcient ans¨atze on a quantum processor. PRX Quantum                               Journal of chemical physics 151, 014115 (2019).
+     2, 020310 (2021).                                                            [49]X.  Wen,  D.  S.  Graham,  D.  V.  Chulhai,  J.  D.  Good-
+[30]Z.-J.  Zhang,  J.  Sun,  X.  Yuan,  M.-H.  Yung,  Low-depth                         paster, Absolutely localized projection-based embedding
+     hamiltonian  simulation  by  adaptive  product  formula                            for excited states. J. Chem. Theory Comput. 16, 385-398
+     (2020).                                                                            (2020).
+[31]T. Maier, M. Jarrell, T. Pruschke, M. H. Hettler, Quan-                       [50]C. Sun, U. Ray, Z.-H. Cui, M. Stoudenmire, M. Ferrero,
+     tum  cluster  theories.   Reviews  of  Modern  Physics  77,                        G.  K.-L.  Chan,  Finite-temperature  density  matrix  em-
+     1027 (2005).                                                                       bedding theory.  Phys. Rev. B 101, 075131 (2020).
+[32]Q.  Sun,  G.  K.-L.  Chan,  Quantum  embedding  theories.                     [51]Y. Fan, C. Cao, X. Xu, Z. Li, D. Lv, M.-H. Yung, Circuit-
+     Accounts of chemical research 49, 2705–2712 (2016).                                depth reduction of unitary-coupled-cluster ansatz by en-
+[33]G. Kotliar, S. Y. Savrasov, K. Haule, V. S. Oudovenko,                              ergy sorting.  arXiv preprint arXiv:2106.15210  (2021).
+     O. Parcollet, C. A. Marianetti, Electronic structure cal-                    [52]K. Kaiser, L. M. Scriven, F. Schulz, P. Gawel, L. Gross,
+     culations with dynamical mean-ﬁeld theory.   Rev.  Mod.                            H. L. Anderson, An sp-hybridized molecular carbon al-
+     Phys. 78, 865–951 (2006).                                                          lotrope, cyclo[18]carbon. Science 365, 1299–1301 (2019).
+[34]G. Knizia, G. K.-L. Chan, Density matrix embedding:  A                        [53]W. Kutzelnigg, Quantum chemistry in fock space. i. the
+     simple alternative to dynamical mean-ﬁeld theory.  Phys.                           universal wave and energy operators. J. Chem. Phys. 77,
+     Rev. Lett. 109, 186404 (2012).                                                     3081-3097 (1982).
+[35]G.  Knizia,  G.  K.-L.  Chan,  Density  matrix  embedding:                    [54]R.  J.  Bartlett,  S.  A.  Kucharski,  J.  Noga,  Alternative
+     A strong-coupling quantum embedding theory. J. Chem.                               coupled-cluster  ans¨atze  ii.  the  unitary  coupled-cluster
+     Theory Comput. 9, 1428-1432 (2013).                                                method.  Chem. Phys. Lett. 155, 133-140 (1989).
+[36]S. Wouters, C. A. Jim´enez-Hoyos, Q. Sun, G. K.-L. Chan,                      [55]A.  G.  Taube,  R.  J.  Bartlett,  New  perspectives  on  uni-
+     A practical guide to density matrix embedding theory in                            tary coupled-cluster theory. Int. J. Quantum Chem. 106,
+                                                                                                                                                             8
+
+     3393-3401 (2006).                                                            [68]Z. Liu, T. Lu, Q. Chen, An sp-hybridized all-carboatomic
+[56]J.  Hachmann,  W.  Cardoen,  G.  K.-L.  Chan,  Multiref-                            ring, cyclo[18]carbon:  Bonding character, electron delo-
+     erence correlation in long molecules with the quadratic                            calization, and aromaticity. Carbon 165, 468-475 (2020).
+     scaling density matrix renormalization group.  J. Chem.                      [69]S. Arulmozhiraja, T. Ohno, CCSD calculations on C       14,
+     Phys. 125, 144101 (2006).                                                          C18,  and  C22  carbon  clusters.    J.  Chem.  Phys.  128,
+[57]M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,                               114301 (2008).
+     E. Gull, S. Guo, C. A. Jim´enez-Hoyos, T. N. Lan, J. Li,                     [70]J. M.L. Martin, J. El-Yazal, J.-P. Fran¸cois, Structure and
+     F. Ma, A. J. Millis, N. V. Prokof’ev, U. Ray, G. E. Scuse-                         vibrational spectra of carbon clusters Cn (n = 2–10, 12,
+     ria, S. Sorella, E. M. Stoudenmire, Q. Sun, I. S. Tupitsyn,                        14, 16, 18) using density functional theory including ex-
+     S. R. White, D. Zgid, S. Zhang, Towards the solution of                            act exchange contributions. Chem. Phys. Lett. 242, 570-
+     the many-electron problem in real materials: Equation of                           579 (1995).
+     state of the hydrogen chain with state-of-the-art many-                      [71]T. H. Dunning, Gaussian basis sets for use in correlated
+     body methods.  Phys. Rev. X  7, 031059 (2017).                                     molecular calculations. i. the atoms boron through neon
+[58]Y. Kawashima, E. Lloyd, M. P. Coons, Y. Nam, S. Mat-                                and hydrogen.  J. Chem. Phys. 90, 1007-1023 (1989).
+     suura, A. J. Garza, S. Johri, L. Huntington, V. Senicourt,                   [72]M.  Welborn,  T.  Tsuchimochi,  T.  Van  Voorhis,  Boot-
+     A. O. Maksymov, J. H. V. Nguyen, J. Kim, N. Alidoust,                              strap  embedding:    An  internally  consistent  fragment-
+     A. Zaribaﬁyan, T. Yamazaki, Eﬃcient and accurate elec-                             based method.  J. Chem. Phys. 145, 074102 (2016).
+     tronic structure simulation demonstrated on a trapped-                       [73]H.-Z. Ye, N. D. Ricke, H. K. Tran, T. Van Voorhis, Boot-
+     ion quantum computer. arXiv preprint arXiv:2102.07045                              strap embedding for molecules.  J. Chem. Theory Com-
+     (2021).                                                                            put. 15, 4497–4506 (2019).
+[59]Q. Sun, X. Zhang, S. Banerjee, P. Bao, M. Barbry, N. S.                       [74]H.-Z.  Ye,  H.  K.  Tran,  T.  Van  Voorhis,  Bootstrap  em-
+     Blunt,  N.  A.  Bogdanov,  G.  H.  Booth,  J.  Chen,  Z.-H.                        bedding  for  large  molecular  systems.   J.  Chem.  Theory
+     Cui, J. J. Eriksen, Y. Gao, S. Guo, J. Hermann, M. R.                              Comput. 16, 5035–5046 (2020).
+     Hermes,  K.  Koh,  P.  Koval,  S.  Lehtola,  Z.  Li,  J.  Liu,               [75]J. Lee, W. J. Huggins, M. Head-Gordon, K. B. Whaley,
+     N. Mardirossian, J. D. McClain, M. Motta, B. Mussard,                              Generalized  unitary  coupled  cluster  wave  functions  for
+     H.  Q.  Pham,  A.  Pulkin,  W.  Purwanto,  P.  J.  Robin-                          quantum  computation.   J.  Chem.  Theory  Comput. 15,
+     son,  E.  Ronca,  E.  R.  Sayfutyarova,  M.  Scheurer,  H.  F.                     311–324 (2018).
+     Schurkus,  J. E. T. Smith,  C. Sun,  S.-N. Sun,  S. Upad-                    [76]M.  Motta,  C.  Sun,  A.  T.  Tan,  M.  J.  O’Rourke,  E.  Ye,
+     hyay, L. K. Wagner, X. Wang, A. White, J. D. Whitﬁeld,                             A. J. Minnich, F. G. Brand˜ao, G. K.-L. Chan, Determin-
+     M. J. Williamson, S. Wouters, J. Yang, J. M. Yu, T. Zhu,                           ing  eigenstates  and  thermal  states  on  a  quantum  com-
+     T.  C.  Berkelbach,  S.  Sharma,  A.  Y.  Sokolov,  G.  K.-L.                      puter  using  quantum  imaginary  time  evolution.    Nat.
+     Chan, Recent developments in the pyscf program pack-                               Phys. 16, 205–210 (2020).
+     age.  J. Chem. Phys. 153, 024109 (2020).                                     [77]K. Temme, S. Bravyi, J. M. Gambetta, Error mitigation
+[60]N. S. Kumar, E. M. Dullaghan, B. B. Finlay, H. Gong,                                for short-depth quantum circuits.  Phys. Rev. Lett. 119,
+     N.  E.  Reiner,   J.  Jon  Paul  Selvam,   L.  M.  Thorson,                        180509 (2017).
+     S.  Campbell,  N.  Vitko,  A.  R.  Richardson,  R.  Zoraghi,                 [78]S. Endo, S. C. Benjamin, Y. Li, Practical quantum error
+     R. N. Young, Discovery and optimization of a new class                             mitigation for near-future applications.  Phys. Rev. X  8,
+     of  pyruvate  kinase  inhibitors  as  potential  therapeutics                      031027 (2018).
+     for the treatment of methicillin-resistant staphylococcus                    [79]A.  Strikis,  D.  Qin,  Y.  Chen,  S.  C.  Benjamin,  Y.  Li,
+     aureus  infections.    Bioorg.  Med.  Chem.  22,  1708-1725                        Learning-based quantum error mitigation. arXiv preprint
+     (2014).                                                                            arXiv:2005.07601  (2020).
+[61]Y.  Liang,  Z.  Chen,  Y.  Jing,  Y.  Rong,  A.  Facchetti,                   [80]J.  Sun,  X.  Yuan,  T.  Tsunoda,  V.  Vedral,  S.  C.  Ben-
+     Y. Yao, Heavily n-dopable π-conjugated redox polymers                              jamin,  S.  Endo,  Mitigating  realistic  noise  in  practical
+     with ultrafast energy storage capability.  J.  Am.  Chem.                          noisy  intermediate-scale  quantum  devices.    Phys.  Rev.
+     Soc. 137, 4956-4959 (2015).                                                        Appl. 15, 034026 (2021).
+[62]W.  Stawski,   K.  Hurej,   J.  Skonieczny,   M.  Pawlicki,                   [81]S. Bravyi, S. Sheldon, A. Kandala, D. C. Mckay, J. M.
+     Organoboron  complexes  in  edge-sharing  macrocycles:                             Gambetta, Mitigating measurement errors in multiqubit
+     The triphyrin(2.1.1)–tetraphyrin(1.1.1.1) hybrid. Angew.                           experiments.  Phys. Rev. A 103, 042605 (2021).
+     Chem. Int. Ed. 58, 10946-10950 (2019).                                       [82]Y. Kim,  C. J. Wood,  T. J. Yoder,  S. T. Merkel,  J. M.
+[63]K. Fukui, The path of chemical reactions - the IRC ap-                              Gambetta, K. Temme, A. Kandala, Scalable error miti-
+     proach.  Acc. Chem. Res. 14, 363-368 (1981).                                       gation for noisy quantum circuits produces competitive
+[64]G. W. T. M. J. Frisch,       et al., Gaussian09, revision E.01.                     expectation values (2021).
+     Gaussian Inc. Wallingford CT, 2016.                                          [83]H.-Y. Huang, R. Kueng, J. Preskill, Eﬃcient estimation
+[65]L. Zhang, H. Li, Y. P. Feng, L. Shen, Diverse transport                             of pauli observables by derandomization (2021).
+     behaviors in cyclo[18]carbon-based molecular devices.  J.                    [84]B. Wu, J. Sun, Q. Huang, X. Yuan, Overlapped grouping
+     Phys. Chem. Lett. 11, 2611-2617 (2020).                                            measurement:  A uniﬁed framework for measuring quan-
+[66]A. E. Raeber,  D. A. Mazziotti,  Non-equilibrium steady                             tum states.  arXiv preprint arXiv:2105.13091  (2021).
+     state  conductivity  in  cyclo[18]carbon  and  its  boron  ni-               [85]T. Zhang, J. Sun, X.-X. Fang, X. Zhang, X. Yuan, H. Lu,
+     tride  analogue.   Phys.  Chem.  Chem.  Phys.  22,  23998-                         Experimental quantum state measurement with classical
+     24003 (2020).                                                                      shadows (2021).
+[67]N. Fedik, M. Kulichenko, D. Steglenko, A. I. Boldyrev,                        [86]Z. Li, S. Guo, Q. Sun, G. K.-L. Chan, Electronic land-
+     Can aromaticity be a kinetic trap?  example of mechan-                             scape of the p-cluster of nitrogenase as revealed through
+     ically interlocked aromatic [2-5]catenanes built from cy-                          many-electron quantum wavefunction simulations.  Nat.
+     clo[18]carbon.  Chem. Commun. 56, 2711-2714 (2020).                                Chem. 11, 1026-1033 (2019).
+                                                                                                                                                  9
+
+[87]L. Mineh, A. Montanaro, Solving the hubbard model us-                         between  quantum  theory  and  chemical  concepts.     J.
+     ing density matrix embedding theory and the variational                      Chem. Theory Comput. 9, 4834-4843 (2013).
+     quantum  eigensolver.   arXiv  preprint  arXiv:2108.08611              [90]J.  K.  L.  MacDonald,  Successive  approximations  by  the
+     (2021).                                                                      Rayleigh-Ritz variation method.  Phys. Rev. 43, 830–833
+[88]Q. Sun, G. K.-L. Chan, Exact and optimal quantum me-                          (1933).
+     chanics/molecular mechanics boundaries. J. Chem. The-                  [91]H. R. Grimsley, D. Claudino, S. E. Economou, E. Barnes,
+     ory Comput. 10, 3784-3790 (2014).                                            N. J. Mayhall, Is the trotterized uccsd ansatz chemically
+[89]G. Knizia, Intrinsic atomic orbitals:  An unbiased bridge                     well-deﬁned?  J. Chem. Theory Comput. 16, 1-6 (2020).
+
+
+
+
+
+                        Appendix A: VQE with Energy Sorting Unitary Coupled Cluster Ansatz
+
+  In this work, we use the energy sorting strategy to construct a more compact quantum circuit for the ground state
+searching.  The workﬂow of ESVQE is summarized below:
+   1.Generate the reference state, i.e.  the Hartree-Fock state, and construct the operator pool O to build the wave
+       function ansatz. For UCCSD ansatz, the operator poolO consists of all the possible single- and double-excitation
+       operators  ˆTpr and  ˆTpqrs deﬁned in Eq.3.
+
+   2.VQE optimization iteration is carried out for each operator     ˆTi∈O  for Ei.  The importance of the operator
+       is evaluated by the energy diﬀerence with the reference state ∆Ei  = Ei−Eref.  ∆Ei  = Ei−Eref  with Ei  =
+       minθi⟨Ψref|e−θi( ˆTi− ˆT †i ) ˆHeθi( ˆTi− ˆT †i )|Ψref⟩  and Eref  = ⟨Ψref| ˆH|Ψref⟩  Then,  sorted  listE  = {(∆Ei, ˆTi)}sorted  is
+       formed.
+
+   3.The operators with contributions above a threshold |∆Ei| > ε are picked out and used to perform the VQE
+       optimization.  In this work we set ε = 1× 10−5.
+
+   4.Extra ﬁne-tuning can be performed by iteratively adding more operators to the ansatz until the energy diﬀerence
+       E(k−1)−E(k) between the (k−1)th and thekth iteration (k≥ 1) is smaller than a certain convergence criterion.
+       In this work we skip this step for simplicity.
+
+   5.Finally, output the circuit parameters corresponding to the optimized wave function |Ψopt⟩ together with the
+       energy Eopt and exit.
+
+  In the initialization process, the reference energyEref in Step 2 on a Hartree-Fock state can be classically calculated
+eﬃciently.  The energy Ei is measured on a quantum computer, which is the additional measurement cost compared
+to conventional VQE. In this work, we use the ﬁrst-order Trotter decomposition.
+
+
+                                         Appendix B: Density Matrix Embedding Theory
+
+  In  this  section,  we  will  ﬁrst  review  the  basics  of  the  quantum  embedding  methods,  following  the  discussions  in
+previous works [34–36].  We then discuss the practical implementation for molecular systems.
+  Density matrix embedding is one of the representative methods in the quantum embedding theory, ﬁrst proposed in
+2012 [34,35], which converts the original quantum system into a system composed of a fragment, the corresponding
+bath, and the pure environment.  The basic idea is to compress the dimension of the system by Schmidt decomposition
+of  the  wave  function.   Imagine  a  Hilbert  space  composed  of  two  orthonormal  subspaces  called  fragment  A  with
+dimension LA  and environment B with dimension LB  (LA < LB).  the dimension of any wave function|Ψ⟩ in this
+Hilbert space can be decomposed by Schmidt decomposition as
+
+                                LA∑  LB∑                    LA∑  LB∑  LA∑                            LA∑
+                        |Ψ⟩ =            Ψij|Ai⟩|Bj⟩ =                    UiαλαV†αj|Ai⟩|Bj⟩ =            λα| ˜Aα⟩| ˜Bα⟩,                          (B1)
+                                 i    j                      i    j   α                               α
+
+where the states| ˜Bα⟩ =∑LBj  V†αj|Bj⟩ are deﬁned as the bath orbitals which are entangled with fragment orbitals
+| ˜Aα⟩ =∑LAi  Uiα|Ai⟩.  If|Ψ⟩ is the ground state of a Hamiltonian H, then it must also be the ground state of
+
+                                                                 ˆHemb =  ˆP ˆH ˆP,                                                                         (B2)
+                                                                                                                                               10
+
+ which is the Hamiltonian for the embedded system composed of fragment plus its bath with the projector deﬁned by
+
+                                                           ˆP  =∑    | ˜Aα ˜Bβ⟩⟨ ˜Aα ˜Bβ|.                                                                  (B3)
+
+                                                                 αβ
+
+ The spirit of DMET is that the solution of a small embedded system is the exact equivalent to the solution of the
+ full system [36], while the dimensions could be greatly reduced.  However, the construction of       ˆP  requires the exact
+ ground state of the full system|Ψ⟩ and thus the introduction of approximations is necessary.  In practice,  DMET
+ algorithm is designed in a bootstrap manner.  The mean-ﬁeld approximation will be used for the full system to carry
+ out the Schmidt decomposition and the embedded system will be solved by high-level method.  Some constraints will
+ be introduced to regulate the high-level results for further improvement.
+    In the following, we ﬁrst outline the procedure of DMET-ESVQE in SectionB 1.  Next, we discuss the construction
+ of the embedding Hamiltonian in SectionB 2and the constraints in the practical implementation for realistic quantum
+ chemistry problems in SectionB 3.
+
+
+
+                                                   1.    Procedure of DMET-ESVQE
+
+    The entire process of calculating a chemical system by DMET-ESVQE is outlined as follows.
+
+    1.Partition the system into several fragments.
+
+    2.Perform low-level, mean-ﬁeld calculation on the entire system to obtain the ground state |Φ0⟩.
+
+    3.Select  a  fragment  from  the  system,  construct  the  corresponding  bath  from |Φ0⟩  by  Schmidt  decomposition.
+        Construct the projector  ˆP  and then obtain  ˆHemb =  ˆP ˆH ˆP  for the embedded system.
+
+    4.Calculate the one-body (   1D) and two-body reduced density matrix (2D) of the embedded system by ESVQE
+        simulated on a classical computer or real quantum device in the future.
+
+    5.Check if all the fragments have been traversed.  If not, go back to step 3 and move to the next fragment.
+
+    6.Check if the constraint has been satisﬁed.  The diﬀerent limitation has a diﬀerent cost function CF (see details
+        in AppendixB 2).  For the single-shot DMET, the global chemical potential     µglobal is introduced to conserve the
+        electron number.  IfL (µglobal) is more than a settled threshold τ, go back to step 3 with the optimized µglobal,
+        and re-calculate all the fragments.
+
+    7.Calculate expectations such as the total energy of the system democratically.
+
+ The pseudocode of the above DMET workﬂow is outlined in Algorithm1.
+  Algorithm 1: Pseudocode for Density Matrix Embedding Theory
+
+ 1  Partition the full system with a given scheme ;
+ 2 |Φ0⟩← low-level method ;
+ 3 µglobal← 0 ;
+ 4 τ← 10−5 ;
+ 5  do
+ 6      for fragment A∈ system do
+ 7             Construct bath orbitals,|Bq⟩←|Φ0⟩,|Ap⟩ ;
+
+ 8             Build projection matrix,  ˆP←|Ap⟩,|Bq⟩ ;
+
+ 9             Obtain embedding Hamiltonian,  ˆHemb←  ˆH, ˆP,µglobal ;
+
+10             Get 1DA and 2DA by ESVQE, 1DA, 2DA←  ˆHemb,|Ap⟩,|Bq⟩ ;
+11      end
+12       CF(µglobal) and µglobal←Nocc,∑A 1DA ;
+13  while|CF(µglobal)| >τ;
+14  Calculate observable expectation of interest←∑A 1DA,∑A 2DA
+                                                                                                                                                      11
+
+                               2.    Construction of embedded system in interaction formulation
+
+   In this subsection, we discuss the strategy proposed in Ref. [36].  A straightforward approximation for the exact
+ground state is the low-level Hartree-Fock wave function.  DMET uses this low-level wave function to construct the
+bath orbitals and solve the embedded system with a high-level solver.  The low-level wave function|Φ0⟩ obtained from
+the mean-ﬁeld method could be written in second quantization as follows:
+
+                                                              |Φ0⟩ = ∏          ˆa†µ|vac⟩,                                                                    (B4)
+                                                                        µ∈Nocc
+
+where{ˆak, ˆa†k|k≤L} is the set of the annihilation and creation operators on L spin orbitals denoted by indices k,l.
+Nocc  electrons  are  supposed  to  occupy  the Nocc  lowest  spin  orbitals  denoted  by  index µ,ν.   The  mean-ﬁeld  state
+|Φ0⟩  is  obtained  under  a  selected  basis  set,  of  which  the  annihilation  and  creation  operators  are{ˆc†k, ˆck|k≤ L]}.
+For convenience, all basis have been orthonormalized and localized.  In this work, we use the meta-l¨owdin method
+implemented in PySCF for this purpose [59,88], although other methods such as intrinsic atomic orbitals have been
+reported in the literature [35,89].   {ˆa†µ, ˆaµ|µ≤ Nocc} and{ˆc†k, ˆck|k≤ L} are connected through a coeﬃcient matrix
+C:
+
+                                                                          L∑
+                                                                  ˆa†µ =      ˆc†kCkµ,                                                                        (B5)
+                                                                         k=1
+
+with the size of L×Nocc.  The one-body density matrix  1Dmf  of the state is obtained as
+
+                                                                                     Nocc∑
+                                                   1Dmf,kl =⟨Φ0|ˆa†                        CkµC†
+                                                                       kˆal|Φ0⟩ =                 µl.                                                      (B6)
+                                                                                       µ
+
+   For  convenience,  it  is  assumed  that  the  orbitals  of  a  selected  fragment  A  are  constructed  by  the  ﬁrst LA  spin
+orbitals.  The  1Dmf  could be written as
+                                                       [ 1DA(LA×LA)           1Dinter                    ]
+                                            1Dmf =                                 (LA×(L−LA))              ,                                              (B7)
+                                                          1D† inter            1DB((L−LA)×(L−LA))
+                                                             ((L−LA)×LA)
+
+   The environment submatrix  1DBmf  constructed from  1Dmf  can be decomposed as:
+
+                                                                      L−LA∑
+                                                           1DB                λ2q|Bq⟩⟨Bq|,                                                                 (B8)
+                                                               mf =
+                                                                         q
+
+where λq  is  the  eigenvalue  of  the  environment  orbitals|Bq⟩.   The  bath  orbitals  entangled  with  the  fragment  will
+contribute all the eigenvalues between 0 and 1 (or 2 if using spatial orbital), while occupied (1 or 2) and unoccupied (0)
+environment orbitals are separated from the embedded system, where the occupied environment orbital is named core
+orbital either.  Due to MacDonald’s theorem [90], the bath orbitals will have the same dimension with the fragment.
+The projector B  for the environment, which has size (L−LA)× (L−LA), can be directly constructed from bath
+orbitals plus core orbitals.  Thus we obtain the projector for the full system as:
+                                                      [I(LA×LA)         0(LA×(L−LA))                  ]
+                                                 ˆP  =   0((L−LA)×LA) B((L−LA)×(L−LA)).                 .                                                   (B9)
+
+
+   Finally, we obtain the embedding Hamiltonian Hemb in the interacting bath formulation [36] directly using Eq.B2.
+Based on  ˆHemb, the one-body reduced density matrix  1DAhigh for the embedded system:
+                                                                [ 1Dfrag,A         1Dinter,A      ]
+                                                   1DAhigh =          (LA×LA)          (LA×LA)      ,                                                     (B10)
+                                                                  1D† inter,A      1Dbath,A
+                                                                      (LA×LA)          (LA×LA)
+
+is obtained by a high-level quantum solver mentioned in AppendixAand so is the two-body reduced density matrix
+2DAhigh.
+                                                                                                                                                   12
+
+                                                 3.    Constraint for high-level solution
+
+  After  solving  all  fragments,  some  constraints  could  be  introduced  to  regulate  the  high-level  solutions  self-
+consistently [36].  The electrons would be re-distributed between the fragment and bath during the DMET iteration,
+and as a result the number of electrons in the fragments may not sum up to the total number of electrons of the full
+system.
+  A global chemical potential µglobal is introduced to ﬁx this problem by modifying the Hemb as
+
+
+                                                                                     LA∑
+                                                      ˆHemb←  ˆHemb−µglobal               ˆa†rˆar.                                                        (B11)
+
+                                                                                   r∈ΩA
+
+  Here, we have deﬁned ΩA  =⋃j ΩAj \ ΩAmf, where ΩAmf  is a set of inactive orbitals treated at mean-ﬁeld level and
+excluded from the DMET iteration.  We note ΩAmf  could be an empty set.  The wavefunction in the fragment A can
+be represented by
+
+                                                            |ΨA⟩ =|ΨΩA⟩⊗|ΦAmf⟩,                                                                 (B12)
+
+where|ΨΩA⟩ denotes the high-level wavefunction in the selected basis set ΩA, and|ΦAmf⟩ is the mean-ﬁeld solution,
+a single product state spanning the basis of inactive orbital ΩAmf.  We can ﬁnd that  1Dmfrr  is irrelevant to the self-
+consistency  condition  for  DMET.  Therefore,  this  method  is  diﬀerent  from  those  simply  adopting  an  active  space
+high-level  solver,  in  which  the  inactive  orbitals  will  be  involved  in  the  optimization  process.   In  our  workﬂow,  the
+Newton-Raphson method has been used to optimize µglobal by solving the equationL (µglobal) = 0.
+  As indicated in the main text, the single-shot DMET cost function is written as
+                                                      (∑       LA∑                                         )2
+                                     L (µglobal) =                  1Dfrag,A                                    ,                                     (B13)
+                                                                        rr      (µglobal) +Nmf−Nocc
+                                                          A  r∈ΩA
+whereNmf =∑           ∑          1Dmf
+                    A     r∈ΩAmf     rr  is the number of electrons in the inactive orbitals obtained at mean-ﬁeld level andNocc
+is the total number of electrons.  The solution could be improved further by eliminating the discrepancy between the
+mean-ﬁeld one-body density matrix and the fragment one-body density matrix by adding a correlation potential  ˆC(u)
+to Hamiltonian  ˆH:
+
+                                                                 ˆH←  ˆH +  ˆC(u),                                                                      (B14)
+
+where  ˆC(u) takes the form
+                                                           ˆC(u) =∑        ∑     ursˆa†rˆas.                                                               (B15)
+
+
+                                                                      A  rs∈ΩA
+
+The cost function can be written as
+                                         ∑     (1Dfrag,Ars  − 1Dmfrs (u))2 +γ  ∑              (1Dmfrs (u)− 1Dmfrs (0))2,                      (B16)
+                         L(u) =∑
+                                    A  rs∈ΩA                                      rs∈⋃A ΩAmf
+
+where  1Dmfrs (0) is the one-body reduced density matrix without the ﬁtted correlation potential and γ is a predeﬁned
+weight constant.  The last term ensures minimal eﬀect of the correlation potential on the inactive orbitals ΩAmf.
+  The  approach  which  only  keeps  the  conservation  of  electron  number  is  named  as  single-shot  DMET  [36],  while
+the one that introduces the correlation potential is named as correlation potential ﬁtting DMET (or self-consistent
+DMET) [34–36].
+  Single-shot DMET could also be modiﬁed case by case to improve the DMET performance or save the computational
+cost.  In some cases, we are only interested in a small region in the whole system, such as the reaction center of a large
+organic molecule.  Then the interested region can be treated as the only fragment and the calculation of the embedded
+system is carried out without any constraint.  This modiﬁcation is named active space DMET or DMET(AS) [36].
+We note that from a chemical perspective, if FCI is used as the DMET solver, this exactly corresponds to a CASCI
+calculation and the role of DMET is to deﬁne an active space.
+                                                                                                                                               13
+
+
+TABLE I. Absolute energies of the speciﬁed geometries of the systems invested in the main text by HF, B3LYP, CCSD and
+DMET-ESVQE. The meanings of the ”Symbol”s can be found in the corresponding main text.
+            System                        Symbol                 HF                  B3LYP                CCSD               DMET-ESVQE
+    C6H8 hydrogenation       ETS                -229.853             -231.361             -230.371                   -230.275
+        C18 (STO-3G)        Ecumu               -672.783             -676.324             -673.799                   -674.325
+       C18 (cc-pVDZ)        Ecumu               -681.204             -684.962             -683.223                   -682.624
+
+
+
+                                               4.    Computation of expectation value
+
+  The expectation will be calculated in a so-called democratic way, ﬁrst proposed in Ref. [36].  It means if an operator
+has the indices from diﬀerent fragments, the expectation of this operator will be the average of expectation for this
+operator in diﬀerent fragments.  For instance:
+
+                                           ⟨ˆa†i ˆaj + ˆa†jˆai⟩ =⟨ΨA|ˆa†i ˆaj|ΨA⟩ +⟨ΨB|ˆa†jˆai|ΨB⟩,                                              (B17)
+
+where the i and j belong to the fragment A and B, respectively.  So are the two-body terms and so on.
+
+
+                                                    Appendix C: Numerical results
+
+                                                          1.    Absolute energies
+
+  In Table.I, we list the absolute HF (either restricted or unrestricted), B3LYP, CCSD and DMET-ESVQE energies
+for the speciﬁed geometries of C6H8 hydrogenation and the C18 molecule.  All methods except HF are non-variational,
+so direct comparisons of the absolute energies are of limited signiﬁcance.
+
+
+                                                       2.    Analysis of the errors
+
+  Here we discuss the errors for DMET-ESVQE simulation in length to gain more insight into ESVQE and DMET.
+In Fig.5we show the relative error for the results derived by CCSD, ESVQE and DMET-ESVQE in the H          10 system
+with STO-3G and 6-31G basis set.  The reference ground truth is the results given by FCI in the respective basis
+set.  In both panel (a) and panel (b) the convergence failure for CCSD is clearly visible.  For STO-3G basis set, the
+results for conventional ESVQE is worse then DMET-ESVQE proposed here.  This outcome can be surprising at ﬁrst
+glance considering that the simulation of conventional ESVQE requires more qubits than DMET-ESVQE. Indeed, in
+the case where FCI is used as the high-level solver (DMET-FCI), DMET-FCI is apparently an approximation to the
+original FCI method and the role of DMET is to reduce the computational cost.  The accuracy of DMET-FCI can
+be improved by using larger fragment size until the fragment size is equal to half of the whole system.  However, the
+situation is not the same if approximate quantum chemistry solvers such as CCSD and ESVQE are considered.  In
+the speciﬁc case of H10  with each single H atom as a fragment, it is well established that DMET-FCI produces the
+exact result in the dissociation limit [36].  The result is natural to understand in that DMET is eﬀectively adding up
+energies of individual H atoms which is treated at the FCI level.  The key point of the H10 case is that DMET-CCSD
+or  DMET-ESVQE  is  equivalent  to  DMET-FCI  because  the  fragment+bath  problem  is  a  two-electron  two-orbital
+problem.  As a result, DMET-CCSD or DMET-ESVQE becomes more accurate than CCSD or ESVQE respectively
+at the dissociation limit.  Despite the argument here, we do not anticipate that the DMET framework is able to reduce
+computational cost and improve accuracy simultaneously for general chemical systems.  For 6-31G basis set, the error
+of DMET-ESVQE deviates from the error of DMET-FCI at the dissociation limit.  The reason could be the energy
+sorting truncation of the ESVQE ansatz and the Trotter error [91].
+  In  Fig.4the  potential  energy  curves  by  CCSD  and  DMET-ESVQE  are  not  well  aligned.   In  Fig.6we  explore
+its origin by checking the convergence of fragment size with STO-3G basis set using CCSD as the high-level solver,
+termed  as  DMET-CCSD.  Here  we  have  replaced  ESVQE  with  CCSD  because  their  performance  should  be  of  the
+same level.  The fragment size is deﬁned as the number of carbon atoms contained in each fragment.  For the θ = 16◦
+geometry and theθ = 18◦ geometry we ﬁnd that by increasing the fragment size the energy obtained by DMET-CCSD
+converges to the energy obtained by CCSD and E−ECCSD approaches to zero.  When the number of carbon atoms
+in the fragment is 9, DMET-CCSD eﬀectively reduces to CCSD. For the θ = 20◦  geometry, the diﬀerence between
+DMET-CCSD  and  CCSD  abruptly  increases  when  there  are  3  carbon  atoms  in  each  fragment.   This  is  actually  a
+                                                                                                                                                    14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5.  Relative error for the homogeneous stretching of a evenly-spaced hydrogen chain composed of 10 atoms in (a) STO-3G
+and (b) 6-31G basis set.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 6.  The convergence of DMET with respect to the fragment size using CCSD as the high level solver.  The reference energy
+ECCSD is obtained by solving the whole C18 molecule using CCSD. The fragment size is deﬁned as the number of carbon atoms
+in each fragment.
+
+
+known issue of DMET that using larger fragment size might deteriorate the outcome [36] and strategies to improve
+this shortcoming are under active development [72].

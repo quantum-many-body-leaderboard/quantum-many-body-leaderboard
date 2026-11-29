@@ -1,0 +1,579 @@
+        Gapped spin liquid with Z2-topological order for Kagome Heisenberg model
+
+                                Jia-Wei  Mei,1  Ji-Yao  Chen,2  Huan  He,3  and  Xiao-Gang  Wen4, 1
+                       1Perimeter  Institute  for  Theoretical  Physics,  Waterloo,  Ontario,  N2L  2Y5,  Canada
+                                    2State  Key  Laboratory  of  Low  Dimensional  Quantum  Physics,
+                                Department  of  Physics,  Tsinghua  University,  Beijing  100084,  China
+                        3Department  of  Physics,  Princeton  University,  Princeton,  New  Jersey  08544,  USA
+            4Department of Physics,  Massachusetts Institute of Technology,  Cambridge,  Massachusetts 02139,  USA
+                                                            (Dated:  June 16, 2017)
+                  We apply symmetric tensor network state (TNS) to study the nearest neighbor spin-1/2 antifer-
+               romagnetic Heisenberg model on Kagome lattice.  Our method keeps track of the global and gauge
+               symmetries in TNS update procedure and in tensor renormalization group (TRG) calculation.  We
+               also introduce a very sensitive probe for the gap of the ground state – the modular matrices, which
+               can also determine the topological order if the ground state is gapped.  We ﬁnd that the ground
+               state of Heisenberg model on Kagome lattice is a gapped spin liquid with the Z2-topological order
+               (or toric code type), which has a long correlation lengthξ∼ 10 unit cell length.  We justify that the
+               TRG method can handle very large systems with over thousands of spins.  Such a long ξ explains
+               the gapless behaviors observed in simulations on smaller systems with less than 300 spins or shorter
+               than 10 unit cell length.  We also discuss experimental implications of the topological excitations
+               encoded in our symmetric tensors.
+
+
+                    I.    INTRODUCTION                                      romagnetic Heisenberg model (KAFHM),
+
+  The pattern of long-range entanglement deﬁnes topo-                                                 H =∑       Si· Sj,                           (2)
+logical orders in gapped quantum phases of matter that                                                       ⟨ij⟩
+lie  beyond  the  Landau  symmetry  breaking  paradigm1.                    is thought to host a QSL ground state.  ZnCu3(OH)6Cl2
+Quantum  spin  liquid  (QSL)  state  is  a  concrete  exam-                 [herbertsmithite]33–44     and     Cu3Zn(OH)6FBr45     are
+ple for topologically ordered states2–10.  In (2+1) dimen-                  promising  compounds  for  experimental  realizations  of
+sion,  topological  order  is  described  by  new  topological              KAFHM  with  additional  interactions.   Many  diﬀerent
+quantum numbers,  such as non-trivial ground state de-                      ground  states  have  been  proposed  for  KAFHM46–72.
+generacy and fractional excitations11–16.  These topolog-                   Numerically,  the  initial  density  matrix  renormalization
+ical  properties  are  fully  characterized  by  modular  ma-               group (DMRG) calculations66–68 supported a symmetric
+trices  for  the  degenerate  ground  states14–22,  whose  ele-             Z2 QSL ground state.  Considering time reversal symme-
+ments encode the mutual statistics and topological spins                    try and translational symmetries, Zaletel et al73 argued
+of excitations23.                                                           that  the  Z2  QSL  should  be  Z2-gauge  type74,75  (i.e.
+  Generally, a many-body quantum state is expressed as                      toric code type76).  However, DMRG simulations fail to
+                                                                            ﬁnd  all  four  degenerate  ground  states  on  a  torus77,  or
+             |ψ⟩ = ∑          Ts1,...,sN|s1,··· ,sN⟩,            (1)        braiding statistics of quasiparticles for the Z2-topological
+                                                                            order74,75.
+                     s1,···,sN                                                 In  this  paper,  we  use  TNS  to  address  the  (topologi-
+where the coeﬃcient Ts1,...,sN  can be viewed as a tensor                   cal) nature of the KAFHM ground state.  Since previous
+exponentially large with system size.  For a gapped local                   studies did not detect any symmetry breaking order, we
+Hamiltonian, entanglement entropy of its ground states                      will  assume  that  the  KAFHM  ground  state  can  be  de-
+typically obeys area law24, thusTs1,...,sN  can be approx-                  scribed by a TNS with translational,  time reversal and
+imated by contractions of small local tensors.  A set of                    SU(2) spin-rotational symmetries.  SU(2) symmetry im-
+variational  states  have  been  proposed,  such  as  matrix                plies a Z2 gauge symmetry on the TNS64 and then we can
+product states in one dimensional and quasi two dimen-                      study both Z2 topologically ordered and trivial states21.
+sional (2D) systems25, projected entangled pair states in                   We stress that without implementation of the Z2  gauge
+                                                                            symmetry,  it  would  be  hard  to  identify  the  topological
+2D  systems26  and  other  types  of  tensor  network  state                order in the TNS.
+(TNS)27,28.  For TNS that describes a topologically or-                        We introduce the modular matrices as a very sensitive
+dered wave function in 2D, the gauge symmetry of local                      probe for the gap of the ground state and use it to de-
+tensors is necessary29, i.e., each local tensor should be in-               termine the topological order for a gapped ground state.
+variant under local symmetry transformations on virtual                     The  tensor  renormalization  group  (TRG)  ﬂow  of  mod-
+legs.  For a gauge symmetric TNS, we are able to com-                       ular  matrices  have  very  diﬀerent  behaviors  for  gapped
+pute modular matrices20–22 which can detect topological                     and gapless ground states21.  We ﬁnd that the KAFHM
+phase transitions30–32.                                                     ground  state  is  a  gapped  QSL  with  the Z2-topological
+  The nearest neighbor (NN) spin-1/2 Kagome antifer-                        order74,75 and has a long correlation length, ξ∼ 10 unit
+                                                                                                                                                   2
+
+cells.    We  justify  the  TRG  ﬂow  of  modular  matrices                  no projective representations, every virtual leg must obey
+at  critical  points  and  argue  that  our  estimation  of  the             (reducible) representations of SU(2), i.e.:
+correlation  length  is  valid  within  a  distance  of  30  unit
+cell length or more, consistent with previous studies78,79.                                     Msi∈ ⨁         V 1
+                                                                                                                 2⊗Vi⊗Vj,
+Such  a  long  correlation  length  (ξ ∼  10  Kagome  unit                                               i,j∈J
+cells)  might  explain  the  DMRG’s  failure  in  identifying                                   T1,2∈ ⨁          Vi⊗Vj⊗Vk,                   (5)
+Z2 topological order and the gapless behaviors in recent
+numerical  simulations69–72,80.   We  also  discuss  low  en-                                            i,j,k∈J
+ergy excitations in diﬀerent topological sectors and their                   whereVi’s are irreducible representations of SU(2) with
+experimental implications.                                                   spin-i  and J  is  a  collection  of  spins.   The  physical  leg
+  The organization of the rest of the paper is as follows:                   is associated with a 2-dimension Hilbert space while the
+In Sec. II, we introduce a set of SU(2) symmetric TNS                        virtual legs have the multiplet dimension:
+states.  In Sec. III, we present our algorithm to ﬁnd the
+variational ground states given by the symmetric TNS.                                                    D∗ =∑1,                               (6)
+In Sec. IV, we show how to compute TRG without break-                                                            j∈J
+ing SU(2) symmetry, which is useful to compute modular
+matrices.  In Sec. V, we present the results of the mod-                     dubbed in Refs. 83–85.  The corresponding bond dimen-
+ular matrices which are unique and complete signatures                       sion is:
+of  topological  phases.   Moreover,  from  the  convergence                                          D =∑(2j + 1).                          (7)
+speed  of  modular  matrices  with  respect  to  TRG  steps,
+we can estimate the correlation length of the TNS wave                                                      j∈J
+function.  More importantly,  the method is justiﬁed by                         Subtly, the 2π SU(2) global spin-rotation transforma-
+comparing  with  the  results  of  critical  systems.   Hence,               tion implies Z2  gauge symmetry in TNS, i.e., local ten-
+it  is  safe  to  state  that  this  method  is  sensitive  to  the          sors are invariant (up to some constant) under Z2 gauge
+gapped/gapless  nature  of  the  ground  state  wave  func-                  transformations.   For  adiabatic  global  SU(2)  spin  rota-
+tion.  In Sec. VI, we explain our method to calculate the                    tion  0→  2π  for  certain  ground  state,  the  system  goes
+ground state energy, and present the energy with diﬀer-                      back to the ground state.  The matrix representation of
+ent bond dimension.  In Sec. VII, we conclude the paper                      2π  global SU(2) spin rotation acting on a virtual leg is
+by summarizing and discussing the possible implications                      ⨁
+for experiments.                                                                j∈J(−)2jI2j+1, which is Z2 gauge symmetry in the cen-
+  A few more appendices are attached for better expla-                       ter of SU(2) representation. Z2 gauge symmetry in TNS
+nations:  In App. A, we explain the techniques of keeping
+symmetries with more details.  In App. B, we brieﬂy re-
+view the simple update algorithm.
+
+
+                   II.    SYMMETRIC TNS
+
+  We express the exponentially large tensor Ts1,...,sN  on
+Kagome lattice as contractions of the local tensors63
+          Ts1,...,sN  = tTr (T1T2Ms1Ms2Ms3··· ),         (3)
+as  shown  in  Fig.  1  where Ms1,s2,s3  are  the  site  ten-
+sors that contain the physical spin-1/2 legs forming the
+Kagome  lattice  and T1,2  are  the  three-legs  joint  ten-
+sors;  tTr denotes the tensor contraction over connected
+legs.  We require SU(2) spin rotation, time reversal and
+translation symmetries to search the possible topological
+ground states.
+  SU(2) spin rotation symmetry requires that local ten-
+sors are invariant under symmetry operators:                                 FIG.  1.         (a)  TNS  on  Kagome  lattice.    Darker  purple
+                 (                                                           tensors  are  site  tensors Ms1,s2,s3  carrying  physical  spins,
+   Msi = tTr      (Gsi(⃗θ)⊗Gi(⃗θ)⊗Gj(⃗θ))Msi)             ,                  while  lighter  purple T1,2   are  joint  tensors.     (b)  Simple
+                 (                                           )      (4)      update  for  TNS  in  which  we  use  HOOI81,82  to  truncate
+   T1,2 = tTr     T1,2(Gi(−⃗θ)⊗Gj(−⃗θ)⊗Gk(−⃗θ))                 ,            exp(−τH∆)T1Ms1Ms2Ms2  back to T1  and Ms1,s2,s3.  Simi-
+                                                                             larly for downward triangles.  (c) Symmetry condition for the
+where ⃗θ is the angle of global SU(2) rotation and Gi are                    local tensors.  Green tensors are the symmetry matrices Gi’s
+matrices of (projective) representations.  Since SU(2) has                   in Eq. (4).  ‘id’ stands for identity.
+                                                                                                                                                3
+
+does not always indicate Z2 topological order. Only when                   which has been suggested as a promising ground state59.
+Z2 gauge symmetry deconﬁnes, Z2 topological order sur-                     The translation symmetry for Q1 =Q2 state has trivial
+vives, i.e.  the system goes to another ground state after                 PSG in TNS.
+adiabatic global spin rotation 0→ 2π.                                         In the update procedure, we use our method in App. A
+  All  the  tensors  are  real  and  thus  satisfy  time  rever-           to  preserve  symmetries.   The  bond  dimension  of  TNS
+sal symmetry.  The lattice symmetries (e.g.  translation                   should be selected carefully and we use 2π SU(2) rotation
+symmetry) can be extended by Z2 invariant gauge group                      symmetry to remove round-oﬀ errors.  2π SU(2) rotation
+(IGG)  and  the  projective  representations  are  classiﬁed               symmetry  is  diagonal  matrix  with  diagonal  elements  1
+by the projective symmetry group (PSG) method4,52,64.                      for  integer j  and−1  for  half-integer j.   In  every  step
+In  this  paper,  we  focus  on  one  particular  PSG  class  in           of symmetric update,  2π  SU(2) rotation matrix can be
+which the translation symmetry has a trivial projective                    obtained.  We set the elements to exact integers 0 (oﬀ-
+representation and all tensors are generated by transla-                   diagonal),−1 and 1 (diagonal) to remove round-oﬀ error
+tion transformations on tensorsT1,2 andMs1,s2,s3, which                    and then symmetrize the tensors.
+is further discussed in Sec. III.                                             The  above  symmetric  update  can  be  easily  imple-
+  We  stress  that  keeping  track  of  gauge  symmetry                    mented in simple update63,91,  cluster update92  and full
+throughout the entire computation is essential to gener-                   update93.   In  this  paper,  we  utilize  the  simple  update
+ate certain topological states in 2D TNS. Once the IGG of                  algorithm63  to approach the ground state illustrated in
+2D TNS is known, a set of basis for the degenerate ground                  Fig. 1.  Besides the symmetrization,  we use high-order-
+states  can  be  obtained  by  gauge  transformations86–88.                orthogonal-iteration (HOOI) method81,82 instead of high
+One may naively expect that the gauge symmetry on the                      order  SVD  (HOSVD)  as  in  Ref.  63.   If  we  keep  multi-
+virtual  legs  should  automatically  emerge  after  the  nu-              plet  dimension D∗  =  2  ﬁxed,  we  ﬁnd  that Q1  = Q2
+merical optimizations.  However, this is not always true                   NN RVB state is the ﬁxed point TNS after many succes-
+for  2D  topologically  ordered  TNS  due  to  the  following              sive imaginary-time evolution steps.  This is very diﬀer-
+two  reasons:  (1)  The  gauge  symmetry  in  2D  TNS  is  a               ent from non-symmetric simple update63 where NN RVB
+necessary  condition  for  topological  order  at  thermody-               state is not the ﬁxed point TNS. More simple update de-
+namic limit29.  Adding small perturbation to the tensor                    tails can be found in the App. B.
+that violates the gauge symmetry will completely destroy                      Here we list the spin collection on virtual legs for dif-
+the topological order29.  (2) Balents89  pointed out that                  ferent multiplet dimension D∗
+on an inﬁnite lattice the variational energy density of a
+topological ordered state can be approximated arbitrarily                             JD∗=2 ={0, 1
+close by a state in a diﬀerent topological class.  There-                                            2},
+fore,  gauge symmetry is crucial to determine the phase                               JD∗=3 ={0, 1
+of KAFHM.                                                                                            2, 1},
+                                                                                      JD∗=4 ={0, 12, 1, 12},
+
+        III.    SYMMETRIC SIMPLE UPDATE                                               JD∗=5 ={0, 1
+                                                                                                     2, 1, 12, 0},
+  We  develop  an  intuitive  and  simple  method  to  keep                           JD∗=6 ={0, 1
+track of symmetries during numerical truncated singular                                              2, 1, 12, 0, 32}                        (8)
+value decomposition (SVD), whose details can be found                                 JD∗=7 ={0, 1
+in App. A. It can be easily integrated in several TNS al-                                            2, 1, 12, 0, 32, 1}
+gorithms, including imaginary time evolution and TRG.                                 JD∗=8 ={0, 1
+In practice, we ﬁnd it also eﬃcient. In this section, we ex-                                         2, 1, 12, 0, 32, 1, 12},
+plain how to use it to keep symmetries in simple update                              JD∗=12 ={0, 1
+algorithm to ﬁnd the ground states.                                                                  2, 1, 12, 0, 32, 1, 12, 1, 12, 0, 2},
+  We   apply   the   imaginary-time   evolution   operator                           JD∗=20 ={0, 1
+exp (−τH)  on  an  initial  symmetric  TNS  to  approach                                             2, 1, 12, 0, 1, 32, 12, 12, 1,
+the ground state in the limit τ →∞.  We increase the                                               0, 0, 3
+multiplet  dimension D∗  from D∗  =  2  (D  =  3)  grad-                                                2, 1, 12, 2, 12, 1, 32, 12}.
+ually  in  symmetric  update.    For D∗  =  2,  the  vector
+space of virtual legs is composed of spin-0 and spin-1/2,
+VD∗=2 =Vj=0⊕Vj=1/2  and TNS can describe four dif-                              IV.    SYMMETRIC TRG AND MODULAR
+ferent PSG classes of nearest neighbor (NN) resonating-                                    MATRICE EVALUATIONS
+valence-bond (RVB) states with Z2 toric code topological
+order52,64,90.  The PSG classiﬁcation is also valid for large                 Given a TNS, we need to evaluate the norm of the wave
+bond dimensions64 where further RVB bonds longer than                      function:
+NN ones are involved.  In this paper, we will focus on one
+particular PSG class, named asQ1 =Q2 state in Ref. 47                                           ⟨ψ|ψ⟩ = tTr[T1T2··· ],                      (9)
+                                                                                                                                                  4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                            FIG.  3.   Modular  matrices.   After  every  step  of  TRG,  we
+                                                                            contract T1,2 into T1T2 and put it on the torus as described
+                                                                            by  dashed  squares.   Due  to  SU(2)  symmetry,  the  result  of
+FIG.  2.     TRG  diagrammatic  scheme.   The  original  honey-             contracting single T1T2 is zero.  So we need four T1T2 tensors
+comb  lattice  can  be  taken  as  a  triangular  lattice  in  which        to evaluate modular matrices.
+the unit cell is the six-leg tensorT ≡ tTr (T1T2T1T2T1T2) as
+shown on the left.  The triangular lattice TN can be deformed               where  gT   = g′⊗ g,  hT   = h′⊗ gh,  gS  = g′⊗ h  and
+into a TN on honeycomb lattice94.                                           hS =h′⊗g−1. g′,h′ andg,h are in IGG acting on the bra
+                                                                            and ket, and on the vertical and horizontal boundaries,
+where T1,2 are coined “double tensors” deﬁned as follows:                   respectively.  See Fig. 3 for diagrammatic representation.
+                                                                            After every step of TRG, we contract T1,2 into T1T2 and
+              T1 = ∑         (TMs1s2s3                                      put them on the torus to evaluate the modular S and T
+                                   1       )∗TMs1s2s31   ,                  matrices as illustrated in Fig. 3.
+                     s1,s2,s3                                     (10)
+              T2 =T∗2T2,
+                                                                                 V.    IDENTIFY A GAP FROM MODULAR
+with TMs1s2s31        = tTr(T1Ms1Ms2Ms3).                                                              MATRICES
+  Let’s  ﬁrst  explain  our  TRG  scheme  without  symme-
+tries which is improved from TRG in Ref. 95.  The TRG                          In this section, we will show that the modular matri-
+is shown diagrammatically in Fig. 2.  We take the six-leg                   ces  is  a  very  sensitive  probe  for  the  gap  of  the  ground
+tensorsT ≡ tTr (T1T2T1T2T1T2) as shown on the left in                       state and we can use it to determine the topological or-
+Fig. 2 as the unit cell of the next coarse-graining lattice.                der  for  a  gapped  ground  state.   For  gapped  and  gap-
+The  honeycomb  lattice  turns  out  to  be  the  triangular                less  ground  states,  the  TRG  ﬂow  of  modular  matrices
+lattice composed ofT .  We use HOOI to decompose the                        have very diﬀerent behaviors21.  To justify the modular
+six-leg tensorT  on the left into one core tensor (red) and                 matrix method of determining gapped/gapless states, we
+three  joint  tensors S1,2,3  (black).   The  core  tensor  and             will study the TRG ﬂow of universal ratio Q in Eq.(13).
+the contracted tensor from S1,2,3 are new double tensors                    Also from the convergence speed of the TRG ﬂow of Q,
+T1  and T2  in  the  next  TRG  step.   This  is  similar  to               we  can  estimate  the  correlation  length  for  the  gapped
+Fig.12 and Fig.13 in Ref. 94.  In practice, we only store                   ground state.
+T1,2  and S1,2,3  in  memory.   During  HOOI,  we  do  not
+store the whole six-leg tensorT  explicitly, but access the
+tensor  by  evaluating  tensor  contractions  (matrix-vector                A.    Modular matrices for a kagome spin liquid TNS
+multiplication)  during  truncated  SVD.  We  use  lmsvd96
+to do the truncated SVD in HOOI. The whole memory                              As we have explained in Sec. IV, in order to compute
+cost isO(χ3) and the computational cost isO(χ5) where                       modular  matrices,  we  need  to  keep  gauge  symmetries
+χ =D2 is the bond dimension for double tensors.                             during  TRG.  The  converged  modular  matrices  for  our
+  Given  IGG  of  TNS  on  a  torus,  we  can  insert  gauge                TNS ground states are:
+ﬂuxes  to  pump  the  ground  state  from  one  to  another,                                                                      
+ψ(g→g′,h→h′).  Now we are able to use the universal                                            1  0  0  0                 1  0  0  0
+wave-function overlap method20,21 to calculate the mod-                                S =   0  0  1  0,  T  =     0  1  0  0,       (12)
+ular matrices:                                                                                 0  1  0  0                 0  0  0  1
+   T  =⟨ψ(g′,h′)|ψ(g,gh)⟩ = tTr[T1T2◦ (gT hT )··· ],                                           0  0  0  1                 0  0  1  0
+
+   S =⟨ψ(g′,h′)|ψ(h,g−1)⟩ = tTr[T1T2◦ (gShS)··· ],                          which  are  identical  to  modular  matrices  for  Z2  toric
+                                                                  (11)      code  phase  in  string  basis19.   Modular  matrices  in  Eq.
+                                                                                                                                                   5
+
+                                                                                For the critical toric code model21 with the truncated
+                                                                             bond dimension χ = 144, the TRG ﬂow of the universal
+                                                                             ratioQ is shown in Fig.4.  We ﬁnd thatQ indeed quickly
+                                                                             approaches a constant.  But after 10∼ 12 iteration steps,
+                                                                             Q  starts  to  blow  up.   This  is  caused  by  the  truncation
+                                                                             error  introduced  by  the  ﬁnite  bond  dimension.   So,  we
+                                                                             see for bond dimensionχ = 144, we can perform 10 steps
+                                                                             of iteration safely. This demonstrates the validity of TRG
+                                                                             within ten iteration steps where the system reaches the
+                                                                             size with 210 spins.
+
+
+
+                                                                               C.    TRG ﬂow of modular matrices for a kagome
+                                                                                                      spin liquid TNS
+
+                                                                                In  the  previous  subsection,  we  justify  that  the  TRG
+                                                                             method  can  handle  very  large  systems  with  over  thou-
+FIG. 4.   The universal ratioQ (Eq.(13)) v.s.  number of TRG                 sands  of  spins  even  for  a  critical  state  wave  function.
+steps NRG  for a toric code TNS at the critical point21.  The                Now  we  are  ready  to  implement  it  to  study  our  SU(2)
+system has 2NRG spins afterNRG steps of the TRG iteration.                   TNS wave function.  In Fig. 5, we also plot the TRG ﬂow
+                                                                             of  the  universal  ratio Q  for  our  SU(2)  symmetric  TNS
+(12)  provide  complete  information  of  the  topological                   with the truncated total (not multiplet) bond dimension
+order97,98  where  the  mutual  statistics  and  topological                 χ = 140 We see that we obtain the ﬁxed-point modular
+spins of anyons can be read oﬀ from S  and T  elements,                      matrices after only 3∼ 4 steps of iterations.  We still ex-
+respectively.  This is beyond the state-of-art DMRG com-                     pect the TRG to be valid within ten iteration steps.  So
+putations which support Z2 gapped spin liquid66–68, only                     the ﬁxed-point modular matrices obtained after 4 steps
+demonstrated by topological entanglement entropy.                            of iterations are valid reliable results.  We note that at 3
+                                                                             steps of iterations, the modular matrices are calculated
+                                                                             from a system of with 4×3NcRG+1 = 324 spins.  Therefore,
+  B.    TRG ﬂow of modular matrices for a gapless                            we  can  only  detect  the  gap  in  the  Kagome  Heisenberg
+                                state                                        model on a system with more than 300∼ 400 spins.
+                                                                                The modular matrices converge to the ﬁxed-point value
+  Since each iteration step in our calculation introduces                    only  after  3 ∼  4  TRG  steps.    From  the  convergence
+a  truncation  error,  if  we  run  many  steps  of  iterations,             speed  of  modular  matrices,  we  can  estimate  the  corre-
+the truncation errors will cumulate and the result of the                    lation length in our TNS,ξ∼ 2× 3NcRG/2 in terms of the
+calculation will be dominated by the truncation errors.
+So we need to estimate the maximum iteration step that
+we can run safely before the truncation errors destroy our
+result.
+  For  this  purpose,  we  compute  the  modular  matrices
+for TNS at critical points where the truncation errors are
+largest.  We compute the modular matrices for the ideal
+wave  function  for  toric  code  model  with  string  tension
+g  = 0.802.  See the Ref. 21 for more details about this
+wave function.  It is actually the critical point of the con-
+densation phase transition between toric code and trivial
+phase21.   If  there  was  no  truncation  error  (for  the  case
+of an inﬁnite bond dimension), the tensor will ﬂow to a
+ﬁxed point tensor, which will give rise to the ﬁxed point
+modular matrices.
+  To manifest the convergence or divergence of a TRG
+ﬂow,  we  deﬁne  the  following  universal  ratio  during  the
+TRG ﬂow:
+
+                         Q =    trace(S)| det(S)|1/4.                         (13)FIG.  5.      The  universal  ratio Q  (Eq.(13))  v.s.   number  of
+                                                                             TRG stepsNRG for our SU(2) symmetric TNS for the kagome
+We  expect  that Q  converges  after NRG  steps  of  TRG                     Heisenberg  model.   The  system  has  4× 3NRG+1  spins  after
+when tensors ﬂows to ﬁxed points.                                            NRG steps of the TRG iteration.
+                                                                                                                                                6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                           FIG.  7.     Variational  energy  of S   =   1/2  KHAFM  for
+FIG.  6.   Polynomial  ﬁtting  of  the  free  energy f(τ). D∗  =           diﬀerent  multiplet  dimensions D∗.    The  upper  bonds  on
+12  and  truncation  multiplet  dimension  is χ∗  =  650  where            the  ground-state  energy  obtained  by  multiscale  entangle-
+the corresponding truncated bond dimensionχ is larger than                 ment renormalization ansatz (MERA)57,  the variational en-
+1000.   The  linear  coeﬃcient  is  the  variational  energy e0  =         ergies  obtained  by  series-expansion  methods54,  DMRG66,68,
+−0.4369.  All the ﬁtting coeﬃcients are accurate within 95%                Lanczos improved variational Monte Carlo62, coupled-cluster
+conﬁdence interval.                                                        expansion65  and  non-symmetric  TNS63,  are  also  shown  for
+                                                                           comparison.
+unit cell length (which is the square root of the Kagome
+unit cell area), whereNcRG is the number of TRG steps af-                  plet dimension D∗ = 12 (D = 29) is shown in Fig. 6 and
+ter which modular matrices converge.  From theS matrix                     the ground state energy is e0 =−0.4369.  Here, to com-
+data for every TRG steps, we can estimateNcRG = 3 and                      pute the variational energy, we utilize the state-of-the-art
+the correlation length ξ∼ 10 Kagome unit cell length.                      SU(2) symmetry implementation83–85,99.
+  One might point out that the correlation lengthξ∼ 10                        We  provide  our  energy  results  mainly  illustrated  in
+Kagome unit cell length indicates a gapless critical phase                 Fig. 7.  For all the bond dimensions, we perform 10 steps
+since 10 unit cell length is pretty close to inﬁnity for most              TRG to obtain the energy.  With increasing of the multi-
+numerical simulations.  But 10 unit cell length is not in-                 plet dimension D∗, the energy gradually decreases.  The
+ﬁnity for TRG simulation used in this paper. By studying                   maximum multiplet dimension D∗  in our simulations is
+quamtun critical state where the TRG simulation has the                    D∗ = 12 with variational energy per site e0 =−0.4369.
+worst truncation errors, Refs. 78 and 79 found that TRG                    The  energy  comparison  with  other  results  is  also  dis-
+simulation can handle very large system of size over 30                    played in Fig. 7.
+unit  cell  length,  since  highly  acurate  critical  exponents
+were  obtained  from  calculations  on  such  large  systems.
+In previous subsection, we directly justify this point via                        VII.    CONCLUSION AND DISCUSSION
+the TRG ﬂow of modular matrices on a critical point.  So
+the obtained long correlation length,ξ∼ 10 Kagome unit
+cells, should be valid.  This also explains the gapless be-                   In  conclusion,  we  study  the  Kagome  antiferrgomag-
+haviors in recent simulations on a smaller system69–72,80.                 netic Heisenberg model through a symmetric tensor net-
+Magnetic order scaling behavior in Ref. 70 might be not                    work approach.  By keeping all the symmetries including
+sensitive enough to resolve such a long correlation length.                SU(2) spin rotation, time reversal and translation sym-
+                                                                           metries,  we  obtain  a  symmetric  TNS  via  a  long  imag-
+                                                                           inary time evolution.  By computing modular matrices,
+            VI.    GROUND STATE ENERGY                                     we show that Kagome Heisenberg model is a gapped spin
+                                                                           liquid with the Z2-topological order.  From the system-
+  For the ground state energy e0 =⟨ψ|H∆ +H▽)|ψ⟩/N,                         size dependence of the modular matrices, we infer a long
+we expand the τ-dependent free energy                                      correlation length around 10 unit cell length implying a
+                                                                           small ﬁnite gap. Furthermore, Our variational energy per
+               f(τ) = 1                                                    site is e0 =−0.4369 up to multiplet dimension D∗ = 12,
+                        N (lnZ∆(τ) + lnZ▽(τ))                    (14)      which is 0.3% higher than that of DMRG68.
+                      =f0−τe0 +O(τ 2),                                        Experimentally, the spin gap in the Kagome spin liq-
+where                                                                      uid is conﬁrmed in NMR44,45  and neutron scattering43.
+                                                                           The fractional  spin excitations  (spinons) have been de-
+               Z∆/▽(τ) =⟨ψ| exp(−τH∆/▽)|ψ⟩             (15)                tected as fractionalized spin-wave continuum in neutron
+                                                                           scattering  measurements42,43.    Furthermore,  the  spin-
+is evaluated as the norm of uniform tensors.  The polyno-                  1/2  quantum  number  of  spinons  is  revealed  in  NMR
+mial ﬁtting of the free energy f(τ) for TNS with multi-                    measurements45.   The  experimental  evidence  (e.g.   gap
+                                                                                                                                                 7
+
+and spin-1/2 quantum number) exclusively supports the
+Z2-gauge  type  (i.e.   toric  code  type)  topological  order
+in  the  kagome  spin  liquid  according  to  the  theoretical
+argument73.   With  the  help  of  SU(2)  symmetry  in  our
+local  tensors,  we  can  use  quantum  transfer  matrix100
+to  resolve  the  topological  information  (including  non-
+universal  information,  such  as  correlation  lengths)  for
+low-energy  excitations.   Fractionalized  spin  excitations
+in neutron experiment42  have been interpreted in terms
+of bosonic spinons in Ref. 101 and fermionic spinons in
+Ref.  102,  respectively.   Bosonic  and  fermionic  spinons
+have diﬀerent symmetry fractionalizations and then are
+potentially resolved and veriﬁed in the neutron scattering
+experiments102.
+
+
+              VIII.    ACKNOWLEDGMENT
+
+  We thank many helpful discussions with Nicolas Reg-
+nault,  Roman  Orus,  Ling  Wang,  Zheng-Cheng  Gu  and
+Lukasz  Cincio.   JYC  and  HH  thank  the  Perimeter  In-
+stitute  for  Theoretical  Physics  for  hospitality.   HH  also
+thanks the support of the physics department of Prince-
+ton University.  X.-G. Wen is supported by NSF Grant
+No.  DMR-1506475 and NSFC 11274192.  This research
+was supported in part by Perimeter Institute for Theo-
+retical Physics.  Research at Perimeter Institute is sup-
+ported  by  the  Government  of  Canada  through  the  De-
+partment of Innovation, Science and Economic Develop-
+ment  Canada  and  by  the  Province  of  Ontario  through
+the Ministry of Research, Innovation and Science.
+                                                                                                                                                8
+
+      Appendix A: Keeping Track of Symmetries                              the evolution operator can be decomposed approximately
+                                                                           according to the Trotter-Suzuki formula when τ≪ 1:
+  There are two resources in TNS algorithms that violate                           e−2τH =e−τH∆e−τH▽e−τH▽e−τH∆ +O(τ 3),  (B1)
+the gauge symmetry and thus ”kill” the topological order.
+The ﬁrst one is the wrongly truncated singular vectors in                  where H  = H∆ +H▽; H∆  and H▽  are the interactions
+truncated singular value decomposition (SVD). The sec-                     deﬁned, respectively, on all upward and downward trian-
+ond one is the ﬂoating-point round-oﬀ error in numerical                   gles. And we apply the evolution operatore−τH∆,e−τH▽,
+SVD. Here we take a simple example to explain how to                       e−τH▽  and e−τH∆  successively to TNS over many itera-
+get rid of these errors in the truncated SVD.                              tive steps.  Since all the terms in H∆  commute, e−τH∆
+  Suppose we have a two-leg tensor (matrix) M  with a                      can be decomposed into a product of local evolution op-
+symmetry G:                                                                erators.  Similarly for e−τH▽.  In this step, the symmetry
+       ∑                                                                   between  upward-  and  downward-oriented  triangles  are
+            G1(i1,j1)G2(i2,j2)M(j1,j2) =M(i1,i2),  (A1)                    broken  in  the  sense  that  the  energies  of  upward-  and
+       j1,j2                                                               downward-triangles  may  be  diﬀerent.    This  symmetry
+where G1,G2∈ G are on diﬀerent legs.  The truncated                        breaking can be ﬁxed when we take a very small value of
+SVD is usually implemented to minimize the cost func-                      τ  in every iteration.
+tion||M−  ˜M||2:                                                              A diagrammatic representation of the evolutione−τH∆
+                                                                           is  shown  in  Fig.   1  (b)  in  the  main  text.   After  the  lo-
+                 M =USVT→  ˜M =  ˜U ˜S ˜VT.               (A2)             cal  evolution  operators  act  on  local  tensors,  the  prod-
+                                                                           ucts  of  tensors  on  the  upward-triangles  turn  out  to  be
+Here  ˜S contains only theDcut largest singular values and                 e−τH∆tTr(T1M 1M 2M 3)  as  shown  in  the  left  of  Fig.   1
+˜U, ˜V  contain Dcut corresponding singular vectors.  Since                (b),  which  is  a  three-leg  tensor  with  dimension dD×
+M  has a symmetryG as shown in Eq. (A1), the singular                      dD×dD.  When we decompose this tensor to elementary
+values  are  degenerate.   The  truncated  bond  dimension                 ones  and  do  truncation,  the  eﬀect  of  the  environment
+Dcut should be carefully selected such that the truncated                  is  included  by  introducing  a  positive  bond  vector λ  to
+singular vectors contain all degenerate ones.                              mimic the environment (not shown in Fig.  1 (b)), which
+  If we keep all degenerate singular values up to a certain                is square root of singular values from last iteration.  In
+threshold,  truncation error in SVD does not break any                     Ref.  63,  truncated  high  order  singular  value  decompo-
+symmetry;  i.e.,  the truncated singular vector space has                  sition (T-HOSVD) is used to get new approximate ten-
+the symmetry satisfying the following symmetry condi-                      sors after evolution.  However, since T-HOSVD is not the
+tion:                                                                      optimal truncation82,  we use the high order orthogonal
+                                                                           iteration (HOOI) method to do the truncation81,82.
+               G1 ˜U ˜G =  ˜U,     ˜G−1 ˜VTG2 =  ˜VT.            (A3)         During the symmetric update, we decrease the Trotter
+                                                                           time τ  from 10−3 to 10−6.  When τ  is relative large, the
+Here  ˜G is the symmetry matrix on the decomposed leg,                     singular value weights on up-triangle and down-triangle
+and  can  be  easily  obtained  from  the  symmetry  condi-                are slightly diﬀerent.  With decreasing τ  , the diﬀerence
+tion Eq.  (A3).  Generally, G1,2 are unitary and then we                   diminishes less than 10−8.  Also we ﬁnd singular values
+have  the  unitarity  condition  for  symmetries  on  the  de-             weights  have  the  2π/3  lattice  rotation  symmetry.   Our
+composed bond,  ˜G† ˜G = 1.  However, round-oﬀ error may                   states are symmetric within numerical error.
+violate the unitarity.  After ﬁxing the unitarity, we sym-                    Although we use HOOI for the optimal truncation, the
+metrize the tensor  ˜U  and  ˜V  according to the symmetry                 HOOI  approximation  is  still  not  global  approximation.
+condition Eq.  (A3) and then round-oﬀ error is removed.                    More  precisely,  HOOI  approximation  is  not  the  global
+                                                                           approximation for the updated wave functions.  It only
+                                                                           involves local tensors.  In simple update, the issue is con-
+                Appendix B: Simple Update                                  sidered  by  inserting  diagonal  matrices  between  nearest
+                                                                           local tensors, which are used to simulate the environment
+                                                                           of local tensors self-consistently91.
+  In this appendix, we brieﬂy introduce the simple up-                        Therefore,  the problem with simple update is that it
+date algorithm which is utilized in our work to ﬁnd the                    does not take precise account of the environment for lo-
+ground states with TNS. For more details of simple up-                     cal tensors which are updated in each iteration.  Hence
+date,  we refer to Ref. 63.  The basic idea of simple up-                  it  may  underestimate  the  long-range  correlation  or  en-
+date is to use a relatively simple environment for the lo-                 tanglement of the spins with small bond dimension.  It
+cal tensors when truncating the bond dimension during                      is generally believed that more reﬁned method like full
+imaginary-time evolution.  The algorithm goes as follows:                  update93 can ﬁx this issue.
+  First  of  all,  the  imaginary-time  evolution  operator                   The  spin  collection J  of SU(2)  spins  on  the  virtual
+exp(−τH)  is  not  a  local  operator  although  the  Hamil-               legs  of  local  tensors  may  be  inﬂuenced  by  the  update
+tonian  is  made  of  local  terms.   It  is  an  exponentially            method.  Here we have utilized simple update to arrive
+large matrix with respect to the system size.  However,                    at these bond dimensions and the corresponding gauge
+                                                                                                                                                           9
+
+structure.  We stress that they cannot be arbitrary spins                        of  spins.   The  choice  of J  must  be  able  to  form  a  spin
+in the following.                                                                singlet.
+   Because  the  local  tensors  are  invariant  under SU(2)
+rotation,  Eq. (4) in the main text,  all the spins on the                          For example, in the case ofD = 3,J cannot be a spin-
+legs of local tensors should form a spin singlet.  In other                      1, although the Hilbert space of spin-1 is 3 dimensional.
+words, tensor T1,2 and Ms1,s2,s3  only contain the trivial                       The reason is that:  together with the physical spin-1/2,
+representation of the tensor products of threeSU(2) rep-                         Msi  cannot form a spin singlet.  See Eq. (4) and (5) in
+resentations whose coupling coeﬃcients are known as 3j                           the main text.  On the contrary, we need to select{0, 12}
+symbols.  Hence, the setJ cannot be arbitrary collection                         whose Hilbert space is also 3 dimensional.
+
+
+
+
+
+
+
+  1  X.  Wen,   Quantum   Field   Theory   of   Many-Body   Sys-                  31  T. Neupert,  H. He,  C. von Keyserlingk,  G. Sierra,   and
+    tems:From the Origin of Sound to an Origin of Light and                           B. A. Bernevig, New Journal of Physics 18, 123009 (2016).
+    Electrons, Oxford Graduate Texts (OUP Oxford, 2004).                          32  T. Lan,  J. C. Wang,   and  X.-G. Wen, Phys. Rev. Lett.
+  2  P. W. Anderson, Science 235, 1196 (1987).                                        114, 076402 (2015).
+  3  X. G. Wen, Phys. Rev. B 44, 2664 (1991).                                     33  M.  P.  Shores,  E.  A.  Nytko,  B.  M.  Bartlett,   and  D.  G.
+  4  X.-G. Wen, Phys. Rev. B 65, 165113 (2002).                                       Nocera,  Journal  of  the  american  chemical  society  127,
+  5  P. A. Lee, Science 321, 1306 (2008).                                             13462 (2005).
+  6  L. Balents, Nature 464, 199 (2010).                                          34  J. S. Helton, K. Matan, M. P. Shores, E. A. Nytko, B. M.
+  7  S.-S. Gong, W. Zhu,  and D. N. Sheng, Scientiﬁc Reports                          Bartlett, Y. Yoshida, Y. Takano, A. Suslov, Y. Qiu, J.-H.
+    4 (2014).                                                                         Chung,  D. G. Nocera,   and Y. S. Lee, Phys. Rev. Lett.
+  8  S.-S. Gong, W. Zhu, L. Balents,  and D. N. Sheng, Phys.                          98, 107204 (2007).
+    Rev. B 91, 075112 (2015).                                                     35  P. Mendels, F. Bert, M. A. de Vries, A. Olariu, A. Har-
+  9  Y.-C. He, D. N. Sheng,   and Y. Chen, Phys. Rev. Lett.                           rison, F. Duc, J. C. Trombe, J. S. Lord, A. Amato,   and
+    112, 137202 (2014).                                                               C. Baines, Phys. Rev. Lett. 98, 077204 (2007).
+ 10  B.  Bauer,   L.  Cincio,   B.  Keller,   M.  Dolﬁ,   G.  Vidal,              36  A. Zorko, S. Nellutla, J. van Tol, L. C. Brunel, F. Bert,
+    S. Trebst,  and A. Ludwig, Nat Commun 5 (2014).                                   F. Duc, J.-C. Trombe, M. A. de Vries, A. Harrison,   and
+ 11  R. B. Laughlin, Phys. Rev. Lett. 50, 1395 (1983).                                P. Mendels, Phys. Rev. Lett. 101, 026405 (2008).
+ 12  F. Wilczek and A. Zee, Phys. Rev. Lett. 52, 2111 (1984).                     37  T. Imai, E. A. Nytko, B. M. Bartlett, M. P. Shores,  and
+ 13  D. Arovas, J. R. Schrieﬀer,   and F. Wilczek, Phys. Rev.                         D. G. Nocera, Phys. Rev. Lett. 100, 077203 (2008).
+    Lett. 53, 722 (1984).                                                         38  M. A. de Vries, J. R. Stewart, P. P. Deen, J. O. Piatek,
+ 14  X. G. Wen, Phys. Rev. B 40, 7387 (1989).                                         G. J. Nilsen, H. M. Rønnow,  and A. Harrison, Phys. Rev.
+ 15  X. G. Wen and Q. Niu, Phys. Rev. B 41, 9377 (1990).                              Lett. 103, 237201 (2009).
+ 16  X.  G.  Wen,  International  Journal  of  Modern  Physics  B                 39  T. Imai, M. Fu, T. H. Han,  and Y. S. Lee, Phys. Rev. B
+    04, 239 (1990).                                                                   84, 020411 (2011).
+ 17  E.  Keski-Vakkuri  and  X.-G.  Wen,  International  Journal                  40  M.  Jeong,  F.  Bert,  P.  Mendels,  F.  Duc,  J.  C.  Trombe,
+    of Modern Physics B 07, 4227 (1993).                                              M. A. de Vries,   and A. Harrison, Phys. Rev. Lett. 107,
+ 18  X.-G. Wen, arXiv e-prints  (2012), arXiv:1212.5121 [cond-                        237201 (2011).
+    mat.str-el].                                                                  41  T.  Han,  S.  Chu,   and  Y.  S.  Lee,  Phys.  Rev.  Lett. 108,
+ 19  F.  Liu,  Z.  Wang,  Y.-Z.  You,   and  X.-G.  Wen,  arXiv  e-                   157202 (2012).
+    prints  (2013), arXiv:1303.0829 [cond-mat.str-el].                            42  T.-H.  Han,  J.  S.  Helton,  S.  Chu,  D.  G.  Nocera,  J.  A.
+ 20  H.   Moradi   and   X.-G.   Wen,   arXiv   e-prints     (2014),                  Rodriguez-Rivera,  C.  Broholm,   and  Y.  S.  Lee,  Nature
+    arXiv:1401.0518 [cond-mat.str-el].                                                492, 406 (2012).
+ 21  H.  He,  H.  Moradi,   and  X.-G.  Wen,  Phys.  Rev.  B  90,                 43  T.-H. Han,  M. R. Norman,  J.-J. Wen,  J. A. Rodriguez-
+    205114 (2014).                                                                    Rivera, J. S. Helton, C. Broholm,   and Y. S. Lee, Phys.
+ 22  J.-W.  Mei  and  X.-G.  Wen,  Phys.  Rev.  B  91,  125123                        Rev. B 94, 060409 (2016).
+    (2015).                                                                       44  M. Fu, T. Imai, T.-H. Han,   and Y. S. Lee, Science 350,
+ 23  X.-G.   Wen,   National   Science   Review  3,   68   (2016),                    655 (2015).
+    http://nsr.oxfordjournals.org/content/3/1/68.full.pdf+html.                   45  Z.  Feng,  Z.  Li,  X.  Meng,  W.  Yi,  Y.  Wei,  J.  Zhang,  Y.-
+ 24  J. Eisert, M. Cramer,  and M. B. Plenio, Rev. Mod. Phys.                         C. Wang, W. Jiang, Z. Liu, S. Li, F. Liu, J. Luo, S. Li,
+    82, 277 (2010).                                                                   G.-q. Zheng, Z. Y. Meng, J.-W. Mei,   and Y. Shi, ArXiv
+ 25  U. Schollw¨ock, Annals of Physics 326, 96 (2011).                                e-prints  (2017), arXiv:1702.01658 [cond-mat.str-el].
+ 26  F.  Verstraete  and  J.  I.  Cirac,  arXiv  e-prints    (2004),              46  J. B. Marston and C. Zeng, Journal of Applied Physics
+    arXiv:cond-mat/0407066 [cond-mat].                                                69, 5962 (1991).
+ 27  Y.-Y. Shi, L.-M. Duan,   and G. Vidal, Phys. Rev. A 74,                      47  S. Sachdev, Phys. Rev. B 45, 12377 (1992).
+    022320 (2006).                                                                48  F. Mila, Phys. Rev. Lett. 81, 2356 (1998).
+ 28  G. Vidal, Phys. Rev. Lett. 101, 110501 (2008).                               49  M. B. Hastings, Phys. Rev. B 63, 014413 (2000).
+ 29  X.  Chen,  B.  Zeng,  Z.-C.  Gu,  I.  L.  Chuang,   and  X.-G.               50  P. Nikolic and T. Senthil, Phys. Rev. B 68, 214415 (2003).
+    Wen, Phys. Rev. B 82, 165119 (2010).                                          51  R. Budnik and A. Auerbach, Phys. Rev. Lett. 93, 187205
+ 30  T. Neupert,  H. He,  C. von Keyserlingk,  G. Sierra,   and                       (2004).
+    B. A. Bernevig, Phys. Rev. B 93, 115103 (2016).                               52  F.  Wang  and  A.  Vishwanath,  Phys.  Rev.  B 74,  174423
+                                                                                                                                                          10
+
+   (2006).                                                                        77  Private  communications  with  Lukasz  Cincio  and  Steve
+53  Y. Ran, M. Hermele, P. A. Lee,   and X.-G. Wen, Phys.                             White.
+   Rev. Lett. 98, 117205 (2007).                                                  78  Z.-C. Gu and X.-G. Wen, Phys. Rev. B 80, 155131 (2009),
+54  R. R. P. Singh and D. A. Huse, Phys. Rev. B 77, 144415                            arXiv:0903.1069.
+   (2008).                                                                        79  S.   Yang,    Z.-C.   Gu,       and   X.-G.   Wen,       (2015),
+55  M. Hermele, Y. Ran, P. A. Lee,   and X.-G. Wen, Phys.                             arXiv:1512.04938.
+   Rev. B 77, 224413 (2008).                                                      80  A. M. L¨auchli, J. Sudan,  and R. Moessner, arXiv preprint
+56  H. C. Jiang, Z. Y. Weng,   and D. N. Sheng, Phys. Rev.                            arXiv:1611.06990  (2016).
+   Lett. 101, 117203 (2008).                                                      81  L. D. Lathauwer, B. D. Moor,  and J. Vandewalle, SIAM
+57  G. Evenbly and G. Vidal, Phys. Rev. Lett. 104, 187203                             Journal  on  Matrix  Analysis  and  Applications  21,  1324
+   (2010).                                                                            (2000).
+58  D. Poilblanc, M. Mambrini,  and D. Schwandt, Phys. Rev.                       82  T.  G.  Kolda  and  B.  W.  Bader,  SIAM  Review  51,  455
+   B 81, 180402 (2010).                                                               (2009).
+59  Y.-M.  Lu,  Y.  Ran,    and  P.  A.  Lee,  Phys.  Rev.  B  83,                83  A. Weichselbaum, Annals of Physics 327, 2972  (2012).
+   224413 (2011).                                                                 84  W.  Li,  A.  Weichselbaum,  J.  von  Delft,   and  H.-H.  Tu,
+60  N. Schuch, D. Poilblanc, J. I. Cirac,  and D. P´erez-Garc´ıa,                     Phys. Rev. B 91, 224414 (2015).
+   Phys. Rev. B 86, 115108 (2012).                                                85  T. Liu, W. Li, A. Weichselbaum, J. von Delft,  and G. Su,
+61  D.  Poilblanc  and  N.  Schuch,  Phys.  Rev.  B  87,  140407                      Phys. Rev. B 91, 060403 (2015).
+   (2013).                                                                        86  B.  Swingle  and  X.-G.  Wen,  arXiv  e-prints     (2010),
+62  Y. Iqbal,  F. Becca,  S. Sorella,   and D. Poilblanc, Phys.                       arXiv:1001.4517 [cond-mat.str-el].
+   Rev. B 87, 060405 (2013).                                                      87  N.  Schuch,  I.  Cirac,    and  D.  P´erez-Garc´ıa,  Annals  of
+63  Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand,  and                           Physics 325, 2153 (2010).
+   T. Xiang, Phys. Rev. X 4, 011025 (2014).                                       88  O. Buerschaper, Annals of Physics 351, 447 (2014).
+64  S. Jiang and Y. Ran, Phys. Rev. B 92, 104414 (2015).                          89  L. Balents, Phys. Rev. B 90, 245116 (2014).
+65  O. G¨otze, D. J. J. Farnell, R. F. Bishop, P. H. Y. Li,  and                  90  F. Yang and H. Yao, Phys. Rev. Lett. 109, 147209 (2012).
+   J. Richter, Phys. Rev. B 84, 224428 (2011).                                    91  H. C. Jiang, Z. Y. Weng,  and T. Xiang, Phys. Rev. Lett.
+66  S. Yan, D. A. Huse,  and S. R. White, Science 332, 1173                           101, 090603 (2008).
+   (2011).                                                                        92  L.  Wang  and  F.  Verstraete,  arXiv  e-prints     (2011),
+67  H.-C. Jiang, Z. Wang,   and L. Balents, Nat Phys 8, 902                           arXiv:1110.4362 [cond-mat.str-el].
+   (2012).                                                                        93  J.  Jordan,  R.  Or´us,  G.  Vidal,  F.  Verstraete,   and  J.  I.
+68  S. Depenbrock, I. P. McCulloch,  and U. Schollw¨ock, Phys.                        Cirac, Phys. Rev. Lett. 101, 250602 (2008).
+   Rev. Lett. 109, 067201 (2012).                                                 94  Z.-C. Gu, M. Levin,   and X.-G. Wen, Phys. Rev. B 78,
+69  S. Jiang, P. Kim, J. H. Han,  and Y. Ran, ArXiv e-prints                          205116 (2008).
+   (2016), arXiv:1610.02024 [cond-mat.str-el].                                    95  M.  Levin  and  C.  P.  Nave,  Phys.  Rev.  Lett. 99,  120601
+70  H.  J.  Liao,  Z.  Y.  Xie,  J.  Chen,  Z.  Y.  Liu,  H.  D.  Xie,                (2007).
+   R. Z. Huang, B. Normand,  and T. Xiang, ArXiv e-prints                         96  X.   Liu,    Z.   Wen,       and   Y.   Zhang,   SIAM   Jour-
+   (2016), arXiv:1610.04727 [cond-mat.str-el].                                        nal    on    Scientiﬁc    Computing   35,    A1641    (2013),
+71  Y.-C. He, M. P. Zaletel, M. Oshikawa,  and F. Pollmann,                           http://dx.doi.org/10.1137/120871328.
+   ArXiv  e-prints   (2016),  arXiv:1611.06238  [cond-mat.str-                    97  X.-G. Wen, Int. J. Mod. Phys. B 4, 239 (1990).
+   el].                                                                           98  X.-G. Wen, Natl. Sci. Rev. 3, 68 (2016), arXiv:1506.05768.
+72  H.  J.  Changlani,  D.  Kochkov,  K.  Kumar,  B.  K.  Clark,                  99  S. Singh, R. N. C. Pfeifer,   and G. Vidal, Phys. Rev. A
+   and E. Fradkin, arXiv preprint arXiv:1703.04659  (2017).                           82, 050301 (2010).
+73  M. P. Zaletel and A. Vishwanath, Phys. Rev. Lett. 114,                       100  J. Haegeman, V. Zauner, N. Schuch,   and F. Verstraete,
+   077201 (2015).                                                                     Nat Commun 6 (2015).
+74  N. Read and S. Sachdev, Phys. Rev. Lett. 66, 1773 (1991).                    101  M. Punk, D. Chowdhury,   and S. Sachdev, Nat Phys 10
+75  X.-G. Wen, Phys. Rev. B 44, 2664 (1991).                                          (2014).
+76  A. Y. Kitaev, Ann. Phys. (N.Y.) 303, 2 (2003).                               102  J.-W.  Mei  and  X.-G.  Wen,  ArXiv  e-prints     (2015),
+                                                                                      arXiv:1507.03007 [cond-mat.str-el].

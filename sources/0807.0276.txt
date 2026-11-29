@@ -1,0 +1,291 @@
+                       Local  correlation functional  for electrons  in  two dimensions
+
+                                    S.  Pittalis,1, 2, ∗  E.  R¨as¨anen,1, 2, †  and  M. A. L.  Marques3, 2, ‡
+              1Institut  f¨ur  Theoretische  Physik,  Freie  Universit¨at  Berlin,  Arnimallee  14,  D-14195  Berlin,  Germany
+                                            2European  Theoretical  Spectroscopy  Facility  (ETSF)
+                      3Laboratoire  de  Physique  de  la  Mati`ere  Condens´e  et  Nanostructures,  Universit´e  Lyon  I,
+                    CNRS,  UMR  5586,  Domaine  scientiﬁque  de  la  Doua,  F-69622  Villeurbanne  Cedex,  France
+                                                           (Dated:  November 2, 2018)
+                   We derive a local approximation for the correlation energy in two-dimensional electronic systems.
+                In the derivation we follow  the scheme originally  developed by Colle  and Salvetti for  three dimen-
+                sions,  and  consider  a  Gaussian  approximation  for  the  pair  density.  Then,  we  introduce  an  ad-hoc
+                modiﬁcation which better accounts for both the long-range correlation, and the kinetic-energy con-
+                tribution to the correlation energy.  The resulting functional is local, and depends parametrically on
+                the number of electrons in the system.  We apply this functional to the homogeneous electron gas and
+                to a set of two-dimensional quantum dots covering a wide range of electron densities and thus various
+                amounts of correlation.  In all test cases we ﬁnd an excellent agreement between our results and the
+                exact correlation energies.  Our correlation functional has a form that is simple and straightforward
+                to implement, but broadly outperforms the commonly used local-density approximation.
+
+                PACS numbers:  73.21.La, 71.15.Mb
+
+
+                     I.     INTRODUCTION                                       to their low electronic densities.
+                                                                                  Within DFT, 2D systems such as QDs are commonly
+   In the last couple of decades, the growing world of nan-                    studied using the 2D version of the local-density approxi-
+otechnology  put  at  our  disposal  several  classes  of  low-                mation (LDA). It is a combination of the exchange func-
+dimensional  materials.    Particularly  interesting  exam-                    tional  derived  for  the  uniform  2D  electron  gas  by  Ra-
+ples  are  two-dimensional  (2D)  quantum  dots1,2  (QDs),                     jagopal  and  Kimball,11  and  the  corresponding  correla-
+formed  at  the  interface  between  two  semiconductors.                      tion functional ﬁtted to accurate QMC calculations.  The
+These systems are not only important from a technolog-                         ﬁrst  of  these  LDA  correlation  functionals  was  put  for-
+ical point of view, but are also remarkable from a purely                      ward  by  Tanatar  and  Ceperley12  in  1989.   Later  on,  it
+theoretical perspective.  In fact, as they can be built with                   was generalized for  the  complete  range of  collinear spin
+diﬀerent shapes and sizes, and with a varying number of                        polarizations  by  Attaccalite  et  al.13  Applications  of  the
+electrons,  they  are  the  ideal  system  to  study  electronic               2D-LDA to QDs have been generally successful, even up
+correlation.                                                                   to  high  magnetic  ﬁelds.2,9  The  LDA,  however,  suﬀers
+   The  problem  of  electronic  correlation  is  perhaps  the                 from several shortcomings, already well known from the
+most challenging in the ﬁeld of condensed matter physics.                      three-dimensional world, especially for strongly inhomo-
+Numerous approaches to handle this problem, with vary-                         geneous  systems,  or  in  the  low-density  (strong  correla-
+ing  degrees of  sophistication  and complexity,  have  been                   tion) regime.
+put  forward  since  the  very  birth  of  quantum  mechan-                       Several alternative paths exist to go beyond the simple
+ics.  Few-electron QDs can be studied accurately by, e.g.,                     LDA. A particularly successful approach starts with the
+conﬁguration  interaction3  (CI),  or  by  quantum  Monte                      seminal work of Colle and Salvetti15,16  (CS) who, start-
+Carlo techniques4,5,6  (QMC).  To describe  the electronic                     ing with a physically motivated ansatz for the many-body
+properties  of  larger  dots  one  has  to  resort  to  alterna-               wavefunction,  developed  a  closed  formula  for  the  corre-
+tive approaches such as extended Hartree-Fock7 (HF) or                         lation  energy.   This  formula  has  received  a  large  inter-
+density-functional theory2,8,9  (DFT).                                         est, especially because it was used to derive the popular
+   In  DFT,  the  complexity  of  the  many-body  problem                      Lee-Yang-Parr (LYP)  generalized  gradient  functional:17
+is  embodied  in  the  so-called  exchange  and  correlation                   Together with Becke’s exchange functional18 it forms the
+functional.   Several  approximations  exist  for  this  quan-                 BLYP  functional,  and  in  hybrid  schemes  it  is  a  part  of
+tity, allowing for very accurate calculations of electronic                    B3LYP,19 X3LYP,20  etc.
+properties in atoms, molecules, and solids.  Clearly, most                        Interestingly,  the  same  CS  formula  can  also  be  inter-
+exchange-correlation  functionals  are  derived  for  three-                   preted as an orbital-dependent correlation functional, es-
+dimensional electronic systems.  However, these approx-                        pecially  suited  for  DFT  calculations  beyond  the  exact-
+imations  are  known to  break down when  applied in  the                      exchange.21  It should, however, be  emphasized that the
+2D limit.10 This calls for new formulas specialized for the                    CS correlation-energy functional has several known lim-
+2D case.  Particularly challenging in these applications is                    itations.22,23,24  In  particular,  while  short-range  correla-
+the fact that, compared with atomic systems, correlation                       tions are well described,23  important long-range correla-
+eﬀects in 2D typically have a more prominent role due to                       tions are missing.  Even if these  latter eﬀects  often can-
+the large size of the systems (from 10−8 to 10−6 m), and                       not be ignored in large molecules and solids, they can be
+                                                                                                                                                          2
+
+energetically  negligible  in  small  systems  such  as  atoms.                 (for  the  singlet  case)  of  the  wavefunction.    It  can  be
+However, it has been shown recently that the long-range                         shown28  that,  for  the  2D  case,  α  =  1.    The  function
+correlation  problem  may  be  cured  to  some  extent.25,26                    controlling the exponential decay is given by
+Secondly,  in  the  CS  functional  the  kinetic-energy  con-
+tribution to the correlation energy (named below as the                                                 Φ(r) =         β(r)
+kinetic-energy correlation) is  taken into  account only in                                                       β(r) + √π/2,                         (5)
+an  empirical  fashion  through  the  ﬁtting  parameter.   In
+this context, an interesting modiﬁcations of the original                       which can be deduced by imposing the condition16,29
+CS approach have been recently proposed.27                                                                ∫
+   In this work, we generalize the CS scheme15,16  to 2D.                                                    d2s ϕ(r, s) = 0 .                            (6)
+Then we use a Gaussian approximation for the pair prob-
+ability  function.   Finally,  we  introduce  an  ad-hoc  modi-                    By using the wavefunction (1) and the deﬁnition of the
+ﬁcation  which,  post-factum,  seems  to  recover  both  the                    correlation factor ϕ given by (2), we can obtain a formula
+long-range  and  the  kinetic-energy  correlation  to  some                     for the correlation energy15,16
+good extent.                                                                                 ∫     ∫
+
+                                                                                     Ec =      d2r    d2s ρ2,SD(r, s)ϕ2(r, s) − 2ϕ(r, s)s                ,       (7)
+                           II.     THEORY
+   Our starting  point is  the  following ansatz15,16  for  the                 where  ρ2,SD(r, s)  refers  to  the  SD  pair  density.  To  sim-
+many-body wavefunction Ψ                                                        plify this expression, we write a Gaussian approximation
+                                                                                for this function,
+
+   Ψ(r1σ1, ..., rN σN ) = ΨSD(r1σ1, ..., rN σN )                                                 ρ2,SD(r, s) = ρ2,SD(r)e−s2/γ2(r) .                (8)
+                                         × ∏[1 − ϕ(ri, rj)] .    (1)            The  use  of  this  Gaussian  approximation  was  proposed
+                                            i<j                                 in the  context of the  CS scheme  by  Moscard´o and San-
+Here,  r  and  σ  denote  respectively  the  space  and  spin                   Fab´ıan,29  but it has been used in the ﬁeld of DFT even
+coordinates of the  electrons, and ΨSD  indicates  the  sin-                    further back.30 To obtain the function γ(r), that deﬁnes
+gle  Slater  determinant of  HF  theory,  which  in  the  DFT                   the width of the Gaussian, we apply the exact sum-rule
+context  should  be  replaced  by  the  Slater  determinant                                                           ∫
+generated  from  the  occupied  Kohn-Sham  orbitals.   The                                      ρSD(r) =      2N − 1     d2s ρ2,SD(r, s)
+function ϕ describes the correlated part of the wavefunc-
+tion.  In the center-of-mass, r = (r1 + r2)/2, and relative,                                              =     2π
+s = r1 − r2, coordinate system, it can be written as                                                         N − 1 ρ2,SD(r)γ2(r) ,                   (9)
+            ϕ(r, s) = [1 − Φ(r)(1 + αs)] e−β2(r)s2 ,           (2)              from which follows
+                                                                                                              √
+where the  quantities  Φ,  α,  and β  act as correlation fac-                                        γ(r) =       (N − 1) ρSD(r)
+tors.    We  point  out  that  we  introduce  β(r)  as  a  local                                                    2π ρ2,SD(r)     .                    (10)
+r-dependent quantity for reasons which become obvious
+below.  To ﬁnd a reasonable value for β, which determines                       To simplify this expression, we apply the relation
+the local correlation length, we estimate the area where
+the electron is correlated as                                                                           ρ2,SD(r) =  1
+                          ∫                                                                                            4ρ2SD(r) ,                        (11)
+                A(r) =      d2s e−β2(r)s2  =     πβ2(r) .                (3)    as well as Eq. (4) for the SD density ρSD(r), and ﬁnd
+
+Then, we assume that this area is proportional to the area                                                    1
+of the Wigner circle πr2s, where the density parameter rs                                                  γ2(r)  = c β2(r) ,                            (12)
+is  given  through  the  total  electron  density  as  rs(r)  =
+1/√πρ(r).  Thus, we ﬁnd the relation                                            where
+
+                           β(r) = q√ρ(r) ,                              (4)                                c =          π2(N − 1)q2 .                            (13)
+
+where q is a ﬁtting parameter.                                                  Using  these results  in  Eq. (7),  and performing  the  inte-
+   The SD wavefunction in Eq. (1) is recovered when all                         gration over s, leads to the ﬁnal result
+pairs of electrons are far apart from each other.  In con-                                                   ∫
+trast, when two electrons are brought to the same point,                                          Elocal        d2r ρSD(r) ǫlocal
+the  parameter  α  is  chosen  to  satisfy  the  cusp  condition                                    c       =                   c     (r) ,                (14)
+                                                                                                                                                             3
+
+where  we  have  deﬁned  ǫc(r)  as  the  local correlation en-                    TABLE I: Comparison  of  the correlation  energies  (in atomic
+ergy per electron having the lengthy expression                                   units)  for  parabolic  quantum dots.  The  reference  value Eref
+                                                                                                                                                            c
+                  {√                                                              is  obtained  by  subtracting  the  exact-exchange  energy  from
+   ǫc(r) =   π          π β(r)                                                    accurate data for the total energy.  The last row contains the
+              2q2    2√2 + c [Φ(r) − 1]2 + Φ(r)[Φ(r) − 1]2 + c                    mean  percentual  error,  ∆,  for  the  parabolic  dots  (excluding
+            √                    √                                   }            the one used in the ﬁtting procedure).
+               π Φ2(r)              π β(r)                                         N        ω          Eref
+     +  4β(r)(2 + c)3/2  +        √1 + c  [Φ(r) − 1] +  Φ(r)1 + c       .                             tot       EEXXtot       −Erefc     −Elocalc       −Elocalc,mod  −ELDAc
+                                                                                   2        1            3†        3.1619   0.1619  0.1619∗   0.1619∗    0.1988
+                                                                       (15)        2      1/4      0.9324‡   1.0463   0.1137   0.0957     0.1212     0.1391
+   Up  to  this  point,  the  only  inputs  for  the  correlation                  2     1/16     0.3031‡   0.3732   0.0701   0.0477     0.0757     0.0852
+energy are the ﬁtting parameter q (we will come back to                            2     1/36     0.1607‡   0.2094   0.0487   0.0299     0.0527     0.0607
+the choice of this parameter later on), the total number                           6   0.42168   10.37§   10.8204  0.4504   0.3805     0.4453     0.5305
+of  electrons  N,  and  the  electron  density  ρ(r).   We  re-                    6   1/1.892  7.6001¶   8.0211   0.4210   0.3205     0.4060     0.4732
+mind  that  the  parameter  c  is  deﬁned  through  q  and  N                      6      1/4       6.995‡    7.3911   0.3961   0.3047     0.3946     0.4574
+in Eq. (13), and β(r) is given in terms of ρ(r) in Eq. (4).                        12  1/1.892  25.636¶  26.5528  0.9168   0.6837     0.8504     1.0000
+This particular depencency on N conﬂicts with the extent                           ∆                                                               26.1%      5.9%      18.4%
+requirement of  the  correlation functional.  For  example,
+situations where two systems are very far apart from each                         ∗  Fitted result (see text).   †  Analytic solution by Taut from
+other are expected to be problematic.                                             Ref. 31.   ‡  CI data from Ref. 3.   §  Variational QMC data
+   In conclusion, equation (14) is an explicit density func-                      from Ref. 14.   ¶  Diﬀusion QMC data from Ref. 5.
+tional for the correlation energy with a single ﬁtting pa-
+rameter q.  This functional is self-interaction free, in the
+sense that it is identically zero for one-electron systems.                       TABLE II: Comparison of the correlation energies (in atomic
+Note that to recover this important property within the                           units) for square (π × π) quantum dots.  The reference value
+standard ladder of exchange-correlation functionals, one                          Eref
+has to resort to highly sophisticated orbital functionals.                          c     is  obtained  by  subtracting  the  exact-exchange  energy
+                                                                                  from  the  quantum  Monte  Carlo  result  for  the  total  energy
+                                                                                  (Ref. 32).
+
+   III.     APPLICATION  AND  REFINEMENT  OF                                            N     EQMCtot          EEXXtot         -Erefc      -Elocalc       -Elocalc,mod  -ELDAc
+                   THE  APPROXIMATION                                                   2     3.2731      3.4643    0.1908  0.1905   0.1763   0.2226
+                                                                                        6    26.9679    27.5928   0.6249  0.6578   0.5763   0.7624
+   Here we complete and apply the approximation for the                                 8    46.7940    47.5962   0.8022  0.9168   0.7836   1.0514
+correlation energy in  2D. In particular, along the appli-                             12  103.3378  104.5620  1.2242  1.4494   1.2026   1.6419
+cations,  we  shall  present  an  ad-hoc  modiﬁcation  which                           16  178.5034  179.9804  1.4770  2.0096   1.6282   2.2534
+better accounts for both the long-range and the kinetic-                               ∆                                                   19.3%     6.8%     33.6%
+energy correlation.
+   As the ﬁrst step, now we need to choose a value for the
+ﬁtting parameter q, we use Taut’s analytic result31 for the
+singlet state of a two-electron parabolic QD with conﬁn-                          (denoted  by  Elocalc      )  are  compared  to  reference  results
+ing strength ω = 1.  In terms of energy components, the                           Erefc   , as well as with LDA correlation energies ELDAc      .  We
+correlation energy can be written as Ec = Etot − EEXXtot   ,                      computed the EXX and LDA values using the real-space
+where EXX refers to the exact-exchange result.  Applying                          code octopus.33  The  EXX  result  was  calculated  in  the
+this  formula yields  Ec  ≈ −0.1619 for  the  N  = 2  singlet                     Krieger-Li-Iafrate  (KLI)  approach34,  which  is  an  accu-
+when  ω  =  1.   To  obtain  the  same  value  from  Eq.  (14),                   rate  approximation  in  the  static  case.35  For  ELDAc        we
+we  need  to  set  q  =  2.258.  Of  course  the  choice  may  be                 applied  the  parametrization of  Attaccalite  et  al.13  Note
+reﬁned, if needed.  But aiming at providing ideally a pre-                        that we used a perturbative approach to calculate Elocalc
+dictive  approximation,  the  ﬁtting  should  not  be  carried                    from Eq. (14):  The self-consistent EXX density was the
+out  for  each  new  system  (to  obtain  every  time  the  cor-                  input for our local functional.  We also found that using
+rect  answer)  but  rather  carried out  once  for  ever.  This                   the  LDA  density  as  input  did  not  make  a  considerable
+is  a quite  general, and a well known way of deﬁning, or                         diﬀerence.
+reﬁning,  new  approximations  for  the  central  quantities                         The  QDs  studied  here  span  a  wide  range  of  den-
+of  DFT.  In  the  following,  we  will  show  that  our  ﬁtting                  sity  parameters  rs  determined  in  a  parabolic  QD  as
+procedure,  outlined  just  above,  guarantees  a  very  good                     rs = N −1/6ω−2/3  and in our square QD as rs = √π/N.
+performance for a large class of systems.                                         This  parameter  corresponds  to  the  average  radius  of
+   Tables I and II show results for parabolically conﬁned,                        an  electron  in  a  QD  with  an  average  number  density
+and  for  square  (π × π)  quantum  dots.   The  results  ob-                     n0 = 1/(πr2s).  Thus, the cases shown in the tables are be-
+tained with  our local formula  for the  correlation energy                       tween 0.44 < rs < 9.71.  In fact, the upper limit exceeds
+                                                                                                                                                      4
+
+
+            0                                                                 parameter q  has only been ﬁtted to the case N  = 1 and
+                                                                              ω  = 2.  Also  for  the  homogeneous electron gas (Fig.  1),
+                                                                              our modiﬁed functional yields results that are remarkably
+        -0.05                                                                 close to the reference LDA curve, departing signiﬁcantly
+                                                                              from the exact curve only for very small rs  (weak corre-
+         -0.1                                                                 lation limit).
+
+                                                    local                        Finally,  we  wish  to  make  a  few  remarks  on  the  us-
+                                                   εc                         age of the present correlation functional.  First, we point
+        -0.15                                    εlocalc, mod                 out  that  in  practical  purposes  within,  e.g.,  the  Kohn-
+                                                    LDA                       Sham  scheme  of  DFT,  the  functional  should  be  com-
+                                                   εc                         bined  with  an  adequate  recipe  for  the  exchange  energy,
+         -0.2  0            5           10           15           20          such as the exact-exchange or the  functionals suggested
+                                        rs                                    in  Ref.  38.   Second,  for  many  systems  —like,  e.g.,  QDs
+FIG.  1:  Correlation  energy  per unit  particle  for  the uniform           in magnetic ﬁelds— one requires a spin-polarized version
+2D electron gas in various approximations.                                    of the exchange-correlation functional.  This has already
+                                                                              been  taken  into  account  in  the  LDA  functional  by  At-
+                                                                              taccalite  et  al.13,  but  a  spin-polarized  extension  of  the
+the  threshold  of  rs  ∼  7.5  for  Wigner  crystallization  in              present  functional  is  still  missing.   Work  to  solve  these
+the  impurity-containing  2D  electron  gas.36  One  should,                  two issues is already under way.
+however, bear in mind that in QDs the concept of Wigner
+localization is ambiguous, and no general formula exists
+for the density parameter at the onset of localization.  It                                        IV.     CONCLUSIONS
+can  be  also  seen  that  in  our  examples  the  ratio  of  the
+correlation to the total energy varies from less than one                        We  developed  a  correlation  energy  functional  for  the
+percent up to around 30%.                                                     two-dimensional electron gas, starting from the Colle and
+  Results with our local formula are roughly of the same                      Savetti  ansatz  for  the  many-body  wavefunction  and  a
+quality as the LDA, slightly worse for the parabolic dots,                    Gaussian  approximation  to  the  pair  density.   To  better
+but  slightly  better  for  the  square  dots.    Furthermore,                account for the long-range and kinetic-energy correlation,
+a  calculation  for  the  homogeneous  electron  gas  (Fig.  1)               we have then introduced an additional ad-hoc modiﬁca-
+reveals that this functional agrees with the LDA (which                       tion.   The  resulting  functional  has  a  very  simple  form,
+is exact for this system) in the limit of vanishing rs, but                   depending  parametrically  on  the  total  number  of  elec-
+underestimates the correlation energy otherwise.                              trons  N  and  locally  on  the  electronic  density  n(r).   It
+  The derived functional not only gives already very rea-                     only  contains  a  single  parameter,  q  that  was  adjusted
+sonable  results,  but  is  also  a  very  good  starting  point              to  the  exact calculation of a  two-electron quantum dot.
+for  further  developments.  In  fact,  we  found  an  alterna-               Calculations performed for several systems, with a wide
+tive functional (that we will denote by Elocalc,mod) obtained                 range of density parameters rs, show that our functional
+by  modifying  the  ﬁrst  term  between  the  parenthesis  in                 gives results in very good agreement with reference val-
+Eq. (15) by                                                                   ues.   This  agreement  is  maintained  even  for  very  dilute
+
+                     [Φ(r) − 1]2 → Φ(r) − 1 .                     (16)        electron gases, where the correlation energy amounts to
+                                                                              30% of the total energy.  Furthermore, our functional per-
+To  ﬁnish  the  derivation  of  this  new  functional  we  need               forms signiﬁcantly better than the standard LDA correla-
+to reﬁt the parameter q, which now reads qmod = 3.9274                        tion functional, while maintaining much of its simplicity.
+(in  such  a  way,  we  again  obtain  the  exact  value  of  the
+correlation  energy  for  the  two-electron  quantum  dot  as
+described above).                                                                                     Acknowledgments
+  Sensu stricto, Eq. (16) is an empirical approximation.
+However, our results suggest, Post-factum, that the pro-
+posed modiﬁcation better accounts for the long-rage23,26                         We  thank  Ari  Harju  for  the  original  quantum  Monte
+and kinetic-energy correlation.27,37                                          Carlo data shown in Table II.  This work was supported
+  According to Tables I and II, our corrected functional                      by   the   EU’s   Sixth   Framework   Programme   through
+agrees very well with the reference results.  We ﬁnd that,                    the   Nanoquanta   Network   of   Excellence   (NMP4-CT-
+in all the  cases studied,  our  approximation is  vastly  su-                2004-500198), Deutsche Forschungsgemeinschaft, and the
+perior to the LDA correlation.  Note that our results ex-                     Academy of Finland.  M.A.L. Marques acknowledges par-
+hibit the correct scaling with respect to both conﬁnement                     tial support by the Portuguese FCT through the project
+strength and number of electrons, even if the adjustable                      PTDC/FIS/73578/2006.
+                                                                                                                                                                  5
+
+
+
+
+
+
+
+ ∗  Electronic address: pittalis@physik.fu-berlin.de                                 21  T.  Grabo  and  E.  K.  U.  Gross,  Chem.  Phys.  Lett.  240,
+ †  Electronic address: esa@physik.fu-berlin.de                                         141 (1995); S. Pittalis, S. Kurth, S. Sharma, and E. K. U.
+ ‡  Electronic address: marques@tddft.org                                               Gross, J. Chem. Phys. 127, 124103 (2007).
+ 1  L. P. Kouwenhoven, D. G. Austing, and S. Tarucha, Rep.                           22  R. Singh, L. Massa, and V. Sahni, Phys. Rev. A 60, 4135
+   Prog. Phys. 64, 701 (2001)                                                           (1999).
+ 2  S.  M.  Reimann  and  M.  Manninen,  Rev.  Mod.  Phys.  74,                      23  J.  Tao,  P.  Gori-Giorgi,  J.  P.  Perdew,  and  R.  McWeeny,
+   1283 (2002).                                                                         Phys. Rev. A 63, 032513 (2001).
+ 3  M. Rontani, C. Cavazzoni, D. Bellucci, and G. Goldoni, J.                        24  Y. Imamura and G. E. Scuseria, J. Chem. Phys. 116, 6458
+   Chem. Phys. 124, 124102 (2006).                                                      (2002).
+ 4  For a review, see, A. Harju, J. Low Temp. Phys. 140, 181                         25  F.  Moscard´o,  E.  San-Fabi´an,  and  L.  Pastor-Abia,  Theor.
+   (2005).                                                                              Chim. Acta 115, 334 (2006).
+ 5  F.  Pederiva,  C.  J.  Umrigar,  and  E.  Lipparini,  Phys.  Rev.                26  F. Moscard´o, Theor. Chim. Acta 118,631 (2007).
+   B 62, 8120 (2000); ibid 68, 089901 (2003).                                        27  S. Ragot and P. Cortona, J. Chem. Phys. 121, 7671 (2004).
+ 6  A.  D.  G¨u¸cl¨u,  J.-S.  Wang,  and  H.  Guo,  Phys.  Rev.  B  68,              28  A.  K.  Rajagopal,  J.  C.  Kimball,  and  M.  Banerjee,  Phys.
+   035304 (2003).                                                                       Rev. B 18, 2339 (1978).
+ 7  See,  e.g.,  U.  De  Giovannini,  F.  Cavaliere,  R.  Cenni,  M.                 29  F.  Moscard´o  and  E.  San-Fabi´an,  Int.  J.  Quantum  Chem.
+   Sassetti, and B. Kramer, Phys. Rev. B 77, 035325 (2008).                             40, 23 (1991).
+ 8  H. Jiang, H. U. Baranger, and W. Yang, Phys. Rev. Lett.                          30  M.  Berkowitz,   Chem.  Phys.  Lett.  129,   486  (1986);   J.
+   90, 026806 (2003).                                                                   Meyer,  J.  Bartel,  M.  Brack,  P.  Quentin,  S.  Aicher,  Phys.
+ 9  E. R¨as¨anen, H. Saarikoski, A. Harju, M. Ciorga, and A. S.                         Lett.  B  172,  122  (1986);  R.  G.  Parr,  J.  Phys.  Chem.  92,
+   Sachrajda, Phys. Rev. B 77, 041302(R) (2008).                                        3060 (1988).
+10  Y.-H.  Kim,  I.-H.  Lee,  S.  Nagaraja,  J.-P.  Leburton,  R.  Q.                31  M. Taut, J. Phys. A 27, 1045 (1994).
+   Hood,  and  R.  M.  Martin,  Phys.  Rev.  B  61,  5202  (2000);                   32  E.  R¨as¨anen,  H.  Saarikoski,  V.  N.  Stavrou,  A.  Harju,  M.
+   L.  Pollack  and  J.  P.  Perdew,  J.  Phys.:   Condens.  Matter                     J.  Puska,  and  R.  M.  Nieminen,  Phys.  Rev.  B  67,  235307
+   12, 1239 (2000).                                                                     (2003).
+11  A. K. Rajagopal and J. C. Kimball, Phys. Rev. B 15, 2819                         33  M. A. L. Marques, A. Castro, G. F. Bertsch and A. Rubio,
+   (1977).                                                                              Comp. Phys. Comm. 151, 60 (2003); A. Castro, H. Appel,
+12  B. Tanatar, D. M. Ceperley, Phys. Rev. B 39, 5005 (1989).                           M. Oliveira, C. A. Rozzi, X. Andrade, F. Lorenzen, M. A.
+13  C.   Attaccalite,   S.   Moroni,   P.   Gori-Giorgi,   and   G.   B.                L. Marques, E. K. U. Gross, and A. Rubio, Phys. Stat. Sol.
+   Bachelet, Phys. Rev. Lett. 88, 256601 (2002).                                        (b) 243, 2465 (2006).
+14  H.  Saarikoski,  E.  R¨as¨anen,  S.  Siljam¨aki,  A.  Harju,  M.  J.             34  J.  B.  Krieger,  Y.  Li,  and  G.  J.  Iafrate,  Phys.  Rev. A  46,
+   Puska,  and  R.  M.  Nieminen,  Phys.  Rev.  B  67,  205327                          5453 (1992).
+   (2003).                                                                           35  T.  Grabo,  T.  Kreibich,  S.  Kurth,  and  E.  K.  U.  Gross,  in
+15  R.  Colle  and  O.  Salvetti,   Theor.  Chim.  Acta  37,   329                      Strong  Coulomb  Correlations  in  Electronic  Structure  Cal-
+   (1975).                                                                              culations:   Beyond  Local  Density  Approximations,  edited
+16  R. Colle and O. Salvetti, Theor. Chim. Acta 53, 55 (1979).                          by V. Anisimov  (Gordon  and Breach,  Amsterdam, 2000);
+17  C.  Lee,  W.  Yang,  and  R.  G.  Parr,  Phys.  Rev.  B  37,  785                   E.  Engel,   in  A  Primer   in  Density   Functional   Theory,
+   (1988).                                                                              edited by C. Fiolhais et al. (Springer-Verlag, Berlin, 2003).
+18  A. D. Becke, Phys. Rev. A 38, 3098 (1988).                                       36  S. T. Chui and B. Tanatar, Phys. Rev. Lett. 74, 458 (1995).
+19  A. D. Becke, J. Chem. Phys. 98, 1372 (1993); ibid 98, 5648                       37  C.-J.  Huang  and  C.  J.  Umrigar,  Phys.  Rev.  A  56,  290
+   (1993); P. J. Stephens, F. J. Devlin, C. F. Chabalowski, M.                          (1997).
+   J. Frisch, J. Phys. Chem. 98, 11623 (1994).                                       38  S.  Pittalis,  E.  R¨as¨anen,  N.  Helbig,  and  E.  K.  U.  Gross,
+20  X.  Xu  and  W.  A.  Goddard  III,  Proc.  Natl.  Acad.  Sci.                       Phys. Rev. B 76, 235314 (2007).
+   U.S.A. 101, 2673 (2004).

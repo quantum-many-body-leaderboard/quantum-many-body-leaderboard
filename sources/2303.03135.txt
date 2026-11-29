@@ -1,0 +1,834 @@
+Finite-temperature phase transitions in S = 1/2 three-dimensional Heisenberg magnets
+                                        from high-temperature series expansions
+
+                                  M.  G.  Gonzalez,1, 2, 3  B.  Bernu,1  L.  Pierre,4  and  L.  Messio1, 5
+ 1Sorbonne Universit´e, CNRS, Laboratoire de Physique Th´eorique de la Mati`ere Condens´ee, LPTMC, F-75005 Paris, France
+            2Helmholtz-Zentrum Berlin f¨ur Materialien und Energie, Hahn-Meitner Platz 1, 14109 Berlin, Germany
+ 3Dahlem Center for Complex Quantum Systems and Fachbereich Physik, Freie Universit¨at Berlin, 14195 Berlin, Germany
+        4Universit´e Paris X, UFR SGMI (Sciences gestion, math´ematique et informatique), F-92000 Nanterre, France
+                                    5Institut  Universitaire  de  France  (IUF),  F-75005  Paris,  France
+                                                              (Dated:  July 6, 2023)
+                   Many frustrated spin models on three-dimensional (3D) lattices are currently being investigated,
+                both experimentally and theoretically, and develop new types of long-range orders in their respective
+                phase diagrams.  They present finite-temperature phase transitions, most likely in the Heisenberg 3D
+                universality class.  However, the combination between the 3D character and frustration makes them
+                hard to study.  We present here several methods derived from high-temperature series expansions
+                (HTSEs), which give exact coefficients directly in the thermodynamic limit up to a certain order; for
+                several 3D lattices, supplementary orders than in previous literature are reported for the HTSEs. We
+                introduce an interpolation method able to describe thermodynamic quantities at T > Tc, which we
+                use here to reconstruct the magnetic susceptibility and the specific heat and to extract universal and
+                non-universal quantities (for example critical exponents,  temperature,  energy,  entropy,  and other
+                parameters  related  to  the  phase  transition).   While  the  susceptibility  associated  with  the  order
+                parameter  is  not  usually  known  for  more  exotic  long-range  orders,  the  specific  heat  is  indicative
+                of  a  phase  transition  for  any  kind  of  symmetry  breaking.   We  present  examples  of  applications
+                on ferromagnetic and antiferromagnetic models on various 3D lattices and benchmark our results
+                whenever possible.
+
+
+                     I.    INTRODUCTION                                       rochlore [11], the diamond [10,12], and the semi-simple
+  The  quantum  Heisenberg  model  was  first  introduced                     cubic (ssc) [13] lattices.  However, for the critical expo-
+to explain why certain compounds developed a sponta-                          nents, the results are not so precise.
+neous magnetization when cooled below a given temper-                            For example, the critical exponent γ  of the magnetic
+ature (called  the  critical temperature),  even in  the ab-                  susceptibility  χ(T)  has  been  calculated  using  field  the-
+sence  of  an  applied  magnetic  field.   Its  success  in  ex-              ory’s renormalization group on the N-vector model (that
+plaining  these  so-called  ferromagnets  placed  the  model                  is  in  the  same  universality  class  for  N  =  3),  yielding
+at  a  central  spot  in  the  study  of  quantum  magnetism.                 γ  =  1.3895(50)  [14, 15].   On  the  other  hand,  HTSEs
+Since then, a wide variety of three-dimensional (3D) com-                     calculations in the quantum spin- 12 case show higher val-
+pounds have been investigated, whose interactions can be                      ues, γ  = 1.42(1) for the ferro- and γ  = 1.43(1) for an-
+mostly described by ferro- or antiferromagnetic Heisen-                       tiferromagnetic cases [7–9].  Another example of a criti-
+berg  interactions.   More  often  than  not,  these  systems                 cal exponent is the less studied α from the specific heat
+present finite-temperature phase transition to long-range                     cv(T).  This exponent is negative, which implies a non-
+magnetically ordered phases.  Even in 2D systems, where                       divergent singularity.  Instead, cv(T) presents a cusp-like
+the Mermin-Wagner theorem [1] precludes the existence                         behavior that reaches a maximum value with an infinite
+of  magnetic  order  at  finite  temperatures,  materials  of-                slope.  To the best of our knowledge, the standard HT-
+ten  present  finite-temperature  phase  transitions  due  to                 SEs Dlog Pad´e and ratio methods have never been used
+remaining  weak  3D  correlations  [2–5].   Many  of  these                   on cv  in the literature.  However, indirect HTSEs calcu-
+phase transitions belong to the 3D Heisenberg universal-                      lations through scaling relations give α between −0.125
+ity  class,  defined  by  the  symmetry  breaking  SU(2) →                    and −0.200(15) [6,10,16].  On the other hand, the field
+U(1).                                                                         theory  result  is  α  = −0.122(10)  [15],  showing  a  larger
+  Phase transitions are characterized by the critical tem-                    discrepancy than in the case of γ.  On the experimental
+perature Tc and exponents of the singularities present in                     side,  there  are  empirical  fits  on  specific  heat  measure-
+the  thermodynamic  functions.   Obtaining  them  is  thus                    ments that give negative values of α down to −0.3, while
+an  important  task,  and  to  do  so  many  different  meth-                 most of them lie around the field theory result [17,18].
+ods  have  been  developed.   In  particular,  in  the  ferro-                   Finally,  it would be desirable to have reliable results
+magnetic case, high-temperature series expansions (HT-                        not only on the critical quantities (critical temperature Tc
+SEs) methods such as the Dlog Pad´e or ratio methods are                      and exponents) but on the thermodynamic functions at
+known to obtain numerically accurate critical tempera-                        all temperatures (cv(T), χ(T)).  In this sense, the quan-
+tures  for  simple  lattices  such  as  the  simple  cubic  (sc),             tum Monte Carlo (QMC) calculations obtain reliable re-
+body-centered cubic (bcc) and face-centered cubic (fcc)                       sults, but only on finite lattices, and only in the absence
+[6–10].  More recently the list was expanded with the py-                     of frustration due to the sign problem. Methods based on
+                                                                                                                                                    2
+
+exact diagonalization and tensor network algorithms can                      quantum  fluctuations,  the  critical  temperature  Tc  does
+be used on frustrated systems, but only in dimensions 1                      [8].   On  the  other  hand,  in  the  antiferromagnetic  case
+and 2 [19–22].  Other methods work directly in the ther-                     (J > 0) on a bipartite lattice, e0 and Tc are the same as
+modynamic limit like the rotationally invariant Green’s                      in the ferromagnetic case at the classical limit, but they
+function  method  which  obtains  qualitatively  good  re-                   both change in the quantum model and e0  is no longer
+sults  in  3D  [23, 24].   The  pseudo-Majorana  functional                  known exactly.
+renormalization  group  provides  quantitatively  good  re-                     To study these kinds of finite temperature phase tran-
+sults down to moderate temperatures but becomes un-                          sitions we use HTSEs.  HTSEs allow to perform a series
+controlled at low temperatures [25–27].  Finally, the HT-                    expansion  of  certain  thermodynamic  functions  around
+SEs are quasi-exact at high temperatures but fail close                      β  = 0,  where β  is the inverse temperature (β  = 1/T).
+to the transition temperature, even when using Pad´e ap-                     Two important functions are the free energy per site f
+proximants.  An interpolation scheme of HTSEs solving                        and the ferromagnetic zero-field susceptibility per site χ
+this was proposed in our previous article in cases where cv                  [7].  Their HTSEs are written:
+presents a logarithmic divergence, such as in the 2D-Ising                                                    n∑
+or 2D-XXZ models [28], resulting both in an evaluation                              βf  =  − ln 2 −  1            ai
+of critical quantities and of cv(T) for temperatures from                                               nu  i=1  4ii!Ki + O(Kn+1)        (3a)
+infinite down to Tc.                                                                                              m∑   bi
+  In this article,  we first revisit the HTSEs Dlog Pad´e                            χ  =  Tχ = 1
+method for Heisenberg ferromagnets on several 3D lat-                                                4 +   12nu  i=1  4ii!Ki + O(Km+1), (3b)
+tices  such  as  the  fcc,  bcc,  sc,  pyrochlore  and  ssc  lat-            where ai and bi are integers, K = βJ, and nu is the num-
+tices.  For most, we calculated higher orders in the HT-                     ber of spins in the unit cell.  These HTSEs are typically
+SEs than in previous articles,  using an optimized algo-                     known up to orders 13 to 15 for 3D lattices (see TableI
+rithm.   Also,  we  extend  the  Dlog  Pad´e  method  to  ob-                for the order depending on the lattice).
+tain quantities such as the critical energy ec, the cv crit-                    The thermodynamic functions present singularities at
+ical exponent α,  and non-universal quantities A and B                       the critical temperature.  However, several methods can
+(cv(β) ∼ B−A(βc−β)−α). Finally, we extend the previ-                         be used to extract information about the critical point
+ously mentioned interpolation method [28] to cases where
+cv presents a cusp-like behavior with a negative exponent                    from  the  first  coefficients  of  the  series.    We  present
+α > −1 and to cases where χ presents a divergent sin-                        in  Sec.II Athe  most  commonly  used:   the  Dlog  Pad´e
+gularity  with  positive  exponent  γ  >  0.   For  some  3D                 method, and pursue in Sec.II Bwith the description of
+lattices, we can extrapolate cv and χ at all temperatures                    a new interpolation method.
+down to Tc.
+  The  remaining  of  the  article  is  organized  in  the  fol-                                 A.    Dlog Pad´e method
+lowing way.  In Sec.II, we present the HTSEs methods                            We assume a thermodynamic function f(x) that has a
+to  study  finite-temperature  phase  transitions,  both the                 power law singularity at xc, of type:
+Dlog  Pad´e  and  our  interpolation  method.   In  Sec.III
+we  show  our  results,  first  for  the  Dlog  Pad´e,  and  next                                  fs(x) = A (xc − x)−θ ,                      (4)
+for the interpolation methods.  Finally, conclusions and
+perspectives are given in Sec.IV.                                            such that f(x) − fs(x) is analytic from x = 0 to some
+                                                                             x  >  xc.   xc  is  the  critical  point  and  θ  is  the  critical
+              II.    MODEL AND METHODS                                       exponent.  Then, the critical point and exponent can be
+  The Heisenberg model is defined as                                         obtained  from  the  Dlog  Pad´e  method:  the  logarithmic
+                                                                             derivative
+                        H = J ∑       Si · Sj,                         (1)                    D ln fs(x) = fs′(x)
+                                 ⟨ij⟩                                                                           fs(x)  =     θxc − x                (5)
+where J  is the exchange interaction,  the sum ⟨ij⟩ runs                     has a simple pole given by xc, whose residue is the critical
+over  nearest  neighbors  on  a  3D  lattice,  and Si  are  the              exponent θ.  In practice, the critical point and exponent
+quantum spin- 12  operators.  The classical approximation                    are determined from the poles and residues of the Pad´e
+consists in replacing the operators Si by 3D vectors.  In                    approximants of the HTSE of D ln f(x).
+the  ferromagnetic  case  (J  <  0),  the  quantum  ground-                     This method has been used with f(x) =              χ(β) to obtain
+state energy per site e0 is exactly the same as the classical                results for βc and the critical exponent γ on most of the
+one, namely                                                                  typical  3D  lattices  [7, 8, 10].   The  Dlog  Pad´e  method
+                                                                             presents a fast convergence of βc with the HTSE order,
+                            e0 = −Z                                          giving several significant digits.  Notably, to the best of
+                                      2 S2                              (2)  our  knowledge,  this  method  has  never  been  used  with
+where Z is the coordination number of the lattice.  Even                     other thermodynamic functions such as cv  to determine
+though  e0  does  not  change  when  taking  into  account                   α, or to obtain the critical values of the energy ec and of
+                                                                             the entropy sc, what is now done in Sec.III BandIII C.
+                                                                                                                                                   3
+
+   B.    Interpolation method for cusp singularities                        where NP  is the number of Pad´e approximants Pi with-
+  Now we propose an alternative method to extract in-                       out singularities in the range [0, βm], βm is chosen larger
+formation on the critical point,  using the specific heat.                  that βc  to check the regular character of R beyond the
+This is an extension from our previously introduced in-                     critical point.  We take βm  = (1 + δ)βc  with δ  = 0.05.
+terpolation method for the case of logarithmic singulari-                   Mϵ(x) is a smooth function whose value is ≲ 1 when x ≪
+ties [28].  In the present case (3D Heisenberg universality                 ϵ, and ≳ 0 when x ≫ ϵ.  We use Mϵ(x) = 1/(1 + (x/ϵ)8)
+class),  the  singular  behavior  of  the  specific  heat  is  ex-          with ϵ = 0.005.  Finally,        F(βc) =  12(Pi(βc) + Pj(βc)) is
+pressed as                                                                  the average of the two Pad´e approximants at βc.  This
+                                                                            Q function represents roughly the proportion of coincid-
+                     csv(β) = −A (βc − β)−α                     (6)         ing Pad´e approximants down to the critical temperature.
+                                                                            Parameters with Q > 0.5 are considered as good.
+where A is positive.  Also, −1 < α < 0 so that there is                        Once a high-quality set of parameters is found, cv(β)
+no divergence at the critical point.  Instead,  cv  reaches                 can  be  reconstructed  by  replacing  the  regular  function
+a maximum value B with an infinite slope (from higher                       with any of its coinciding Pad´e approximants Pi,
+temperatures).  Other confluent terms,  leading to more                             cv(β)  =  Pi(β) − A (βc − β)−α        for IM1, (10a)
+accurate results in the classical case [16], are less impor-
+tant in the quantum case [7].                                                       cv(β)  =  B − (βc − β)−α
+  We build a regular function R(β) by removing the sin-                                                   Pi(β)                    for IM2.  (10b)
+gular  behavior  from  the  specific  heat.   We  explore  two
+different  ways  of  doing  this.   The  first  one,  called  the
+interpolation  method  1  (IM1),  is  analogous  to  that  of                C.    Interpolation method for divergent singularities
+Ref. [28]:                                                                     The two methods presented in the previous subsection
+                      R(β) = cv(β) − csv(β)                      (7)        can be extended to quantities with divergent singulari-
+                                                                            ties, such as the magnetic susceptibility, whose singular
+With this definition,  the value B  of cv  at the singular-                 part writes:
+ity  is  R(βc).   The  cv-HTSE  coefficients  are  calculated                                     χs(β) = C (βc − β)−γ                     (11)
+for a specific model up to an order n, and the series of
+csv  are known at all orders supposing that βc, A and α                     where  C  and γ  are  positive.   From  this  point,  the  two
+are known.  Thus, the R-HTSE are obtained at order n,                       methods IM1 and IM2 can be applied as in the previous
+whose coefficients depend on βc, A and α.  Compared to                      subsection with the simplification that no constant term
+the case with a logarithmic divergency [28], the parame-                    has to be taken into account (the term B of the previous
+ter space has one more dimension.                                           section can be discarded as the divergency dominates it).
+  The other alternative to build the regular function R,                    This leads to an important difference between the exten-
+called interpolation method 2  (IM2) is:                                    sions of IM1 and IM2 to divergent singularities. For IM1,
+                                      csv(β)                                C has to be taken into account and the parameter space
+                      R(β) =  1A    cv(β) − B                       (8)     consists in {βc, C, γ}.  But for IM2,
+
+Again, the R-HTSE can be obtained up to order n and                                         R(β) =  1     χs(β)
+this  time,  it  depends  on  βc,  B  (instead  of  A),  and  α.                                       C  χ(β)  = (βc − β)−γχ(β)     ,             (12)
+Defined this way, R(βc) = 1/A.  It is worth mentioning                      the parameter space is reduced to {βc, γ}.  Thus, we will
+that other similar methods could be developed with other                    only use IM2 to interpolate χ in the following.  From this
+regular functions R.  But the two proposed here are suf-                    regular function, the rest of the method is the same as
+ficiently different so if both methods give similar results,                described in the previous subsection, and the susceptibil-
+we consider the results as trustworthy.                                     ity can be reconstructed from any of its coinciding Pad´e
+  The  idea  behind  these  kinds  of  methods  is  that  the               approximants,
+parameters to obtain R(β) have to be well-chosen for R
+to be a truly regular function.  This means that the sin-                                          χ(β) = β (βc − β)−γ
+gularity has to be canceled exactly.  When this is done,                                                          Pi(β)    .                     (13)
+the Pad´e approximants of R(β) will coincide down to the
+critical  temperature  (and  a  little  further  below).   The
+quality of a given set of parameters {βc, A, α} (for IM1)                                            III.    RESULTS
+or {βc, B, α} (for IM2) is measured by the quality func-                       We have numerically but exactly calculated the HTSEs
+tion already introduced in Ref. [28],                                       of βf(β) and       χ(β) for several 3D lattices:  the  fcc,  bcc,
+
+                       NP∑  i−1∑     (Pi(βm) − Pj(βm))                      sc, ssc, and pyrochlore lattices.  The maximum order n
+   Q2 =       2(n − 1)n         Mϵ            F(βc)                (9)      depends on the lattice according to TableI, where we
+                       i=1  j=1                                             get the same order for both βf(β) and               χ(β).  Using an
+                                                                                                                                                            4
+
+
+       Lattice                  this article       nβf          nχ
+       fcc                               13            12 [7]      14 [10]
+       bcc                               15            14 [7]      14 [7]
+       sc                                17            14 [7]      14 [7]
+       ssc                               20                -         14 [13]
+       pyrochlore                   16           13 [30]     12 [30]
+       sc-ssc, Eq. (18)           13                -              -
+
+TABLE I. The order n of the HTSEs used for βf  and                    χ in
+this article (we use the same order for both quantities), com-
+pared to orders from other articles.  The lattices are fcc (face-
+centered cubic), bcc (bond-centered cubic), sc (simple cubic),
+ssc  (semi-simple cubic), and the pyrochlore lattice.  sc-ssc  is
+a model interpolating between sc and ssc, defined in the main                    FIG. 1.  Density of poles as defined in Eq.14from the Dlog
+text.  The new orders are provided in AppendixA                                  Pad´e method on       χ(β) for the ferromagnetic cases on the fcc,
+                                                                                 bcc, sc, ssc and pyrochlore lattices as a function of β−βc.  For
+                                                                                 each curve, the poles from the 4 highest orders are taken.
+improved algorithm [29], we are able to calculate several                        of poles as a sum of Gaussian distributions:
+orders more than previous works for different lattices [7,
+10,13,30].  The new terms in the HTSEs are provided                                                                          ( βi−β )2
+in AppendixA.                                                                                          N(β) = ∑e− 12             σ                      (14)
+   In  what  follows,  we  study  mostly  the  ferromagnetic                                                         i
+Heisenberg model (J  = −1 in Eq. (1)) on said lattices.                          where σ = 0.0002 for the first three lattices and σ = 0.005
+However, all the methods dependent on βf(β) can be di-                           for the latter.  For each lattice, we use the poles from the
+rectly applied to the antiferromagnetic models by trans-                         four highest orders in the corresponding HTSE.
+forming  J  accordingly.   This  means  that  no  new  HT-                          The  fcc  lattice  has  the  highest  coordination  number
+SEs  need  to  be  calculated.   We  show  this  at  the  end                    Z  = 12,  and the highest critical temperature (smallest
+of  Sec.III Efor  the       bcc  and  sc  lattice.   On  the  other              βc) of all lattices studied.  As a consequence, the HTSE
+hand, in the antiferromagnetic case,              χ(β) only presents             exploitation leads to high-quality results, even though the
+a weak singularity if there is a finite-temperature phase                        large Z  limits the highest order n that can be reached.
+transition.   Because  of  this,  it  is  usually  better  to  use               We  can  see  from  Fig.1that  the  values  of         βc  are  con-
+the HTSEs of the susceptibility associated with the mag-                         centrated around a well-defined value, βc = 0.4982(2), in
+netic order, which has to be calculated for each lattice.                        agreement with the previous calculations with the same
+Except  for  the  fcc  and  pyrochlore  lattices,  all  the  lat-                method  [7, 10].    For  the         bcc  lattice  (Z  =  8)  we  get
+tices mentioned above are bipartite, and thus the corre-                         βc  =  0.7937(2),  and  for  the  sc  lattice  βc  =  1.1926(2),
+sponding susceptibility is the susceptibility associated to                      both of which agree with previous results [7]. For the py-
+a staggered magnetic field [8]. For the    fcc and pyrochlore                    rochlore lattice we obtain βc = 1.39(1). This last value is
+lattices, or any other non-bipartite lattice, the existence                      larger than in the sc lattice even though they both have
+and nature of a phase transition in the antiferromagnetic                        the same coordination number.  It has been argued that
+case is not trivial [31–35]; and therefore the definition of                     this  is  caused  by  the  contribution  of  antiferromagnetic
+the susceptibility related to the order parameter is more                        states to the partition function which is more important
+complicated.  It should also be mentioned that only                  χ(β)        in the pyrochlore than in the sc lattice [11,36].  Due to
+associated to an uniform magnetic field is accessible ex-                        frustration, the energy difference between ferro- and anti-
+perimentally.                                                                    ferromagnetic states in the pyrochlore lattice is less than
+                                                                                 in the sc lattice.  Finally, for the ssc lattice, the poles are
+                                                                                 too scarce and scattered to extract accurate values of βc
+                                                                                 (lower peaks in Fig.1while using a higher         σ). This is not
+          A.    Dlog Pad´e method applied to                χ(β)                 surprising in the case of the ssc, even at orders as high
+                                                                                 as 20:  because of the low coordination number Z  = 3,
+   We use first the Dlog Pad´e method on                χ(β), which is           βc  is  large  and  the  system  is  close  to  the  limit  Z  =  2
+the standard method to obtain the values of Tc and the                           (where the system can be mapped into a 1D chain, with
+critical exponent γ  from HTSEs [7,9].  The results are                          no singularity at finite temperatures).
+shown in Fig.1for the ferromagnetic Heisenberg model                                From the residues,  we can calculate the value of the
+on the fcc, bcc, sc, pyrochlore, and ssc  lattices.  Taking                      critical exponent γ.  Since all five lattices belong to the
+into account all the poles βi of the Pad´e approximants of                       same universality class, γ is the same and thus we gather
+the logarithmic derivative of          χ(β), we define the density               all the results in Fig.2.  In this case,  we use Eq. (14)
+                                                                                                                                                         5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  Density of residues (γ) from the Dlog Pad´e method                     FIG. 3.  Poles and residues from the Dlog Pad´e method on
+on χ(β) for the ferromagnetic case on the fcc, bcc, sc, ssc and                 χ(β)  for  the  ferromagnetic  case  on  the  fcc,  bcc,  sc,  ssc  and
+pyrochlore  lattices  as  a  function  of  γ.   For  each  lattice,  we         pyrochlore  lattices  as  a  function  of  (β − βc)/βc.   The  inset
+use the 4 highest orders.  The dashed line indicates the result                 shows the poles and residues for the pyrochlore lattice.
+from field theory renormalization group [14,15].                                         n          8       10      12      14      16      18      20
+
+                                                                                    pyrochlore    1.314  1.408  1.380  1.394  1.394
+with βi → γi and σ = 0.004. As can be seen in the figure,                               ssc       5.043  4.343  4.359  4.351  4.206  4.209  4.202
+the residues from the pyrochlore and ssc lattices do not                        TABLE II. Diagonal Dlog Pad´e results for βc  for the ferro-
+contribute significantly to the final result. In total we get                   magnetic case on the ssc and pyrochlore lattices.
+γ = 1.428(10), in agreement with previous results [7,10].
+This  is  different  from  the  renormalization  group  value,
+γ  =  1.3895(50)  [14, 15],  see  dashed  line  in  Fig.2.   It                 Pad´e approximants of the inverse logarithmic derivative
+was proposed that this discrepancy comes from the low                           of χ are calculated, and only those with the same order in
+order of the HTSE and that higher orders might bring                            the denominator and numerator (the diagonal ones) are
+the numbers closer together, as it happens for the Ising                        taken  into  account.   Estimates  of  βc  are  then  obtained
+model [7,9,37]. However, the present inclusion of higher                        from the least positive root of the numerator (unless it
+orders does not seem to point in that direction.  This is                       is  also  a  root  of  the  denominator).   These  values  con-
+indicating that a lot more orders would be needed to see                        verge when the order n increases,  as illustrated for the
+an  appreciable  shift  toward  the  renormalization  group                     pyrochlore and ssc lattices in TableII. In the case of the
+value.                                                                          pyrochlore,  we  obtain  βc  =  1.39(1)  in  agreement  with
+   So  far,  βc  and  γ  have  been  obtained  from  standard                   our previous results.  However, for the ssc lattice we get
+methods, albeit with more orders.  Alternatively, we can                        a more precise estimate βc = 4.20(1).
+use  our  knowledge  of  γ  to  get βc  (see  Fig.3).   In  the
+Dlog  Pad´e  method,  each  Pad´e  approximant  provides  a                              B.    Dlog Pad´e method applied to cv(β)
+singularity at a given β, and its residue gives the value
+of the critical exponent.  In practice, these couples of β                         So far,  βc  and the critical exponent γ  have been de-
+and gamma are not randomly scattered and, instead, fall                         termined  using  the  ferromagnetic  susceptibility,  which
+over a monotonic increasing function.  Larger values of β                       presents a strong singularity.  The problem with relying
+are accompanied by larger values of γ.  In the end,  for                        on χ is that it depends on the order parameter, which is
+all lattices, the residues from Fig.1plotted versus their                       not generally known.  Even in cases where it is known,
+poles β from Fig.2can be plotted, and the intersection                          like  for  antiferromagnetic  models  (J  >  0)  presenting  a
+with γ ≃ 1.4 gives an approximation of βc.  Thus, with                          phase transition (bipartite lattices), new HTSEs for the
+a  correct  choice  of  βc,  the  residues  versus  (β − βc)/βc                 antiferromagnetic staggered susceptibility χAF have to be
+should  collapse  on  lines  crossing  at  the  universal  γ  for               calculated in order to see a strong singularity [8], which
+all  lattices.   Surprisingly,  the  lines  of  the  fcc,  bcc,  sc,            is computationally expensive.  On the other hand, other
+and pyrochlore lattices present similar slopes, whereas it                      thermodynamic functions such as the specific heat cv(β)
+is  smaller  for  ssc.   The  ssc  line  gives  residues  at  γ  for            and  the  entropy  s(β)  are  always  indicative  of  a  phase
+βc  = 4.20(5) (see Fig.3).  The behavior of these lines                         transition, and ferro- and antiferromagnetic models are
+could help to determine critical values when the points                         connected by the transformation β → −β. So the advan-
+do not accumulate near a single point (βc, γ), as in the                        tage is that no new HTSEs have to be calculated.  How-
+ssc lattice.                                                                    ever,  there  is  also  a  disadvantage.   In  these  functions,
+   Another alternative is to use the Diagonal Dlog Pad´e                        the ferro- and antiferromagnetic singularities coexist on
+method  as  presented  in  Ref.  [13].   In  this  method,  the                 the  HTSE  and  are  always  present  on  the  positive  and
+                                                                                                                                                    6
+
+negative  β  axis.   Keeping  this  in  mind,  we  now  try  to
+characterize a phase transition in the universality class
+of  the  Heisenberg  3D  model,  but  without  knowing  the
+order parameter (i.e.  χ):  for this, we now focus on the
+cv(β) function.
+  Since cv behaves as B−A (βc − β)−α with −1 < α < 0
+close to βc, the Dlog Pad´e method cannot be used directly
+(the logarithmic derivative of cv  does not have a simple
+pole at βc). However, the Dlog Pad´e method can be used
+on cv − B.   Doing  so  provides  a  good  number  of  poles
+near the accepted βc.  As B is a priori unknown, we can
+select  its  value  such  that  we  get  the  highest  quality  of
+results  and  then  deduce  α.   The  issue  is  that  there  is
+a wide range of B  values that give high-quality results.
+However, this method allows us to obtain a well-defined                      FIG. 4.  Density of poles from the Dlog Pad´e method on             χ(e)
+dependency between the height of the peak  B  and the                        for the ferromagnetic model.  Results are shown as a function
+critical exponent α.  The resulting B(α) is displayed in                     of e − ec, where ec is the value at which there is a peak.  For
+Figs.6and7,  together  with  our  interpolation  method                      each lattice, poles from HTSEs at orders from n − 3 to n are
+results.                                                                     used, where n is given in Tab.I.
+
+         C.    Dlog Pad´e method applied to              χ(e)
+  Finally, we can also study the singularity in          χ(e), where         the poles, but the residues cannot capture the values of
+e is the energy per site.  To determine the type of sin-                     γ or α.
+gularity of this function at the transition,  occurring at                      From the HTSEs of βf(β) and of              χ(β) at order n, we
+the critical energy ec, we start from the singularity in cv,                 obtain the series of     χ(e) at order n−1 (because the series
+which can be re-written as                                                   of e(β) are of order n − 1).  Then we use the Dlog Pad´e
+                                                                             method  on      χ(e)  and  obtain  the  critical  energies  for  all
+                      csv(β) = B −  ˜A∆T−α                     (15)          lattices in the ferromagnetic case (see Fig.4).  We use
+                                                                             Eq. (14) with      e (instead of β) and σ = 0.01 for the fcc,
+where  ˜A = A/T−2α                                                           bcc, sc and pyrochlore lattices, and σ = 0.001 for the ssc
+                    c      and ∆T  = T − Tc.  By integration,                lattice.  We find ec = −0.87(1) for the fcc (∼ 58% of the
+we get that close to the critical point                                      ground-state energy), ec = −0.61(1) for the bcc (∼ 62%),
+                                                                             ec  = −0.52(1)  for  the  sc  (∼  70%),  ec  = −0.57(1)  for
+       ∆e = B∆T +     ˜A1 − α∆T 1−α + o(∆T 1−α)         (16)                 the pyrochlore (∼ 76%), and ec = −0.302(1) for the ssc
+                                                                             (∼  81%).   Contrary  to  the         χ(β)  case,  the  method  on
+where ∆e = e−ec. To get information on the singularity                       χ(e)  works  notably  better  for  the  ssc  lattice  than  for
+in χ(e) we need the inverse ∆T(∆e). Since α is negative,                     the rest.  The pyrochlore lattice has a noticeably lesser
+the leading order is in ∆T.  Then                                            amount  of  poles  around  ec.   The  reason  is  again  that
+                                                                             this  lattice  is  not  bipartite,  and  the  antiferromagnetic
+                                                                             solutions on the positive e axis are frustrated.  This leads
+    ∆T = ∆eB  −           ˜A(1 − α)B2−α ∆e1−α + o(∆e1−α)     (17)            to  a  large  number  of  poles  appearing  in  the  positive  e
+                                                                             axis at values e∗ < |ec|. Finally, the residues are different
+Keeping   only   the   leading   order   and   knowing   that                for all lattices, indicating a dependency on non-universal
+χs(T) ∝ ∆T−γ  leads to the simple result that                 χs(e) ∝        quantities such as A, B, and Tc.  As was expected from
+∆e−γ, and the Dlog Pad´e method should give ec as pole                       our previous analysis, α or γ cannot be extracted.
+and γ as residue.  However, taking into account that α is
+between −0.1 and −0.2, the second leading term has sim-                                                D.    Z = 2 limit
+ilar order compared to the leading term.  The quotient
+between both terms depends on ∆e−α. This corresponds                            We summarize our results obtained with the Dlog Pad´e
+to a cusp-like singularity that reaches 0 only at the crit-                  method  for  fcc,  bcc,  sc,  pyrochlore,  and  ssc  lattices  in
+ical energy ∆e  =  0.   For example,  using typical values                   Fig.5.   We  plot  the  critical  temperature         Tc  extracted
+of A, B, and Tc on the fcc lattice, this quotient is about                   from   χ(β), together with the difference between the crit-
+1 when ∆e = 1 and about 0.25 when ∆e = 0.0001.  In                           ical energy ec extracted from          χ(e) and the ground state
+conclusion, only singularities at ∆e = e − ec  = 0 exist,                    energy e0 (known exactly for the ferromagnetic case), as
+but  the  simple  pole  assumption  is  valid  only  infinitesi-             a function of the coordination number Z.  Both Tc  and
+mally close to the critical point and therefore the HTSEs                    ec show a linear behavior with respect to Z, and Z = 2
+are not able to represent it accurately.  Thus, the Dlog                     is a critical point for the finite temperature transitions in
+Pad´e method can be used to obtain values for  ec  from                      3D ferromagnets [13], corresponding to a one-dimensional
+                                                                                                                                                       7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5. Critical temperature Tc (top panel) and the difference
+between the ground-state and critical energies e0−ec (bottom                   FIG.  6.   Top  panel:  values  of  the  singularity  parameters  A
+panel)  as  a  function  of  the  coordination  number  Z  for  the            and B as a function of α for the ferromagnetic case on the fcc
+ferromagnetic  model  on  the  fcc,  bcc,  sc,  ssc  and  pyrochlore           lattice obtained from the two interpolation methods IM1 and
+lattices obtained from the Dlog Pade method on              χ.  We also        IM2.  We show the results for the three highest orders of the
+show  the  interpolation  between  the  sc  and  ssc  lattices  by             HTSE of cv.  The pink dots are the results obtained with the
+using an effective Z (see main text).                                          Dlog Pad´e method on cv(β) − B.  Bottom panel:  the quality
+                                                                               Q (see Eq. (9)).
+chain, characterized by Tc = 0 and ec = e0.  To get more
+points, we define the sc-ssc model, interpolating between                      rameter fixed.  Regarding the value of α, we know that
+sc and ssc lattices (for which we have the HTSEs up to                         the renormalization group value is −0.122(10) [15], while
+order n = 13), with two types of links on the cubic lattice:                   indirect estimations from HTSEs throw out values up to
+                         ∑                   ∑                                 −0.200(15) [10].  So, for this parameter, we will search in
+               H = J1        Si · Sj + J′1        Si · Sj            (18)      the range [−0.05,−0.30] at 0.01 intervals.  For each value
+                         ⟨ij⟩                ⟨ij⟩′                             of α we search for the best value of A or B (for IM1 or
+in  such  a  way  that  when  J1  =  J′1  =  1  we  have  the  sc              IM2) in a range from 0.1 to 9, at 0.002 intervals.  This
+lattice.   When  J1  =  1  and J′1  =  0  (or  vice  versa),  the              step must be small since the peaks in Q(A) for a given α
+Hamiltonian  becomes  that  of  the  ssc  lattice.   We  also                  and βc tend to be very narrow.
+know  that  the  coordination  number  goes  from  Z  =  3                        Fig.6shows  the         A  and  B  values  depending  on  the
+at  J′1  =  0  to  Z  =  6  at  J′1  =  1,  so  we  can  define  an            choice of α, obtained through IM1 and IM2, for the fcc
+effective coordination number Zeff(J′1) = 3(J1 + J′1) such                     lattice, together with the Dlog Pad´e method results on
+that e0 is proportional to Zeff. The discrepancies between                     cv − B,  discussed  in  Sec.III B.  The  results  for          A  and
+pentagons  and  circles  of  Fig.5at         Z  =  3  and  6  (more            B show a good convergence with the HTSE order (espe-
+visible for the energies) are due to different HTSE orders                     cially at higher values of α). Furthermore, there is a good
+(13 for the sc-ssc  lattice, and 17 and 20 for the sc  and                     agreement between all three methods.  Let us recall that
+ssc,  respectively).   In  addition,  we  also  continued  our                 IM1 and IM2 remove the singularity by subtracting and
+calculations for the frustrated case J′1/J1 < 0 and found                      dividing,  respectively,  such that for IM1,  A is a fitting
+that Tc vanishes for (J′1)c = −0.15(3)J1.                                      parameter and B is a byproduct.  For IM2 it is the other
+                                                                               way around. The quality Q takes high values throughout
+           E.    Interpolation methods for cv(β)                               all the α range: over 80% of Pad´e approximants coincide
+                                                                               past βc (up to (1+δ)βc). Even though there is a tendency
+   The interpolation methods IM1 and IM2 presented in                          to higher Q values for α closer to 0, it is not possible to
+Sec.II Bfor          cv(β)  have  a  three  dimensional parameter              pick one good value for α, even choosing more restricting
+space:  (βc, A, α) and (βc, B, α) for IM1 and IM2, respec-                     values for the Q-parameters, δ, and ϵ.
+tively.  It is one more than the similar method used for                          For the  bcc  lattice,  Q is between 0.7 to 0.9,  whereas
+logarithmic divergencies [28], which does not have to de-                      on  the  sc  lattice,  goes from  0.5  to  0.7  as  α  gets  closer
+termine a critical exponent.  Exploring the whole param-                       to zero.  However, having half of the Pad´e approximants
+eter space is thus time-consuming, so it is convenient to                      down  to  Tc  is  still  a  very  good  solution,  since  none  of
+rely on other methods to narrow down some of the di-                           them  are  the  same  at  that  point  when  taking  the  raw
+mensions.   In  this  sense,  the  Dlog  Pad´e  method  on             χ       HTSE. Also, these lattices show a convergence of the A
+studied in Sec.III Aprovides accurate values for the in-                       and B values with the HTSE order n that is similar to the
+verse critical temperature,  βc.   Thus,  we leave this pa-                    fcc lattice, using IM1 and IM2.  A and B values for the
+                                                                                                                                                     8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7.  Values of the non-universal parameters A and B as a                  FIG. 8.  Reconstructed cv from the two interpolation methods
+function of α for the ferromagnetic model on the fcc, bcc and                 for the ferromagnetic case on the fcc, bcc, sc, and pyrochlore
+sc lattices; using only the highest order in the HTSEs. Results               lattices.   We  show  the  results  for  two  different  values  of  α.
+obtained with IM1 and IM2 are shown with full and dashed                      The inset shows a zoom for the fcc lattice close to the critical
+lines, while symbols correspond to the Dlog Pad´e method on                   temperature.
+cv(β) − B.
+
+highest HSE order are given in Fig.7for the         fcc,bcc and sc            show a better agreement between methods.  These val-
+lattices. For all lattices, IM1 and IM2 give similar results,                 ues,  summed  up  as  ec  = −0.862(5),  are  in  agreement
+especially in the case of B.  Differences only show up for                    with the Dlog Pad´e estimation from the previous section
+A at values of α far from 0.  We obtained higher values                       (ec = −0.87(1)).  Unluckily, the Dlog Pad´e method does
+for A and B  than those in the literature using HTSEs                         not offer sufficiently precise values of the energy and the
+[6,7].  However, the latter were calculated by fitting the                    function ec(α) obtained by integration changes very lit-
+Pad´e approximants of the raw cv-HTSEs with the critical                      tle.  So that in the end, it is not possible to use this extra
+behavior from Eq.6in a small range    β < 0.96 βc.                            information to determine the value of α, which remains
+  Another interesting feature is that the values of B (the                    elusive.  The same happens for all the remaining lattices.
+peak height) are very similar for the three lattices, while                   For the bcc lattice we get ec = −0.607(3), in agreement
+the values of A seem to change slowly as the coordina-                        with  our  Dlog  Pad´e  result  ec  = −0.61(1).   For  the  sc
+tion number Z  changes.  A similar thing happens with                         lattice ec = −0.511(2), in agreement with ec = −0.52(1)
+the  parameters  of  the  singularities  on  Ising  models  on                from the Dlog Pad´e method.  Finally, for the pyrochlore
+2D, where the values are very similar but not universal                       we get ec = −0.578(3), in agreement with ec = −0.57(2)
+in  different  lattices  [28].   For  the  pyrochlore  lattice,      Q        obtained from the Dlog Pad´e method.
+takes  lower  values,  between  0.3  and  0.4.   However,  we                    The critical entropy can also be obtained by integra-
+can  still  extract  values  of  A  and  B.   They  are  smaller              tion.  Let us start with the sc  lattice, for which we ob-
+than in the sc  lattice, even though both have the same                       tain sc = 0.402(1), where sc = 0.401 for α = −0.1 and
+coordination  number  Z.   Taking  these  four  lattices,  A                  sc = 0.403 for α = −0.2 with both interpolation meth-
+and B  decrease as Tc  decreases.  When Z  = 2 there is                       ods.  In this case, it is possible to benchmark with QMC
+no finite-temperature phase transition, so it might be in-                    results, which give sc = 0.401(5) [38].  All of our      sc val-
+teresting to see how this limit is reached in terms of A                      ues are in agreement with QMC while showing a slightly
+and B.  Finally, for the ssc lattice, no clear peak can be                    better precision.  Also, it is not possible to decide on α
+determined.                                                                   from this calculation.  For the  bcc  lattice, all of our re-
+  Even though it is not possible to determine the critical                    sults  are  within  sc  =  0.435(1).   For  the  fcc  lattice  we
+exponent α with these methods, we obtain well-defined                         get sc = 0.443(1).  Finally, for the pyrochlore, we obtain
+functions for A(α) and B(α).  Thus, we can reconstruct                        sc  =  0.353(2).   All  in  all,  we  can  see  that  the  critical
+cv  above  Tc  for  a  supposed  value  of  α.   Using  the  re-              entropy decreases with the coordination number, as does
+constructed cv  to calculate the critical energy ec  by in-                   the critical temperature. However, contrary to the results
+tegration,  which depends on the parameters,  one could                       shown in Fig.5for the critical temperature and         e0 − ec,
+attempt to determine α by comparing with the Dlog Pad´e                       the critical entropy sc  does not show a linear behavior
+results.   For  the  fcc  lattice,  the  values  of  ec  go  from             towards 0 at Z = 2.
+−0.860(−0.857) to −0.867 (−0.867) for IM1 (IM2) as α                             We show in Fig.8the reconstructed         cv for the four lat-
+changes from −0.3 to −0.05.  Again, higher values of α                        tices (fcc,  bcc,  sc  and pyrochlore) using the best values
+                                                                                                                                                       9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 9.  Interpolation method results for cv(β) for the anti-                  FIG. 10.  Interpolation method IM2 results for            χ(β) for the
+ferromagnetic model on the sc (left) and bcc (right) lattices.                 ferromagnetic case on the fcc, bcc, sc and pyrochlore lattices.
+The quality of results Q is shown in color scale in a region of                The quality of results Q is shown in color scale in a region of
+the parameter space defined by Tc  and A or B.  The critical                   the parameter space {βc, γ} close to the best values.  White
+exponent α is set to −0.12.  The quality Q as a function of Tc                 circles  indicate  the  poles  and  residues  from  the  Dlog  Pad´e
+is shown in the top panels, in blue and orange for IM1 and                     method.
+IM2,  respectively.  Dashed black lines indicate QMC results
+[39,40].
+                                                                               perature.  Also, these regions of high Q agree well with
+                                                                               QMC results, indicated by the dashed black lines [39,40].
+of A and B at the accepted βc for two limiting values of                       For the sc lattice we get Tc = 0.93(2), in agreement with
+α, −0.2 and −0.1.  Both methods give the same curves,                          the  QMC  result  Tc  =  0.946(1)  [39].   For  the      bcc  lat-
+and the differences between the two values of α can only                       tice we get 1.38(4),  in agreement with the QMC result
+be  seen  very  close  to  the  corresponding  critical  points                Tc = 1.377(2) [40]. We can also take the best values from
+(see inset for  fcc) through a very different value of the                     each interpolation method to reconstruct cv  for the an-
+peak height B, as can be seen in the previous figures of                       tiferromagnetic cases and calculate the critical energies
+B(α). However, this issue only exists at exactly the criti-                    and entropies.  For the sc  lattice, we get ec = −0.66(1)
+cal temperature, so it does not affect the comparison with                     and sc = 0.331(5).  The latter is slightly lower than the
+experimental  results  since  the  sharp  theoretical  peaks                   QMC result, sc = 0.341(5) [38], but still fairly close.  For
+with divergent slopes at the critical point cannot be cap-                     the bcc lattice we get ec = −0.73(1) and sc = 0.393(5).
+tured by experiments in real compounds [18,41–44].  To
+sum up, we have a good precision for every temperature                                      F.    Interpolation method for χ(β)
+above  the  critical  temperature  Tc  obtained  from  finite
+high-temperature series expansions.  Thus, this method                            Finally,  we  apply  the  interpolation  method  IM2  to
+extrapolates  the  specific  heat  from  HTSE  down  to  al-                   the  ferromagnetic       χ(β)  (as  explained  in  Sec.II Cfor
+most the critical temperature for the phase transitions of                     divergent  singularities).    The  parameter  space  is  two-
+several ferromagnetic Heisenberg models.                                       dimensional {βc, γ}, and the region of high-quality values
+  As we mentioned earlier, the advantage of using cv in-                       is narrow so both parameters have to be calculated using
+stead of χ resides in the possibility of studying both ferro-                  a fine mesh.
+and antiferromagnetic models with the same HTSE. In                               Fig.10shows the quality           Q as a function of βc and γ
+Fig.9we  show  results  obtained  for  the  antiferromag-                      for the fcc, bcc, sc, and pyrochlore lattices.  We also show
+netic  sc  and  bcc  lattices.   For  these  calculations,  since              in white circles the results from the poles and residues
+one  wants  to  avoid  using  data  for        χ(β),  we  calculated           obtained from the Dlog Pad´e method.   For all lattices,
+Tc  by fixing α = −0.12, close to the field theory result.                     the poles and residues are concentrated around the large
+However,  the  critical  temperature  is  not  very  sensitive                 Q region from IM2, and reciprocally, the higher Q val-
+to this constraint, at least within the range of values re-                    ues are obtained close to the line of poles and residues
+ported in the literature.  In the top panels of Fig.9we                        from  the  Dlog  Pad´e  method.   This  illustrates  a  close
+show the values of Q as a function of Tc  obtained from                        connection between both methods.  Specifically,  the  fcc
+the color plots.  For both lattices, there is a well-defined                   lattice  presents  Q  =  1.00  around  βc  =  0.4981(2)  and
+region of parameters with high Q, meaning that almost                          γ  =  1.422(2),  the  bcc  lattice  presents  Q  =  0.93  for
+all Pad´e approximants coincide down to the critical tem-                      βc = 0.7938(2) and γ = 1.420(3), the sc lattice presents
+                                                                                                                                                      10
+
+                      βc                            ec                   sc                         γ                   α = −0.1           α = −0.2
+ Lattice     DLP           IM           DLP          IM          IM             Lattice    DLP        IM          A          B         A         B
+ fcc        0.4982(2)  0.4981(2)   -0.87(1)   -0.862(5)  0.443(1)               fcc        1.426(2)  1.422(2)  3.25(5)   2.90(5)  2.41(5)  1.74(3)
+ bcc       0.7937(2)  0.7938(2)   -0.61(1)   -0.607(3)  0.435(1)                bcc       1.419(2)  1.420(3)  3.10(5)   2.85(5)  2.17(6)  1.71(2)
+ sc          1.1926(2)  1.1935(10)  -0.52(1)   -0.511(2)  0.402(1)              sc          1.433(3)  1.44(1)   2.71(3)   2.62(5)  1.80(3)  1.56(3)
+ pyro      1.39(1)     1.382(5)     -0.57(2)   -0.578(3)  0.353(2)              pyro                    1.36(3)   2.15(15)  2.1(1)   1.33(3)  1.22(3)
+ ssc        4.20(1)     4.20(2)       -0.302(1)                                 ssc                      1.35(2)
+
+TABLE III. Summary of results for βc, ec,  and sc  obtained                    TABLE IV. Summary of results for γ, A, and B obtained in
+in this article for the ferromagnetic Heisenberg model on the                  this article for the ferromagnetic Heisenberg model on the fcc,
+fcc, bcc, sc, pyrochlore (pyro), and ssc  lattices.  DLP stands                bcc,  sc,  pyrochlore (pyro),  and ssc  lattices.  DLP stands for
+for Dlog Pad´e method and IM for the interpolation method.                     Dlog Pad´e method and IM for the interpolation method.
+
+
+Q = 0.64 for βc  = 1.1935(10) and γ  = 1.44(1).  All of                        applied both interpolation methods to the bcc and sc lat-
+these are in agreement with the Dlog Pad´e results.  For                       tices, and obtained results in agreement with QMC for Tc
+the pyrochlore and ssc  (not shown) lattices, the results                      and sc. Finally, we also applied the interpolation method
+are not so clear.  The pyrochlore lattice has a large cloud                    to obtain χ(T) above Tc, obtaining reliable values of Tc
+of  values  Q  =  0.41(1)  along  a  well-defined  line  around                and γ.
+βc  = 1.382(5) and γ  = 1.36(3).  However,  the diagonal                          In conclusion, we have probed several different meth-
+Dlog Pad´e results lie closer to the endpoint of this cloud.                   ods based on HTSEs to study finite-temperature phase
+For  the  ssc  lattice,  there  are  just  a  few  points  around              transitions.   These  methods  allowed  us  to  obtain  accu-
+Q = 0.23(2) with βc = 4.20(2) and γ = 1.35(2), but the                         rately  several  quantities  related  to  the  critical  points,
+quality is too low to consider them reliable.                                  such as critical exponents, critical temperatures, and pa-
+                                                                               rameters related to the singularities.  As a summary, we
+    IV.    CONCLUSIONS AND PERSPECTIVES                                        present the main numerical results in TablesIIIandIV,
+                                                                               where  DLP  stands  for  the  Dlog  Pad´e  results  and  IM
+   We have studied the finite-temperature phase transi-                        stands for the interpolation method.  The results shown
+tion  that  occurs  in  ferromagnetic  quantum  Heisenberg                     for A are obtained with IM, while the ones for B  cover
+models on 3D lattices by using several methods derived                         both IM and Dlog Pad´e results.  It is important to note
+from  the  HTSEs.    We  used  the  standard  Dlog  Pad´e                      that even if we have approached only the ferro and an-
+method and estimated βc  and γ  of the  fcc,  bcc,  sc, py-                    tiferromagnetic Heisenberg models on the most common
+rochlore and ssc  lattices.  For some of them, results are                     lattices without frustration,  these methods are suitable
+given  for  larger  orders  of  HTSEs  than  in  the  previous                 for studying any kind of system with the same type of
+works.  However, the discrepancy in γ between field the-                       phase transitions.
+ory’s renormalization group for the classical case and the
+HTSEs results for the quantum case is still present. Also,                                        ACKNOWLEDGMENTS
+no convergence towards the classical values is observed,                          The  authors  would  like  to  thank  Andrey  Zabolot-
+and  this  remains  an  open  question.   We  have  also  ex-                  skiy for pointing out towards skipped orders at the end
+plored possible extensions of these methods.  While stan-                      of  Ref.  [7],  and  for  including  our  new  coefficients  into
+dard calculations involve χ(β), we have obtained the crit-                     the  Online  Encyclopedia  of  Integer  Sequences.    This
+ical energy ec  using χ(e).  We also used the Dlog Pad´e                       work was supported by the French Agence Nationale de
+method on cv(β) − B (with B = cv(βc)) to obtain B(α).                          la  Recherche  under  Grant  No.   ANR-18-CE30-0022-04
+   Then  we  presented  interpolation  methods  to  obtain                     LINK
+cv(T) and χ(T) for T  > Tc.  These methods are efficient
+for the fcc, bcc, and sc lattices, but less for the pyrochlore                       Appendix A: HTSEs for the S = 1/2 models
+and ssc lattices.  For cv(T), we are not able to get a pre-
+cise  value  of  the  critical  exponent  α,  but  the  methods                   In Tables tablesVtoVIIIwe present the complete list
+provide accurate relationships between the three impor-                        of coefficients for the HTSEs of βf and            χ, where the new
+tant parameters at the singularity, A, B, and α.  Thus, if                     ones  are  in  bold  numbers.   These  are  written  in  terms
+any of them is known, the other two can be deduced. We                         of Eq.3where        nu  = 1 for the  fcc,  bcc, and sc  lattices;
+have also shown that the interpolated cv(T) has a very                         nu = 4 for the ssc and pyrochlore lattices.
+small dependence on α as soon as T  is slightly above Tc,
+the main difference being in the value of the peak at Tc.
+This allowed us to obtain accurate results of the critical
+energy ec and critical entropy sc for most lattices stud-
+ied.   The  main  advantage  of  the  method  is  that  it  can
+be  directly  applied  to  antiferromagnetic  cases  without
+the need of calculating a new HTSE. To show this,  we
+                                                                                                                                                                     11
+
+
+
+
+
+
+
+
+           an                    fcc                                     bcc                                         sc
+            1                                         0                                       0                                                0
+            2                                       18                                     12                                                9
+            3                           −108                                     24                                               18
+            4                                      180                                   168                                −162
+            5                                    5040                        −1440                               −2520
+            6                                162000                                24480                                         33192
+            7                    −14565600                              297024                                      1019088
+            8                           563253408                          28017216                           −7804944
+            9                −17544639744                         533681664                        −723961728
+           10                     750412309248                     41156316672                                2596523904
+           11           −56646776913408                   503287538688                             856142090496
+           12             4973976625190400                53001415916544                           6383648984832
+           13 −421817449494804480            1839416689004544              −1356696930401280
+           14                                                   246102905022713856             −27667884260938752
+           15                                      9001661201883684864          2908030732698175488
+           16                                                                              122264703581556307968
+           17                                                     −7238339805811283361792
+
+  TABLE V. Coefficients an corresponding to βf  as defined in Eq.3for the        fcc, bcc, and sc lattices.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bn                        fcc                                               bcc                                                 sc
+1                                    −6                                     −4                                      −3
+2                                              120                                                 48                                                   24
+3                                −3312                                  −832                                   −264
+4                                        117360                                           18400                                               3960
+5                           −5104416                              −504384                                 −74928
+6                                   263405088                                      16313280                                          1584624
+7                      −15717292800                          −610699520                             −38523264
+8                            1063892512512                                 25867292160                                    1115604864
+9                  −80532234584064                    −1229543182336                        −35969253888
+10                      6741740335372800                           64541249655808                               1223162767104
+11            −618536855295817728                −3716345369001984                    −46443134693376
+12              61718837768472705024                    232442811396567040                          1997899947119616
+13 −6654017125619285385216          −15728092831910068224                −90256082576916480
+14                                                               1142407619109235630080                    4221503453720782848
+15                                −88805626440393148956672     −220236945885669801984
+16                                                                                               12562562473105938481152
+17                                                                 −722105535259151290073088
+
+   TABLE VI. Coefficients bn corresponding to                         χ as defined in Eq.3for the        fcc, bcc, and sc lattices.
+                                                                                                                                                         12
+
+
+
+
+
+
+                       an                  pyrochlore                                          ssc
+                        1                                                  0                                              0
+                        2                                                36                                            18
+                        3                                  −72                                            36
+                        4                                −1656                             −324
+                        5                                          18720                           −3600
+                        6                                         340704                                       20592
+                        7                          −11342016                                     788256
+                        8                          −99460800                         −267552
+                        9                                11144157696                     −292582656
+                       10                     −43247015424                    −2338428672
+                       11                 −15542133488640                          158857763328
+                       12                       359762974166016                         3398565523968
+                       13                    26719647518453760             −111431579830272
+                       14     −1532961802218000384            −5116416515020800
+                       15    −44591351194841260032                 83476825611595776
+                       16    6653104879154138357760              9038092645962510336
+                       17 −8491904138175731859456       −20724045060052942848
+                       18                                  −18839898190998133604352
+                       19                                 −253691725481243238334464
+                       20                                             45155117370822689756676096
+
+TABLE VII. Coefficients an corresponding to βf  as defined in Eq.3for the pyrochlore and        ssc lattices.
+
+
+
+
+
+
+
+
+
+
+                      bn                 pyrochlore                                           ssc
+                       1                                 −12                                         −6
+                       2                                              96                                                       12
+                       3                                −816                                                       12
+                       4                                           8160                                                     240
+                       5                            −148992                                     −5136
+                       6                                     3879744                                    −40224
+                       7                         −81019776                                                778464
+                       8                                  990764544                                            22859520
+                       9                     −15165570048                              −183876864
+                      10                          1661765784576                            −15637820928
+                      11                −97979429505024                            −30648860160
+                      12                    1761563239919616                                 14373541840896
+                      13            85410304429842432                                215523347675136
+                      14    −1996581576629084160                   −16345519886733312
+                      15  −507546664875986436096           −572943639086174208
+                      16 35052604281755859025920               20821759189681766400
+                      17                                                      1524898473896350777344
+                      18                                   −22745675831893506785280
+                      19                                 −4446640583932914089459712
+                      20                                −17616386456676250248806400
+
+TABLE VIII. Coefficients bn corresponding to                    χ as defined in Eq.3for the pyrochlore and        ssc lattices.
+                                                                                                                                                              13
+
+
+
+
+
+ [1]N.   D.   Mermin   and   H.   Wagner,   Absence   of   Ferro-                        ing in a double Dirac material, arXiv preprint   (2023),
+     magnetism   or   Antiferromagnetism   in   One-   or   Two-                         arXiv:2303.02218 [cond-mat.str-el].
+     Dimensional  Isotropic  Heisenberg  Models,Phys.  Rev.                        [19]P. Prelovˇsek and J. Kokalj, Finite-temperature properties
+     Lett. 17, 1133 (1966).                                                              of the extended Heisenberg model on a triangular lattice,
+ [2]P. Sengupta, A. W. Sandvik, and R. R. P. Singh, Specific                             Phys. Rev. B 98, 035107 (2018).
+     heat of quasi-two-dimensional antiferromagnetic Heisen-                       [20]P. Prelovˇsek and J. Kokalj, Similarity of thermodynamic
+     berg  models  with  varying  interplanar  couplings,Phys.                           properties  of  the  Heisenberg  model  on  triangular  and
+     Rev. B 68, 094423 (2003).                                                           kagome lattices,Phys. Rev. B            101, 075105 (2020).
+ [3]C. Yasuda, S. Todo, K. Hukushima, F. Alet, M. Keller,                          [21]P. Prelovˇsek, K. Morita, T. Tohyama, and J. Herbrych,
+     M. Troyer, and H. Takayama, N´eel Temperature of Quasi-                             Vanishing Wilson ratio as the hallmark of quantum spin-
+     Low-Dimensional  Heisenberg  Antiferromagnets,Phys.                                 liquid models,Phys. Rev. Research       2, 023024 (2020).
+     Rev. Lett. 94, 217201 (2005).                                                 [22]O.  Gauth´e  and  F.  Mila,  Thermal  Ising  transition  in
+ [4]A.   A.   Tsirlin,   A.   M¨oller,   B.   Lorenz,   Y.   Skourski,                   the  spin-1/2  J1-J2  Heisenberg  model,  arXiv  preprint
+     and H. Rosner, Superposition of ferromagnetic and an-                               10.48550/arxiv.2201.02171(2022).
+     tiferromagnetic  spin  chains  in  the  quantum  magnet                       [23]I. Juh´asz Junger, D. Ihle, and J. Richter, Thermodynam-
+     BaAg2Cu[VO4]2,Phys. Rev. B  85, 014401 (2012).                                      ics  of  layered  Heisenberg  magnets  with  arbitrary  spin,
+ [5]A. A. Tsirlin, O. Janson, S. Lebernegg, and H. Rosner,                               Phys. Rev. B 80, 064425 (2009).
+     Square-lattice magnetism of diaboleite Pb2Cu(OH)4Cl2,                         [24]P. M¨uller, J. Richter, A. Hauser, and D. Ihle, Thermody-
+     Phys. Rev. B 87, 064404 (2013).                                                     namics  of  the  frustrated  J1-J2  Heisenberg  ferromagnet
+ [6]G. A. Baker, H. E. Gilbert, J. Eve, and G. S. Rushbrooke,                            on  the  body-centered  cubic  lattice  with  arbitrary  spin,
+     High-Temperature Expansions for the Spin-½ Heisenberg                               The European Physical Journal B 88, 159 (2015).
+     Model,Phys. Rev.    164, 800 (1967).                                          [25]N. Niggemann,  B. Sbierski, and J. Reuther, Frustrated
+ [7]J.   Oitmaa   and   E.   Bornilla,   High-temperature-series                         quantum spins at finite temperature:  Pseudo-Majorana
+     study of the spin- 12  Heisenberg ferromagnet,Phys. Rev.                            functional renormalization group approach,Phys. Rev. B
+     B 53, 14228 (1996).                                                                 103, 104431 (2021).
+ [8]J. Oitmaa and W. Zheng, Curie and N´eel temperatures of                        [26]N. Niggemann, J. Reuther, and B. Sbierski, Quantitative
+     quantum magnets,Journal of Physics:  Condensed Mat-                                 functional  renormalization  for  three-dimensional  quan-
+     ter 16, 8653 (2004).                                                                tum Heisenberg models,SciPost Phys.       12, 156 (2022).
+ [9]J. Oitmaa,  C. Hamer, and W. Zheng,     Series  expansion                      [27]N. Niggemann, Y. Iqbal, and J. Reuther, Quantum Ef-
+     methods  for  strongly  interacting  lattice  models  (Cam-                         fects on Unconventional Pinch Point Singularities,Phys.
+     bridge University Press, 2006).                                                     Rev. Lett. 130, 196601 (2023).
+[10]M.  D.  Kuz’min,  Extended  high-temperature  series  for                      [28]M. G. Gonzalez, B. Bernu, L. Pierre, and L. Messio, Log-
+     the  Spin-  Heisenberg  ferromagnet,Philosophical  Maga-                            arithmic  divergent  specific  heat  from  high-temperature
+     zine Letters 99, 338 (2019).                                                        series  expansions:   Application  to  the  two-dimensional
+[11]A. Lohmann, H.-J. Schmidt, and J. Richter, Tenth-order                               XXZ  Heisenberg  model,Phys.  Rev.  B       104,  165113
+     high-temperature  expansion  for  the  susceptibility  and                          (2021).
+     the specific heat of spin-s Heisenberg models with arbi-                      [29]L.  Pierre,  B.  Bernu,  and  L.  Messio,  High  temperature
+     trary exchange patterns:  Application to pyrochlore and                             series  expansions  of  S  =  1/2  Heisenberg  spin  models:
+     kagome magnets,Phys. Rev. B             89, 014415 (2014).                          algorithm  to  include  the  magnetic  field  with  optimized
+[12]J. Oitmaa, Diamond lattice Heisenberg antiferromagnet,                               complexity, Manuscript in preparation  (2023).
+     Journal of Physics: Condensed Matter 30, 155801 (2018).                       [30]O. Derzhko, T. Hutak, T. Krokhmalskii, J. Schnack, and
+[13]M. D. Kuz’min, R. O. Kuzian, and J. Richter, Ferromag-                               J.  Richter,  Adapting  Planck’s  route  to  investigate  the
+     netism  of  the  semi-simple  cubic  lattice,The  European                          thermodynamics  of  the  spin-half  pyrochlore  Heisenberg
+     Physical Journal Plus 135, 750 (2020).                                              antiferromagnet,Phys. Rev. B                    101, 174426 (2020).
+[14]J. C. Le Guillou and J. Zinn-Justin, Critical exponents                        [31]R. Schick, T. Ziman, and M. E. Zhitomirsky, Quantum
+     from field theory,Phys. Rev. B           21, 3976 (1980).                           versus  thermal  fluctuations  in  the  fcc  antiferromagnet:
+[15]R. Guida and J. Zinn-Justin, Critical exponents of theN-                             Alternative  routes  to  order  by  disorder,Phys.  Rev.  B
+     vector  model,Journal  of  Physics  A:  Mathematical  and                           102, 220405 (2020).
+     General 31, 8103 (1998).                                                      [32]R. Schick, O. G¨otze, T. Ziman, R. Zinke, J. Richter, and
+[16]J. Adler, C. Holm, and W. Janke, High-temperature se-                                M.  E.  Zhitomirsky,  Ground-state  selection  by  magnon
+     ries  analyses  of  the  classical  Heisenberg  and  XY  mod-                       interactions in a fcc antiferromagnet,Phys. Rev. B                    106,
+     els,Physica A: Statistical Mechanics and its Applications                           094431 (2022).
+     201, 581 (1993).                                                              [33]R. Sch¨afer, I. Hagym´asi, R. Moessner, and D. J. Luitz,
+[17]S. Kaul, Static critical phenomena in ferromagnets with                              Pyrochlore S  =   12  Heisenberg  antiferromagnet  at  finite
+     quenched disorder,Journal of Magnetism and Magnetic                                 temperature,Phys. Rev. B            102, 054408 (2020).
+     Materials 53, 5 (1985).                                                       [34]N. Astrakhantsev,  T. Westerhout,  A. Tiwari,  K. Choo,
+[18]T.  Berry,  V.  C.  Morano,  T.  Halloran,  X.  Zhang,  T.  J.                       A.   Chen,   M.   H.   Fischer,   G.   Carleo,   and   T.   Neu-
+     Slade,  A.  Sapkota,  S.  L.  Budko,  W.  Xie,  D.  H.  Ryan,                       pert,  Broken-Symmetry  Ground  States  of  the  Heisen-
+     Z.  Xu,  Y.  Zhao,  J.  W.  Lynn,  T.  Fennell,  P.  C.  Can-                       berg Model on the Pyrochlore Lattice,Phys. Rev. X     11,
+     field,  C.  L.  Broholm,  and  T.  M.  McQueen,  Formation                          041021 (2021).
+     of a simple cubic antiferromagnet through charge order-
+                                                                                                                                                             14
+
+[35]M.   Hering,   V.   Noculak,   F.   Ferrari,   Y.   Iqbal,   and                    Quantum paramagnetism and helimagnetic orders in the
+     J.  Reuther,  Dimerization  tendencies  of  the  pyrochlore                        Heisenberg  model  on  the  body  centered  cubic  lattice,
+     Heisenberg  antiferromagnet:  A  functional  renormaliza-                          Phys. Rev. B 100, 014420 (2019).
+     tion group perspective,Phys. Rev. B   105, 054426 (2022).                     [41]F. L. Lederman, M. B. Salamon, and L. W. Shacklette,
+[36]D. Schmalfuß, J. Richter, and D. Ihle, Green’s function                             Experimental verification of scaling and test of the uni-
+     theory of quasi-two-dimensional spin-half Heisenberg fer-                          versality hypothesis from specific-heat data,Phys. Rev.
+     romagnets:   Stacked  square  versus  stacked  kagom´e  lat-                       B 9, 2981 (1974).
+     tices,Phys. Rev. B        72, 224405 (2005).                                  [42]A. Kornblit and G. Ahlers, Heat capacity of EuO near
+[37]A.  J.  Guttmann,  On  the  critical  behaviour  of  self-                          the Curie temperature,Phys. Rev. B          11, 2678 (1975).
+     avoiding walks,Journal of Physics A: Mathematical and                         [43]T. Haeiwa, E. Kita, K. Siratori, K. Kohn, and A. Tasaki,
+     General 20, 1839 (1987).                                                           Calorimetric Study of Critical Phenomena in the Diluted
+[38]S. Wessel, Critical entropy of quantum Heisenberg mag-                              Random Ferromagnet, EuxSr1−xS,Journal of the Phys-
+     nets  on  simple-cubic  lattices,Phys.  Rev.  B            81,  052405             ical Society of Japan 57, 3381 (1988).
+     (2010).                                                                       [44]N. Khan, P. Mandal, K. Mydeen, and D. Prabhakaran,
+[39]A.  W.  Sandvik,  Critical  Temperature  and  the  Transi-                          Magnetoelectronic  phase  separation  in  La1−xSrxCoO3
+     tion from Quantum to Classical Order Parameter Fluc-                               single  crystals:   Evidence  from  critical  behavior,Phys.
+     tuations in the Three-Dimensional Heisenberg Antiferro-                            Rev. B 85, 214419 (2012).
+     magnet,Phys. Rev. Lett.            80, 5196 (1998).
+[40]P.   Ghosh,    T.   M¨uller,    F.   P.   Toldin,    J.   Richter,
+     R.  Narayanan,  R.  Thomale,  J.  Reuther,  and  Y.  Iqbal,

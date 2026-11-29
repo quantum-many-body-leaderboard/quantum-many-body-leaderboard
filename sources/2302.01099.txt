@@ -1,0 +1,880 @@
+ A framework for eﬃcient ab initio electronic structure with Gaussian Process States
+
+                                                  Yannic  Rath∗  and  George  H.  Booth†
+                  Department  of  Physics,  King’s  College  London,  Strand,  London  WC2R  2LS,  United  Kingdom
+                                                             (Dated:  June 13, 2025)
+                  We  present  a  general  framework  for  the  eﬃcient  simulation  of  realistic  fermionic  systems  with
+                modern machine learning inspired representations of quantum many-body states, towards a univer-
+                sal tool for ab  initio electronic structure.  These machine learning inspired ansatzes have recently
+                come  to  the  fore  in  both  a  (ﬁrst  quantized)  continuum  and  discrete  Fock  space  representations,
+                where, however, the inherent scaling of the latter approach for realistic interactions has so far lim-
+                ited practical applications.  With application to the ‘Gaussian Process State’, a recently introduced
+                ansatz inspired by systematically improvable kernel models in machine learning, we discuss diﬀerent
+                choices to deﬁne the representation of the computational Fock space.  We show how local represen-
+                tations are particularly suited for stochastic sampling of expectation values, while also indicating a
+                route to overcome the discrepancy in the scaling compared to continuum formulated models.  We are
+                able to show competitive accuracy for systems with up to 64 electrons, including a simpliﬁed (yet
+                fully ab initio) model of the Mott transition in three-dimensional hydrogen, indicating a signiﬁcant
+                improvement over similar approaches, even for moderate numbers of conﬁgurational samples.
+
+
+                    I.    INTRODUCTION                                          The framework of variational Monte Carlo (VMC) [6]
+                                                                              makes it possible to use any functional form as a model
+  Interactions  of  many  electrons  with  each  other  and                   for  the  many-body  wave  function,  as  long  as  it  can  be
+their environmental nuclear potentials give rise to almost                    eﬃciently sampled in a chosen computational basis.  Op-
+all the complexity in chemical and materials science.  Ac-                    timization of its parameters and extraction of many-body
+curate simulations of these quantum particles with their                      expectation values of interest are then enabled through
+known interactions can describe emergent properties of                        eﬃcient  stochastic  sampling  of  the  conﬁguration  space.
+a system,  and are therefore a key challenge linking the                      In recent years, this has enabled wave function models in-
+electronic  scale  and  trustworthy  predictions  of  relevant                spired by classical machine learning (ML) to come to the
+physical  observables  from  fundamental  physical  princi-                   fore due to their ability to describe complicated functions
+ples.  However, these quantum problems are formulated                         of many variables in a black-box and eﬃcient fashion [7–
+in a Hilbert space which inherently scales exponentially                      14].  Importantly, such ML models, e.g., neural network
+with number of particles, and hence numerically tractable                     architectures or kernel models, are typically not limited
+many-body  wave  function  approaches  typically  require                     by rigid imposed functional forms, and in principle can be
+approximations, eﬀectively compressing the information                        improved systematically to arbitrary accuracy to model
+in this space.                                                                the  many-body  correlations  in  the  quantum  state.   Al-
+  Many of these approximate wave function approaches                          though the speed of this convergence in desired expecta-
+are  based  around  explicitly  imposing  an  appropriate                     tion values with the complexity of the model is not guar-
+functional  form  of  the  many-electron  state.     These                    anteed,  the systematic and unbiased ability to describe
+well-established representations are generally directly in-                   many-body  eﬀects  without  restriction  in  rank  or  range
+formed by exploiting some physical characteristics or in-                     represents probably the most important advantage over
+tuition  of  the  state  which  is  exploited  in  order  to  de-             other established models typically used in VMC such as
+scribe  them  compactly,  such  as  Laughlin  [1],  BCS  [2]                  (Slater-)Jastrow ansatzes [6, 15].
+or  Gutzwiller  [3]  states.   However,  since  the  structure                  With increasingly many successful applications of ML
+of  the  target  state  depends  speciﬁcally  on  the  under-                 inspired models for quantum many-body wave functions
+lying  physics  of  the  studied  system,  most  introduced                   often challenging the state-of-the-art [16, 17], this route
+state  approximations  for  many-electron  wavefunctions                      is  considered  a  promising  candidate  for  a  truly  univer-
+are  not  universally  suitable  for  all  systems  of  interest.             sal quantum many-body method.  In this work, we build
+This  makes  these  representations  successful  for  speciﬁc                 on  the  Gaussian  Process  State  (GPS)  [18–20],  an  ML-
+classes  of  systems.   This  approach  can  also  encompass                  inspired  wave  function  model  motivated  from  Bayesian
+more ﬂexible forms which are still nevertheless restricted                    kernel  models.   This  ansatz  takes  a  particularly  simple
+in their applicability, such as coupled cluster wavefunc-                     form  which  has  been  shown  to  practically  reach  accu-
+tions [4] (which require low-rank correlations) or tensor                     racies comparable to similarly systematically improvable
+networks [5] (which require low entanglement).                                neural  network  inspired  states.   We  apply  the  state  to
+                                                                              electronic  problems  interacting  with  the  physical  long-
+                                                                              ranged  Coulomb  interaction  as  a  step  towards  realistic
+                                                                              electronic  structure,  and  discuss  the  challenges  which
+∗ yannic.rath@kcl.ac.uk                                                       arise in this context for VMC methods in a Fock space
+† george.booth@kcl.ac.uk
+                                                                              picture.  We ameliorate many of these diﬃculties when
+                                                                                                                                                   2
+
+sampling  dense  Hamiltonians  in  this  representation  by                  tions in both a ﬁrst quantized [27–37] and second quan-
+combining the GPS with approaches previously consid-                         tized  perspective  [42–46].   In  this  work,  we  follow  the
+ered  in  the  orbital-space  VMC  literature  [21],  in  par-               latter approach, in which we construct a computational
+ticular  constructing  the  Fock  space  from  localized  ba-                basis  from  Fock  states  identifying  the  electronic  occu-
+sis  functions.   This  also  paves  the  way  to  achieve  a  re-           pancies of a ﬁnite number of molecular orbitals.  We use
+duced (asymptotic) scaling of the method by exploiting                       a similar ML-inspired model for the wave function that
+the emerging natural sparsity of the Hamiltonian in this                     was  recently  introduced,  dubbed  the  Gaussian  Process
+representation [22–25], which would bring the scaling into                   State  (GPS)  [18–20].   The  GPS  representation  can  be
+agreement with continuum real-space VMC [23, 26],  as                        derived from the application of a general kernel model,
+has recently also been the focus of ML-inspired quantum                      as in Gaussian process regression or kernel ridge regres-
+states [27–37].  This opens the possibility to practically                   sion.  Kernel models in machine learning recast the prob-
+treat larger systems.                                                        lem into a very high dimensional feature space, at which
+  We demonstrate the applicability of the methodology                        point the data can be described via a linear model. By al-
+in  combination  with  our  novel  state  parameterization,                  lowing the eﬀective dimension of this feature space to be
+with application to diﬀerent test systems, reaching com-                     systematically enlarged (and, in this work, variationally
+petitive energies compared to established methodologies                      optimized),  the  expressiveness  of  the  GPS  can  be  im-
+in  the  investigation  of  electronic  systems  with  the  real             proved systematically.  In this way,  the GPS represents
+Coulomb  interaction.   Our  results  include  the  descrip-                 a universal approximator of a target state, not restricted
+tion of a correlation-driven metal-insulator transition in                   to a rigid functional form or speciﬁc correlation charac-
+a minimal 64 atom model of a correlated hydrogen ma-                         teristics.
+terial, representing a system size beyond what has been                         Here,  we  utilize  the  recent  formulation  of  the  GPS,
+discussed with related approaches and towards realistic                      which  can  be  viewed  as  a  model  supported  by  a  set  of
+materials science applications.  Furthermore,  we expect                     M  unentangled product states as data points explicitly
+the  discussed  developments  to  be  able  to  be  combined                 driving  the  representation  [20].   The  number  of  prod-
+seamlessly with other ML-inspired models, including re-                      uct  states, M,  in  the  following  referred  to  as  the  ‘sup-
+cent parametrizations speciﬁcally tailored for electronic                    port dimension’ of the model, serves as the single hyper-
+systems  [38–40].   The  following  section  introduces  the                 parameter of the model controlling its complexity (and
+GPS ansatz to model the electronic wavefunction which                        hence both its expressibility and number of parameters).
+we  utilize  in  the  VMC  framework  for  ab  initio  quan-                 Therefore,  in  keeping  with  the  approach  of  other  ML-
+tum chemical calculations which we outline in section III.                   inspired  ansatzes,  it  can  in  principle  span  any  state  in
+Finally,  we  present  benchmarking  results  for  one-  and                 the Hilbert space as M  increases.
+three-dimensional hydrogen materials in section IV.                             The considered GPS model associates many-body con-
+                                                                             ﬁgurations with their wave function amplitudes accord-
+                                                                             ing to a simple form, given by
+          II.    GAUSSIAN PROCESS STATES                                                                          ( M∑     L∏        )
+  The general procedure for approximating the ground                                    Ψ(x) =⟨x|Ψ⟩ = exp                     ϵα,i,xi   ,          (1)
+                                                                                                                     α=1  i=1
+state of a system with VMC is conceptually simple: Hav-
+ing  deﬁned  a  functional  form  for  the  wave  function  in               which is speciﬁed by M×L× 4 continuous variational
+the  computational  basis,  deﬁning  a  mapping  from  ba-                   parameters  in  the  tensor ϵ.   Within  this  parametriza-
+sis states|x⟩ to the conﬁgurational wave function ampli-                     tion, each local occupancy of the L spatial orbitals, de-
+tudes⟨Ψ|x⟩, expectation values are evaluated by stochas-                     noted  by xi,  is  used  as  an  index  into  the  tensor  of
+tic  sampling  from  the  computational  basis.   Through  a                 variational  parameters.    The  local  occupancy xi  can
+numerical  minimization,  the  chosen  parametrization  of                   therefore take one of four values depending on whether
+the  state  can  be  optimized  to  ﬁnd  a  suitable  approx-                the  orbital  is  unoccupied,  singly  occupied  with  a  spin-
+imation  of  the  (generally  unknown)  many-body  target                    up/spin-down  electron,  or  doubly  occupied  with  elec-
+state, here considered to be the electronic ground state                     trons of both spin types.  The model generalizes a pre-
+of the ab initio chemical system. Key to the success is the                  vious incarnation of the GPS, which considered a more
+choice of the trial wave function ansatz and its ability to                  rigid  ‘squared-exponential’  form  of  the  kernel  based  on
+faithfully represent the physics of the target state as well                 the Hamming distance metric between ‘classical’ conﬁg-
+as exhibiting as compact a form as possible to facilitate                    urations, thereby supporting the model with ﬁxed inte-
+optimization.  These properties have recently been well                      ger  occupancies  for  each  degree  of  freedom  [18].   The
+served by the application of traditional machine learning                    form  of  Eq.  1  can  be  considered  a  completely  ﬂexible
+models which, if carefully designed, do not require a low                    parametrization of such a kernel function, allowing for a
+scaling  in  entanglement  of  the  target  state  for  eﬃcient              fully variational identiﬁcation and weighting of the domi-
+representation [9, 41].                                                      nant correlation features, and can be eﬃciently evaluated
+  Various  neural  network  architectures  have  recently                    for arbitrary conﬁgurations of the state.
+been applied as a model to represent ab initio wave func-                       The  model  can  also  be  viewed  from  the  perspective
+                                                                                                                                                  3
+
+of  a  tensor  network  state,  being  analogous  to  an  expo-             are the same irrespective of the spin component.  In this
+nentiated matrix product state (MPS) [5] for which the                      work, the molecular orbitals are obtained as contracted
+matrices  are  constrained  to  be  diagonal.   Equivalently,               functions of the underlying linear combination of atomic
+the  state  is  a  CANDECOMP/PARAFAC  (CP)  factor-                         orbitals as deﬁned by various tabulated quantum chem-
+ization [47, 48] of the log of the wave function amplitude                  ical basis sets [55].  With the molecular orbitals deﬁning
+tensor.  The ‘diagonal’ nature of the matrices makes the                    the computational basis of the problem, we can use the
+expressible amplitudes independent of the orbital order-                    GPS, or other general ansatzes, as the model mapping the
+ing, and the act of exponentiation yields a combination of                  orbital occupancies of an instantaneous electronic conﬁg-
+all possible products of terms contributing to the linear                   uration to wave function amplitudes.
+combination of product states in the exponential.  This                        We evaluate the expectation via stochastic sampling.
+makes it possible to capture non-trivial entanglement and                   In particular, the variational energy of the state is com-
+results  in  a  product  over  the  correlation  features  remi-            puted as
+niscent  of  Correlator  Product  States  [49,  50],  however,                                             ⟨             ⟩
+without  any  restriction  on  the  ranks  and  ranges  of  the                       E =⟨Ψ| ˆH|Ψ⟩            [ ˆHΨ](x)                   ,       (4)
+correlations which are described.  We show in Ref. 20 how                                     ⟨Ψ|Ψ⟩    =        Ψ(x)       p(x)∼|Ψ(x)|2
+this state can also be represented by a neural network,
+with a speciﬁc architecture, exposing a duality between                     where the expectation value is approximated by drawing
+kernel  and  neural  network  approaches  which  has  been                  a ﬁnite number of samples according to the unnormalized
+previously explored in the ML community [51–53].                            probability  distribution|⟨x|Ψ⟩|2.   We  generate  samples
+                                                                            with  standard  Markov  chains  utilizing  the  Metropolis-
+                                                                            Hastings algorithm, in which moves are proposed based
+  III.    EFFICIENT FOCK-SPACE VMC FOR AB                                   on arbitrarily ranged single electron hops of the conﬁgu-
+                     INITIO FERMIONS                                        ration, also ensuring that conﬁgurations are taken from
+                                                                            the correct particle number and spin magnetization sec-
+     A.    Electronic VMC in second quantization                            tor.   In  second  quantization,  the  local  energy  terms  of
+                                                                            Eq. 4 are formally evaluated as
+  In  this  work,  we  aim  to  utilize  the  representative                                  [ ˆHΨ](x)      ∑
+power of the GPS to describe the electronic ground state                                                        x′  ˆHx,x′Ψ(x′)
+of  molecular  systems.    We  ﬁrst  review  second  quan-                                      Ψ(x)    =           Ψ(x)    ,                 (5)
+tized VMC for  ab  initio  fermions, particularly focussing                 where   ˆHx,x′  =⟨x| ˆH|x′⟩  denotes  a  Hamiltonian  matrix
+on  practical  approaches  for  our  speciﬁc  context.   The                element.  Due to the k-local nature of the Hamiltonian
+ab  initio  electronic  structure  Hamiltonian  in  the  Born-              in Eq. 2, which contains at most quartic dependence on
+Oppenheimer approximation can be expressed in a dis-                        the fermionic operators, each local energy evaluation thus
+cretized basis of molecular spin-orbitals according to [54]                 involvesO[L4] terms.  Excluding vanishing terms due to
+
+                  2L∑                  2L∑                                  the  particle-conservation  symmetry  for  a  ﬁxed  number
+           ˆH =       h(1)                 h(2)                             of N  electrons, the local energy evaluation then requires
+                        ij  ˆc†i ˆcj + 12    ijkl ˆc†i ˆc†kˆclˆcj.         (2)the evaluation ofO[N2× (2L−N)2] wavefunction am-
+                  ij                  ijkl
+                                                                            plitudes [21].
+This Hamiltonian describes the interactions of the elec-                       The  second  quantization  approach  allows  for  the  in-
+trons  occupying  the  various  2L  degrees  of  freedom  via               corporation of the antisymmetry directly into the many-
+the creation and annihilation operators ˆc† and ˆc satisfy-                 body basis (and therefore operators expressed in the ba-
+ing fermionic commutation relations.  The Hamiltonian                       sis), as achieved via the commutation relations of the con-
+matrix elements are deﬁned via the one-electron integrals                   stituent operators in Eq. 2.  The scaling above, however,
+h(1)ij   capturing the single-particle contributions from their             contrasts with ﬁrst quantized representations of quantum
+kinetic  energy  and  interaction  with  the  ﬁxed  external                states  (where  an  explicitly  anti-symmetrized  ansatz  for
+potential.  The two-electron integrals describe instanta-                   the state must be imposed).  In these, the conﬁgurations
+neous electron-electron interactions via the Coulomb in-                    directly represent an arrangement of the N  electrons in
+teraction, deﬁned as                                                        real  space,  which  avoids  the  variational  approximation
+                  ∫      ∫                                                  in second quantized representations associated with the
+         h(2)         dr    dr′ φ∗i (r)φj(r)φ∗k(r′)φl(r′)                   restriction  to  the  ﬁxed  subspace  spanned  by  the  basis
+          ijkl =                          |r− r′|     ,       (3)           set.   Due  to  the  fact  that  the  real-space  ﬁrst-quantized
+                                                                            Hamiltonian  acting  on  a  single  conﬁguration  only  con-
+which are evaluated with respect to the molecular orbital                   siders  an  analytically  tractable  semi-local  term  for  the
+functions φi(r) deﬁned across the real space.  The spin-                    one-body operators, and a quadratically-scaling electron-
+orbital  labels i,j,k,l  can  be  understood  as  compound                  electron part depending on all electron pairs, the number
+indices indexing the two-dimensional spin degree of free-                   of terms to consider in the evaluation of Eq. 5 scales only
+dom, together with the spatial degree of freedom.  Here,                    quadratically with the number of electrons, rather than
+we work in a restricted basis of L spatial orbitals, which                  O[N2× (2L−N)2] [26].
+                                                                                                                                                    4
+
+                        B.    Basis choice                                   overall only scales linearly in the number of samples, and
+                                                                             it is easily parallelizable over the samples, the ability to
+  In  the  second  quantized  representations,  as  utilized                 optimize  the  ansatz  with  as  few  samples  as  possible  is
+in  this  work,  there  is  a  further  freedom  concerning  the             crucial in order to scale the method up to larger systems.
+choice  of  representation  of  the  molecular  orbitals.   The                 While the canonical orbitals respect a natural ordering
+choice of the molecular orbitals is not unique as any uni-                   according to single particle energies, the obtained orbital
+tary  single-body  rotation  applied  to  the  set  of  orbitals             functions will typically be delocalized over the physical
+{φi} yields another valid representation.  Such a change                     space.  As an alternative to the canonical construction of
+of the basis does not alter the physical observable charac-                  the orbitals,  in this work,  we consider orbital functions
+teristics of the (typically inaccessible) target state, whose                constructed to fulﬁl locality requirements, for which we
+expectation values are independent of the change.  How-                      expect  some  practical  advantages  outlined  below.   Dif-
+ever, it will change the amplitudes of the wave function                     ferent  approaches  have  been  proposed  to  construct  an
+for  each  conﬁguration  in  the  chosen  computational  ba-                 orthogonal set of localized orbital functions,{φi}, com-
+sis.   Consequently,  it  likely  also  aﬀects  the  accuracy  of            monly either based on a direct orthogonalization of the
+the ansatz (away from the exact M→∞ limit) and the                           underlying atomic orbitals [57–59], or a numerical opti-
+rate of convergence to this exact limit, as well as the eﬃ-                  mization of a locality measure [60–62].  Here, we consider
+ciency by which the space can be sampled via a stochastic                    the Boys localization scheme, an approach of the latter
+Markov process.  Furthermore, symmetries of the model                        category. This constructs the orbitals via minimization of
+are  often  easier  to  exploit  in  symmetry-preserving  rep-               the orbital width, which can equivalently be formulated
+resentations  (where  the  single-particle  basis  transforms                as a maximization of the quantity [63]
+onto  itself  appropriately  under  action  of  the  symmetry                                           ⏐⏐⏐⏐∫                      ⏐⏐⏐⏐2
+operations), constraining the choices available.  With the                                    L =∑           dr (φ∗i (r) rφi(r))                  (6)
+ability to incorporate structure into the basis of the sec-                                          i
+ond quantized formulation, making an appropriate choice
+is thus also a key contributing factor to the overall success                while ensuring orthogonality of the orbital functions by
+of the method.  While this choice can also be automati-                      only  allowing  optimization  via  unitary  rotations  of  or-
+cally tuned based on variational principles [56], here we                    thogonalized basis functions.
+discuss diﬀerent conceptual paradigms to construct the                          In a local basis, we generally expect that the approx-
+molecular orbital basis.                                                     imated wavefunction amplitudes follow a broader distri-
+  A canonical choice for the molecular orbitals can eas-                     bution  across  the  computational  basis,  in  turn  improv-
+ily be obtained by applying a self-consistent mean–ﬁeld                      ing the ability to faithfully sample expectation values re-
+method  such  as  Hartree-Fock  (HF)  [54]  which  ﬁnds  an                  quired for the optimization.  This is exempliﬁed for the
+orthogonal set of molecular orbitals based on the deﬁned                     ground  state  wavefunction  of  a  small  one-dimensional
+atomic orbitals.  By setting up the orbitals according to                    system  of  ten  hydrogen  atoms  represented  in  Fig.  1.
+a mean ﬁeld calculation,  the resulting basis representa-                    The  ﬁgure  visualizes  the  sampling  probability  distribu-
+tion automatically incorporates a large degree of physical                   tion  across  the  computational  basis  for  three  diﬀerent
+information making this the standard basis choice for a                      basis  choices.   In  the  canonical  basis  constructed  from
+large number of electronic structure methods.  In partic-                    HF  wavefunctions,  a  strongly  peaked  distribution  be-
+ular, the HF wave function is then easily obtained as a                      comes apparent.  For this, only 176 basis conﬁgurations
+single  basis  conﬁguration  in  which  the N  energetically                 reach  an  occupational  probability  of  more  than  0.01%
+lowest orbitals are occupied.                                                relative to that of the most strongly weighted conﬁgura-
+  As a consequence,  target wavefunctions for relatively                     tion.  This strongly contrasts with the structure emerging
+weakly correlated systems typically exhibit a very peaked                    for a localized orbital choice, giving a probability distri-
+probability  structure,  with  dominant  weights  only  for                  bution spreading across a signiﬁcantly broader section of
+conﬁgurations  which  diﬀer  by  few  excitations  from  the                 the  Hilbert  space.   In  the  considered  example,  the  lo-
+HF conﬁguration.  While the sparsity of the wavefunction                     calized basis gives a sampling distribution of the target
+is a central cornerstone of the success of post-HF meth-                     state in which 27164 basis conﬁgurations are sampled at
+ods,  such  as  coupled  cluster  approaches,  it  can  be  ex-              least 0.01% as likely as the most probably sampled con-
+pected to cause additional diﬃculties for a reliable model                   ﬁguration.  Lastly, we also present the distribution for a
+optimization in a VMC context.  Indeed, it was noted in                      split-localized representation in which the occupied and
+Ref. 42 that a key bottleneck in the application of neu-                     virtual orbitals are localized separately.  This construc-
+ral network quantum states (NQS) in second quantized                         tion  is  a  common  choice  within  density  matrix  renor-
+bases are diﬃculties with the VMC optimization of the                        malization group (DMRG) calculations due to a reduc-
+state for approximations of a peaked target distribution.                    tion of the orbital entanglement within regimes in which
+This  resulted  in  signiﬁcant  numbers  of  conﬁgurational                  both the single-particle eﬀects as well as the local many-
+samples being required to achieve suitable exploration of                    body interactions contribute signiﬁcantly to this entan-
+the Hilbert space to achieve the full potential of the cho-                  glement [64].  Furthermore, it still allows the mean-ﬁeld
+sen neural network ansatz.  Though the general method                        state  to  be  represented  as  a  single  conﬁguration  in  the
+                                                                                                                                                   5
+
+                                                                             double)  electron  annihilation  in  the  application  of  the
+                                                                             terms in Eq. (2), the summation can then be performed
+                                                                             by only contracting over the non-vanishing elements.  In
+                                                                             the  ﬁgure,  we  compare  the  mean  evaluation  time  for  a
+                                                                             full contraction over all terms with the implementation
+                                                                             exploiting the sparsity through the pre-selection of non-
+                                                                             vanishing one- and two electron integrals.  The timings
+                                                                             were obtained with a uniform state ansatz and do there-
+                                                                             fore not take into account a scaling dependency from the
+                                                                             evaluation  complexity  of  chosen  wavefunction  ansatzes
+                                                                             (potentially  utilizing  low-rank  updates  for  the  eﬃcient
+                                                                             evaluation),  though  this  will  not  materially  aﬀect  this
+                                                                             leading order scaling step.
+                                                                                While the utilization of the sparse data structure comes
+                                                                             with an additional (constant) computational overhead as-
+                                                                             sociated with checking the validity of an electronic move,
+FIG. 1:  Ground state sample distribution of|Ψ(x)|2, for                     the plot clearly conﬁrms the asymptotic scaling ofO[N2]
+a linear chain of ten hydrogen atoms with inter-atomic                       through the pre-selection of terms.  This demonstrates a
+ separation of R = 1.8a0, described in a minimal basis                       clear computational advantage when the pruning is ap-
+     set (STO-6G). The amplitudes associated with                            plied  in  a  local  basis  as  the  systems  increase  beyond  a
+  computational basis states are plotted in descending                       certain  size.   With  an  aggressive  pruning  threshold  of
+order from left to right with respect to diﬀerent choices                    10−5Eh, we observe an advantage as the chains increase
+of the molecular orbital basis:  the canonical basis from                    beyond≈ 25 hydrogen atoms, and for a smaller thresh-
+HF orbitals (blue, solid), a split-localized basis (orange,                  old of 10−9Eh, the crossover point is obtained at≈ 50
+  dotted), as well as a localized basis (green, dashed),                     atoms. Although the speciﬁc timing details and crossover
+  according to the Boys localization criteria.  Sampling                     points will be system and implementation speciﬁc, given
+ probabilities are rescaled to give a value of one for the                   the nuclear separation of 1.8a0 chosen in our tests, this
+ most dominant conﬁguration, and amplitudes smaller                          suggests  that  a  computational  advantage  can  generally
+                 than 10−12 are not displayed.                               be expected for the  ab  initio Coulomb interaction if any
+                                                                             linear dimension of the system is of the order of≈ 50a0 or
+                                                                             greater.  While the pruning of vanishing terms was imple-
+                                                                             mented, in the following we consider system sizes which
+Hilbert space.  For the considered example, it still results                 are  not  in  this  asymptotic  limit,  and  therefore  we  still
+in a sampling distribution of the target state which is con-                 allow for a full contraction of the local energy contribu-
+centrated around few conﬁgurations, and it is therefore                      tions with moderate computational resources.  However,
+not  expected  to  help  alleviate  the  sampling  diﬃculties                though this thresholding is therefore not used, this reduc-
+within VMC approaches.                                                       tion of the asymptotic scaling can nevertheless become a
+  In  addition  to  changing  the  target  distribution,  the                helpful tool for pushing the approach to larger systems
+utilization of localized orbitals moreover paves the way                     which would otherwise be inaccessible.
+for  a  reduction  of  the  computational  complexity  of  the
+local energy evaluation — typically the main computa-
+tional  bottleneck  within  practical  implementations.   If                         C.    Practical considerations of the GPS
+the molecular orbitals are suﬃciently localized, many of
+the  two-electron  integrals h(2)i,j,k,l  as  deﬁned  in  Eq.  (3)              Having  set  up  the  computational  basis  of  the  prob-
+vanish for pairs of orbitals with large separation.  By eﬃ-                  lem, we describe the quantum state as a GPS associat-
+ciently pruning the vanishing terms from the local energy                    ing  amplitudes  with  basis  states  according  to  Eq.  (1).
+evaluation [22–25], we can obtain an asymptotic reduc-                       We optimize the parametrized ansatz by minimization of
+tion toO[N2] terms, thus in-line with real-space formu-                      the stochastically approximated energy expectation value
+lations of the problem.                                                      with the standard Stochastic Reconﬁguration method [6,
+  To   highlight   the   scaling   reduction   which   can   be              65]  until  convergence  of  the  variational  energy  is  ob-
+achieved in a local basis, we report the mean evaluation                     served. For all the numerical tests discussed in the follow-
+time of the local energy evaluation for linear chains of hy-                 ing, we used a moderate number of≈ 10, 000 samples for
+drogen atoms of variable lengths in Fig. 2.  To eﬃciently                    the approximation of expectation values.  Our implemen-
+prune  vanishing  terms  in  the  local  energy  evaluation,                 tation is based on the NetKet software package [66, 67],
+we  utilize  a  sparse  data  structure  listing  the  elements              with additional functionality,  including the GPS model
+of  the  electron  integral  tensors  above  a  chosen  thresh-              deﬁnition and the implementation of the ab initio Hamil-
+old  for  all  possible  orbital  indices  (one-electron  terms)             tonian, publicly available via the  GPSKet plugin library
+or index pairs (two-electron terms).  For each (single or                    (with  scripts  to  generate  results  in  this  paper  included
+                                                                                                                                                  6
+
+                                                                            Overall, each local energy evaluation therefore scales as
+                                                                            O[M×N2×(L−N)2], not taking into account any prun-
+                                                                            ing of (approximately) vanishing terms.
+                                                                               The  canonical  basis  directly  builds  upon  mean-ﬁeld
+                                                                            simulations, making it trivial to recover the HF level of
+                                                                            accuracy with a wavefunction for which all but one am-
+                                                                            plitude  vanishes  —  a  distribution  easily  represented  as
+                                                                            a GPS. In the local basis however, it is not immediately
+                                                                            obvious how mean-ﬁeld properties can be recovered with
+                                                                            this  ansatz,  and  we  often  found  it  diﬃcult  to  reliably
+                                                                            reach the uncorrelated approximation in our simulations
+                                                                            with a GPS. Furthermore, there are questions raised re-
+                                                                            garding the ordering of the fermionic degrees of freedom.
+                                                                               A speciﬁc ordering of the orbitals is required to deﬁne
+                                                                            a  normal  order  for  the  evaluation  of  parity  prefactors
+                                                                            in the Hamiltonian [70].  While we can deﬁne a natural
+FIG. 2:  Mean local energy evaluation time as a function                    choice to order the orbitals in a canonical basis via the
+of the number of atoms in a one-dimensional hydrogen                        single-particle energy level, ordering the orbitals becomes
+chain (ﬁxed inter-nuclear spacing of 1.8a0), described in                   ambiguous and ill-deﬁned for all but one-dimensional sys-
+a minimal atomic basis set (STO-6G). The local energy                       tems represented in a local basis.  However, we show in
+    evaluations were performed with a uniform wave                          App. B that the eﬀect of  all  possible orbital reorderings
+      function model.  The ﬁgure displays the mean                          on the sign structure can be eﬃciently captured in the
+evaluation time with an eﬃcient full contraction over all                   span of the GPS model by increasing the support dimen-
+    allowed terms (blue circles), giving an asymptotic                      sion of the model polynomially in system size (quadrat-
+  scaling ofO[N4], as well as implementations with a                        ically).  Put another way, any GPS model with support
+  pre-screened selection of non-vanishing contributions                     dimension M, is able to have all possible observables re-
+ with pruning thresholds 10−5Eh (green squares), and                        produced  under  any  fermionic  orbital  reordering,  by  a
+ 10−9Eh (orange triangles), resulting in an asymptotic                      model with support dimensionM +O[L2].  This is a man-
+   scaling ofO[N2] in the chosen basis with localized                       ifestation of the non-local correlation in the amplitudes
+ orbitals.  The calculations were performed on a single                     (in this case their sign) that the GPS model can describe,
+          Intel(R) Xeon(R) Gold 6142 CPU core.                              allowing this changing sign structure from fermionic or-
+                                                                            bital reordering to be expressed in a polynomially com-
+                                                                            pact fashion.  However, the explicit construction suggests
+                                                                            that, in general, we require a support dimension scaling
+in the repository).  To set up the molecular orbitals and                   quadratically with the number of orbitals to be able to
+obtain the one- and two-electron integrals we utilized the                  span a state which is invariant to the choice of the order-
+PySCF package [68, 69].                                                     ing.  This is still a relatively high scaling,  which would
+  A  central  element  of  the  state  approximation  is  the               reduce the eﬃciency of the method.
+evaluation of the local energy for each sampled conﬁgu-                        As a practical alternative, we can instead augment the
+ration, as deﬁned in Eq. (5).  This requires the evaluation                 GPS  with  an  explicitly  anti-symmetric  reference  state,
+of the Hamiltonian matrix elements,  ˆHx,x′, as well as the                 such as a single Slater determinant (SD), allowing the ef-
+amplitudes,  Ψ(x′),  for  all  conﬁgurations  connected  via                fect of orbital reorderings to be entirely subsumed within
+a non-zero Hamiltonian matrix element to Ψ(x).  As is                       this reference, and avoiding the ambiguities of orbital or-
+presented  in  more  detail  in  App.  A,  the  evaluation  of              dering  without  requiring  an  explicit  scaling  of  the  sup-
+the  contributing  terms  can  be  performed  eﬃciently  for                port dimension with system size.  This can replicate the
+the GPS by considering local updates to pre-computed                        success of such constructions for fermionic lattice mod-
+quantities.  This allows us to evaluate the amplitudes of                   els [11, 18, 72], and furthermore allows us to incorporate
+a  GPS  ansatz  for  each  connected  conﬁguration,  Ψ(x′),                 the properties of the uncorrelated physics without an in-
+via  local  updates,  with  a  complexity  of O[M],  there-                 crease in the support dimension, or signiﬁcant impact on
+fore  independent  of  the  system  size.   The  evaluation  of             the  overall  computational  cost  [21].   This  also  ensures
+the Hamiltonian matrix elements involves a computation                      that we can rigorously describe the mean-ﬁeld character
+of  a  parity  prefactor  ensuring  the  fermionic  commuta-                of the state, using the GPS in a similar spirit to the Jas-
+tion relations depending on a chosen normal ordering of                     trow factor in standard Slater-Jastrow ansatzes [6].  How-
+the orbitals [70].  The computation of parity prefactors                    ever,  by  simultaneously  optimizing  the  reference  state
+is  equivalent  to  the  evaluation  of  Jordan-Wigner  type                and GPS, this construction does not limit the ability to
+mappings  from  fermions  to  spin/qubit  degrees  of  free-                (theoretically) approach exactness of the description by
+dom  [71],  which  we  can  also  evaluate  in  constant  time              increasing the GPS support dimension [40].
+for each term in the Hamiltonian with appropriate setup.                       As  a  simple  example,  we  replicate  the  description  of
+                                                                                                                                                 7
+
+                                                                              A single SD without explicit spin projection, together
+                                                                            with  the  most  simple  GPS  with  a  support  dimension
+                                                                            M  =  1,  gives  a  corresponding  relative  correlation  en-
+                                                                            ergy error of≈ 14%.  The error can be reduced further
+                                                                            by either increasing the support dimension, thus adding
+                                                                            further variational ﬂexibility in the GPS part, or by al-
+                                                                            lowing more ﬂexibility in the reference state.  At M = 1,
+                                                                            the spin projected SD decreases the relative energy error
+                                                                            by approximately 5%, which is then further decreased by
+                                                                            roughly another percent through utilization of the spin-
+                                                                            projected Pfaﬃan.  Although, we see an improvement of
+                                                                            the  description  for  small  support  dimensions,  the  ener-
+                                                                            getic values saturate for support dimensions larger than
+                                                                            M = 8.  With a full  ˆS2 projected Pfaﬃan reference state,
+                                                                            the relative correlation energy error converges to a value
+                                                                            of≈ 4.2%, marginally improving upon the overall best re-
+ FIG. 3:  Relative error in the correlation energy (w.r.t.                  ported RBM result of Ref. [42], which was obtained with
+  the exact ground state energy) obtained for a water                       the maximum considered number of 106 samples, with an
+molecule (6-31G basis, geometry as speciﬁed in Ref. 42),                    RBM hidden unit density of one hidden neuron per spin-
+in relation to the support dimension of the GPS which                       orbital.  Nonetheless, the results do not match the accu-
+is augmented by diﬀerent reference states.  Co-optimized                    racy obtained from coupled cluster calculations based on
+   reference ansatzes include an unrestricted SD (blue                      single and double excitations (CCSD). The lack of further
+    circles), a spin-projected unrestricted SD (orange                      accuracy improvements with the GPS of larger support
+   squares), and a spin-projected anti-parallel Pfaﬃan                      dimensions suggests that additional optimization diﬃcul-
+ansatz (green triangles).  The error bars were computed                     ties limit the manifestation of the systematic improvabil-
+ from the standard deviation of the variational energy                      ity suggested by the ansatz construction.  We have con-
+   over the last 50 optimization steps, rescaled by the                     ﬁrmed that this limitation is, in fact, not caused by short-
+   exact correlation energy.  Figure includes reference                     comings in the stochastic approximation of expectation
+values achieved with an RBM, optimized with 104 and                         values, but also persists similarly if expectation values are
+ 106 samples, from Ref. [42], as well as a CCSD value.                      evaluated from a contraction over the full computational
+                                                                            basis  without  stochastic  noise.   The  lack  of  systematic
+                                                                            improvability can therefore either be attributed to fun-
+a  water  molecule  in  a  6-31G  basis  set,  as  discussed  in            damental limitations of the model in the considered limit
+Ref. [42].  That work discusses the restricted Boltzmann                    or to diﬃculties with faithfully ﬁnding the optimal model
+machine (RBM) neural network architecture, comprising                       parameters,  often identiﬁed as a notoriously hard chal-
+a single hidden layer of neurons, as ansatz for the state.                  lenge  for  machine  learning  inspired  ansatzes  which  can
+The  number  of  hidden  nodes  in  the  network  serves  as                suﬀer from restrictive parameter landscapes or general-
+the model’s main hyperparameter equivalent to the sup-                      ization diﬃculties [75–77].  Although more than 90% of
+port dimension in the GPS, controlling its ﬂexibility and                   the correlation energy is captured in our results, further
+computational cost, which is comparable between the two                     practical improvements to the algorithm are required to
+models. It was shown that the achieved accuracy strongly                    reach arbitrary accuracies to match the high level of accu-
+depends on the number of Monte Carlo samples, which                         racy obtained from coupled cluster calculations for this
+was attributed to a particularly peaked sampling distri-                    system.   However,  whereas  coupled  cluster  approaches
+bution  of  the  target,  indicating  the  use  of  a  canonical            are  particularly  successful  for  systems  exhibiting  rela-
+basis.  While it is one of the larger systems discussed in                  tively  weak  degrees  of  electronic  correlation,  the  GPS
+the ab initio study with RBM, the system still allows for                   model does not particularly target this limit, and we ex-
+a treatment with full conﬁguration interaction techniques                   pect a more general applicability of the model.
+providing  an  exact  baseline  reference.   Fig.  3  shows  re-
+sults achieved with a variationally optimized GPS, aug-
+mented by a reference state optimized alongside the GPS,                        IV.    TOWARDS EXTENDED HYDROGEN
+as a function of the support dimension.  We present re-                                               MATERIALS
+sults  for  three  diﬀerent  reference  states:  a  single  unre-
+stricted SD, an  ˆS2-projected unrestricted SD, and a  ˆS2-                   To test the assertion of applicability in more strongly
+projected anti-parallel Pfaﬃan state [73, 74].  While we                    correlated ab  initio systems, we benchmark the method-
+were  not  able  to  achieve  similar  accuracies  with  a  sole            ology for simple arrays of hydrogen atoms, described in
+GPS, with the augmentation, our results mostly improve                      a minimal basis set representation, already giving rise to
+upon the accuracy reported for the RBM with only≈ 104                       rich  quantum  phenomena  of  condensed  matter  systems
+samples.                                                                    driven  by  strong  electronic  correlation.    Conceptually,
+                                                                                                                                                   8
+
+such hydrogen materials share a high degree of similar-
+ity  to  Fermi-Hubbard  models,  as  well  as  the  ability  to
+change physical correlation regimes via changes in bond
+lengths.  However,  these hydrogen models are extended
+to general quartic electron interactions, as well as single-
+particle Hamiltonian terms,  which range across the full
+system.  They have therefore become a common testing-
+ground for electronic structure methods [25, 78–81], for
+which we benchmark the ability of the GPS ansatz to cap-
+ture  the  strong  electronic-correlation  emerging  in  these
+systems as the inter-atomic spacing is increased,  whilst
+ensuring that the interactions remain more faithful to the
+true Coulombic one.
+  In   Fig.   4   we   describe   obtained   accuracies   for   a
+one-dimensional  hydrogen  chain  comprising  50  atoms
+at  diﬀerent  inter-atomic  separations.    The  quasi-one-
+dimensionality of the system limits its entanglement and                        FIG. 4:  Relative energy errors for linear hydrogen
+makes it possible for DMRG to provide essentially exact                        chains of 50 atoms at diﬀerent atomic separations as
+descriptions for these systems in a local basis representa-                   obtained by diﬀerent approaches.  Data points include
+tion, and we compare our results to DMRG results with a                      results from HF (green triangles), the GPS description
+converged MPS bond dimension from Ref. 25.  The quasi-                        as outlined in the main text (blue circles), CCSD (red
+one-dimensional  nature  also  avoids  complicated  nodal                      diamonds), and DMRG calculations with ﬁxed bond
+structures  in  the  described  wavefunction  solely  emerg-                    dimension of M = 50 (orange squares).  Errors are
+ing due to fermionic ordering ambiguities, and we were                        evaluated by comparison to DMRG results converged
+able to achieve competitive accuracies solely with a GPS                    with the MPS bond dimension.  DMRG, HF, and CCSD
+of practically manageable support dimension, which we                                          results taken from Ref. 25.
+chose  as M  = L  =  50,  not  requiring  the  inclusion  of
+a  reference  state  to  capture  mean-ﬁeld  characteristics
+and  avoid  orbital  ordering  ambiguities.   In  addition  to
+the GPS results, the ﬁgure also includes results obtained                   accuracy  across  diﬀerent  correlation  regimes  is  a  good
+with HF, CCSD results (where calculations could be con-                     indication of the model’s general ability to compress the
+verged), and DMRG results with ﬁxed MPS bond dimen-                         target state eﬃciently.
+sion of M = 50, all taken from Ref. [25].                                      While the MPS description explicitly builds on a one-
+  The electronic correlation contributes signiﬁcantly to                    dimensional  structure  to  deﬁne  an  exactly  contractible
+the  physical  characteristics  of  the  system.   This  mani-              representation,  the stochastically optimized GPS is not
+fests in an inability to reach reasonable accuracy with HF                  explicitly tailored for one-dimensional systems, also en-
+methods,  giving  relative  energy  errors  greater  than  1%               abling  eﬃcient  descriptions  for  higher-dimensional  sys-
+for all considered separations, which goes up to≈ 7.6%                      tems [18, 20].  By augmenting the pure GPS with an ex-
+for an atomic separation of 2.8a0 as the correlations be-                   plicitly anti-symmetric reference state for fermionic sys-
+come  more  signiﬁcant.    The  optimization  of  the  GPS                  tems,  the  description  becomes  entirely  independent  to
+model  within  the  VMC  framework,  on  the  other  hand,                  the imposed fermionic orbital ordering.  Furthermore, it
+consistently  reaches  an  error  of  slightly  less  than  0.1%            allows  us  to  capture  mean-ﬁeld  eﬀects  eﬃciently,  while
+for  all  geometries.   This  level  of  accuracy  is  mostly  in           allowing for systematic improvements of the variational
+agreement with that achieved from converged CCSD cal-                       ﬂexibility.    To  highlight  the  ability  of  the  augmented
+culations at equilibrium and weaker correlation regimes.                    model to simulate systems for which no numerically exact
+Importantly,  however,  the  GPS  also  reaches  this  ac-                  methods are available, we study a cubic array comprising
+curacy  for  the  largest  considered  separation  where  the               4× 4× 4 hydrogen atoms, and simultaneously stretch all
+CCSD calculation could not be converged,  indicating a                      bonds symmetrically, breaking all bonds simultaneously.
+good  consistency  of  the  GPS  across  diﬀerent  physical                 This  constitutes  a  system  size  beyond  what  has  previ-
+regimes.   Interestingly,  the  relative  energy  error  of  the            ously  been  tackled  with  comparable  NQS  studies,  and
+GPS matches that of an MPS with bond dimension equal                        a  careful  implementation  of  the  methodology  allows  us
+to  the  GPS  support  dimension  at  1a0,  despite  the  sig-              to present new state-of-the-art benchmarks for this chal-
+niﬁcantly  smaller  number  of  variational  parameters  in                 lenging system with long-range interactions and tuneable
+the GPS. Nevertheless, the relative energy error from the                   correlation strength.  While it is still somewhat contrived
+MPS decreases as the geometry becomes more stretched,                       (especially due to the limited basis size), it is an impor-
+indicating a decay of entanglement rank between the or-                     tant ﬁrst step towards realistic periodic and extended sys-
+bitals.    While  the  GPS  does  not  follow  this  accuracy               tems with this methodology.  We report results achieved
+improvement,  being  able  to  reach  a  consistent  level  of              with  a  GPS  of  ﬁxed  support  dimension, M  =  96,  op-
+                                                                                                                                               9
+
+                                                                           exact ground state energy, the DQG energies represent a
+                                                                           lower bound to this value. Both methods give good agree-
+                                                                           ment in the limit of large atomic separation, predicting an
+                                                                           energy per atom of≈−0.471Eh at 3 ˚A spacing between
+                                                                           the atoms, conﬁrming this as an accurate approximation
+                                                                           of the energy.  For less stretched geometries however, we
+                                                                           obtain  an  increasing  discrepancy  between  the  two  ap-
+                                                                           proaches.  While it was not possible to converge coupled
+                                                                           cluster calculations for larger separations, at a distance
+                                                                           of 1 ˚A, we obtained an energetic comparison value from
+                                                                           CCSD  with  perturbative  inclusion  of  triple  excitations
+                                                                           (CCSD(T)) of≈−0.447Eh  per atom.  Although this is
+                                                                           marginally smaller than the one suggested by our VMC
+                                                                           calculation, its agreement with our VMC value is signiﬁ-
+                                                                           cantly better than with the DQG result, which increases
+                                                                           our  conﬁdence  that  we  obtained  a  highly  accurate  ap-
+                                                                           proximation with the GPS.
+FIG. 5:  Results for a cubic system of 4× 4× 4 hydrogen                      Going beyond the evaluation of the energy expectation
+    atoms (STO-6G atomic orbital basis) at diﬀerent                        values, we also conﬁrm that the system undergoes a phase
+ inter-atomic distances.  Main panel shows energies per                    transition from a metal to a Mott-insulator as we increase
+  atom obtained with GPS (M = 96) multiplied by an                         the separation between hydrogen atoms.  In keeping with
+  unrestricted SD (blue circles), as well as HF results                    the analysis of Ref. 80, we characterize this transition by
+ (green triangles), a single CCSD(T) value (red cross),                    quantifying  the  instantaneous  electronic  mobility  from
+ and DQG results taken from Ref. 80 (orange squares).                      the coherences of the one-body reduced density matrix.
+   Inset shows the electronic mobility coeﬃcient γ as                      More speciﬁcally, we evaluate the root mean square of its
+ deﬁned in Eq. (7) from the VMC optimized state and                        oﬀ-diagonal in a local (atomic) orbital basis, given by
+                     the HF wavefunction.                                            √∑2L          ∑2L
+                                                                                γ =         a⁄=b=1    i,j=1Ca,iCb,j|⟨Ψ|ˆc†i ˆcj|Ψ⟩|2
+timized  together  with  a  SD  of  ﬁxed  magnetization,  in                                           2L× (2L− 1)        ,       (7)
+
+Fig. 5.  Based on our experience, we expect that such a                    where the coeﬃcientsCa,i represent the change from the
+support dimension of the order of the number of orbitals,                  molecular basis with orbitals labeled by i to the atomic
+allows us to reach a high accuracy level beyond which di-                  basis  labeled  by  index a,  and  the  expectation  values
+minishing returns are found with additional increase in                    ⟨Ψ|ˆc†i ˆcj|Ψ⟩ are again evaluated via stochastic sampling.
+the support dimension.                                                     We report the electronic mobility coeﬃcient for the dis-
+  In the main panel of the ﬁgure, we show the energy per                   sociation of the cubic hydrogen material from our simu-
+atom as the atomic separation is varied.  The optimized                    lations in the inset of Fig. 5.  We observe a decay of the
+GPS  ansatz  predicts  a  similar  equilibrium  geometry  as               electronic  mobility  to  zero,  not  captured  on  the  mean-
+obtained from the HF baseline, also indicated in the ﬁg-                   ﬁeld level of accuracy.  Being able to predict this break-
+ure, giving an energy minimum for an atomic spacing of                     down of instantaneous electron transfers induced through
+about  1.5 ˚A.  Crucially,  however,  we  are  able  to  achieve           quantum many-body interactions underlines the applica-
+results signiﬁcantly improving upon the HF level of accu-                  bility of the method to understand and describe quantum
+racy, with an increasingly large discrepancy between the                   phenomena with realistic interactions driving technolog-
+augmented GPS and the HF energies as the atomic sep-                       ically  relevant  material  properties  in  which  few,  if  any,
+arations  get  larger,  resulting  in  a  signiﬁcant  reduction            reliable alternative approaches exist.
+of  the  harmonic  frequency  of  the  symmetric  vibrations
+about equilibrium due to the correlation.  With the abil-
+ity to model local correlation properties with the GPS,                            V.    CONCLUSIONS AND OUTLOOK
+we observe the expected asymptotic convergence of the
+energy as the cluster is dissociated, which cannot be cap-                   With the unparalleled progress of AI technology in the
+tured based on mean-ﬁeld considerations lacking the re-                    recent years,  the exploitation of dualities and synergies
+quired charge ﬂuctuations.                                                 with quantum many-body problems will likely provide an
+  To compare the accuracy of the obtained energy val-                      increasingly important research area in the near future.
+ues,  the ﬁgure also includes the energy values obtained                   This work provides further exempliﬁcation of how pow-
+from a variational two-body reduced density matrix ap-                     erful ML frameworks can provide tools to extract quan-
+proach with approximateN-representability enforced via                     tum physical properties from fundamental principles. We
+the ‘DQG’ conditions, as discussed in Ref. [80]. While the                 have highlighted the general applicability of modern ML-
+VMC framework always produces an upper bound to the                        inspired  functional  forms  in  a  second  quantized  VMC
+                                                                                                                                              10
+
+framework for chemical predictions from  ab  initio prin-                                     CODE AVAILABILITY
+ciples.  In particular, we considered the choice of a local
+basis for alleviation of practical diﬃculties in the VMC                      The   code   used   in   this   work   can   be   found   at
+optimization driven by stochastic sampling from the com-                   https://github.com/BoothGroup/GPSKet,             with
+putational basis. While mean-ﬁeld characteristics are im-                  the  input  and  scripts  to  generate  all  results  available
+plicitly incorporated in a canonical molecular orbital ba-                 at      https://github.com/BoothGroup/GPSKet/tree/
+sis, if required, we incorporate these by inclusion of ap-                 master/scripts/GPS_for_ab_initio
+propriate reference states within a local basis representa-
+tion.  We have exempliﬁed the methodology utilizing the
+recently developed GPS ansatz, corresponding to a par-                                       ACKNOWLEDGMENTS
+ticularly simple functional form inspired by kernel models
+and Bayesian regression, controlled by a single hyperpa-                      The authors gratefully acknowledge support from the
+rameter to describe the expressiveness in the constructed                  Air Force Oﬃce of Scientiﬁc Research under award num-
+chosen computational basis.  Providing a new benchmark                     ber FA8655-22-1-7011, as well as the European Union’s
+level of accuracy,  and going beyond system sizes previ-                   Horizon 2020 research and innovation programme under
+ously studied with comparable approaches, we describe a                    grant  agreement  No.   759063.   We  are  grateful  to  the
+metal-to-insulator transition driven by quantum correla-                   UK Materials and Molecular Modelling Hub for compu-
+tions in a three-dimensional hydrogen material compris-                    tational resources, which is partially funded by EPSRC
+ing 64 atoms.  The description in a local basis, for which                 (EP/P020194/1 and EP/T022213/1).  Furthermore,  we
+a natural sparsity of the Hamiltonian emerges, also pro-                   acknowledge the use of the high performance computing
+vides natural extensions of the approach to enable larger                  environment CREATE at King’s College London [86].
+scale simulations.
+
+
+
+
+
+  Based on a variety of recent benchmarks for prototyp-
+ical  lattice  models,  we  expect  the  presented  results  to
+be largely independent of the chosen ML-inspired func-
+tional  form  to  deﬁne  the  ansatz.   The  discussed  frame-
+work is, amongst others, equivalently applicable to sim-
+ilarly  motivated  ansatzes  constructed  from  neural  net-
+work  representations,  such  as  the  RBM,  which  we  an-
+ticipate to reach comparable results.  While the deﬁnite
+conﬁrmation of this assumption requires further bench-
+marks,  there  is  increasing  evidence  that  results  achiev-
+able with highly expressive variational functional forms
+in a VMC context are often limited by shortcomings of
+the optimization procedures rather than the model’s ex-
+pressivity [76, 82].  Indeed, we were practically not able
+to observe a general improvability of the model to arbi-
+trary target accuracies for fermionic systems.  While the
+theoretical expressivity of the GPS can be improved by
+increasing  its  support  dimension,  even  for  a  relatively
+simple  testing  system  we  observed  a  saturation  to  an
+accuracy  limit  beyond  which  no  further  improvements
+materialized.  We therefore particularly consider further
+developments of techniques to overcome such limitations
+to be of major importance in order to extend the abilities
+of ML-inspired formalisms to study chemical properties
+from  ab  initio simulations in a second quantized frame-
+work.  This might be achieved through modiﬁcations to
+the  optimization  strategies  [17,  83–85]  or  by  consider-
+ing diﬀerent paradigms to construct the electronic state,
+e.g., by following the construction of fully-ﬂexible, explic-
+itly anti-symmetrized representations [39, 40] as these are
+commonly  applied  with  great  success  in  the  real  space
+picture [27–37].
+                                                                                                                                                  11
+
+ Appendix A: Fast evaluation of local energy terms                           as
+                              for GPS                                                                          ( M∑           )
+  In order to evaluate the local energy for a conﬁguration                                      Ψ(x) = exp             ϕα(x)     .                (A3)
+                                                                                                                  α=1
+|x⟩ from the Hamiltonian in Eq. (2), amplitudes arising
+from  the  model  due  to  one-(two-)electron  operators  of                 Here, ϕα(x)  denote  unnormalized  product  state  ampli-
+the form                                                                     tudes deﬁned via the variational parameters of the GPS,
+                                                                             ϵ,  as  a  product  over  the  spatial  orbitals  according  to
+                  Ei,j,(k,l) =⟨x|ˆc†i(ˆc†kˆcl)ˆcj|Ψ⟩                         ϕα(x) =∏Li=1ϵα,i,xi.  Using pre-computed product state
+                                       ⟨x|Ψ⟩                        (A1)     amplitudes,ϕα(x), the amplitude for the connected con-
+                                                                             ﬁguration evaluates to
+need to be evaluated.  The indices i,j,k,l label diﬀerent                                                                       (ϵα,¯i,x′¯i)
+spin-orbitals, and the additional operators ˆc†                                                      M∑
+                                                         kˆcl  are only          Ψ(x′) = exp            ϕα(x)×  ∏                           ,
+present for two-electron terms.                                                                                                    ϵα,¯i,x¯i
+  For  a  model  associating  amplitudes  to  basis  states                                         α=1            ¯i∈{i,j,(k,l)}
+from the Fock basis, the evaluation of the terms gener-                                                                                        (A4)
+ally involve two steps.  Firstly, the connected Fock state,                  where the set{i,j, (k,l)} contains (at most) four indices,
+|x′⟩ =Px,x′ ˆc†                                                              labelling  the  orbitals  with  changed  occupancy.    Using
+                j(ˆc†l ˆck)ˆci|x⟩ needs to be identiﬁed.  This in-           the pre-computed amplitude of the central conﬁguration,
+volves the evaluation of a parity prefactor Px,x′, emerg-                    Ψ(x), as well as theM  product state amplitudes, ϕα(x),
+ing  through  the  fermionic  commutation  relations.   The                  each term in the local energy can therefore be evaluated
+value  of Px,x′  is  zero  if  the  ﬁnal  electronic  occupancy              inO[M]  time.   This  scaling,  independent  of  the  num-
+in  every  degree  of  freedom  does  not  agree  with  that  of             ber of orbitals, is generally unaﬀected by the inclusion of
+|x⟩.   Otherwise,  it  is  plus  or  minus  one,  depending  on              a mean-ﬁeld type reference state, for which similar low-
+the  number  of  electrons  which  are  passed  by  the  (dou-               rank updates can be performed [21].
+ble)  electron  move  according  to  the  chosen  ordering  of
+orbitals  [70].   The  identiﬁcation  of  the  connected  con-
+ﬁguration and the evaluation of the parity prefactor are                      Appendix B: Orbital reordering invariance of GPS
+equivalent to the evaluation of Pauli operator strings in
+a Jordan-Wigner transformation from fermionic degrees                           While the span of representable amplitudes (including
+of freedom to spin/qubit systems [71].  With the identi-                     sign) is independent of the imposed ordering of the or-
+ﬁcation of a connected Fock state, the local energy con-                     bitals for a GPS, the quality of results (in the absence of
+tribution is given as                                                        a reference state) will still depend on this chosen ordering
+
+                                                                             for fermionic systems.  This is due to the fact that the
+                     Ei,j,(k,l) =Px,x′⟨x′|Ψ⟩⟨x|Ψ⟩                    (A2)    sign  structure  of  the  modeled  target  amplitudes  in  the
+                                                                             Fock basis changes under a change of the ordering, due
+and therefore also requires the evaluation of the ampli-                     to the diﬀerent parity prefactors Px,x′  in Eq. (A2).  We
+tude ratio ⟨x′|Ψ⟩                                                            show in this appendix that we can construct a GPS with
+              ⟨x|Ψ⟩  deﬁned from the ansatz.                                 support dimension scaling at most quadratically with the
+  Due to the large number of terms which contribute to                       system size which is able to express  all changes induced
+the local energy, it is often helpful to consider more ef-                   in the sign structure of a fermionic state due to a diﬀerent
+ﬁcient  local  updates  to  evaluate  each  term.   This  com-               normal ordering.
+monly  involves  appropriate  setup  for  the  sample  con-                     For  two  diﬀerent  choices  to  deﬁne  the  normal  order-
+ﬁguration|x⟩  to  enable  a  more  eﬃcient  calculation  for                 ing,  basis  states  from  the  original  computational  basis
+the connected conﬁgurations.  By storing the cumulative                      can be related to basis states from a basis with changed
+electron counts in the diﬀerent orbitals in the setup, the                   orbital ordering via a sign transformation.  Assuming a
+parity prefactor, directly obtained through counting the                     particular choice of molecular orbitals and letting|x⟩ be
+number of passed electrons, can be evaluated in constant                     the  states  from  the  associated  computational  basis,  we
+time for each connected conﬁguration.                                        express the basis states as
+  Similar  to  the  fast  update  of  Slater-Jastrow  mod-
+els [21], we can also utilize update equations for the GPS                                      |x⟩ =c†r(0)c†r(1)...c†r(N)|0⟩.                (B1)
+ansatzes considered in this work.  These exploit the fact
+that each connected conﬁguration|x′⟩ gives an electronic                     Here, r(i)  labels  the  spin-orbital  which  is  occupied  by
+occupancy  which  diﬀers  by  at  most  the  occupancy  of                   electron with index i, and we choose the electron labels
+four orbitals compared to the sampled conﬁguration|x⟩.                       such that the indices satisfy r(0) < r(1) < ... < r(N)
+To evaluate the corresponding amplitude update for the                       (we make the choice of sorting the electrons such that all
+GPS as speciﬁed in Eq. (1) of the main text, its ampli-                      the  spin-up  electrons  are  followed  by  all  the  spin-down
+tude, evaluated for conﬁguration|x⟩, can be represented                      electrons).  While there might be a natural choice of this
+                                                                                                                                                  12
+
+ordering for some systems and molecular orbital choices                      of the orbitals labeled by a and b then two creation op-
+(e.g., by energy level in the canonical basis or by position                 erators  in  the  construction  of  Eq.  (B1)  are  exchanged,
+in space for one-dimensional systems in a local basis), am-                  resulting in an additional (−1) prefactor from the com-
+biguities emerge in other cases, e.g.  for larger basis sets,                mutation relations.  Iteratively applying the pairwise ex-
+or local degrees of freedom in more than one dimension.                      changes of adjacent creation operators according to the
+  To compare the sign structure emerging through a re-                       permutation of orbitalsP  then yields the desired repre-
+ordering of the orbitals, we consider a relabeling of the                    sentation together with the induced sign transformation.
+orbitals to give a diﬀerent set of Fock basis states,                           The representation of the sign transformation as a GPS
+                                                                             follows directly from the representation ofNx,˜x  accord-
+                   |˜x⟩ =c†˜r(0)c†˜r(1)...c†˜r(N)|0⟩.                (B2)    ing to Eq. (B4).  Speciﬁcally, we can represent the sign
+                                                                             structure (−1)Nx,˜x as a GPS by associating each support
+The electron labels are again chosen to fulﬁll a normal                      point index, α, with a term from Eq. B4, i.e., a unique
+ordering,  ˜r(0) <  ˜r(1) < ... <  ˜r(N),  however,  now  de-                pair  of  orbital  indices  from  the  set{(a,b)}  and  associ-
+ﬁned w.r.t a diﬀerent linear order.  This is speciﬁed by a                   ated spin valueσ∈{↑,↓}.  Based on the deﬁnition of the
+permutationP  deﬁning a one-to-one mappingP(r) = ˜r                          GPS amplitudes according to Eq. (1), the representation
+from an indexr to a new index ˜r labeling the same phys-                     is, e.g., obtained with the parameter choice
+ical orbital.  Each new basis state can be associated with
+one from the original basis multiplied by a conﬁguration-                                                     ϵα,a,σ =ϵα,a,↑↓ =iπ
+dependent sign according to                                                                                   ϵα,b,σ =ϵα,b,↑↓ = 1
+
+                        |x⟩ = (−1)Nx,˜x|˜x⟩.                       (B3)                    ϵα,a,¯σ =ϵα,b,¯σ =ϵα,a,· =ϵα,b,· = 0
+The sign relating the two basis states is simply the par-                                                         ϵα,i⁄∈{(a,b)},l = 1,
+ity  of  the  permutation  exchanging  the  creation  opera-                 where ¯σ denotes the inversion of spin σ and indexl runs
+tors in the deﬁnition of the basis states from one order                     over all possible local occupancies, l∈{↑,↓,↑↓,·}.
+into the other.  It can be expressed as (−1)Nx,˜x,  where
+Nx,˜x  is  the  number  of  pairwise  electron  exchanges  re-                  With  this  construction,  the  GPS  representation  of
+quired  to  reassign  the  electron  labels  so  that  the  list             the  sign  structure  relating  two  diﬀerent  orbital  order-
+of orbital indices (˜r(0), ˜r(1),..., ˜r(N)) satisﬁes the order              ings  therefore  requires  a  support  dimension  of M   =
+P(−1)(˜r(0))<P(−1)(˜r(1))<...<P(−1)(˜r(N)).                                  2|{(a,b)}|, where|{(a,b)}| corresponds to the number of
+  The additional sign structure, (−1)Nx,˜x, in the wave-                     pairwise  index  exchanges  in  the  permutation  of  indices
+function amplitudes, solely emerging through a reorder-                      speciﬁed byP.  Any such permutation comprises at most
+ing  of  the  orbitals,  can  be  represented  as  a  GPS  with              O(L2) pairwise exchanges, consequently limiting the re-
+support  dimension M  scaling  at  most  quadratically  in                   quired support dimension (and therefore the total num-
+the number of molecular orbitals.  To show this, we de-                      ber of variational parameters) of the constructed GPS to
+compose  the  number  of  pairwise  exchanges,Nx,˜x,  as  a                  scale at most quadratically with the number of orbitals.
+sum over all pairwise next-element exchanges in the per-                     This also means that we can always deﬁne a GPS with
+mutationP, according to                                                      a support dimension M  increased by at mostO(L2) so
+                                 ∑                                           that it exactly spans any other GPS with support dimen-
+             Nx,˜x = ∑                 na,σ(x)nb,σ(x).         (B4)          sionM with a changed ordering of the molecular orbitals
+                       σ∈{↑,↓}{(a,b)}                                        in  the  deﬁnition  of  the  basis  states.   Though  the  span
+                                                                             of a GPS with given support dimension is therefore not
+Here,  the  (a,b)  sum  runs  over  all  index  pairs  which                 fully invariant under changes to the orbital ordering, it
+need to be exchanged so that the original list of orbital                    always  contains  a  subset  of  states  which  can  be  repre-
+indices  (1,...,L)  is  iteratively  brought  into  the  order               sented independent of the orbital ordering if the support
+(P(1),...P(L)) by only exchanging indices which are di-                      dimension  is  scaled  quadratically  with  the  system  size.
+rectly  adjacent.   The  occupation  number ni,σ(x)  gives                   Nonetheless,  an  exact  invariance  of  the  state,  indepen-
+the number of electrons occupying spin channelσ of spa-                      dent of the support dimension, is also obtained through
+tial orbitali in the many-electron conﬁguration|x⟩, thus                     the inclusion of an explicitly anti-symmetrized reference
+either evaluating to one or zero.  If (and only if) the con-                 state acting in a ﬁrst-quantized picture, such as a single
+ﬁguration|x⟩ has an electron with the same spin in both                      Slater determinant.
+
+
+
+
+
+ [1]R. B. Laughlin, Anomalous Quantum Hall Eﬀect: An In-                          Superconductivity, Phys. Rev. 108, 1175 (1957).
+     compressible Quantum Fluid with Fractionally Charged                     [3]M. C. Gutzwiller, Eﬀect of Correlation on the Ferromag-
+     Excitations, Phys. Rev. Lett. 50, 1395 (1983).                               netism  of  Transition  Metals,  Phys.  Rev.  Lett.  10,  159
+ [2]J. Bardeen, L. N. Cooper, and J. R. Schrieﬀer, Theory of                      (1963).
+                                                                                                                                                            13
+
+ [4]R. J. Bartlett and M. Musia l, Coupled-cluster theory in                            184106 (2018).
+     quantum chemistry, Rev. Mod. Phys. 79, 291 (2007).                           [24]I. Sabzevari and S. Sharma, Improved speed and scaling
+ [5]R.  Or´us,  A  practical  introduction  to  tensor  networks:                       in orbital space variational monte carlo, J. Chem. Theory
+     Matrix  product  states  and  projected  entangled  pair                           Comput. 14, 6276 (2018).
+     states, Ann. Phys. 349, 117 (2014).                                          [25]J. Hachmann, W. Cardoen, and G. K.-L. Chan, Multiref-
+ [6]F.  Becca  and  S.  Sorella,      Quantum  Monte  Carlo  Ap-                        erence correlation in long molecules with the quadratic
+     proaches  for  Correlated  Systems  (Cambridge University                          scaling density matrix renormalization group, J. Chem.
+     Press, 2017).                                                                      Phys. 125, 144101 (2006).
+ [7]G.  Carleo  and  M.  Troyer,  Solving  the  quantum  many-                    [26]W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,  and  G.  Ra-
+     body  problem  with  artiﬁcial  neural  networks,  Science                         jagopal, Quantum monte carlo simulations of solids, Rev.
+     355, 602 (2017).                                                                   Mod. Phys. 73, 33 (2001).
+ [8]G. Carleo, Y. Nomura, and M. Imada, Constructing ex-                          [27]D.  Pfau,  J.  S.  Spencer,  A.  G.  D.  G.  Matthews,  and
+     act representations of quantum many-body systems with                              W. M. C. Foulkes, Ab initio solution of the many-electron
+     deep neural networks, Nat. Commun. 9, 5322 (2018).                                 schr¨odinger  equation  with  deep  neural  networks,  Phys.
+ [9]D.-L. Deng, X. Li, and S. Das Sarma, Quantum entan-                                 Rev. Research 2, 033429 (2020).
+     glement in neural network states, Phys. Rev. X 7, 021021                     [28]J.  Hermann,   Z.  Sch¨atzle,  and  F.  No´e,  Deep-neural-
+     (2017).                                                                            network solution of the electronic schr¨odinger equation,
+[10]X.  Gao  and  L.-M.  Duan,  Eﬃcient  Representation  of                             Nat. Chem. 12, 891 (2020).
+     Quantum  Many-Body  States  with  Deep  Neural  Net-                         [29]J. S. Spencer, D. Pfau, A. Botev, and W. M. C. Foulkes,
+     works, Nat. Commun. 8, 662 (2017).                                                 Better, faster fermionic neural networks (2020).
+[11]Y. Nomura, A. S. Darmawan, Y. Yamaji, and M. Imada,                           [30]L. Gerard, M. Scherbela, P. Marquetand, and P. Grohs,
+     Restricted   boltzmann   machine   learning   for   solving                        Gold-standard solutions to the schr¨odinger equation us-
+     strongly correlated quantum systems, Phys. Rev. B 96,                              ing deep learning: How much physics do we need?, in Ad-
+     205152 (2017).                                                                     vances in Neural Information Processing Systems, edited
+[12]Y.  Huang  and  J.  E.  Moore,  Neural  Network  Represen-                          by  A.  H.  Oh,  A.  Agarwal,  D.  Belgrave,  and  K.  Cho
+     tation of Tensor Network and Chiral States, Phys. Rev.                             (2022).
+     Lett. 127, 170601 (2021).                                                    [31]J.   Hermann,   J.   Spencer,   K.   Choo,   A.   Mezzacapo,
+[13]I.  Glasser,  N.  Pancotti,  M.  August,  I.  D.  Rodriguez,                        W. M. C. Foulkes, D. Pfau, G. Carleo, and F. No´e, Ab-
+     and J. I. Cirac, Neural-Network Quantum States, String-                            initio quantum chemistry with neural-network wavefunc-
+     Bond States, and Chiral Topological States, Phys. Rev.                             tions (2022).
+     X 8, 011006 (2018).                                                          [32]X.  Li,  Z.  Li,  and  J.  Chen,  Ab  initio  calculation  of  real
+[14]Z.-A. Jia, B. Yi, R. Zhai, Y.-C. Wu, G.-C. Guo, and G.-P.                           solids via neural network ansatz (2022).
+     Guo, Quantum Neural Network States:  A Brief Review                          [33]I. von Glehn, J. S. Spencer, and D. Pfau, A self-attention
+     of Methods and Applications, Adv. Quantum Technol. ,                               ansatz for ab-initio quantum chemistry, in The Eleventh
+     1800077 (2019).                                                                    International  Conference  on  Learning  Representations
+[15]R.  Jastrow,  Many-Body  Problem  with  Strong  Forces,                             (2023).
+     Phys. Rev. 98, 1479 (1955).                                                  [34]J.  Han,  L.  Zhang,  and  W.  E,  Solving  many-electron
+[16]Y.  Nomura  and  M.  Imada,  Dirac-type  nodal  spin  liq-                          schr¨odinger  equation  using  deep  neural  networks,  J.
+     uid revealed by reﬁned quantum many-body solver using                              Comput. Phys. 399, 108929 (2019).
+     neural-network wave function, correlation ratio, and level                   [35]N.  Gao  and  S.  G¨unnemann,  Generalizing  neural  wave
+     spectroscopy, Phys. Rev. X 11, 031034 (2021).                                      functions (2023).
+[17]C.  Roth,  A.  Szab´o,  and  A.  MacDonald,  High-accuracy                    [36]N.  Gao  and  S.  G¨unnemann,  Ab-initio  potential  energy
+     variational Monte Carlo for frustrated magnets with deep                           surfaces  by  pairing  GNNs  with  neural  wave  functions,
+     neural networks (2022).                                                            in International Conference on Learning Representations
+[18]A. Glielmo, Y. Rath, G. Cs´anyi, A. D. Vita, and G. H.                              (2022).
+     Booth, Gaussian process states:  A data-driven represen-                     [37]N.  Gao  and  S.  G¨unnemann,  Sampling-free  inference
+     tation of quantum many-body physics, Phys. Rev. X 10,                              for  ab-initio  potential  energy  surface  networks,  in  The
+     10.1103/physrevx.10.041026 (2020).                                                 Eleventh  International  Conference  on  Learning  Repre-
+[19]Y. Rath, A. Glielmo, and G. H. Booth, A bayesian infer-                             sentations  (2023).
+     ence framework for compression and prediction of quan-                       [38]P.  Lopez  Rios,  Backﬂow  and  pairing  wave  function  for
+     tum states, J. Chem. Phys. 153, 124108 (2020).                                     quantum monte carlo methods (2016).
+[20]Y. Rath and G. H. Booth, The quantum gaussian pro-                            [39]D.  Luo  and  B.  K.  Clark,  Backﬂow  transformations  via
+     cess state: A kernel-inspired state with quantum support                           neural networks for quantum many-body wave functions,
+     data,  Phys.  Rev.  Research  4,  023126  (2022)  4,  023126                       Phys. Rev. Lett. 122, 226401 (2019).
+     (2021).                                                                      [40]J.  R.  Moreno,  G.  Carleo,  A.  Georges,  and  J.  Stokes,
+[21]E.  Neuscamman,  The  jastrow  antisymmetric  geminal                               Fermionic   wave   functions   from   neural-network   con-
+     power in hilbert space:  Theory, benchmarking, and ap-                             strained  hidden  states,  Proc.  Natl.  Acad.  Sci.  119,
+     plication to a novel transition state, J. Chem. Phys. 139,                         10.1073/pnas.2122059119 (2022).
+     194105 (2013).                                                               [41]Y. Levine, O. Sharir, N. Cohen, and A. Shashua, Quan-
+[22]A. Mahajan and S. Sharma, Eﬃcient local energy evalua-                              tum entanglement in deep learning architectures, Phys.
+     tion for multi-slater wave functions in orbital space quan-                        Rev. Lett. 122, 065301 (2019).
+     tum monte carlo, J. Chem. Phys. 153, 194108 (2020).                          [42]K.  Choo,   A.  Mezzacapo,  and  G.  Carleo,  Fermionic
+[23]H.  Wei  and  E.  Neuscamman,  Reduced  scaling  hilbert                            neural-network  states  for  ab-initio  electronic  structure,
+     space  variational  monte  carlo,  J.  Chem.  Phys.  149,                          Nat. Commun. 11, 10.1038/s41467-020-15724-9 (2020).
+                                                                                                                                                             14
+
+[43]T. D. Barrett, A. Malyshev, and A. I. Lvovsky, Autore-                               and boys localization methods, J. Chem. Phys. 61, 3905
+     gressive neural-network wavefunctions for ab initio quan-                           (1974).
+     tum chemistry (2021).                                                         [64]R.  Olivares-Amaya,  W.  Hu,  N.  Nakatani,  S.  Sharma,
+[44]T.  Zhao,  J.  Stokes,  and  S.  Veerapaneni,  Scalable  neu-                        J. Yang, and G. K.-L. Chan, The ab-initio density matrix
+     ral  quantum  states  architecture  for  quantum  chemistry                         renormalization group in practice, J. Chem. Phys. 142,
+     (2022).                                                                             034102 (2015).
+[45]Y. Wu, X. Xu, D. Poletti, Y. Fan, C. Guo, and H. Shang,                        [65]S. Sorella, Generalized lanczos algorithm for variational
+     A  real  neural  network  state  for  quantum  chemistry                            quantum monte carlo, Phys. Rev. B 64, 024512 (2001).
+     (2023).                                                                       [66]G. Carleo, K. Choo, D. Hofmann, J. E. Smith, T. West-
+[46]P.-J. Yang, M. Sugiyama, K. Tsuda, and T. Yanai, Arti-                               erhout,  F.  Alet,  E.  J.  Davis,  S.  Efthymiou,  I.  Glasser,
+     ﬁcial Neural Networks Applied as Molecular Wave Func-                               S.-H. Lin,  M. Mauri,  G. Mazzola,  C. B. Mendl,  E. van
+     tion Solvers, J. Chem. Theory Comput. 16, 3513 (2020).                              Nieuwenburg,  O.  O’Reilly,  H.  Th´eveniaut,  G.  Torlai,
+[47]H.  A.  L.  Kiers,  Towards  a  standardized  notation  and                          F. Vicentini, and A. Wietek, NetKet:  A machine learn-
+     terminology  in  multiway  analysis,  J.  Chemom. 14,  105                          ing toolkit for many-body quantum systems, SoftwareX
+     (2000).                                                                             10, 100311 (2019).
+[48]T.  G.  Kolda  and  B.  W.  Bader,  Tensor  decompositions                     [67]F.  Vicentini,  D.  Hofmann,  A.  Szab´o,  D.  Wu,  C.  Roth,
+     and applications, SIAM Review 51, 455 (2009).                                       C.  Giuliani,  G.  Pescia,  J.  Nys,  V.  Vargas-Calder´on,
+[49]H. J. Changlani, J. M. Kinder, C. J. Umrigar, and G. K.-                             N.   Astrakhantsev,   and   G.   Carleo,   NetKet   3:    Ma-
+     L. Chan, Approximating strongly correlated wave func-                               chine learning toolbox for many-body quantum systems,
+     tions  with  correlator  product  states,  Phys.  Rev.  B 80,                       SciPost Physics Codebases 10.21468/scipostphyscodeb.7
+     245116 (2009).                                                                      (2022).
+[50]F. Mezzacapo, N. Schuch, M. Boninsegni, and J. I. Cirac,                       [68]Q.  Sun,  T.  C.  Berkelbach,  N.  S.  Blunt,  G.  H.  Booth,
+     Ground-state properties of quantum many-body systems:                               S.  Guo,  Z.  Li,  J.  Liu,  J.  D.  McClain,  E.  R.  Sayfut-
+     entangled-plaquette  states  and  variational  monte  carlo,                        yarova, S. Sharma, S. Wouters, and G. K.-L. Chan, Pyscf:
+     New J. Phys. 11, 083026 (2009).                                                     the  python-based  simulations  of  chemistry  framework,
+[51]R. M. Neal,       Bayesian learning for neural networks (Uni-                        WIREs Comput. Mol. Sci. 8, e1340 (2018).
+     versity of Toronto, Dept. of Computer Science, 1995) p.                       [69]Q. Sun, X. Zhang, S. Banerjee, P. Bao, M. Barbry, N. S.
+     187.                                                                                Blunt,  N.  A.  Bogdanov,  G.  H.  Booth,  J.  Chen,  Z.-H.
+[52]J.  Lee,   J.  Sohl-dickstein,   J.  Pennington,   R.  Novak,                        Cui, J. J. Eriksen, Y. Gao, S. Guo, J. Hermann, M. R.
+     S.  Schoenholz,  and  Y.  Bahri,  Deep  neural  networks                            Hermes,  K.  Koh,  P.  Koval,  S.  Lehtola,  Z.  Li,  J.  Liu,
+     as  gaussian  processes,  in  International  Conference  on                         N. Mardirossian, J. D. McClain, M. Motta, B. Mussard,
+     Learning Representations  (2018).                                                   H.  Q.  Pham,  A.  Pulkin,  W.  Purwanto,  P.  J.  Robin-
+[53]A.  G.  de  G.  Matthews,  J.  Hron,  M.  Rowland,  R.  E.                           son,  E.  Ronca,  E.  R.  Sayfutyarova,  M.  Scheurer,  H.  F.
+     Turner, and Z. Ghahramani, Gaussian process behaviour                               Schurkus,  J. E. T. Smith,  C. Sun,  S.-N. Sun,  S. Upad-
+     in  wide  deep  neural  networks,  in  International  Confer-                       hyay, L. K. Wagner, X. Wang, A. White, J. D. Whitﬁeld,
+     ence on Learning Representations  (2018).                                           M. J. Williamson, S. Wouters, J. Yang, J. M. Yu, T. Zhu,
+[54]A.  Szabo  and  N.  S.  Ostlund,       Modern  Quantum  Chem-                        T. C. Berkelbach, S. Sharma, A. Y. Sokolov, and G. K.-L.
+     istry Introduction to Advanced Electronic Structure The-                            Chan, Recent developments in the pyscf program pack-
+     ory  (Dover Publications, Incorporated, 2012).                                      age, J. Chem. Phys. 153, 024109 (2020).
+[55]F.  Jensen,  Atomic  orbital  basis  sets,  WIREs  Comput.                     [70]A.  Altland  and  B.  D.  Simons,       Condensed  Matter  Field
+     Mol. Sci. 3, 273 (2013).                                                            Theory  (Cambridge University Press, 2006).
+[56]J. R. Moreno, J. Cohn, D. Sels, and M. Motta, Enhanc-                          [71]A. Tranter,  P. J. Love,  F. Mintert, and P. V. Coveney,
+     ing the expressivity of variational neural, and hardware-                           A  comparison  of  the  bravyi–kitaev  and  jordan–wigner
+     eﬃcient quantum states through orbital rotations (2023).                            transformations for the quantum simulation of quantum
+[57]P.-O.  L¨owdin,  On  the  non-orthogonality  problem  con-                           chemistry,  J.  Chem.  Theory  Comput. 14,  5617  (2018),
+     nected with the use of atomic wave functions in the the-                            pMID: 30189144.
+     ory  of  molecules  and  crystals,  J.  Chem.  Phys. 18,  365                 [72]S. Humeniuk, Y. Wan, and L. Wang, Autoregressive neu-
+     (1950).                                                                             ral slater-jastrow ansatz for variational monte carlo sim-
+[58]A. E. Reed, R. B. Weinstock, and F. Weinhold, Natural                                ulation (2022).
+     population analysis, J. Chem. Phys. 83, 735 (1985).                           [73]M.   Bajdich,   L.   Mitas,   G.   Drobn´y,   L.   K.   Wagner,
+[59]F.  Aquilante,  T.  B.  Pedersen,  A.  S.  de  Mer´as,  and                          and  K.  E.  Schmidt,  Pfaﬃan  pairing  wave  functions  in
+     H. Koch, Fast noniterative orbital localization for large                           electronic-structure  quantum  monte  carlo  simulations,
+     molecules, J. Chem. Phys. 125, 174101 (2006).                                       Phys. Rev. Lett. 96, 130201 (2006).
+[60]J.  M.  Foster  and  S.  F.  Boys,  Canonical  conﬁgurational                  [74]T. Misawa, S. Morita, K. Yoshimi, M. Kawamura, Y. Mo-
+     interaction procedure, Rev. Mod. Phys. 32, 300 (1960).                              toyama,  K.  Ido,  T.  Ohgoe,  M.  Imada,  and  T.  Kato,
+[61]C. Edmiston and K. Ruedenberg, Localized atomic and                                  mvmc—open-source  software  for  many-variable  varia-
+     molecular orbitals, Rev. Mod. Phys. 35, 457 (1963).                                 tional  monte  carlo  method,  Comput.  Phys.  Commun.
+[62]J.  Pipek  and  P.  G.  Mezey,  A  fast  intrinsic  localization                     235, 447 (2019).
+     procedure applicable for ab initio and semiempirical lin-                     [75]A. Szab´o  and C. Castelnovo, Neural network wave func-
+     ear  combination  of  atomic  orbital  wave  functions,  J.                         tions  and  the  sign  problem,  Phys.  Rev.  Research  2,
+     Chem. Phys. 90, 4916 (1989).                                                        10.1103/physrevresearch.2.033075 (2020).
+[63]D.  A.  Kleier,  T.  A.  Halgren,  J.  H.  Hall,  and  W.  N.                  [76]M.  Bukov,  M.  Schmitt,  and  M.  Dupont,  Learning  the
+     Lipscomb,  Localized  molecular  orbitals  for  polyatomic                          ground  state  of  a  non-stoquastic  quantum  hamiltonian
+     molecules.  i.  a  comparison  of  the  edmiston-ruedenberg                         in  a  rugged  neural  network  landscape,  SciPost  Physics
+                                                                                                                                                          15
+
+     10, 10.21468/scipostphys.10.6.147 (2021).                                   [81]T. Tsuchimochi and G. E. Scuseria, Strong correlations
+[77]J. T. Frank and M. J. Kastoryano, Learning neural net-                             via constrained-pairing mean-ﬁeld theory, J. Chem. Phys.
+     work quantum states with the linear method (2021).                                131, 121102 (2009).
+[78]M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,                        [82]T. Westerhout, N. Astrakhantsev, K. S. Tikhonov, M. I.
+     E. Gull, S. Guo, C. A. Jim´enez-Hoyos, T. N. Lan, J. Li,                          Katsnelson, and A. A. Bagrov, Generalization properties
+     F. Ma, A. J. Millis, N. V. Prokof’ev, U. Ray, G. E. Scuse-                        of neural network approximations to frustrated magnet
+     ria, S. Sorella, E. M. Stoudenmire, Q. Sun, I. S. Tupit-                          ground  states,  Nat.  Commun.  11,  10.1038/s41467-020-
+     syn,  S.  R.  White,  D.  Zgid,  and  S.  Zhang  (Simons  Col-                    15402-w (2020).
+     laboration on the Many-Electron Problem), Towards the                       [83]D. Kochkov and B. K. Clark, Variational optimization in
+     solution of the many-electron problem in real materials:                          the ai era:  Computational graph states and supervised
+     Equation of state of the hydrogen chain with state-of-the-                        wave-function optimization (2018).
+     art many-body methods, Phys. Rev. X 7, 031059 (2017).                       [84]A. Lovato, C. Adams, G. Carleo, and N. Rocco, Hidden-
+[79]L. Stella, C. Attaccalite, S. Sorella, and A. Rubio, Strong                        nucleons neural-network quantum states for the nuclear
+     electronic  correlation  in  the  hydrogen  chain:   A  varia-                    many-body problem, Phys. Rev. Res. 4, 043178 (2022).
+     tional monte carlo study, Phys. Rev. B 84, 10.1103/phys-                    [85]A. Chen and M. Heyl, Eﬃcient optimization of deep neu-
+     revb.84.245117 (2011).                                                            ral quantum states toward machine precision (2023).
+[80]A.  V.  Sinitskiy,  L.  Greenman,  and  D.  A.  Mazziotti,                   [86]King’s  College  London.  (2022).  King’s  Computational
+     Strong  correlation  in  hydrogen  chains  and  lattices  us-                     Research,   Engineering   and   Technology   Environment
+     ing the variational two-electron reduced density matrix                           (CREATE).  Retrieved  January  13,  2023,  from  https:
+     method, J. Chem. Phys. 133, 014104 (2010).                                        //doi.org/10.18742/rnvf-m076.

@@ -1,0 +1,1379 @@
+  Ab initio computations  of  molecular  systems  by  the auxiliary-ﬁeld  quantum  Monte
+                                                               Carlo  method
+
+                                                   Mario  Motta1  and  Shiwei  Zhang2, ∗
+                                            1Division  of  Chemistry  and  Chemical  Engineering,
+                                    California  Institute  of  Technology,  Pasadena,  CA  91125,  USA
+                    2Department  of  Physics,  the  College  of  William  and  Mary,  Williamsburg,  VA  23187,  USA
+                                                           (Dated:  November 8, 2017)
+                   The auxiliary-ﬁeld quantum Monte Carlo (AFQMC) method provides a computational framework
+                for solving the time-independent Schr¨odinger equation in atoms, molecules, solids, and a variety of
+                model systems. AFQMC has recently witnessed remarkable growth, especially as a tool for electronic
+                structure computations in real materials.  The method has demonstrated excellent accuracy across
+                a  variety  of  correlated  electron  systems.   Taking  the  form  of  stochastic  evolution  in  a  manifold
+                of  non-orthogonal  Slater  determinants,  the  method  resembles  an  ensemble  of  density-functional
+                theory (DFT) calculations in the presence of ﬂuctuating external potentials.  Its computational cost
+                scales as a low-power of system size, similar to the corresponding independent-electron calculations.
+                Highly eﬃcient and intrinsically  parallel,  AFQMC is able to take full advantage of contemporary
+                high-performance computing platforms and numerical libraries.  In this review, we provide a self-
+                contained  introduction  to  the  exact  and  constrained  variants  of  AFQMC,  with  emphasis  on  its
+                applications to the electronic structure in molecular systems.  Representative results are presented,
+                and theoretical foundations and implementation details of the method are discussed.
+
+
+                    I.     INTRODUCTION                                       of  DFT-based  approaches  has  been  exceptional.   Their
+                                                                              diﬃculties  are  also  well-documented,  especially  in  so-
+  A  central  challenge  in  the  ﬁelds  of  condensed  matter                called strongly correlated systems, for example in many
+physics,  quantum  chemistry,  and materials  science is  to                  transition-metal oxides.
+determine the quantum-mechanical behavior of many in-                            For molecular systems, a hierarchy of quantum chem-
+teracting  electrons  and  nuclei.   Often  relativistic  eﬀects              istry  (QC)  methods  have  been  developed,  which  allow
+and the coupling between the dynamics of electrons and                        systematic improvement in accuracy, at increasing com-
+nuclei  can  be  neglected,  or  treated  separately.   Within                putational  cost.    For  example,  one  of  the  most  accu-
+this approximation, the many-electron wave function can                       rate  QC  methods  is  coupled-cluster  CCSD(T)7–9,  scal-
+be  found  by  solving  the  time-independent  Schr¨odinger                   ing  as  the  seventh  power  of  the  system  size.    There
+equation for the Born-Oppenheimer Hamiltonian1,2                              are   several   very   promising   new   approaches,   includ-
+              N∑            N∑                   N∑  Nn∑                      ing  density-matrix  renormalization group (DMRG)10–14
+ ˆH = − 1         ∂2                  1                       Za              and full-conﬁguration interaction quantum Monte Carlo
+          2  i=1  ∂r2i  + i<j=1   |ri − rj| −   i=1  a=1  |ri − Ra|+          (FCIQMC)15,16,  which  have  dramatically  expanded  the
+                                                                              size  of  the  molecular  systems  that  can  be  treated  with
+           Nn∑      ZaZb                                                      very  high  accuracy.  However the  computational cost  of
+      +          |Ra − Rb|,                                                   these  methods,  in  the  most  general case,  still  scales  ex-
+         a<b=1                                                                ponentially with system size.  A recent benchmark study
+                                                                     (1)      has  been  performed  on  the  linear  hydrogen chain17,  in-
+where ri is the position of electroni, and Ra the position                    cluding  many  QC  methods,  diﬀusion  Monte  Carlo18,19,
+of nucleus a, with charge Za.  The  numbers of electrons                      and auxiliary-ﬁeld quantum Monte Carlo (AFQMC).
+and nuclei are N  and Nn, respectively.  The nuclear po-                         As   a   general   electronic   structure   approach,    the
+sitions  R1... RNn  are  held  ﬁxed.   We  use  atomic  units                 AFQMC method20 has several unique and attractive fea-
+throughout.   The  main  obstacle  to  the  investigation  of                 tures.  We  hope  that  this  will  become  evident  following
+chemical  systems  is  that,  in  general,  the  computational                the description of the method below.  As a brief overview,
+cost  of  ﬁnding  the  exact  ground  state  of  Eq.  (1)  grows              AFQMC combines stochastic sampling with the machin-
+combinatorially  with  the  size  of  the  studied  system3,4.                ery of DFT. It is a non-perturbative approach that bal-
+This limitation has so far precluded exact studies for all                    ances  accuracy  and  computational  scaling.   Utilizing  a
+but small molecular systems and motivated the develop-                        ﬁeld-theoretic  framework  and  casting  the  projection  of
+ment of approximate methods.                                                  the  many-body  ground  state  or  the  ﬁnite-temperature
+  By  far  the  most  widely  used  approximate  methods                      partition  function  as  a  random  walk  in  non-orthogonal
+are  independent-electron  approaches,  based  on  the  cel-                  Slater  determinant  space,  AFQMC  takes  the  form  of
+ebrated  density-functional  theory  (DFT)5,6.   These  are                   a  linear  combination  of  DFT  calculations  in  ﬂuctuat-
+standard  tools  for  electronic  structure  calculations  in                 ing auxiliary ﬁelds.  It can incorporate many techniques
+diverse  areas  across  multiple  disciplines,  with  sophisti-               used  by  independent-particle  methods  such  as  DFT  or
+cated computer software packages available.  The success                      Hartree-Fock  (HF).  AFQMC  is  naturally  parallelizable
+                                                                                                                                                   2
+
+and very well suited for large-scale computing platforms.                    h′pq, v′pqrs  in the AO basis are computed and output by
+Though more demanding than DFT or HF, AFQMC has                              standard quantum chemistry softwares21–23.  The matrix
+computational  cost  growing  as  the  third  (in  some  cases               elements of Eq. (3) result from a straightforward change
+fourth)  power  of  the  system  size,  enabling  applications               of basis.
+to large systems.                                                               The use of a ﬁnite basis set unavoidably introduces an
+  The  review  is  structured  as  follows.   In  the  next  sec-            approximation,  which  can  be  removed by  extrapolating
+tion  we  discuss  the  AFQMC  method  in  detail:  the  key                 results  to  the  complete  basis  set  (CBS)  limit.   This  is
+technical  backgrounds  are  described  in  several  subsec-                 common to  all quantum  chemistry methods.  For  Gaus-
+tions; this is followed by discussions of the sign and phase                 sian  bases,  it  is  necessary  to  perform  calculations  with
+problem,  and  of  the  phaseless  AFQMC  approach which                     increasingly large basis sets designed to allow systematic
+removes the phase problem in electronic systems; a step-                     convergence  to  the  CBS  limit.   AFQMC  scales  as M 3
+by-step  algorithmic  outline  is  then  provided.   Then  in                to M 4,  as  further  discussed  below.   Compared  to  high-
+the next section, we describe several recent methodologi-                    level  quantum  chemistry  methods  such  as  CCSD(T),
+cal advances with AFQMC, including frozen-core, down-                        this  is  advantageous  for  reaching  the  CBS.  We  typi-
+folding and embedding approaches, back-propagation to                        cally  use  well-established  bases  (e.g.   cc-pVxZ  for  light
+compute  observables  and  correlation  functions  in  elec-                 atoms24,25,  or  cc-pVnZ-PP26,27)  and  empirical  extrapo-
+tronic systems, and correlated sampling to improve eﬃ-                       lation formulas28,29  for CBS extrapolations.
+ciency in computing energy diﬀerences.  Finally we brieﬂy                       AFQMC allows for the  choice of any one-electron ba-
+discuss  the  outlook  of  AFQMC  as  an  electronic  struc-                 sis  suitable  for  the  problem.   In  addition  to  Gaussians,
+ture  method,  the  advantages  it  brings  and  some  direc-                AFQMC  has  also  been  implemented  using  plane-wave
+tions  for  future  development.   Additional  mathematical                  and  pseudopotentials30–35,  more  suited  for  calculations
+background  and  algorithmic  details  are  included  in  the                in solids.  As we discuss below, one could also use Kohn-
+Appendix.                                                                    Sham  orbitals  derived  from  a  plane-wave  DFT  calcula-
+                                                                             tion  as  basis  sets,  which  provides  a  kind  of  hybrid  be-
+                                                                             tween the plane-wave and the MO approach.
+               II.     THE  AFQMC  METHOD
+
+  Using the formalism of second quantization, the Hamil-                            A.     Properties  of  (non-orthogonal)  Slater
+tonian (1) can be written as                                                                            determinants
+
+  ˆH =H0 +  ˆH1 +  ˆH2 =                                                        We ﬁrst review some properties of Slater determinants
+     =H0 +∑         hpq ˆa†pσˆaqσ + 1   ∑    vpqrs ˆa†pσˆa†qτ ˆasτ ˆarσ,     (SDs) important to the formulation and implementation
+                                     2                                       of AFQMC. A single SD is written as
+                pqσ                     pqrsστ
+                                                                                                         N↑∏       N↓∏
+                                                                    (2)                          |Ψ⟩ =       ˆa†       ˆa†
+                                                                                                               ui↑       vi↓|∅⟩,                      (4)
+where H0  =∑Nn                ZaZb                                                                       i=1       i=1
+                   a<b=1   |Ra−Rb|  is  the  inter-nuclear repul-            for N↑  and N↓  particles  with  spin  up  and  down  re-
+sion, ˆa†pσ, ˆaqτ  are fermionic creation and annihilation op-               spectively,  occupying  the  orbitals  |ui⟩ =∑
+erators  associated  to  an  orthonormal  basis  {ϕp}M                                                                               p (U↑)pi  |ϕp⟩
+                                                                p=1  of      and  |vi⟩  = ∑p (U↓)pi  |ϕp⟩.    SDs  are  exact  eigenfunc-
+one-electron molecular orbitals (MOs).  These basis func-                    tions of one-body Hamiltonians, including those of non-
+tions are typically real (although complex basis functions                   interacting systems and independent-electron Hamiltoni-
+can be handled straightforwardly in AFQMC), and                              ans from DFT or mean-ﬁeld HF.
+           ∫             (               Nn∑            )                       There  exists  a  key  distinction  between  the  SDs  in
+   hpq =      drϕp(r)      − 1   ∂2              Za        ϕq(r),            AFQMC  and  in  standard  quantum  chemistry  methods.
+                              2 ∂r2  −   a=1  |r − Ra|                       In  quantum  chemistry,  SDs  involved  are  orthogonal,  as
+           ∫                                                                 they  are  built  from  a  common  set  of  reference  orbitals
+ vpqrs =      drdr′ϕp(r)ϕq (r′)       1|r − r′|ϕr(r)ϕs (r′) ,                (e.g.   occupied  and  virtual  HF  orbitals)  through  diﬀer-
+                                                                    (3)      ent  excitations  of  the  electrons.   In  AFQMC,  SDs  are
+                                                                             non-orthogonal  to  each  other,  as  the  occupied  orbitals
+are the matrix elements of the one- and two-body parts                       Uσ  of  each  SD  are  continuously  changed  (via  rotations
+of  (2) in that basis. vpqrs  is often denoted as (pr|qs)  in                of the occupied orbitals) during the random walk.  Some
+chemistry, and ⟨pq|rs⟩ in physics.                                           properties of non-orthogonal SDs are summarized below.
+  Most applications of AFQMC in molecular systems so                         (Additional details can be found in the Appendix.)
+far have relied on basis sets of MOs obtained by orthonor-                   Theorem  1.  The  following  properties  hold  for  any  two
+malizing  a  set {ϕ′i}Mi=1  of atom-centered atomic orbitals                 non-orthogonal SDs Φ and Ψ, parametrized by the matri-
+(AOs) expressed by standard Gaussian basis functions2.                       cesVσ andUσ, respectively, and for any spin-independent∑
+The overlapsS′pq =∫ drϕ′p(r)ϕ′q (r) and matrix elements                      one-particle operator   ˆA =∑σ            pqAσpqˆa†pσˆaqσ
+                                                                                                                                                      3
+
+   1.  Overlap:  ⟨Φ|Ψ⟩ =∏σ  det(V †σ Uσ) .                                    S(N) of Slater determinants, as illustrated in Fig. 1.  (Of
+   2.  One-particle reduced density matrix:                                   course  a  special  case  would  be  the  non-interacting  sys-
+                                                                              tem, when the 2-body part of the Hamiltonian vanishes.)
+                                                              )               Similarly, a DFT calculation can be cast in this way, with
+ GΦΨpσ,qτ  ≡  ⟨Φ|ˆa†pσˆaqτ |Ψ⟩                                                the projection in imaginary-time as an alternative for the
+                  ⟨Φ|Ψ⟩        =δστ (Uσ(V †σUσ)−1V †σ          qp .  (5)      non-linear minimization of the energy ⟨Ψ| ˆHDFT(Ψ)|Ψ⟩.
+                                                                                 AFQMC   maps  the   imaginary-time  projection   of  a
+   3.  Generalized Wick’s theorem36,37:                                       many-body Hamiltonian onto a stochastic process in the
+  ⟨Φ|ˆa†pσˆa†qτ ˆasτ ˆarσ|Ψ⟩                                                  manifold  of  Slater  determinants,  as  sketched  in  Fig.  1.
+                                                                              The procedure to realize this mapping is outlined below.
+           ⟨Φ|Ψ⟩              =GΦΨpσ,rσGΦΨqτ,sτ −GΦΨpσ,sτGΦΨqτ,rσ.            There  are  diﬀerent  ways  to  view  the  mapping.   It  can
+                                                                     (6)      be  seen as a  generalization of the  aforementioned single
+                                                                              SD  projection  in  DFT  or  HF,  where  many-body  corre-
+   4.  Thouless  theorem38,39:  the  state e ˆA|Ψ⟩ = |Ψ′⟩  is  a              lation eﬀects is recovered by random sampling around a
+       SD parametrized by the matrices                                        typical “mean-ﬁeld”.  Alternatively, the mapping can be
+              (U ′↑) =eA↑U↑,   (U ′↓) =eA↓U↓.             (7)                 seen as a diﬀerent and complementary approach to ﬁxed-
+                                                                              node  diﬀusion  Monte  Carlo40,41,   which  simulates  the
+                                                                              imaginary-time projection as a random walk in electron
+   5.  Properties   2  and  3  remain  invariant   under  or-                 coordinate  space,  or  Green’s  function  Monte  Carlo42,43
+       thonormalization  of  an  SD,  |Ψ⟩ → |Ψ′⟩,  where  the                 and FCIQMC15,16,  which carry out a similar projection
+       orbitals  in  |Ψ′⟩  are  obtained  by  orthonormalizing                [using  (c −  ˆH)]  in  fermion  conﬁguration  space  (i.e.,  or-
+       those in |Ψ⟩ (e.g., by a modiﬁed Gram-Schmidt pro-                     thogonal SDs).  As  we  show below,  the  use  of  overcom-
+       cedure).                                                               plete,  non-orthogonal  SDs  in  AFQMC  signiﬁcantly  re-
+                                                                              duces the severity of the QMC fermion sign problem44–46
+                                                                              in many situations.
+                B.     Ground-state  projection
+
+  The  phaseless  AFQMC  method  is  a  projective  quan-                              1.    The Hubbard-Stratonovich  transformation
+tum  Monte  Carlo  (QMC)  method.   Projective  methods
+are  based  on  the  observation  that  the  ground  state  Φ0                   The ﬁrst step to provide a stochastic representation of
+of  a  Hamiltonian   ˆH  is  the  asymptotic  solution  of  the               the  imaginary-time  projection  is  often  a  decomposition
+imaginary-time Schr¨odinger equation                                          in short-time propagators,
+                      ( ˆH − E0)                                                                   (
+   −∂β|Ψ(β)⟩ =                     |Ψ(β)⟩,         Ψ(0) = ΨI,    (8)              e−β( ˆH−E0) =      e−∆τ( ˆH−E0))n ,         ∆τ  = β
+                                                                                                                                         n.        (11)
+where  ΨI  is  any  initial  wavefunction  non-orthogonal to                  Within AFQMC, one ﬁrst expresses the Hamiltonian as
+Φ0, and E0  is the ground-state energy of  ˆH.  The formal
+solution  of  (8)  is  obtained  applying  the  imaginary-time                                                            Nγ∑
+propagatore−β( ˆH−E0)  to ΨI,                                                                      ˆH =H0 + ˆv0 − 12           ˆv2γ,                     (12)
+
+                                                                                                                          γ=1
+     |Ψ(β)⟩ =e−β( ˆH−E0)|ΨI⟩ −−−−→β→∞   |Φ0⟩⟨Φ0|ΨI⟩.       (9)                with  ˆv0,  ˆvγ  one-body  operators,  explicitly  given  in  the
+The  ground-state  energy  E0  is  unknown  but  it  can  be                  next Section.  The short-time propagator is then approx-
+estimated  adaptively  as  the  calculation  progresses,  for                 imated by the use of a Trotter breakup47,48
+example with the growth estimator discussed in the Ap-                                                                  ∆τ  ∑
+pendix.                                                                       e−∆τ( ˆH−E0) =e−∆τ (H0−E0)e− ∆τ2   ˆv0e    2    γ ˆv2γe− ∆τ2   ˆv0 + O(∆τ 3)
+  In   general   it   is   often   as   diﬃcult   to   realize   the                                                                               (13)
+imaginary-time propagation in Eq. (9) as it is to solve the                   and  the  Hubbard-Stratonovich  transformation49,50  (see
+time-independent Schr¨odinger equation.  However, for an                      Appendix),
+independent-electron method such as HF, where  ˆH  is re-                            ∑              ∫ dxγ         x2γ  √
+                                                                                  ∆τ    γ ˆv2γ  =∏                       ∆τxγ ˆvγ +O(∆τ 2) .  (14)
+placed by                                                                       e 2                     √2πe−      2 e
+                       ∑                                                  ) ,                    γ
+ˆHΨ =H0+ ˆH1+ 1             vpqrs(ˆa†pσˆarσGΨΨqτ,sτ − ˆa†pσˆasτGΨΨqτ,rσ       Combining Eqs. (13) and (14) yields the following repre-
+                     2 pqrsστ
+                                                                    (10)      sentation of the short-time propagator,
+Eq.  (7)  guarantees  that  the  imaginary-time  projection                                           ∫
+turns into the motion of a single SD along the manifold                            e−∆τ( ˆH−E0) =         dxp(x)  ˆB(x) + O(∆τ 2) ,          (15)
+                                                                                                                                                        4
+
+                                                                   molecule   z
+
+
+
+                                                                                             y
+                                     mean ﬁeld                                                          AFQMC
+                                                                         x
+
+                                                                                                                Ψ(1)n
+                                                                           Fock space                 Ψ(4)n
+
+
+                                                                                                                               Ψ(5)n
+                   S(N)                      ΨMF                                     S(N)       Ψ(2)n           ΨI   Ψ(3)n
+
+
+                                                                                                           Ψ(6)n
+
+
+
+                                                                                                      xk+1         xk+3
+                                                                                            ...  xk   Ψ(w)   xk+2         xk+4 ...
+                                                                                                        k+1        Ψ(w)k+3
+                                                                                                Ψ(w)k        Ψ(w)k+2      Ψ(w)k+4
+
+Figure 1.  (color online) Pictorial illustration of the AFQMC algorithm, and of its beyond-mean-ﬁeld nature. Left:  independent-
+electron  methods  (e.g.,  HF  or  DFT)  provide  an  approximation  of  the  ground  state  wave  function  through  a  deterministic
+evolution in a manifold (gray surface) of Slater determinants S(N) (black curves converging to ΨMF ). Right: AFQMC represents
+the ground state as a stochastic linear combination of Slater determinants by mapping the electron-electron interaction onto
+a ﬂuctuating external potential, and the imaginary-time evolution onto an open-ended random walk in  S(N) (colored curves
+departing from ΨI).
+
+
+
+with p(x) = (2π)− Nγ2 e− |x|22    and                                          ˆv0  deﬁned in (17) and
+                 (                                                  )                                                 ∑
+  ˆB(x) = exp      −∆τ  (H0 − E0 + ˆv0) + √∆τ∑                xγ ˆvγ    .                           ˆvγ =i∑      Lγpq      ˆa†pσˆaqσ.                    (18)
+                                                                                                             pq         σ
+                                                          γ
+                                                                     (16)      There are many possible ways of manipulatingvpqrs, and
+The  short-time  propagator  is  thus  written  as  an  inte-                  taking advantage of this ﬂexibility is essential to improv-
+gral over normally distributed parameters x, called aux-                       ing  the  eﬃciency  and  accuracy of  AFQMC.  When  real-
+iliary ﬁelds, of exponentials of one-body operators,  ˆB(x).                   valued  orbitals  are  used  as  one-electron  basis  set,  the
+Eq. (15) maps the original interacting system onto an en-                      interaction  tensor  can  be  reshaped  into  a  real-valued,
+semble of non-interacting systems coupled with ﬂuctuat-                        symmetric   and   positive-deﬁnite   matrix Vµ(pr)ν(qs)    =
+ing  external  potentials.   The  integration over  the  auxil-                vpqrs,  which  can  then  be  approximated  using  a  modi-
+iary ﬁelds x recovers the eﬀect of the two-particle interac-                   ﬁed Cholesky decomposition (mCD) algorithm54–56.  The
+tion.  While for a completely general two-body Hamilto-                        goal of the mCD is to recursively reach a valueNγ  when
+nian the number of auxiliary ﬁelds is Nγ = O(M 2)51–53,                        the maximum error in representingVµν is less than a pre-
+for real materials Nγ  can be brought down to O(M), an                         determined  threshold value, δ.  Given Nγ  ≥ 0  Cholesky}Nγ
+example of which is given next.                                                vectors{Lγµ
+                                                                                                 γ=1, Vµν  can be expressed as
+
+                                                                                                             Nγ∑
+              2.    Modiﬁed Cholesky decomposition                                                  Vµν  =       LγµLγν + ∆(Nγ)µν  ,                    (19)
+
+                                                                                                            γ=1
+   To perform the HS transformation described above, we
+can rewrite the Hamiltonian as                                                 where  ∆(Nγ)µν     is  the  residual  error  matrix  at  the Nγ-th
+                      (            ∑          )∑                               iteration.  Letν0 denote the index of the largest diagonal
+  H =H0 +∑              hpq − 12        vprrq         ˆa†pσˆaqσ+               element of ∆(N)µν  :
+                  pq                r              σ                 (17)
+      + 1   ∑    vpqrs  ∑    ˆa†pσˆarσˆa†qτ ˆasτ.                                                ∆max = maxν    ∆(Nγ)νν     = ∆(Nγ)ν0ν0 .                 (20)
+         2  spqr         στ
+                                                                               A damped prescreening operation is performed, i.e., ele-
+Representing (exactly  or approximately) vpqrs  as  a sum                      ments satisfying
+vpqrs  =∑γLγprLγqs  of terms  in  which  the  indices pr, qs                                    √
+are uncoupled immediately leads  to the form (12),  with                                           |∆(Nγ)νν    |∆max ≤ min{10−9,δ}               (21)
+                                                                                                                                                             5
+
+are put equal to zero.  As noted in Refs.55,56, the damp-                         to the HS decomposition, by subtracting an estimate of
+ing  serves  as  a  safeguard  against  rounding  errors  that                    the ground-state average of each operator ˆvγ,
+may render the decomposition numerically unstable.  The
+next-iteration Cholesky vector is then obtained as                                   ˆH =H0 +∑          v2γ                vγ ˆvγ −∑       (ˆvγ −  vγ)2
+
+                                                                                                    γ    2  + ˆv0 −∑γ                  γ         2          =
+                        L(Nγ+1)µ          =   ∆(Nγ)µν0√                                                        (ˆv′γ)2
+                                          ∆max ,                         (22)          =H′0 + ˆv′0 −∑
+and  the  residual  error  matrix  is  updated  accordingly.                                               γ      2  .
+Note  that  the  positivity  of V   and  the  recursion  re-                                                                                             (23)
+lation  (22)  imply  that  ∆(Nγ)   is  always  non-negative.                      where the modiﬁed one-body operators are ˆv′γ = ˆvγ −                   vγ,
+When  ∆(Nγ)µν  < δ,  the  Cauchy-Schwarz  inequality  im-√                        and the constant shift can be obtained, for example, using
+plies |∆(Nγ)µν    | ≤   ∆(Nγ)µµ   ∆(Nγ)νν     =δ  for all (µ,ν), and the          the trial wave function,
+iteration terminates.
+   Typical values ofδ range between 10−4 and 10−6.  Per-                                                   vγ =  ⟨ΨT |ˆvγ|ΨT ⟩
+forming  a  mCD  decomposition  of Vµν  requires  O(M 3)                                                             ⟨ΨT |ΨT ⟩ .                          (24)
+operations and memory57, and leads to O(M) Cholesky                               This  is  called  mean-ﬁeld  background  in  the  AFQMC
+vectors, as exempliﬁed in  Fig. 2.  Direct diagonalization                        literature.   HS  transformation  applied  to  the  modiﬁed
+of Vµν, used in early implementations of AFQMC, leads                             one-body  operators  can  lead  to  smaller  ﬂuctuations  in
+instead  to  O(M 2)  vectors,  and  requires  O(M 6)  opera-                      free-projection calculations and smaller systematic errors
+tions and O(M 4) storage, which would be prohibitive for                          when a constraint is applied51,58.
+large molecules.
+
+
+                  STO-6G                  cc-pVTZ                cc-pV5Z
+                  cc-pVDZ                 cc-pVQZ                cc-pV6Z                        C.     The  free-projection  AFQMC
+         9
+         8                                                                           With the formalism established so far, it is straightfor-
+         7                                                                        ward to realize the projection process by random walks in
+                                                                                  the space of S(N) and evaluate the ground-state energy:
+         6
+         5                  0.21                                                     E(n∆τ) =  ⟨ΨT | ˆHe−n∆τ ( ˆH−ET )|ΨI⟩⟨ΨT |e−n∆τ ( ˆH−ET )|ΨI⟩   =
+
+         4                  0.15                                                                    ∫∏n−1                                                (25)
+         3                  0.09                                                                =         l=0 dxlp(xl)Wneiθn  ⟨ΨT | ˆH|Ψn⟩∫∏n−1⟨ΨT |Ψn⟩
+
+         2                  0.03                                                                                 l=0 dxlp(xl)Wneiθn    ,
+
+         1                 -0.03                                                  where ΨT  is a trial wavefunction, typically the SD from
+                                 -6                            -5                            -4                            -3                            -2log10(δ)HF  or  DFT,  or  a  linear  combination  of  SDs  from  a
+         0  0                        0.5                     1.0                     1.5                     2.0                     2.5                     3.0complete-active space self-consistent ﬁeld (CASSCF) cal-
+                                        [                                         culation, for example.  For convenience, ΨT  is often cho-
+                                      M  102]                                     sen to be the same as ΨI, although this is not required.
+
+Figure 2.  (color  online) The ratio  Nγ/M  between Cholesky                      (We can take advantage of the ﬂexibility to choose them
+vectors and basis functions, for  atoms He to Kr and dimers                       diﬀerently  in  order  to  help  impose  certain  symmetry
+He2  to Kr2  at bondlength  R = 2 aB, using STO-6G and cc-                        properties in the calculations, see below and Refs.59,60).
+pVxZ bases with x=2,3,4,5,6 and threshold δ = 10−6. Asymp-                        We   have   written   |Ψn⟩    =    ˆB(xn−1)... ˆB(x0)|ΨI⟩   and
+totically Nγ  ≃ 7M.  Inset: dependence of the AFQMC energy                        Wneiθn  = ⟨ΨT |Ψn⟩ to reduce clutter.
+Eδ  on  the  threshold  δ  for  Cl2  at  experimental  equilibrium                   One  way  to  evaluate  the  integrals  in  Eq.  (25)  is  by
+bondlength,  R = 3.7566  aB.  δ  ≤ 10−5  yield energies within                    sampling  a   ﬁxed-length   (of n-segments)  path   in   the
+1 mEHa of converged value.                                                        auxiliary-ﬁeld  space,   for  example,   by  the  Metropolis
+                                                                                  Monte Carlo (MC) algorithm.  This is the form in which
+                                                                                  the  auxiliary-ﬁeld approach was  ﬁrst  proposed,  both  at
+                                                                                  ﬁnite-temperature61 and atT  = 0K62, in model systems.
+                     3.    Mean-ﬁeld subtraction                                  Here we will describe a diﬀerent approach by casting (25)
+                                                                                  into  branching,  open-ended  random  walks  in  the  space
+                                                                                  of  SDs.   For  free-projection calculations  per  se,  there  is
+   Diﬀerent  forms  of  the  HS  transformation exist  which                      no particular advantage in using this  approach over the
+can aﬀect the performance of AFQMC. It is computation-                            more standard Metropolis procedure;  in fact,  it  is  more
+ally advantageous to rewrite the Hamiltonian (12) prior                           convenient  to  compute  observables  or  correlations  with
+                                                                                                                                                   6
+
+the  latter.  However,  in  order  to  impose  a  constraint  to             the  fermion  sign  problem44,45  in  many  model  systems
+control the sign problem (and phase problem) as we will                      such  as  the  doped  repulsive  Hubbard  model.   For  more
+discuss next, there is a fundamental diﬀerence in how the                    general interactions, such as the long-range Coulomb re-
+two algorithms scale, and it was necessary to recast the                     pulsion,  a  more  severe  instability  appears20,  which  has
+process as open-ended random walks63.                                        been  referred  to  as  the  phase  problem  in  AFQMC  lit-
+  In the random walk realization of Eq. (25), the wave-                      erature.   More  speciﬁcally,  in  free-projection  AFQMC,
+functione−n∆τ ( ˆH−ET )|ΨI⟩ is represented, in a MC sense,                   E(n∆τ)  is  estimated  by  a  ratio  whose  denominator  is
+by  an  ensemble  of  SDs,  |Ψn,w⟩  with  weights Wn,w  and                  the  expectation  ⟨ϑ⟩Ψ,  with ϑ  ≡ eiθ(Ψ),  with  respect  to
+phaseseiθn,w.  The structure {Ψn,w,Wn,w,θn,w} is called                      the  random variable  Ψ  over  the  manifold  of  SDs.   (The
+a random walker.  The calculation begins by initializing a                   numerator  is  given  by  ⟨ϑ Eloc(Ψ)⟩Ψ.)   Unless  prevented
+population ofNw  walkers, at {ΨI, 1, 0}.  The population                     by  special  symmetry,  the  expectation  of  the  phase  ap-
+sizeNw is either held ﬁxed at a preset value or allowed to                   proaches zero  exponentially  with n∆τ.  This  causes  the
+ﬂuctuate around it throughout the calculation, applying                      variance in the MC estimator of the  energy to  grow ex-
+population control as needed.                                                ponentially, σn  ≃ eγn∆τ.  The  rate γ  at  which the  vari-
+  As  the  random  walk  proceeds,  for  all  walkers w  and                 ance increases depends on the nature of the interaction.
+times k,  we  sample  an  auxiliary  ﬁeld  xk,w  and  update                 For each system, the rate grows with M  andN, making
+the walker state, weight and phase as                                        the instability of free-projection AFQMC more severe for
+                                                                             large basis sets and systems.  As the Central Limit Theo-
+             |Ψk+1,w⟩ =  ˆB(xk,w)|Ψk,w⟩,                                     rem dictates, computing the average E(n∆τ) to a desired
+                                                                             accuracy ǫ∗  requires  the  number  of  samples  to  scale  as
+     Wk+1,weiθk+1,w  =  ⟨ΨT |Ψk+1,w⟩⟨ΨT |Ψk,w⟩ Wk,weiθk,w.       (26)        Nw  ≃ σ2ǫ∗   = e2γn∆τ/σ∗.    The  exponential  increase  ofn
+                                                                             noise  with  imaginary  time  translates  into  a  formal  ex-
+By Thouless’ theorem, |Ψk+1⟩ is a SD if |Ψk⟩ is a SD, so                     ponential scaling of free-projection AFQMC. The  expo-
+that  all  walkers  maintain  simple  structure  and  eﬃcient                nential  growth  in  MC  noise  from  the  phase  problem  is
+parametrization  during  the  random  walk.   The  ground-                   illustrated in Fig. 3.
+state energy can be computed as weighted average of the                         To gain a sense of how the phase problem arises, let us
+local energy functional,                                                     recall that we are seeking a representation of the solution
+       ∑                                                                     in Eq. (9) in the form
+E0 ≃      wWk,weiθk,wEloc(Ψk,w)∑                                                                          ∫
+                 wWk,weiθk,w    ,  Eloc(Ψ) =  ⟨ΨT | ˆH|Ψ⟩⟨ΨT |Ψ⟩ .                            |Ψ(β)⟩ =
+                                                                  (27)                                      S(N)dΨfβ(Ψ) |Ψ⟩,                (28)
+  The free-projection AFQMC estimator of the ground-
+state energy is exact.  The walkers will need to be periodi-                 in the over-complete space of non-orthogonal SDs, where
+cally re-orthonormalized to maintain numerical precision.                    the  coeﬃcients fβ(Ψ)  are  represented  stochastically  by
+The only potential systematic errors come from the Trot-                     the probability distribution of MC samples of Ψ64,65.  The
+ter error of ﬁnite time-step, and population control bias.                   manifold of SDs  contains both  a generic  determinant Ψ
+These  can  be  easily  removed by  standard extrapolation                   and its  opposite,  −Ψ,  as  distinct  points.  Indeed it  con-
+procedures,  as  illustrated  in  Fig.  3.   The  Trotter  error             tains eiθ Ψ for any θ ∈ [0, 2π).  This symmetry property
+in  free-projection is  typically  quadratic  in  ∆τ.   Popula-              has its root in the linearity of the Schr¨odinger equation:
+tion control bias is typically 1/Nw, and should be  small                    if |Ψ(β)⟩ is a solution to Eq. (8), so is −|Ψ(β)⟩; similarly,
+in a free-projection calculation, since the population size                  if fβ(Ψ) is a solution in Eq. (28) deﬁned on a domain in
+is necessarily large; however, the  calculation is  prone to                 the SD manifold comprising {Ψ}, so isfβ(eiθ Ψ) =fβ(Ψ),
+large ﬂuctuations  in  the  weights  because  of intrinsic  in-              deﬁned on a domain comprising {eiθ Ψ}.
+stability from the sign/phase problem.                                          In the framework of a numerical simulation, the sym-
+  A detailed ﬂowchart of the algorithm will be presented                     metry between equivalent domains in S(N) implies that,
+after  constrained  AFQMC  calculations  are  introduced.                    for any statistical ensemble of walkers giving an MC rep-
+Additional implementation details, including population                      resentation of the ground-state wavefunction, there exist
+control and re-orthonormalization of the  walkers, which                     other ensembles providing equivalent representations.  If
+are  shared  by  free-projection  and  constrained  calcula-                 ˆB(x) is real, there are two equivalent ensembles, related
+tions, will be discussed under Implementation issues.                        by a sign change.  If  ˆB(x) is complex, there are inﬁnitely
+                                                                             many ensembles given by diﬀerent gauge choices.
+III.     CONSTRAINED  AFQMC  CALCULATIONS                                       Apart  from  special  cases,  such  as  the  half-ﬁlled  re-
+                                                                             pulsive Hubbard model66, where particle-hole symmetry
+                                                                             yields a  ˆB(x) that conﬁnes the  random walk in one do-
+                   A.     The  phase  problem                                main  with  a  single  choice  of  sign  (either  +  or  −),  the
+                                                                             random walks will in general reach other domains.  The
+  The  free-projection  AFQMC  suﬀers  from  an  asymp-                      MC  dynamics  given  by   ˆB(x)  does  not  have  any  means
+totic  instability  in n∆τ,  which  is  the  manifestation  of               to detect the crossing of “boundaries” between diﬀerent
+                                                                                                                                                                              7
+
+
+                            phaseless                                                        FCI                                                        free  projectionphaseless                                                        FCI                                                        free  projection
+           -76.241                                                                          -79.06
+                                                                                                                               -79.06
+
+                                                                                                                               -79.10
+           -76.243                                                                          -79.10
+                                                                                                                               -79.14
+
+                                                                                                                               -79.18
+           -76.245                                                                          -79.14
+                                                                                                                               -79.22
+                           -76.238
+                                                                                                                               -79.26  0                     2                     4                     6                     8                   10
+           -76.247         -76.240                                                          -79.18                                                 [   ]
+                                                                                                                                                  β E−1Ha
+
+
+                           -76.242
+           -76.249                                                                          -79.22
+
+                           -76.2440.00              0.05              0.10              0.15              0.20
+           -76.251                           N−1w                                           -79.26
+                   0.000                                      0.005                                      0.010                                      0.015                                      0.020[]0                                  50                              100                            150                            200                            250                            300[]
+                                                 δβ E−1Ha                                                                        β E−1Ha
+
+Figure 3.  (color online) Left: time step extrapolation of free-projection and phaseless AFQMC energies for H2O (cc-pVDZ level,
+triangular geometry with ROH = 1.8434 aB, θHOH = 110.6o), using a population of Nw = 2×104 walkers.  (inset:  extrapolation
+of phaseless AFQMC energies vs. the inverse population size,  illustrating population control bias at small  Nw.  A time step
+of ∆τ  = 10−3E−1Ha  was used here.)  Right:  emergence of the phase problem in free-projection AFQMC calculations of ethane
+(STO-6G basis).  (inset:  comparison between free-projection and phaseless AFQMC for short projection time).
+
+
+domains:  the walkers evolve continuously in the random                                    tion.   Once  the  latter  is  formulated,  the  former  can  be
+walk52;  because  of the  high  dimensionality  of S(N),  we                               obtained as a special case.  Here in discussing both these
+cannot tabulate a history of where the random walk has                                     situations, where a constraint is applied on the sampling
+visited to estimate a sign or phase (in the spirit of cancel-                              of  the  auxiliary-ﬁeld paths  in  the  random walk,  we  will
+lation  algorithms15,67,68),  without  incurring  exponential                              often  refer  to  them  as  cp-AFQMC  for  simplicity.    Be-
+scaling52.  The exploration of S(N) being ergodic, in the                                  low we will introduce the key ingredients that enable the
+β → ∞ limit the MC representation of the ground-state                                      formulation of the cp-AFQMC algorithm.
+consists of an equal mixture of walkers from degenerate
+domains,  regardless  of  whether  the  initial  distribution
+was  concentrated in  one  or  not.  This  symmetry  results
+in an exponentially fast decay in the signal-to-noise ratio,                                        B.     Importance  sampling transformation
+i.e.  in the average sign or phase, given by the expectation
+value ⟨ϑ⟩Ψ.
+   In  this  framework,  control  of  the  sign  problem  can                                 Importance sampling is a variance reduction technique
+be  achieved  by  modifying  the  dynamics  so  as  to  break                              widely  used in  classical and quantum  Monte  Carlo70,71.
+the symmetry in the imaginary-time evolution or, equiv-                                    Within AFQMC, importance sampling was introduced in
+alently, to prevent Slater determinants from crossing into                                 the case of real propagators  ˆB(x) as a variance-reduction
+other domains.                                                                             measure72,73.   For  complex   ˆB(x),  the  importance  sam-
+   For  real   ˆB(x),  the  necessary  symmetry  breaking  is                              pling transformation is applied not just in the usual sense
+achieved by deleting walkers whose overlap with the trial                                  of variance reduction, but to deﬁne a gauge condition20.
+wavefunction |ΨT ⟩ changes sign, i.e., when Ψ crosses the                                     We  will  outline  the  importance-sampling  transforma-
+hyper-surface ω(Ψ)  ≡  ⟨ΨT |Ψ⟩  =  0.   The  resulting  ap-                                tion  for  the  most  general  case  below.   The  case  of  real-
+proximation  deﬁnes  the  constrained-path  AFQMC  (cp-                                    valued   ˆB(x),  such  as  in  the  Hubbbard  model,  will  fol-
+AFQMC)  method,  which  has  delivered excellent  results                                  low  as  a  special  example.   Recalling  that  the  Hubbard-
+for lattice models of correlated electrons69.                                              Stratonovich transformation is deﬁned up to a complex-
+   The   phase   problem   aﬀecting   AFQMC   calculations                                 valued shift      x20,74, we can rewrite
+for  real materials  emerges  as  the  Hubbard-Stratonovich                                                     ∫∏n−1
+transformations  result  in  complex-valued  ˆvγ  operators.                                    E(n∆τ) ≃          ∫∏n−1l=0 dxlp(xl −        xl) ⟨ΨT | ˆH|Ψn⟩
+(It  is  possible  to  maintain  real  values  but  these  were                                                                               xl) ⟨ΨT |Ψn⟩ ,      (29)
+found  to  have  much  larger  ﬂuctuations20).    The  con-                                                             l=0 dxlp(xl −
+straints used to remove that instability required an addi-
+tional step beyond the constrained-path approximation.                                     where  now  |Ψn⟩  =  ˆB(xn−1 −                xn−1)...  ˆB(x0 −         x0)|ΨI⟩.
+The  approach  to  real  materials  has  been  referred  to  in                            Formally,  we  can  apply  a  similarity  transformation  in
+the  literature  as  the  phaseless  or  phase-free  approxima-                            each step along the random walk path using the overlap
+                                                                                                                                                     8
+
+ratio ⟨ΨT |Ψl+1⟩/⟨ΨT |Ψl⟩, to obtain an equivalent form:                         By the  introduction of the  force bias, the  importance
+                 ∫∏n−1                                                        sampling transformation guides the  sampling of walkers
+                      l=0 dxlp(xl)I(xl,xl; Ψl)  ⟨ΨT | ˆH|Ψn⟩⟨ΨT |Ψn⟩          away  from  regions  of  S(N)  where ω(Ψ)  ≃  0,  as              x  di-
+   E(n∆τ) ≃             ∫∏n−1                       xl; Ψl)    ,              verges.  In the case when ˆvγ  is real, the procedure, taken
+                             l=0 dxlp(xl)I(xl,                                at  the  limit  of  ∆τ  →  0,  imposes  an  inﬁnite  barrier  at
+                                                                   (30)       ω(Ψ) ≃ 0, and prevents the  random walk from entering
+where the importance function is deﬁned as                                    the other domain, thereby removing the sign problem.  In
+                                  x)|Ψ⟩         (          x · x)             the case of a phase problem, however, the transformation
+  I(x,  x; Ψ) =  ⟨ΨT | ˆB(x −                     x · x −            .        and the force bias alone do not lead to complete control
+                         ⟨ΨT |Ψ⟩          exp                 2               of the phase problem.  Achieving this goal requires com-
+                                                                   (31)       bining importance sampling with the phaseless approxi-
+Note  that  the  overlap  ratio  applied  in  our  similarity                 mation described next.
+transformation  is  in  general  complex,  which  is  diﬀerent
+from standard importance-sampling transformations.  In-
+troducing a short-hand for the local “mixed” estimator:                                    C.     The  phaseless  approximation
+⟨ΨT | ˆA|Ψ⟩
+ ⟨ΨT |Ψ⟩   ≡ ⟨ ˆA⟩m, and restricting our (arbitrary) choices
+                                               1                                 From  the  expressions  of  the  local  energy  and  impor-
+of x  to  be  analytic  functions  of  ∆τ      2 ,  we  arrive  at  the       tance functions, (27) and (35), it is easy to see the role of
+following                                                                     ω(Ψ) = 0 in the phase problem:  both quantities involve
+                                (                      )                      fractions with denominator ω(Ψ), which diverges at the
+   logI(x,   x; Ψ) =∑xγ           xγ + √∆τ ⟨ˆvγ⟩m         + O(∆τ)             origin of the complex plane causing large ﬂuctuations in
+                         γ                                                    AFQMC  estimators.   As  mentioned,  in  the  presence  of
+                                                                   (32)       complex-valued  ˆvγ  operators,  the  random  walk  dynam-
+by  expanding  logI(x,x; Ψ) in  a  Taylor series.  It  is  evi-               ics  is  invariant  under  the  transformations  Ψ  → eiθΨ,
+dent that the choice                                                          θ  ∈  [0, 2π).   As  the  projection  time  grows,  the  overlaps
+                        xγ = −√∆τ⟨ˆvγ⟩m                          (33)         ω(Ψ)  undergo  a  rotationally-invariant  random  walk  in
+                                                                              the complex plane, resulting in a ﬁnite  concentration of
+cancels  ﬂuctuations  in  the  importance  function  to  ﬁrst                 walkers at the origin52.
+                1
+order  in  ∆τ   2 ,  leading  to  a  more  stable  random  walk.                 The  phase  problem  aﬀecting  AFQMC  for  real  mate-
+The dynamic shift, which we will refer to as a force bias,                    rials  is  unique,  in  that  not  only  does  the  weight  of  the
+modiﬁes the MC sampling of the auxiliary-ﬁelds by shift-                      walker  acquire  a  phase,  but  the  orbitals  of  the  SD  be-
+ing the center of the Gaussian (or Bernoullian in the case                    come  complex.    Straightforward  generalizations  of  the
+of  discrete  Ising  ﬁelds60)  according to  the  overlap func-               constrained path approximation, e.g., imposing the con-
+tion  ⟨ΨT |Ψ⟩.   For  complex  ˆvγ,  in  general  the  force  bias            dition  Reω(Ψ) >  0  without  the  use  of  a  complex  force
+has  an  imaginary  component.   This  is  connected  to  the                 bias, lead typically to poor results20.  The complex force
+complex character of the overlap function in the similar-                     bias of Eq. (33) keeps the overall phase stable to leading
+ity transformation discussed above, and turns out to play                     order in ∆τ, thereby allowing a particular overall gauge
+a key role for obtaining an optimal constraint to control                     to be chosen to break the rotational symmetry.
+the phase problem.                                                               In the framework of electronic structure AFQMC cal-
+  Inserting the optimal force bias intoI(x,x; Ψ) and ex-                      culations, control of the phase problem is achieved by the
+panding logI(x,      x; Ψ) to ﬁrst order in ∆τ  yields the ex-                real local energy and the phaseless approximations.  The
+pression                                                                      real local energy approximation replaces the Eloc(Ψ) term
+                            (            )                                    in  the  importance  function  with  its  real  part,  thereby
+logI(x,   x; Ψ) = −∆τ        ⟨ ˆH⟩ − E0    +                                  leading to real and positive weights.  The impact of this
+     ∑(                    )(                          )       (              approximation  was  found  to  be  typically  mild,  and  the
+∆τ                                                                   3        imaginary  part  of  the  local  energy  can  often  be  carried
+ 2         δγγ′ −xγxγ′         ⟨ˆvγ ˆvγ′⟩ − ⟨ˆvγ⟩⟨ˆvγ′⟩  + O     ∆τ  2)  .    for  extended  projection  time,  with  little  eﬀect  on  the
+      γ
+                                                                   (34)       computed  energy.    (See  below  on  the  eﬀect  for  back-
+                                                                              propagation and observables75, however.)  The phaseless
+Since ∫ dxp(x)xγxγ′  = δγγ′  the  last  term  of  (34)  has                   approximation aims to break the rotationally invariance
+zero average over auxiliary ﬁelds, leading to the approx-                     of the random walk undergone by the  overlaps ω(Ψ) by
+imate expression                                                              projecting them onto an adaptively evolving straight line.
+                                                                              The  projection  is  accomplished  by  changing  the  impor-
+                 I(x,x; Ψ) ≃e−∆τ (Eloc(Ψ)−E0)                 (35)            tance function as follows:
+
+for the importance function.  This is often referred to as                      I(x,  x; Ψ) ≃e−∆τ(ReEloc(Ψ)−E0) × max (0, cos (∆θ)) ,
+the  local  energy  formalism  while  Eq.  (31)  is  referred  to                                                                                (36)
+as the hybrid formalism.                                                      where  ∆θ  =  Arg ω(Ψ′)ω(Ψ  )  is  the  phase  diﬀerence  between
+                                                                                                                                                    9
+
+the overlaps, with the new walker state given by |Ψ′⟩ =                      where Vd↑   and Vd↓   are   the   matrices   parametrizing
+ˆB(x −   x)|Ψ⟩.    The  factor  cos (∆θ)  prevents  stochastic               Ψd.    For  multideterminants  from  many  standard  QC
+trajectories from undergoing abrupt phase changes, and                       approaches,   such   as   CASSCF,   the   sum   over d   can
+ensures that the probability distribution ofω(Ψ) vanishes                    be   greatly   accelerated   using   the   Sherman-Morrison-
+at the origin.                                                               Woodbury formula76,77.
+  With the optimal complex force bias, the ’cos’ form can
+be replaced by other choices which yield similar results31.
+Notice  that,  when  the  ˆvγ  operators are  real-valued,  the                                  2.    Propagation  of walkers
+projection reduces to the constrained-path AFQMC, be-
+cause ∆θ  = 0 or π  and max (0, cos (∆θ)) = 1, 0, respec-                       Updating  a  walker  requires  computing  the  force  bias
+tively.                                                                      x.   The  cost  of  the  operation  can  be  brought  down  to
+  The  resulting  method,   the  phaseless  AFQMC  (ph-                      O(NγNdNM) by taking advantage of  (40),
+AFQMC), is the state-of-the-art technique for performing                                          ∑Ndd=1A∗d ⟨Ψd|Ψ⟩∑                       ]
+AFQMC  calculations  in  real  materials.   A  ph-AFQMC                         xγ = −i√∆τ                  ∑Ndd=1A∗d ⟨Ψd|Ψ⟩      ,    (41)σ Tr[LγdσΘdσ
+calculations  diﬀers  from  a  fp-AFQMC  in  the  update  of
+walkers and weights, which is carried out as follows:
+           |Ψk+1,w⟩ =  ˆB(xk,w −       xk,w)|Ψk,w⟩,                          where  the tensor  (Lγdσ)rq  = ∑p (Vdσ)†rpLγpq  can be  pre-
+             Wk+1,w =I(xk,w,        xk,w; Ψk+1,w)Wk,w         (37)           computed  at  the  beginning  of  the  simulation,  and  the
+                                                                             trace in (41) costs O(NM) operations.  (We apply a cap
+with  the  force  bias  and  importance  functions  given  by                to the force bias values if necessary33 as discussed in the
+(33), (36), andθk,w ≡ 0.                                                     Appendix.)
+                                                                                Once the force bias is determined, the matrixA(x)pq  =
+                                                                             −∆τv0,pq +i√∆τ ∑γ(xγ −               xγ)Lγpq  is computed,  at the
+                 D.     Implementation  issues                               cost of O(NγM 2)  operations, and its  exponential is  ap-
+                                                                             plied  to  the  matrices Uσ  parametrizing  Ψ.   Computing
+                    1.    The trial wavefunction                             eA(x)Uσ as truncated Taylor series requires O(M 2N) op-
+                                                                             erations.
+  The choice of ΨT  is important in AFQMC. First, the
+closer ΨT  is to the ground state, the smaller the ﬂuctu-                                        3.    Local  energy  evaluation
+ations  in  the  local  energy  (if  ΨT  =  Φ0,  Eloc(Ψ)  ≡  E0).
+In constrained calculations, ΨT  also determines the eﬃ-
+ciency  of  importance  sampling  and  the  accuracy  of  the                   The local energy is needed for computing the ground-
+phaseless  constraint.   Often  using  a  single  Slater  deter-             state  energy,  and  it  also  controls  the  weights  in  con-
+minant,  such  as  the  HF  or  DFT  wavefunction,  delivers                 strained  calculations.   The  most  demanding  part  of  its
+results  of  excellent  accuracy.   Use  of  multi-determinant               calculation  comes  from  the  interaction  term,  which  via
+trial wavefunctions,                                                         Wick’s theorem can be written as
+
+                                  Nd∑                                         ⟨ΨT | ˆH2|Ψ⟩              A∗d ⟨Ψd|Ψ⟩
+                       |ΨT ⟩ =        Ad|Ψd⟩,                         (38)      ⟨ΨT |Ψ⟩     =∑       ∑
+                                                                                                  d     dA∗d ⟨Ψd|Ψ⟩×
+                                 d=1                                                  [∑
+                                                                                                      ∑(GΨαΨpσ,rσGΨαΨqτ,sτ −GΨαΨpσ,sτGΨαΨqτ,rσ)]
+can  improve  accuracy,  reduce  local  energy  ﬂuctuations                   ×∑             LγprLγqs                                               .
+and the imaginary time needed to reach equilibration of                           γ    pqrs            στ
+walker ensembles.                                                                                                                               (42)
+  Theorem  1  can  be  straightforwardly  generalized  to                    The    scaling    of    (42)    can    be    brought    down    to
+multideterminant  trial-wavefunctions,  by  treating  each                   O(NdNγN 2M).  Indeed, a simple calculation shows that
+conﬁgurations  Ψd  separately  in  the  linear  combination.                 the expression inside the square bracket in Eq. (42), the
+Overlaps  and  Green’s  functions  can  be  computed  as                     contribution to the local energy from the Cholesky vector
+⟨ΨT |Ψ⟩ =∑Ndd=1A∗d⟨Ψd|Ψ⟩ and                                                 γ  and the conﬁgurationd in |ΨT ⟩ can be written as
+                          ∑Ndd=1A∗d ⟨Ψd|Ψ⟩GΨαΨpσ,qτ                              (∑
+              GΨT Ψpσ,qτ  =   ∑Ndd=1A∗d ⟨Ψd|Ψ⟩   .            (39)                      Tr[Lγ         ])2 −∑Tr[Lγ                        ] .      (43)
+                                                                                               dσΘdσ                     dσΘdσLγdσΘdσ
+                                                                                     σ                         σ
+For many practical purposes, it is useful to write                           The  cost  of  the  calculation  results  from  computing  on-
+
+                                 Nσ∑                                         the-ﬂy the tensors LγdσΘdσ, requiring O(NdNγN 2M) op-
+               GΨαΨpσ,qτ  =δστ       Θdσ,qr  (Vdσ)†rp ,              (40)    erations, and the traces in (43), requiring O(NdNγ(N +
+                                 r=1                                         N 2)) operations.  Additional reductions can be achieved
+                                                                                                                                                    10
+
+for CASSCF type of |ΨT ⟩.  (A cap can be placed on the                        density  of  walkers  and  does  not  scale  well  with  system
+local  energy  to  regulate  spurious  ﬂuctuations33  as  dis-                size.  The  structure of the  SD allows the  cancellation of
+cussed in the Appendix.)                                                      the  one-particle instability  against the  Bose  state  to  be
+                                                                              carried out analytically in AFQMC.
+
+                      4.    Population control
+                                                                                               E.     The  AFQMC  algorithm
+  As  the  random walk  proceeds,  some walkers accumu-
+late  very  large  weights  while  some  obtain  very  small                      1.  Specify the initial state of each walker Ψ, and assign
+weights.  These diﬀerent weights cause a loss of sampling                            it a weight 1 and phase 0.
+eﬃciency because the algorithm spends a disproportion-
+ate  amount  of  time  keeping  track  of  walkers  that  con-                    2.  If the walker weight is non-zero, compute its overlap
+tribute  little  to  the  energy  estimate.   To  eliminate  such                    with the trial wavefunction and force bias.
+ineﬃciency,  a  branching  scheme  is  introduced  to  redis-
+tribute  weights without changing their  statistical distri-                      3.  Sample an auxiliary-ﬁeld conﬁguration x and prop-
+bution.  In such a scheme, walkers with large weights are                            agate the walker in imaginary time.
+replicated and walkers with small weights are eliminated
+with appropriate probability.  However, because branch-                           4.  Compute  the overlap between  the  updated  walker
+ing  might  cause  the  total  population  to  ﬂuctuate  in  an                      Ψ′  and the trial wavefunction.
+unbounded  way  (e.g.    to  grow  to  inﬁnity  or  to  perish
+altogether),  we  perform  population  control  periodically                      5.  Update the walker’s weight and phase asW  →W ×
+to eliminate this instability.  The population control can                           I(x,  x; Ψ).
+incur a bias when the total weight of the walkers is mod-
+iﬁed,  as illustrated in Fig. 3.  There  exist approaches to                      6.  In a constrained-path calculation, ignore the phase
+reduce  this  bias  by  carrying  a  history  of  overall  weight                    and apply the cos projection.
+correction factors72,78,79.  In typical cp-AFQMC calcula-
+tions, population sizes of order hundreds or thousands are                        7.  Repeat steps 2 to 6 for all walkers.  This forms one
+used, and the population control bias is often negligible.                           step of the random walk.
+
+                                                                                  8.  Periodically perform the branching and population
+                    5.    Numerical  stabilization                                   control procedure.
+
+  Repeated  multiplications  of  the  matrices eA(x)  onto                        9.  Periodically  re-orthonormalize  the  orbitals  of  the
+the  walker SD leads to accumulation of round-oﬀ errors                              walkers.
+and a loss of numerical precision.  This introduces spuri-                      10.  Repeat  this  process  until  an  adequate  number  of
+ous components in the walkers’ orbitals which eventually                             measurements has been collected.
+overwhelm  the  exact  components.   The  instability  may
+be  interpreted  as  a  tendency  of  walkers  to  collapse  to
+a  Bose  ground  state,  in  which  all  particles  occupy  the               IV.     RECENT  METHODOLOGICAL  ADVANCES
+lowest-energy  orbital.   Within  AFQMC,  the  instability
+is eliminated by periodically orthogonalizing the orbitals
+with,  e.g.,  a  modiﬁed  Gram-Schmidt  (mGS)  procedure,                        The development and application of AFQMC in molec-
+by sweeping through the orbitals {ui}N↑i=1  and {vi}N↓i=1  of                 ular  systems  is  an active  area of  research.  Methods  are
+Ψ with the following steps:                                                   maturing  so  that  applications  should  start  to  increase
+                                                                              rapidly.    Recent  methodological  advances  include  the
+                    k−1∑                                                      computation  of  observables,  correlation  functions,  and
+  |˜u′k⟩ = |uk⟩ −        ⟨u′j|uk⟩ |u′j⟩;     |u′k⟩ =      |˜u′k⟩√⟨˜u′k|˜u′k⟩  ,geometry  optimization;  strategies  for  computing  energy
+                    j=1                                                       diﬀerences via correlated sampling; incorporation of func-
+                                                                   (44)       tionalities  of  other  quantum  chemistry  and  electronic
+fork = 1...N↑, and similarly for the spin-down orbitals.                      structure  methods  to  extend  the  reach  of  AFQMC  and
+The  mGS  does  not  aﬀect  force  biases  or  estimators  of                 improve  computational  eﬃciency.    Concurrently,  many
+physical  properties,  thanks  to  Theorem  1.5.   We  com-                   other   algorithmic   advances  have   been   made,   includ-
+ment that, in coordinate space methods such as diﬀusion                       ing  the  computation  of  excitations  and  imaginary-time
+MC or Green’s function Monte Carlo (GFMC), a similar                          correlation80,81,  the  treatment  of  spin-orbit  coupling82,
+tendency  is  present  which  is  in  fact  the  primary  source              the use of self-consistent constraints83, etc, which to date
+of  the  sign  problem  in  that  framework.   The  procedure                 have mostly been applied in lattice models of correlated
+to stabilize the SDis in AFQMC is analogous to the can-                       electrons and which will not be covered here due to space
+cellation of walkers in GFMC67,68, which requires a large                     limitations.
+                                                                                                                                                       11
+
+     A.     Computing  ground-state  properties:  the                           a bias.  The most straightforward approach, which we will
+                  backpropagation  algorithm                                    refer to as BP-PhL, applies Eq. (50) as is74.  In molecu-
+                                                                                lar systems, this was found to cause substantial biases in
+   The  importance  sampling  transformation  provides  a                       some  cases,  and  an  improved  method  was  proposed75.
+stochastic  representation  of  the  ground-state  wavefunc-                    The  new  approach,  referred  to  as  BP-PRes  (for  path
+tion,  and  gives  the  possibility  of  computing  the  mixed                  restoration),  signiﬁcantly  reduces  bias  by  modiﬁcations
+estimator of an observable  ˆA as a weighted average                            to the weights used in BP to partially mitigate the con-
+                                                                                straints, as described next.
+ Amix =  ⟨ΨT | ˆA|Ψ0⟩               ∑Wn,k        ⟨ΨT | ˆA|Ψn,k⟩                    The  full  importance  function I(x,          x, Ψ),  as  discussed
+             ⟨ΨT |Ψ0⟩    ≃∑            kWn,k      ⟨ΨT |Ψn,k⟩ .  (45)            earlier,  is  equal  to  the  exponential  of  the  local  energy,
+                                k                                               e∆τ (E0−Eloc(Ψ)).    The  phaseless  approximation  removes
+Unless  [ ˆA,  ˆH]  =  0,  the  mixed  estimator  of   ˆA  is  biased           the phase Im Eloc(Ψ), and multiplies the weight by the co-
+by  the  trial  wavefunction ΨT  used  for  importance  sam-                    sine projection.  The approximation is based on a gauge
+pling.  In  order to  remove this  bias,  a  back-propagation                   condition  for  the  forward  direction,  to  break  the  rota-
+(BP) technique was proposed72,74,75 in the framework of                         tional symmetry in the imaginary-time projection along
+AFQMC. The starting point of the  BP algorithm is the                           the  path  from  steps  0  to  (n +m).   However,  the  con-
+observation that                                                                straint in AFQMC breaks (imaginary-)time symmetry73,
+                                                                                and  the  phaseless  constraint  applied  in  the  forward  di-
+                                                                                rection  is  not  optimized  for  the  back-propagated  path.
+  Abp ≡  ⟨ΨT |e−m∆τ ˆH ˆAe−n∆τ  ˆH|ΨI⟩⟨ΨT |e−(m+n)∆τ  ˆH|ΨI⟩       ≃  ⟨Ψ0| ˆA|Ψ0⟩⟨Ψ0|Ψ0⟩      (46)The  broken  symmetry  can  be  partially  restored  in  the
+                                                                                paths  that  survive  from  step n  to  step  (n +m)  in  the
+for largen andm.  Inserting (15) into (46) yields74,75                          forward direction, by retrieving the phases and undoing
+                     ∫ dXp(X) ⟨Φm(X)| ˆA|Ψn(X)⟩                                 the projection, i.e., by replacingWn+m,w  with
+            Abp =      ∫ dXp(X) ⟨Φm(X)|Ψn(X)⟩ ,         (47)                                                   n+m∏     e−∆τi Im Eloc(Ψk,w)
+                                                                                    W ′n+m,w ≡Wn+m,w                   max (0, cos(∆θk,w))      (52)
+                                                                                                              k=n+1
+where  we  have  introduced  a  shorthand  for  the  collec-                    in Eq. (49).  (It is worth emphasizing that this substitu-
+tion  of  auxiliary  ﬁelds  along  a  path  segment:    X   =                   tion is only in the BP estimator.  After BP is performed,
+(xn+m−1... x0), and for the “back-propagated” SD:                               the  random  walk  resumes  in  the  forward  direction  at
+       |Φm(X)⟩ ≡  ˆB(xn)†...  ˆB(xn+m−1)† |ΨT ⟩ .         (48)                  time-step  (n +m),  with  the  original  weight Wn+m,w.)
+                                                                                The eﬀectiveness of this procedure is illustrated in Fig. 4.
+As  before,  we  will  use  the  abbreviation  Φm  to  denote                         0.82
+Φm(X).    Performing  a  shift  of  the  auxiliary-ﬁeld  path
+X and applying the same similarity transformations dis-                               0.80                                HF
+cussed earlier (Importance  sampling transformation) on                                                                   BP-PhL
+the entire path yield                                                                                                     BP-PRes
+               ∫ dXp(X)Wn+m(X,                                                        0.78                                BP,  free-projection
+      Abp =           ∫ dXp(X)Wn+m(X,X)  ⟨Φm| ˆA|Ψn⟩⟨Φm|Ψn⟩                                                               FCI
+                                                  X)    .        (49)                 0.76
+
+In   other   words,   Abp   is   estimated   as   the   following                     0.74
+weighted average, using “retarded weights” and the back-
+propagated SDs:                                                                       0.72
+
+       Abp ≃∑         ∑Wn+m,w           ⟨Φm,w| ˆA|Ψn,w⟩                               0.70
+                  w      wWn+m,w         ⟨Ψm,w|Ψn,w⟩ ,          (50)                         0.0                                             3.0                                             6.0                                             9.0[]
+                                                                                                                    β BP  E−1Ha
+with
+|Φm,w⟩ =  ˆB† ((x −      x)n,w)...  ˆB† ((x −     x)n+m−1,w) |ΨT ⟩ ,            Figure 4.  (color online) Illustration of the back-propagation
+                                                                                algorithm:  evolution  of  the  dipole  moment  is  shown  versus
+|Ψn,w⟩ =  ˆB ((x −      x)n−1,w)...  ˆB ((x −      x)0,w) |ΨI⟩ .                back-propagation time using phaseless formalism (BP-PhL),
+                                                                     (51)       path  restoration  (BP-PRes)  and  free-projection  (BP,  free-
+                                                                                projection)  to obtain  results of increasing  quality.  Adapted
+   In  the  absence  of  the  constraints  for  controlling  the                from75.  The system is NH3 (STO-3G level, trigonal pyramid
+phase  problem,  Eq.  (50)  approaches  the  exact  expecta-                    geometry, RNH = 1.07 ˚A, θHNH = 100.08o)
+tion  value  as  the  number m  of  BP  steps  is  increased.
+With the  phaseless constraint, the  BP results will incur
+                                                                                                                                                  12
+
+    B.     Frozen-core,  embedding,  and  downfolding                        For  an  extended  system  with  inversion  symmetry,  any
+                                                                             twist k can be applied to the supercell, and the resulting
+  Given the general form of the Hamiltonian in Eq. (2),                      matrix  elements  are  real-valued34,  and can  therefore  be
+the treatment of core electrons is straightforward.  An ef-                  fed into AFQMC or any quantum chemistry code.  Typ-
+fective core potential (ECP) can be implemented in the                       ically this was applied in conjunction with a frozen core
+same  manner  as  in  standard  quantum  chemistry  meth-                    approximation  in  which  core  orbitals  are  frozen  at  the
+ods,  using  a  modiﬁed  Hamiltonian  and  the  appropriate                  DFT level.  This has allowed more accurate calculations
+basis sets.  (Similarly, norm-conserving pseudopotentials                    compared to conventional pseudopotentials, for example
+have been applied with plane-wave basis20,35.)                               for systems under high pressure, where the core orbitals
+  The frozen-core approximation is also straightforward                      are  obtained in  the  solid environment with  DFT  before
+to  introduce in  AFQMC34,84.  We  proceed from the  fol-                    they are frozen34.
+lowing  separability approximation for  a  partition  of the                    One  way  to  illustrate  the  downfolding  approach is  to
+many-body ground state into “active” (A) and “inactive”                      use the idea of active space in quantum chemistry, as in
+(I) spaces                                                                   Fig. 5.  To reduce the degrees of freedom in a many-body
+                           (NI∏             )                                system, one can focus on the low-energy, physically rele-
+                                                                             vant sector of the Hilbert space.  First, an independent-
+                |Ψgs⟩ =           ˆa†ϕi↑ˆa†ϕi↓ |ΨA⟩,                (53)     electron calculation such as ROHF or restricted DFT (or
+                             i=1                                             even a low-level correlated calculation with modest com-
+where ΨA is a wavefunction describing (Nσ −NI) spin-σ                        putational cost) is performed, yielding a set of MOs.  We
+electrons (σ =↑, ↓) in the Fock space spanned by the ac-                     can  then  freeze  some  of  the  lowest-energy  occupied  or-
+                                                                             bitals and discard some of the highest-energy virtual or-
+tive orbitals A = {ϕp}Mp=NI+1.  The ﬁrst NI  electrons of                    bitals to create an active space.  An eﬀective Hamiltonian
+each spin occupy inactive orbitals, typically deﬁned at a                    is then obtained for the active space and used to perform
+lower level of  theory  (HF  or  DFT,  for  example).  These                 a standard AFQMC calculation.
+orbitals  are  constrained to  remain  doubly-occupied  and
+frozen.  Active and inactive orbitals are mutually orthog-
+onal  and  individually  orthonormal;  they  span  diﬀerent                    C.     Computing  energy  diﬀerences:  the  correlated
+parts  of  the  one-electron  Hilbert  space.   To  determine                                       sampling algorithm
+the  ground-state wavefunction of  the  system within  the
+FC approximation, we thus only need to simulate an ef-                          Eﬃcient  calculation  of  many  chemical  properties  re-
+fective active space Hamiltonian  ˆHA with AFQMC84                           quires computing the energy diﬀerence ∆E = E1 − E2 be-
+                  ˆHA =H′A,0 +  ˆH′A,1 +  ˆHA,2,                 (54)        tween  two  closely  related  systems,  termed  primary  and
+                                                                             secondary.  Those energies can in turn be  written as ex-
+where   ˆHA,2  is  the  usual  two-body  interaction projected               pectation values
+on the active space, but H′A,0  contains HA,0  plus an ex-                                       ∫
+tra  constant  from  the  core  electrons,  while   ˆH′A,1  con-                          Ek =       dxgk(x)pk(x) = E[gk(Xk)]            (55)
+
+tains  terms representing core-valence (I-A)  interactions,                  of random variablesgk(Xk), withXk distributed accord-
+similar  to  a  pseudopential,  in  addition  to  the  one-body              ing topk.  In uncorrelated calculations, ∆E  = E[g1(X1)−
+operator projected on the active space,  ˆHA,1.  Additional                  g2(X2)] is evaluated by two distinct MC simulations, i.e.,
+details on Eq. (54) are given in the Appendix.                               with X1  andX2  statistically independent, in which case
+  The  same approach also allows a  completely diﬀerent
+application, to embed a local region of the system in an                      var[g1(X1) −g2(X2)] = var[g1(X1)] + var[g2(X2)].  (56)
+environment frozen at the independent-electron level.  An
+example of this was given in a study of Co adsorption on                     With correlated sampling, one seeks to generateX1  and
+graphene,  in  which  AFQMC  treated  the  Co  atom  and                     X2  in  a  correlated  manner,  e.g.   in  terms  of  a  random
+the  closest  C  atoms  in  graphene,  while  outer  rings  of               variableZ  (which could also be either X1  orX2).  Then
+graphene were frozen in DFT orbitals85.
+  Another  idea  that  proved  very  eﬀective  for  treating
+periodic  solids  is  that  of  downfolding,  which  has  pro-               Ek = E[gk(Xk)] = E[˜gk(Z)] ,  ˜gk(z) = gk(x(z))pk(x(z))p(z)
+vided excellent accuracy while signiﬁcantly reducing the                                                                                       (57)
+computational cost34.  DFT  calculations  involving  large                   and the expression for the variance turns into
+plane-wave  bases  are  ﬁrst  performed,  yielding  a  set  of
+MPW  orbitals.    The  downfolding  technique  consists  of                       var[˜g1 − ˜g2] = var[˜g1] + var[˜g2] − 2cov[˜g1˜g2],       (58)
+retaining the  ﬁrst M  low-energy DFT orbitals, {ϕp}Mp=1
+(withM  ≪MPW), as one-particle basis set for AFQMC.                          with cov[˜g1˜g2] ⁄= 0.  Clearly, a positive and large covari-
+The one-body and two-body matrix elements can be eval-                       ance leads to a signiﬁcant variance reduction and a more
+uated  straightforwardly84  using  plane-wave  techniques.                   eﬃcient  estimate  of  ∆E.   This  is  achieved  when  ˜g1  and
+                                                                                                                                                             13
+
+
+                                                                                                                M −  Mactive
+                                                                                                0                                        25                                      50                                      75
+                                           virtual orbitals                             20                                                        0.6
+                                             (discarded)                                                  AFQMC,  FC
+                                                                                                          AFQMC,  active  space
+                                                                                        15                                                        0.45
+
+
+                                            active orbitals                             10                                                        0.3
+
+
+                                                                                         5                                                        0.15
+
+                                           frozen orbitals                               0                                                        0.00
+                                         (doubly occupied)                                      0                                        25                                      50                                      75
+                                                                                                                  M f rozen
+
+Figure 5.  (color online) Left:  Illustration of the downfolding approach for solids34 using the idea of active space in a molecular
+system.  A set of molecular orbitals are ﬁrst obtained, e.g., with DFT or ROHF. A certain number (Mfrozen = 3 in the ﬁgure)
+of  orbitals  can  be  frozen  and  then  a  certain  number  of  high-energy  orbitals  (M  − Mactive  =  4)  can  be  discarded.   Matrix
+elements for the eﬀective Hamiltonian in the remaining active space are obtained for use in AFQMC. Right:  Computed total
+energy in the Kr atom  relative to the reference value.  Red points:  versus the size of the frozen  core (cc-pVDZ basis);  blue
+diamonds:  versus the size of truncation to the active space (cc-pV5Z basis).  In both cases RHF orbitals are used as basis of
+the one-electron Hilbert space.
+
+
+˜g2 are very similar.  Within AFQMC, the energies in the                           applied  to  the  hydrogen  chain  in  a  large-scale  bench-
+reference and secondary systems (k = 1, 2)                                         mark study17,  yielding  state-of-the-art results.  Here  we
+           ∫∏n−1                                                                   present selected applications of AFQMC to illustrate the
+                 l=0 dxlp(xl)I(k)(xl,        x(k)l   ; Ψl) E(k)loc (Ψl)            method in molecular systems.  There are also signiﬁcant
+ E(k) ≃          ∫∏n−1                             x(k)                            applications to solids20,32–34, lattice models of correlated
+                       l=0 dxlp(xl)I(k)(xl,          l   ; Ψl)           (59)      electrons69,92  and  ultracold  atoms82,93  that  will  not  be
+are   computed   by   sampling   the   auxiliary   ﬁeld   paths                    covered here.
+{xl}n−1l=0   in the reference system (k = 1) and using them
+for  both systems86.  In the  secondary system (using  the
+same  basis),  reweighting  is  performed  in  the  estimator                             A.     Benchmarks  of  the  phaseless  AFQMC
+to  account  for I(2)/I(1).   Sampling  in  this  way  requires
+keeping  the  paths  correlated  for  as  long  as  possible  in                                      1.    Molecular binding energies
+the  imaginary-time  projection.  Independent  population
+control  for  the  two  systems  should  be  avoided,  as  this                       Early   applications   of   AFQMC   benchmarked   the
+operation would quickly destroy the desired correlations                           methodology   against   exact   results   and   experimen-
+between  primary  and  secondary  system86.    Correlated                          tal   data   for   a   variety   of   systems,   from sp-bonded
+sampling  has  been  applied  to  the  calculation  of  atomic                     materials20,51,58,59,88,94  to  ﬁrst-  and  second-  row  post-d
+redox  properties,  and  the  ionization  potential,  OH  de-                      elements91, transition metal oxides88 and dimers31.  Some
+protonation and bond-dissociation energies of methanol,                            of  the  binding  energies  computed  in  these  systems  are
+resulting  in  a  signiﬁcant improvement of  computational                         shown in Fig. 6 in comparison with reference experimen-
+eﬃciency86.                                                                        tal  or  exact  results.   The  AFQMC  calculations  include
+                                                                                   three diﬀerent types:  all-electron (ae) using AO basis as
+                                                                                   is  typical  in  quantum  chemistry;  AO  basis  using  small-
+          V.     SELECTED  APPLICATIONS  IN                                        core eﬀective-core potentials (ecp); plane-wave (pw) and
+                   MOLECULAR  SYSTEMS                                              pseudopotentials  (psp)  as  is  typical in  solid-state calcu-
+                                                                                   lations, which place the molecule (or the atom) in a large
+   The  cp-AFQMC  method  has  been  applied  to  a  va-                           periodic supercell.  These are indicated by diﬀerent sym-
+riety  of  molecular  systems,  including  ﬁrst-  and  second-                     bols.  As is seen, AO+ae, AO+ecp and PW+psp calcula-
+row molecules at equilibrium geometry30,31,51  and along                           tions all lead to excellent agreement with the experimen-
+bond  stretching58,59,87,   transition  metal  oxides88   and                      tal result (zero-point energy removed).  (In a  few of the
+dimers89,90, ﬁrst- and second- row post-d elements91 and                           cases,  an  exact  result  for  a  ﬁnite  AO  basis  is  shown  in
+molecular  clusters  with  applications  to  H2  physiorption                      lieu of experiment, and compared with the corresponding
+and  spintronics57,85.    Recently  AFQMC  has  also  been                         AFQMC calculation using the same basis.)
+                                                                                                                                                            14
+
+   The  initial  and  trial  wave  function  used  in  these  cal-                tured  by  single-reference  methods  like  coupled  cluster;
+culations  were  taken  to  be  a  single  determinant,   ei-                     in the dissociation regime (large internuclear distances),
+ther   HF   or  DFT.   The   results  from  the   correspond-                     due  to  quasi-degeneracies,  there  can  be  more  than  one
+ing independent-electron calculations that generated the                          important electron conﬁguration, and a single Slater de-
+|ΨT ⟩ are also shown.  In a few cases, two diﬀerent types                         terminant cannot often adequately describe the system.
+of trial wavefunctions are tested, and two sets of symbols                           AFQMC  has  been  applied  to  study  bond  stretching
+are  seen  at  the  same  horizontal  coordinate.   It  is  seen                  and  breaking  in  several  chemical  systems,  from  well-
+that  the  AFQMC  results  from  two  diﬀerent  |ΨT ⟩’s  are                      studied molecules like H2O51, BH and N287  and F259  to
+in good agreement with each other and with experiment,                            the more challenging case of hydrogen chains17,87.  In all
+showing the typical weak reliance of AFQMC on the trial                           cases, with a single Slater determinant from unrestricted
+wavefunction.  By  feeding in a  DFT (or HF)  solution, a                         HF  (UHF)  or  a  very  compact  multideterminant  trial
+reliable correction is obtained to the total energy.  These                       wavefunction,  the  ph-AFQMC  method  generally  gives
+and  other  results  demonstrate  AFQMC’s  potential  as  a                       better overall accuracy and a more uniform behavior than
+general post-DFT method for molecular systems.                                    CCSD(T). Chemical accuracy can be  achieved with ph-
+                                                                                  AFQM  in  the  description  of  the  potential-energy  curve
+              reference  energy           AFQMC, AO +  ecp(As2, Br2, Sb2)         across bond stretching using a modest |ΨT ⟩.
+              HF(As2, Br2, Sb2)           AFQMC, pw +  psp(As2, Br2, Sb2)
+              HF(O3, H2O2, C2, F2, Be2, ...)AFQMC, AO +  ae(O3, H2O2, C2, F2, Be2, ...)Bond stretching in a linear chain of equally spaced hy-
+              DFT, LDA(O3, H2O2, C2, F2, Be2, ...)AFQMC, pw +  psp(O3, H2O2, C2, F2, Be2, ...)drogen  atoms  was  recently  benchmarked17  with  a  vari-
+              DFT, LDA(TiO, MnO)          AFQMC, pw +  psp(TiO, MnO)
+              DFT, GGA(Si2, P2, S2 , Cl2) AFQMC, pw +  psp(Si2, P2, S2 , Cl2)     ety  of  state-of-the-art  methods,  including  AFQMC.  As
+                                                                                  illustrated in Fig. 7, the method is capable of delivering
+      12                                                                          remarkably accurate equations of state in the challenging
+                                                                                  and chemically and physically relevant complete basis set
+      10                                                                          and thermodynamic limits.
+
+       8
+       6                                                                             3.    Eliminating spin contamination  and restoring  spatial
+                                                                                                                  symmetries
+
+       4                                                                             Imposition of symmetry properties results in a signiﬁ-
+
+       2                                                                          cant increase in the eﬃciency and accuracy of AFQMC,
+                                                                                  and  often  can  be  achieved  with  very  modest  compu-
+       0                                                                          tational  overhead.     In   this   Section,   we  give  a  brief
+            0                         2                         4                         6                         8                       10                     12discussion   of   symmetry,   focusing   on   the   elimination
+                            experiment/exact  [eV]                                of  spin  contamination59  and  the  restoration  of  spatial
+                                                                                  symmetries60,95.
+Figure  6.   (color  online)  Comparison  between  exact  or  ex-                    Often the system has  symmetries, i.e., operators that
+perimental (line) and AFQMC (ﬁlled symbols) binding ener-                         commute  with  the  Hamiltonian.     Symmetries  of  the
+gies for several molecules.  AFQMC calculations with plane-                       Hamiltonian  are  important  constraints  for  formulating
+waves and pseudopotentials (pw+psp), Gaussian  atomic or-                         physical theories and  models;  they  are  also instruments
+bitals (AO+ae, AO+ecp for all-electron and eﬀective-core po-                      for achieving accurate computational treatments.  In par-
+tential  calculations)  are  marked  with  ﬁlled  squares  and  cir-              ticular, it is desirable that approximate eigenfunctions of
+cles  respectively.   Green,  blue,  purple  and  red  symbols  re-                ˆH  are  eigenstates  of  the  Hamiltonian  symmetries  with
+fer  to  ﬁrst-  and  second-  row  post-d  elements91,  sp-bonded                 suitable eigenvalues.
+materials20,51,58,59,88,94, transition metal oxides88 and dimers                     One  important  symmetry  in  molecular  systems  is  to-
+respectively31.  The AFQMC takes as its initial and trial wave                    tal spin.  The total spin-squared,  ˆS2, commutes with its
+function  a  single  determinant  from  HF  or  DFT;  the  corre-                 z  component  ˆSz  and  ˆH.  ROHF determinants are eigen-
+sponding results from these independent-electron calculations                                                                                (N↑−N↓           )
+are also shown (HF: empty stars, DFT-LDA: empty triangles,                        functions of ˆS2 with eigenvalueλ = N↑−N↓2                       2      + 1
+DFT-GGA: empty diamonds).                                                         (assuming N↑  ≥ N↓)2,  while  UHF  determinants in  gen-
+                                                                                  eral are  not.  Approximate  wave-functions that  are  (are
+                                                                                  not) eigenfunctions of  ˆS2  are called spin pure (contami-
+                          2.    Bond breaking                                     nated).
+                                                                                     From  an  unrestricted  initial  wave-function  |ΨI⟩  (e.g.,
+                                                                                  UHF), the AFQMC projection will restore spin symme-
+   The bond stretching process exhibits a varying nature                          try  statistically  and lead to  a  spin-pure  ground state,  if
+of chemical bonding and electron correlation:  in the com-                        no  approximation  is  present.   Each  random  walker  in-
+pressed regime (small internuclear distances) the ground                          dividually  can remain spin-contaminated,  however.  If  a
+state is shaped by dynamical correlations, accurately cap-                        spin-contaminated trial wavefunction |ΨT ⟩ is used in the
+                                                                                                                                                                               15
+
+
+
+                           AFQMC                    SC-NEVPT2              UCCSD                              AFQMC                                          RCCSD
+                           DMET[2]                  PC-NEVPT2              UCCSD(T)                           RHF                                            RCCSD(T)
+                           LR-DMC(LDA)              RCCSD                  UHF                                UHF                                            UCCSD
+                           LR-DMC(AGP)              RCCSD(T)               VMC(LDA)                           LR-DMC(LDA)                                    SC-NEVPT2
+                           MRCI+Q+F12               SBDMRG                 VMC(AGP)                           VMC(LDA)                                       DMET[2]
+            -0.38                                                                             -0.38
+                                     4.00
+
+                                     3.00                                                     -0.41
+            -0.42
+                                     2.00                                                     -0.44
+
+                                     1.00
+            -0.46                                                                             -0.47
+                                     0.00
+            -0.50                    -1.00                                                    -0.50
+                                        0.8                 1.4                 2.0                 2.6                 3.2                 3.8
+                                                         R [aB]
+                                                                                              -0.53
+            -0.54
+                                                                                              -0.56
+
+            -0.560.8                                1.4                                2.0                                2.6                                3.2                                3.8-0.590.8                                1.4                                2.0                                2.6                                3.2                                3.8
+                                                 R [aB]                                                                            R [aB]
+
+Figure 7.    Left:  Energy per particle of H10  in the CBS limit, versus the distance R between two consecutive H atoms, from
+a  recent  benchmark  study17.   Inset:   comparison  of  the  H10  energies  per  particle,  using  MRCI+Q+F12  results  at  CBS  as
+reference17.  The excellent agreement between AFQMC and MRCI+Q, MRCI+Q+F12 conﬁrms the uniform and overall high
+accuracy  of  the methodology.   Right:  equation  of  state  of  the H  chain,  extrapolated  to  the joint  CBS  and  thermodynamic
+limit17.
+
+phaseless constraint, a contaminated spin component can                                                                  AFQMC (ΨT =  ΨU H F, Ψ I =  ΨR H F)         RCCSDTQ
+                                                                                                                         AFQMC (ΨT , Ψ I =  ΨU H F)
+survive,  causing  larger  systematic  errors  in  the  calcula-                                   -199.08
+tion.  This is illustrated in Fig. 8, using the F2  molecule
+as a test case.
+
+
+                                                                                                   -199.09
+   One way to eliminate the spin contamination is to en-
+sure  that  the  population  of  random  walkers  consists  of
+spin-pure Slater determinants.  To achieve this goal, it is
+suﬃcient to use an ROHF-type wave function as |ΨI⟩ to                                              -199.10
+initialize the population, since the HS transformation dis-
+cussed earlier, which takes the form of a Hartree or charge
+decomposition, preserves spin symmetry:  [ ˆB(x), ˆS2] = 0.
+In this case, since each walker in the population remains                                          -199.11
+spin-pure along the imaginary-time projection, the spin-                                                        1.0                                 1.5                                 2.0                                 2.5                                 3.0
+contaminated component in the trial wave function |ΨT ⟩                                                                               R [Requilibrium]
+can be projected out while still retaining some of the ben-
+eﬁt of the UHF in the phaseless approximation.  In addi-                                    Figure  8.      Elimination  of  spin  contamination  in  AFQMC
+tion  to  removing  spurious  spin  contamination  eﬀects  in                               calculations,  adapted from59.   The trial  wave function  |ΨT ⟩
+the calculated AFQMC energy, spin-projection can some-                                      is UHF. Using ROHF as |ΨI⟩ to initialize the population re-
+times  also  reduce  the  imaginary  time  needed  for  equili-                             stores spin symmetry in the walkers.  The AFQMC energies
+bration by excluding certain excitations59.                                                 have an overall better accuracy and a more systematic behav-
+                                                                                            ior, without increasing the cost of the simulation.  The system
+                                                                                            is F2 at cc-pVDZ level, and RCCSDTQ results are from96.
+
+   To  impose  spatial  symmetries   ˆR  is  more  subtle,  be-
+cause  generally  [ ˆB(x),  ˆR]  ⁄=  0.   Restoring  symmetry  in                                                 4.    Excited  states  calculations
+the trial wave function can help project the walkers and
+is  often  helpful60.   Broken  spatial  symmetries  are  often
+encountered in open-shell systems (e.g., in atoms) at the                                       The  ability  to  calculate  electronic  excited  states  of
+HF  level.  These can be  restored performing  a complete                                   molecules  and  extended  systems  is  necessary  to  predict
+active space expansion in the subspace of the open shell,                                   key phenomena and properties of technologically impor-
+or relying on the symmetry restoration technique90,95.                                      tant systems.  It remains one of the leading challenges in
+                                                                                                                                                          16
+
+
+
+                  FCI,  X1 Σ+g         FCI,  B1∆+g          FCI,  B′ 1∆+g                            5.    Transition metal  dimers
+                  AFQMC,  X1 Σ+g       AFQMC,  B1∆+g        AFQMC,  B′ 1∆+g
+                  RCCSD(T)
+      -75.0                                                                         The study of transition metals presents an outstanding
+                                                                                 challenge  for  many-body  electronic  structure  methods,
+      -75.1                                                                      because of strong static and dynamic electronic correla-
+                                                                                 tions.   The  complicated  nature  of  binding  encountered
+      -75.2                                                                      in transition metal dimers  is  emblematic  of  the  delicate
+      -75.3                                                                      balance  between  competing  tendencies  found  in  many
+                                                                                 strongly  correlated  materials.   The  relatively  small  size
+      -75.4                                                                      of these systems makes them more amenable to system-
+      -75.5                                                                      atic and rigorous theoretical studies.  Group VIB dimers
+                                                                                 are  interesting,  because  the  atom  fragments  are  in  the
+      -75.6                                                                      high-spin  state  (7S),  and  they  form  a  closed  shell  (1Σ)
+                                                                                 conﬁguration in the molecular ground state, resulting in a
+      -75.7                                                                      many-body spectrum with many nearly degenerate states
+      -75.8                                                                      and strong electronic correlation eﬀects.
+            0.9                 1.2                 1.5                 1.8                 2.1                 2.4                 2.7                 3.0Recently, AFQMC has been successfully applied to in-
+                                      RC,C[  ˚A]                                 vestigate the equation of state of two such dimers, Mo290
+Figure  9.      Equation  of  state  of  C2  at  6-31G*  level  from             and  Cr289.    For  the  Mo2  molecule,  the  best  quantum
+AFQMC (red points, blue squares, green diamonds) using a                         chemistry calculations have given widely varying predic-
+truncated CASSCF(8,16) trial wavefunction, FCI (red dashed                       tions.  Cr2  is  a well-known challenge, featuring a formal
+line, green dotted line, blue dot-dashed line) and RCCSD(T)                      sextuple  bond,  with  a  weak  binding  energy  (∼  1.5  eV),
+(solid orange line).                                                             a short equilibrium bond length (∼ 1.7 ˚A)98, and an ex-
+                                                                                 otic  shoulder  structure  in  the  intermediate  to  large R
+                                                                                 region99.
+                                                                                    In   both   cases,   AFQMC   has   provided   one   of   the
+electronic structure theory.                                                     most accurate theoretical results of the potential energy
+   Calculating  the  energy  of  the  lowest  excited  states                    curve99,100,  as  illustrated  in  Fig.  10.   Strong  static  cor-
+belonging  to  an  irreducible  representation  of  the  sym-                    relation present in both molecules have required the use
+metry  group  of   ˆH   diﬀerent  from  that  of  the  ground                    of  multi-determinant  trial  wave-functions,  and  selected
+state  is  straightforward.     It  is  suﬃcient  to  choose  a                  benchmark calculations have been performed within the
+trial  wave-function  Ψ∗T   with  the  symmetry  of  the  de-                    exact free-projection scheme, to establish the accuracy of
+sired  excited  state  and,  naturally,  an  initial  population                 constrained calculations.  Results are extrapolated to the
+with  ⟨Ψ∗T |Ψ∗I⟩ ⁄= 0.  Under  these  conditions, E∗(n∆τ) =                      CBS limit with standard methods.
+
+⟨Ψ∗T | ˆHe−n∆τ  ˆH|Ψ∗I ⟩
+ ⟨Ψ∗T |e−n∆τ  ˆH|Ψ∗I ⟩   converges towards the energy of the low-
+est  excited  state  of  the  targeted  irreducible  representa-                         VI.     OUTLOOK  AND  CONCLUSIONS
+tion.  Although it is often impossible for a single-reference
+|ΨT ⟩,  multi-reference  wave-functions can  to  a  very  high                      Despite the foundational diﬃculty of solving the many-
+degree satisfy the desired symmetry requirement.                                 electron  Schr¨odinger  equation,  our  ability  for  accurate
+   Computing energies of excited states belonging to the                         computations is steadily increasing thanks to the  devel-
+same  irreducible  representation  of  the  ground-state  is                     opment  of  new  numerical  methods17,20,69,102–107.   With
+more  challenging.    It  is  intrinsically  diﬃcult  to  main-                  the  rapid  growth  in  computing  power,  computational
+tain  orthogonality with  the  lower-lying  states  when  the                    methods will be increasingly relied upon for insight into
+targeted  many-body  excited  state  is  being  represented                      properties  of  materials.   The  continued  development  of
+stochastically  in  an  imaginary-time  projection  method.                      methods and algorithms for interacting quantum many-
+If  a  trial  wavefunction  of  suﬃcient  quality  is  available,                body systems will be a key in the materials genome ini-
+E∗(n∆τ) can converge to the desired results.  Application                        tiative.
+to  the  C2  molecule58,  sketched  in  Fig.  9,  indicate  that                    In  this  review,  we  have  provided an  expository intro-
+multi-reference trial wave-functions with a modest num-                          duction  to  the  AFQMC  method,  focusing  on  applica-
+ber  of  conﬁgurations,  e.g.   suitably  truncated  CASSCF                      tions  to  molecular  systems.   Among  the  approaches  to
+states, are often adequate for this task.  Collapse onto the                     approximately solve the  Schr¨odinger equation, AFQMC
+ground  state  can  be  further  prevented  by  imposing  ad-                    is distinguished by a number of positive features.  It has
+ditional orthogonality constraints97.  This technique has                        favorable  (low-power)  scaling  with  the  size  of  the  sys-
+been  applied  to  the  calculation  of  optical  gaps  in  bulk                 tem.  It is non-perturbative and maintains systematically
+solids97.  Recent  advances  in  computing  imaginary-time                       high  accuracy,  as  demonstrated  by  applications  across
+Green’s  functions  can  provide  another  route  for  deter-                    a  wide  range  of  systems  from  models  to  molecules  and
+mining excitation gaps81.                                                        solids,  including  several recent benchmark  studies.  The
+                                                                                                                                                           17
+
+
+                                 UHF                                               UCCSD(T)                                    phaseless
+                                 UCASSCF(12,12)                                    experiment                                  free  projection
+
+                    1.5                                                             -2.0
+
+                    1.0                                                             -2.5
+
+                    0.5                                                             -3.0
+
+                    0.0
+                                                                                    -3.5
+                   -0.5
+                   -1.0                                                             -4.0
+
+
+                   -1.5                                                             -4.5
+
+
+                   -2.0  1.5                                              2.0                                              2.5                                              3.0-5.01.6                                1.8                                2.0                                2.2                                2.4
+                                              RCr,Cr[  ˚A]                                                    RMo,Mo[  ˚A]
+
+Figure  10.      Left:  CBS-extrapolated  equation  of  state  of  Cr2  from  ph-AFQMC,  free-projection  AFQMC  (red  circles,  blue
+diamonds)89 compared to experiment99,100 (solid green line), UHF, UCASSCF(12,12) and UCCSD(T). Right: CBS-extrapolated
+equation of state of Mo2 from ph-AFQMC (red circles)90 compared to experiment101
+
+
+method  is  naturally  parallel  and  has  exceptional  ﬂexi-                     In particular we would like to thank H. Krakauer, F. Ma,
+bility  for  scaling  on  petascale  or  exascale  platforms108.                  W. Purwanto, W. A. Al-Saidi, J. Shee, B. Eskridge and
+Its close formal connection with HF or DFT means that                             H.  Shi.  We  gratefully  acknowledge the  NSF  (Grant no.
+it can incorporate techniques and algorithms from stan-                           DMR- 1409510) and the Simons Foundation for support.
+dard  electronic  structure  methods  straightforwardly,  as                      We also thank the Oak Ridge Leadership Computing Fa-
+in  the  implementation  of  frozen-core  or  pseudopoten-                        cilities,  the  NSF XSEDE,  and W&M High-Performance
+tials,  spin-orbit  coupling82,  the  computation  of  density                    Computing Facilities for computational resources.
+and forces75,109, and the ability to embed in or interface
+with  independent-electron  calculations85,110.    AFQMC
+can treat a general Hamiltonian with any one-body and                                  Appendix  A:  Additional  details  on  formalism
+two-body interactions, which oﬀers many opportunities,
+for  example  the  removal  of  chemically  inactive  degrees
+of freedom or targeting certain active space in the mode                             In this section we prove Theorem 1, and the Hubbard-
+of model calculations, the  treatment of electron-phonon                          Stratonovich  transformation  formula  (14).   For  simplic-
+interactions, formalism at ﬁnite-temperatues73, or gener-                         ity  we  consider an orthonormal basis of molecular spin-
+alization  to  particle  number  non-conserving  Hamiltoni-                       orbitals {χµ}2Mµ=1 = {ϕ1↑...ϕM↑ϕ1↓...ϕM↓} and the  asso-
+ans  or  treating  systems  with  superconducting  order111.                      ciated  creation  and  destruction  operators  ˆa†µ,  ˆaν.   This
+AFQMC results can be systematically improved, for ex-                             formalism  simpliﬁes  and  generalizes  the  proof,  and  be-
+ample via self-consistency or by constraint-release.                              comes  necessary  when  dealing  with  spin-orbit  coupling.
+   Owing   to   these   features,   AFQMC   is   a   promising                    Let us recall that an SD |Ψ⟩ =∏Ni=1 ˆa†ui|∅⟩ with N↑, N↓
+method  of  choice  in  the  computational  study  of  ma-                        particles is described by a matrixUµi = ⟨χµ|ui⟩ with the
+terial  systems.    In  many  of  the  directions  mentioned                      block form
+above, only the surface has been scratched in the develop-                                                         (U↑    0     )
+ment and application of AFQMC. There is undoubtedly                                                         U  =                   .                          (A1)
+many other directions that have not even been discussed                                                                0 U↓
+here.  With  continued  and  increased eﬀort  in  the  devel-
+opment of algorithms and codes112,  broader application
+of  AFQMC  will  be  greatly  accelerated.   We  hope  that
+this  review  will  help  spur  more  eﬀort  in  the  diﬀusion,                                        1.     Proof  of  Theorem  1
+application and development of AFQMC.
+                                                                                     Point 1 of Theorem 1 is readily proved using the ﬁrst-
+             VII.     ACKNOWLEDGEMENTS                                            quantized form
+
+                                                                                                                    (−1)σ     N∏
+   We are indebted to many colleagues for helpful interac-                               Ψ(x1... xN ) =∑             √           ψσ(l)(xl)  ,         (A2)
+tions and collaborations which made this work possible.                                                         σ      N!    l=1
+                                                                                                                                                    18
+
+where  xi  are  particle  coordinates  and σ  denotes  a  per-                    2.     Hubbard-Stratonovich  transformation (14)
+mutations of N  objects.  Thus
+
+                               N∏  ∫                                             Let   ˆA  be  an  operator  on  a  ﬁnitely  generated  Fock
+   ⟨Φ|Ψ⟩ =∑         (−1)ρσ            dxlφ∗ρ(l)(xl)ψσ(l)(xl) =                space.   Because  all  linear  operators  on  a  ﬁnite  Hilbert
+                ρσ     N!      l=1                                            space are bounded, the following equality holds
+
+                      N∏                                                              ∫   ∞                         ∞∑
+                                                                                                     2                   (iλ)n
+    =∑(−1)τ              ⟨φ∗l |ψτ (l)⟩ = det(Φ†Ψ) .                                              √                         n! Jn  ˆAn           (A11)
+         τ           l=1                                                                −∞dxe− x22π eiλx ˆA =      n=0
+                                                                   (A3)
+                                                                              with
+To prove point 2, let us ﬁrst observe that                                           ∫   ∞                    { 0              n odd
+
+                                                                                                    2               n          ) =  2− n
+   ˆAˆa†        Aµνψσˆa†µˆaνˆa†σ =∑(Aψ)µˆa†µ + ˆa†                            Jn =              √                 √22                   2 n!
+      ψ =∑                                                 ψ ˆA.   (A4)                −∞dxe− x22π xn =             π Γ(n+12          ( n2 )!  n even
+           µνσ                          µ                                                                                                       (A12)
+Thus  ˆAnˆa†              (n)ˆa†                                              where  Γ(z)  = ∫ ∞0 dxxz−1e−x  is  Euler’s  Gamma  func-
+            ψ =∑ns=0        s   Asψ ˆAn−s is proved by induction              tion.  The desired equality then follows:
+overn, and e ˆAˆa†ψ = ˆa†eAψe ˆA readily follows.  Therefore                    ∫   ∞                                (        )k   ˆA2k =e− λ2
+                                                                                               2             ∞∑
+                                                                                                                  1
+   e ˆA|Ψ⟩ =e ˆAˆa†                                                                        √2π eixλ ˆA =          k!    −λ22                    2   ˆA2.
+                   ψ1... ˆa†ψN |∅⟩ = ˆa†eAψ1... ˆa†eAψN |∅⟩.    (A5)             −∞dxe− x2                  k=0
+Equation   (7)   and   Jacobi’s   formula  d                                                                                                    (A13)
+              ] allow straightforward computations of ma-dt log det(At)   =   Note that the HS transformation holds for a generic op-
+Tr[A−1t  dAtdt                                                                erator,  not  necessarily  hermitian.   Moreover,  (A13)  can
+trix elements of one- and two-body operators:                                 be written exactly as
+
+                                           d                                                      ∫   ∞
+        GΦΨµν   =  ⟨Φ|ˆa†µˆaν|Ψ⟩                                                        λ2                          2
+                      ⟨Φ|Ψ⟩      = limt→0 dt log⟨Φ|Ψt⟩           (A6)                  e 2   ˆA2  =             √2π  ei(x−x0)λ ˆA            (A14)
+                                                                                                    −∞dxe− (x−x0)2
+and                                                                           for  a  generic  complex  number x0  ∈ C.  The  same prop-
+ ⟨Φ|ˆa†µˆaνˆa†σˆaρ|Ψ⟩               d2                                        erty is shared by the coeﬃcientsJn, because the product
+       ⟨Φ|Ψ⟩          =   limt′,t→0dt′dt log⟨Φ|Ψt′,t⟩ +GΦΨµν GΦΨσρ            between  a  Gaussian  and  a  power  law  is  a  rapidly  de-
+                                                                   (A7)       caying  holomorphic  function.   This  additional  freedom
+                                                                              allows the introduction of the force bias and importance
+where  |Ψt⟩ = etˆa†µˆaν |Ψ⟩,  |Ψt′,t⟩ = etˆa†µˆaν +t′ˆa†σˆaρ|Ψ⟩.  The         sampling in AFQMC.
+resulting expressions are (5) and
+
+ ⟨Φ|ˆa†µˆaνˆa†σˆaρ|Ψ⟩                           (δνσ −GΦΨνσ     )  (A8)             Appendix  B:  Additional  algorithmic  details
+        ⟨Φ|Ψ⟩          =GΦΨµν GΦΨσρ  +GΦΨµρ
+respectively, and the latter readily implies (6).  To prove                             1.     Controlling  rare  event ﬂuctuations
+point  5,  let  us  ﬁrst  ﬁrst  observe  that  orthonormalizing                  With the constraints, the probability distributions and
+the  orbitals ui  requires  performing  an  invertible  trans-                the  variance  are  well  deﬁned  in  ph-AFQMC.  However,
+formationT , |u′l⟩ =∑Nk=1Tlk|uk⟩.  Therefore                                  the stochastic nature of the simulation does not preclude
+
+                                  N∑                                          rare events,  which  can  cause  large  ﬂuctuations.   To  cir-
+|Ψ′⟩ = ˆa†u′1... ˆa†u′N |∅⟩ =            T1i1ˆa†ui1...TNiN ˆa†uiN |∅⟩         cumvent the problem in a simulation of ﬁnite population,
+                               i1...iN =1                                     we apply a bound condition33  in the local energy:
+                                                                   (A9)                            ⏐⏐EL(Ψ) −              √
+where  the  indexes i1...iN  must  be  diﬀerent  from  each                                                     Eloc⏐⏐ ≤      C
+other,  due  to  the  canonical  anticommutation  relation                                                                   ∆τ ,                    (B1)
+a†ua†u  =  0,  and  thus  must  be  a  permutation  of  1...N.                where C  is  a  constant  determined  by  the  energy  units
+Therefore                                                                     of  the  system  (e.g.,  we  chose C  =  2  a.u.  for  molecules)
+|Ψ′⟩ = ∑       (−1)σT1σ(1)ˆa†ψ1...TNσ(N)ˆa†ψN |∅⟩ = det(T )|Ψ⟩.               and   Eloc  is  obtained  by  averaging the  local  energy  dur-
+         σ∈SN                                                                 ing  the  growth  phase.   If  the  local  energy  falls  outside
+                                                                 (A10)        the range (B1), it is capped at its minimum or maximum
+For example, in the mGS procedure, U  =U ′DV , where                          value.   In  addition,  the  walker  weights  and  force  biases
+D  is  diagonal  and V   is  upper  triangular,  the  prefactor               can  be  bounded: W (w)  ≤ Wmax  and               vγ  ≤ vmax.   (For) and vmax = 1
+det(T ) is given by det(D)72.                                                 example, we used Wmax = max(102, Nw10
+                                                                                                                                                   19
+
+for  molecular  systems  with  GTOs).  Walker  weights are                   one-particle Green’s function:(I        0         )
+rarely capped when the bounding scheme (B1) for the lo-
+cal energy is active.  Of all these precautions, the energy                                       GΦΨpσ,qσ =     0 GΦAΨA                        (B4)
+cap  is  the  most  eﬀective  in  controlling  weight  ﬂuctua-
+tions.  Although the precise values of the various bounds                    where the top-left (bottom-right) block denotes pairs of
+presented  in  this  Section  are  somewhat  empirical,  the                 inactive  (active)  orbitals.    A  simple  calculation  based
+procedure  has  a  well-deﬁned  behavior  as  ∆τ  →  0:  the                 on  (B4),  and  of  similar  properties  holding  for  the  two-
+bounds on Eloc and      vγ both approach ∞, hence they only                  particle Green’s function, shows that the matrix element
+aﬀect the Trotter error at ﬁnite ∆τ  but not the ﬁnal an-                    ⟨Φ| ˆH|Ψ⟩
+swer when ∆τ  is extrapolated to 0.                                            ⟨Φ|Ψ⟩    of  ˆH  is equal to
+
+                                                                                    ⟨Φ| ˆH|Ψ⟩
+  2.     Growth  estimator  of  the  ground-state  energy                            ⟨Φ|Ψ⟩    =  ⟨ΦA|H′A,0 +  ˆH′A,1 +  ˆH′A,2|ΨA⟩⟨ΦA|ΨA⟩                           (B5)
+                                                                             with
+  In  the  projection  in  Eq.  (9),  E0  is  the  exact  ground-               H′A,0 =H0 + 2∑          hpp +∑       4 (lγ)2 −∑2Kγpp,
+state energy.  In an actual calculation the unknown quan-                                        (  p∈I           γ              p∈I)∑
+tity  E0  must  be  replaced  with  a  tentative  estimate  or                   ˆH′A,1 = ∑       hpq +∑       4lγLγpq − 2Kγpq          ˆa†pσˆaqσ,
+trial  energy,  typically  ET   =    ⟨ΨT | ˆH|ΨT ⟩⟨ΨT |ΨT ⟩  .    Deviation  of           pq∈A              γ                        σ
+the  trial  energy  ET  from  the  exact  result  E0  will  cause                ˆH′A,2 = ∑        ∑LγprLγqs     ∑    ˆa†pσˆa†qτ ˆasτ ˆarσ,
+the  total  weight  of  walkers  (i.e.,  the  population  size)
+to,  on  the  average, increase  or  decrease  with  projection                           pqrs∈A    γ             στ
+time.  The average rate of growth of the walkers’ weight                                                                                        (B6)
+RΨ,x = log W [B(x−x)Ψ]                                                       where lγ =∑
+                   W [Ψ]        is                                                             p∈ILγpp, Kγpq =∑r∈ILγprLγrq.
+
+       EΨ,x [RΨ,x] =EΨ,x [logI(x,(         x; Ψ)] =
+
+                                          3                                             Appendix  C:  Statistical  data  analysis
+    =EΨ [Eloc(Ψ) − ET ] + O           ∆τ  2)  = E0 − ET ,       (B2)
+where the symbolEΨ,x stands for weighted average over                           A   ph-AFQMC   calculation   yields   a   collection   of
+current  walker  conﬁguration  Ψ  and  auxiliary  ﬁeld  x.                   weighted averages
+Eq.  (B2)  oﬀers  an  alternative  estimator  of  the  ground-                   wi =∑Wi,w , xi =∑                ∑Wi,w
+state energy, the so-called growth estimator, to be aver-                                 w                   w      wWi,w Eloc(Ψi,w)      (C1)
+aged over many steps n:                                                      of the ground-state energy, obtained at simulation times
+                                 ∑l     ∑                                    βi  = i∆τ.  The latter  are outcomes of random variables
+              E0 = ET  + log      ∑li=1   ∑wW (w)n+i+1  ,            (B3)    Xi  with  mean E[Xi] converging to the  ground-state en-
+                                     i=1     wW (w)n+i                       ergy in the largei limit.
+                                                                                These  random  variables  are  neither  independent  nor
+where l  is  an  integer  parameter  (typically  chosen  to  be              identically distributed,  as  sketched in Figure 11, so sta-
+O(10)) that allows accumulation of the growth ratio over                     tistical data analysis has to be performed with care.  Un-
+l  steps  to  minimize  ﬂuctuations.   (Note  that,  unlike  in              equilibrated data have to be eliminated from the sample,
+constrained-path calculations, where the growth estimate                     an  operation  that  often  can  be  done  visually.    Equili-
+is consistent with the mixed estimate72, the estimator in                    brated data are not statistically independent, since they
+Eq. (B3) often  does not  give as accurate an estimate  of                   are the outcomes of a Markov chain random walk.
+the  ground-state  energy  in  ph-AFQMC  because  of  the                       Standard procedures can be applied to characterize the
+cos projection.)  If the population control routine allows                   autocorrelation and provide a reliable estimate of the sta-
+the  total  number  of  walkers  to  ﬂuctuate,  we  typically                tistical error bar.  A way to assess the numberi∗ of blocks
+perform  a  relaxation  phase  with  the  trial  energy,  then               after which data are practically decorrelated is to arrange
+adjust the trial energy with the estimator (B3) in a sub-                    the data {xi,wi}N−1i=0   inNb  blocks of lengthL,
+sequent growth phase, before performing a ﬁnal measure-                                     (b+1)L−1∑               ∑(b+1)L−1
+ment phase.                                                                         w′b =              wi , x′b =    ∑(b+1)L−1i=bL   wixi       (C2)
+
+                                                                                              i=bL                      i=bL   wi
+                3.     Frozen-core  hamiltonian                              and  compute  the  weighted  average  and  variance  of  the
+                                                                             reblocked data,
+                                                                                       ∑Nb−1                       ∑Nb−1               X)2
+  It is easy to show that two wavefunctions Φ, Ψ comply-                        X =       b=0 w′bx′b       S2 =       b=0 w′b(x′b −             (C3)
+ing with the separability condition (53) have the following                                   v1    ,                      v1 − v2v1
+                                                                                                                                                                        20
+
+
+
+                                                                                                             unequilibrated  data                                                          equilibrated  data                                                          reblocked  data
+with vl  =∑Nb−1b=0    (w′b)l.  While  the  mean               X  is  indepen-                  -74.870
+dent of L, the  variance           S2  saturates towards an asymp-                                                                            standard  deviation  σE,L
+totic valueσ∗ asL increases.  Data reblocked withL suf-                                                                             0.20
+ﬁciently  large  are  thus  independent  and  identically  dis-                                -74.880
+                                                                                                                                    0.15
+tributed,  and  |µ −         X|  ≤         2√S
+                                          Nb−1  with  conﬁdence  level                                                              0.10
+95%.                                                                                           -74.890
+
+                                                                                                                                    0.05
+
+                                                                                               -74.900                              0.00
+                                                                                                                                          0                        50                    100                  150                  200
+                                                                                                                                                       L
+
+                                                                                               -74.910
+
+
+
+                                                                                               -74.920  0                              200                          400                          600                          800                        1000                      1200
+
+                                                                                                                                       i
+
+                                                                                        Figure  11.   (color  online)  Example  of  statistical  analysis  of
+                                                                                        AFQMC data.  After removal of the equilibration phase (ﬁrst
+                                                                                        200 samples), data are reblocked until convergence of the stan-
+                                                                                        dard deviation  is reached  (shown in  the inset,  and attained
+                                                                                        for L ≃ 125).
+
+
+
+
+
+
+
+
+
+
+  ∗  shiwei@wm.edu                                                                        17  M. Motta, D. M. Ceperley, G. K.-L. Chan, J. A. Gomez,
+  1  M. Born and R. Oppenheimer, Annalen der Physik 389,                                      E. Gull, S. Guo, C. A. Jim´enez-Hoyos, T. N. Lan, J. Li,
+     457 (1927).                                                                              F. Ma, A. J. Millis, N. V. Prokof’ev, U. Ray, G. E. Scuse-
+  2  A. Szabo and N. Ostlund,  Modern  Quantum  Chemistry:                                    ria, S. Sorella, E. M. Stoudenmire, Q. Sun, I. S. Tupitsyn,
+     Introduction   to   Advanced   Electronic   Structure   Theory,                          S.  R.  White,  D.  Zgid,   and  S.  Zhang  (Simons  Collabo-
+     Dover Books on Chemistry (Dover Publications, 1989).                                     ration on the Many-Electron Problem), Phys. Rev. X  7,
+  3  M. Troyer and U. J. Wiese, Phys. Rev. Lett. 94, 170201                                   031059 (2017).
+     (2005).                                                                              18  P. Reynolds, D. Ceperley, B. Alder,   and J. Lester, The
+  4  N. Schuch and F. Verstraete, Nat Phys 5, 732 (2009).                                     Journal of Chemical Physics 77, 5593 (1982).
+  5  R.  M.  Martin,  Electronic  Structure:    Basic  theory  and                        19  W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,   and  G.  Ra-
+     practical   methods   (Cambridge  University  Press,  Cam-                               jagopal, Reviews of Modern Physics 73, 33 (2001).
+     bridge, UK, 2004).                                                                   20  S. Zhang and H. Krakauer, Phys. Rev. Lett.  90, 136401
+  6  W. Kohn, Rev. Mod. Phys. 71, 1253 (1999).                                                (2003).
+  7  J. Paldus and X. Li, Advances in Chemical Physics 110,                               21  M. W. Schmidt, K. K. Baldridge, J. A. Boatz, S. T. El-
+     1 (1999).                                                                                bert,  M.  S.  Gordon,  J.  H.  Jensen,  S.  Koseki,  N.  Mat-
+  8  R. J. Bartlett and M. Musial, Reviews of Modern Physics                                  sunaga, K. A. Nguyen, S. Su, T. L. Windus, M. Dupuis,
+     79, 291 (2007).                                                                          and J. A. Montgomery, Journal of Computational Chem-
+  9  I.  Shavitt  and  R.  J.  Bartlett,  Many-Body  Methods  in                              istry 14, 1347 (1993).
+     Chemistry and Physics (Cambridge University Press, New                               22  M.   Valiev,    E.   Bylaska,    N.   Govind,    K.   Kowalski,
+     York, 2009).                                                                             T.  Straatsma,   H.  V.  Dam,   D.  Wang,   J.  Nieplocha,
+ 10  S. R. White, Physical Review Letters 69, 2863 (1992).                                    E. Apra, T. Windus,  and W. de Jong, Computer Physics
+ 11  S. R. White and R. L. Martin, The Journal of Chemical                                    Communications 181, 1477  (2010).
+     Physics 110, 4127 (1999).                                                            23  Q.  Sun,  T.  C.  Berkelbach,  N.  S.  Blunt,  G.  H.  Booth,
+ 12  G.  K.-L.  Chan  and  M.  Head-Gordon,  The  Journal  of                                 S. Guo, Z. Li, J. Liu, J. D. McClain, E. R. Sayfutyarova,
+     Chemical Physics 116, 4462 (2002).                                                       S. Sharma, S. Wouters,  and G. K.-L. Chan, Wiley Inter-
+ 13  R.  Olivares-Amaya,  W.  Hu,  N.  Nakatani,  S.  Sharma,                                 disciplinary Reviews:  Computational Molecular Science ,
+     J. Yang,   and G.  K.-L. Chan, The Journal  of  Chemical                                 n/a.
+     Physics 142, 034102 (2015).                                                          24  T. H. D. Jr., The Journal of Chemical Physics  90, 1007
+ 14  G.  K.-L.  Chan,  A.  Keselman,  N.  Nakatani,  Z.  Li,   and                            (1989), http://dx.doi.org/10.1063/1.456153.
+     S.  R.  White,  The  Journal  of  Chemical  Physics   145,                           25  D.    E.    Woon    and    T.    H.    D.    Jr.,    The    Jour-
+     014102 (2016).                                                                           nal     of     Chemical     Physics      99,     1914     (1993),
+ 15  G. H. Booth, A. J. W. Thom,  and A. Alavi, The Journal                                   http://dx.doi.org/10.1063/1.465306.
+     of Chemical Physics 131, 054106 (2009).                                              26  K.  A.  Peterson,  The  Journal  of  Chemical  Physics  119,
+ 16  G. H. Booth, A. Gruneis, G. Kresse,  and A. Alavi, Nature                                11099 (2003), http://dx.doi.org/10.1063/1.1622923.
+     493, 365 (2013).                                                                     27  K. A. Peterson, D. Figgen, E. Goll, H. Stoll,  and M. Dolg,
+                                                                                                                                                            21
+
+   The  Journal  of  Chemical  Physics   119,  11113  (2003),                      56  F.   Aquilante,   L.  De  Vico,   N.  Ferr,   G.   Ghigo,   P.-.
+   http://dx.doi.org/10.1063/1.1622924.                                               Malmqvist, P. Neogrdy, T. B. Pedersen, M. Pitok, M. Rei-
+28  D.  Feller,  The  Journal  of  Chemical  Physics  96,  6104                       her, B. O. Roos, L. Serrano-Andrs, M. Urban, V. Verya-
+   (1992), http://dx.doi.org/10.1063/1.462652.                                        zov,  and R. Lindh, Journal of Computational Chemistry
+29  T.  Helgaker,   W.  Klopper,   H.  Koch,     and  J.  Noga,                       31, 224 (2010).
+   The  Journal  of  Chemical  Physics   106,  9639   (1997),                      57  W.  Purwanto,  H.  Krakauer,  Y.  Virgus,   and  S.  Zhang,
+   http://dx.doi.org/10.1063/1.473863.                                                The  Journal  of  Chemical  Physics  135,  164105  (2011),
+30  M.  Suewattana,  W.  Purwanto,  S.  Zhang,  H.  Krakauer,                         http://dx.doi.org/10.1063/1.3654002.
+   and E. J. Walter, Phys. Rev. B 75, 245123 (2007).                               58  W.   Purwanto,   S.   Zhang,      and   H.   Krakauer,   The
+31  S.  Zhang,  H.  Krakauer,  W.  A.  Al-Saidi,    and  M.  Sue-                     Journal   of   Chemical   Physics    130,   094107   (2009),
+   wattana,  Computer  Physics  Communications  169,  394                             http://dx.doi.org/10.1063/1.3077920.
+   (2005),  proceedings  of  the  Europhysics  Conference  on                      59  W.   Purwanto,   W.   A.   Al-Saidi,   H.   Krakauer,     and
+   Computational Physics 2004CCP  2004Europhysics  Con-                               S. Zhang, The Journal of Chemical Physics 128, 114309
+   ference on Computational Physics 2004.                                             (2008), http://dx.doi.org/10.1063/1.2838983.
+32  H. Kwee, S. Zhang,   and H. Krakauer, Phys. Rev. Lett.                         60  H. Shi and S. Zhang, Phys. Rev. B 88, 125132 (2013).
+   100, 126404 (2008).                                                             61  R. Blankenbecler, D. J. Scalapino,  and R. L. Sugar, Phys.
+33  W. Purwanto, H. Krakauer,  and S. Zhang, Phys. Rev. B                             Rev. D 24, 2278 (1981).
+   80, 214116 (2009).                                                              62  G.  Sugiyama  and  S.  Koonin,  Annals  of  Physics  168,  1
+34  F. Ma, W. Purwanto, S. Zhang,  and H. Krakauer, Phys.                             (1986).
+   Rev. Lett. 114, 226401 (2015).                                                  63  S. Zhang, J. Carlson,   and J. E. Gubernatis, Phys. Rev.
+35  F.  Ma,  S.  Zhang,   and  H.  Krakauer,  Phys.  Rev.  B  95,                     Lett. 74, 3652 (1995).
+   165103 (2017).                                                                  64  S. B. Fahy and D. R. Hamann, Phys. Rev. Lett. 65, 3437
+36  G. C. Wick, Phys. Rev. 80, 268 (1950).                                            (1990).
+37  R. Balian and E. Brezin, Nuovo Cimento B 64, 37 (1969).                        65  S. Fahy and D. R. Hamann, Phys. Rev. B 43, 765 (1991).
+38  D. Thouless, Nuclear Physics 21, 225  (1960).                                  66  J. E. Hirsch, Phys. Rev. B 31, 4403 (1985).
+39  D. Thouless, Nuclear Physics 22, 78  (1961).                                   67  S.  Zhang  and  M.  H.  Kalos,  Phys.  Rev.  Lett.  67,  3074
+40  P. J. Reynolds, D. M. Ceperley, B. J. Alder,  and W. A. L.                        (1991).
+   Jr.,  The  Journal  of  Chemical  Physics  77,  5593  (1982),                   68  J.  B.  Anderson,  C.  A.  Traynor,   and  B.  M.  Boghosian,
+   http://dx.doi.org/10.1063/1.443766.                                                The   Journal   of   Chemical   Physics   95,   7418   (1991),
+41  W.  M.  C.  Foulkes,  L.  Mitas,  R.  J.  Needs,   and  G.  Ra-                   http://dx.doi.org/10.1063/1.461368.
+   jagopal, Rev. Mod. Phys. 73, 33 (2001).                                         69  J. P. F. LeBlanc, A. E. Antipov, F. Becca,  I. W. Bulik,
+42  N.  Trivedi  and  D.  M.  Ceperley,  Phys.  Rev.  B  40,  2737                    G. K.-L. Chan, C.-M. Chung, Y. Deng, M. Ferrero, T. M.
+   (1989).                                                                            Henderson,  C.  A.  Jim´enez-Hoyos,  E.  Kozik,  X.-W.  Liu,
+43  M. Calandra Buonaura and S. Sorella, Phys. Rev. B  57,                            A.  J.  Millis,  N.  V.  Prokof’ev,  M.  Qin,  G.  E.  Scuseria,
+   11446 (1998).                                                                      H.  Shi,  B.  V.  Svistunov,  L.  F.  Tocchio,  I.  S.  Tupitsyn,
+44  R. Feynman, A. Hibbs,  and D. Styer, Quantum Mechan-                              S. R. White, S. Zhang, B.-X. Zheng, Z. Zhu,  and E. Gull
+   ics  and  Path  Integrals,  Dover  Books  on  Physics  (Dover                      (Simons  Collaboration  on  the  Many-Electron  Problem),
+   Publications, 2010).                                                               Phys. Rev. X 5, 041041 (2015).
+45  E. Y. Loh, J. E. Gubernatis, R. T. Scalettar, S. R. White,                     70  J.  M.  Hammersley  and  K.  W.  Morton,  Journal  of  the
+   D. J. Scalapino,  and R. L. Sugar, Phys. Rev. B 41, 9301                           Royal  Statistical  Society.  Series  B  (Methodological)  16,
+   (1990).                                                                            23 (1954).
+46  K.  E.  Schmidt  and  M.  H.  Kalos,  in  Applications  of  the                71  M.    N.    Rosenbluth    and    A.    W.    Rosenbluth,    The
+   Monte   Carlo  Method   in  Statistical   Physics,  edited  by                     Journal     of     Chemical     Physics     23,     356     (1955),
+   K. Binder (Springer Verlag, Heidelberg, 1984) Chap. 4.                             http://dx.doi.org/10.1063/1.1741967.
+47  H.  Trotter,  Proceedings  of  the  American  Mathematical                     72  S. Zhang, J. Carlson,   and J. E. Gubernatis, Phys. Rev.
+   Society 10, 545 (1959).                                                            B 55, 7464 (1997).
+48  M.  Suzuki,  Progress  of  Theoretical  Physics   56,  1454                    73  S. Zhang, Phys. Rev. Lett. 83, 2777 (1999).
+   (1976).                                                                         74  W.  Purwanto  and  S.  Zhang,  Phys.  Rev.  E  70,  056702
+49  J. Hubbard, Phys. Rev. Lett. 3, 77 (1959).                                        (2004).
+50  R. L. Stratonovich, Soviet Physics Doklady 2, 416 (1958).                      75  M. Motta and S. Zhang, Journal of Chemical Theory and
+51  W.  A.  Al-Saidi,   S.  Zhang,     and  H.  Krakauer,  The                        Computation n/a, n/a (2017).
+   Journal   of   Chemical   Physics    124,   224101   (2006),                    76  J.  Sherman and W. J.  Morrison,  The Annals of Mathe-
+   http://dx.doi.org/10.1063/1.2200885.                                               matical Statistics , 620 (1949).
+52  S.  Zhang,  in  Emergent  Phenomena  in  Correlated  Mat-                      77  W. Press, Numerical Recipes 3rd Edition:  The Art of Sci-
+   ter:   Modeling  and  Simulation,  edited  by  E.  P.  E.  Koch                    entiﬁc  Computing  (Cambridge University Press, 2007).
+   and U. Schollw¨ock (Verlag des Forschungszentrum J¨ulich,                       78  M. Calandra, F. Becca,   and S. Sorella, Phys. Rev. Lett.
+   2013) Chap. 15.                                                                    81, 5185 (1998).
+53  M.  Motta,  D.  E.  Galli,  S.  Moroni,   and  E.  Vitali,  The                79  C.  J.  Umrigar,  M.  P.  Nightingale,    and  K.  J.  Runge,
+   Journal of Chemical Physics 140, 024107 (2014).                                    The   Journal   of   Chemical   Physics   99,   2865   (1993),
+54  N. H. F. Beebe and J. Linderberg, International Journal                           http://dx.doi.org/10.1063/1.465195.
+   of Quantum Chemistry 12, 683 (1977).                                            80  M.  Motta,  D.  E.  Galli,  S.  Moroni,   and  E.  Vitali,  The
+55  H.   Koch,   A.   S.   de   Meras,      and   T.   B.   Pedersen,                 Journal of Chemical Physics 140, 024107 (2014).
+   The  Journal  of  Chemical  Physics   118,  9481   (2003),                      81  E. Vitali,  H. Shi,  M. Qin,   and S. Zhang, Phys. Rev. B
+   http://dx.doi.org/10.1063/1.1578621.                                               94, 085140 (2016).
+                                                                                                                                                          22
+
+
+82  P. Rosenberg, H. Shi,  and S. Zhang, arXiv  (2017).                           96  M.  Musial  and  R. J.  Bartlett,  The Journal  of  Chemical
+83  M. Qin, H. Shi,   and S. Zhang, Phys. Rev. B 94, 235119                           Physics 122, 224102 (2005).
+   (2016).                                                                        97  F.  Ma,  S.  Zhang,    and  H.  Krakauer,  New  Journal  of
+84  W.  Purwanto,  S.  Zhang,     and  H.  Krakauer,  Journal                         Physics 15, 093017 (2013).
+   of  Chemical  Theory  and  Computation  9,  4825  (2013),                      98  V. E. Bondybey and J. H. English, Chemical Physics Let-
+   http://dx.doi.org/10.1021/ct4006486.                                               ters 94, 443 (1983).
+85  Y.  Virgus,  W.  Purwanto,  H.  Krakauer,   and  S.  Zhang,                   99  S. M. Casey and D. G. Leopold, The Journal of Physical
+   Phys. Rev. B 86, 241406 (2012).                                                    Chemistry 97, 816 (1993).
+86  J. Shee, S. Zhang, D. R. Reichman,   and R. A. Friesner,                     100  B. Simard, M.-A. Lebeault-Dorget, A. Marijnissen,   and
+   Journal of Chemical Theory and Computation  13, 2667                               J. J. ter Meulen, The Journal of Chemical Physics  108,
+   (2017).                                                                            9668 (1998).
+87  W.  A.  Al-Saidi,   S.  Zhang,     and  H.  Krakauer,  The                   101  D. Kraus, M. Lorenz,  and V. E. Bondybey, Phys. Chem.
+   Journal   of   Chemical   Physics    127,   144101   (2007),                       Comm 4, 44 (2001).
+   http://dx.doi.org/10.1063/1.2770707.                                          102  S. R. White, Phys. Rev. Lett. 69, 2863 (1992).
+88  W. A. Al-Saidi, H. Krakauer,   and S. Zhang, Phys. Rev.                      103  R. J. Bartlett  and M. Musia/suppressl, Rev. Mod. Phys.  79, 291
+   B 73, 075103 (2006).                                                               (2007).
+89  W.   Purwanto,   S.   Zhang,      and   H.   Krakauer,   The                 104  G.  Knizia  and  G.  K.-L.  Chan,  Phys.  Rev.  Lett.  109,
+   Journal   of   Chemical   Physics    142,   064302   (2015),                       186404 (2012).
+   http://dx.doi.org/10.1063/1.4906829.                                          105  Y. Kurashige, G. K.-L. Chan,   and T. Yanai, Nat Chem
+90  W.   Purwanto,   S.   Zhang,      and   H.   Krakauer,   The                      5, 660 (2013), article.
+   Journal   of   Chemical   Physics    144,   244306   (2016),                  106  G. H. Booth, A. Gruneis, G. Kresse,  and A. Alavi, Nature
+   http://dx.doi.org/10.1063/1.4954245.                                               493, 365 (2013).
+91  W.  A.  Al-Saidi,   H.  Krakauer,     and  S.  Zhang,  The                   107  J.  Yang,  W.  Hu,  D.  Usvyat,  D.  Matthews,  M.  Sch¨utz,
+   Journal   of   Chemical   Physics    125,   154110   (2006),                       and    G.    K.-L.    Chan,    Science    345,    640    (2014),
+   http://dx.doi.org/10.1063/1.2357917.                                               http://science.sciencemag.org/content/345/6197/640.full.pdf.
+92  B.-X. Zheng, C.-M. Chung, P. Corboz, G. Ehlers, R. M.                        108  K. P. Esler, J. Kim, D. M. Ceperley, W. Purwanto, E. J.
+   Noack, H. Shi, S. R. White, S. Zhang,  and G. K.-L. Chan,                          Walter,  H.  Krakauer,  S.  Zhang,  P.  R.  C.  Kent,  R.  G.
+   arXiv:1701.00054   (2017).                                                         Hennig,  C.  Umrigar,  M.  Bajdich,  J.  Koloren,  L.  Mitas,
+93  H. Shi, S. Chiesa,  and S. Zhang, Phys. Rev. A 92, 033603                         and A. Srinivasan, Journal of Physics:  Conference Series
+   (2015).                                                                            125, 012057 (2008).
+94  W. A. Al-Saidi, H. Krakauer,  and S. Zhang, The Journal                      109  M. Motta and S. Zhang, in preparation  (2017).
+   of Chemical Physics 126, 194105 (2007).                                       110  B.-X.  Zheng,  J.  S.  Kretchmer,  H.  Shi,  S.  Zhang,    and
+95  H.  Shi,  C.  A.  Jim´enez-Hoyos,  R.  Rodr´ıguez-Guzm´an,                        G. K.-L. Chan, Phys. Rev. B 95, 045103 (2017).
+   G. E. Scuseria,   and S. Zhang, Phys. Rev. B  89, 125129                      111  H. Shi and S. Zhang, Phys. Rev. B 95, 045144 (2017).
+   (2014).                                                                       112  H.  Nguyen,  H.  Shi,  J.  Xu,    and  S.  Zhang,  Computer
+                                                                                      Physics Communications 185, 3344  (2014).

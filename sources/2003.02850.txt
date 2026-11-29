@@ -1,0 +1,683 @@
+  Possible superconductivity with Bogoliubov Fermi surface in lightly doped Kagome
+                                                            U(1) spin liquid
+
+                                        Yi-Fan  Jiang,1, 2  Hong  Yao,3, 4, 5,∗  and  Fan  Yang6,†
+                 1School  of  Physical  Science  and  Technology,  ShanghaiTech  University,  Shanghai  201210,  China
+                                         2Stanford  Institute  for  Materials  and  Energy  Sciences,
+                 SLAC  National  Accelerator  Laboratory  and  Stanford  University,  Menlo  Park,  CA  94025,  USA
+                             3Institute  of  Advanced  Study,  Tsinghua  University,  Beijing  100084,  China
+          4State Key Laboratory of Low Dimensional Quantum Physics, Tsinghua University, Beijing 100084, China
+                          5Department  of  Physics,  Stanford  University,  Stanford,  California  94305,  USA
+                             6School  of  Physics,  Beijing  Institute  of  Technology,  Beijing  100081,  China
+                                                           (Dated:  October 8, 2021)
+
+                  Whether the doped t-J model on the Kagome lattice supports exotic superconductivity has not
+                been decisively answered.  In this paper, we propose a new class of variational states for this model
+                and perform large-scale variational Monte Carlo simulation on it.  The proposed variational states
+                are parameterized by the SU(2)-gauge-rotation angles, as the SU(2)-gauge structure hidden in the
+                Gutzwiller-projected mean-ﬁeld ansatz for the undoped model is broken upon doping.  These vari-
+                ational doped states smoothly connect to the previously studied U(1) π-ﬂux or 0-ﬂux states, and
+                energy minimization among them yields a chiral noncentrosymmetric nematic superconducting state
+                with 2 × 2-enlarged unit cell.  Moreover, this pair density wave state possesses a ﬁnite Fermi sur-
+                face for the Bogoliubov quasi particles.  We further study experimentally relevant properties of this
+                intriguing pairing state.
+
+
+  Introduction:  Quantum spin liquids (QSL) have at-                         scribed by the t-J model is not decisively known so far.
+tracted increasing interest in condensed matter physics in                   Nonetheless,  recent  DMRG  study  on  the  model  with
+the past decades [1–6].  They represent an exotic class of                   moderate doping on the 4-leg cylinder provided convinc-
+insulating states which cannot be adiabatically connected                    ing evidences of an insulating holon Wigner crystal[36].
+into a trivial band insulator.  Moreover, a QSL state can                    On the wider system, previous VMC investigation of this
+support fractionalized excitations with fractional braid-                    model  on  up  to  82× 9  lattice  in  certain  doping  range
+ing statistics.  One of the most intriguing aspects of QSL                   suggests that the π-ﬂux Dirac U(1) spin liquid[31] is un-
+lies in that doping a QSL might naturally lead to high                       stable against a 0-ﬂux state with a VBC ordering[37, 38].
+temperature  superconductivity[7–16]  or  a  topologically                   As theπ-ﬂux state has lower energy than the 0-ﬂux state
+ordered Fermi liquid state (FL∗)[17–19].                                     at half ﬁlling, it is obvious that the 0-ﬂux state obtained
+  One promising model exhibiting a QSL ground state                          by VMC at certain doping range cannot be continuously
+is  the  spin-1/2  Heisenberg  model  on  the  Kagome  lat-                  connected  to  the  undoped π-ﬂux  QSL  state[31].   It  is
+tice, which is probably realized by the spin-liquid candi-                   natural  to  ask  what  is  the  ground  state  for  the  lightly
+date material Herbertsmithite[3].  Numerous eﬀorts have                      doped  t-J  model  on  the  Kagome  lattice  assuming  that
+been devoted to study properties of this model for several                   the ground state of the undoped system is a U(1) Dirac
+decades.  Except for a few early results pointing toward                     QSL.
+the  valence  bond  solid  (VBS)  state[20–22],  dominating                     In this paper, we study the t-J model on the Kagome
+numerical  results  suggest  a  QSL  ground  state  for  this                lattice in the very low doping regime which is expected to
+model[23–35].   Particularly,  while  a  number  of  density-                smoothly connect with U(1) spin liquid at half-ﬁlling[31]
+matrix  renormalization  group  (DMRG)  simulations  on                      by  performing  VMC  simulations.     Our  study  is  in-
+wide cylinders have exhibited evidences of aZ2 QSL with                      spired by a crucial SU(2)-gauge structure[39–41] hidden
+exponentially  decaying  spin-spin  correlation[23–28],  re-                 in  the  projective  construction  at  half-ﬁlling:   two  dif-
+cent iDMRG simulation on inﬁnite cylinders[29], tensor-                      ferent  mean-ﬁeld  (MF)  ansatzs  related  by  an  arbitrary
+network  simulation  on  inﬁnite  system[30],  and  varia-                   local  SU(2)-gauge  rotation  actually  correspond  to  the
+tional  Monte  Carlo  (VMC)  studies[31–33]  suggest  that                   same physical spin state after the Gutzwiller-projection.
+the ground state is a gapless U(1) Dirac QSL with alge-                      Such gauge-redundancy leads to a many-to-one labeling
+braic correlation.  While further studies are still needed                   between the mean-ﬁeld ansatzs and the projected wave
+to reveal the precise nature of the ground state at half ﬁll-                function at half-ﬁlling[42].  At ﬁnite doping, the breaking
+ing, it is also desired to study what quantum state would                    of this gauge structure diﬀerentiates the many states re-
+be obtained when mobile charge carriers are introduced                       lated by the gauge-rotation, which form our variational
+into it by doping.  Especially, can exotic superconductiv-                   groups.  We choose the doped 0-ﬂux or π-ﬂux states as
+ity emerge upon doping the Kagome QSL state?                                 our  un-rotated  starting  points.   Energy  minimizations
+  The  nature  of  the  lightly  doped  Kagome  system  de-                  within both groups of variational states yield chiral non-
+                                                                                                                                                  2
+
+centrosymmetric  nematic  superconducting  states  with
+2× 2-enlarged  unit  cell  in  the  very  low  doping  regime,
+with  the  gauge-rotated π-ﬂux  state  smoothly  connect-
+ing to the undoped π-ﬂux QSL[31].  Remarkably, as the
+SU(2)-gauge rotation maintains the quasi-particle spec-
+trum, the obtained superconducting states possess ﬁnite
+Fermi  surface  (FS)  for  the  Bogoliubov  quasi-particles.
+The  physical  properties  of  these  pairing  states  are  in-
+triguing:  although they are superconducting states, they
+resemble those of the normal FL in many aspects.
+  Variational states: We study the standard t-J model                       FIG. 1.  (a) A schematic representation of the Kagome lattice.
+on the Kagome lattice illustrated in Fig. 1(a):                             (b) The 0-ﬂux state with χij  = 1 on each bond.  (c) The π-
+                                                                            ﬂux state with zero ﬂux through triangles andπ-ﬂux through
+H =−t∑         PG(c†iσcjσ +h.c.)PG +J∑(Si·Sj− 14ninj),                      hexagonals.  Dashed lines indicate the χ = −1 bonds.
+          ⟨ij⟩σ                               ⟨ij⟩
+                                                                   (1)      as the spin operator Si keeps invariant under this gauge
+where ciσ  annihilates an electron on site i with spin σ,                   transformation[40, 41].  However, this many-to-one label-
+Si  =   12c†iασαβciβ  denotes  the  spin  operator  and ni  =
+∑                                                                           ing is absent once the system is doped away from half ﬁll-
+   σc†iσciσ is the density operator. PG =∏i(1−ni↑ni↓) is                    ing.  Consequently, the many states related by the gauge
+the Gutzwiller-projection operator enforcing no-double-                     rotation  before  projection  can  represent  physical  states
+occupancy  constraint. ⟨ij⟩  represents  nearest-neighbor                   with  distinct  physical  properties  at  ﬁnite  doping.   One
+(NN) bonding.  Here we set J  = 1 as the energy scale.                      may naturally raise the following question:  what is the
+The parameter t and the doping concentration δ are set                      lowest-energy state among all those gauge-rotated π- or
+as tuning parameters spanning the phase diagram.                            0-ﬂux  states  for  the  system  with  very  low  doping?   To
+  To  smoothly  connect  with  the  previously  studied π-                  answer  this  question,  we  choose  the  local  SU(2)-gauge
+ﬂux state at half-ﬁlling[31] and to compare energy with                     rotation angles as variational parameters, from which we
+the zero-ﬂux state at ﬁnite doping[37, 38], we investigate                  construct  MF  Hamiltonian  to  generate  the  variational
+the Gutzwiller-projected MF states generated by the fol-                    physical states by projection, for energy minimization in
+lowing MF Hamiltonian,                                                      both ﬂux sectors.
+
+                 H0MF  = ∑       χijc†iσcjσ +h.c.,                 (2)         Our trial wave functions are generated by the following
+                           ⟨ij⟩σ                                            local  SU(2)-gauge-rotated  Bogoliubov-de  Genes  (BdG)
+where χij  =±1.  These states can be characterized by                       MF Hamiltonian,
+the ﬂuxes eiφ =∏                                                                                 [         ]     [χij     0   ]      [cj↑]
+                       plaquette sgn(χij) through triangle and                    HMF  =∑          c†i↑ ci↓  Wi                 W†j          .   (4)
+hexagon plaquettes of the Kagome lattice.  In this work,                                      ij                    0 −χji             c†j↓
+we  primarily  focus  on  two  types  of  ﬂuxes:   (1)  the  0-
+ﬂux states having zero ﬂux through all the triangles and                    Here the unrotated MF parameter χij  on the NN-bond
+hexagons shown in Fig. 1(b); (2) the π-ﬂux state having                     ⟨ij⟩  for  the π-  and  0-ﬂux  states  have  been  introduced
+π  ﬂux through the hexagons and zero ﬂux through the                        above.   We  set  the  on-site  term χii  to  a  uniform  value
+triangles as shown in Fig. 1(c).  At half ﬁlling, both ﬂux                  χii =χ0 as the chemical potential term.  The local SU(2)
+states  after  the  projection  are  QSL.  While  the  former               rotation matrixWi can be parameterized by the following
+has  a  large  spinon  FS,  the  latter  is  a  U(1)  Dirac  QSL.           three rotation angles αi,βi and γi as
+Previous VMC studies[31] showed that the π-ﬂux state                                             [ eiβi cosαi   eiγi sinαi         ]
+has the lowest energy among all studied states.                                           Wi =     −e−iγi sinαi e−iβi cosαi          .             (5)
+  The  key  point  lying  behind  the  present  work  is  the
+following SU(2)-gauge structure hidden in the projective                    Our   trial   wave   function PG|ΨMF{χ0,α,β,γ}⟩   now
+construction at half-ﬁlling[40, 41].  Let’s perform the fol-                depends    on    the    set    of    variational    parameters
+lowing local SU(2)-gauge transformation Wi  on the two                      {αi,βi,γi}i=1,···,N   and χ0.      Here |ΨMF{χ0,α,β,γ}⟩
+component spinor ψi = (ci↑,c†i↓)T ,                                         is the MF ground state of Eq.  (4).
+                        [ci↑]          [ci↑]                                   VMC    results:       We    adopt    standard    Monte
+                         c†    →Wi      c†    .                          (3)Carlo   approach   to   simulate   the   variational   states
+                          i↓              i↓                                PG|ΨMF{χ0,α,β,γ}⟩  on  the  Kagome  lattice  with  size
+At  half-ﬁlling,  any  two  MF  ansatzs  connected  by  this                3×L×L  and  periodic  boundary  condition,  where  the
+local SU(2)-gauge rotation label the same physical spin                     two adopted lattice sizes L = 8 and L = 12 lead to con-
+state after projected into the single-occupance subspace,                   sistent  results.   The  numerical  complexity  arising  from
+                                                                                                                                                     3
+
+                                                                                                       δ = 0.92% δ = 1.85% δ = 2.78%
+                                                                                             0-ﬂux   -0.96037(2)  -1.00873(3)  -1.05669(3)
+                                                                                             π-ﬂux   -0.97105(5)  -1.01197(2)  -1.05238(3)
+                                                                                   t=2     Z2 QSL  -0.97106(2)  -1.01196(4)  -1.05231(4)
+                                                                                            VBC-D  -0.96066(3)  -1.00921(2)  -1.05710(3)
+                                                                                             CDW    -0.9112(3)          /                 /
+                                                                                             0-ﬂux   -0.92894(3)  -0.94680(1)  -0.96408(2)
+                                                                                             π-ﬂux   -0.94347(2)  -0.95691(2)  -0.97010(4)
+                                                                                   t=1     Z2 QSL  -0.94348(3)  -0.95686(4)  -0.97010(3)
+                                                                                            VBC-D  -0.92933(2)  -0.94698(2)  -0.96442(2)
+                                                                                             CDW    -0.9104(4)          /                 /
+                                                                                             0-ﬂux   -0.91336(4)  -0.91565(3)  -0.91772(3)
+                                                                                             π-ﬂux   -0.92967(3)  -0.92939(2)  -0.92828(2)
+                                                                                   t=0.5   Z2 QSL  -0.92965(2)  -0.92936(3)  -0.92827(3)
+                                                                                            VBC-D  -0.91367(2)  -0.91588(3)  -0.91808(2)
+                                                                                             CDW    -0.9154(2)          /                 /
+FIG. 2. (a) phase diagram of the slightly doped t-J model on a
+8×8×3 lattice. The black circles in theπ-ﬂux sector represent                 TABLE I. Optimized energy of part of the candidates on the
+metallic phase without pairing.  (b) Nearly doubly degenerate                 model witht = 0.5 ∼ 2 andδ = 0.92% ∼ 2.78% on a 3×12×12
+small  FSs  of  the  slightly  doped π-ﬂux  state  located  around            lattice.  A complete table with more candidate ansatz can be
+the two folded Dirac points of undoped state.  (c) Folded FSs                 found in SM.
+of the doped 0-ﬂux state.
+
+                                                                              transformation does not change the quasi-particle spectra
+optimizing  a  large  number  of  variational  parameters  is                 [40, 41], but it only leads to enlargement of the unit cell.
+overcome by the stochastic reconﬁguration (SR) method                         As  a  result,  the  superconducting  states  generated  here
+[43].   We  further  reduce  the  number  of  SU(2)  rotation                 will have quasi-particle FSs simply folded from those of
+angles  by  restricting  the  parameters  in  the  super-cell                 the doped 0- or π-ﬂux states before the gauge rotation,
+with size 3×2×2.  We have checked that increasing the                         as  shown  in  Fig.  2(b)  and  (c).   Therefore,  we  have  ob-
+size of the super-cell does not lead to a lower optimized                     tained here singlet pairing states with ﬁnite Bogoliubov
+energy (See Supplemental material (SM) for detail).                           FS. Such SC states breaking translational symmetry with
+  Our main results are summarized in the phase diagram                        ﬁnite FS were pair-density-wave states[45–58].
+shown in Fig. 2(a), where we consider several t ranging                          The optimized gauge-rotation angles in the π-ﬂux sec-
+from  1/3  to  3  and  several  doping  levels  below  7%  on                 tor are complicated because all the{αi,βi,γi} within the
+the Kagome lattice with L = 8.  Starting from the un-                         super  cell  are  non-zero  and  non-uniform,  breaking  the
+doped π-ﬂux state,  the lowest-energy state stays in the                      TRS, the lattice-rotation, the inversion and the transla-
+π-ﬂux sector until beat by the optimized states in 0-ﬂux                      tional symmetries.  The pairing and hopping terms gen-
+sector at a ﬁnite doping concentration δc  depending on                       erated by the gauge rotations are generally complex and
+t.   For  small t∼  1/3,  the  gauge-rotated π-ﬂux  state  is                 are  of  the  same  order  of  magnitude,  which  suggests  a
+stable  until  the  doping  concentration  reaches δc∼  5%.                   typical inter-band pairing state.  More details of the op-
+While for larget, a smaller doping is enough to drive the                     timized  gauge-rotation  angles  and  the  resulting  gauge-
+system away from the π-ﬂux sector, consistent with pre-                       rotated MF Hamiltonian are provided in the SM. In spite
+vious VMC studies at J  = 0.4t [37, 38].  To explore the                      of the complicated pairing and hopping terms, the result-
+possible ﬁnite size eﬀect, we also studied the models on                      ing MF Hamiltonian exhibits ﬁnite Bogoliubov FS shown
+L = 12 lattice with 4 to 12 doped holes and ﬁnd that the                      in Fig. 2(b), which comprises two nearly doubly degen-
+gauge-rotatedπ-ﬂux state is still the lowest-energy state                     erate small pockets folded from those of the un-rotated
+for most of the cases at small doping region.                                 π-ﬂux state.
+                                                                                 At inﬁnitesimal doping, the gauge-rotatedπ-ﬂux state
+  The  physical  properties  of  the  gauge-rotated π-ﬂux                     is reasonably the lowest-energy VMC state due to the ﬁ-
+phase are mainly determined by the optimized SU(2) ro-                        nite energy diﬀerence between this state and other states
+tation  angles,  which  are  provided  in  the  SM[44].   Ex-                 presented  in  the  previous  VMC  study  of  the  undoped
+cept  for  the  two  parameter  points  in  the  small J  and                 case.   When  the  doping  concentration  becomes  larger,
+δ  region  of  the π-ﬂux  sector  (black  circles  in  Fig.  2),              besides the gauge-rotatedπ- or 0- ﬂux states, other com-
+we  ﬁnd  that  the  optimized  angle αi  for  both  ﬂux  sec-                 petitive states such as the holon Wigner crystal[36], the
+tors  are  neither  0  nor π.   Consequently,  the  non-zero                  doped Z2  QSL[34], various types of VBC states[37, 38],
+oﬀ-diagonal terms in the gauge-rotation matrices Wi de-                       and the uniform-pairing states[7, 59, 60] should also be
+ﬁned in Eq.  (5) bring about a singlet pairing termH∆ =[χijei(βi+γj) cosαi sinαj + (i ⇄j)]+h.c. inconsidered in the VMC calculations.  In Table I, we list
+−∑ijc†i↑c†j↓                                                                  the optimized energies for part of the lowest-energy states
+HMF .   Note  that  the  gauge  rotation  (3)  as  a  unitary                 we obtained on the L = 12 lattice, which suggests that
+                                                                                                                                                  4
+
+                                                                            pairing state is found to be very exotic.
+                                                                               On  one  hand,  the  breaking  of  U(1)-gauge  symmetry
+                                                                            leads to ﬁnite superﬂuid density as expected (see SM[44]
+                                                                            for details), which will result in detectable Meissner ef-
+                                                                            fect.   On  the  other  hand,  the  presence  of  the  full  FS
+                                                                            causes ﬁnite density of state (DOS) which, in combina-
+                                                                            tion with the singlet-pairing signature, makes this pairing
+                                                                            state look like a normal FL in the aspects of low lying
+                                                                            quasi-particle and spin excitations, as shown in Fig.  3 for
+                                                                            the gauge-rotated π-ﬂux state.  In the zero-temperature
+                                                                            dI/dV  curve for the STM spectrum shown in Fig.  3(a),
+                                                                            a ﬁnite zero-bias conductance appears caused by the ﬁ-
+                                                                            nite DOS, in comparison with the U-shaped curve for the
+                                                                            s-wave SC shown in the inset.  Fig.  3(b) shows that the
+                                                                            speciﬁc-heat Cv∝ T  at T → 0,  resembling the normal
+                                                                            FL. Fig.  3(c) illustrates that the relaxation rate 1/T1T
+                                                                            of  the  nuclear  magnetic  resonance  (NMR)  saturates  to
+                                                                            a ﬁnite value at T→ 0, obeying a Korringa-law-like be-
+FIG.  3.    Experiment-relevant  quantities  for  the  optimized            havior for the FL, diﬀerent from the 1/T1T→ 0 behavior
+gauge-rotated π-ﬂux  state.   (a) dI/dV  ∼ V   curve  for  the              for conventional fully-gapped (∝e−∆/T ) or nodal (∝T 3)
+STM. The inset is the dI/dV  curve for the model with uni-                  SC.  Fig.   3(d)  exhibits  that  the  NMR  Knight-shift K
+form  on-site  s-wave  (b)  the  speciﬁc  heat Cv  ∼ T .   (c)  the         saturates  to  a  ﬁnite  value  for T →  0,  independent  of
+NMR  relaxation  rate  1/T1T .   (d)  the  NMR  Knight-shift K              the orientation of the exerted magnetic ﬁeld, similarly to
+as  function  of T ,  three  colors  stand  for Kxx, Kyy  and Kzz           the  Pauli-susceptibility  behavior  for  standard  FL.  This
+respectively.  The optimal gauge-rotation angles are obtained               behavior  is  distinct  from  the K →  0  behavior  of  con-
+from parameter setting t = 0.5 and δ = 2.08%.
+                                                                            ventional singlet SC with full or nodal gap or the obvi-
+                                                                            ous  magnetic-ﬁeld-orientation-dependence  of K  for  the
+in the small doping region the gauge-rotatedπ-ﬂux state                     triplet SC. Although both the gauge-rotatedπ- or 0- ﬂux
+has  lower  energy  than  the  other  VMC  candidates.   We                 states exhibit BFS, the diﬀerent doping dependences of
+can see the doped Z2  QSL [34] provides similar energy                      the area enclosed by their FSs can be distinguished by
+as the gauge-rotatedπ-ﬂux state because after optimiza-                     the  ARPES,  which  can  also  lead  to  diﬀerent  behaviors
+tion such state actually ﬂows back to the U(1) Dirac spin                   such as the doping dependence ofCv/T .  Details of these
+liquid (π-ﬂux state) for all the cases we studied.  In the                  MF studies are provided in the SM[44].
+0-ﬂux  sector,  we  ﬁnd  that  the  D-type  VBC  state  has                    Discussion  and  Conclusion:   Note  that,  starting
+slightly lower energy than the gauge-rotated 0-ﬂux state.                   with  a  U(1)  QSL  at  half-ﬁlling,  we  have  only  consid-
+Another important candidate, the holon Wigner crystal,                      ered the gauge-rotation angles as variational parameters
+is mimicked by the CDW ansatz in the VMC calculation.                       and neglect the amplitude ﬂuctuation of χij  before the
+Restricted by the ﬁnite lattice size, we only consider the                  gauge rotation.  Such a treatment is reasonable only at
+four-hole  doped L  =  12  system  with  3× 6× 6  super-                    zero-doping limit.  For higher dopings, lower variational
+cell.  Though we observe the similar density distribution                   energy is generally expected if we include the variation
+as  the  Wigner  crystal,  the  VMC  energy  of  this  CDW                  of the amplitude of χij.  The band structure of such im-
+state is higher than the gauge-rotated π-ﬂux state.  We                     proved state can be strongly modiﬁed, i.e.  Hastings-type
+also  consider  the  uniform-pairing  states  with  both  the               VBC order can gap out the Dirac points[61].  We have
+extended s-wave and d-wave pairing parameters lived on                      brieﬂy investigated the fate of Hastings-type VBC in the
+the  nearest  and  second  nearest  neighbor  bonds,  which                 unrotatedπ ﬂux state, and found that it becomes visible
+also provide higher energies in the small doping region.                    when the doping concentration is larger than δc∼ 4%.
+A more complete comparison of all the competing states                      Therefore, close to the zero-doping limit, the Bogoliubov
+we  considered  on  the L  =  12  lattice  and  the  detailed               FS is more likely to survive.
+VMC realization of them are presented in the SM[44].                           Previous studies[63–67] have shown the survival of the
+  Singlet  pairing  with  ﬁnite  FS:  The  singlet  pair-                   FS under the Gutzwiller projection, although some other
+ing  with  Bogoliubov  FS  obtained  here  is  distinct  from               MF properties might be modiﬁed[68], such as the quasi-
+conventional  superconductors.    To  reveal  the  physical                 particle  weight.   Similar  phenomenon,  namely  the  sur-
+properties of this intriguing pairing state relevant to ex-                 vival  of  the  FS  under  Gutzwiller  projection,  is  also  di-
+periments,  we  shall  perform  MF  studies  below  toward                  rectly  observed  for  our  projected  gauge-rotated  states
+the zero- and ﬁnite-temperature behaviors of the system                     by numerically detecting the FS-jump in the occupation-
+represented by the optimized HMF .  Consequently, this                      number distribution of Bogoliubov quasiparticles in the
+                                                                                                                                                       5
+
+momentum space (see the SM for details[44]).  Another
+concern  about  the  stability  of  the  Bogoliubov  FS  ob-
+tained here under possible remnant interactions among                             ∗  yaohong@tsinghua.edu.cn
+the  Bogoliubov  quasi-particles  neglected  in  the  VMC                         †  yangfan   blg@bit.edu.cn
+treatment.   Indeed  the  FSs  shown  in  Fig.  2(b)  and  (c)                  [1]P.W. Anderson, Mater. Res. Bull.    8, 153 (1973).
+satisfy the relation εk =ε−k as the unitary SU(2)-gauge                         [2]Y. Zhou, K. Kanoda, and T.-K. Ng, Rev. Mod. Phys.    89,
+rotation  adopted  here  maintains  the  quasi-particle  en-                        025003 (2017).
+ergy, which will suﬀer from the Cooper instability under                        [3]M. R. Norman, Rev. Mod. Phys.    88, 041002 (2016).
+remnant interactions.  However, note that the two super-                        [4]P. A. Lee, N. Nagaosa, and X.-G. Wen, Rev. Mod. Phys.
+conducting states obtained here break both the TRS and                              78, 17 (2006).
+the  inversion  symmetry[44].   Without  the  protection  of                    [5]C. Broholm, R. J. Cava, S. A. Kivelson, D. G. Nocera,
+these  two  symmetries  [62],  the  relation εk  = ε−k  can-                        M.  R.  Norman,  and  T.  Senthil,  Science 367,  eaay0668
+                                                                                    (2020).
+not survive such perturbations as the further variations                        [6]L. Balents, Nature (London)    464, 199 (2010).
+of{χij, ∆ij} after the gauge rotation, which can always                         [7]P. W. Anderson, Science    235, 1196 (1987).
+exist for ﬁnite doping.  Consequently, the Bogoliubov FSs                       [8]S. A. Kivelson, D. S. Rokhsar, and J. P. Sethna, Phys.
+obtained here should be stable against weak remnant in-                             Rev. B 35, 8865 (1987).
+teractions among the quasi-particles.                                           [9]D. S. Rokhsar and S. A. Kivelson, Phys. Rev. Lett.     61,
+  Evidences of SC with Bogoliubov FS can also appear                                2376 (1988).
+                                                                               [10]R. B. Laughlin, Science      242, 525 (1988).
+in  other  contexts  such  as  the  FFLO  state  induced  in                   [11]X.  G.  Wen,  F.  Wilczek,  and  A.  Zee,  Phys.  Rev.  B
+the  magnetic  ﬁeld[69,  70],  the  cubic  system  with j  =                        39,11413 (1989).
+3/2 total-angular-momentum degree of freedom[71] and                           [12]X.-G.  Wen  and  P.  A.  Lee,  Phys.  Rev.  Lett.       76,  503
+some  iron-based  superconductors  with  spin-orbit  cou-                           (1996).
+pling  and  interband  pairing[72].   The  recently  synthe-                   [13]S. S. Lee, P. A. Lee, and T. Senthil, Phys. Rev. Lett.      98,
+sized YPtBi multi-band superconductor with strong spin-                             1 (2007).
+orbit-coupling[73, 74] might also exhibits Bogoliubov FS                       [14]E. Fradkin, S. A. Kivelson, and J. M. Tranquada, Rev.
+                                                                                    Mod. Phys. 87, 457 (2015).
+if it breaks the TRS[75]. While these systems host similar                     [15]H.-C. Jiang, arXiv:1912.06624 (2019).
+normal  FL-like  quasi-particle  excitations  as  here,  their                 [16]Y.-F. Jiang and H.-C. Jiang, arXiv:2002.04686 (2020).
+spin  excitations  have  diﬀerent  properties  from  those  of                 [17]T. Senthil, S. Sachdev, and M. Vojta, Phys. Rev. Lett.
+the singlet pairing state obtained here.  In summary, we                            90, 216403 (2003).
+propose a new way to obtain the Bogoliubov FS: doping                          [18]M.  Punk,  A.  Allais,  and  S.  Sachdev,  PNAS      112,  9552
+a U(1) QSL. The key point lies in that the local SU(2)-                             (2015).
+gauge rotation, which brings about SC to the doped QSL,                        [19]A. A. Patel,  D. Chowdhury,  A. Allais,  and S. Sachdev,
+                                                                                    Phys. Rev. B 93, 165139 (2016).
+will not alert the quasi-particle energy, which is diﬀerent                    [20]R.  R.  P.  Singh  and  D.  A.  Huse,  Phys.  Rev.  B       76,
+from doping a QSL with spinon FS [76].  Such mechanism                              180407(R) (2007).
+not  only  applies  to  the  doped  Kagome  U(1)  QSL,  but                    [21]R. R. P. Singh and D. A. Huse, Phys. Rev. B      77, 144415
+also applies to other doped U(1) QSL, which could be a                              (2008).
+promising way to obtain the new type of unconventional                         [22]G. Evenbly and G. Vidal, Phys. Rev. Lett.      104, 187203
+gapless SC in strongly-correlated electronic systems.                               (2010).
+                                                                               [23]H. C. Jiang, Z. Y. Weng, and D. N. Sheng, Phys. Rev.
+  Acknowledgment:  We  are  grateful  to  the  helpful  dis-                        Lett. 101, 117203 (2008).
+cussions  with  T.  Li,  Y.-M.  Lu,  Y.  Zhou,  W.-Q.  Chen,                   [24]S. Yan, D. Huse, and S. White, Science      332, 1173 (2011).
+Z.-C.  Gu  and  Z.-Y.  Weng.   This  work  is  supported  in                   [25]H. C. Jiang, Z. Wang, and L. Balents, Nature Physics      8,
+part  by  the  Department  of  Energy,  Oﬃce  of  Science,                          902 (2012).
+Basic  Energy  Sciences,  Materials  Sciences  and  Engi-                      [26]S.  Depenbrock,  I.  P.  McCulloch,  and  U.  Schollw¨ock,
+neering  Division,  under  Contract  DE-AC02-76SF00515                              Phys. Rev. Lett. 109, 067201 (2012).
+(YFJ), the NSFC Grants No.  11674025 (FY), 11825404                            [27]S.-S. Gong, W. Zhu, L. Balents, and D. N. Sheng, Phys.
+                                                                                    Rev. B 91, 075112 (2015).
+(HY), the MOSTC under Grant Nos.  2016YFA0301001                               [28]J.-W.  Mei,  J.-Y.  Chen,  H.  He,  and  X.-G.  Wen,  Phys.
+and  2018YFA0305604  (HY),  the  Strategic  Priority  Re-                           Rev. B, 95, 235107 (2017).
+search  Program  of  Chinese  Academy  of  Sciences  un-                       [29]Y.-C. He, M. P. Zaletel, M. Oshikawa, and F. Pollmann,
+der  Grant  No.    XDB28000000  (HY),  the  Beijing  Mu-                            Phys. Rev. X 7, 031020 (2017).
+nicipal  Science  &  Technology  Commission  under  grant                      [30]H. J. Liao, Z. Y. Xie, J. Chen, Z. Y. Liu, H. D. Xie, R.
+No.   Z181100004218001  (HY),  the  Beijing  Natural  Sci-                          Z. Huang, B. Normand, and T. Xiang, Phys. Rev. Lett.
+ence  Foundation  under  grant  No.   Z180010  (HY).  HY                            118, 137202 (2017).
+would  also  like  to  acknowledge  support  in  part  by  the                 [31]Y. Ran, M. Hermele, P. A. Lee, and X. G. Wen, Phys.
+                                                                                    Rev. Lett. 98, 117205 (2007).
+Gordon and Betty Moore Foundations EPiQS Initiative                            [32]Y.  Iqbal,  F.  Becca,  S.  Sorella,  and  D.  Poilblanc,  Phys.
+through Grant GBMF4302.  Parts of the computing for                                 Rev. B 87, 060405 (2013).
+this work was performed on the Sherlock cluster.                               [33]Y. Iqbal, D. Poilblanc, and F. Becca, Phys. Rev. B      89,
+                                                                                                                                                               6
+
+     020407 (2014).                                                                      Eisaki, S. Uchida, S. Sachdev, M. J. Lawler, E.-A. Kim,
+[34]T. Li, arXiv:1807.09463.                                                             J. C. Seamus Davis, and M. H. Hamidian, Science 364,
+[35]H.  J.  Changlani,  D.  Kochkov,  K.  Kumar,  B.  K.  Clark,                         976 (2019).
+     and E. Fradkin, Phys. Rev. Lett. 120, 117202 (2018).                          [55]S.-K. Jian, M. M. Scherer, and H. Yao, Phys. Rev. Re-
+[36]H.-C.  Jiang,  T.  Devereaux,  and  S.  A.  Kivelson,  Phys.                         search 2, 013034 (2020).
+     Rev. Lett. 119, 067002 (2017).                                                [56]Z. Han, S. A. Kivelson, and H. Yao, Phys. Rev. Lett. 125,
+[37]S.  Guertler  and  H.  Monien,  Phys.  Rev.  B      84,  174409                      167001 (2020).
+     (2011).                                                                       [57]K.  S.  Huang,  Z.  Han,  S.  A.  Kivelson,  and  H.  Yao,
+[38]S. Guertler and H. Monien, Phys. Rev. Lett.      111, 097204                         arXiv:2103.04984.
+     (2013).                                                                       [58]D. F. Agterberg, J. S. Davis, S. D. Edkins, E. Fradkin,
+[39]G.  Baskaran  and  P.  W.  Anderson,  Phys.  Rev.  B       37,                       D. J. Van Harlingen, S. A. Kivelson, P. A. Lee, L. Radz-
+     580(R) (1988).                                                                      ihovsky,  J.  M.  Tranquada,  and  Y.  Wang,  Annu.  Rev.
+[40]I.  Aﬄeck,  Z.  Zou,  T.  Hsu,  and  P.  W.  Anderson,  Phys.                        Condens. Matter Phys. 11, 231 (2020).
+     Rev. B 38, 745 (1988).                                                        [59]C. Gros, Phys. Rev. B      38, 931(1988).
+[41]E. Dagotto, E. Fradkin, and A. Moreo, Phys. Rev. B      38,                    [60]P. W. Anderson, M. Randeria, T. Rice, N. Trivedi, and
+     2926 (1988).                                                                        F. Zhang, J. Phys. Cond. Matter 16, R755 (2004).
+[42]X.-G. Wen, Phys. Rev. B      65, 165113 (2002).                                [61]M. B. Hastings, Phys. Rev. B      63, 014413 (2000).
+[43]S. Sorella, Phys. Rev. B      71, 241103(R) (2005).                            [62]M. Barkeshli, H. Yao, and S. A. Kivelson, Phys. Rev. B
+[44]See the Supplementary Material at http:      ˙...... for the for-                    87, 140402(R) (2013).
+     mula of the SU(2)-gauge rotated mean-ﬁeld Hamiltonian;                        [63]A. Paramekanti, M. Randeria and N. Trivedi, Phys. Rev.
+     the realization and optimized energy of the holon Wigner                            Lett. 87, 217002 (2001).
+     crystal, the dopedZ2 QSL, various types of VBC states,                        [64]A. Paramekanti, M. Randeria and N. Trivedi, Phys. Rev.
+     and the uniform-pairing states; the optimized results of                            B 70, 054504 (2004).
+     the  SU(2)-gauge-rotation  angles  for  the  doped π-  or  0-                 [65]S. Yunoki, Phys. Rev. B      72, 092505 (2005).
+     ﬂux states; the formula for the calculations of the STM,                      [66]C. P. Nave, D. A. Ivanov, and P. A. Lee, Phys. Rev. B
+     the speciﬁc heat, the Knight-shift, the NMR relaxation                              73, 104502 (2006).
+     rate, the zero- and ﬁnite-temperature superﬂuid density.                      [67]H.-Y. Yang, F. Yang, Y.-J. Jiang, and T. Li, Journal of
+[45]E.  Berg,  E.  Fradkin,  E.-A.  Kim,  S.  A.  Kivelson,  V.                          Physics:  Condensed Matter, 19 (2007).
+     Oganesyan,  J.  M.  Tranquada,  and  S.  C.  Zhang,  Phys.                    [68]F. Ferrari and F. Becca, Phys. Rev. X      9, 031026 (2019).
+     Rev. Lett. 99, 127003 (2007).                                                 [69]P. Fulde and R. A. Ferrell, Phys. Rev.      135, A550 (1964).
+[46]D. F. Agterberg and H. Tsunetsugu, Nature Physics      4,                      [70]A. I. Larkin and Y. N. Ovchinnikov, Zh. Eksp. Teor. Fiz.
+     639 (2008).                                                                         47, 1136 (1964).
+[47]E. Berg, E. Fradkin and S. A. Kivelson, Nature Physics                         [71]D. F. Agterberg, P. M. R. Brydon and C. Timm, Phys.
+     5, 830 (2009).                                                                      Rev. Lett. 118, 127001 (2017).
+[48]E.  Berg,  E.  Fradkin,  S.  A.  Kivelson,  and  J.  M.  Tran-                 [72]C. Setty, S. Bhattacharyya, Y. Cao, A. Kreisel and P. J.
+     quada, New J. Phys. 11, 115004 (2009).                                              Hirschfeld, Nat. Comm. 11, 523 (2020).
+[49]E. Berg, E. Fradkin, and S. A. Kivelson, Phys. Rev. Lett.                      [73]P. M. R. Brydon,  L. M. Wang,  M. Weinert,  and D. F.
+     105, 146403 (2010).                                                                 Agterberg, Phys. Rev. Lett. 116, 177001 (2016).
+[50]A.  Jaefari  and  E.  Fradkin,  Phys.  Rev.  B       85,  035104               [74]H.  Kim,  K.  Wang,  Y.  Nakajima,  R  Hu,  S.  Ziemak,  P.
+     (2012).                                                                             Syers,  L  Wang,  H.  Hodovanets,  J.  D.  Denlinger,  P.  M.
+[51]P. A. Lee, Phys. Rev. X      4, 031017 (2014).                                       R. Brydon, D. F. Agterberg, M. A. Tanatar, R. Prozorov
+[52]M.  H.  Hamidian,  S.  D.  Edkins,  S.  H.  Joo,  A.  Kostin,                        and J. Paglione, Science Advances 4, 4 (2018).
+     H.  Eisaki,  S.  Uchida,  M.  J.  Lawler,  E.-A.  Kim,  A.  P.                [75]C. Timm, A. P. Schnyder, D. F. Agterberg and P. M. R.
+     Mackenzie,  K.  Fujita,  J.  Lee  and  J.  C.  Seamus  Davis,                       Brydon, Phys. Rev. B 96, 094526 (2017).
+     Nature 532, 343 (2016).                                                       [76]X.  Y.  Xu,  K.  T.  Law,  and  Patrick  A.  Lee,  Phys.  Rev.
+[53]W. Ruan, X. Li, C. Hu, Z. Hao, H. Li, P. Cai, X. Zhou,                               Lett. 122, 167001 (2019).
+     D.-H. Lee and Y. Wang, Nature Physics 14, 1178 (2018).
+[54]S. D. Edkins, A. Kostin, K. Fujita, A. P. Mackenzie, H.
+
+
+
+
+
+
+                                                          SUPPLEMENT MATERIAL
+
+
+                                                                Rotated Hamiltonian
+
+
+   After SU(2) rotation{Wi} deﬁned in main text, the new Hamiltonian still has the compact form
+
+                                                                    [        ][χ     ∆       ][c↑]
+                                                         HMF  =       c†↑ c↓     ∆† −χT          c†   ,                                                          (A1)
+                                                                                                   ↓
+                                                                                                                                                         7
+
+                                   δ = 0.92%                                    δ = 1.85%                                    δ = 2.78%
+                      t=0.5            t=1             t=2         t=0.5            t=1             t=2         t=0.5            t=1             t=2
+ 0-ﬂux + rot.      -0.91336(4)  -0.92894(3)  -0.96037(2)        -0.91565(3)  -0.94680(1)  -1.00873(3)        -0.91772(3)  -0.96408(2)  -1.05669(3)
+ π-ﬂux + rot.      -0.92967(3)  -0.94347(2)  -0.97105(5)        -0.92939(2)  -0.95691(2)  -1.01197(2)        -0.92828(2)  -0.97010(4)  -1.05238(3)
+ Z2 QSL            -0.92965(2)  -0.94348(3)  -0.97106(2)        -0.92936(3)  -0.95686(4)  -1.01196(4)        -0.92827(3)  -0.97010(3)  -1.05231(4)
+ VBC-D             -0.91367(2)  -0.92933(2)  -0.96066(3)        -0.91588(3)  -0.94698(2)  -1.00921(2)        -0.91808(2)  -0.96442(2)  -1.05710(3)
+ 0-ﬂux+CDW          -0.8968(7)   -0.8949(5)   -0.8951(6)              /                 /                 /        /                 /                 /
+ π-ﬂux+CDW          -0.9154(2)   -0.9104(4)   -0.9112(3)              /                 /                 /        /                 /                 /
+ 0-ﬂux+SC          -0.90851(2)  -0.92397(2)  -0.95549(3)         -0.9103(1)   -0.9411(2)   -1.0038(1)         -0.9125(1)   -0.9596(1)   -1.0519(4)
+ π-ﬂux+SC          -0.90671(3)  -0.90752(5)  -0.9078(1)          -0.8891(2)   -0.8937(1)   -1.0003(5)         -0.9130(3)   -0.9574(1)   -1.0492(1)
+
+TABLE  A1.   The  optimized  energy  of  several  candidate  states  of  Kagome  t-J  model  obtained  on  3 × 12 × 12  lattice  with
+diﬀerent doping concentrationδ.  The ﬁrst two lines are the energy of 0- andπ-ﬂux states supplemental by an additionalSU(2)
+rotations. Z2 in the third line stands for doped Z2 QSL ansatz.  VBC-D means the doped D-type VBC. CDW stands for our
+ansatz Eq. (A7) which mimics the holon Wigner crystal state.  SC in the last two column means the general superconducting
+states with pairing up to next nearest neighbor bond.
+
+
+where c↑  ={c1↑,c2↑,...,cN↑}T  and  the  matrix  elements  of χ  and  ∆  regarding  the i  and j  sites  now  take  more
+complicated forms:
+       (              χ0 cos 2αi              χij(sinαi sinαjei(γi−γj)− cosαi cosαje−i(βi−βj))                                                 )
+          χij(sinαi sinαje−i(γi−γj)− cosαi cosαjei(βi−βj))              χ0 cos 2αj                                                                ,  (A2)
+
+
+and
+      (           χ0e−i(βi−γi) sin 2αi       −χij(sinαi cosαjei(γi−βj) + cosαi sinαjei(γj−βi))                                                  )
+         −χij(sinαi cosαjei(γi−βj) + cosαi sinαjei(γj−βi))           χ0e−i(βj−γj) sin 2αj                                                          .(A3)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. A1.  (a) site labels of the enlarged 12-site unit cell.  (b) The illustration of Z2 ansatz for dopedZ2 QSL, the color of bond
+and sites are explained in the text.  (c) The illustration of the D-type VBC ansatz.
+
+
+
+
+
+                                                     Comparing with other candidates
+
+   Doped     Z2  QSL:      At  zero  doping  limit,  the Z2  QSL  is  known  to  be  one  of  the  most  competitive  ground-state
+candidate of the Kagome Heisenberg model.  In lightly doped region, it is therefore important to check whether the
+Z2  QSL  ansatz  can  become  the  lowest-energy  state  of  the  corresponding  t-J  model.   To  answer  this  question,  we
+investigate the optimized state of the extended Z2 ansatz via VMC and compare the energy with the results of our
+U(1) QSL ansatz.  We start from the original undoped Z2 ansatz suggested in Ref.[34], which is deﬁned as
+                                                                        [          ]     [cj↑]
+                                                        HMF  =∑           c†i↑ ci↓   Uij   c†    .                                                            (A4)
+                                                                     ij                     j↓
+                                                                                                                                                8
+                 [χij    ∆ij   ]
+where Uij  =       ∆†             is  a  2× 2  matrix  with  matrix  elements χij  and  ∆ij  representing  hopping  and  pairing
+                     ij −χji
+parameters for the ansatz.  We used the same form of Uij  deﬁned in Ref.[34], which are illustrated in Fig. A1(b) as
+                {                                           {                                            {
+        Uii =     µτ3           gray sites                    τ3           black bonds                      η⃗nφ3·⃗τ    blue bonds
+                  µ⃗nφ1·⃗τ    navy sites, Uij =−sij           ⃗nφ2·⃗τ    red bonds  , Uij =−νij             η⃗nφ4·⃗τ    green bonds.    (A5)
+
+Here, ⃗τ  = (τ1,τ2,τ3) are the Pauli matrixes, ⃗nφ = (sin(φ), 0, cos(φ)). µ and η are two real number. sij =±1 on the
+solid(dashed) NN bonds and νij  =±1 on the solid(dashed) NNN bonds in Fig. A1(b).  This Z2 ansatz also has the
+SU(2)-gauge structure in the projective construction at half ﬁlling.  To make a fair comparison with the U(1) case,
+we similarily treat this local gauge-rotation as an additional set of order parameters and the extended Z2 ansatz now
+becomes to                                                                              [cj↑]
+                                                                [         ]
+                                                 HMF  =∑         c†i↑ ci↓   WiUijW†j      c†   ,                                                       (A6)
+                                                             ij                            j↓
+
+where Wi  is  the  local  gauge-transformation  deﬁned  in  the  Eq.(3)  in  the  main  text.   The  optimized  energy  of  the
+extended Z2 ansatz on the L = 12 lattice is listed in Table A1, where we can see that its energy is the same as that
+of the π-ﬂux state within statistic error for all the cases we tried.  The reason of this can be explained by looking at
+the optimized variational parameters of theZ2 ansatz.  In all the lightly doped cases we studied, the optimized values
+of the U(1)-symmetry-breaking variational parameters φ1∼ φ4  and η converge to vanishing values < 10−3.  Within
+the convergence accuracy of these variational parameters determined by the statistic error of the energy calculation,
+these variational parameters can be viewed as zero, indicating that the state actually reduces to the doped U(1)π-ﬂux
+state.  Note that these nearly vanishing values make the convergence of the doped Z2  QSL slower than that of the
+π-ﬂux state, for most of the cases more iterations of the SR method is required for the doped Z2 QSL to obtain the
+equally converged energy.
+  Holon    Wigner    crystal:  One of the important competitive ground state candidate of the doped QSL on the Kagome
+lattice is the holon Wigner crystal reported in the previous DMRG study[36].  On the long cylinder, DMRG study
+ﬁnds an insulating charge density wave with one doped hole per enlarged unit cell.  Though the lattice geometry and
+boundary condition in the DMRG study is diﬀerent from our VMC study, the key features of the density proﬁle of
+holon  Wigner  crystal  can  be  mimic  by  the  VMC  ansatz  with  the  enlarged  super-cell  and  site  dependent  chemical
+potentials, which leads to the mean ﬁeld Hamiltonian
+
+                                                HMF  = ∑        χijc†iσcjσ +h.c.−∑µini,                                                     (A7)
+                                                          ⟨ij⟩σ                         i
+where µi is the site-dependent chemical potential and χij  is the hopping parameter.  To ensure the number of holes
+in each enlarged unit cell are exactly one, we select the size of enlarged super-cell such that the number of the unit
+cell equals to the number of doped holes.  For example, we can divide the lattice into four 3× 6× 6 super-cells for
+a L = 12 system with 4 doped holes and treat the hopping parameters and 108 chemical potentials µi as variational
+parameters in VMC calculation.  Since both spin and SC correlation functions in the Wigner crystal are short-range,
+here we do not introduce any other spin and SC order parameter into the ansatz.
+  The optimization is applied by the following two steps.  First, we ﬁx the hopping χij  =±1 of the correspinding
+0- or π-ﬂux state and consider only µi as variational parameters.  At this step, we ﬁnd the hole quickly localized on
+a single site of the supercell and density proﬁle becomes similar to the one obtained in the DMRG study.  Then we
+relax the hole by including the hopping parameters χij  around the hole as additional variational parameters.  The
+optimized energy will slightly decrease during this precedure but no remarkable changes is observed in density proﬁles
+for both 0-ﬂux and π-ﬂux state.  The ﬁnal energy of this CDW ansatz is listed in Table A1, where we can see that
+energy of this simpliﬁed ansatz is higher than the gauge-rotated π-ﬂux state.
+  Valence    bond    crystal:    Previous  study  focusing  on  slightly  larger  doping  concentration[37,38]  reported  that  the
+valence bond crystal with zero ﬂux has the lowest energy.  To compare the energy of VBC candidate state with the
+one obtained from newπ-ﬂux state, we check the optimized energy of the improved Hasting type VBC, D-type VBC,
+in the small doping region.  The ansatz of the D-type VBC can be written as
+                                                      HMF  = ∑         χijc†iσcjσ +h.c.,                                                              (A8)
+                                                                 ⟨ij⟩σ
+here theχij isχ1 on the blue bond in Fig. A1(c), χ2 on the red dashed bond and 1 on all the rest bond.  As listed in
+Table A2, we ﬁnd that the optimized χ1 and χ2 at light doping is nearly one for all the cases we studied.
+                                                                                                                                                    9
+
+                                                   δ = 0.92%            δ = 1.85%           δ = 2.78%
+                                              t=0.5   t=1    t=2     t=0.5  t=1  t=2     t=0.5  t=1  t=2
+                                          χ1  1.006  1.008  1.006     1.02   1.02  1.02   1.03   1.03  1.03
+                                          χ2  0.995  0.994  0.996     0.99   0.99  0.97   0.96   0.96  0.96
+
+                 TABLE A2.  The optimized χij  for the D-type VBC of a series of systems on 3 × 12 × 12 lattice.
+
+
+  Uniform     pairing   states:    Here we study more conventional Gutzwiller-projected BCS-MF states with uniform NN-
+bond pairings grown on top of the doped 0- andπ- ﬂux states.  For singlet pairing, the general variational Hamiltonian
+can be written as
+                                                                 [         ][χij    ∆ij    ][cj↑]
+                                                 HMF  =∑          c†i↑ ci↓    ∆†               c†                                               (A9)
+                                                             ij                  ij −χji        j↓
+
+where χij  on  each  bonds  follow  the  pattern  shown  in  Fig.   1(b)  or  (c),  onsite χii  = µ  is  the  chemical  potential
+adjusting the average electron number.  Pairing ∆ij = ∆rs + ∆rde2iθij  are non-zero only on the nearest neighbor (NN)
+and next rest neighbor (NNN) bond.  Here r stands for the NN and NNN bond, ∆rs  represents the extended s-wave
+pairing and ∆rd  is the strength of the d-wave pairing with θij  denoting the azimuth of rj− ri  which can be 0, π/3
+and 2π/3 depending on the directions of the bonds.  We ignore the onsite s-wave pairing as it will be projected out
+after Gutzwiller projection.  We then treat all the ∆ as complex numbers to include relative phases between pairing
+channels and take{∆NNs  , ∆NNd  , ∆NNNs   , ∆NNNd   ,µ} as variational parameter to calculate the optimized energy of 0
+and π-sector.  In TABLE A1, we compare their energy, labeled by 0-ﬂux+SC and π-ﬂux+SC respectively, with the
+energy of other canditate.  For small doping concentrationδ≤ 2.16%, the energy obtained from thes-wave andd-wave
+pairing state are all higher than the lowest energy of the non-trivial SC state in the main text.  Similar result is also
+found on the L = 8 lattice.
+
+
+                                                               Optimized angles
+
+  As listed in Table A3, we select several typical optimized angles obtained from diﬀerent points of the phase diagram:
+π-ﬂux state at t = 1 and δ = 1.04% (left panel); π-ﬂux state at t = 0.5 and δ = 2.08% (middle panel); 0-ﬂux state at
+t = 1 andδ = 2.08% (right panel).  The left panel is an example of metal phase in π-ﬂux sector consists of nearly zero
+α angles and non-zeroβ angle as phases of the new hopping terms.  Theγ term in this case is negligible because of the
+vanishing oﬀ-diagonal term.  The middle panel shows a superconducting state in the π-ﬂux sector.  The right panel
+exhibits the optimized angle obtained in the 0-ﬂux sector with vanishing γ and uniform non-zero α angles indicating
+the superconducting nature of this phase.
+
+                        i     α    β    γ                    i     α    β    γ                    i     α    β    γ
+                        1  -0.008  2.027  -1.815             1  -1.085  -2.811  2.193             1  -1.158  -0.443  0.0000
+                        2  0.007   2.839   0.895             2   2.319   0.755  -0.764            2  -1.143  -0.629  -0.0002
+                        3  -0.008  1.338  -1.443             3  -0.905  1.293   2.015             3  -1.141  1.407  -0.0001
+                        4  0.008  -2.561  0.443              4  -0.670  -3.111  2.648             4  -1.160  -0.573  -0.0001
+                        5  0.008   2.453   0.897             5  -2.321  0.120   2.388             5  -1.141  -0.534  -0.0002
+                        6  0.007   0.341  -3.140             6   0.429   2.727  -3.138            6  -1.146  0.529   0.0000
+                        7  0.007   1.021   2.041             7  -0.808  -3.036  1.801             7  -1.159  -0.346  0.0001
+                        8  -0.008  0.642  -0.756             8  -0.531  -2.896  1.460             8  -1.145  -1.808  0.0002
+                        9  0.008   0.646   1.693             9  -2.252  1.958   2.018             9  -1.137  -0.979  0.0002
+                       10  0.008   1.235   2.736            10   0.421  -1.857  -2.300           10  -1.163  -0.542  0.0003
+                       11  -0.008  -3.078  -0.757           11  -2.602  0.666   1.477            11  -1.150  -0.240  0.0002
+                       12  -0.007  0.247   3.141            12   2.745   2.222   0.000           12  -1.149  1.810   0.0000
+
+TABLE A3.  Optimized rotation angles obtained from diﬀerent points in the phase diagram of L = 8 lattice.  From left to right:
+π-ﬂux state at t = 1 and δ = 1.04%; π-ﬂux state at t = 0.5 and δ = 2.08%; 0-ﬂux state at t = 1 and δ = 2.08%.
+
+  Because the optimized angle generally break lattice-rotation, inversion and translational symmetry, the SC breaking
+translational symmetry are expected.  As an concrete example, we measure the pairing order parameter of the π-ﬂux
+state at t = 0.5 and δ = 2.08%, e.g., singlet SC order on the translational related bonds (1, 2), (4, 5), (7, 8),(10, 11)
+illustrated in Fig. A1 are 0.017 + 0.199i, 0.166 + 0.144i,−0.017 + 0.214i and−0.178 + 0.034i respectively.  We also
+                                                                                                                                                 10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. A2.  Superﬂuid density of the SU(2)-gauge rotated π-ﬂux state for (a) zero- and (b) ﬁnite- temperatures.  The Superﬂuid
+density ρs is obtained from the slope of induced current js(A) = −ρsA.  The same parameter set as the one in Fig.  3 of main
+text is used.
+
+
+measure the density proﬁle of the same model which breaks the translational symmetry, e.g., the projected charge
+density on sites 1, 4, 7 and 11 are 0.933, 0.960, 0.950 and 0.976 respectively.
+
+
+                                                     Experiment-related quantities
+
+  Here we study the experiment-related properties of optimized HMF  with full FS. We perform the MF studies on
+the models at both zero and ﬁnite temperature with 200× 200 12-site unit cells.  In the π-ﬂux sector, the optimized
+angles shown in the middle panel of Table A3 are used as a representative point.  The speciﬁc heat of the system is
+given by
+                                                                      ∑
+                                                         Cv =   12N       Ekndf(Ekn)dT                                                                   (A10)
+                                                                      kn
+where f  is  the  Fermi  distribution,  N  denotes  the  total  number  of  lattice  site. Ekn  is  the  energy  of  the  rotated
+Hamiltonian HMF  where k and n label momentum and index of eigenvalues respectively.
+  The STM spectrum can be written as
+                                                    ρµ(ω) =  1                |⟨kµ| kn⟩|2
+                                                                N Im∑kn     ω−Ekn−i0+,                                                        (A11)
+
+where µ labels the original band index of the model.  In practice, the 0+ is replaced by the small interval ∆ω.
+  The Knight shift is proportional to the spin susceptibility χss, which gives
+                                          Kss∝− 1         ∑    |⟨km|Ss|kn⟩|2 f(Ekm)−f(Ekn)
+                                                      N  kmn                          Ekm−Ekn                                                  (A12)
+
+where Ss is the matrix of s component of the spin operator in the Nambu space.
+  The NMR spin-relaxation rate reads
+                            1                ∑
+                          T1T ∝−  1N2              A(k′− k)|⟨km|Ss|k′n⟩|2 ∂f(E)∂E |E=Ekmδ(Ekm−Ek′n).                       (A13)
+                                           kk′mns
+Here for simplicity we set the geometrical structure factor A(q) to 1 and replace the delta function by a Lorentzian,
+δ(E)→         Γπ(E2+Γ2).  Due to the heavy computational cost of relaxation rate we reduce the lattice size from 200× 200
+to 100× 100 and increase the temperature interval in this calculation.
+  The  current  operator ji  at  site i  is  deﬁned  as ji  = ∂HkMF (A)∂A     ,  where HkMF (A)  = ∑ijei ∫ ji A·dlhijc†icj  is  obtained
+from the kinetic part of the rotated Hamiltonian HkMF  =∑ijhijc†icj  expressed in Eq. (A2).  Here spin is omitted for
+simplicity.  In the weak A limit, up to O(A) order, we have
+                                             ji =∑      hij
+                                                         2  (−i + Ai· Ri→j)Ri→jc†icj +h.c.                                                (A14)
+                                                     j
+                                                                                                                                               11
+
+where vector Ri→j  points from site i to site j.  Because of hij, the current operator strongly depends on the SU(2)
+rotation{Wi}  deﬁned  in  main  text.   By  solving  the  ground-state  of  the  mean-ﬁeld  Hamiltonian HMF (A),  we  can
+numerically obtain the superfuild density ρs  from ﬁt js =−ρsA (setting e = m = 1) shown in Fig. A2.  As known
+for the PDW with Fermi surface, the zero-temperature js∼ A relation of the SU(2)-gauge rotatedπ-ﬂux state shown
+in  Fig.  A2(a)  exhibits  a  ﬁnite  negative  slope,  diﬀerent  from  the  zero  slope  for  the  normal  unrotated  state.   The
+temperature dependence of 1−ρs(T )/ρs(0) is shown in Fig. A2(b), which exhibits a jump at T  = 0 caused by the
+many quasi-particle excitations across the FS.
+
+
+                                                              Larger super-cell
+
+  We exam several diﬀerent sizes of the enlarged super cell to check how the optimized energy depends on the choice
+of super-cell.  As shown in the Table.A4, the energy of the π-ﬂux state does not decrease when the size is larger than
+3× 2× 2 for L = 12 system, indicate that the 3× 2× 2 super-cell is large enough for this study.
+
+                                             Size      3 × 2 × 1   3 × 2 × 2  3 × 2 × 3   3 × 4 × 4
+                                             Energy     -0.9239     -0.9297    -0.9296     -0.9297
+
+TABLE A4.  The optimized energy of theπ-ﬂux state onL = 12,t = 0.5 and 4 hole doped system with varies size of super-cell.
+
+
+
+
+                                                 Projected Bogoliubov Fermi surface
+
+  Here we present a direct numerical evidence of the eﬀect of the Gutzwiller projection on the Bogoliubov FS. For
+this purpose, we launch a MC calculation on a large lattice withN = 12×12×12 = 1728 sites (here the ﬁrst 12 stands
+for the site number of the 2× 2 enlarged super cell of our state) to obtain the k-space distribution of the occupation
+numbers of the Bogoliubov quasiparticles, i.e.
+
+                                                                    12∑ ⟨             ⟩
+                                                          nγkσ≡           γ†kασγkασ                                                        (A15)
+                                                                  α=11
+
+in the folded Brilloiun zone in the obtained Gutzwiller-projected gauge-rotated π-ﬂux state.  Here the γkασ  denotes
+the annihilation operator of the Bogoliubov quasi-particle with momentum k, spinσ and the band indexα.  Note that
+the summation includes the two bands α = 11∼ 12 which cross the FS. Here the slightly large doping concentration
+δ  = 7.17% is adopted to ensure that the FS is big enough to be observed without any ambiguity.  The variational
+parameters are ﬁxed by energy minimization through our VMC calculation on a smaller lattice withN = 3×12×12 =
+432 sites with t = 0.5, J = 1 and close doping level in the π-ﬂux sector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  A3.   (a)  The  k-space  distribution  of  the  occupation  numbers  of  the  Bogoliubov  quasiparticles  per  spin  in  the  folded
+Brillouin zone for the Gutzwiller-projected gauge-rotated π-ﬂux state on a lattice with 12 × 12 × 12 sites.  (b) Result for the
+un-projected  MF  state  on  the  same  lattice.   The  colors  in  both  panels  represent  the  occupation  numbers.   The  maximum
+occupation number per spin is 2 because of the additional two-fold degeneracy caused by the band folding.
+
+  The numerical result is shown in the Fig. A3.  For both the Gutzwiller-projected and un-projected MF states, we
+ﬁnd the clear FS jumps in the distributions of the occupation numbers of the Bogoliubov quasiparticles within the
+                                                                                                                                               12
+
+folded Brillouin zone, suggesting the existence of well-deﬁned FSs in both cases.  Comparing the Fig. A3(a) and (b),
+one ﬁnds that the FSs of both states coincide with each other, and the main eﬀect of the Gutzwiller projection lies in
+the renormalization of the jumped value across the FS, or equally the quasi-particle weight, by a factor at the order
+of doping δ.  These results are qualitatively consistent with the slave-boson-mean-ﬁeld theory.

@@ -1,0 +1,1524 @@
+Quantifying hole-motion-induced frustration in doped antiferromagnets by
+Hamiltonian reconstruction
+Henning Schl¨omer,1, 2, 3, ∗ Timon A. Hilker,2, 4 Immanuel Bloch,1, 2, 4
+Ulrich Schollw¨ock,1, 2 Fabian Grusdt,1, 2 and Annabelle Bohrdt3, 5, †
+1Department of Physics and Arnold Sommerfeld Center for Theoretical Physics (ASC),
+Ludwig-Maximilians-Universit¨at M¨unchen, M¨unchen D-80333, Germany
+2Munich Center for Quantum Science and Technology (MCQST), D-80799 M¨unchen, Germany
+3ITAMP, Harvard-Smithsonian Center for Astrophysics, Cambridge, MA, USA
+4Max-Planck-Institut f¨ur Quantenoptik, D-85748 Garching, Germany
+5Department of Physics, Harvard University, Cambridge, Massachusetts 02138, USA
+(Dated: October 2, 2024)
+Abstract. Unveiling the microscopic origins of quantum phases dominated by the interplay of
+spin and motional degrees of freedom constitutes one of the central challenges in strongly correlated
+many-body physics. When holes move through an antiferromagnetic spin background, they displace
+the positions of spins, which induces effective frustration in the magnetic environment. However, a
+concrete characterization of this effect in a quantum many-body system is still an unsolved prob-
+lem. Here we present a Hamiltonian reconstruction scheme that allows for a precise quantification of
+hole-motion-induced frustration. We access non-local correlation functions through projective mea-
+surements of the many-body state, from which effective spin-Hamiltonians can be recovered after
+detaching the magnetic background from dominant charge fluctuations. The scheme is applied to
+systems of mixed dimensionality, where holes are restricted to move in one dimension, but SU(2) su-
+perexchange is two-dimensional. We demonstrate that hole motion drives the spin background into
+a highly frustrated regime, which can quantitatively be described by an effective J1 − J2−type spin
+model. We exemplify the applicability of the reconstruction scheme to ultracold atom experiments
+by recovering effective spin-Hamiltonians of experimentally obtained 1D Fermi-Hubbard snapshots.
+Our method can be generalized to fully 2D systems, enabling promising microscopic perspectives
+on the doped Hubbard model.
+Introduction
+Microscopically understanding the motion of mobile
+charge carriers doped into Mott insulators constitutes one
+of the key open problems in strongly correlated many-
+body physics. When hopping through an insulating spin
+environment, holes displace spins along their way, which
+effectively frustrates the magnetic background. The aris-
+ing competition of kinetic energy gain via delocalization
+and associated magnetic energy cost leads to the for-
+mation of a plethora of strongly interacting many-body
+phases [1, 2], many of which yet seek to be explained on
+a microscopic footing. The Fermi-Hubbard (FH) model,
+believed to capture the essential physics of strongly cor-
+related materials, has been subject to intense numer-
+ical studies that can resolve the intricate competition
+between various orders [3–9]. Nevertheless, despite on-
+going theoretical and experimental efforts over the past
+decades, a precise microscopic understanding of the in-
+terplay between motional and spin degrees of freedom is
+still an unsolved task, whose long-sought understanding
+may help to reveal the origin of high-temperature super-
+conductivity and possibly lead to the discovery of novel
+pairing mechanisms [10, 11].
+Analog quantum simulation, e.g. via ultracold atoms,
+can shed new light on the microscopic mechanisms under-
+lying strongly correlated quantum many-body states [12–
+17] and paradigmatic Hamiltonians like the FH model
+can now be experimentally explored [11, 18–24]. In par-
+ticular, these setups allow to perform genuine quantum
+projective measurements and sample snapshots of the
+many-body state in the Fock basis, which in turn allow
+for insights into the wave function beyond averages and
+local observables. This capability has already been used
+to unveil highly non-local order parameters and hidden
+correlations in many-body systems [22, 25].
+As we demonstrate in our work, the huge amount of
+information stored in snapshots of many-body states can
+further be utilized to disentangle spin and charge sectors
+through non-local correlation functions, which allow us
+to recover emergent effective spin-Hamiltonians for parts
+of the system. The problem of reconstructing a Hamil-
+tonian from measured correlations via machine learning
+schemes [26–30] has attracted considerable interest in re-
+cent years, including certifying quantum simulation de-
+vices [31].
+In this article, we present a snapshot-based Hamilto-
+nian reconstruction scheme for the spin channel alone,
+which removes dominant charge fluctuations [22, 32]
+from individual snapshots. This allows us to quantify
+the effective spin-Hamiltonian, which includes the back-
+action of mobile dopants on the spin environment. We
+exemplify the proposed method by considering a sys-
+tem in mixed-dimensions (mixD), where hole motion
+is restricted to one dimension (1D), but SU(2) spin-
+superexchange is two-dimensional (2D). We find that hole
+hopping drives and stabilizes the spins in a highly frus-
+arXiv:2210.02440v2  [cond-mat.quant-gas]  1 Oct 2024
+2
+trated regime, which we show to be accurately described
+by a J1 − J2−type spin-Hamiltonian.
+Our method is directly applicable to experimental data
+obtained from ultracold quantum gas microscopes. We
+showcase this by reconstructing effective Hamiltonians
+from 1D measurements of the FH model [22], where spin-
+charge separation governs the physics of the chains. Fur-
+thermore, our insights could be used to effectively simu-
+late the highly frustrated J1 −J2 model in ultracold atom
+experiments by implementing the mixD setting and post-
+processing the measurements.
+Our work sheds light on the long-standing question
+about the interplay of spin- and motional degrees of
+freedom in strongly correlated materials, and paves the
+way to gain deep microscopic insights into prototypical
+systems such as the 2D FH and t − J model.
+Results
+The model. We consider the t−J model in mixD [10,
+33–35], described by the Hamiltonian
+ˆH =−t ∑
+⟨i,j⟩x ,σ
+ˆPGW (ˆc† i,σ ˆcj,σ + h.c.) ˆPGW +
+J ∑
+⟨i,j⟩
+(ˆSi ⋅ ˆSj − ˆni ˆnj
+4 ) .
+(1)
+Here, ˆc(†) i , ˆni and ˆSi are fermionic annihilation (creation),
+charge density, and spin operators on site i, respectively;
+⟨i, j⟩(x) denotes a nearest-neighbor (NN) pair on a 2D
+square lattice (with subscript x indicating a NN pair only
+along the x-direction), and ˆPGW is the Gutzwiller oper-
+ator projecting out states with double occupancy. The
+mixD setting, Eq. (1), has successfully been implemented
+in ultracold atom setups using strong tilted potential gra-
+dients [11], which effectively restrict hole motion perpen-
+dicular to the gradient direction while spin-spin interac-
+tions remain 2D [36, 37].
+Recently, we demonstrated how hidden AFM correla-
+tions in the mixD t − J model result in the formation of a
+remarkably resilient stripe phase (i.e. a coupled charge-
+and spin-density wave [38, 39]), with critical tempera-
+tures on the order of the magnetic coupling J [35]. Above
+these critical temperatures of charge- and spin-density
+wave formation, holes were found to form a deconfined
+chargon gas, i.e., a phase without order [34, 35].
+In the following, we focus on the latter regime, and
+study how hole motion distorts the spins in the back-
+ground. The effect is qualitatively depicted in Fig. 1 a.
+The upper panel shows an (idealized) real space snap-
+shot of holes moving through an AFM N´eel background.
+Bonds correspond to AFM interactions in the instan-
+taneous charge configuration, illustrated by gray lines.
+In between holes on neighboring legs, spins are aligned,
+leading to a linearly increasing magnetic energy penalty
+via the formation of geometric strings [21, 40–42] (de-
+picted by green wiggly lines).
+<latexit sha1_base64="8nMklWXdBu8o/V7dsyS04bxgE1E=">AAACOHicbVBNSwMxEM36Va1fVU/iJViEilJ3RdSTCF48KloVdpeSpLMammSXJKuUZfHXeNW7/8SbN/HqLzCtPfg1MPB4b4Y382gmuLG+/+KNjI6NT1Qmp6rTM7Nz87WFxQuT5ppBi6Ui1VeUGBBcQctyK+Aq00AkFXBJu0d9/fIWtOGpOre9DGJJrhVPOCPWUe3acnjWiDK+6Xodb+Czhj+A8dZ2u1b3m/6g8F8QDEEdDeukveBVok7KcgnKMkGMCfczGxdEW84ElNUoN5AR1iXXEDqoiAQTF4MXSrzmmA5OUu1aWTxgv28URBrTk9RNSmJvzG+tT/6nhblN9uOCqyy3oNiXUZILbFPczwN3uAZmRc8BwjR3t2J2QzRh1qX2w4Vq0gXr/lBwx1IpieoUEaVlGMRFEfWdaYLrQVlWXXTB76D+govtZrDb3DndqR8eDEOcRCtoFTVQgPbQITpGJ6iFGLpHD+gRPXnP3qv35r1/jY54w50l9KO8j0/C8alr</latexit>
+[S(⇡, ⇡)+S(0, ⇡)]/2
+<latexit sha1_base64="15uqGbrzT+NYc83sdjFYG1WksYI=">AAACHnicbVBNSwMxEM3Wr1q/9egluAieyq6I9iSCF48V7Ae0iyTZ2TY0yS5JVinL/gKvevfXeBOv+m9Maw/WOjDweG+GN/NoJrixQfDlVZaWV1bXquu1jc2t7Z3dvf22SXPNoMVSkeouJQYEV9Cy3AroZhqIpAI6dHQ90TsPoA1P1Z0dZxBJMlA84YxYR90G97t+UA+mhRdBOAM+mlXzfs9b68cpyyUoywQxptfIbFQQbTkTUNb6uYGMsBEZQM9BRSSYqJgeWuJjx8Q4SbVrZfGU/b1REGnMWFI3KYkdmr/ahPxP6+U2aUQFV1luQbEfoyQX2KZ48jWOuQZmxdgBwjR3t2I2JJow67KZc6GajMC6PxQ8slRKouKiT2nZC6Oi6E+caYL9sCxrLrrwb1CLoH1aD8/rZ7dn/tXlLMQqOkRH6ASF6AJdoRvURC3EEKAn9IxevFfvzXv3Pn5GK95s5wDNlff5DcFroYc=</latexit>
+0
+<latexit sha1_base64="JTkDqBu3ljhDAVBOmWQ00Rf/7Es=">AAACJ3icbVBNSyNBEO1x/YzfevTSGARPISOiOYngZY8KRsXMINWdGm3S3TN016hhmH+x1927v2Zvosf9J9uJOfhVUPB4r4pX9UShlad2+zWa+jE9Mzs3v9BYXFpeWV1b37jweekkdmWuc3clwKNWFrukSONV4RCM0HgpBicj/fIenVe5PadhgamBW6syJYECdZ0QPlJl4LG+WWu2W+1x8a8gnoAmm9TpzXo0l/RzWRq0JDV43+sUlFbgSEmNdSMpPRYgB3CLvQAtGPRpNb645juB6fMsd6Et8TH7fqMC4/3QiDBpgO78Z21Efqf1Sso6aaVsURJa+WaUlZpTzkfv875yKEkPAwDpVLiVyztwICmE9MFFOBgghT8sPsjcGLD9KhGi7sVpVSUjZ5HxZlzXjRBd/Dmor+BirxUftPbP9pvHR5MQ59kW22a7LGaH7Jj9ZKesyySz7Bf7zf5ET9Hf6Dl6eRudiiY7m+xDRf/+A1xqphA=</latexit>
+max
+<latexit sha1_base64="H+/hg5yItjJO3pZ62OQsantDqfA=">AAACJnicbVBNSwMxEM361Vo/q0cvwSJ4qt1S1JMUvEhPFawftGtJ0tk2NMkuSVYty/4Kr3r313gT8eZPMa09aHVg4PHeDG/m0VhwYyuVD29ufmFxKZdfLqysrq1vbBa3Lk2UaAYtFolIX1NiQHAFLcutgOtYA5FUwBUdno71qzvQhkfqwo5iCCTpKx5yRqyjbhrd6kGj698+dDdLlXJlUvgv8KeghKbV7Ba9XKcXsUSCskwQY9rHsQ1Soi1nArJCJzEQEzYkfWg7qIgEE6STgzO855geDiPtWlk8YX9upEQaM5LUTUpiB2ZWG5P/ae3EhsdBylWcWFDs2yhMBLYRHn+Pe1wDs2LkAGGau1sxGxBNmHUZ/XKhmgzBuj8U3LNISqJ6aYfSrO0HadoZO9MQl/wsK7jo/Nmg/oLLatk/LNfOa6X6yTTEPNpBu2gf+egI1dEZaqIWYkiiR/SEnr0X79V7896/R+e86c42+lXe5xdXFqRh</latexit>
+J2/Jx 1
+<latexit sha1_base64="RjgsBwrk9uini+3BCJepDWJCnIY=">AAACKHicbVDLSgMxFM34tr6qLt0Ei+CqdqRoVyK4EVcK1hamY0nSOxqax5Bk1DLMZ7jVvV/jTtz6JWZqF74uJBzOuZdz76Gp4NY1Gu/B1PTM7Nz8wmJlaXllda26vnFldWYYtJkW2nQpsSC4grbjTkA3NUAkFdChw5NS79yBsVyrSzdKIZbkRvGEM+I8FZ31w+vRXvk/9Ku1Rr0xLvwXhBNQQ5M6768H872BZpkE5Zgg1kat1MU5MY4zAUWll1lICRuSG4g8VESCjfPxygXe8cwAJ9r4pxwes98nciKtHUnqOyVxt/a3VpL/aVHmklacc5VmDhT7MkoygZ3G5f14wA0wJ0YeEGa43xWzW2IIcz6lHy7UkCE4f4eCe6alJGqQ9ygtojDO817pTBNcC4ui4qMLfwf1F1zt18ODevOiWTs+moS4gLbQNtpFITpEx+gUnaM2YkijR/SEnoOX4DV4C96/WqeCycwm+lHBxycaHKVL</latexit>
+Jy 1 /Jx 1
+<latexit sha1_base64="nwsTZF34YzpxEiuJpHgxYqicsio=">AAACJ3icbVDLSgNBEJz1GeMzevQyGARPISuiHn2AeBEUjIrZRWYmvTpkZnaZ6VXDsn/hVe9+jTfRo3/iJObgq6GhqOqmuotnSjpsNt+DkdGx8YnJylR1emZ2bn6htnjm0twKaIlUpfaCMwdKGmihRAUXmQWmuYJz3t3v6+e3YJ1MzSn2Mog1uzYykYKhpy4jhHssdg+OyquFerPRHBT9C8IhqJNhHV/Vgsmok4pcg0GhmHPt7QzjglmUQkFZjXIHGRNddg1tDw3T4OJicHFJVz3ToUlqfRukA/b7RsG0cz3N/aRmeON+a33yP62dY7IdF9JkOYIRX0ZJriimtP8+7UgLAlXPAyas9LdSccMsE+hD+uHCLesC+j8M3IlUa2Y6RcR52Q7jooj6zjyh9bAsqz668HdQf8HZeiPcbGycbNR39oYhVsgyWSFrJCRbZIcckmPSIoIY8kAeyVPwHLwEr8Hb1+hIMNxZIj8q+PgEl9alog==</latexit>
+AFM
+a
+b
+<latexit sha1_base64="rccxXhHpKUaOWDZIso2j4npJC7k=">AAACJ3icbVBNSwMxEM36Va1frR69BIvgqeyWor2IBS8eFawV21WSdNaGJtklySpl2X/hVe/+Gm+iR/+Jae3Btg4MPN6b4c08mghurO9/eQuLS8srhdW14vrG5tZ2qbxzbeJUM2ixWMT6hhIDgitoWW4F3CQaiKQC2nRwNtLbj6ANj9WVHSYQSvKgeMQZsY66VXd9fIL9as2/L1X8qj8uPA+CCaigSV3cl71CtxezVIKyTBBjOo3EhhnRljMBebGbGkgIG5AH6DioiAQTZuOLc3zgmB6OYu1aWTxm/25kRBozlNRNSmL7ZlYbkf9pndRGjTDjKkktKPZrFKUC2xiP3sc9roFZMXSAMM3drZj1iSbMupCmXKgmA7DuDwVPLJaSqF7WpTTvBGGWdUfONMKVIM+LLrpgNqh5cF2rBkfV+mW90jydhLiK9tA+OkQBOkZNdI4uUAsxpNAzekGv3pv37n14n7+jC95kZxdNlff9AwGzpCM=</latexit>
+nh =0.20
+<latexit sha1_base64="PqugM1WnSvM/aSoRLaNPf0mcJ9U=">AAACJ3icbVBNSwMxEM3Wr1q/qh69BIvgqexK1V7EghePClaL7VqSdLYNTbJLklXKsv/Cq979Nd5Ej/4T09qDVgcGHu/N8GYeTQQ31vc/vMLc/MLiUnG5tLK6tr5R3ty6NnGqGTRZLGLdosSA4AqallsBrUQDkVTADR2ejfWbe9CGx+rKjhIIJekrHnFGrKNu1d0An2C/Ghx2yxW/6k8K/wXBFFTQtC66m95SpxezVIKyTBBj2vXEhhnRljMBeamTGkgIG5I+tB1URIIJs8nFOd5zTA9HsXatLJ6wPzcyIo0ZSeomJbEDM6uNyf+0dmqjephxlaQWFPs2ilKBbYzH7+Me18CsGDlAmObuVswGRBNmXUi/XKgmQ7DuDwUPLJaSqF7WoTRvB2GWdcbONMKVIM9LLrpgNqi/4PqgGhxVa5e1SuN0GmIR7aBdtI8CdIwa6BxdoCZiSKFH9ISevRfv1Xvz3r9HC950Zxv9Ku/zCwiapCc=</latexit>
+nh =0.15
+<latexit sha1_base64="N1dE5M2R03KXKYlCEQc8FcQ9M4I=">AAACJ3icbVBNSwMxEM3Wj9b6VfXoJVgET2VXRHsRBS8eK1grtqsk6WwbmmSXJKuUZf+FV737a7yJHv0nprUH2zow8HhvhjfzaCK4sb7/5RUWFpeWi6WV8ura+sZmZWv7xsSpZtBksYj1LSUGBFfQtNwKuE00EEkFtOjgYqS3HkEbHqtrO0wglKSneMQZsY66U/d9fIr9WuA/VKp+zR8XngfBBFTRpBoPW16x041ZKkFZJogx7Xpiw4xoy5mAvNxJDSSEDUgP2g4qIsGE2fjiHO87poujWLtWFo/ZvxsZkcYMJXWTkti+mdVG5H9aO7VRPcy4SlILiv0aRanANsaj93GXa2BWDB0gTHN3K2Z9ogmzLqQpF6rJAKz7Q8ETi6Ukqpt1KM3bQZhlnZEzjXA1yPOyiy6YDWoe3BzWguPa0dVR9fxsEmIJ7aI9dIACdILO0SVqoCZiSKFn9IJevTfv3fvwPn9HC95kZwdNlff9A//ppCI=</latexit>
+nh =0.10
+<latexit sha1_base64="QlI89/CkXPO4n2RMmaISK2whdvU=">AAACJ3icbVDLSgMxFM34qtZXq0s3wSK4Kh3x0Y0ouHGpYB/YjpKkd2xokhmSjFKG+Qu3uvdr3Iku/RMztQvbeiHkcM69nHsPjQU3tlb78ubmFxaXCssrxdW19Y3NUnmraaJEM2iwSES6TYkBwRU0LLcC2rEGIqmAFh1c5HrrEbThkbqxwxgCSR4UDzkj1lG36q6PT3GtWju6L1XcNyo8C/wxqKBxXd2XvUK3F7FEgrJMEGM69dgGKdGWMwFZsZsYiAkbkAfoOKiIBBOko40zvOeYHg4j7Z6yeMT+nUiJNGYoqeuUxPbNtJaT/2mdxIb1IOUqTiwo9msUJgLbCOfn4x7XwKwYOkCY5m5XzPpEE2ZdSBMuVJMBWHeHgicWSUlUL+1SmnX8IE27uTMNccXPsqKLzp8OahY0D6r+cfXw+rByfjYOcRntoF20j3x0gs7RJbpCDcSQQs/oBb16b9679+F9/rbOeeOZbTRR3vcPBt+kJg==</latexit>
+nh =0.05
+<latexit sha1_base64="1Rohz2nIB2n0c4maGZaF9yZW0Qk=">AAACNnicdVBNTxRBFOxBFFxRFzl48NJxY8JpMiPrssQLiRePmLhAsjPZdPe+gc72x6T7jbKZzK/hKnf+ihduhis/wZ5lSYBoJZ1Uqt5L9SteKukxSX5HK09Wnz5bW3/eebHx8tXr7uabQ28rJ2AkrLLumDMPShoYoUQFx6UDprmCIz770vpHP8B5ac13nJeQa3ZiZCEFwyBNum8zhDPkRe1AWOPRVaI1mkm3l8Tp3mC336dJvJMGuhfI8FMyHOzQNE4W6JElDiab0Vo2taLSYFAo5v14WGJeM4dSKGg6WeWhZGLGTmAcqGEafF4vDmjoh6BMaWFdeAbpQr2/UTPt/VzzMKkZnvrHXiv+yxtXWAzzWpqyQjDiNqioFEVL2zboVIa7Uc0DYcLJ8FcqTpljAkNnD1K4YzPAcIeBn8Jqzcy0zjhvxmle11mbzAvaS5umE6q764f+nxx+jNNB3P/W7+1/Xpa4Tt6R92SbpGSX7JOv5ICMiCANOSe/yEV0GV1Ff6Lr29GVaLmzRR4guvkLMqWsng==</latexit>
+reconstruction
+<latexit sha1_base64="kgtN6Sc6h7RN65lFwsrSJD00/nU=">AAACjHichVHRahQxFM1M1dZV260++hJcBJ+Gme2wdilCQRAfK7htYWdYkkymGzaZDMkd2yXkK33yU3wzs92CK4oXQg7nnsO9OaGtFBbS9EcU7z16/GT/4Ong2fMXh0fD45eXVneG8RnTUptrSiyXouEzECD5dWs4UVTyK7r62PevvnFjhW6+wrrlpSI3jagFIxCoxVAVwO+A1i64qgR7XFAtK7tW4XLFkoArzFL7hXvQWe/9jkaDUNz+38iCcTEcpclkPD05yXGapJNpPu1Blo6zwGRJuqkR2tbF4jjaLyrNOsUbYJJYOz9toXTEgGCS+0HRWd4StiI3fB5gQ8IqpdvE4vHbwFS41iacBvCG/d3hiLL9wkGpCCztn72e/Ftv3kF9WjrRtB3wht0PqjuJQeM+Y1wJwxnIdQCEGRF2xWxJDGEQfmJnCjVkxSG8o+G3TCtFmsoVlPp5VjpX9JNpjUeZ94MQ3UM++N/gcpxkkyT/ko/Oz7YhHqDX6A16hzL0Hp2jz+gCzRBD39HPKI724sM4j8/iD/fSONp6XqGdij/9AhhWzGQ=</latexit>
+pred. ˆ⇢s ⌦ ˆ⇢c
+FINAL FIG1
+<latexit sha1_base64="Ho3uLYWaI4BdpTYLJ3Fs8fghP68=">AAACMXicbVDLSgMxFM34rPVVdekmWARXpSOiLkU3LitYFTpDSTJ3NDTJDMkdtQzzK25179e4E7f+hGmt4OtA4HDOvdyTw3MlHbbbL8HU9Mzs3Hxtob64tLyy2lhbv3BZYQV0RaYye8WZAyUNdFGigqvcAtNcwSUfnIz8y1uwTmbmHIc5xJpdG5lKwdBL/cZ6hFIlUEaa4Q1PS1lV/Uaz3WqPQf+ScEKaZIJOfy2Yj5JMFBoMCsWc6x3mGJfMohQKqnpUOMiZGLBr6HlqmAYXl+PsFd32SkLTzPpnkI7V7xsl084NNfeTo4jutzcS//N6BaaHcSlNXiAY8XkoLRTFjI6KoIm0IFANPWHCSp+VihtmmUBf148r3LIBoP+HgTuRac1MUkacV70wLr+Ko82wquq+uvB3UX/JxW4r3G/tne01j44nJdbIJtkiOyQkB+SInJIO6RJB7skDeSRPwXPwErwGb5+jU8FkZ4P8QPD+Ab0uqcs=</latexit>
+˜i
+<latexit sha1_base64="QIb3gL1mtEJhLnK9uc2IlvcI2aU=">AAACJ3icbVBNSwMxEM361Vq/Wj16CRbBU+mKaI9FLx4r2FbsLpKksxqaZJckq5Rl/4VXvftrvIke/Sdm2z349WDg8d4MM/NoIrix7faHt7C4tLxSqa7W1tY3Nrfqje2BiVPNoM9iEesrSgwIrqBvuRVwlWggkgoY0slZ4Q/vQRseq0s7TSCU5FbxiDNinXQdSGLvaJTx/KbebLfaM+C/xC9JE5Xo3TS8SjCOWSpBWSaIMaNOYsOMaMuZgLwWpAYSwibkFkaOKiLBhNns4hzvO2WMo1i7UhbP1O8TGZHGTCV1ncWF5rdXiP95o9RGnTDjKkktKDZfFKUC2xgX7+Mx18CsmDpCmObuVszuiCbMupB+bKGaTMC6PxQ8sFhKosZZQGk+8sMsK3PDTT/Pay46/3dQf8ngsOUft44ujprd0zLEKtpFe+gA+egEddE56qE+YkihR/SEnr0X79V7897nrQteObODfsD7/AIJwqXk</latexit>
+i
+<latexit sha1_base64="NgGUiy9SYAih8hJXYoopk3CpWp0=">AAACNnicdVDBbhMxEPUG2oa0tCkceuBiNarEKcqiLZRbRS8cU6lpImVXke2dTazY3sWeBcJqv4ZrufMrXLghrnxCnTRIhMJIlp7em5nnebxQ0mGv9y1oPHi4tb3TfNTa3Xu8f9A+fHLt8tIKGIhc5XbEmQMlDQxQooJRYYFprmDI5xdLffgerJO5ucJFAYlmUyMzKRh6atI+ihE+Is8q964E+AQpdQUTUE/anV43Oo1eRyG9D8Jub1Udsq7+5DDYidNclBoMCsWcG58VmFTMohQK6lZcOvCb52wKYw8N0+CSanVATU88k9Ist/4ZpCv2z4mKaecWmvtOzXDm/taW5L+0cYnZWVJJU5QIRtwZZaWimNNlGjSVFgSqhQdMWOn/SsWMWSbQZ7bhwi2bA/o7DHwQudbMpFXMeT0Ok6qKl848o52wrls+ut/50P+D6xfd8GU3uow652/WITbJM3JMnpOQvCLn5C3pkwERpCafyQ35EnwNvgc/gp93rY1gPfOUbFTw6xZiq6ws</latexit>
+squeezed space
+<latexit sha1_base64="3vDxx53SKIQTy8K4ZYzHY5gov3s=">AAACMnicdVDPb9MwGHU6xkbHoN2OXCyiSZyqZspGd5vYheOQ6FqpiSrb/bJZtZ3I/gKLovwtXOG+fwZuiCt/BE5XJMrgSZae3vfjfX68UNLhcPg16Gw92n68s/uku/d0/9nzXv/gyuWlFTAWucrtlDMHShoYo0QF08IC01zBhC8v2vrkA1gnc/MeqwJSza6NzKRg6KV57zBBuEWe1X5IUVcwAc28Fw4H8Ul8Fkf0IYkGwxVCssblvB/sJItclBoMCsWcm40KTGtmUQoFTTcpHfjNS3YNM08N0+DSenV8Q4+8sqBZbv0zSFfqnxM1085VmvtOzfDG/V1rxX/VZiVmo7SWpigRjLg3ykpFMadtEnQhLQhUlSdMWOlvpeKGWSbQ57Xhwi1bAvp/GPgocq2ZWdQJ580sSus6aZ15RsOoabo+ut/50P+Tq+NBdDqI38Xh+Zt1iLvkBXlJXpGIvCbn5C25JGMiSEU+kc/kS3AXfAu+Bz/uWzvBeuaQbCD4+QugbqpC</latexit>
+real space
+<latexit sha1_base64="f5gFkzkqbacYuXrKpJ2KPlV7r+0=">AAACMHicbVDLThsxFPXwDCmlSbtkYzWq1E2jTBUVlgg2FasgEUDKjCLbcwes+DGy7wDRaD6FLez5GrqquuUrcEIW5XEkS0fn3KtzfXihpMde70+0tLyyurbe2Gh+2Py49anV/nzibekEDIVV1p1x5kFJA0OUqOCscMA0V3DKJwcz//QSnJfWHOO0gFSzcyNzKRgGadxq449DmiBcY0W1zUDV41an1+3NQd+SeEE6ZIHBuB2tJ5kVpQaDQjHvR7sFphVzKIWCupmUHgomJuwcRoEapsGn1fz0mn4LSkZz68IzSOfq/xsV095PNQ+TmuGFf+3NxPe8UYn5blpJU5QIRjwH5aWiaOmsB5pJBwLVNBAmnAy3UnHBHBMY2nqRwh2bAIZ/GLgSVmtmsirhvB7FaVUls2Se005c181QXfy6qLfk5Gc3/tXtH/U7e/uLEhtkm3wl30lMdsge+U0GZEgEuSI35JbcRffRQ/Q3+vc8uhQtdr6QF4genwBfYaiB</latexit>
+t   J model
+<latexit sha1_base64="eSmT/0cZSVgp+DXQiL7PwvSp2WI=">AAACSXicbVDLShxBFK0e4yPja0yWbooMAREcpkXUpcRNyErBUWG6Haqqb2sx9WiqbhuHpv/Br8k22ecL8hnZhaxSPTMLH7lQl8M593LqHl4o6bHf/xW1Ft4sLi2vvG2vrq1vbHa23l16WzoBA2GVddeceVDSwAAlKrguHDDNFVzx8WmjX92D89KaC5wUkGp2a2QuBcNAjTq7CcIDVpDnPVrTL6P45mGv6ZPQ9+lMpNpmoOpRp9vv9adFX4N4DrpkXmejrWg5yawoNRgUink/PC4wrZhDKRTU7aT0UDAxZrcwDNAwDT6tpjfV9GNgMppbF55BOmWfblRMez/RPExqhnf+pdaQ/9OGJebHaSVNUSIYMTPKS0XR0iYgmkkHAtUkACacDH+l4o45JjDE+MyFOzYGDHcY+Cqs1sxkVcJ5PYzTqkoaZ57TblzX7RBd/DKo1+Byvxcf9g7OD7onn+YhrpBt8oHskJgckRPymZyRARHkkXwj38mP6Gf0O/oT/Z2NtqL5znvyrFoL/wB9/7Df</latexit>
+e↵. Jx 1   Jy 1   J2 model
+<latexit sha1_base64="NoUABtIysfeKa+FAnua4/mk4fvs=">AAACInicbVBNSwMxEM3Wr1q/Wj16CRbBU9mVosWT4EU8KVgtbNeSpLMammSXJKuUZX+DV737a7yJJ8EfY1p7sK0DA4/3Zngzj6aCG+v7X15pYXFpeaW8Wllb39jcqta2b0ySaQZtlohEdygxILiCtuVWQCfVQCQVcEsHZyP99hG04Ym6tsMUIknuFY85I9ZR7YtecDfsVet+wx8XngfBBNTRpC57NW+l209YJkFZJogxYSu1UU605UxAUelmBlLCBuQeQgcVkWCifHxsgfcd08dxol0ri8fs342cSGOGkrpJSeyDmdVG5H9amNm4FeVcpZkFxX6N4kxgm+DR57jPNTArhg4Qprm7FbMHogmzLp8pF6rJAKz7Q8ETS6Qkqp93KS3CIMrz7siZxrgeFEXFRRfMBjUPbg4bwVGjedWsn55MQiyjXbSHDlCAjtEpOkeXqI0Y4ugZvaBX78179z68z9/RkjfZ2UFT5X3/APCXoyw=</latexit>
+Jy 1
+<latexit sha1_base64="xMJN+lu/Z0CmWtF1lq9qBe05UoQ=">AAACInicbVBNSwMxEM36Wetn9egluAieSldEi6eCF/FUwWqhXUuSztbQJLskWbUs+xu86t1f4008Cf4Y07oHbR0YeLw3w5t5NBHc2Frt05ubX1hcWi6tlFfX1jc2tyrb1yZONYMWi0Ws25QYEFxBy3IroJ1oIJIKuKHDs7F+cw/a8Fhd2VECoSQDxSPOiHVU66IX3D72tvxatTYpPAuCAvioqGav4i13+zFLJSjLBDGmU09smBFtOROQl7upgYSwIRlAx0FFJJgwmxyb433H9HEUa9fK4gn7eyMj0piRpG5SEntnprUx+Z/WSW1UDzOuktSCYj9GUSqwjfH4c9znGpgVIwcI09zditkd0YRZl88fF6rJEKz7Q8EDi6Ukqp91Kc07QZhl3bEzjbAf5HnZRRdMBzULrg+rwXH16PLIb5wWIZbQLtpDByhAJ6iBzlETtRBDHD2hZ/TivXpv3rv38TM65xU7O+hPeV/f7t2jKw==</latexit>
+Jx 1
+<latexit sha1_base64="f11yXX1b1wnBwu42beO0Up6KCXQ=">AAACIHicbVBNSwMxEM36Wetn9eglWARPZVdEi6eCF/FU0dpCu5QkO1tDk+ySZJWy7E/wqnd/jTfxqL/GtPagrQMDj/dmeDOPpoIb6/uf3sLi0vLKammtvL6xubW9U9m9M0mmGbRYIhLdocSA4ApallsBnVQDkVRAmw4vxnr7AbThibq1oxRCSQaKx5wR66ibq/5xf6fq1/xJ4XkQTEEVTavZr3irvShhmQRlmSDGdOupDXOiLWcCinIvM5ASNiQD6DqoiAQT5pNTC3zomAjHiXatLJ6wvzdyIo0ZSeomJbH3ZlYbk/9p3czG9TDnKs0sKPZjFGcC2wSP/8YR18CsGDlAmObuVszuiSbMunT+uFBNhmDdHwoeWSIlUVHeo7ToBmGe98bONMbVoCjKLrpgNqh5cHdcC05rJ9cn1cb5NMQS2kcH6AgF6Aw10CVqohZiaICe0DN68V69N+/d+/gZXfCmO3voT3lf3zK8okI=</latexit>
+J2
+<latexit sha1_base64="xbD2zxUjadC0nI0b4DcV2vxs2VY=">AAACMHicbVDLSgMxFM34tr5aXboJFsFV6YioSx8gbgQFq0JnKEl6R0OTzJDcUcswn+JW936NrsStX2Fau/B1IHA4517OzeGZkg6bzddgbHxicmp6ZrYyN7+wuFStLV+4NLcCWiJVqb3izIGSBlooUcFVZoFpruCS9w4H/uUtWCdTc479DGLNro1MpGDopU61FiHcY+HQygzo/tFJ2anWm43mEPQvCUekTkY47dSC6aibilyDQaGYc+3dDOOCWZRCQVmJcgcZEz12DW1PDdPg4mJ4eknXvdKlSWr9M0iH6veNgmnn+pr7Sc3wxv32BuJ/XjvHZDcupMlyBCO+gpJcUUzpoAfalRYEqr4nTFjpb6Xihlkm0Lf1I4Vb1gP0/zBwJ1KtmekWEedlO4yLIhok84TWw7Ks+OrC30X9JRebjXC7sXW2Vd87GJU4Q1bJGtkgIdkhe+SYnJIWEeSOPJBH8hQ8By/BW/D+NToWjHZWyA8EH5/xX6jQ</latexit>
+stripe AFM
+<latexit sha1_base64="L/6s3e4VmNgPbvEwKNaiSxaJrlw=">AAACMHicbVDLThsxFPXQ8gqvpCy7sYgqsYoyCEGWiG66BIkAUmYUXXvugBXbM7LvANFoPqXbdt+vaVeo235FnZAFryNZOjrnXp3rI0qtPPX7f6KlDx+XV1bX1lsbm1vbO+3Op0tfVE7iUBa6cNcCPGplcUiKNF6XDsEIjVdi8nXmX92h86qwFzQtMTVwY1WuJFCQxu1OQvhAde4qTw4Is2bc7vZ7/Tn4WxIvSJctcDbuRKtJVsjKoCWpwfvRoKS0BkdKamxaSeWxBDmBGxwFasGgT+v56Q3/EpSM54ULzxKfq883ajDeT40Ikwbo1r/2ZuJ73qiifJDWypYVoZVPQXmlORV81gPPlENJehoISKfCrVzeggNJoa0XKcLBBCn8w+K9LIwBm9WJEM0oTus6mSWLnHfjpmmF6uLXRb0llwe9+Kh3eH7YPTldlLjGPrM9ts9idsxO2Dd2xoZMsnv2nf1gP6Nf0e/oMfr7NLoULXZ22QtE//4DMvypiQ==</latexit>
+frustrated
+FIG. 1. Hole-motion-induced spin frustration. a,
+Schematic of how hole hopping induces frustration in the spin
+background. Upper panel: Snapshot of holes moving through
+a N´eel background. Spatial separation of holes on neighboring
+legs lead to the formation of geometric strings (green wiggly
+lines) costing magnetic energy. Lower panel: Upon trans-
+forming the snapshot to squeezed space, originally vertical
+bonds J y 1 in between two holes on neighboring legs become
+effective diagonal couplings J2. The resulting energy penalty
+of aligned diagonal spins leads to frustration in the magnetic
+background. b, Hamiltonian reconstruction results (blue) for
+hole dopings nh = 0.05 . . . 0.2 of a mixD t − J ladder with
+t/J = 3, Lx ×Ly = 20×2 and T /J = 5/3 ∼ 1.67. Reconstructions
+of squeezed space according to the input J x 1 − J y 1 − J2 Heisen-
+berg Hamiltonian, Eq. (2), are presented in a J y 1 /J x 1 , J2/J x 1
+diagram. Light regions in the background signal the presence
+of either AFM or stripe AFM order in the purely magnetic
+J x 1 − J y 1 − J2 model in the ground state by plotting the sum
+of the spin structure factors S(π, π) + S(0, π). Dark regions
+correspond to a highly frustrated regime without apparent
+order. Upon doping the system, the background spins are
+driven into a strongly frustrated state. Error bars correspond
+to the standard error to the mean when averaging over ten
+reconstruction runs. Red connected symbols show theoretical
+expectations assuming no spin-hole correlations in the mixD
+t − J model, i.e., ˆρ = ˆρs ⊗ ˆρc, evaluated via Eq. (4) and (5).
+As a direct consequence of the restricted charge mo-
+tion to 1D, spins can be relabeled by the new positions
+they have after moving all holes to the right in each
+chain – resulting in a distinct definition of squeezed
+space [32, 43]. More formally, consider a Fock state
+⊗y ∣σ[1,y], σ[2,y], . . . , σ[Lx ,y]⟩, where {0, ↑, ↓} ∋ σx,y is
+the single particle basis of the t − J model. These
+local spin charge configurations are relabeled upon
+squeezing, whereby each Fock state is now given by
+3
+⊗y ∣˜σ[˜1,y], σ[˜2,y], . . . , σ[ ˜Lx ,y]⟩ ⊗ ˆh† [x1 ,y] . . . ˆh† [xNy ,y] ∣0⟩ [34].
+Here, ˜σ[˜x,y] =↑, ↓ (but note that ˜σ[˜x,y] ≠ 0) denotes spins
+on the squeezed lattice ˜x = 1, . . . , Lx − Ny , where Ny
+is the number of holes in rung y, and ˆh[x,y] creates
+a hard core fermionic chargon at site i = [x, y]. By
+squeezing the spins out, spins on the squeezed and real
+space lattice relate as ˜σ(˜x, y) = σ(˜x + ∑j<˜x nh [j,y], y),
+where nh [x,y] refers to the number of chargons at real
+space lattice site [x, y]. The lower panel of Fig. 1 a
+illustrates the squeezing process, where the initial
+N´eel order is restored in the isolated spin background.
+However, interactions on diagonal bonds emerge (ocher
+lines), which cause geometric frustration of the spins in
+squeezed space. From now on, we refer to lattice sites in
+real and squeezed space by i and ˜i, respectively.
+Characterizing the spin state in squeezed space.
+In order to quantify the arising frustration on the
+squeezed lattice, we simulate the mixD t − J model,
+Eq. (1), at finite temperature and fixed doping using
+imaginary time evolution schemes (purification) via ma-
+trix product states (MPS) [44, 45]. For faster, more con-
+trollable numerics and to prevent post-selection of snap-
+shots, we explicitly implement the system’s enhanced
+U(1) symmetries in each ladder leg, i.e., we work in an en-
+semble where we allow for thermal spin fluctuations but
+keep the number of holes in each ladder leg constant [35].
+In particular, we simulate the mixD t − J model at in-
+termediate temperature T /J = 5/3 (βJ = 0.6), which lies
+inside the chargon gas phase (i.e. no charge- and spin-
+density waves form) and, furthermore, is in a tempera-
+ture regime accessible for quantum gas microscopes.
+From the thermal MPS at inverse temperature β,
+we sample uncorrelated snapshots of the corresponding
+Gibbs state [46, 47]. After post-processing the individual
+measurements by squeezing out the holes, spin-spin cor-
+relations ⟨ ˆSz ˜i ˆSz ˜j ⟩ can directly be evaluated in squeezed
+space. In Fig. 2 a, nearest-neighbor as well as diag-
+onal spin-spin correlations are shown on the squeezed
+lattice. In the bulk of the squeezed ladder, both near-
+est neighbor as well as diagonal correlators are negative
+and comparable in magnitude, signaling strong frustra-
+tion in the spin background induced by the motion of
+the holes. In contrast, at both edges of the ladder, low
+average hole concentrations lead to only marginal per-
+turbations of the spin background – resulting in AFM
+type correlations that are negative (positive) along near-
+est (diagonal) neighbors.
+Fig. 2 b shows nearest-neighbor rung (blue) and di-
+agonal (red) correlators. Dashed-dotted lines correspond
+to rung and diagonal correlations for a Heisenberg lad-
+der with solely nearest-neighbor couplings (where βJ x 1 =
+βJ y 1 = 0.44), which describe the physics at the edges qual-
+itatively well, but fail to reproduce the measured cor-
+relations in the bulk. Due to the frustrating effect of
+the hopping holes, diagonal couplings need to be taken
+into account to accurately capture the physics of the
+squeezed background. To this end, we introduce an ef-
+fective J x 1 − J y 1 − J2 Heisenberg model [48], given by the
+Hamiltonian
+ˆH{JH } = ∑
+µ=x,y
+J µ 1 ∑
+⟨˜i,˜j⟩µ
+ˆS˜i ⋅ ˆS˜j + J2 ∑
+⟪˜i,˜j⟫diag
+ˆS˜i ⋅ ˆS˜j. (2)
+Here, ˆS˜i is the spin-1/2 operator at site ˜i, and {JH } =
+{J x 1 , J y 1 , J2} are the coupling strengths of neighbouring
+spins in x, y and diagonal direction on the squeezed lat-
+tice, respectively.
+To quantitatively pin down the strength of the aris-
+ing frustration, we perform a Hamiltonian reconstruction
+with input Hamiltonian ˆH{JH }, Eq. (2), together with the
+measured spin-spin correlations in squeezed space. Cou-
+plings in ˆH{JH } are chosen to be homogeneous through-
+out the bulk of squeezed space, justified by the approx-
+imately constant behaviour of correlations in the bulk
+region of Fig. 2 b – solid lines are averages of the cor-
+relations over the marked box. Due to the underlying
+SU(2) symmetry of the mixD t − J model, many-body
+snapshots along a single spin axis – here chosen along z
+– are sufficient to reconstruct the full effective Hamilto-
+nian, Eq. (2). Results of the reconstruction correspond
+to the parameter configuration {JH } that best describe
+the measured correlations.
+On a more formal footing, we follow the procedure in-
+troduced in [30] and minimize the objective function G
+over all possible coupling parameters {JH },
+G = ln Z(β, {JH })+ 3β ⎛ ⎝ ∑ µ=x,y J µ 1 Mµ 1 + J2M2 ⎞ ⎠ , (3)
+with Z = Tr[e−β ˆH{JH } ] the partition function and Mµ 1 =
+∑′ ⟨˜i,˜j⟩µ ⟨ ˆSz ˜i ˆSz ˜j ⟩, M2 = ∑′ ⟪˜i,˜j⟫diag ⟨ ˆSz ˜i ˆSz ˜j ⟩ the summed cor-
+relations along nearest- and diagonal neighbors within
+the considered window in the bulk of squeezed space.
+Fig. 2 c shows how approximations for Mx,y 1 , M2 quickly
+saturate with the number of used snapshots, suggesting
+a qualitatively satisfactory proxy for the spin-spin cor-
+relators after a few thousand projective measurements.
+For the rest of the analysis, we use sample sizes of 7,000
+snapshots for each approximation of the correlations.
+The minimization process is done via standard gradi-
+ent descent (GD) methods, where in each iteration the
+parameters are updated according to the gradient ∇′G
+within the considered bulk window of squeezed space.
+The temperature β−1 of the J x 1 −J y 1 −J2 Heisenberg Hamil-
+tonian is chosen identically to the underlying simulations
+of the mixD t − J system during the GD. Note that this
+choice might not reflect the actual effective temperature
+of the spin background. However, the relevant ratios
+J y 1 /J x 1 , J2/J x 1 that quantify the frustration in the system
+4
+<latexit sha1_base64="nwsTZF34YzpxEiuJpHgxYqicsio=">AAACJ3icbVDLSgNBEJz1GeMzevQyGARPISuiHn2AeBEUjIrZRWYmvTpkZnaZ6VXDsn/hVe9+jTfRo3/iJObgq6GhqOqmuotnSjpsNt+DkdGx8YnJylR1emZ2bn6htnjm0twKaIlUpfaCMwdKGmihRAUXmQWmuYJz3t3v6+e3YJ1MzSn2Mog1uzYykYKhpy4jhHssdg+OyquFerPRHBT9C8IhqJNhHV/Vgsmok4pcg0GhmHPt7QzjglmUQkFZjXIHGRNddg1tDw3T4OJicHFJVz3ToUlqfRukA/b7RsG0cz3N/aRmeON+a33yP62dY7IdF9JkOYIRX0ZJriimtP8+7UgLAlXPAyas9LdSccMsE+hD+uHCLesC+j8M3IlUa2Y6RcR52Q7jooj6zjyh9bAsqz668HdQf8HZeiPcbGycbNR39oYhVsgyWSFrJCRbZIcckmPSIoIY8kAeyVPwHLwEr8Hb1+hIMNxZIj8q+PgEl9alog==</latexit>
+AFM
+<latexit sha1_base64="vICLNG5GeApHyZ4ba9JCjcJzNVE=">AAACJHicbVBNSwMxEM3Wr1q/Wj16CRbBi6VbinosehFPCvYD2qUk6ayGJtklySpl2R/hVe/+Gm/iwYu/xWzbg1UHBh7vzfBmHo0FN7Ze//QKS8srq2vF9dLG5tb2Trmy2zFRohm0WSQi3aPEgOAK2pZbAb1YA5FUQJeOL3K9+wDa8Ejd2kkMgSR3ioecEeuo7tXQP74aNoblar1Wnxb+C/w5qKJ5XQ8r3tpgFLFEgrJMEGP6Z7ENUqItZwKy0iAxEBM2JnfQd1ARCSZIp+dm+NAxIxxG2rWyeMr+3EiJNGYiqZuUxN6b31pO/qf1ExueBSlXcWJBsZlRmAhsI5z/jkdcA7Ni4gBhmrtbMbsnmjDrElpwoZqMwbo/FDyySEqiRumA0qzvB2k6yJ1piKt+lpVcdP7voP6CTqPmn9SaN81q63weYhHtowN0hHx0ilroEl2jNmJojJ7QM3rxXr037937mI0WvPnOHloo7+sblL6jeQ==</latexit>
+J1   J2
+a
+b
+<latexit sha1_base64="lZo4YjXERXPHQ3mZsKy8PJEUgOk=">AAACQHicbVC7ThtBFJ0FwsNJwJCSZogVKZXljRChRKShJFIMSN6VdWd8F0aex2rmbhJrtTVfkzbp8xf5AzqUNlVmjQteVxrp6JxzdeYeUWoVaDD4kywtr7xYXVvf6Lx89Xpzq7u9cxZc5SUOpdPOXwgIqJXFISnSeFF6BCM0novpp1Y//4o+KGe/0KzE3MClVYWSQJEad/cywu9Un4BRmpxVYLlH6WwgX8nW0oy7vUF/MB/+FKQL0GOLOR1vJ2vZxMnKoCWpIYTRYUl5DZ6U1Nh0sipgCXIKlziK0ILBkNfzUxr+LjITXjgfnyU+Z+9v1GBCmBkRnQboKjzWWvI5bVRRcZjXypYVoZV3QUWlOTne9sInKt5NehYBSK/iX7m8Ag+SYnsPUoSHKVK8w+I36YwBO6kzIZpRmtd11iaLgvfSpunE6tLHRT0FZx/66UF///N+7+h4UeI622Vv2XuWso/siJ2wUzZkkl2zH+wn+5X8Tm6S2+TvnXUpWey8YQ8m+fcfEVuwew==</latexit>
+Hamiltonian reconstruction
+d
+c
+<latexit sha1_base64="bUGVD0z1iga0L9NNWhAWWdjNESY=">AAACMnicbVBNTxsxFPRCCzQUCHDsxeqqEqcoixBwRO2FI5UIIGVX0bPzlljxx8p+Sxut9rf0Wu79M+2t6pUfUSfkUKAjWRrNvKd5HlFpFajf/5msrL56vba+8aaz+XZre6e7u3cVXO0lDqTTzt8ICKiVxQEp0nhTeQQjNF6L6ae5f32HPihnL2lWYWHg1qpSSaAojbr7OeFXavKUBwtVmDgK7aib9nv9BfhLki1Jypa4GO0m6/nYydqgJakhhOFpRUUDnpTU2HbyOmAFcgq3OIzUgsFQNIvjW/4hKmNeOh+fJb5Q/91owIQwMyJOGqBJeO7Nxf95w5rK06JRtqoJrXwMKmvNyfF5E3ysPErSs0hAehVv5XICHiTFvp6kCA9TpPgPi1+kMwbsuMmFaIdZ0TT5PFmUPM3athOry54X9ZJcHfay497R56P07OOyxA32jr1nByxjJ+yMnbMLNmCSzdg39p3dJz+SX8nv5M/j6Eqy3NlnT5A8/AXwg6nb</latexit>
+# snapshots
+<latexit sha1_base64="lMyJ5v2C7ymkfwNb9OR6+hFJp8g=">AAACJnicbVDLSgNBEJz1FY3P6NHLYBA8hawEzVHw4lHB+CC7yMxsrw6ZmV1metWw7Fd41btf403Em5/iJObgq6GhqOqmuovnSjpst9+DqemZ2bna/EJ9cWl5ZXWtsX7mssIK6IlMZfaCMwdKGuihRAUXuQWmuYJzPjgc6ee3YJ3MzCkOc4g1uzYylYKhpy4jlCqB8r66Wmu2W+1x0b8gnIAmmdTxVSOoRUkmCg0GhWLO9bs5xiWzKIWCqh4VDnImBuwa+h4apsHF5fjgim57JqFpZn0bpGP2+0bJtHNDzf2kZnjjfmsj8j+tX2DajUtp8gLBiC+jtFAUMzr6nibSgkA19IAJK/2tVNwwywT6jH64cMsGgP4PA3ci05qZpIw4r/phXJbRyJmntBlWVd1HF/4O6i84222Fe63OSad50JmEOE82yRbZISHZJwfkiByTHhFEkwfySJ6C5+AleA3evkangsnOBvlRwccnUSClew==</latexit>
+˜x
+<latexit sha1_base64="lMyJ5v2C7ymkfwNb9OR6+hFJp8g=">AAACJnicbVDLSgNBEJz1FY3P6NHLYBA8hawEzVHw4lHB+CC7yMxsrw6ZmV1metWw7Fd41btf403Em5/iJObgq6GhqOqmuovnSjpst9+DqemZ2bna/EJ9cWl5ZXWtsX7mssIK6IlMZfaCMwdKGuihRAUXuQWmuYJzPjgc6ee3YJ3MzCkOc4g1uzYylYKhpy4jlCqB8r66Wmu2W+1x0b8gnIAmmdTxVSOoRUkmCg0GhWLO9bs5xiWzKIWCqh4VDnImBuwa+h4apsHF5fjgim57JqFpZn0bpGP2+0bJtHNDzf2kZnjjfmsj8j+tX2DajUtp8gLBiC+jtFAUMzr6nibSgkA19IAJK/2tVNwwywT6jH64cMsGgP4PA3ci05qZpIw4r/phXJbRyJmntBlWVd1HF/4O6i84222Fe63OSad50JmEOE82yRbZISHZJwfkiByTHhFEkwfySJ6C5+AleA3evkangsnOBvlRwccnUSClew==</latexit>
+˜x
+<latexit sha1_base64="UNtJ27tk3nebpL0RcR1tK6m+J7E=">AAACLnicbVBNSwMxFMz6bf1o1aOXYBE8la4U9Sh48SIoWCu0a3lJ37ahSXZJskpZ9pd41bu/RvAgXv0ZprUHqw4Ehpn3eJNhqRTW1etvwdz8wuLS8spqaW19Y7Nc2dq+sUlmODZ5IhNzy8CiFBqbTjiJt6lBUExiiw3Pxn7rHo0Vib52oxQjBX0tYsHBealbKXcUuAEHmV8U3fBu1K1U67X6BPQvCaekSqa47G4Fy51ewjOF2nEJ1rZPUhflYJzgEotSJ7OYAh9CH9uealBoo3wSvKD7XunRODH+aUcn6s+NHJS1I8X85Dim/e2Nxf+8dubikygXOs0cav59KM4kdQkdt0B7wiB3cuQJcCN8VsoHYIA739XMFWZgiM7/Q+MDT5QC3cs7jBXtMMrzSXksptWwKEq+uvB3UX/JzWEtPKo1rhrV08a0xBWyS/bIAQnJMTkl5+SSNAknGXkkT+Q5eAleg/fg43t0Lpju7JAZBJ9fRLWn7A==</latexit>
+My 1
+<latexit sha1_base64="buAslP9JI0NbPjLb4tmSQa86B6k=">AAACLnicbVBNSwMxFMz6bf2qevQSLIKn0pWiHgUvXgQFq4V2LS/pWw1NskuSVcuyv8Sr3v01ggfx6s8wrT3Y1oHAMPMebzIslcK6Wu0jmJmdm19YXFourayurW+UN7eubZIZjg2eyMQ0GViUQmPDCSexmRoExSTesN7pwL95QGNFoq9cP8VIwZ0WseDgvNQpb7QVuHsOMj8vOuHtU6dcqVVrQ9BpEo5IhYxw0dkMFtvdhGcKteMSrG0dpy7KwTjBJRaldmYxBd6DO2x5qkGhjfJh8ILueaVL48T4px0dqn83clDW9hXzk4OYdtIbiP95rczFx1EudJo51Pz3UJxJ6hI6aIF2hUHuZN8T4Eb4rJTfgwHufFdjV5iBHjr/D42PPFEKdDdvM1a0wijPh+WxmFbCoij56sLJoqbJ9UE1PKzWL+uVk/qoxCWyQ3bJPgnJETkhZ+SCNAgnGXkmL+Q1eAveg8/g63d0JhjtbJMxBN8/Qvun6w==</latexit>
+Mx 1
+<latexit sha1_base64="aDKiTiwRktEoIk8/68vcFWW6IpQ=">AAACKnicbVBNSwMxFMz6Weu3Hr0Ei+CpdKVoj4IXL0IF2wrtUl7StzU0ya5JVinL/g6vevfXeBOv/hDT2oNWBwLDzHu8ybBUCutqtfdgYXFpeWW1tFZe39jc2t7Z3WvbJDMcWzyRibllYFEKjS0nnMTb1CAoJrHDRhcTv/OAxopE37hxipGCoRax4OC8FPUUuDsOMr8q+if9nUqtWpuC/iXhjFTIDM3+brDaGyQ8U6gdl2Btt5G6KAfjBJdYlHuZxRT4CIbY9VSDQhvl09AFPfLKgMaJ8U87OlV/buSgrB0r5icnIe28NxH/87qZixtRLnSaOdT8+1CcSeoSOmmADoRB7uTYE+BG+KyU34EB7nxPv64wAyN0/h8aH3miFOhB3mOs6IZRnk+rYzGthEVR9tWF80X9Je2TanharV/XK+f1WYklckAOyTEJyRk5J5ekSVqEk3vyRJ7JS/AavAXvwcf36EIw29knvxB8fgEAAqbR</latexit>
+M2
+<latexit sha1_base64="HycxHRgZ42BHbH8otmgvOElrUk8=">AAACQXicbVBNTxsxEPVSWmj6lbTHXiyiShxQuouilmMkLlyQqEQCUrJEY2c2WLG9K9tbiKy982u4wp1f0Z/QW9UrF5yPAwSeNNLTezOamccKKayL4z/R2qv11282Nt/W3r3/8PFTvfG5Z/PScOzyXObmlIFFKTR2nXASTwuDoJjEEzbZn/knv9FYketjNy0wVTDWIhMcXJCG9a2BAnfOQfrDapic+cvv02qHPhZ3h/Vm3IrnoM9JsiRNssTRsBFtDEY5LxVqxyVY298rXOrBOMElVrVBabEAPoEx9gPVoNCmfv5LRb8FZUSz3ITSjs7VxxMelLVTxULn7Ei76s3El7x+6bK91AtdlA41XyzKSkldTmfB0JEwyJ2cBgLciHAr5edggLsQ35MtzMAEXfhD4wXPlQI98gPGqn6Sej+PjmW0mVRVLUSXrAb1nPR2W8mPVvtXu9lpL0PcJF/JFtkmCflJOuSAHJEu4eSKXJMbchvdRX+jf9H/RetatJz5Qp4gun8AwHevoQ==</latexit>
+Mx/y 1 , M2
+FINAL FIG2
+<latexit sha1_base64="nwsTZF34YzpxEiuJpHgxYqicsio=">AAACJ3icbVDLSgNBEJz1GeMzevQyGARPISuiHn2AeBEUjIrZRWYmvTpkZnaZ6VXDsn/hVe9+jTfRo3/iJObgq6GhqOqmuotnSjpsNt+DkdGx8YnJylR1emZ2bn6htnjm0twKaIlUpfaCMwdKGmihRAUXmQWmuYJz3t3v6+e3YJ1MzSn2Mog1uzYykYKhpy4jhHssdg+OyquFerPRHBT9C8IhqJNhHV/Vgsmok4pcg0GhmHPt7QzjglmUQkFZjXIHGRNddg1tDw3T4OJicHFJVz3ToUlqfRukA/b7RsG0cz3N/aRmeON+a33yP62dY7IdF9JkOYIRX0ZJriimtP8+7UgLAlXPAyas9LdSccMsE+hD+uHCLesC+j8M3IlUa2Y6RcR52Q7jooj6zjyh9bAsqz668HdQf8HZeiPcbGycbNR39oYhVsgyWSFrJCRbZIcckmPSIoIY8kAeyVPwHLwEr8Hb1+hIMNxZIj8q+PgEl9alog==</latexit>
+AFM
+<latexit sha1_base64="4+WoQDmCJDv5rmRMIwVqY7t2rFg=">AAACP3icbVDLTiMxEPSwvDa8kt3jXiwiJJBQlEG8jpG4cASJAFJmiGxPD1ixPSO7B4hGc+VruMKdz9gv2NuKKzeckAOvlixVV3Wr3MVzJR2223+DqR/TM7Nz8z9rC4tLyyv1xq9TlxVWQFdkKrPnnDlQ0kAXJSo4zy0wzRWc8cHBSD+7ButkZk5wmEOs2aWRqRQMPdWv04N+eDFcj1CqBMrbamPTM1vv+n692W61x0W/gnACmmRSR/1GMBclmSg0GBSKOdfbzzEumUUpFFS1qHCQMzFgl9Dz0DANLi7Hl1R0zTMJTTPrn0E6Zt9vlEw7N9TcT2qGV+6zNiK/03oFpvtxKU1eIBjxZpQWimJGR7HQRFoQqIYeMGGl/ysVV8wygT68Dy7csgGgv8PAjci0ZiYpI86rXhiXZTRy5ilthlVV89GFn4P6Ck63WuFua/t4u9nZmYQ4T/6QVbJOQrJHOuSQHJEuEeSO3JMH8hg8Bf+C/8Hz2+hUMNn5TT5U8PIKXAGt3Q==</latexit>
+Cy 1 (˜x),C2(˜x)
+<latexit sha1_base64="q2pkWTi+Yo5j8dO0qEr7Cnz9x2U=">AAACL3icbVDLSgMxFM34tr6qLt0Ei6Cb0hFfS8GNSwWrQmcsSeaOhiaZIbmjlmH+xK3u/RpxI279C9Paha8DgcM593JuDs+VdNhqvQZj4xOTU9Mzs7W5+YXFpfryyrnLCiugLTKV2UvOHChpoI0SFVzmFpjmCi5472jgX9yCdTIzZ9jPIdbs2shUCoZe6tbrR93wqr8ZoVQJlPfVVrfeaDVbQ9C/JByRBhnhpLscTEdJJgoNBoViznUOcoxLZlEKBVUtKhzkTPTYNXQ8NUyDi8vh5RXd8EpC08z6Z5AO1e8bJdPO9TX3k5rhjfvtDcT/vE6B6UFcSpMXCEZ8BaWFopjRQQ00kRYEqr4nTFjpb6Xihlkm0Jf1I4Vb1gP0/zBwJzKtmUnKiPOqE8ZlGQ2SeUobYVXVfHXh76L+kvPtZrjX3DndaRzujkqcIWtknWySkOyTQ3JMTkibCHJLHsgjeQqeg5fgLXj/Gh0LRjur5AeCj09aaafu</latexit>
+Cy 1 (˜x)
+<latexit sha1_base64="n3t+l/2nIjqhMZXjyX8yqBm7+D0=">AAACK3icbVDLSgMxFM34tr516SZYBN2UjtTHUnDjUsGq0BlLkrmjoUlmSO6oZZj/cKt7v8aV4tb/MK1d+DoQOJxzL+fm8FxJh83mazA2PjE5NT0zW5ubX1hcWl5ZPXdZYQW0RaYye8mZAyUNtFGigsvcAtNcwQXvHQ38i1uwTmbmDPs5xJpdG5lKwdBLV0fdna0IpUqgvK+2u8v1ZqM5BP1LwhGpkxFOuivBdJRkotBgUCjmXOcgx7hkFqVQUNWiwkHORI9dQ8dTwzS4uBxeXdFNryQ0zax/BulQ/b5RMu1cX3M/qRneuN/eQPzP6xSYHsSlNHmBYMRXUFooihkdVEATaUGg6nvChJX+VipumGUCfVE/UrhlPUD/DwN3ItOamaSMOK86YVyW0SCZp7QeVlXNVxf+LuovOd9phHuN1mmrfrg7KnGGrJMNskVCsk8OyTE5IW0iiCUP5JE8Bc/BS/AWvH+NjgWjnTXyA8HHJxTRptM=</latexit>
+C2(˜x)
+<latexit sha1_base64="z7Z1NN2dDdXLdJ6q04w8veNk9sw=">AAACNnicbVBNTxsxFPRCC2na0gAHDr1YjSrRS5SNKHCMxIUjSASQsqvI9r4FK7Z3Zb8FImt/DVe496/0wg1x5SfgfBwKdCRLo5n3NH7DSyUddrt/o6XlDx9XVhufmp+/fF371lrfOHVFZQUMRKEKe86ZAyUNDFCigvPSAtNcwRkfH0z9syuwThbmBCclpJpdGJlLwTBIo9ZWwi0bA/qDUW87Qaky8Df1r3rUanc73RnoexIvSJsscDRaj1aTrBCVBoNCMeeG+yWmnlmUQkHdTCoHJRNjdgHDQA3T4FI/O6CmP4OS0byw4RmkM/XfDc+0cxPNw6RmeOneelPxf96wwnw/9dKUFYIR86C8UhQLOm2DZtKCQDUJhAkrw1+puGSWCQydvUqZ1xTuMHAtCq2ZyXzCeT2MU++TaTLPaTuu62aoLn5b1Hty2uvEu52d4512//eixAb5Tn6QbRKTPdInh+SIDIggNbkld+Q++hM9RI/R03x0KVrsbJJXiJ5fALVOqys=</latexit>
+hC2(˜x)i
+<latexit sha1_base64="qsp3U4+q3hlKyotPC/uvbg40kj8=">AAACOHicbVDLSiQxFE2pMzo9D1tdyWzCNAPOpukSX0vBjUsFW4WumiZJ3dLQSapIbqlNKPwat7r3T9y5E7d+waQfi/FxIHA4515O7uGlkg47nYdoZnbu0+f5hS+Nr9++/1hsLi0fu6KyArqiUIU95cyBkga6KFHBaWmBaa7ghA/2Rv7JBVgnC3OEwxJSzc6MzKVgGKR+czXhlg0A/V4//jtcS1CqDPxV/afuN1uddmcM+p7EU9IiUxz0l6L5JCtEpcGgUMy53k6JqWcWpVBQN5LKQcnEgJ1BL1DDNLjUj0+o6e+gZDQvbHgG6Vj9f8Mz7dxQ8zCpGZ67t95I/MjrVZjvpF6askIwYhKUV4piQUd90ExaEKiGgTBhZfgrFefMMoGhtVcpk6LCHQYuRaE1M5lPOK97cep9MkrmOW3Fdd0I1cVvi3pPjtfb8VZ743Cjtbs5LXGB/CS/yBqJyTbZJfvkgHSJINfkhtySu+g+eoyeoufJ6Ew03VkhrxC9/AOEYKwV</latexit>
+hCy 1 (˜x)i
+<latexit sha1_base64="sGvZaKGAmEPPozpPiPGLX45pYcI=">AAACHnicbVBNS8NAEN34bf1q9ehlMQieSiKiHgtePFqwWkhD2d1MdOnuJuxulBLyC7zq3V/jTbzqv3Fbc9DWgYHHezO8mUdzwY0Ngi9vYXFpeWV1bb2xsbm1vdNs7d6YrNAMeiwTme5TYkBwBT3LrYB+roFIKuCWji4m+u0DaMMzdW3HOcSS3Cmeckaso7rBsOkH7WBaeB6ENfBRXVfDlrc6SDJWSFCWCWJMdJ7buCTaciagagwKAzlhI3IHkYOKSDBxOT20woeOSXCaadfK4in7e6Mk0pixpG5SEntvZrUJ+Z8WFTY9j0uu8sKCYj9GaSGwzfDka5xwDcyKsQOEae5uxeyeaMKsy+aPC9VkBNb9oeCRZVISlZQDSqsojMtyMHGmKfbDqmq46MLZoObBzXE7PG2fdE/8TliHuIb20QE6QiE6Qx10ia5QDzEE6Ak9oxfv1Xvz3r2Pn9EFr97ZQ3/K+/wGvYKheg==</latexit>
+0
+<latexit sha1_base64="XTGNxyJnDCDMRSBEk2WQvAIPUVw=">AAACInicbVBNSwMxEM3Wj2r9avXoJVgET2VXi/ZY8OJRwdVCu0iSzrahSXZJskpZ9jd41bu/xpt4EvwxZrUHbR0Iebw3w5t5NBXcWN//8CpLyyur1bX12sbm1vZOvbF7Y5JMMwhZIhLdo8SA4ApCy62AXqqBSCrglk7OS/32HrThibq20xQiSUaKx5wR66jQb/n+yV29Wf5l4UUQzEATzeryruFVB8OEZRKUZYIY0++kNsqJtpwJKGqDzEBK2ISMoO+gIhJMlH8vW+BDxwxxnGj3lMXf7O+JnEhjppK6Tkns2MxrJfmf1s9s3IlyrtLMgmI/RnEmsE1weTkecg3MiqkDhGnudsVsTDRh1uXzx4VqMgHr7lDwwBIpiRrmA0qLfhDl+aB0pjFuBkVRc9EF80EtgpvjVnDaal+1m91gFuIa2kcH6AgF6Ax10QW6RCFiiKNH9ISevRfv1Xvz3n9aK95sZg/9Ke/zC6EoomM=</latexit>
+0.003
+<latexit sha1_base64="lv2i0HJQ+MfYPxqjJHaHzNotCHw=">AAACInicbVBNSwMxEM3Wr1q/Wj16CS6CF0tXinosePGo4KrQLiXJzrahSXZJskpZ9jd41bu/xpt4EvwxprUHWx0Iebw3w5t5NBPc2Fbr06ssLa+srlXXaxubW9s79cburUlzzSBkqUj1PSUGBFcQWm4F3GcaiKQC7ujoYqLfPYA2PFU3dpxBJMlA8YQzYh0VHrearaBf9903LfwXBDPgo1ld9RveWi9OWS5BWSaIMd3zzEYF0ZYzAWWtlxvICBuRAXQdVESCiYrpsiU+dEyMk1S7pyyesr8nCiKNGUvqOiWxQ7OoTcj/tG5uk/Oo4CrLLSj2Y5TkAtsUTy7HMdfArBg7QJjmblfMhkQTZl0+cy5UkxFYd4eCR5ZKSVRc9Cgtu0FUFL2JM02wH5RlzUUXLAb1F9yeNIPTZvu67XeCWYhVtI8O0BEK0BnqoEt0hULEEEdP6Bm9eK/em/fuffy0VrzZzB6aK+/rG5h8ol4=</latexit>
+ 0.01
+<latexit sha1_base64="KaeBAe3y9wg3V4nf1R95mdXMv0Q=">AAACHXicZVDLSgMxFE18W9+6dBMsghvLjPhaieDGjaBoq9AOkqR3NDaPIckoZZh/cKsbv8aduBX/xox2YfVAuIebnHtuDsukcD6KPvHI6Nj4xOTUdG1mdm5+YXFpueVMbjk0uZHGXjHqQAoNTS+8hKvMAlVMwiXrHVX3l/dgnTD6wvczSBS90SIVnPrQam1GjSjauV6sV7UC+U/iAamjAU6vlzDudA3PFWjPJXWuvZ/5pKDWCy6hrHVyBxnlPXoD7UA1VeCS4nvbkqyHTpekxoajPfnu/lYUJ/q8r5iRQ3MKqpyi/jboq+KGPXy6nxRCZ7kHzX8s0lwSb0j1adIVFriX/UAotyJsSfgttZT7EM2QC7O0Bz44a3jgRimqu0WHsbIdJ0XRqZxZSupxWdZCaPHfiP6T1lYj3m1sn23XDw8G8U2hVbSGNlCM9tAhOkanqIk4ukOP6Ak94xf8it/w+8/TETzQrKAh4I8vsXWgWA==</latexit>
+−0.005
+<latexit sha1_base64="RPZ1SItMpBS1tEInJQKSIbKZajk=">AAACHXicZVDLSgMxFE18W5/VpZtgEdxYOlIfKym4cSMo2iq0gyTpHY3NY0gyShnmH9zqxq9xJ27FvzGtXVg9EO7hJueem8NSKZyv1b7wxOTU9Mzs3HxpYXFpeWW1vNZyJrMcmtxIY68ZdSCFhqYXXsJ1aoEqJuGK9Y4H91cPYJ0w+tL3U4gVvdUiEZz60Grt1Kq1aO9mtRLqEOQ/iUakgkY4uylj3OkaninQnkvqXPsw9XFOrRdcQlHqZA5Synv0FtqBaqrAxflw24JshU6XJMaGoz0Zdn8r8lN90VfMyLE5OVVOUX8X9IPixj18chjnQqeZB81/LJJMEm/I4NOkKyxwL/uBUG5F2JLwO2op9yGaMRdmaQ98cNbwyI1SVHfzDmNFO4rzvDNwZgmpREVRCqFFfyP6T1q71Wi/Wj+vVxpHo/jm0AbaRNsoQgeogU7QGWoiju7RE3pGL/gVv+F3/PHzdAKPNOtoDPjzG7MqoFk=</latexit>
+−0.015
+<latexit sha1_base64="59yz13Vp5LHMscZdXBw/TcBDbyQ=">AAACIHicZVDNThsxGLShtDRAC+XYi9UIiVOUbSPKEYkLl0ogGqDKrpDt/Ras+Gdlf9s2svYpei0XnoYb4kifpk7IoSkjWR6NPZ7PI2qtAvb7j3Rp+cXKy1errztr6xtv3m5uvTsLrvEShtJp5y8ED6CVhSEq1HBRe+BGaDgX48Pp+fl38EE5+xUnNRSGX1lVKckxSd9yVLqE+LO93Oz2e/0Z2HOSzUmXzHF8uUVpXjrZGLAoNQ9htF9jEblHJTW0nbwJUHM55lcwStRyA6GIs4FbtpOUklXOp2WRzdR/HfGLPZ0Y4fTCO5GbYDheJ/90C4sZWO0XUdm6QbDyKaJqNEPHpv9mpfIgUU8S4dKrNCWT19xziamdhRTh+RgwJVv4IZ0x3JYxF6IdZUWM+TRZVKybtW0nlZb9X9Fzcvaxl+31BieD7sGneX2r5D35QHZJRj6TA3JEjsmQSGLIL/Kb3NBbekfv6cPT1SU692yTBdA/fwHVeaMp</latexit>
+˜x
+<latexit sha1_base64="UJHKQtHUIhWsi1PMdJ0kfWkZEeE=">AAACIHicZVDNbhMxGLRbKCWF/nHkYhFV4hRloSo9VuLSC1IRJCnKriLb+21rxT8r+9tWkbVPwbVc+jS9IY7wNDhpDoSMZHk09ng+j6i1Ctjv/6Ybm0+ebj3bft7ZefFyd2//4HAYXOMlDKTTzl8KHkArCwNUqOGy9sCN0DAS04/z89EN+KCc/YqzGgrDr6yqlOSYpG85Kl1CnLWT/W6/11+ArZNsSbpkiYvJAaV56WRjwKLUPITxaY1F5B6V1NB28iZAzeWUX8E4UcsNhCIuBm7ZUVJKVjmflkW2UP91xE/2y8wIp1feidwEw/E6+edbWM3A6rSIytYNgpWPEVWjGTo2/zcrlQeJepYIl16lKZm85p5LTO2spAjPp4Ap2cKtdMZwW8ZciHacFTHm82RRsW7Wtp1UWvZ/Retk+K6XnfSOPx93z94v69smr8kb8pZk5AM5I+fkggyIJIZ8J3fkB72nD/Qn/fV4dYMuPa/ICuifv9cuoyo=</latexit>
+˜y
+<latexit sha1_base64="+81gjsK6iKd6q+oCccKE6VoHT0M=">AAACX3icdZBdaxQxFIYz40frqnWrV+JNcBG8WnakaC9LBfFGqNRtCzvjkmTOdOPmY0jOVNaQf+Sv8U70xn9i9kNwLR4IeTkn57wnD2+V9Dgafc/yGzdv3d7ZvdO7e+/+3oP+/sMzbzsnYCyssu6CMw9KGhijRAUXrQOmuYJzPn+9rJ9fgfPSmg+4aKHS7NLIRgqGKTXtvym5Y3PAUM4YhtM4DSVKVUMoNcMZb4KMMX78Qv9X/rQqx2l/MBqOVkGvi2IjBmQTJ9P9LCtrKzoNBoVi3k8OW6wCcyiFgtgrOw8tE3N2CZMkDdPgq7D6b6TPUqamjXXpGKSr7N8d4Z05XWhu1dacwLRfbp36l5ff9sDmsArStB2CEWuLplMULV1io7V0IFAtkmDCybQlFTPmmMAEd8tlzTM5G/gsrNbM1KHkPE6KKvzBRgdFjL0ErfgX0XVx9mJYvBwevD8YHB1v8O2SJ+QpeU4K8oockbfkhIyJIF/JN/KD/Mx+5Tv5Xt5fP82zTc8jshX549/ueLsv</latexit>
+￿ ˆSz ˜i ˆSz ˜j ￿
+FIG. 2. Correlations in squeezed space & Hamiltonian reconstruction. a, Spin-spin correlations ⟨ ˆSz ˜i ˆSz ˜j ⟩ on the
+squeezed lattice of an original 20 × 2 mixD t − J ladder, with nh = 0.2, T /J = 5/3 ∼ 1.67, and using 20, 000 snapshots. In the
+bulk of squeezed space, hole motion distorts the spin background, leading to negative correlations across diagonals. In this
+region, effective J1 − J2 physics is expected, as captured by the Hamiltonian Eq. (2). As holes are rarely located at the open
+boundaries of the system, correlations are left almost undisturbed and are of AFM type. Correlations along nearest neighbors
+in x go beyond the cutoff of the colorbar. b, Rung C y 1 (˜x) = ⟨ ˆSz [˜x,˜0] ˆSz [˜x,˜1]⟩ and diagonal C2(˜x) = ⟨ ˆSz [˜x,˜0] ˆSz [˜x+1,˜1]⟩ + ⟨ ˆSz [˜x+1,˜0] ˆSz [˜x,˜1]⟩
+correlations. In the central bulk region of the ladder, correlations are approximately constant, the average being used as the
+input for J x 1 − J y 1 − J2 Hamiltonian reconstructions. In particular, we discard the two outer sites in squeezed space, as illustrated
+by the yellow box. Dashed-dotted lines correspond to rung and diagonal correlations for a nearest-neighbor Heisenberg model
+with βJ x 1 = βJ y 1 ∼ 0.44, which captures the physics at the edges, but fails to describe the correlations in the bulk of squeezed
+space. The introduction of diagonal (frustrating) bonds is hence an essential step to describe the spin system on the squeezed
+lattice. c, Summed correlations in the boxed bulk in b along rungs, legs and diagonals for varying snapshot set sizes. Light
+regions correspond to the standard error to the mean. After a few thousand measurements, convergence of the correlator proxies
+is reached. d, Results show perfect agreement between the correlations emerging from a reconstructed effective J x 1 − J y 1 − J2
+Heisenberg model (black crosses) and bulk averaged correlations of the doped mixD model in squeezed space (solid lines).
+are independent of the true temperature of the squeezed
+magnetic environment.
+Intermediate temperature regimes T /J ≳ 1 – as also
+chosen in our simulations – have been shown to work
+best for reconstructions of the underlying coupling pa-
+rameters, as both in the low and high temperature limit
+the energy landscape defined by G is entirely flat [30].
+Given a size Lx × Ly of the mixD system, the dimensions
+of the reconstructed J x 1 − J y 1 − J2 Heisenberg ladder on
+the squeezed lattice is given by ˜Lx × ˜Ly = (1 − nh)Lx × Ly .
+Hamiltonian reconstruction results for a single run are
+presented in Fig. 2 d. Evaluated correlations of the best
+fitting J x 1 − J y 1 − J2 model are seen to perfectly match
+the measured mean correlations in the bulk of squeezed
+space, hence strongly supporting that the physics of the
+magnetic background in the mixD t−J model is well cap-
+tured by J x 1 − J y 1 − J2 Heisenberg interactions on a square
+lattice. We have explicitly checked that independent of
+the initially chosen parameter values for the GD, {JH }
+always converge to identical points in parameter space,
+underlining the robustness of the GD scheme – see Sup-
+plementary Note 1.
+To characterize and classify the reconstructed spin
+states in squeezed space as a function of doping, we per-
+form ground state calculations of the J x 1 − J y 1 − J2 Heisen-
+berg model and evaluate the static spin structure fac-
+tor (SSSF) given by S(qx, qy ) = 1 L2x L2y ∑i,j eiq⋅(i−j) ⟨ˆSi ⋅ ˆSj⟩.
+For J x 1 = J y 1 = J1, it has been demonstrated that a highly
+frustrated magnetic regime exists for 0.4 ≲ J2/J1 ≲ 0.6
+that is sandwiched by a N´eel and stripe AFM phase [49–
+54]. Though the exact nature of the non-magnetic ground
+state in the frustrated regime is still controversial, it re-
+mains a promising candidate for the realization of a quan-
+tum spin liquid phase possibly described by Anderson’s
+resonating valence bond (RVB) paradigm [55–62]. We
+evaluate the hybrid order parameter S(π, π)+ S(0, π) in
+the J y 1 /J x 1 − J2/J x 1 parameter space, signaling whether
+AFM or stripe AFM order exists in the system. Dark
+regions in the background of Fig. 1 b correspond to no
+apparent spin ordering, and hence signal the existence of
+a strongly frustrated spin state akin to the observations
+in the homogeneous J1 − J2 model.
+The reconstruction process, consisting of (i) approx-
+imating correlations in squeezed space using snapshots
+and (ii) performing the GD, is repeated a total number
+of ten times. Averaging over the converged results of all
+runs leads to the main result of this paper, presented in
+Fig. 1 b by blue connected symbols. We observe how
+the spin state in squeezed space rapidly approaches the
+5
+highly frustrated regime upon increasing the doping level,
+until seemingly saturating within it to a certain config-
+uration {J∗ H }. We note that at the considered system
+sizes, boundary effects become especially pronounced at
+low hole concentrations nh = 0.05, 0.1. This leads to a
+slow saturation of the correlations in the bulk of squeezed
+space, which in turn shifts effective couplings averaged
+within the fixed window to smaller (larger) values of
+J2/J x 1 (J y 1 /J x 1 ), see Supplementary Note 2. In the ther-
+modynamic limit, we in fact expect any finite hole doping
+in the chargon gas phase to drive the squeezed spin sys-
+tem into a highly frustrated state. A numerical study
+of longer ladders of size 40 × 2 support this assumption,
+where already for nh = 0.05 the spin state is reconstructed
+to lie deep inside the frustrated regime.
+The reconstruction scheme as introduced above takes
+into account spin-spin correlations directly measured in
+squeezed space, hence providing an unbiased platform for
+the analysis of the spin background by explicitly includ-
+ing the back-action of hole motion on the spins. Moti-
+vated from the separation of energy scales in the mixD
+t − J model with t/J ≫ 1, we make the ansatz of a fully
+decoupled thermal density matrix given by separate spin
+(s) and charge (c) sectors, ˆρ = ˆρs ⊗ ˆρc, and aim to test the
+resulting predictions against the unbiased reconstruction
+output.
+Within the separation ansatz, interaction strengths in
+squeezed space are obtained by conditioned probabili-
+ties in real space [22]. Two nearest neighbors along x
+in squeezed space interact only if the corresponding sites
+are nearest neighbors along x in real space, leading to an
+effective coupling strength (assuming homogeneous hole
+density ⟨nh i ⟩ = nh) – see i.p. the supplementary materials
+of Ref. [22],
+J x 1 /J ∝ ⟨(1 − ˆnh i )(1 − ˆnh i+ex )⟩ = 1 − 2nh + g(2) x . (4)
+Here, g(2) µ = ⟨ˆnh i ˆnh i+eµ ⟩ with eµ the unit vector in direction
+µ = x, y. Vertical and diagonal bonds are obtained simi-
+larly by conditioning the correlators by the total number
+of holes to the left of site i, νh i=[x,y] = ∑x′<x N h [x′,y], with
+N h i the number of holes on site i. Diagonal coupling
+strengths Jn spanning a distance of ∆x = n − 1 (verti-
+cal bonds J y 1 correspond to J1 in this notation) are then
+given by
+Jn/J ∝ ⟨(1 − ˆnh i )(1 − ˆnh i+ey )⟩∣νh i −νh i+ey ∣=n−1 . (5)
+We evaluate the estimated effective couplings, Eqs. (4)
+and (5), using the mixD t − J snapshots. Results are
+shown by red connected symbols in Fig. 1 b. We ob-
+serve that the theoretically predicted expectations for
+J x 1 , J y 1 , J2 within the separation ansatz agree remarkably
+well with the full reconstruction. Deviations from the
+above description, in particular the consistent underesti-
+mation of relative diagonal coupling strengths J2/J x 1 , are
+<latexit sha1_base64="rccxXhHpKUaOWDZIso2j4npJC7k=">AAACJ3icbVBNSwMxEM36Va1frR69BIvgqeyWor2IBS8eFawV21WSdNaGJtklySpl2X/hVe/+Gm+iR/+Jae3Btg4MPN6b4c08mghurO9/eQuLS8srhdW14vrG5tZ2qbxzbeJUM2ixWMT6hhIDgitoWW4F3CQaiKQC2nRwNtLbj6ANj9WVHSYQSvKgeMQZsY66VXd9fIL9as2/L1X8qj8uPA+CCaigSV3cl71CtxezVIKyTBBjOo3EhhnRljMBebGbGkgIG5AH6DioiAQTZuOLc3zgmB6OYu1aWTxm/25kRBozlNRNSmL7ZlYbkf9pndRGjTDjKkktKPZrFKUC2xiP3sc9roFZMXSAMM3drZj1iSbMupCmXKgmA7DuDwVPLJaSqF7WpTTvBGGWdUfONMKVIM+LLrpgNqh5cF2rBkfV+mW90jydhLiK9tA+OkQBOkZNdI4uUAsxpNAzekGv3pv37n14n7+jC95kZxdNlff9AwGzpCM=</latexit>
+nh =0.20
+<latexit sha1_base64="PqugM1WnSvM/aSoRLaNPf0mcJ9U=">AAACJ3icbVBNSwMxEM3Wr1q/qh69BIvgqexK1V7EghePClaL7VqSdLYNTbJLklXKsv/Cq979Nd5Ej/4T09qDVgcGHu/N8GYeTQQ31vc/vMLc/MLiUnG5tLK6tr5R3ty6NnGqGTRZLGLdosSA4AqallsBrUQDkVTADR2ejfWbe9CGx+rKjhIIJekrHnFGrKNu1d0An2C/Ghx2yxW/6k8K/wXBFFTQtC66m95SpxezVIKyTBBj2vXEhhnRljMBeamTGkgIG5I+tB1URIIJs8nFOd5zTA9HsXatLJ6wPzcyIo0ZSeomJbEDM6uNyf+0dmqjephxlaQWFPs2ilKBbYzH7+Me18CsGDlAmObuVswGRBNmXUi/XKgmQ7DuDwUPLJaSqF7WoTRvB2GWdcbONMKVIM9LLrpgNqi/4PqgGhxVa5e1SuN0GmIR7aBdtI8CdIwa6BxdoCZiSKFH9ISevRfv1Xvz3r9HC950Zxv9Ku/zCwiapCc=</latexit>
+nh =0.15
+<latexit sha1_base64="N1dE5M2R03KXKYlCEQc8FcQ9M4I=">AAACJ3icbVBNSwMxEM3Wj9b6VfXoJVgET2VXRHsRBS8eK1grtqsk6WwbmmSXJKuUZf+FV737a7yJHv0nprUH2zow8HhvhjfzaCK4sb7/5RUWFpeWi6WV8ura+sZmZWv7xsSpZtBksYj1LSUGBFfQtNwKuE00EEkFtOjgYqS3HkEbHqtrO0wglKSneMQZsY66U/d9fIr9WuA/VKp+zR8XngfBBFTRpBoPW16x041ZKkFZJogx7Xpiw4xoy5mAvNxJDSSEDUgP2g4qIsGE2fjiHO87poujWLtWFo/ZvxsZkcYMJXWTkti+mdVG5H9aO7VRPcy4SlILiv0aRanANsaj93GXa2BWDB0gTHN3K2Z9ogmzLqQpF6rJAKz7Q8ETi6Ukqpt1KM3bQZhlnZEzjXA1yPOyiy6YDWoe3BzWguPa0dVR9fxsEmIJ7aI9dIACdILO0SVqoCZiSKFn9IJevTfv3fvwPn9HC95kZwdNlff9A//ppCI=</latexit>
+nh =0.10
+<latexit sha1_base64="QlI89/CkXPO4n2RMmaISK2whdvU=">AAACJ3icbVDLSgMxFM34qtZXq0s3wSK4Kh3x0Y0ouHGpYB/YjpKkd2xokhmSjFKG+Qu3uvdr3Iku/RMztQvbeiHkcM69nHsPjQU3tlb78ubmFxaXCssrxdW19Y3NUnmraaJEM2iwSES6TYkBwRU0LLcC2rEGIqmAFh1c5HrrEbThkbqxwxgCSR4UDzkj1lG36q6PT3GtWju6L1XcNyo8C/wxqKBxXd2XvUK3F7FEgrJMEGM69dgGKdGWMwFZsZsYiAkbkAfoOKiIBBOko40zvOeYHg4j7Z6yeMT+nUiJNGYoqeuUxPbNtJaT/2mdxIb1IOUqTiwo9msUJgLbCOfn4x7XwKwYOkCY5m5XzPpEE2ZdSBMuVJMBWHeHgicWSUlUL+1SmnX8IE27uTMNccXPsqKLzp8OahY0D6r+cfXw+rByfjYOcRntoF20j3x0gs7RJbpCDcSQQs/oBb16b9679+F9/rbOeeOZbTRR3vcPBt+kJg==</latexit>
+nh =0.05
+<latexit sha1_base64="KljjT7nGW+HEmilyt0Ookln3JE8=">AAACJHicbVBNSwMxEM3Wr1q/qh69BIvgxbIrRXsUvHisYFuhXUuSztrQJLskWaUs+yO86t1f4008ePG3mH4cbOvAwOO9Gd7Mo4ngxvr+t1dYWV1b3yhulra2d3b3yvsHLROnmkGTxSLW95QYEFxB03Ir4D7RQCQV0KbD67HefgJteKzu7CiBUJJHxSPOiHVUO/AfsrMg75UrftWfFF4GwQxU0KwavX1vo9uPWSpBWSaIMZ16YsOMaMuZgLzUTQ0khA3JI3QcVESCCbPJuTk+cUwfR7F2rSyesH83MiKNGUnqJiWxA7Oojcn/tE5qo3qYcZWkFhSbGkWpwDbG499xn2tgVowcIExzdytmA6IJsy6hOReqyRCs+0PBM4ulJKqfdSnNO0GYZd2xM41wJcjzkosuWAxqGbTOq8FFtXZbq1xdz0IsoiN0jE5RgC7RFbpBDdREDA3RC3pFb9679+F9el/T0YI32zlEc+X9/ALszqOt</latexit>
+10 1
+<latexit sha1_base64="FLMioBkoocfRe41QghgXrTCDBjE=">AAACI3icbVBNSwMxEM3Wj2r9rB69BIvgqexK0R6FXjxWsFVo15KksxqbZJckq5Rl/4NXvftrvIkXD/4X07oH2zow8HhvhjfzaCK4sb7/5ZWWlldWy2vrlY3Nre2d3epe18SpZtBhsYj1DSUGBFfQsdwKuEk0EEkFXNNRa6JfP4I2PFZXdpxAKMmd4hFnxDqqG/i3mZ8Pdmt+3Z8WXgRBAWqoqPag6pX7w5ilEpRlghjTayY2zIi2nAnIK/3UQELYiNxBz0FFJJgwm16b4yPHDHEUa9fK4in7dyMj0pixpG5SEntv5rUJ+Z/WS23UDDOuktSCYr9GUSqwjfHkdTzkGpgVYwcI09zditk90YRZF9CMC9VkBNb9oeCJxVISNcz6lOa9IMyy/sSZRrgW5HnFRRfMB7UIuif14LTeuGzUzltFiGvoAB2iYxSgM3SOLlAbdRBDD+gZvaBX78179z68z9/Rklfs7KOZ8r5/AHapo3U=</latexit>
+100
+<latexit sha1_base64="5HTmg7z6sygFHJTvFp9HaEWu7fA=">AAACJHicbVBNSwMxEM3Wj2r9avXoJVgEL5bdUrTHQi8eFawV2rUk6ayGJtklySpl2R/hVe/+Gm/iwYu/xbT2YFsHBh7vzfBmHk0EN9b3v7zCyuraenFjs7S1vbO7V67s35g41Qw6LBaxvqXEgOAKOpZbAbeJBiKpgC4dtSd69xG04bG6tuMEQknuFY84I9ZR3cC/y07r+aBc9Wv+tPAyCGagimZ1Oah4xf4wZqkEZZkgxvSaiQ0zoi1nAvJSPzWQEDYi99BzUBEJJsym5+b42DFDHMXatbJ4yv7dyIg0Ziypm5TEPphFbUL+p/VSGzXDjKsktaDYr1GUCmxjPPkdD7kGZsXYAcI0d7di9kA0YdYlNOdCNRmBdX8oeGKxlEQNsz6leS8Is6w/caYRrgZ5XnLRBYtBLYObei04qzWuGtVWexbiBjpER+gEBegctdAFukQdxNAIPaMX9Oq9ee/eh/f5O1rwZjsHaK687x/uiaOu</latexit>
+10 2
+<latexit sha1_base64="oj3x6wlOMwaHpZImz0fiwP6c20Q=">AAACJHicbVBNSwMxEM36bf2qevQSLIIXy64W9VjoxaOCbYV2lSSdbUOT7JJklbLsj/Cqd3+NN/Hgxd9itu3BVgcGHu/N8GYeTQQ31ve/vIXFpeWV1bX10sbm1vZOeXevZeJUM2iyWMT6jhIDgitoWm4F3CUaiKQC2nTYKPT2I2jDY3VrRwmEkvQVjzgj1lHtwL/PTs7yh3LFr/rjwn9BMAUVNK3rh11vtduLWSpBWSaIMZ3LxIYZ0ZYzAXmpmxpICBuSPnQcVESCCbPxuTk+ckwPR7F2rSwes783MiKNGUnqJiWxAzOvFeR/Wie10WWYcZWkFhSbGEWpwDbGxe+4xzUwK0YOEKa5uxWzAdGEWZfQjAvVZAjW/aHgicVSEtXLupTmnSDMsm7hTCNcCfK85KIL5oP6C1qn1eC8WrupVeqNaYhr6AAdomMUoAtUR1foGjURQ0P0jF7Qq/fmvXsf3udkdMGb7uyjmfK+fwDwRKOv</latexit>
+10 3
+<latexit sha1_base64="bJ0VYWWhqF93c7HpUtjNH5Wxmnk=">AAACJnicbVBNSwMxEM36Va1fVY9egkXwVLoi2mPFi8cKVivdpSTpbBuaZJckq5Rlf4VXvftrvIl486eYtnuw1oGBx3szvJlHE8GNrde/vKXlldW10vpGeXNre2e3srd/Z+JUM2izWMS6Q4kBwRW0LbcCOokGIqmAezq6muj3j6ANj9WtHScQSjJQPOKMWEc9BIZL7OPguFep1mv1aeFF4Begiopq9fa8UtCPWSpBWSaIMd1GYsOMaMuZgLwcpAYSwkZkAF0HFZFgwmx6cI6PHdPHUaxdK4un7O+NjEhjxpK6SUns0PzVJuR/Wje1USPMuEpSC4rNjKJUYBvjyfe4zzUwK8YOEKa5uxWzIdGEWZfRnAvVZATW/aHgicVSEtXPAkrzrh9mWTBxphGu+nledtH5f4NaBHenNf+8dnZzVm1eFiGuo0N0hE6Qjy5QE12jFmojhiR6Ri/o1Xvz3r0P73M2uuQVOwdorrzvHx3VpEE=</latexit>
+⇠ 1%
+<latexit sha1_base64="jot8sf8ii2K99Y88DzlpjgSDdPM=">AAACPHicbVDPSxtBGJ3VVm1sNeqxFIaGQk8hW4J6FLwUTwpGhd01zMx+mwyZH8vMt2pY9uRf06ve/T9676306rmTmEPVPhh4vPd9vPkeL5X02Ov9jJaW37xdWV1711p//2Fjs721feZt5QQMhFXWXXDmQUkDA5So4KJ0wDRXcM4nhzP//Aqcl9ac4rSETLORkYUUDIM0bH9KEW6w5tbk1KMDM8IxbWhyNIwvb7Jhu9Pr9uagr0m8IB2ywPFwK1pNcysqDQaFYt4n+yVmNXMohYKmlVYeSiYmbARJoIZp8Fk9P6OhX4KS08K68AzSufrvRs2091PNw6RmOPYvvZn4Py+psNjPamnKCsGIp6CiUhQtnXVCc+lAoJoGwoST4a9UjJljAkNzz1K4YxPAcIeBa2G1ZiavU86bJM7qOp0l84J24qZpheril0W9JmffuvFut3/S7xwcLkpcIx/JZ/KVxGSPHJDv5JgMiCC35Ae5I/fRQ/Qr+h39eRpdihY7O+QZose/jAmtmA==</latexit>
+bond strength [Jx 1 ]
+<latexit sha1_base64="OPRDK4jpiMUpzfA/1yWHEYmEKiA=">AAACJHicbVBNSwMxEM3W7/pV9eglWAQvll0p2qPgxaOCtYV2LUk624Ym2SXJKmXZH+FV7/4ab+LBi7/FbO3Btg4MPN6b4c08mghurO9/eaWl5ZXVtfWN8ubW9s5uZW//3sSpZtBksYh1mxIDgitoWm4FtBMNRFIBLTq6KvTWI2jDY3VnxwmEkgwUjzgj1lGtwH/ITut5r1L1a/6k8CIIpqCKpnXT2/PWuv2YpRKUZYIY02kkNsyItpwJyMvd1EBC2IgMoOOgIhJMmE3OzfGxY/o4irVrZfGE/buREWnMWFI3KYkdmnmtIP/TOqmNGmHGVZJaUOzXKEoFtjEufsd9roFZMXaAMM3drZgNiSbMuoRmXKgmI7DuDwVPLJaSqH7WpTTvBGGWdQtnGuFqkOdlF10wH9QiuD+rBee1+m29enk1DXEdHaIjdIICdIEu0TW6QU3E0Ag9oxf06r15796H9/k7WvKmOwdoprzvH/H/o7A=</latexit>
+10 4
+<latexit sha1_base64="oxDClODJc+f9yrxON4X4lmaeA9w=">AAACInicbVBNSwMxEM3Wj9b6VfXoJbgInkpXRHsseBFPFawK27Uk6awNTbJLklXLsr/Bq979Nd7Ek+CPMa09aOvAwOO9Gd7Mo6ngxjYan15pYXFpuVxZqa6urW9s1ra2r0ySaQYdlohE31BiQHAFHcutgJtUA5FUwDUdno7163vQhifq0o5SiCS5UzzmjFhHdc57we1jr+Y36o1J4XkQTIGPptXubXnlbj9hmQRlmSDGhM3URjnRljMBRbWbGUgJG5I7CB1URIKJ8smxBd53TB/HiXatLJ6wvzdyIo0ZSeomJbEDM6uNyf+0MLNxM8q5SjMLiv0YxZnANsHjz3Gfa2BWjBwgTHN3K2YDogmzLp8/LlSTIVj3h4IHlkhJVD/vUlqEQZTn3bEzjbEfFEXVRRfMBjUPrg7rwXH96OLIb51OQ6ygXbSHDlCATlALnaE26iCGOHpCz+jFe/XevHfv42e05E13dtCf8r6+AfGSozQ=</latexit>
+Jx 1
+<latexit sha1_base64="H20M45PXj6SrdYtEn2DiA3JNN30=">AAACInicbVBNSwMxEM361Vq/Wj16CRbBU+mKaI+FXsRTBdsK7VqSdLaGJtklySpl2d/gVe/+Gm/iSfDHmH4cbOvAwOO9Gd7Mo7Hgxlar397a+sbmVi6/XdjZ3ds/KJYO2yZKNIMWi0Sk7ykxILiCluVWwH2sgUgqoENHjYneeQJteKTu7DiGQJKh4iFnxDqqddP3H8b9YrlaqU4LrwJ/DspoXs1+ycv1BhFLJCjLBDGmW4ttkBJtOROQFXqJgZiwERlC10FFJJggnR6b4VPHDHAYadfK4in7dyMl0pixpG5SEvtolrUJ+Z/WTWxYC1Ku4sSCYjOjMBHYRnjyOR5wDcyKsQOEae5uxeyRaMKsy2fBhWoyAuv+UPDMIimJGqQ9SrOuH6Rpb+JMQ1z2s6zgovOXg1oF7fOKf1m5uL0o1xvzEPPoGJ2gM+SjK1RH16iJWoghjl7QK3rz3r0P79P7mo2uefOdI7RQ3s8v80yjNQ==</latexit>
+Jy 1
+<latexit sha1_base64="INWfRR3DmYXnrI325n+VStSpJ8U=">AAACIHicbVBNSwMxEM361Vq/qh69BBfBU+mWoj0WvIinilaF7lKSdLYNTbJLklXKsj/Bq979Nd7Eo/4a09qDVgcGHu/N8GYeTQU3tl7/8JaWV1bXSuX1ysbm1vZOdXfvxiSZZtBliUj0HSUGBFfQtdwKuEs1EEkF3NLx2VS/vQdteKKu7SSFSJKh4jFnxDrq6qLf6Ff9eq0+K/wXBHPgo3l1+rteKRwkLJOgLBPEmF4rtVFOtOVMQFEJMwMpYWMyhJ6DikgwUT47tcBHjhngONGulcUz9udGTqQxE0ndpCR2ZBa1Kfmf1sts3IpyrtLMgmLfRnEmsE3w9G884BqYFRMHCNPc3YrZiGjCrEvnlwvVZAzW/aHggSVSEjXIQ0qLXhDleTh1pjH2g6KouOiCxaD+gptGLTipNS+bfvtsHmIZHaBDdIwCdIra6Bx1UBcxNESP6Ak9ey/eq/fmvX+PLnnznX30q7zPLzVxoks=</latexit>
+J2
+<latexit sha1_base64="S9VlhXOWeGgUdYmn8T9N0Z3x6TE=">AAACIHicbVBNSwMxEM36bf1q9eglWARPpatFPRZ6EU+K1hZ2l5KkszU0yS5JVinL/gSvevfXeBOP+mtMaw/WOjDweG+GN/NoKrix9fqnt7C4tLyyurZe2tjc2t4pV3bvTJJpBm2WiER3KTEguIK25VZAN9VAJBXQocPWWO88gDY8Ubd2lEIkyUDxmDNiHXVz2Tvplav1Wn1SeB74U1BF07rqVbzVsJ+wTIKyTBBjgvPURjnRljMBRSnMDKSEDckAAgcVkWCifHJqgQ8d08dxol0riyfs742cSGNGkrpJSey9+auNyf+0ILPxeZRzlWYWFPsxijOBbYLHf+M+18CsGDlAmObuVszuiSbMunRmXKgmQ7DuDwWPLJGSqH4eUloEfpTn4diZxrjqF0XJRef/DWoe3B3X/NNa47pRbbamIa6hfXSAjpCPzlATXaAr1EYMDdATekYv3qv35r17Hz+jC950Zw/NlPf1DTcrokw=</latexit>
+J3
+<latexit sha1_base64="ARhgAcqiNnv0lHenFdQahk1cN3I=">AAACIHicbVBNSwMxEM361Vo/q0cvwUXwVLpStEehF/GkaG2hu5Qkna2hSXZJskpZ9id41bu/xpt41F9jWnvQ1oGBx3szvJlHU8GNrdc/vaXlldW1Unm9srG5tb2zW927M0mmGbRZIhLdpcSA4ArallsB3VQDkVRAh45aE73zANrwRN3acQqRJEPFY86IddTNZb/R3/Xrtfq08CIIZsBHs7rqV71SOEhYJkFZJogxvWZqo5xoy5mAohJmBlLCRmQIPQcVkWCifHpqgY8cM8Bxol0ri6fs742cSGPGkrpJSey9mdcm5H9aL7NxM8q5SjMLiv0YxZnANsGTv/GAa2BWjB0gTHN3K2b3RBNmXTp/XKgmI7DuDwWPLJGSqEEeUlr0gijPw4kzjbEfFEXFRRfMB7UI7k5qwWmtcd3wz1uzEMvoAB2iYxSgM3SOLtAVaiOGhugJPaMX79V78969j5/RJW+2s4/+lPf1DTjlok0=</latexit>
+J4
+<latexit sha1_base64="a86SHxkHeWA74yeuTtOjT4MUY3s=">AAACJ3icbVBNSwMxEM3Wr1q/Wj16CRbBU9mVoj0qXjxWsFrsLiVJZzU0yS5JVinL/guvevfXeBM9+k9MPw7WOjDweG+GN/NoKrixvv/llZaWV1bXyuuVjc2t7Z1qbffGJJlm0GGJSHSXEgOCK+hYbgV0Uw1EUgG3dHgx1m8fQRueqGs7SiGS5F7xmDNiHXUXGi5x4OPwsF+t+w1/UngRBDNQR7Nq92veWjhIWCZBWSaIMb1WaqOcaMuZgKISZgZSwobkHnoOKiLBRPnk4gIfOmaA40S7VhZP2N8bOZHGjCR1k5LYB/NXG5P/ab3Mxq0o5yrNLCg2NYozgW2Cx+/jAdfArBg5QJjm7lbMHogmzLqQ5lyoJkOw7g8FTyyRkqhBHlJa9IIoz8OxM41xPSiKiosu+BvUIrg5bgQnjeZVs352PguxjPbRATpCATpFZ+gStVEHMaTQM3pBr96b9+59eJ/T0ZI329lDc+V9/wCYZaR7</latexit>
+⇠ 10%
+FIG. 3. Significance of longer ranged couplings. By
+evaluating the conditioned correlators, Eqs. (4) and (5), we
+estimate the strengths of longer ranged couplings up to J4.
+In units of the strongest interaction J x 1 , first order diagonal
+bonds J2 are of the order of ∼ 10%, whereas couplings J3
+reach relative magnitudes of a few percent. Due to the finite
+system size, J3 (J4) and higher order couplings drop to zero
+for nh = 0.05 (nh = 0.1), as the corresponding conditioned
+probabilities Eq. (5) vanish for a single (two) hole(s) per leg.
+likely caused by non-trivial spin-hole correlations in the
+mixD t − J model, which are implicitly included in the
+reconstruction analysis but discarded in the separation
+ansatz.
+We note that the conditioned correlators Eqs. (4)
+and (5) calculated from mixD t − J snapshots are nu-
+merically almost identical to calculations of free spinless
+fermions (free chargon gas), see Supplementary Note 3.
+This lets us conclude that holes, while behaving like free
+fermions in the chargon gas phase of the mixD t−J model,
+nevertheless correlate non-trivially with the spin back-
+ground.
+So far, our approach has been to restrict the effective
+Hamiltonian Eq. (2) to first order diagonal couplings
+J2. To assess the systematic error related to this ap-
+proximation, we estimate the magnitude of longer-range
+couplings Jn by evaluating the conditioned correlators
+Eq. (5) for n ≥ 3. Relative strengths of couplings up to
+J4 are depicted in Fig. 3, where a rapid decrease with
+real space distance is observed. The relative strength
+of J2 in units of J x 1 is of order ∼ 10%, cf. Fig 1 b. J3,
+on the other hand, reaches only a few percent in terms
+of J x 1 , suggesting that n ≥ 3 couplings are negligible for
+the effective description. We implement the Hamilto-
+nian reconstruction scheme outlined above also for a
+J x 1 − J y 1 − J2 − J3 Heisenberg model including interactions
+in squeezed space up to J3. We find that this results
+in only very minor corrections to the reconstructed
+ratios J y 1 /J x 1 , J2/J x 1 , supporting that the spin physics is
+well captured by nearest-neighbor and frustrating (first
+order) diagonal bonds – see Supplementary Note 4.
+Spin-charge separation in 1D. In the 1D FH model,
+the ground state wave function is known to factorize into
+fully separated spin and charge channels in the strongly
+interacting limit, leading to the celebrated phenomenon
+6
+<latexit sha1_base64="QJ5huYcApggrbB9ref3FQAlUb7Q=">AAACIHicbVBNSwMxEM361Vo/q0cvwUXwVLoi6rHQi8eKtgrbVZJ0tg1NskuSVcqyP8Gr3v013sSj/hrTj4O2Dgw83pvhzTyaCm5svf7lLS2vrK6VyuuVjc2t7Z3d6l7HJJlm0GaJSPQdJQYEV9C23Aq4SzUQSQXc0mFzrN8+gjY8UTd2lEIkSV/xmDNiHXWt7gcPu369Vp8UXgTBDPhoVq2Hqlfq9hKWSVCWCWJMeJHaKCfaciagqHQzAylhQ9KH0EFFJJgon5xa4CPH9HCcaNfK4gn7eyMn0piRpG5SEjsw89qY/E8LMxtfRDlXaWZBsalRnAlsEzz+G/e4BmbFyAHCNHe3YjYgmjDr0vnjQjUZgnV/KHhiiZRE9fIupUUYRHneHTvTGPtBUVRcdMF8UIugc1ILzmqnV6d+ozkLsYwO0CE6RgE6Rw10iVqojRjqo2f0gl69N+/d+/A+p6NL3mxnH/0p7/sHz2KipA==</latexit>
+nh
+<latexit sha1_base64="IX/dTXaUItwf2gja6pWb1QRsJrQ=">AAACMXicbVDLSgMxFM34tr6qLt0Ei+CqdETUpeLGpYJVoTOUJL1jQ/MYkjtqGeZX3Orer3Enbv0J09qFrwOBw7mPc3N4rqTHVus1mpqemZ2bX1isLS2vrK7V1zeuvC2cgLawyrobzjwoaaCNEhXc5A6Y5gqu+eB0VL++A+elNZc4zCHV7NbITAqGQerWNxKEByyxD9YBBllV3Xqj1WyNQf+SeEIaZILz7no0n/SsKDQYFIp53znKMS2ZC/sUVLWk8JAzMWC30AnUMA0+Lce3V3QnKD2aWReeQTpWv0+UTHs/1Dx0aoZ9/7s2Ev+rdQrMjtJSmrxAMOLLKCsURUtHQdCedCBQDQNhwslwKxV95pjAENcPF+7YADD8w8C9sFoz0ysTzqtOnJZlMnLmGW3EVVUL0cW/g/pLrvaa8UFz/2K/cXwyCXGBbJFtsktickiOyRk5J20iyAN5JE/kOXqJXqO36P2rdSqazGySH4g+PgHoxani</latexit>
+theoretical
+<latexit sha1_base64="8K5JNB6myE8CbYOesggO1tNTAzE=">AAACMXicbVDLSgMxFM34qtZX1aWbYBFclY6IulTcuFSwKnSGkmTuaGiSGZI7ahnmV9zq3q9xJ279CTO1C18HAodz7uXcHJ4r6bDbfQ2mpmdm5xrzC83FpeWV1dba+qXLCiugJzKV2WvOHChpoIcSFVznFpjmCq748KT2r+7AOpmZCxzlEGt2Y2QqBUMvDVrrEcIDln4nkaKWXDVotbud7hj0LwknpE0mOBusBY0oyUShwaBQzLn+YY5xySxKoaBqRoWDnIkhu4G+p4ZpcHE5vr2i215JaJpZ/wzSsfp9o2TauZHmflIzvHW/vVr8z+sXmB7GpTR5gWDEV1BaKIoZrYugibQgUI08YcJKfysVt8wygb6uHyncsiGg/4eBe5FpzUxSRpxX/TAuy6hO5ilth1XV9NWFv4v6Sy53O+F+Z+98r310PClxnmySLbJDQnJAjsgpOSM9IsgDeSRP5Dl4CV6Dt+D9a3QqmOxskB8IPj4BBE6p8g==</latexit>
+predictions
+<latexit sha1_base64="smUPnqT0c5CByiLnPFjRA3rAGb4=">AAACO3icbVBNTxsxFPRC+WgKNNBje7AaIXEhylZRy5EKVHEEiQBSdhU9e9+CFdu7st+2RKu99NdwhTs/pOfeql57rxNyKNCRLI1m3tP4jSi18tTr/YgWFl8sLa+svmy9WlvfeN3e3DrzReUkDmShC3chwKNWFgekSONF6RCM0HguxgdT//wrOq8Ke0qTElMDl1blSgIFadR+lxBeUx0f8i/ojNo9qoQAl3G8LrvNqN3pdXsz8OcknpMOm+N4tBmtJFkhK4OWpAbvh3slpTU4UlJj00oqjyXIMVziMFALBn1az65o+HZQMp4XLjxLfKb+u1GD8X5iRJg0QFf+qTcV/+cNK8r30lrZsiK08iEorzSngk8r4ZlyKElPAgHpVPgrl1fgQFIo7lGKcDBGCndY/CYLY8BmdSJEM4zTuk6mySLnnbhpWqG6+GlRz8nZh278sds/6Xf2P89LXGVv2Xu2w2L2ie2zI3bMBkyy7+yG3bK76D76Gf2Kfj+MLkTznTfsEaI/fwHjUKy6</latexit>
+1D Fermi-Hubbard exp.
+<latexit sha1_base64="LQYC/GgWNVdCRIHKw6MbpxiwglY=">AAACQHicbVC7ThxBEJzFvHxgOEzoZMwJicSnW4SAEAsHiAhLPkC6XZ1mZnthdPNYzfTaPq025mtIcc5f8AdkiJSIuUdgHi2NVF3VrZouXijpsdO5i2Y+zM7NLyx+bCwtf1pZba59PvW2dAK6wirrzjnzoKSBLkpUcF44YJorOOODw5F+9hucl9b8wmEBqWYXRuZSMAxUv/k1QfiLVfyD1hS/HdNJS7XNQFEvdbvuN1uddmdc9C2Ip6BFpnXSX4sWksyKUoNBoZj3vf0C04o5lEJB3UhKDwUTA3YBvQAN0+DTanxKTTcDk9HcuvAM0jH7/0bFtPdDzcOkZnjpX2sj8j2tV2K+n1bSFCWCEROjvFQULR3lQjPpQKAaBsCEk+GvVFwyxwSG9F64cMcGgOEOA3+E1ZqZrEo4r3txWlXJyJnntBXXdSNEF78O6i043W7Hu+2dnzutg+/TEBfJF7JBtkhM9sgBOSInpEsEuSLX5Ib8i26j++ghepyMzkTTnXXyoqKnZ5HNroU=</latexit>
+1D t   J model sim.
+<latexit sha1_base64="s5R3XGadzu/CKMZ9T9Lnh7n6XpI=">AAACJHicbVBNSwMxEM361Vo/q0cvwSJ4ql0pKngpeJGeKlgrtGtJsrNtaJJdkqxalv0RXvXur/EmHrz4W0xrD34NDDzem+HNPJoIbmyt9u7NzS8sLhWKy6WV1bX1jc3y1pWJU82gzWIR62tKDAiuoG25FXCdaCCSCujQ0dlE79yCNjxWl3acQCDJQPGIM2Id1Wn2/Zv7g2Z/s1Kr1qaF/wJ/BipoVq1+2Sv0wpilEpRlghjTPUlskBFtOROQl3qpgYSwERlA10FFJJggm56b4z3HhDiKtWtl8ZT9vpERacxYUjcpiR2a39qE/E/rpjY6CTKuktSCYl9GUSqwjfHkdxxyDcyKsQOEae5uxWxINGHWJfTDhWoyAuv+UHDHYimJCrMepXnXD7KsN3GmEa74eV5y0fm/g/oLrg6r/lG1flGvNE5nIRbRDtpF+8hHx6iBzlELtRFDI/SAHtGT9+y9eK/e29fonDfb2UY/yvv4BA4Ho7k=</latexit>
+Jx 1 /J
+<latexit sha1_base64="r+EuTd48DA1l9bPxLPA+TIDygAI=">AAACJXicdVDLSgNBEJz1bXzr0ctgEDyFrMQXIghePCoYDWQXmZn06pCZ2WWmVwnL/oRXvfs13kTw5K84iRF8NjQUVd1Ud/FMSYf1+mswMjo2PjE5NV2ZmZ2bX1hcWj53aW4FNEWqUtvizIGSBpooUUErs8A0V3DBu0d9/eIGrJOpOcNeBrFmV0YmUjD0VOvsIJImwd7lYrVe29rc225s0d8grNUHVSXDOrlcCiajTipyDQaFYs61dzOMC2ZRCgVlJcodZEx02RW0PTRMg4uLwb0lXfdMhyap9W2QDtivGwXTzvU095Oa4bX7qfXJv7R2jsluXEiT5QhGfBgluaKY0v7ztCMtCFQ9D5iw0t9KxTWzTKCP6JsLt6wL6P8wcCtSrZnpFBHnZTuMiyLqO/OEVsOyrPjoPvOh/4PzzVq4XWucNqqH+8MQp8gqWSMbJCQ75JAckxPSJIIockfuyUPwGDwFz8HLx+hIMNxZId8qeHsHa4mlDg==</latexit>
+T = 1
+FINAL FIG4
+a
+b
+<latexit sha1_base64="/UZ7YldCCFubt65d4dMzK4qIMNM=">AAACGHicZVBLSwMxGEx8W19Vj16CRfBUuiLaY9GLF6FFq4V2KUn6rYbmsSRZpSz7C7zqxV/jTbx689+Y1h6sDoQMk0zmy7BUCudrtS88N7+wuLS8slpaW9/Y3Cpv79w4k1kObW6ksR1GHUihoe2Fl9BJLVDFJNyy4fn4/PYBrBNGX/tRCrGid1okglMfpJbolyu1am0C8p9EU1JBUzT72xj3BoZnCrTnkjrXrac+zqn1gksoSr3MQUr5kN5BN1BNFbg4nwxakIOgDEhibFjak4n625Ff6quRYkbOvJNT5RT198E/3txshk/qcS50mnnQ/CciySTxhoz/SwbCAvdyFAjlVoQpCb+nlnIfWplJYZYOwYdkDY/cKEX1IO8xVnSjOM9742SWkEpUFKVQWvS3ov/k5qganVSPW8eVxtm0vhW0h/bRIYrQKWqgC9REbcQRoCf0jF7wK37D7/jj5+ocnnp20Qzw5ze+rJ9z</latexit>
+i
+<latexit sha1_base64="MfW8TRJ+E7tYPrVK/1751MIECLE=">AAACIHicZVDLThsxFLV5FEihvJZsLKJKXUUZhFqWCDZskKjaAFVmhGzPHbDix8i+0yqy5ivYthu+hh3qkn5NnZBFU45k+ejYx+f6iFqrgP3+M11YXFp+s7K61nm7vvFuc2t75zK4xksYSKedvxY8gFYWBqhQw3XtgRuh4UqMTifnV9/BB+XsVxzXUBh+a1WlJMckfctR6RKiam+2uv1efwr2mmQz0iUzXNxsU5qXTjYGLErNQxge1VhE7lFJDW0nbwLUXI74LQwTtdxAKOJ04Ja9T0rJKufTssim6r+OeG6/jI1weu6dyE0wHO+Sf7KF+QysjoqobN0gWPkSUTWaoWOTf7NSeZCox4lw6VWaksk77rnE1M5civB8BJiSLfyQzhhuy5gL0Q6zIsZ8kiwq1s3atpNKy/6v6DW5POhlH3uHnw+7xyez+lbJHtknH0hGPpFjckYuyIBIYsg9+Ul+0Qf6SJ/o75erC3Tm2SVzoH/+AsBhoyk=</latexit>
+˜i
+<latexit sha1_base64="NgGUiy9SYAih8hJXYoopk3CpWp0=">AAACNnicdVDBbhMxEPUG2oa0tCkceuBiNarEKcqiLZRbRS8cU6lpImVXke2dTazY3sWeBcJqv4ZrufMrXLghrnxCnTRIhMJIlp7em5nnebxQ0mGv9y1oPHi4tb3TfNTa3Xu8f9A+fHLt8tIKGIhc5XbEmQMlDQxQooJRYYFprmDI5xdLffgerJO5ucJFAYlmUyMzKRh6atI+ihE+Is8q964E+AQpdQUTUE/anV43Oo1eRyG9D8Jub1Udsq7+5DDYidNclBoMCsWcG58VmFTMohQK6lZcOvCb52wKYw8N0+CSanVATU88k9Ist/4ZpCv2z4mKaecWmvtOzXDm/taW5L+0cYnZWVJJU5QIRtwZZaWimNNlGjSVFgSqhQdMWOn/SsWMWSbQZ7bhwi2bA/o7DHwQudbMpFXMeT0Ok6qKl848o52wrls+ut/50P+D6xfd8GU3uow652/WITbJM3JMnpOQvCLn5C3pkwERpCafyQ35EnwNvgc/gp93rY1gPfOUbFTw6xZiq6ws</latexit>
+squeezed space
+<latexit sha1_base64="3vDxx53SKIQTy8K4ZYzHY5gov3s=">AAACMnicdVDPb9MwGHU6xkbHoN2OXCyiSZyqZspGd5vYheOQ6FqpiSrb/bJZtZ3I/gKLovwtXOG+fwZuiCt/BE5XJMrgSZae3vfjfX68UNLhcPg16Gw92n68s/uku/d0/9nzXv/gyuWlFTAWucrtlDMHShoYo0QF08IC01zBhC8v2vrkA1gnc/MeqwJSza6NzKRg6KV57zBBuEWe1X5IUVcwAc28Fw4H8Ul8Fkf0IYkGwxVCssblvB/sJItclBoMCsWcm40KTGtmUQoFTTcpHfjNS3YNM08N0+DSenV8Q4+8sqBZbv0zSFfqnxM1085VmvtOzfDG/V1rxX/VZiVmo7SWpigRjLg3ykpFMadtEnQhLQhUlSdMWOlvpeKGWSbQ57Xhwi1bAvp/GPgocq2ZWdQJ580sSus6aZ15RsOoabo+ut/50P+Tq+NBdDqI38Xh+Zt1iLvkBXlJXpGIvCbn5C25JGMiSEU+kc/kS3AXfAu+Bz/uWzvBeuaQbCD4+QugbqpC</latexit>
+real space
+FIG. 4. Reconstructing 1D systems from experiments.
+a, Illustration of snapshots of the 1D FH model in real (top)
+and squeezed (bottom) space. b, Evaluation of 1D FH snap-
+shots of a cold atom experiment [22]. Reconstructions of the
+effective spin-Hamiltonian Eq. (6) in squeezed space for vary-
+ing hole densities are shown by blue data points. Red data
+points correspond to reconstructions of the 1D t − J model,
+which we simulate using MPS for parameters as estimated
+in [22], i.e., t/J = 1.82 and T /J = 0.87. Results are compared
+to theoretical predictions (dashed lines) assuming spin-charge
+separation, Eqs. (7), (8), showing a good match with the re-
+constructed data. In particular, higher order hopping pro-
+cesses lead to the FH measurement reconstructions of J x 1 /J
+to consistently lie above predictions for the t− J model. Error
+bars are too small to be visible for the t − J reconstructions
+on the scale of the plot. The T = ∞ limit is shown by the grey
+dashed line, where a linear decrease J x 1 = 1 − nh is expected
+for both the FH and t − J model.
+of spin-charge separation (i.e., the exact absence of spin-
+hole correlations) [43]. In 1D, is has been demonstrated
+that hidden spin correlations – distorted in real space
+by the motion of holes – can be revealed by transfor-
+mation to squeezed space, effectively described by a 1D
+Heisenberg Hamiltonian with nearest neighbor interac-
+tion J x 1 (nh) on the squeezed lattice [22, 63], cf. Fig. 4 a,
+ˆHJ x 1 = J x 1 ∑
+⟨˜i,˜j⟩
+ˆS˜i ⋅ ˆS˜j . (6)
+We apply our squeezed space Hamiltonian reconstruc-
+tion scheme and recover the effective spin-Hamiltonian
+of the doped 1D FH model using experimentally ob-
+tained snapshots in a degenerate two-component ultra-
+cold Fermi gas carried out by some of us [22]. Results
+are shown in Fig. 4 b by blue data points, where a con-
+sistent decrease of effective coupling strength J x 1 (nh) is
+observed upon increasing the hole doping – as expected
+from Eq. (4). For comparison, we further simulate the
+1D t − J model with identical parameters as estimated in
+the experiment (t/J = 1.82, T /J = 0.87) and use sampled
+thermal snapshots in squeezed space for reconstructions,
+shown by red squares in Fig. 4 b.
+Effective interactions J x 1 /J reconstructed for an un-
+derlying 1D t − J model are seen to consistently lie be-
+low recovered coupling strengths of the 1D FH model.
+This discrepancy can be explained by higher order vir-
+tual processes in the FH model, which we illustrate by
+comparing the reconstructions to theoretical predictions
+within a separation ansatz. In the 1D t − J model, effec-
+tive spin interactions in squeezed space can be calculated
+via Eq. (4), yielding
+J x 1 /J = 1 − nh − 1 1 − nh [G(1)]2 . (7)
+Here, G(d) = 1 π ∫ π 0 dk cos(kd)nF (nh, T ) with nF (nh, T )
+the Fermi-Dirac distribution of free chargons hopping on
+a 1D lattice at temperature T . When generalizing the
+t−J model to include next-nearest neighbor hole hopping
+processes mediated by doubly occupied virtual states as
+possible in the FH model, the effective coupling reads [22]
+J x 1 /J = 1 − nh + G(2), (8)
+with J = 4t2/U and U the Hubbard interaction.
+Reconstructed values of J x 1 /J are observed to match
+the theoretical predictions for spin-charge separated
+systems well, depicted by red and blue dashed lines
+corresponding to Eqs. (7) and (8), respectively. This
+illustrates the (approximate) presence of spin-charge
+separation in the 1D FH and t − J model away from the
+T = 0 and strongly interacting limit, ultimately being
+mediated by their separation of energy scales.
+Discussion
+Using Hamiltonian reconstruction schemes, we have
+proposed a method to quantify hole-motion-induced frus-
+tration in a doped antiferromagnet by exploiting the full
+information stored in many-body snapshots. An advan-
+tage of the reconstruction process as introduced above is
+that the effective Hamiltonian – defined on the squeezed
+lattice – describes a reduced number of degrees of free-
+dom, i.e., its local Hilbert space dimension is smaller than
+the one of the original system. In particular, the effective
+spin-Hamiltonian in squeezed space is of local dimension
+d = 2, rendering reconstructions for a given set of snap-
+shots feasible even for larger system sizes. Experimental
+data of 2D systems that are inaccessible with classical
+simulations but within reach of current experiments [11]
+could be used as input for a computational reconstruc-
+tion of the spin background. We benchmarked this for
+wide Heisenberg ladders, where we reconstruct unknown
+coupling parameters to high accuracy from snapshots, see
+Supplementary Note 5.
+By analyzing a setting in mixed-dimensions, we have
+firmly established a quantitative connection between the
+doped mixD t − J model and the paradigmatic frustrated
+J1 − J2 model. In particular, we demonstrated how hole
+motion drives the spin background into a highly frus-
+7
+trated state, whereby effective diagonal, frustrating mag-
+netic bonds are induced on the squeezed lattice formed
+by the spins alone. Our results match theoretical predic-
+tions based on spin-charge separation reasonably well,
+differences being likely caused by weak remaining spin-
+hole correlations that deserve further investigation in the
+future. We note that due to the formation of stripes be-
+low temperatures T ∼ J/2 [35] in the mixD t − J model,
+its ground state is not directly related to a quantum spin
+liquid phase. Nevertheless, the ordered stripe phase at
+lower temperature may be merely covering a disordered
+quantum phase that dominates the physics of the model
+once the stripe order is melted away above the stripe
+critical temperature. Though this perspective is admit-
+tedly speculative, a similar view is often evoked in the
+context of describing the pseudogap with its associated
+small Fermi surface as originating from a covered ground
+state fractionalized Fermi liquid, see e.g. Ref. [64].
+Utilizing snapshots of a cold atom experiment simulat-
+ing the 1D FH model, we already demonstrated the direct
+applicability of the reconstruction method to existing ex-
+perimental data. From a converse experimental point of
+view, the above insights could further be utilized to ef-
+fectively simulate the highly frustrated J1 − J2 model by
+implementing the mixD setting and post-processing the
+measurements.
+The reconstruction scheme can be generalized and
+applied to a variety of many-body phases. In the stripe
+phase, for instance, fluctuating holes bound into stripes
+are expected to lead to spatial modulations of the
+couplings between spins which can be reconstructed
+using the scheme we described. Moreover, our method
+can be extended from mixD to fully 2D settings with
+homogeneous charge motion, where e.g. a weak easy-axis
+anisotropy of the Heisenberg interactions can enable
+string retracing [40] to remove dominant charge fluc-
+tuations and define a squeezed lattice. Applying our
+scheme to such snapshots will provide a microscopic
+perspective on the doped FH model and its relation
+to putative topological order in his enigmatic model.
+Making explicit use of all accessible correlation functions
+in squeezed space to further enhance the accuracy of
+the reconstructions is a promising direction for future
+research, for instance by directly comparing the distri-
+butions of measured and reconstructed snapshots.
+Methods
+Finite-temperature DMRG. We simulate the
+mixD t − J model at finite temperature using mixed state
+purification schemes while conserving the system’s sym-
+metries [65]. In particular, we expand the ladder system
+by introducing auxiliary sites, which act as a finite tem-
+perature bath via their entanglement to the physical sys-
+tem. In order to calculate thermal matrix product states,
+we first generate the infinite temperature, maximally en-
+tangled state ∣Ψ(β = 0)⟩ in a given symmetry sector [35]
+– see also Supplementary Note 6.
+A pure state in the enlarged system at finite tempera-
+ture is then calculated by evolving ∣Ψ(β = 0)⟩ in imag-
+inary time under the physical Hamiltonian, ∣Ψ(τ )⟩ =
+e−τ ˆH ∣Ψ(β = 0)⟩, where τ = β/2 with β the inverse tem-
+perature. The corresponding mixed state of the physical
+system is computed by tracing out all auxiliary degrees of
+freedom when computing expectation values in the phys-
+ical subset.
+During the imaginary time evolution, we conserve the
+particle number in each physical leg Nℓ, ℓ = 1..Ly , the
+total particle number in the auxiliary system N tot aux., as
+well as the total spin Sz,tot phys.+aux. (the latter allowing for
+finite total magnetizations of the physical system at finite
+temperate). This results in a total of Ly + 2 symmetries
+employed by the DMRG implementation.
+Given a generic observable ˆO of the physical chain, the
+thermodynamic average can be calculated in the enlarged
+space by tracing out the ancilla degrees of freedom,
+⟨ ˆO⟩β = ⟨Ψ(β)∣ ˆO∣Ψ(β))⟩ ⟨Ψ(β)∣Ψ(β)⟩ . (9)
+Here, the norm ⟨Ψ(β)∣Ψ(β)⟩ ∝ Z(β) is proportional to
+the partition function at temperature β−1.
+The maximally entangled state needed as a starting
+point of the imaginary time evolution is generated using
+the concept of entangler Hamiltonians [65, 66], which we
+specifically tailor for our “leg-canonical” ensemble [35].
+Since the maximally entangled state is usually of low
+bond dimension, we first employ global MPS imaginary
+time evolution schemes to evolve the system away from
+infinite temperature. Once bond dimensions are suffi-
+ciently high, we switch to local approximation methods.
+In particular, we use the Krylov scheme and the time-
+dependent variational principle (TDVP) for global and
+local evolutions, respectively [45].
+Hamiltonian reconstruction. Due to the non-
+Markovian nature of quantum states, it is a priori un-
+clear whether measured correlations are sufficient to learn
+the quantum interactions of the underlying Hamilto-
+nian [67]. However, it has been shown that the strongly
+convex property of the free energy with respect to the
+interaction parameters renders the Hamiltonian learning
+problem feasible [30].
+In each GD step, we compute the partition func-
+tion and relevant correlations Mx/y 1 , M2 using the MPS
+schemes described above. Due to the numerical com-
+plexity, we do not consider advanced GD methods with
+varying step size e.g. given by the Amijo rule, but stick
+to a straightforward optimization using a fixed descent
+step. In particular, we choose the step a to be 20 % of
+the objective gradient, i.e. a = 0.2∇′G, where ∇′ is the
+gradient in parameter space within the fixed window in
+the bulk of squeezed space as introduced in the main text.
+When the norm of the gradient reaches a certain thresh-
+8
+old, here chosen as ∣∇′G∣ < 10−6, we stop the descent and
+assume converged results.
+In our simulations, we work at intermediate tempera-
+tures, i.p. T /J = 5/3. On the one hand, this ensures that
+the mixD t − J system is in the chargon gas phase, i.e.,
+stripes do not form [35]. On the other hand, intermediate
+temperature regimes have been shown to yield best re-
+construction results from projective measurements [30].
+To illustrate the latter argument, consider for instance
+the ferromagnetic (FM) Ising model, featuring a FM
+ground state for any non-zero interaction strength.
+Therefore, at low temperatures close to the ground
+state, the energy landscape G is nearly flat, resulting in
+bad reconstructions. Similarly, for T /J ≫ 1 measured
+correlations only weakly depend on the underlying
+coupling parameters (e.g. the infinite temperature state
+is identical for all interaction strengths), which hinder
+precise reconstructions. By reconstructing purely mag-
+netic models for various temperatures, we demonstrate
+this explicitly in Supplementary Note 5.
+Data availability
+The datasets generated and/or analysed during the
+current study are available from the corresponding
+author on reasonable request.
+Code availability
+The data analysed in the current study has been
+obtained using the SyTen package [68, 69].
+Author Contributions
+A.B., F.G. and H.S. conceptualized the idea. H.S.
+carried out the calculations under the supervision of
+A.B., F.G. and U.S. T.A.H. and I.B. supervised the
+application to the experimental data. All authors
+discussed the results. H.S. wrote the manuscript with
+input from all authors.
+Competing interests
+The authors declare no competing interests.
+Acknowledgments
+We are thankful for valuable discussions with F. Palm,
+M. Kebriˇc, and L. Homeier. This research was funded
+by the Deutsche Forschungsgemeinschaft (DFG, German
+Research Foundation) under Germany’s Excellence
+Strategy—EXC-2111—390814868, by the European
+Research Council (ERC) under the European Union’s
+Horizon 2020 research and innovation programme (grant
+agreement number 948141) – ERC Starting Grant
+SimUc-Quam, and by the NSF through a grant for the
+Institute for Theoretical Atomic, Molecular, and Optical
+Physics at Harvard University and the Smithsonian
+Astrophysical Observatory.
+Supplementary Materials
+Supplementary Note 1: Convergence of effective couplings
+During the gradient descent scheme introduced in the main text, effective parameters describing the spin state
+in squeezed space are updated in each iteration until correlations of the reconstructed model match the measured
+correlations in squeezed space. Fig. S1 a illustrates paths of the effective couplings J x 1 /J, J y 1 /J, J2/J during the GD
+process in case of the doped mixD t − J model, cf. Fig. 2 d in the main text. The step a is chosen to to be 20 % of
+the objective gradient, i.e. a = 0.2∇′G, cf. Eq. (3) in the main text.
+<latexit sha1_base64="4Bld+Okbv+dA+P27mmo+3y1KbaE=">AAACIHicZVBPSxwxHE20rbq17apHL6FDwdN2pyzWo9CLCIJiVy07w5Jkf6Nh82dIMpYlzKfwai/9NN7Eo34aM+scuvVByOMlL++Xx0opnO/3H/HS8pu371ZW1zrv1z98/NTd2DxzprIchtxIYy8YdSCFhqEXXsJFaYEqJuGcTX805+fXYJ0w+qeflZAreqlFITj1UfqVhcPxQVZ/PRx3k36vPwd5TdKWJKjF8XgD42xieKVAey6pc6O90ueBWi+4hLqTVQ5Kyqf0EkaRaqrA5WE+cE2+RGVCCmPj0p7M1X8d4UifzhQzcuGdQJVT1F9Ff7O5xQxf7OVB6LLyoPlLRFFJ4g1p/k0mwgL3chYJ5VbEKQm/opZyH9tZSGGWTsHHZA2/uVGK6knIGKtHaR5C1iSzgiRpXXdiaen/Fb0mZ9966W5vcDJI9tO2vlW0jT6jHZSi72gfHaBjNEQcKXSDbtEf/Bff4Xv88HJ1CbeeLbQA/PQMhWaiYw==</latexit>
+{JH }￿J
+<latexit sha1_base64="QZ5CjJeXquy0sgqkx6i+zpywb6k=">AAACHnicZVBLSwMxGEx8W9969BIsgqfalaKeRPAigqBordCuJUm/1dA8liSrlmV/hFe9+Gu8iVf9N6a1B6sDIcMkk/kyLJXC+Wr1C4+NT0xOTc/MlubmFxaXlldWr5zJLIc6N9LYa0YdSKGh7oWXcJ1aoIpJaLDuUf+8cQ/WCaMvfS+FWNFbLRLBqQ9S46Qd3Txun7SXy9VKdQDyn0RDUkZDnLVXMG51DM8UaM8lda65n/o4p9YLLqEotTIHKeVdegvNQDVV4OJ8MG5BNoPSIYmxYWlPBupvR36qL3qKGTnyTk6VU9TfBX9/c6MZPtmPc6HTzIPmPxFJJok3pP9r0hEWuJe9QCi3IkxJ+B21lPvQzUgKs7QLPiRreOBGKao7eYuxohnFed7qJ7OElKOiKIXSor8V/SdXO5Vot1I7r5UPD4b1zaB1tIG2UIT20CE6Rmeojjjqoif0jF7wK37D7/jj5+oYHnrW0Ajw5zed3qFr</latexit>
+Jx 1 ￿J
+<latexit sha1_base64="0xrWOXX2HQX1H3JjbQIagiOqc9M=">AAACHnicZVBLSwMxGEx81vrWo5dgETzVroh6koIXEQRFa4V2LUn6rYbmsSRZpSz7I7zqxV/jTbzqvzGtPVgdCBkmmcyXYakUztdqX3hicmp6ZrY0V55fWFxaXlldu3Ymsxwa3Ehjbxh1IIWGhhdewk1qgSomocl6x4Pz5gNYJ4y+8v0UYkXvtEgEpz5IzdNOdNvfOe2sVGrV2hDkP4lGpIJGOO+sYtzuGp4p0J5L6lzrMPVxTq0XXEJRbmcOUsp79A5agWqqwMX5cNyCbAWlSxJjw9KeDNXfjvxMX/YVM3LsnZwqp6i/D/7B5sYzfHIY50KnmQfNfyKSTBJvyODXpCsscC/7gVBuRZiS8HtqKfehm7EUZmkPfEjW8MiNUlR38zZjRSuK87w9SGYJqURFUQ6lRX8r+k+ud6vRfnXvYq9SPxrVV0IbaBNtowgdoDo6QeeogTjqoSf0jF7wK37D7/jj5+oEHnnW0Rjw5zeflKFs</latexit>
+Jy 1 ￿J
+<latexit sha1_base64="fs1O4MHutbsSyj92TiycAQQ3hvo=">AAACHHicZVBLSwMxGEx8W9969BIsgqfaFVFPIniRglDR2kK7lCT9VkPzWJKsUpb9DV714q/xJl4F/41p7cHqQMgwyWS+DEulcL5a/cJT0zOzc/MLi6Wl5ZXVtfWNzVtnMsuhwY00tsWoAyk0NLzwElqpBaqYhCbrnw/Pmw9gnTD6xg9SiBW90yIRnPogNWrdg/1ad71crVRHIP9JNCZlNEa9u4Fxp2d4pkB7Lqlz7ZPUxzm1XnAJRamTOUgp79M7aAeqqQIX56NhC7IblB5JjA1LezJSfzvyS309UMzIiXdyqpyi/j74h5ubzPDJSZwLnWYeNP+JSDJJvCHDP5OesMC9HARCuRVhSsLvqaXch2YmUpilffAhWcMjN0pR3cs7jBXtKM7zzjCZJaQcFUUplBb9reg/uT2oREeVw6vD8tnpuL4FtI120B6K0DE6QxeojhqII4Ge0DN6wa/4Db/jj5+rU3js2UITwJ/f5Qaggg==</latexit>
+J2￿J
+<latexit sha1_base64="wPJij2OfbTvvYrI/Q2xWSlj0S3s=">AAACJHicbVBNSwMxEM361Vo/q0cvwSJ4ql0p6rHoRXqqYK3QriVJZ9vQJLskWbUs+yO86t1f4008ePG3mK09+DUw8HhvhjfzaCy4sbXauzc3v7C4VCgul1ZW19Y3NstbVyZKNIM2i0SkrykxILiCtuVWwHWsgUgqoEPHZ7neuQVteKQu7SSGQJKh4iFnxDqq0+z7N/cHzf5mpVatTQv/Bf4MVNCsWv2yV+gNIpZIUJYJYkz3JLZBSrTlTEBW6iUGYsLGZAhdBxWRYIJ0em6G9xwzwGGkXSuLp+z3jZRIYyaSuklJ7Mj81nLyP62b2PAkSLmKEwuKfRmFicA2wvnveMA1MCsmDhCmubsVsxHRhFmX0A8XqskYrPtDwR2LpCRqkPYozbp+kKa93JmGuOJnWclF5/8O6i+4Oqz6R9X6Rb3SOJ2FWEQ7aBftIx8dowY6Ry3URgyN0QN6RE/es/fivXpvX6Nz3mxnG/0o7+MTECKjwA==</latexit>
+Jx 1 /J
+<latexit sha1_base64="HjeOcsDgE5l1auR6QZWLEaDeabY=">AAACJnicbVBNSwMxEM3Wr1q/Wj16CRbBU9mVqr0IohePClYr7VqSdLYNTbJLklXKsr/Cq979Nd5EvPlTTGsPWh0YeLw3w5t5NBHcWN//8Apz8wuLS8Xl0srq2vpGubJ5beJUM2iyWMS6RYkBwRU0LbcCWokGIqmAGzo8G+s396ANj9WVHSUQStJXPOKMWEfdqrsBPsZ+7aBbrvo1f1L4LwimoIqmddGteEudXsxSCcoyQYxpNxIbZkRbzgTkpU5qICFsSPrQdlARCSbMJgfneNcxPRzF2rWyeML+3MiINGYkqZuUxA7MrDYm/9PaqY0aYcZVklpQ7NsoSgW2MR5/j3tcA7Ni5ABhmrtbMRsQTZh1Gf1yoZoMwbo/FDywWEqielmH0rwdhFnWGTvTCFeDPC+56ILZoP6C6/1acFirX9arJ6fTEItoG+2gPRSgI3SCztEFaiKGJHpET+jZe/FevTfv/Xu04E13ttCv8j6/AI1uo+8=</latexit>
+nh =0.5
+<latexit sha1_base64="IEGKkz3ju7UZt7xXPx98IoDHE3o=">AAACJ3icbVDLSgMxFM34aq3P6tJNsAiuyoz42ghFNy4rWC22Y0nSOzY0yQxJRinD/IVb3fs17kSX/onpY2GrFy4czrmXc++hieDG+v6XNze/sLhUKC6XVlbX1jc2y1s3Jk41gwaLRayblBgQXEHDciugmWggkgq4pf2LoX77CNrwWF3bQQKhJA+KR5wR66g7dd/DZ9ivHhx1Nit+1R8V/guCCaigSdU7Za/Q7sYslaAsE8SY1mliw4xoy5mAvNRODSSE9ckDtBxURIIJs9HFOd5zTBdHsXatLB6xvzcyIo0ZSOomJbE9M6sNyf+0Vmqj0zDjKkktKDY2ilKBbYyH7+Mu18CsGDhAmObuVsx6RBNmXUhTLlSTPlj3h4InFktJVDdrU5q3gjDL2kNnGuFKkOclF10wG9RfcHNQDY6rh1eHldr5JMQi2kG7aB8F6ATV0CWqowZiSKFn9IJevTfv3fvwPsejc95kZxtNlff9Aws8pCs=</latexit>
+nh =0.25a b
+FIG. S1. Convergence during GD. a, A single GD path for the couplings J x 1 /J, J y 1 /J, J2/J in the mixD t − J model at
+nh = 0.2 with parameters as chosen in Fig. 2. The GD is initialized with parameters J x 1 /J = J y 1 /J = J2/J = 1. Only every
+second data point is shown for illustrative purposes. b, Convergence of the effective coupling J x 1 /J in the 1D t − J model for
+nh = 0.25, 0.5, with parameters as chosen in Fig. 4. We initialize J x 1 /J = 1.
+After initialization at J x 1 /J = J y 1 /J = J2/J = 1, the parameters are observed to converge after ∼ 100 GD steps. For the
+9
+1D t−J model (cf. Fig. 4), we observe similar convergence after ∼ 15 updates of the effective parameter, as exemplified
+by a single GD path of the coupling J x 1 /J in Fig. S1 b. We have explicitly verified that the converged results are
+independent of the initially chosen parameters, underlining the robustness of the GD scheme when reconstructing
+effective Hamiltonians from snapshots.
+Supplementary Note 2: Finite size effects
+We have argued in the main text that the observed flow into the highly frustrated regime when increasing the doping
+level (cf. Fig. 1 b) results from the finite size of the simulated ladders, and that in the thermodynamic limit we in
+fact expect any hole doping nh > 0 to drive the spin background into a frustrated state. Fig. S5 shows correlations in
+squeezed space for all considered hole dopings nh = 0.05, 0.1, 0.15, 0.2 in analogy to Fig. 2 b.
+a b
+c d
+<latexit sha1_base64="rccxXhHpKUaOWDZIso2j4npJC7k=">AAACJ3icbVBNSwMxEM36Va1frR69BIvgqeyWor2IBS8eFawV21WSdNaGJtklySpl2X/hVe/+Gm+iR/+Jae3Btg4MPN6b4c08mghurO9/eQuLS8srhdW14vrG5tZ2qbxzbeJUM2ixWMT6hhIDgitoWW4F3CQaiKQC2nRwNtLbj6ANj9WVHSYQSvKgeMQZsY66VXd9fIL9as2/L1X8qj8uPA+CCaigSV3cl71CtxezVIKyTBBjOo3EhhnRljMBebGbGkgIG5AH6DioiAQTZuOLc3zgmB6OYu1aWTxm/25kRBozlNRNSmL7ZlYbkf9pndRGjTDjKkktKPZrFKUC2xiP3sc9roFZMXSAMM3drZj1iSbMupCmXKgmA7DuDwVPLJaSqF7WpTTvBGGWdUfONMKVIM+LLrpgNqh5cF2rBkfV+mW90jydhLiK9tA+OkQBOkZNdI4uUAsxpNAzekGv3pv37n14n7+jC95kZxdNlff9AwGzpCM=</latexit>
+nh =0.20
+<latexit sha1_base64="PqugM1WnSvM/aSoRLaNPf0mcJ9U=">AAACJ3icbVBNSwMxEM3Wr1q/qh69BIvgqexK1V7EghePClaL7VqSdLYNTbJLklXKsv/Cq979Nd5Ej/4T09qDVgcGHu/N8GYeTQQ31vc/vMLc/MLiUnG5tLK6tr5R3ty6NnGqGTRZLGLdosSA4AqallsBrUQDkVTADR2ejfWbe9CGx+rKjhIIJekrHnFGrKNu1d0An2C/Ghx2yxW/6k8K/wXBFFTQtC66m95SpxezVIKyTBBj2vXEhhnRljMBeamTGkgIG5I+tB1URIIJs8nFOd5zTA9HsXatLJ6wPzcyIo0ZSeomJbEDM6uNyf+0dmqjephxlaQWFPs2ilKBbYzH7+Me18CsGDlAmObuVswGRBNmXUi/XKgmQ7DuDwUPLJaSqF7WoTRvB2GWdcbONMKVIM9LLrpgNqi/4PqgGhxVa5e1SuN0GmIR7aBdtI8CdIwa6BxdoCZiSKFH9ISevRfv1Xvz3r9HC950Zxv9Ku/zCwiapCc=</latexit>
+nh =0.15
+<latexit sha1_base64="N1dE5M2R03KXKYlCEQc8FcQ9M4I=">AAACJ3icbVBNSwMxEM3Wj9b6VfXoJVgET2VXRHsRBS8eK1grtqsk6WwbmmSXJKuUZf+FV737a7yJHv0nprUH2zow8HhvhjfzaCK4sb7/5RUWFpeWi6WV8ura+sZmZWv7xsSpZtBksYj1LSUGBFfQtNwKuE00EEkFtOjgYqS3HkEbHqtrO0wglKSneMQZsY66U/d9fIr9WuA/VKp+zR8XngfBBFTRpBoPW16x041ZKkFZJogx7Xpiw4xoy5mAvNxJDSSEDUgP2g4qIsGE2fjiHO87poujWLtWFo/ZvxsZkcYMJXWTkti+mdVG5H9aO7VRPcy4SlILiv0aRanANsaj93GXa2BWDB0gTHN3K2Z9ogmzLqQpF6rJAKz7Q8ETi6Ukqpt1KM3bQZhlnZEzjXA1yPOyiy6YDWoe3BzWguPa0dVR9fxsEmIJ7aI9dIACdILO0SVqoCZiSKFn9IJevTfv3fvwPn9HC95kZwdNlff9A//ppCI=</latexit>
+nh =0.10
+<latexit sha1_base64="QlI89/CkXPO4n2RMmaISK2whdvU=">AAACJ3icbVDLSgMxFM34qtZXq0s3wSK4Kh3x0Y0ouHGpYB/YjpKkd2xokhmSjFKG+Qu3uvdr3Iku/RMztQvbeiHkcM69nHsPjQU3tlb78ubmFxaXCssrxdW19Y3NUnmraaJEM2iwSES6TYkBwRU0LLcC2rEGIqmAFh1c5HrrEbThkbqxwxgCSR4UDzkj1lG36q6PT3GtWju6L1XcNyo8C/wxqKBxXd2XvUK3F7FEgrJMEGM69dgGKdGWMwFZsZsYiAkbkAfoOKiIBBOko40zvOeYHg4j7Z6yeMT+nUiJNGYoqeuUxPbNtJaT/2mdxIb1IOUqTiwo9msUJgLbCOfn4x7XwKwYOkCY5m5XzPpEE2ZdSBMuVJMBWHeHgicWSUlUL+1SmnX8IE27uTMNccXPsqKLzp8OahY0D6r+cfXw+rByfjYOcRntoF20j3x0gs7RJbpCDcSQQs/oBb16b9679+F9/rbOeeOZbTRR3vcPBt+kJg==</latexit>
+nh =0.05
+<latexit sha1_base64="lMyJ5v2C7ymkfwNb9OR6+hFJp8g=">AAACJnicbVDLSgNBEJz1FY3P6NHLYBA8hawEzVHw4lHB+CC7yMxsrw6ZmV1metWw7Fd41btf403Em5/iJObgq6GhqOqmuovnSjpst9+DqemZ2bna/EJ9cWl5ZXWtsX7mssIK6IlMZfaCMwdKGuihRAUXuQWmuYJzPjgc6ee3YJ3MzCkOc4g1uzYylYKhpy4jlCqB8r66Wmu2W+1x0b8gnIAmmdTxVSOoRUkmCg0GhWLO9bs5xiWzKIWCqh4VDnImBuwa+h4apsHF5fjgim57JqFpZn0bpGP2+0bJtHNDzf2kZnjjfmsj8j+tX2DajUtp8gLBiC+jtFAUMzr6nibSgkA19IAJK/2tVNwwywT6jH64cMsGgP4PA3ci05qZpIw4r/phXJbRyJmntBlWVd1HF/4O6i84222Fe63OSad50JmEOE82yRbZISHZJwfkiByTHhFEkwfySJ6C5+AleA3evkangsnOBvlRwccnUSClew==</latexit>
+˜x
+<latexit sha1_base64="lMyJ5v2C7ymkfwNb9OR6+hFJp8g=">AAACJnicbVDLSgNBEJz1FY3P6NHLYBA8hawEzVHw4lHB+CC7yMxsrw6ZmV1metWw7Fd41btf403Em5/iJObgq6GhqOqmuovnSjpst9+DqemZ2bna/EJ9cWl5ZXWtsX7mssIK6IlMZfaCMwdKGuihRAUXuQWmuYJzPjgc6ee3YJ3MzCkOc4g1uzYylYKhpy4jlCqB8r66Wmu2W+1x0b8gnIAmmdTxVSOoRUkmCg0GhWLO9bs5xiWzKIWCqh4VDnImBuwa+h4apsHF5fjgim57JqFpZn0bpGP2+0bJtHNDzf2kZnjjfmsj8j+tX2DajUtp8gLBiC+jtFAUMzr6nibSgkA19IAJK/2tVNwwywT6jH64cMsGgP4PA3ci05qZpIw4r/phXJbRyJmntBlWVd1HF/4O6i84222Fe63OSad50JmEOE82yRbZISHZJwfkiByTHhFEkwfySJ6C5+AleA3evkangsnOBvlRwccnUSClew==</latexit>
+˜x
+<latexit sha1_base64="4+WoQDmCJDv5rmRMIwVqY7t2rFg=">AAACP3icbVDLTiMxEPSwvDa8kt3jXiwiJJBQlEG8jpG4cASJAFJmiGxPD1ixPSO7B4hGc+VruMKdz9gv2NuKKzeckAOvlixVV3Wr3MVzJR2223+DqR/TM7Nz8z9rC4tLyyv1xq9TlxVWQFdkKrPnnDlQ0kAXJSo4zy0wzRWc8cHBSD+7ButkZk5wmEOs2aWRqRQMPdWv04N+eDFcj1CqBMrbamPTM1vv+n692W61x0W/gnACmmRSR/1GMBclmSg0GBSKOdfbzzEumUUpFFS1qHCQMzFgl9Dz0DANLi7Hl1R0zTMJTTPrn0E6Zt9vlEw7N9TcT2qGV+6zNiK/03oFpvtxKU1eIBjxZpQWimJGR7HQRFoQqIYeMGGl/ysVV8wygT68Dy7csgGgv8PAjci0ZiYpI86rXhiXZTRy5ilthlVV89GFn4P6Ck63WuFua/t4u9nZmYQ4T/6QVbJOQrJHOuSQHJEuEeSO3JMH8hg8Bf+C/8Hz2+hUMNn5TT5U8PIKXAGt3Q==</latexit>
+Cy 1 (˜x),C2(˜x)
+<latexit sha1_base64="q2pkWTi+Yo5j8dO0qEr7Cnz9x2U=">AAACL3icbVDLSgMxFM34tr6qLt0Ei6Cb0hFfS8GNSwWrQmcsSeaOhiaZIbmjlmH+xK3u/RpxI279C9Paha8DgcM593JuDs+VdNhqvQZj4xOTU9Mzs7W5+YXFpfryyrnLCiugLTKV2UvOHChpoI0SFVzmFpjmCi5472jgX9yCdTIzZ9jPIdbs2shUCoZe6tbrR93wqr8ZoVQJlPfVVrfeaDVbQ9C/JByRBhnhpLscTEdJJgoNBoViznUOcoxLZlEKBVUtKhzkTPTYNXQ8NUyDi8vh5RXd8EpC08z6Z5AO1e8bJdPO9TX3k5rhjfvtDcT/vE6B6UFcSpMXCEZ8BaWFopjRQQ00kRYEqr4nTFjpb6Xihlkm0Jf1I4Vb1gP0/zBwJzKtmUnKiPOqE8ZlGQ2SeUobYVXVfHXh76L+kvPtZrjX3DndaRzujkqcIWtknWySkOyTQ3JMTkibCHJLHsgjeQqeg5fgLXj/Gh0LRjur5AeCj09aaafu</latexit>
+Cy 1 (˜x)
+<latexit sha1_base64="n3t+l/2nIjqhMZXjyX8yqBm7+D0=">AAACK3icbVDLSgMxFM34tr516SZYBN2UjtTHUnDjUsGq0BlLkrmjoUlmSO6oZZj/cKt7v8aV4tb/MK1d+DoQOJxzL+fm8FxJh83mazA2PjE5NT0zW5ubX1hcWl5ZPXdZYQW0RaYye8mZAyUNtFGigsvcAtNcwQXvHQ38i1uwTmbmDPs5xJpdG5lKwdBLV0fdna0IpUqgvK+2u8v1ZqM5BP1LwhGpkxFOuivBdJRkotBgUCjmXOcgx7hkFqVQUNWiwkHORI9dQ8dTwzS4uBxeXdFNryQ0zax/BulQ/b5RMu1cX3M/qRneuN/eQPzP6xSYHsSlNHmBYMRXUFooihkdVEATaUGg6nvChJX+VipumGUCfVE/UrhlPUD/DwN3ItOamaSMOK86YVyW0SCZp7QeVlXNVxf+LuovOd9phHuN1mmrfrg7KnGGrJMNskVCsk8OyTE5IW0iiCUP5JE8Bc/BS/AWvH+NjgWjnTXyA8HHJxTRptM=</latexit>
+C2(˜x)
+<latexit sha1_base64="z7Z1NN2dDdXLdJ6q04w8veNk9sw=">AAACNnicbVBNTxsxFPRCC2na0gAHDr1YjSrRS5SNKHCMxIUjSASQsqvI9r4FK7Z3Zb8FImt/DVe496/0wg1x5SfgfBwKdCRLo5n3NH7DSyUddrt/o6XlDx9XVhufmp+/fF371lrfOHVFZQUMRKEKe86ZAyUNDFCigvPSAtNcwRkfH0z9syuwThbmBCclpJpdGJlLwTBIo9ZWwi0bA/qDUW87Qaky8Df1r3rUanc73RnoexIvSJsscDRaj1aTrBCVBoNCMeeG+yWmnlmUQkHdTCoHJRNjdgHDQA3T4FI/O6CmP4OS0byw4RmkM/XfDc+0cxPNw6RmeOneelPxf96wwnw/9dKUFYIR86C8UhQLOm2DZtKCQDUJhAkrw1+puGSWCQydvUqZ1xTuMHAtCq2ZyXzCeT2MU++TaTLPaTuu62aoLn5b1Hty2uvEu52d4512//eixAb5Tn6QbRKTPdInh+SIDIggNbkld+Q++hM9RI/R03x0KVrsbJJXiJ5fALVOqys=</latexit>
+hC2(˜x)i
+<latexit sha1_base64="qsp3U4+q3hlKyotPC/uvbg40kj8=">AAACOHicbVDLSiQxFE2pMzo9D1tdyWzCNAPOpukSX0vBjUsFW4WumiZJ3dLQSapIbqlNKPwat7r3T9y5E7d+waQfi/FxIHA4515O7uGlkg47nYdoZnbu0+f5hS+Nr9++/1hsLi0fu6KyArqiUIU95cyBkga6KFHBaWmBaa7ghA/2Rv7JBVgnC3OEwxJSzc6MzKVgGKR+czXhlg0A/V4//jtcS1CqDPxV/afuN1uddmcM+p7EU9IiUxz0l6L5JCtEpcGgUMy53k6JqWcWpVBQN5LKQcnEgJ1BL1DDNLjUj0+o6e+gZDQvbHgG6Vj9f8Mz7dxQ8zCpGZ67t95I/MjrVZjvpF6askIwYhKUV4piQUd90ExaEKiGgTBhZfgrFefMMoGhtVcpk6LCHQYuRaE1M5lPOK97cep9MkrmOW3Fdd0I1cVvi3pPjtfb8VZ743Cjtbs5LXGB/CS/yBqJyTbZJfvkgHSJINfkhtySu+g+eoyeoufJ6Ew03VkhrxC9/AOEYKwV</latexit>
+hCy 1 (˜x)i
+<latexit sha1_base64="4+WoQDmCJDv5rmRMIwVqY7t2rFg=">AAACP3icbVDLTiMxEPSwvDa8kt3jXiwiJJBQlEG8jpG4cASJAFJmiGxPD1ixPSO7B4hGc+VruMKdz9gv2NuKKzeckAOvlixVV3Wr3MVzJR2223+DqR/TM7Nz8z9rC4tLyyv1xq9TlxVWQFdkKrPnnDlQ0kAXJSo4zy0wzRWc8cHBSD+7ButkZk5wmEOs2aWRqRQMPdWv04N+eDFcj1CqBMrbamPTM1vv+n692W61x0W/gnACmmRSR/1GMBclmSg0GBSKOdfbzzEumUUpFFS1qHCQMzFgl9Dz0DANLi7Hl1R0zTMJTTPrn0E6Zt9vlEw7N9TcT2qGV+6zNiK/03oFpvtxKU1eIBjxZpQWimJGR7HQRFoQqIYeMGGl/ysVV8wygT68Dy7csgGgv8PAjci0ZiYpI86rXhiXZTRy5ilthlVV89GFn4P6Ck63WuFua/t4u9nZmYQ4T/6QVbJOQrJHOuSQHJEuEeSO3JMH8hg8Bf+C/8Hz2+hUMNn5TT5U8PIKXAGt3Q==</latexit>
+Cy 1 (˜x),C2(˜x)
+FIG. S2. Spin-spin correlations in squeezed space. Correlations C y 1 (˜x) = ⟨ ˆSz [˜x,˜0] ˆSz [˜x,˜1]⟩ and C2(˜x) = ⟨ ˆSz [˜x,˜0] ˆSz [˜x+1,˜1]⟩ +
+⟨ ˆSz [˜x+1,˜0] ˆSz [˜x,˜1]⟩ for nh = 0.05, 0.1, 0.15, 0.2. Parameters are chosen identically to Fig. 1 in the main text. Solid lines show
+averaged values over the window when discarding the outermost two sites. Correlations C y 1 (˜x) (C2(˜x)) are seen to strengthen
+(weaken) by averaging over non-saturated configurations.
+Solid lines illustrate averaged correlations in the fixed bulk window in squeezed space by discarding the outer two
+sites. For low hole concentrations, nh = 0.05, 0.1, boundary effects are particularly noticeable. Correlations in squeezed
+space only slowly saturate, which which in turn shifts effective couplings averaged within the fixed bulk window in
+squeezed space to smaller (larger) values of J2/J x 1 (J y 1 /J x 1 ). This effect ultimately results in the observed flow into
+the highly frustrated region when increasing hole doping as discussed in the main text.
+To underline the former arguments, we simulate a long ladder of size 40 × 2, with t/J = 3 and at T /J = 5/3.
+Correlations in squeezed space are shown in Fig. S3 a for nh = 0.05. When averaging the correlations in the bulk
+of squeezed space, we discard the outer eight sites, as illustrated by the yellow box. The larger system size leads to
+saturated correlations in the considered bulk window also for low hole concentrations.
+After reconstructing effective J x 1 − J y 1 − J2 Hamiltonians for the long ladder, we observe that even for small hole
+doping, nh = 0.05, the spin system is reconstructed to lie inside the frustrated regime, as illustrated by blue symbols
+in Fig. S3 b. We again observe that a separation ansatz ˆρ = ˆρc ⊗ ˆρs yields similar qualitative results as the full
+reconstruction, cf. the red symbols in Fig. S3 b.
+Supplementary Note 3: Free chargon gas
+We have seen in the main text that effective coupling parameters calculated within a separation ansatz, ˆρ = ˆρc ⊗ ˆρs,
+agree remarkably well with the full reconstruction results. The conditioned correlators, Eq. (4) and (5), were calculated
+10
+<latexit sha1_base64="8nMklWXdBu8o/V7dsyS04bxgE1E=">AAACOHicbVBNSwMxEM36Va1fVU/iJViEilJ3RdSTCF48KloVdpeSpLMammSXJKuUZfHXeNW7/8SbN/HqLzCtPfg1MPB4b4Y382gmuLG+/+KNjI6NT1Qmp6rTM7Nz87WFxQuT5ppBi6Ui1VeUGBBcQctyK+Aq00AkFXBJu0d9/fIWtOGpOre9DGJJrhVPOCPWUe3acnjWiDK+6Xodb+Czhj+A8dZ2u1b3m/6g8F8QDEEdDeukveBVok7KcgnKMkGMCfczGxdEW84ElNUoN5AR1iXXEDqoiAQTF4MXSrzmmA5OUu1aWTxgv28URBrTk9RNSmJvzG+tT/6nhblN9uOCqyy3oNiXUZILbFPczwN3uAZmRc8BwjR3t2J2QzRh1qX2w4Vq0gXr/lBwx1IpieoUEaVlGMRFEfWdaYLrQVlWXXTB76D+govtZrDb3DndqR8eDEOcRCtoFTVQgPbQITpGJ6iFGLpHD+gRPXnP3qv35r1/jY54w50l9KO8j0/C8alr</latexit>
+[S(⇡, ⇡)+S(0, ⇡)]/2
+<latexit sha1_base64="15uqGbrzT+NYc83sdjFYG1WksYI=">AAACHnicbVBNSwMxEM3Wr1q/9egluAieyq6I9iSCF48V7Ae0iyTZ2TY0yS5JVinL/gKvevfXeBOv+m9Maw/WOjDweG+GN/NoJrixQfDlVZaWV1bXquu1jc2t7Z3dvf22SXPNoMVSkeouJQYEV9Cy3AroZhqIpAI6dHQ90TsPoA1P1Z0dZxBJMlA84YxYR90G97t+UA+mhRdBOAM+mlXzfs9b68cpyyUoywQxptfIbFQQbTkTUNb6uYGMsBEZQM9BRSSYqJgeWuJjx8Q4SbVrZfGU/b1REGnMWFI3KYkdmr/ahPxP6+U2aUQFV1luQbEfoyQX2KZ48jWOuQZmxdgBwjR3t2I2JJow67KZc6GajMC6PxQ8slRKouKiT2nZC6Oi6E+caYL9sCxrLrrwb1CLoH1aD8/rZ7dn/tXlLMQqOkRH6ASF6AJdoRvURC3EEKAn9IxevFfvzXv3Pn5GK95s5wDNlff5DcFroYc=</latexit>
+0
+<latexit sha1_base64="JTkDqBu3ljhDAVBOmWQ00Rf/7Es=">AAACJ3icbVBNSyNBEO1x/YzfevTSGARPISOiOYngZY8KRsXMINWdGm3S3TN016hhmH+x1927v2Zvosf9J9uJOfhVUPB4r4pX9UShlad2+zWa+jE9Mzs3v9BYXFpeWV1b37jweekkdmWuc3clwKNWFrukSONV4RCM0HgpBicj/fIenVe5PadhgamBW6syJYECdZ0QPlJl4LG+WWu2W+1x8a8gnoAmm9TpzXo0l/RzWRq0JDV43+sUlFbgSEmNdSMpPRYgB3CLvQAtGPRpNb645juB6fMsd6Et8TH7fqMC4/3QiDBpgO78Z21Efqf1Sso6aaVsURJa+WaUlZpTzkfv875yKEkPAwDpVLiVyztwICmE9MFFOBgghT8sPsjcGLD9KhGi7sVpVSUjZ5HxZlzXjRBd/Dmor+BirxUftPbP9pvHR5MQ59kW22a7LGaH7Jj9ZKesyySz7Bf7zf5ET9Hf6Dl6eRudiiY7m+xDRf/+A1xqphA=</latexit>
+max
+<latexit sha1_base64="H+/hg5yItjJO3pZ62OQsantDqfA=">AAACJnicbVBNSwMxEM361Vo/q0cvwSJ4qt1S1JMUvEhPFawftGtJ0tk2NMkuSVYty/4Kr3r313gT8eZPMa09aHVg4PHeDG/m0VhwYyuVD29ufmFxKZdfLqysrq1vbBa3Lk2UaAYtFolIX1NiQHAFLcutgOtYA5FUwBUdno71qzvQhkfqwo5iCCTpKx5yRqyjbhrd6kGj698+dDdLlXJlUvgv8KeghKbV7Ba9XKcXsUSCskwQY9rHsQ1Soi1nArJCJzEQEzYkfWg7qIgEE6STgzO855geDiPtWlk8YX9upEQaM5LUTUpiB2ZWG5P/ae3EhsdBylWcWFDs2yhMBLYRHn+Pe1wDs2LkAGGau1sxGxBNmHUZ/XKhmgzBuj8U3LNISqJ6aYfSrO0HadoZO9MQl/wsK7jo/Nmg/oLLatk/LNfOa6X6yTTEPNpBu2gf+egI1dEZaqIWYkiiR/SEnr0X79V7896/R+e86c42+lXe5xdXFqRh</latexit>
+J2/Jx 1
+<latexit sha1_base64="RjgsBwrk9uini+3BCJepDWJCnIY=">AAACKHicbVDLSgMxFM34tr6qLt0Ei+CqdqRoVyK4EVcK1hamY0nSOxqax5Bk1DLMZ7jVvV/jTtz6JWZqF74uJBzOuZdz76Gp4NY1Gu/B1PTM7Nz8wmJlaXllda26vnFldWYYtJkW2nQpsSC4grbjTkA3NUAkFdChw5NS79yBsVyrSzdKIZbkRvGEM+I8FZ31w+vRXvk/9Ku1Rr0xLvwXhBNQQ5M6768H872BZpkE5Zgg1kat1MU5MY4zAUWll1lICRuSG4g8VESCjfPxygXe8cwAJ9r4pxwes98nciKtHUnqOyVxt/a3VpL/aVHmklacc5VmDhT7MkoygZ3G5f14wA0wJ0YeEGa43xWzW2IIcz6lHy7UkCE4f4eCe6alJGqQ9ygtojDO817pTBNcC4ui4qMLfwf1F1zt18ODevOiWTs+moS4gLbQNtpFITpEx+gUnaM2YkijR/SEnoOX4DV4C96/WqeCycwm+lHBxycaHKVL</latexit>
+Jy 1 /Jx 1
+<latexit sha1_base64="xbD2zxUjadC0nI0b4DcV2vxs2VY=">AAACMHicbVDLSgMxFM34tr5aXboJFsFV6YioSx8gbgQFq0JnKEl6R0OTzJDcUcswn+JW936NrsStX2Fau/B1IHA4517OzeGZkg6bzddgbHxicmp6ZrYyN7+wuFStLV+4NLcCWiJVqb3izIGSBlooUcFVZoFpruCS9w4H/uUtWCdTc479DGLNro1MpGDopU61FiHcY+HQygzo/tFJ2anWm43mEPQvCUekTkY47dSC6aibilyDQaGYc+3dDOOCWZRCQVmJcgcZEz12DW1PDdPg4mJ4eknXvdKlSWr9M0iH6veNgmnn+pr7Sc3wxv32BuJ/XjvHZDcupMlyBCO+gpJcUUzpoAfalRYEqr4nTFjpb6Xihlkm0Lf1I4Vb1gP0/zBwJ1KtmekWEedlO4yLIhok84TWw7Ks+OrC30X9JRebjXC7sXW2Vd87GJU4Q1bJGtkgIdkhe+SYnJIWEeSOPJBH8hQ8By/BW/D+NToWjHZWyA8EH5/xX6jQ</latexit>
+stripe AFM
+<latexit sha1_base64="nwsTZF34YzpxEiuJpHgxYqicsio=">AAACJ3icbVDLSgNBEJz1GeMzevQyGARPISuiHn2AeBEUjIrZRWYmvTpkZnaZ6VXDsn/hVe9+jTfRo3/iJObgq6GhqOqmuotnSjpsNt+DkdGx8YnJylR1emZ2bn6htnjm0twKaIlUpfaCMwdKGmihRAUXmQWmuYJz3t3v6+e3YJ1MzSn2Mog1uzYykYKhpy4jhHssdg+OyquFerPRHBT9C8IhqJNhHV/Vgsmok4pcg0GhmHPt7QzjglmUQkFZjXIHGRNddg1tDw3T4OJicHFJVz3ToUlqfRukA/b7RsG0cz3N/aRmeON+a33yP62dY7IdF9JkOYIRX0ZJriimtP8+7UgLAlXPAyas9LdSccMsE+hD+uHCLesC+j8M3IlUa2Y6RcR52Q7jooj6zjyh9bAsqz668HdQf8HZeiPcbGycbNR39oYhVsgyWSFrJCRbZIcckmPSIoIY8kAeyVPwHLwEr8Hb1+hIMNxZIj8q+PgEl9alog==</latexit>
+AFM
+<latexit sha1_base64="L/6s3e4VmNgPbvEwKNaiSxaJrlw=">AAACMHicbVDLThsxFPXQ8gqvpCy7sYgqsYoyCEGWiG66BIkAUmYUXXvugBXbM7LvANFoPqXbdt+vaVeo235FnZAFryNZOjrnXp3rI0qtPPX7f6KlDx+XV1bX1lsbm1vbO+3Op0tfVE7iUBa6cNcCPGplcUiKNF6XDsEIjVdi8nXmX92h86qwFzQtMTVwY1WuJFCQxu1OQvhAde4qTw4Is2bc7vZ7/Tn4WxIvSJctcDbuRKtJVsjKoCWpwfvRoKS0BkdKamxaSeWxBDmBGxwFasGgT+v56Q3/EpSM54ULzxKfq883ajDeT40Ikwbo1r/2ZuJ73qiifJDWypYVoZVPQXmlORV81gPPlENJehoISKfCrVzeggNJoa0XKcLBBCn8w+K9LIwBm9WJEM0oTus6mSWLnHfjpmmF6uLXRb0llwe9+Kh3eH7YPTldlLjGPrM9ts9idsxO2Dd2xoZMsnv2nf1gP6Nf0e/oMfr7NLoULXZ22QtE//4DMvypiQ==</latexit>
+frustrated
+b
+<latexit sha1_base64="PqugM1WnSvM/aSoRLaNPf0mcJ9U=">AAACJ3icbVBNSwMxEM3Wr1q/qh69BIvgqexK1V7EghePClaL7VqSdLYNTbJLklXKsv/Cq979Nd5Ej/4T09qDVgcGHu/N8GYeTQQ31vc/vMLc/MLiUnG5tLK6tr5R3ty6NnGqGTRZLGLdosSA4AqallsBrUQDkVTADR2ejfWbe9CGx+rKjhIIJekrHnFGrKNu1d0An2C/Ghx2yxW/6k8K/wXBFFTQtC66m95SpxezVIKyTBBj2vXEhhnRljMBeamTGkgIG5I+tB1URIIJs8nFOd5zTA9HsXatLJ6wPzcyIo0ZSeomJbEDM6uNyf+0dmqjephxlaQWFPs2ilKBbYzH7+Me18CsGDlAmObuVswGRBNmXUi/XKgmQ7DuDwUPLJaSqF7WoTRvB2GWdcbONMKVIM9LLrpgNqi/4PqgGhxVa5e1SuN0GmIR7aBdtI8CdIwa6BxdoCZiSKFH9ISevRfv1Xvz3r9HC950Zxv9Ku/zCwiapCc=</latexit>
+nh =0.15
+<latexit sha1_base64="N1dE5M2R03KXKYlCEQc8FcQ9M4I=">AAACJ3icbVBNSwMxEM3Wj9b6VfXoJVgET2VXRHsRBS8eK1grtqsk6WwbmmSXJKuUZf+FV737a7yJHv0nprUH2zow8HhvhjfzaCK4sb7/5RUWFpeWi6WV8ura+sZmZWv7xsSpZtBksYj1LSUGBFfQtNwKuE00EEkFtOjgYqS3HkEbHqtrO0wglKSneMQZsY66U/d9fIr9WuA/VKp+zR8XngfBBFTRpBoPW16x041ZKkFZJogx7Xpiw4xoy5mAvNxJDSSEDUgP2g4qIsGE2fjiHO87poujWLtWFo/ZvxsZkcYMJXWTkti+mdVG5H9aO7VRPcy4SlILiv0aRanANsaj93GXa2BWDB0gTHN3K2Z9ogmzLqQpF6rJAKz7Q8ETi6Ukqpt1KM3bQZhlnZEzjXA1yPOyiy6YDWoe3BzWguPa0dVR9fxsEmIJ7aI9dIACdILO0SVqoCZiSKFn9IJevTfv3fvwPn9HC95kZwdNlff9A//ppCI=</latexit>
+nh =0.10
+<latexit sha1_base64="QlI89/CkXPO4n2RMmaISK2whdvU=">AAACJ3icbVDLSgMxFM34qtZXq0s3wSK4Kh3x0Y0ouHGpYB/YjpKkd2xokhmSjFKG+Qu3uvdr3Iku/RMztQvbeiHkcM69nHsPjQU3tlb78ubmFxaXCssrxdW19Y3NUnmraaJEM2iwSES6TYkBwRU0LLcC2rEGIqmAFh1c5HrrEbThkbqxwxgCSR4UDzkj1lG36q6PT3GtWju6L1XcNyo8C/wxqKBxXd2XvUK3F7FEgrJMEGM69dgGKdGWMwFZsZsYiAkbkAfoOKiIBBOko40zvOeYHg4j7Z6yeMT+nUiJNGYoqeuUxPbNtJaT/2mdxIb1IOUqTiwo9msUJgLbCOfn4x7XwKwYOkCY5m5XzPpEE2ZdSBMuVJMBWHeHgicWSUlUL+1SmnX8IE27uTMNccXPsqKLzp8OahY0D6r+cfXw+rByfjYOcRntoF20j3x0gs7RJbpCDcSQQs/oBb16b9679+F9/rbOeeOZbTRR3vcPBt+kJg==</latexit>
+nh =0.05
+<latexit sha1_base64="1Rohz2nIB2n0c4maGZaF9yZW0Qk=">AAACNnicdVBNTxRBFOxBFFxRFzl48NJxY8JpMiPrssQLiRePmLhAsjPZdPe+gc72x6T7jbKZzK/hKnf+ihduhis/wZ5lSYBoJZ1Uqt5L9SteKukxSX5HK09Wnz5bW3/eebHx8tXr7uabQ28rJ2AkrLLumDMPShoYoUQFx6UDprmCIz770vpHP8B5ac13nJeQa3ZiZCEFwyBNum8zhDPkRe1AWOPRVaI1mkm3l8Tp3mC336dJvJMGuhfI8FMyHOzQNE4W6JElDiab0Vo2taLSYFAo5v14WGJeM4dSKGg6WeWhZGLGTmAcqGEafF4vDmjoh6BMaWFdeAbpQr2/UTPt/VzzMKkZnvrHXiv+yxtXWAzzWpqyQjDiNqioFEVL2zboVIa7Uc0DYcLJ8FcqTpljAkNnD1K4YzPAcIeBn8Jqzcy0zjhvxmle11mbzAvaS5umE6q764f+nxx+jNNB3P/W7+1/Xpa4Tt6R92SbpGSX7JOv5ICMiCANOSe/yEV0GV1Ff6Lr29GVaLmzRR4guvkLMqWsng==</latexit>
+reconstruction
+a
+<latexit sha1_base64="lMyJ5v2C7ymkfwNb9OR6+hFJp8g=">AAACJnicbVDLSgNBEJz1FY3P6NHLYBA8hawEzVHw4lHB+CC7yMxsrw6ZmV1metWw7Fd41btf403Em5/iJObgq6GhqOqmuovnSjpst9+DqemZ2bna/EJ9cWl5ZXWtsX7mssIK6IlMZfaCMwdKGuihRAUXuQWmuYJzPjgc6ee3YJ3MzCkOc4g1uzYylYKhpy4jlCqB8r66Wmu2W+1x0b8gnIAmmdTxVSOoRUkmCg0GhWLO9bs5xiWzKIWCqh4VDnImBuwa+h4apsHF5fjgim57JqFpZn0bpGP2+0bJtHNDzf2kZnjjfmsj8j+tX2DajUtp8gLBiC+jtFAUMzr6nibSgkA19IAJK/2tVNwwywT6jH64cMsGgP4PA3ci05qZpIw4r/phXJbRyJmntBlWVd1HF/4O6i84222Fe63OSad50JmEOE82yRbZISHZJwfkiByTHhFEkwfySJ6C5+AleA3evkangsnOBvlRwccnUSClew==</latexit>
+˜x
+FINAL FIG S4
+<latexit sha1_base64="fkGiXunhuk01vtREEOJiMyONvsM=">AAACIXicZVDLSgMxFE181vrWpZtgEVyVjvjaKIIbN0JFq2I7SpLesaF5DElGKcP8hVvd+DXuxJ34M6a1C6sHwj3c5Nxzc1gqhfO12iceG5+YnJouzZRn5+YXFpeWVy6dySyHBjfS2GtGHUihoeGFl3CdWqCKSbhi3eP+/dUDWCeMvvC9FGJF77VIBKc+tG70bYcckFq1tnO3VAllAPKfRENSQUPU75YxbrUNzxRozyV1rrmf+jin1gsuoSi3Mgcp5V16D81ANVXg4nywcUE2QqdNEmPD0Z4Mur8V+ak+7ylm5MicnCqnqO8Efb+4UQ+f7Me50GnmQfMfiySTxBvS/zhpCwvcy14glFsRtiS8Qy3lPsQz4sIs7YIPzhoeuVGK6nbeYqxoRnGet/rOLCGVqCjKIbTob0T/yeVWNdqtbp9tV44Oh/GV0BpaR5soQnvoCJ2gOmogjjR6Qs/oBb/iN/yOP36ejuGhZhWNAH99A5OuodQ=</latexit>
+nh = 0.05
+<latexit sha1_base64="q2pkWTi+Yo5j8dO0qEr7Cnz9x2U=">AAACL3icbVDLSgMxFM34tr6qLt0Ei6Cb0hFfS8GNSwWrQmcsSeaOhiaZIbmjlmH+xK3u/RpxI279C9Paha8DgcM593JuDs+VdNhqvQZj4xOTU9Mzs7W5+YXFpfryyrnLCiugLTKV2UvOHChpoI0SFVzmFpjmCi5472jgX9yCdTIzZ9jPIdbs2shUCoZe6tbrR93wqr8ZoVQJlPfVVrfeaDVbQ9C/JByRBhnhpLscTEdJJgoNBoViznUOcoxLZlEKBVUtKhzkTPTYNXQ8NUyDi8vh5RXd8EpC08z6Z5AO1e8bJdPO9TX3k5rhjfvtDcT/vE6B6UFcSpMXCEZ8BaWFopjRQQ00kRYEqr4nTFjpb6Xihlkm0Jf1I4Vb1gP0/zBwJzKtmUnKiPOqE8ZlGQ2SeUobYVXVfHXh76L+kvPtZrjX3DndaRzujkqcIWtknWySkOyTQ3JMTkibCHJLHsgjeQqeg5fgLXj/Gh0LRjur5AeCj09aaafu</latexit>
+Cy 1 (˜x)
+<latexit sha1_base64="n3t+l/2nIjqhMZXjyX8yqBm7+D0=">AAACK3icbVDLSgMxFM34tr516SZYBN2UjtTHUnDjUsGq0BlLkrmjoUlmSO6oZZj/cKt7v8aV4tb/MK1d+DoQOJxzL+fm8FxJh83mazA2PjE5NT0zW5ubX1hcWl5ZPXdZYQW0RaYye8mZAyUNtFGigsvcAtNcwQXvHQ38i1uwTmbmDPs5xJpdG5lKwdBLV0fdna0IpUqgvK+2u8v1ZqM5BP1LwhGpkxFOuivBdJRkotBgUCjmXOcgx7hkFqVQUNWiwkHORI9dQ8dTwzS4uBxeXdFNryQ0zax/BulQ/b5RMu1cX3M/qRneuN/eQPzP6xSYHsSlNHmBYMRXUFooihkdVEATaUGg6nvChJX+VipumGUCfVE/UrhlPUD/DwN3ItOamaSMOK86YVyW0SCZp7QeVlXNVxf+LuovOd9phHuN1mmrfrg7KnGGrJMNskVCsk8OyTE5IW0iiCUP5JE8Bc/BS/AWvH+NjgWjnTXyA8HHJxTRptM=</latexit>
+C2(˜x)
+<latexit sha1_base64="z7Z1NN2dDdXLdJ6q04w8veNk9sw=">AAACNnicbVBNTxsxFPRCC2na0gAHDr1YjSrRS5SNKHCMxIUjSASQsqvI9r4FK7Z3Zb8FImt/DVe496/0wg1x5SfgfBwKdCRLo5n3NH7DSyUddrt/o6XlDx9XVhufmp+/fF371lrfOHVFZQUMRKEKe86ZAyUNDFCigvPSAtNcwRkfH0z9syuwThbmBCclpJpdGJlLwTBIo9ZWwi0bA/qDUW87Qaky8Df1r3rUanc73RnoexIvSJsscDRaj1aTrBCVBoNCMeeG+yWmnlmUQkHdTCoHJRNjdgHDQA3T4FI/O6CmP4OS0byw4RmkM/XfDc+0cxPNw6RmeOneelPxf96wwnw/9dKUFYIR86C8UhQLOm2DZtKCQDUJhAkrw1+puGSWCQydvUqZ1xTuMHAtCq2ZyXzCeT2MU++TaTLPaTuu62aoLn5b1Hty2uvEu52d4512//eixAb5Tn6QbRKTPdInh+SIDIggNbkld+Q++hM9RI/R03x0KVrsbJJXiJ5fALVOqys=</latexit>
+hC2(˜x)i
+<latexit sha1_base64="qsp3U4+q3hlKyotPC/uvbg40kj8=">AAACOHicbVDLSiQxFE2pMzo9D1tdyWzCNAPOpukSX0vBjUsFW4WumiZJ3dLQSapIbqlNKPwat7r3T9y5E7d+waQfi/FxIHA4515O7uGlkg47nYdoZnbu0+f5hS+Nr9++/1hsLi0fu6KyArqiUIU95cyBkga6KFHBaWmBaa7ghA/2Rv7JBVgnC3OEwxJSzc6MzKVgGKR+czXhlg0A/V4//jtcS1CqDPxV/afuN1uddmcM+p7EU9IiUxz0l6L5JCtEpcGgUMy53k6JqWcWpVBQN5LKQcnEgJ1BL1DDNLjUj0+o6e+gZDQvbHgG6Vj9f8Mz7dxQ8zCpGZ67t95I/MjrVZjvpF6askIwYhKUV4piQUd90ExaEKiGgTBhZfgrFefMMoGhtVcpk6LCHQYuRaE1M5lPOK97cep9MkrmOW3Fdd0I1cVvi3pPjtfb8VZ743Cjtbs5LXGB/CS/yBqJyTbZJfvkgHSJINfkhtySu+g+eoyeoufJ6Ew03VkhrxC9/AOEYKwV</latexit>
+hCy 1 (˜x)i
+<latexit sha1_base64="4+WoQDmCJDv5rmRMIwVqY7t2rFg=">AAACP3icbVDLTiMxEPSwvDa8kt3jXiwiJJBQlEG8jpG4cASJAFJmiGxPD1ixPSO7B4hGc+VruMKdz9gv2NuKKzeckAOvlixVV3Wr3MVzJR2223+DqR/TM7Nz8z9rC4tLyyv1xq9TlxVWQFdkKrPnnDlQ0kAXJSo4zy0wzRWc8cHBSD+7ButkZk5wmEOs2aWRqRQMPdWv04N+eDFcj1CqBMrbamPTM1vv+n692W61x0W/gnACmmRSR/1GMBclmSg0GBSKOdfbzzEumUUpFFS1qHCQMzFgl9Dz0DANLi7Hl1R0zTMJTTPrn0E6Zt9vlEw7N9TcT2qGV+6zNiK/03oFpvtxKU1eIBjxZpQWimJGR7HQRFoQqIYeMGGl/ysVV8wygT68Dy7csgGgv8PAjci0ZiYpI86rXhiXZTRy5ilthlVV89GFn4P6Ck63WuFua/t4u9nZmYQ4T/6QVbJOQrJHOuSQHJEuEeSO3JMH8hg8Bf+C/8Hz2+hUMNn5TT5U8PIKXAGt3Q==</latexit>
+Cy 1 (˜x),C2(˜x)
+<latexit sha1_base64="kgtN6Sc6h7RN65lFwsrSJD00/nU=">AAACjHichVHRahQxFM1M1dZV260++hJcBJ+Gme2wdilCQRAfK7htYWdYkkymGzaZDMkd2yXkK33yU3wzs92CK4oXQg7nnsO9OaGtFBbS9EcU7z16/GT/4Ong2fMXh0fD45eXVneG8RnTUptrSiyXouEzECD5dWs4UVTyK7r62PevvnFjhW6+wrrlpSI3jagFIxCoxVAVwO+A1i64qgR7XFAtK7tW4XLFkoArzFL7hXvQWe/9jkaDUNz+38iCcTEcpclkPD05yXGapJNpPu1Blo6zwGRJuqkR2tbF4jjaLyrNOsUbYJJYOz9toXTEgGCS+0HRWd4StiI3fB5gQ8IqpdvE4vHbwFS41iacBvCG/d3hiLL9wkGpCCztn72e/Ftv3kF9WjrRtB3wht0PqjuJQeM+Y1wJwxnIdQCEGRF2xWxJDGEQfmJnCjVkxSG8o+G3TCtFmsoVlPp5VjpX9JNpjUeZ94MQ3UM++N/gcpxkkyT/ko/Oz7YhHqDX6A16hzL0Hp2jz+gCzRBD39HPKI724sM4j8/iD/fSONp6XqGdij/9AhhWzGQ=</latexit>
+pred. ˆ⇢s ⌦ ˆ⇢c
+FIG. S3. Reconstruction of long ladders. a, Correlations C y 1 (˜x) = ⟨ ˆSz [˜x,˜0] ˆSz [˜x,˜1]⟩ and C2(˜x) = ⟨ ˆSz [˜x,˜0] ˆSz [˜x+1,˜1]⟩+⟨ ˆSz [˜x+1,˜0] ˆSz [˜x,˜1]⟩
+in squeezed space for a 40 × 2 mixD t − J ladder, with t/J = 3, nh = 0.05 at T /J = 5/3 and using 20,000 snapshots. In the
+bulk of squeezed space, saturation of the correlators is observed for all considered hole dopings, as illustrated by the solid lines
+corresponding to averages within the boxed region. b, Hamiltonian reconstruction results reveal that for all hole concentrations,
+hole motion drives the spins into a highly frustrated state (blue symbols). We discard the outer eight sites in squeezed space
+when reconstructing the effective Hamiltonians, as illustrated by the yellow box in a. The separation ansatz as discussed in
+the main text yields similar results as the full reconstruction, illustrated by red symbols.
+using simulated snapshots of mixD ladders. When taking snapshots of free fermions hopping on a lattice (free chargon
+gas), evaluation of the same hole-hole correlators yield numerically almost indistinguishable results from the mixD
+snapshots. This is illustrated in Fig. S4, where effective parameters J x 1 , J y 1 , J2 are estimated both from mixD (red) as
+<latexit sha1_base64="8nMklWXdBu8o/V7dsyS04bxgE1E=">AAACOHicbVBNSwMxEM36Va1fVU/iJViEilJ3RdSTCF48KloVdpeSpLMammSXJKuUZfHXeNW7/8SbN/HqLzCtPfg1MPB4b4Y382gmuLG+/+KNjI6NT1Qmp6rTM7Nz87WFxQuT5ppBi6Ui1VeUGBBcQctyK+Aq00AkFXBJu0d9/fIWtOGpOre9DGJJrhVPOCPWUe3acnjWiDK+6Xodb+Czhj+A8dZ2u1b3m/6g8F8QDEEdDeukveBVok7KcgnKMkGMCfczGxdEW84ElNUoN5AR1iXXEDqoiAQTF4MXSrzmmA5OUu1aWTxgv28URBrTk9RNSmJvzG+tT/6nhblN9uOCqyy3oNiXUZILbFPczwN3uAZmRc8BwjR3t2J2QzRh1qX2w4Vq0gXr/lBwx1IpieoUEaVlGMRFEfWdaYLrQVlWXXTB76D+govtZrDb3DndqR8eDEOcRCtoFTVQgPbQITpGJ6iFGLpHD+gRPXnP3qv35r1/jY54w50l9KO8j0/C8alr</latexit>
+[S(⇡, ⇡)+S(0, ⇡)]/2
+<latexit sha1_base64="15uqGbrzT+NYc83sdjFYG1WksYI=">AAACHnicbVBNSwMxEM3Wr1q/9egluAieyq6I9iSCF48V7Ae0iyTZ2TY0yS5JVinL/gKvevfXeBOv+m9Maw/WOjDweG+GN/NoJrixQfDlVZaWV1bXquu1jc2t7Z3dvf22SXPNoMVSkeouJQYEV9Cy3AroZhqIpAI6dHQ90TsPoA1P1Z0dZxBJMlA84YxYR90G97t+UA+mhRdBOAM+mlXzfs9b68cpyyUoywQxptfIbFQQbTkTUNb6uYGMsBEZQM9BRSSYqJgeWuJjx8Q4SbVrZfGU/b1REGnMWFI3KYkdmr/ahPxP6+U2aUQFV1luQbEfoyQX2KZ48jWOuQZmxdgBwjR3t2I2JJow67KZc6GajMC6PxQ8slRKouKiT2nZC6Oi6E+caYL9sCxrLrrwb1CLoH1aD8/rZ7dn/tXlLMQqOkRH6ASF6AJdoRvURC3EEKAn9IxevFfvzXv3Pn5GK95s5wDNlff5DcFroYc=</latexit>
+0
+<latexit sha1_base64="JTkDqBu3ljhDAVBOmWQ00Rf/7Es=">AAACJ3icbVBNSyNBEO1x/YzfevTSGARPISOiOYngZY8KRsXMINWdGm3S3TN016hhmH+x1927v2Zvosf9J9uJOfhVUPB4r4pX9UShlad2+zWa+jE9Mzs3v9BYXFpeWV1b37jweekkdmWuc3clwKNWFrukSONV4RCM0HgpBicj/fIenVe5PadhgamBW6syJYECdZ0QPlJl4LG+WWu2W+1x8a8gnoAmm9TpzXo0l/RzWRq0JDV43+sUlFbgSEmNdSMpPRYgB3CLvQAtGPRpNb645juB6fMsd6Et8TH7fqMC4/3QiDBpgO78Z21Efqf1Sso6aaVsURJa+WaUlZpTzkfv875yKEkPAwDpVLiVyztwICmE9MFFOBgghT8sPsjcGLD9KhGi7sVpVSUjZ5HxZlzXjRBd/Dmor+BirxUftPbP9pvHR5MQ59kW22a7LGaH7Jj9ZKesyySz7Bf7zf5ET9Hf6Dl6eRudiiY7m+xDRf/+A1xqphA=</latexit>
+max
+<latexit sha1_base64="H+/hg5yItjJO3pZ62OQsantDqfA=">AAACJnicbVBNSwMxEM361Vo/q0cvwSJ4qt1S1JMUvEhPFawftGtJ0tk2NMkuSVYty/4Kr3r313gT8eZPMa09aHVg4PHeDG/m0VhwYyuVD29ufmFxKZdfLqysrq1vbBa3Lk2UaAYtFolIX1NiQHAFLcutgOtYA5FUwBUdno71qzvQhkfqwo5iCCTpKx5yRqyjbhrd6kGj698+dDdLlXJlUvgv8KeghKbV7Ba9XKcXsUSCskwQY9rHsQ1Soi1nArJCJzEQEzYkfWg7qIgEE6STgzO855geDiPtWlk8YX9upEQaM5LUTUpiB2ZWG5P/ae3EhsdBylWcWFDs2yhMBLYRHn+Pe1wDs2LkAGGau1sxGxBNmHUZ/XKhmgzBuj8U3LNISqJ6aYfSrO0HadoZO9MQl/wsK7jo/Nmg/oLLatk/LNfOa6X6yTTEPNpBu2gf+egI1dEZaqIWYkiiR/SEnr0X79V7896/R+e86c42+lXe5xdXFqRh</latexit>
+J2/Jx 1
+<latexit sha1_base64="RjgsBwrk9uini+3BCJepDWJCnIY=">AAACKHicbVDLSgMxFM34tr6qLt0Ei+CqdqRoVyK4EVcK1hamY0nSOxqax5Bk1DLMZ7jVvV/jTtz6JWZqF74uJBzOuZdz76Gp4NY1Gu/B1PTM7Nz8wmJlaXllda26vnFldWYYtJkW2nQpsSC4grbjTkA3NUAkFdChw5NS79yBsVyrSzdKIZbkRvGEM+I8FZ31w+vRXvk/9Ku1Rr0xLvwXhBNQQ5M6768H872BZpkE5Zgg1kat1MU5MY4zAUWll1lICRuSG4g8VESCjfPxygXe8cwAJ9r4pxwes98nciKtHUnqOyVxt/a3VpL/aVHmklacc5VmDhT7MkoygZ3G5f14wA0wJ0YeEGa43xWzW2IIcz6lHy7UkCE4f4eCe6alJGqQ9ygtojDO817pTBNcC4ui4qMLfwf1F1zt18ODevOiWTs+moS4gLbQNtpFITpEx+gUnaM2YkijR/SEnoOX4DV4C96/WqeCycwm+lHBxycaHKVL</latexit>
+Jy 1 /Jx 1
+<latexit sha1_base64="xbD2zxUjadC0nI0b4DcV2vxs2VY=">AAACMHicbVDLSgMxFM34tr5aXboJFsFV6YioSx8gbgQFq0JnKEl6R0OTzJDcUcswn+JW936NrsStX2Fau/B1IHA4517OzeGZkg6bzddgbHxicmp6ZrYyN7+wuFStLV+4NLcCWiJVqb3izIGSBlooUcFVZoFpruCS9w4H/uUtWCdTc479DGLNro1MpGDopU61FiHcY+HQygzo/tFJ2anWm43mEPQvCUekTkY47dSC6aibilyDQaGYc+3dDOOCWZRCQVmJcgcZEz12DW1PDdPg4mJ4eknXvdKlSWr9M0iH6veNgmnn+pr7Sc3wxv32BuJ/XjvHZDcupMlyBCO+gpJcUUzpoAfalRYEqr4nTFjpb6Xihlkm0Lf1I4Vb1gP0/zBwJ1KtmekWEedlO4yLIhok84TWw7Ks+OrC30X9JRebjXC7sXW2Vd87GJU4Q1bJGtkgIdkhe+SYnJIWEeSOPJBH8hQ8By/BW/D+NToWjHZWyA8EH5/xX6jQ</latexit>
+stripe AFM
+<latexit sha1_base64="nwsTZF34YzpxEiuJpHgxYqicsio=">AAACJ3icbVDLSgNBEJz1GeMzevQyGARPISuiHn2AeBEUjIrZRWYmvTpkZnaZ6VXDsn/hVe9+jTfRo3/iJObgq6GhqOqmuotnSjpsNt+DkdGx8YnJylR1emZ2bn6htnjm0twKaIlUpfaCMwdKGmihRAUXmQWmuYJz3t3v6+e3YJ1MzSn2Mog1uzYykYKhpy4jhHssdg+OyquFerPRHBT9C8IhqJNhHV/Vgsmok4pcg0GhmHPt7QzjglmUQkFZjXIHGRNddg1tDw3T4OJicHFJVz3ToUlqfRukA/b7RsG0cz3N/aRmeON+a33yP62dY7IdF9JkOYIRX0ZJriimtP8+7UgLAlXPAyas9LdSccMsE+hD+uHCLesC+j8M3IlUa2Y6RcR52Q7jooj6zjyh9bAsqz668HdQf8HZeiPcbGycbNR39oYhVsgyWSFrJCRbZIcckmPSIoIY8kAeyVPwHLwEr8Hb1+hIMNxZIj8q+PgEl9alog==</latexit>
+AFM
+<latexit sha1_base64="L/6s3e4VmNgPbvEwKNaiSxaJrlw=">AAACMHicbVDLThsxFPXQ8gqvpCy7sYgqsYoyCEGWiG66BIkAUmYUXXvugBXbM7LvANFoPqXbdt+vaVeo235FnZAFryNZOjrnXp3rI0qtPPX7f6KlDx+XV1bX1lsbm1vbO+3Op0tfVE7iUBa6cNcCPGplcUiKNF6XDsEIjVdi8nXmX92h86qwFzQtMTVwY1WuJFCQxu1OQvhAde4qTw4Is2bc7vZ7/Tn4WxIvSJctcDbuRKtJVsjKoCWpwfvRoKS0BkdKamxaSeWxBDmBGxwFasGgT+v56Q3/EpSM54ULzxKfq883ajDeT40Ikwbo1r/2ZuJ73qiifJDWypYVoZVPQXmlORV81gPPlENJehoISKfCrVzeggNJoa0XKcLBBCn8w+K9LIwBm9WJEM0oTus6mSWLnHfjpmmF6uLXRb0llwe9+Kh3eH7YPTldlLjGPrM9ts9idsxO2Dd2xoZMsnv2nf1gP6Nf0e/oMfr7NLoULXZ22QtE//4DMvypiQ==</latexit>
+frustrated
+<latexit sha1_base64="rccxXhHpKUaOWDZIso2j4npJC7k=">AAACJ3icbVBNSwMxEM36Va1frR69BIvgqeyWor2IBS8eFawV21WSdNaGJtklySpl2X/hVe/+Gm+iR/+Jae3Btg4MPN6b4c08mghurO9/eQuLS8srhdW14vrG5tZ2qbxzbeJUM2ixWMT6hhIDgitoWW4F3CQaiKQC2nRwNtLbj6ANj9WVHSYQSvKgeMQZsY66VXd9fIL9as2/L1X8qj8uPA+CCaigSV3cl71CtxezVIKyTBBjOo3EhhnRljMBebGbGkgIG5AH6DioiAQTZuOLc3zgmB6OYu1aWTxm/25kRBozlNRNSmL7ZlYbkf9pndRGjTDjKkktKPZrFKUC2xiP3sc9roFZMXSAMM3drZj1iSbMupCmXKgmA7DuDwVPLJaSqF7WpTTvBGGWdUfONMKVIM+LLrpgNqh5cF2rBkfV+mW90jydhLiK9tA+OkQBOkZNdI4uUAsxpNAzekGv3pv37n14n7+jC95kZxdNlff9AwGzpCM=</latexit>
+nh =0.20
+<latexit sha1_base64="PqugM1WnSvM/aSoRLaNPf0mcJ9U=">AAACJ3icbVBNSwMxEM3Wr1q/qh69BIvgqexK1V7EghePClaL7VqSdLYNTbJLklXKsv/Cq979Nd5Ej/4T09qDVgcGHu/N8GYeTQQ31vc/vMLc/MLiUnG5tLK6tr5R3ty6NnGqGTRZLGLdosSA4AqallsBrUQDkVTADR2ejfWbe9CGx+rKjhIIJekrHnFGrKNu1d0An2C/Ghx2yxW/6k8K/wXBFFTQtC66m95SpxezVIKyTBBj2vXEhhnRljMBeamTGkgIG5I+tB1URIIJs8nFOd5zTA9HsXatLJ6wPzcyIo0ZSeomJbEDM6uNyf+0dmqjephxlaQWFPs2ilKBbYzH7+Me18CsGDlAmObuVswGRBNmXUi/XKgmQ7DuDwUPLJaSqF7WoTRvB2GWdcbONMKVIM9LLrpgNqi/4PqgGhxVa5e1SuN0GmIR7aBdtI8CdIwa6BxdoCZiSKFH9ISevRfv1Xvz3r9HC950Zxv9Ku/zCwiapCc=</latexit>
+nh =0.15
+<latexit sha1_base64="N1dE5M2R03KXKYlCEQc8FcQ9M4I=">AAACJ3icbVBNSwMxEM3Wj9b6VfXoJVgET2VXRHsRBS8eK1grtqsk6WwbmmSXJKuUZf+FV737a7yJHv0nprUH2zow8HhvhjfzaCK4sb7/5RUWFpeWi6WV8ura+sZmZWv7xsSpZtBksYj1LSUGBFfQtNwKuE00EEkFtOjgYqS3HkEbHqtrO0wglKSneMQZsY66U/d9fIr9WuA/VKp+zR8XngfBBFTRpBoPW16x041ZKkFZJogx7Xpiw4xoy5mAvNxJDSSEDUgP2g4qIsGE2fjiHO87poujWLtWFo/ZvxsZkcYMJXWTkti+mdVG5H9aO7VRPcy4SlILiv0aRanANsaj93GXa2BWDB0gTHN3K2Z9ogmzLqQpF6rJAKz7Q8ETi6Ukqpt1KM3bQZhlnZEzjXA1yPOyiy6YDWoe3BzWguPa0dVR9fxsEmIJ7aI9dIACdILO0SVqoCZiSKFn9IJevTfv3fvwPn9HC95kZwdNlff9A//ppCI=</latexit>
+nh =0.10
+<latexit sha1_base64="QlI89/CkXPO4n2RMmaISK2whdvU=">AAACJ3icbVDLSgMxFM34qtZXq0s3wSK4Kh3x0Y0ouHGpYB/YjpKkd2xokhmSjFKG+Qu3uvdr3Iku/RMztQvbeiHkcM69nHsPjQU3tlb78ubmFxaXCssrxdW19Y3NUnmraaJEM2iwSES6TYkBwRU0LLcC2rEGIqmAFh1c5HrrEbThkbqxwxgCSR4UDzkj1lG36q6PT3GtWju6L1XcNyo8C/wxqKBxXd2XvUK3F7FEgrJMEGM69dgGKdGWMwFZsZsYiAkbkAfoOKiIBBOko40zvOeYHg4j7Z6yeMT+nUiJNGYoqeuUxPbNtJaT/2mdxIb1IOUqTiwo9msUJgLbCOfn4x7XwKwYOkCY5m5XzPpEE2ZdSBMuVJMBWHeHgicWSUlUL+1SmnX8IE27uTMNccXPsqKLzp8OahY0D6r+cfXw+rByfjYOcRntoF20j3x0gs7RJbpCDcSQQs/oBb16b9679+F9/rbOeeOZbTRR3vcPBt+kJg==</latexit>
+nh =0.05
+<latexit sha1_base64="1Rohz2nIB2n0c4maGZaF9yZW0Qk=">AAACNnicdVBNTxRBFOxBFFxRFzl48NJxY8JpMiPrssQLiRePmLhAsjPZdPe+gc72x6T7jbKZzK/hKnf+ihduhis/wZ5lSYBoJZ1Uqt5L9SteKukxSX5HK09Wnz5bW3/eebHx8tXr7uabQ28rJ2AkrLLumDMPShoYoUQFx6UDprmCIz770vpHP8B5ac13nJeQa3ZiZCEFwyBNum8zhDPkRe1AWOPRVaI1mkm3l8Tp3mC336dJvJMGuhfI8FMyHOzQNE4W6JElDiab0Vo2taLSYFAo5v14WGJeM4dSKGg6WeWhZGLGTmAcqGEafF4vDmjoh6BMaWFdeAbpQr2/UTPt/VzzMKkZnvrHXiv+yxtXWAzzWpqyQjDiNqioFEVL2zboVIa7Uc0DYcLJ8FcqTpljAkNnD1K4YzPAcIeBn8Jqzcy0zjhvxmle11mbzAvaS5umE6q764f+nxx+jNNB3P/W7+1/Xpa4Tt6R92SbpGSX7JOv5ICMiCANOSe/yEV0GV1Ff6Lr29GVaLmzRR4guvkLMqWsng==</latexit>
+reconstruction
+<latexit sha1_base64="kgtN6Sc6h7RN65lFwsrSJD00/nU=">AAACjHichVHRahQxFM1M1dZV260++hJcBJ+Gme2wdilCQRAfK7htYWdYkkymGzaZDMkd2yXkK33yU3wzs92CK4oXQg7nnsO9OaGtFBbS9EcU7z16/GT/4Ong2fMXh0fD45eXVneG8RnTUptrSiyXouEzECD5dWs4UVTyK7r62PevvnFjhW6+wrrlpSI3jagFIxCoxVAVwO+A1i64qgR7XFAtK7tW4XLFkoArzFL7hXvQWe/9jkaDUNz+38iCcTEcpclkPD05yXGapJNpPu1Blo6zwGRJuqkR2tbF4jjaLyrNOsUbYJJYOz9toXTEgGCS+0HRWd4StiI3fB5gQ8IqpdvE4vHbwFS41iacBvCG/d3hiLL9wkGpCCztn72e/Ftv3kF9WjrRtB3wht0PqjuJQeM+Y1wJwxnIdQCEGRF2xWxJDGEQfmJnCjVkxSG8o+G3TCtFmsoVlPp5VjpX9JNpjUeZ94MQ3UM++N/gcpxkkyT/ko/Oz7YhHqDX6A16hzL0Hp2jz+gCzRBD39HPKI724sM4j8/iD/fSONp6XqGdij/9AhhWzGQ=</latexit>
+pred. ˆ⇢s ⌦ ˆ⇢c
+<latexit sha1_base64="kSpRg8EM4TgXyXWF26HXqDHiPWU=">AAACOHicdVDLahRBFK2Oj8TxNdGVuCkcBFdDdWwyyS7EjcsEnCQw3QxVNbcnxdSjqbqtGZomX5Ot7v0Td+7Ebb7A6skIRvRAweGcezl1j6i0CsjYt2Tjzt179ze3HvQePnr85Gl/+9lJcLWXMJZOO38meACtLIxRoYazygM3QsOpWLzr/NOP4INy9gMuKygMn1tVKskxStP+ixzhAkXZlB6AynPu587SOQ/ttD9gQ5al2W5G2fDtTjYasUgYy9j+Pk0j6TAgaxxNt5PNfOZkbcCi1DyEyV6FRcM9Kqmh7eV1gIrLBZ/DJFLLDYSiWZ3Q0tdRmdHS+fgs0pX650bDTQhLI+Kk4Xge/vY68V/epMZyr2iUrWoEK2+CylpTdLTrg86UB4l6GQmXXsW/rlrgEmNrt1KE5wvAeIeFT9IZw+2syYVoJ2nRNHmXLEo6SNu2F6v73Q/9PznZGaa7w+w4GxwcrkvcIi/JK/KGpGREDsh7ckTGRJJLckU+ky/J1+R78iP5eTO6kax3npNbSK5/AVvirJw=</latexit>
+free chargon gas
+FIG. S4. Comparison of Hamiltonian reconstruction with theoretical predictions. Hamiltonian reconstruction
+results (blue) for hole dopings nh = 0.05 . . . 0.2 of a mixD t − J ladder with t/J = 3, Lx × Ly = 20 × 2 and T /J = 5/3 ∼ 1.67.
+Reconstructions of squeezed space according to the input J x 1 − J y 1 − J2 Heisenberg Hamiltonian, Eq. (2), are presented in a
+J y 1 /J x 1 , J2/J x 1 diagram. Red connected symbols show theoretical expectations assuming no spin-hole correlations in the mixD
+t − J model, i.e., ˆρ = ˆρs ⊗ ˆρc, evaluated via Eq. (4) and (5). Green data points show evaluation of Eq. (4) and (5) for a free
+chargon gas, being almost indistinguishable from the mixD calculations. Blue and red curves are identical to the data presented
+in Fig. 1.
+well as free chargon (green) snapshots. The two sets of data points are barely distinguishable from another, which lets
+us conclude that deviations from the full reconstructions are likely due to remaining non-trivial spin-hole correlations
+in the mixD system.
+Supplementary Note 4: Longer-range couplings
+In the main text, spin states of mixD t−J ladders in squeezed space were reconstructed using an effective J x 1 −J y 1 −J2
+Heisenberg model, i.e., first order next-nearest neighbor couplings were taken into account via diagonal magnetic
+bonds. Though longer-range couplings Jn, n ≥ 3 also enter the effective descriptions of spins in squeezed space
+11
+(Fig. S5 a), the approximation of neglecting higher order couplings was justified in the main text by approximating
+their weight via Eq. (4) and (5).
+<latexit sha1_base64="8nMklWXdBu8o/V7dsyS04bxgE1E=">AAACOHicbVBNSwMxEM36Va1fVU/iJViEilJ3RdSTCF48KloVdpeSpLMammSXJKuUZfHXeNW7/8SbN/HqLzCtPfg1MPB4b4Y382gmuLG+/+KNjI6NT1Qmp6rTM7Nz87WFxQuT5ppBi6Ui1VeUGBBcQctyK+Aq00AkFXBJu0d9/fIWtOGpOre9DGJJrhVPOCPWUe3acnjWiDK+6Xodb+Czhj+A8dZ2u1b3m/6g8F8QDEEdDeukveBVok7KcgnKMkGMCfczGxdEW84ElNUoN5AR1iXXEDqoiAQTF4MXSrzmmA5OUu1aWTxgv28URBrTk9RNSmJvzG+tT/6nhblN9uOCqyy3oNiXUZILbFPczwN3uAZmRc8BwjR3t2J2QzRh1qX2w4Vq0gXr/lBwx1IpieoUEaVlGMRFEfWdaYLrQVlWXXTB76D+govtZrDb3DndqR8eDEOcRCtoFTVQgPbQITpGJ6iFGLpHD+gRPXnP3qv35r1/jY54w50l9KO8j0/C8alr</latexit>
+[S(⇡, ⇡)+S(0, ⇡)]/2
+<latexit sha1_base64="15uqGbrzT+NYc83sdjFYG1WksYI=">AAACHnicbVBNSwMxEM3Wr1q/9egluAieyq6I9iSCF48V7Ae0iyTZ2TY0yS5JVinL/gKvevfXeBOv+m9Maw/WOjDweG+GN/NoJrixQfDlVZaWV1bXquu1jc2t7Z3dvf22SXPNoMVSkeouJQYEV9Cy3AroZhqIpAI6dHQ90TsPoA1P1Z0dZxBJMlA84YxYR90G97t+UA+mhRdBOAM+mlXzfs9b68cpyyUoywQxptfIbFQQbTkTUNb6uYGMsBEZQM9BRSSYqJgeWuJjx8Q4SbVrZfGU/b1REGnMWFI3KYkdmr/ahPxP6+U2aUQFV1luQbEfoyQX2KZ48jWOuQZmxdgBwjR3t2I2JJow67KZc6GajMC6PxQ8slRKouKiT2nZC6Oi6E+caYL9sCxrLrrwb1CLoH1aD8/rZ7dn/tXlLMQqOkRH6ASF6AJdoRvURC3EEKAn9IxevFfvzXv3Pn5GK95s5wDNlff5DcFroYc=</latexit>
+0
+<latexit sha1_base64="JTkDqBu3ljhDAVBOmWQ00Rf/7Es=">AAACJ3icbVBNSyNBEO1x/YzfevTSGARPISOiOYngZY8KRsXMINWdGm3S3TN016hhmH+x1927v2Zvosf9J9uJOfhVUPB4r4pX9UShlad2+zWa+jE9Mzs3v9BYXFpeWV1b37jweekkdmWuc3clwKNWFrukSONV4RCM0HgpBicj/fIenVe5PadhgamBW6syJYECdZ0QPlJl4LG+WWu2W+1x8a8gnoAmm9TpzXo0l/RzWRq0JDV43+sUlFbgSEmNdSMpPRYgB3CLvQAtGPRpNb645juB6fMsd6Et8TH7fqMC4/3QiDBpgO78Z21Efqf1Sso6aaVsURJa+WaUlZpTzkfv875yKEkPAwDpVLiVyztwICmE9MFFOBgghT8sPsjcGLD9KhGi7sVpVSUjZ5HxZlzXjRBd/Dmor+BirxUftPbP9pvHR5MQ59kW22a7LGaH7Jj9ZKesyySz7Bf7zf5ET9Hf6Dl6eRudiiY7m+xDRf/+A1xqphA=</latexit>
+max
+<latexit sha1_base64="H+/hg5yItjJO3pZ62OQsantDqfA=">AAACJnicbVBNSwMxEM361Vo/q0cvwSJ4qt1S1JMUvEhPFawftGtJ0tk2NMkuSVYty/4Kr3r313gT8eZPMa09aHVg4PHeDG/m0VhwYyuVD29ufmFxKZdfLqysrq1vbBa3Lk2UaAYtFolIX1NiQHAFLcutgOtYA5FUwBUdno71qzvQhkfqwo5iCCTpKx5yRqyjbhrd6kGj698+dDdLlXJlUvgv8KeghKbV7Ba9XKcXsUSCskwQY9rHsQ1Soi1nArJCJzEQEzYkfWg7qIgEE6STgzO855geDiPtWlk8YX9upEQaM5LUTUpiB2ZWG5P/ae3EhsdBylWcWFDs2yhMBLYRHn+Pe1wDs2LkAGGau1sxGxBNmHUZ/XKhmgzBuj8U3LNISqJ6aYfSrO0HadoZO9MQl/wsK7jo/Nmg/oLLatk/LNfOa6X6yTTEPNpBu2gf+egI1dEZaqIWYkiiR/SEnr0X79V7896/R+e86c42+lXe5xdXFqRh</latexit>
+J2/Jx 1
+<latexit sha1_base64="RjgsBwrk9uini+3BCJepDWJCnIY=">AAACKHicbVDLSgMxFM34tr6qLt0Ei+CqdqRoVyK4EVcK1hamY0nSOxqax5Bk1DLMZ7jVvV/jTtz6JWZqF74uJBzOuZdz76Gp4NY1Gu/B1PTM7Nz8wmJlaXllda26vnFldWYYtJkW2nQpsSC4grbjTkA3NUAkFdChw5NS79yBsVyrSzdKIZbkRvGEM+I8FZ31w+vRXvk/9Ku1Rr0xLvwXhBNQQ5M6768H872BZpkE5Zgg1kat1MU5MY4zAUWll1lICRuSG4g8VESCjfPxygXe8cwAJ9r4pxwes98nciKtHUnqOyVxt/a3VpL/aVHmklacc5VmDhT7MkoygZ3G5f14wA0wJ0YeEGa43xWzW2IIcz6lHy7UkCE4f4eCe6alJGqQ9ygtojDO817pTBNcC4ui4qMLfwf1F1zt18ODevOiWTs+moS4gLbQNtpFITpEx+gUnaM2YkijR/SEnoOX4DV4C96/WqeCycwm+lHBxycaHKVL</latexit>
+Jy 1 /Jx 1
+<latexit sha1_base64="xbD2zxUjadC0nI0b4DcV2vxs2VY=">AAACMHicbVDLSgMxFM34tr5aXboJFsFV6YioSx8gbgQFq0JnKEl6R0OTzJDcUcswn+JW936NrsStX2Fau/B1IHA4517OzeGZkg6bzddgbHxicmp6ZrYyN7+wuFStLV+4NLcCWiJVqb3izIGSBlooUcFVZoFpruCS9w4H/uUtWCdTc479DGLNro1MpGDopU61FiHcY+HQygzo/tFJ2anWm43mEPQvCUekTkY47dSC6aibilyDQaGYc+3dDOOCWZRCQVmJcgcZEz12DW1PDdPg4mJ4eknXvdKlSWr9M0iH6veNgmnn+pr7Sc3wxv32BuJ/XjvHZDcupMlyBCO+gpJcUUzpoAfalRYEqr4nTFjpb6Xihlkm0Lf1I4Vb1gP0/zBwJ1KtmekWEedlO4yLIhok84TWw7Ks+OrC30X9JRebjXC7sXW2Vd87GJU4Q1bJGtkgIdkhe+SYnJIWEeSOPJBH8hQ8By/BW/D+NToWjHZWyA8EH5/xX6jQ</latexit>
+stripe AFM
+<latexit sha1_base64="nwsTZF34YzpxEiuJpHgxYqicsio=">AAACJ3icbVDLSgNBEJz1GeMzevQyGARPISuiHn2AeBEUjIrZRWYmvTpkZnaZ6VXDsn/hVe9+jTfRo3/iJObgq6GhqOqmuotnSjpsNt+DkdGx8YnJylR1emZ2bn6htnjm0twKaIlUpfaCMwdKGmihRAUXmQWmuYJz3t3v6+e3YJ1MzSn2Mog1uzYykYKhpy4jhHssdg+OyquFerPRHBT9C8IhqJNhHV/Vgsmok4pcg0GhmHPt7QzjglmUQkFZjXIHGRNddg1tDw3T4OJicHFJVz3ToUlqfRukA/b7RsG0cz3N/aRmeON+a33yP62dY7IdF9JkOYIRX0ZJriimtP8+7UgLAlXPAyas9LdSccMsE+hD+uHCLesC+j8M3IlUa2Y6RcR52Q7jooj6zjyh9bAsqz668HdQf8HZeiPcbGycbNR39oYhVsgyWSFrJCRbZIcckmPSIoIY8kAeyVPwHLwEr8Hb1+hIMNxZIj8q+PgEl9alog==</latexit>
+AFM
+<latexit sha1_base64="L/6s3e4VmNgPbvEwKNaiSxaJrlw=">AAACMHicbVDLThsxFPXQ8gqvpCy7sYgqsYoyCEGWiG66BIkAUmYUXXvugBXbM7LvANFoPqXbdt+vaVeo235FnZAFryNZOjrnXp3rI0qtPPX7f6KlDx+XV1bX1lsbm1vbO+3Op0tfVE7iUBa6cNcCPGplcUiKNF6XDsEIjVdi8nXmX92h86qwFzQtMTVwY1WuJFCQxu1OQvhAde4qTw4Is2bc7vZ7/Tn4WxIvSJctcDbuRKtJVsjKoCWpwfvRoKS0BkdKamxaSeWxBDmBGxwFasGgT+v56Q3/EpSM54ULzxKfq883ajDeT40Ikwbo1r/2ZuJ73qiifJDWypYVoZVPQXmlORV81gPPlENJehoISKfCrVzeggNJoa0XKcLBBCn8w+K9LIwBm9WJEM0oTus6mSWLnHfjpmmF6uLXRb0llwe9+Kh3eH7YPTldlLjGPrM9ts9idsxO2Dd2xoZMsnv2nf1gP6Nf0e/oMfr7NLoULXZ22QtE//4DMvypiQ==</latexit>
+frustrated
+reconstruction - J2
+prediction ̂ρs ⊗ ̂ρc
+<latexit sha1_base64="rccxXhHpKUaOWDZIso2j4npJC7k=">AAACJ3icbVBNSwMxEM36Va1frR69BIvgqeyWor2IBS8eFawV21WSdNaGJtklySpl2X/hVe/+Gm+iR/+Jae3Btg4MPN6b4c08mghurO9/eQuLS8srhdW14vrG5tZ2qbxzbeJUM2ixWMT6hhIDgitoWW4F3CQaiKQC2nRwNtLbj6ANj9WVHSYQSvKgeMQZsY66VXd9fIL9as2/L1X8qj8uPA+CCaigSV3cl71CtxezVIKyTBBjOo3EhhnRljMBebGbGkgIG5AH6DioiAQTZuOLc3zgmB6OYu1aWTxm/25kRBozlNRNSmL7ZlYbkf9pndRGjTDjKkktKPZrFKUC2xiP3sc9roFZMXSAMM3drZj1iSbMupCmXKgmA7DuDwVPLJaSqF7WpTTvBGGWdUfONMKVIM+LLrpgNqh5cF2rBkfV+mW90jydhLiK9tA+OkQBOkZNdI4uUAsxpNAzekGv3pv37n14n7+jC95kZxdNlff9AwGzpCM=</latexit>
+nh =0.20
+<latexit sha1_base64="PqugM1WnSvM/aSoRLaNPf0mcJ9U=">AAACJ3icbVBNSwMxEM3Wr1q/qh69BIvgqexK1V7EghePClaL7VqSdLYNTbJLklXKsv/Cq979Nd5Ej/4T09qDVgcGHu/N8GYeTQQ31vc/vMLc/MLiUnG5tLK6tr5R3ty6NnGqGTRZLGLdosSA4AqallsBrUQDkVTADR2ejfWbe9CGx+rKjhIIJekrHnFGrKNu1d0An2C/Ghx2yxW/6k8K/wXBFFTQtC66m95SpxezVIKyTBBj2vXEhhnRljMBeamTGkgIG5I+tB1URIIJs8nFOd5zTA9HsXatLJ6wPzcyIo0ZSeomJbEDM6uNyf+0dmqjephxlaQWFPs2ilKBbYzH7+Me18CsGDlAmObuVswGRBNmXUi/XKgmQ7DuDwUPLJaSqF7WoTRvB2GWdcbONMKVIM9LLrpgNqi/4PqgGhxVa5e1SuN0GmIR7aBdtI8CdIwa6BxdoCZiSKFH9ISevRfv1Xvz3r9HC950Zxv9Ku/zCwiapCc=</latexit>
+nh =0.15
+<latexit sha1_base64="N1dE5M2R03KXKYlCEQc8FcQ9M4I=">AAACJ3icbVBNSwMxEM3Wj9b6VfXoJVgET2VXRHsRBS8eK1grtqsk6WwbmmSXJKuUZf+FV737a7yJHv0nprUH2zow8HhvhjfzaCK4sb7/5RUWFpeWi6WV8ura+sZmZWv7xsSpZtBksYj1LSUGBFfQtNwKuE00EEkFtOjgYqS3HkEbHqtrO0wglKSneMQZsY66U/d9fIr9WuA/VKp+zR8XngfBBFTRpBoPW16x041ZKkFZJogx7Xpiw4xoy5mAvNxJDSSEDUgP2g4qIsGE2fjiHO87poujWLtWFo/ZvxsZkcYMJXWTkti+mdVG5H9aO7VRPcy4SlILiv0aRanANsaj93GXa2BWDB0gTHN3K2Z9ogmzLqQpF6rJAKz7Q8ETi6Ukqpt1KM3bQZhlnZEzjXA1yPOyiy6YDWoe3BzWguPa0dVR9fxsEmIJ7aI9dIACdILO0SVqoCZiSKFn9IJevTfv3fvwPn9HC95kZwdNlff9A//ppCI=</latexit>
+nh =0.10
+<latexit sha1_base64="QlI89/CkXPO4n2RMmaISK2whdvU=">AAACJ3icbVDLSgMxFM34qtZXq0s3wSK4Kh3x0Y0ouHGpYB/YjpKkd2xokhmSjFKG+Qu3uvdr3Iku/RMztQvbeiHkcM69nHsPjQU3tlb78ubmFxaXCssrxdW19Y3NUnmraaJEM2iwSES6TYkBwRU0LLcC2rEGIqmAFh1c5HrrEbThkbqxwxgCSR4UDzkj1lG36q6PT3GtWju6L1XcNyo8C/wxqKBxXd2XvUK3F7FEgrJMEGM69dgGKdGWMwFZsZsYiAkbkAfoOKiIBBOko40zvOeYHg4j7Z6yeMT+nUiJNGYoqeuUxPbNtJaT/2mdxIb1IOUqTiwo9msUJgLbCOfn4x7XwKwYOkCY5m5XzPpEE2ZdSBMuVJMBWHeHgicWSUlUL+1SmnX8IE27uTMNccXPsqKLzp8OahY0D6r+cfXw+rByfjYOcRntoF20j3x0gs7RJbpCDcSQQs/oBb16b9679+F9/rbOeeOZbTRR3vcPBt+kJg==</latexit>
+nh =0.05
+reconstruction - J3
+a b
+<latexit sha1_base64="NgGUiy9SYAih8hJXYoopk3CpWp0=">AAACNnicdVDBbhMxEPUG2oa0tCkceuBiNarEKcqiLZRbRS8cU6lpImVXke2dTazY3sWeBcJqv4ZrufMrXLghrnxCnTRIhMJIlp7em5nnebxQ0mGv9y1oPHi4tb3TfNTa3Xu8f9A+fHLt8tIKGIhc5XbEmQMlDQxQooJRYYFprmDI5xdLffgerJO5ucJFAYlmUyMzKRh6atI+ihE+Is8q964E+AQpdQUTUE/anV43Oo1eRyG9D8Jub1Udsq7+5DDYidNclBoMCsWcG58VmFTMohQK6lZcOvCb52wKYw8N0+CSanVATU88k9Ist/4ZpCv2z4mKaecWmvtOzXDm/taW5L+0cYnZWVJJU5QIRtwZZaWimNNlGjSVFgSqhQdMWOn/SsWMWSbQZ7bhwi2bA/o7DHwQudbMpFXMeT0Ok6qKl848o52wrls+ut/50P+D6xfd8GU3uow652/WITbJM3JMnpOQvCLn5C3pkwERpCafyQ35EnwNvgc/gp93rY1gPfOUbFTw6xZiq6ws</latexit>
+squeezed space
+<latexit sha1_base64="3vDxx53SKIQTy8K4ZYzHY5gov3s=">AAACMnicdVDPb9MwGHU6xkbHoN2OXCyiSZyqZspGd5vYheOQ6FqpiSrb/bJZtZ3I/gKLovwtXOG+fwZuiCt/BE5XJMrgSZae3vfjfX68UNLhcPg16Gw92n68s/uku/d0/9nzXv/gyuWlFTAWucrtlDMHShoYo0QF08IC01zBhC8v2vrkA1gnc/MeqwJSza6NzKRg6KV57zBBuEWe1X5IUVcwAc28Fw4H8Ul8Fkf0IYkGwxVCssblvB/sJItclBoMCsWcm40KTGtmUQoFTTcpHfjNS3YNM08N0+DSenV8Q4+8sqBZbv0zSFfqnxM1085VmvtOzfDG/V1rxX/VZiVmo7SWpigRjLg3ykpFMadtEnQhLQhUlSdMWOlvpeKGWSbQ57Xhwi1bAvp/GPgocq2ZWdQJ580sSus6aZ15RsOoabo+ut/50P+Tq+NBdDqI38Xh+Zt1iLvkBXlJXpGIvCbn5C25JGMiSEU+kc/kS3AXfAu+Bz/uWzvBeuaQbCD4+QugbqpC</latexit>
+real space
+<latexit sha1_base64="f5gFkzkqbacYuXrKpJ2KPlV7r+0=">AAACMHicbVDLThsxFPXwDCmlSbtkYzWq1E2jTBUVlgg2FasgEUDKjCLbcwes+DGy7wDRaD6FLez5GrqquuUrcEIW5XEkS0fn3KtzfXihpMde70+0tLyyurbe2Gh+2Py49anV/nzibekEDIVV1p1x5kFJA0OUqOCscMA0V3DKJwcz//QSnJfWHOO0gFSzcyNzKRgGadxq449DmiBcY0W1zUDV41an1+3NQd+SeEE6ZIHBuB2tJ5kVpQaDQjHvR7sFphVzKIWCupmUHgomJuwcRoEapsGn1fz0mn4LSkZz68IzSOfq/xsV095PNQ+TmuGFf+3NxPe8UYn5blpJU5QIRjwH5aWiaOmsB5pJBwLVNBAmnAy3UnHBHBMY2nqRwh2bAIZ/GLgSVmtmsirhvB7FaVUls2Se005c181QXfy6qLfk5Gc3/tXtH/U7e/uLEhtkm3wl30lMdsge+U0GZEgEuSI35JbcRffRQ/Q3+vc8uhQtdr6QF4genwBfYaiB</latexit>
+t   J model
+<latexit sha1_base64="xitdUFCzf74fVI5tk0dktCOn/Fs=">AAACPXicZVC7bhQxFLXDKyyvDZQ0FgsSDaudJIJUUSQaFAkpCDaJtDMa2Z47ibV+jOw7kJU1P8DX0JIm38EH0CFaWryPgiVHuvLRsY+PfUSjVcDR6AfduHHz1u07m3d79+4/ePiov/X4OLjWSxhLp50/FTyAVhbGqFDDaeOBG6HhREzfzvdPPoMPytlPOGugMPzMqlpJjkkq+89zhAuMUNdD1h2W2avDcjvNzlJmxlWgu7I/GA1HC7DrJFuRAVnhqNyiNK+cbA1YlJqHMNlrsIjco5Iaul7eBmi4nPIzmCRquYFQxMVvOvYiKRWrnU9jkS3Ufx3xvf04M8LptXsiN8FwPE/++RLWM7DeK6KyTYtg5TKibjVDx+alsEp5kKhniXDpVXolk+fcc4mpurUU4fkUMCVb+CKdMdxWMReim2RFjPk8WdRskHVdL5WW/V/RdXK8PcxeD3c/7A4O9lf1bZKn5Bl5STLyhhyQd+SIjIkkX8k38p1c0iv6k/6iv5dHN+jK84Ssgf75C01srWI=</latexit>
+e↵. J1 − J2 − J3 model
+FINAL FIG S2
+FIG. S5. Hamiltonian reconstruction including longer-range couplings. a, Schematic illustration of how longer-range
+bonds appear in the effective magnetic system in squeezed space. b, Reconstruction results when including terms up to J2 (blue
+connected symbols) and J3 (green connected symbols). Though small corrections are visible, qualitative results in comparison
+to the separation ansatz (red connected symbols) remain unchanged.
+To underline this, we reconstruct the effective spin-Hamiltonian from measurements in squeezed space, here by
+explicitly including bonds up to J3 on the squeezed lattice. The corresponding J1 − J2 − J3 type Hamiltonian reads
+ˆHJ x 1 ,J y 1 ,J2 ,J3 = ∑ µ=x,y J µ 1 ∑ ⟨˜i,˜j⟩µ ˆS˜i ⋅ ˆS˜j + J2 ∑ ⟪˜i,˜j⟫diag2 ˆS˜i ⋅ ˆS˜j + J3 ∑ ⟪˜i,˜j⟫diag3 ˆS˜i ⋅ ˆS˜j. (S1)
+Reconstruction results are presented in Fig. S5 b. We observe that corrections of the reconstructed parameter values
+when considering terms up to J3 are very minor – underlining how the physics in squeezed space is well captured by
+nearest-neighbor and diagonal frustrating couplings, i.e., J x 1 , J y 1 , J2.
+Supplementary Note 5: Reconstruction of multi-leg ladders.
+In the main text, it was argued that the reduced number of degrees of freedom in pure spin-Hamiltonians that are
+needed for reconstructions of e.g. the FH or t − J model make an analysis of experimentally measured 2D systems
+conceivable with state-of-the-art numerical techniques. To demonstrate the ability to reconstruct such wide, 2D-like
+geometries, we consider a J x 1 − J y 1 − J2 Heisenberg model of size Lx × Ly = 20 × 4. From MPS simulations we take
+snapshots of the thermal state, which we utilize to estimate spin-spin correlations, and aim to reconstruct the original
+Hamiltonian from the measurements. We choose J y 1 /J x 1 = 0.7, J2/J x 1 = 0.3, and T /J x 1 = 5/3.
+In Fig. S6 a, we see how the measurement outcomes using snapshot sample sets of various size (solid lines) converge
+towards the exact MPS result of the simulated system (dashed lines) after a few thousand measurements.
+We again initialize the GD with randomly chosen parameters and stop the descent once convergence is reached,
+which we repeat multiple times to estimate statistical errors. Fig. S6 b shows GD trajectories of the absolute value of
+the three parameters, ∣ ˜JH ∣ =
+√
+( ˜J x 1 )2 +( ˜J y 1 )2 +( ˜J2)2, for seven repetitions. We observe how each trajectory rapidly
+flows into the region of the correct (absolute value) of interaction parameters, illustrated by the red solid line in
+Fig. S6 b. By averaging the final parameters of all trajectories after seven GD steps, the estimated couplings are seen
+to all lie within one standard deviation to the correct interaction strengths, cf. the inset in Fig. S6 b. We have verified
+that the descent converges to identical values independent of the initially chosen parameters – including initial points
+lying very far away from the true values.
+As already mentioned in [30], the reconstruction accuracy depends on the system’s temperature. We repeat the
+process for several different temperatures βJ x 1 = 0.2, 0.4, 0.6, 0.8 and measure the ℓ2 norm between the true {JH } and
+learned { ˜JH } interaction strengths, ϵ = [∑µ=x,y (J µ 1 − ˜J µ 1 )2 + (J2 − ˜J2)2]1/2, again for multiple repetitions and after
+achieving GD convergence. The resulting ℓ2 error as a function of inverse temperature is shown in Fig. S6 c. We
+observe that reconstructions work best around intermediate temperatures βJ x 1 ∼ 0.6, which a posteriori justifies our
+choice of temperature for the simulation and reconstruction of the mixD ladders and, furthermore, is in a temperature
+12
+20x4 paper modiﬁed
+<latexit sha1_base64="9AugMya6H05ihBeSb/A1XSsaS1A=">AAACNXicbVDLShxBFK02D83k4ZhANm6KNIGshukg6koENy4NOCpMN8OtmttOMfVoqm4nDp3+mWx1n2/Jwp1km1+wZpyFjxwoOJxzL+fWEZVWgfr9P8nKs+cvXq6uveq8fvP23Xp34/1JcLWXOJBOO38mIKBWFgekSONZ5RGM0Hgqpgdz//Q7+qCcPaZZhYWBc6tKJYGiNOp+zAkvqMlT7koeLFRh4ii0o27a7/UX4E9JtiQpW+JotJGs5mMna4OWpIYQhrsVFQ14UlJj28nrgBXIKZzjMFILBkPRLO5v+eeojHnpfHyW+EK9v9GACWFmRJw0QJPw2JuL//OGNZW7RaNsVRNaeRdU1pqT4/My+Fh5lKRnkYD0Kt7K5QQ8SIqVPUgRHqZI8R8Wf0hnDNhxkwvRDrOiafJ5sih5mrVtJ1aXPS7qKTn52su2e1vfttL9vWWJa2yTfWJfWMZ22D47ZEdswCT7yX6xS3aV/E6uk5vk793oSrLc+cAeIPl3Cxsiquo=</latexit>
+# of snapshots
+<latexit sha1_base64="UNtJ27tk3nebpL0RcR1tK6m+J7E=">AAACLnicbVBNSwMxFMz6bf1o1aOXYBE8la4U9Sh48SIoWCu0a3lJ37ahSXZJskpZ9pd41bu/RvAgXv0ZprUHqw4Ehpn3eJNhqRTW1etvwdz8wuLS8spqaW19Y7Nc2dq+sUlmODZ5IhNzy8CiFBqbTjiJt6lBUExiiw3Pxn7rHo0Vib52oxQjBX0tYsHBealbKXcUuAEHmV8U3fBu1K1U67X6BPQvCaekSqa47G4Fy51ewjOF2nEJ1rZPUhflYJzgEotSJ7OYAh9CH9uealBoo3wSvKD7XunRODH+aUcn6s+NHJS1I8X85Dim/e2Nxf+8dubikygXOs0cav59KM4kdQkdt0B7wiB3cuQJcCN8VsoHYIA739XMFWZgiM7/Q+MDT5QC3cs7jBXtMMrzSXksptWwKEq+uvB3UX/JzWEtPKo1rhrV08a0xBWyS/bIAQnJMTkl5+SSNAknGXkkT+Q5eAleg/fg43t0Lpju7JAZBJ9fRLWn7A==</latexit>
+My 1
+<latexit sha1_base64="buAslP9JI0NbPjLb4tmSQa86B6k=">AAACLnicbVBNSwMxFMz6bf2qevQSLIKn0pWiHgUvXgQFq4V2LS/pWw1NskuSVcuyv8Sr3v01ggfx6s8wrT3Y1oHAMPMebzIslcK6Wu0jmJmdm19YXFourayurW+UN7eubZIZjg2eyMQ0GViUQmPDCSexmRoExSTesN7pwL95QGNFoq9cP8VIwZ0WseDgvNQpb7QVuHsOMj8vOuHtU6dcqVVrQ9BpEo5IhYxw0dkMFtvdhGcKteMSrG0dpy7KwTjBJRaldmYxBd6DO2x5qkGhjfJh8ILueaVL48T4px0dqn83clDW9hXzk4OYdtIbiP95rczFx1EudJo51Pz3UJxJ6hI6aIF2hUHuZN8T4Eb4rJTfgwHufFdjV5iBHjr/D42PPFEKdDdvM1a0wijPh+WxmFbCoij56sLJoqbJ9UE1PKzWL+uVk/qoxCWyQ3bJPgnJETkhZ+SCNAgnGXkmL+Q1eAveg8/g63d0JhjtbJMxBN8/Qvun6w==</latexit>
+Mx 1
+<latexit sha1_base64="aDKiTiwRktEoIk8/68vcFWW6IpQ=">AAACKnicbVBNSwMxFMz6Weu3Hr0Ei+CpdKVoj4IXL0IF2wrtUl7StzU0ya5JVinL/g6vevfXeBOv/hDT2oNWBwLDzHu8ybBUCutqtfdgYXFpeWW1tFZe39jc2t7Z3WvbJDMcWzyRibllYFEKjS0nnMTb1CAoJrHDRhcTv/OAxopE37hxipGCoRax4OC8FPUUuDsOMr8q+if9nUqtWpuC/iXhjFTIDM3+brDaGyQ8U6gdl2Btt5G6KAfjBJdYlHuZxRT4CIbY9VSDQhvl09AFPfLKgMaJ8U87OlV/buSgrB0r5icnIe28NxH/87qZixtRLnSaOdT8+1CcSeoSOmmADoRB7uTYE+BG+KyU34EB7nxPv64wAyN0/h8aH3miFOhB3mOs6IZRnk+rYzGthEVR9tWF80X9Je2TanharV/XK+f1WYklckAOyTEJyRk5J5ekSVqEk3vyRJ7JS/AavAXvwcf36EIw29knvxB8fgEAAqbR</latexit>
+M2
+<latexit sha1_base64="HycxHRgZ42BHbH8otmgvOElrUk8=">AAACQXicbVBNTxsxEPVSWmj6lbTHXiyiShxQuouilmMkLlyQqEQCUrJEY2c2WLG9K9tbiKy982u4wp1f0Z/QW9UrF5yPAwSeNNLTezOamccKKayL4z/R2qv11282Nt/W3r3/8PFTvfG5Z/PScOzyXObmlIFFKTR2nXASTwuDoJjEEzbZn/knv9FYketjNy0wVTDWIhMcXJCG9a2BAnfOQfrDapic+cvv02qHPhZ3h/Vm3IrnoM9JsiRNssTRsBFtDEY5LxVqxyVY298rXOrBOMElVrVBabEAPoEx9gPVoNCmfv5LRb8FZUSz3ITSjs7VxxMelLVTxULn7Ei76s3El7x+6bK91AtdlA41XyzKSkldTmfB0JEwyJ2cBgLciHAr5edggLsQ35MtzMAEXfhD4wXPlQI98gPGqn6Sej+PjmW0mVRVLUSXrAb1nPR2W8mPVvtXu9lpL0PcJF/JFtkmCflJOuSAHJEu4eSKXJMbchvdRX+jf9H/RetatJz5Qp4gun8AwHevoQ==</latexit>
+Mx/y 1 , M2
+a
+b c
+<latexit sha1_base64="S0DvKOzmLfF8zCQYhnrYN86KXW8=">AAACKHicbVDLahtBEJx1/Ir8iJ0ccxksAj4JrTGOj8a5hJwUiGzD7kb0jHrtQfNYZnpti2U/I9fknq/JLeiaL8lI1iG209BQVHVT3SUqrQL1+7Nk5cXq2vrG5svO1vbO7qu9/dcXwdVe4lA67fyVgIBaWRySIo1XlUcwQuOlmHyY65e36INy9gtNKywMXFtVKgkUqSwXSMA/jdKv96O9br/XXxR/DtIl6LJlDUb7yUY+drI2aElqCCE7rahowJOSGttOXgesQE7gGrMILRgMRbM4ueXvIjPmpfOxLfEF++9GAyaEqRFx0gDdhKfanPyfltVUnhaNslVNaOWDUVlrTo7P/+dj5VGSnkYA0qt4K5c34EFSTOmRi/AwQYp/WLyTzhiw4yYXos3SomnyubMoeTdt206MLn0a1HNwcdRLT3rHn4+7Z+fLEDfZW3bADlnK3rMz9pEN2JBJ5tg39p39SH4mv5LfyexhdCVZ7rxhjyr58xd+LqWH</latexit>
+ Jx 1
+<latexit sha1_base64="cu+RPHszGd0mWils6+3e/nX3hF0=">AAACK3icbVDLSgMxFM34qtZndekmWARXtSOiXRbdiCsFa4XOWJL0jobmMSQZtQzzH25179e4Utz6H6a1C60eCBzOuZdzc2gquHX1+lswNT0zO1eaXygvLi2vrK5V1i+tzgyDFtNCmytKLAiuoOW4E3CVGiCSCmjT/vHQb9+BsVyrCzdIIZbkRvGEM+K8dB1BarnQave0G14/dNeq9Vp9BPyXhGNSRWOcdStBKepplklQjglibaeRujgnxnEmoChHmYWUsD65gY6nikiwcT66usDbXunhRBv/lMMj9edGTqS1A0n9pCTu1k56Q/E/r5O5pBHnXKWZA8W+g5JMYKfxsALc4waYEwNPCDPc34rZLTGEOV/UrxRqSB+c/4eCe6alJKqXR5QWnTDO82iYTBNcDYui7KsLJ4v6Sy73auFBbf98v9o8Gpc4jzbRFtpBITpETXSCzlALMWTQI3pCz8FL8Bq8Bx/fo1PBeGcD/ULw+QV0KKcS</latexit>
+✏/Jx 1
+<latexit sha1_base64="V6EsyYSXvuJQh63RSRP5+AcG4+M=">AAACH3icbVBNSwMxEM361Vq/qh69BBfBU+mKaE8iePFYxX7A7lKSdFZDk+ySZJWy7D/wqnd/jTfx6r8xrT1o68DA470Z3syjmeDGNptf3tLyyupapbpe29jc2t6p7+51TZprBh2WilT3KTEguIKO5VZAP9NAJBXQo6Orid57BG14qu7sOINYknvFE86IddRtVAzqfrPRnBZeBMEM+GhW7cGuV4mGKcslKMsEMSZsZTYuiLacCShrUW4gI2xE7iF0UBEJJi6ml5b4yDFDnKTatbJ4yv7eKIg0Ziypm5TEPph5bUL+p4W5TVpxwVWWW1DsxyjJBbYpnryNh1wDs2LsAGGau1sxeyCaMOvC+eNCNRmBdX8oeGKplEQNi4jSMgzioogmzjTBflCWNRddMB/UIuieNIKzxunNqX95MQuxig7QITpGATpHl+gatVEHMZSgZ/SCXr0379378D5/Rpe82c4++lPe1zcHVaI4</latexit>
+{
+<latexit sha1_base64="V6EsyYSXvuJQh63RSRP5+AcG4+M=">AAACH3icbVBNSwMxEM361Vq/qh69BBfBU+mKaE8iePFYxX7A7lKSdFZDk+ySZJWy7D/wqnd/jTfx6r8xrT1o68DA470Z3syjmeDGNptf3tLyyupapbpe29jc2t6p7+51TZprBh2WilT3KTEguIKO5VZAP9NAJBXQo6Orid57BG14qu7sOINYknvFE86IddRtVAzqfrPRnBZeBMEM+GhW7cGuV4mGKcslKMsEMSZsZTYuiLacCShrUW4gI2xE7iF0UBEJJi6ml5b4yDFDnKTatbJ4yv7eKIg0Ziypm5TEPph5bUL+p4W5TVpxwVWWW1DsxyjJBbYpnryNh1wDs2LsAGGau1sxeyCaMOvC+eNCNRmBdX8oeGKplEQNi4jSMgzioogmzjTBflCWNRddMB/UIuieNIKzxunNqX95MQuxig7QITpGATpHl+gatVEHMZSgZ/SCXr0379378D5/Rpe82c4++lPe1zcHVaI4</latexit>
+{
+<latexit sha1_base64="V6EsyYSXvuJQh63RSRP5+AcG4+M=">AAACH3icbVBNSwMxEM361Vq/qh69BBfBU+mKaE8iePFYxX7A7lKSdFZDk+ySZJWy7D/wqnd/jTfx6r8xrT1o68DA470Z3syjmeDGNptf3tLyyupapbpe29jc2t6p7+51TZprBh2WilT3KTEguIKO5VZAP9NAJBXQo6Orid57BG14qu7sOINYknvFE86IddRtVAzqfrPRnBZeBMEM+GhW7cGuV4mGKcslKMsEMSZsZTYuiLacCShrUW4gI2xE7iF0UBEJJi6ml5b4yDFDnKTatbJ4yv7eKIg0Ziypm5TEPph5bUL+p4W5TVpxwVWWW1DsxyjJBbYpnryNh1wDs2LsAGGau1sxeyCaMOvC+eNCNRmBdX8oeGKplEQNi4jSMgzioogmzjTBflCWNRddMB/UIuieNIKzxunNqX95MQuxig7QITpGATpHl+gatVEHMZSgZ/SCXr0379378D5/Rpe82c4++lPe1zcHVaI4</latexit>
+{
+<latexit sha1_base64="VptcTpF+W0CH3QVjLPjnpwE5Rh4=">AAACMnicbVBNSxxBEO0xGnVjkjUevTQuAU/LThCz4EXIxaOBrAo7w1LdW6Pt9sfQXaMuw/yWXPXun9FbyDU/Ir3rHqKmoODxXhWv6olSq0C93kOy9GZ55e3q2nrr3cb7Dx/bm59Ogqu8xIF02vkzAQG1sjggRRrPSo9ghMZTMfk200+v0Afl7A+alpgbOLeqUBIoUqP2VkZ4QzV5uERJzisMzajd6XV78+KvQboAHbao49FmspqNnawMWpIaQhj2S8pr8KSkxqaVVQFLkBM4x2GEFgyGvJ4f3/DPkRnzwvnYlvic/XejBhPC1Ig4aYAuwkttRv5PG1ZU9PNa2bIitPLJqKg0J8dnSfCx8vFlPY0ApFfxVi4vwIOkmNczF+FhghT/sHgtnTFgx3UmRDNM87rOZs6i4J20aVoxuvRlUK/ByZduut/d+77XOTxYhLjGttkO22Up+8oO2RE7ZgMm2ZT9ZLfsLrlPHpNfye+n0aVksbPFnlXy5y/oaaph</latexit>
+trajectories
+<latexit sha1_base64="NWvoGJJfe0vaZiHwWBO9PacRbHU=">AAACLXicZVBNa1QxFE1q1Tp+dKru3IQOgqthXiltl0U3UhAqOm1h3uNxk3ffNEw+HkmeMob3X9zqpr/GhSBu/RtmprPotAdCDic591wOb5T0YTT6TTfubd5/8HDrUe/xk6fPtvs7z8+8bZ3AsbDKugsOHpU0OA4yKLxoHILmCs/57N3i/fwLOi+t+RzmDRYapkbWUkBIUtl/mXs51VDGPEhVYTzpyr2u7A9Gw9ES7C7JVmRAVjgtdyjNKytajSYIBd5PjppQRHBBCoVdL289NiBmMMVJogY0+iIut+/Y66RUrLYuHRPYUr3piB/Mp7nmVq3NiaC9hnCZ/IvLr2eE+qiI0jRtQCOuI+pWsWDZogRWSYciqHkiIJxMWzJxCQ5ESFWtpXAHMwwp2eBXYbUGU8Wc826SFTHmi2Res0HWdb1UWna7orvkbG+YHQz3P+4Pjt+u6tsir8gueUMyckiOyXtySsZEkG/kO/lBftIr+ov+oX+vv27QlecFWQP99x9Chaf+</latexit>
+  ˜J2
+<latexit sha1_base64="RgvhxJG591/ctrs0kwQ8F4wremA=">AAACL3icZVDLbhMxFLXLq6Q80iKxYWMRVeoqyqAKuqxgUyFVKoK0lTLT0bXnTmrFj5HtASIzP8OWbvgaxAax5S9w0iwIPZLlo2Ofe64Ob5T0YTT6STdu3b5z997m/d7Wg4ePHve3d069bZ3AsbDKunMOHpU0OA4yKDxvHILmCs/47M3i/ewjOi+t+RDmDRYapkbWUkBIUtl/mns51VDGPEhVYXzbldnF567sD0bD0RLsJslWZEBWOCm3Kc0rK1qNJggF3k8OmlBEcEEKhV0vbz02IGYwxUmiBjT6Ii7379huUipWW5eOCWyp/uuIx+b9XHOr1uZE0F5DuEz+xeXXM0J9UERpmjagEdcRdatYsGxRA6ukQxHUPBEQTqYtmbgEByKkstZSuIMZhpRs8JOwWoOpYs55N8mKGPNFMq/ZIOu6Xiot+7+im+T0xTB7Odx/tz84fL2qb5M8I8/JHsnIK3JIjsgJGRNBvpCv5Bu5ot/pD/qL/r7+ukFXnidkDfTPXwhcqOc=</latexit>
+  ˜J x 1
+<latexit sha1_base64="XgFb9CukDHXFLOxzD16GbJ/pb1A=">AAACL3icZVBNa1QxFE1q1Tp+dKrgppvQQXA1zJPSdll0I4JQsdMW5j0fN3n3TcPk45HkKUN8f8atbvw14kbc+i/MTGfRaQ+EHE5y7rkc3ijpw2j0m27c2bx77/7Wg97DR4+fbPd3np552zqBY2GVdRccPCppcBxkUHjROATNFZ7z2ZvF+/lndF5acxrmDRYapkbWUkBIUtl/nns51VDGPEhVYXzXldmneVf2B6PhaAl2m2QrMiArnJQ7lOaVFa1GE4QC7ydHTSgiuCCFwq6Xtx4bEDOY4iRRAxp9EZf7d+xFUipWW5eOCWypXnfE9+bjXHOr1uZE0F5DuEz+xeXXM0J9VERpmjagEVcRdatYsGxRA6ukQxHUPBEQTqYtmbgEByKkstZSuIMZhpRs8IuwWoOpYs55N8mKGPNFMq/ZIOu6Xiotu1nRbXL2apgdDPc/7A+OX6/q2yK7ZI+8JBk5JMfkLTkhYyLIV/KNfCc/6E/6i/6hf6++btCV5xlZA/33HwoRqOg=</latexit>
+  ˜J y 1
+<latexit sha1_base64="qeTMnMMAk9mXgYdAKbOxBw1rZ4g=">AAACJHicZVDNThsxGLQpbWn6B+XYi0VUqacoWyHIEbWXqlIlEA0gZbeR7f0WrPhna38Liqx9jl7h0qfhVvXAhWepE3IgMJLl0djj+Tyi1ipgv39DV56sPn32fO1F5+Wr12/erm+8Owqu8RKG0mnnTwQPoJWFISrUcFJ74EZoOBaTL7Pz43PwQTn7A6c1FIafWlUpyTFJRY5KlxC/tePs53S83u33+nOwxyRbkC5ZYH+8QWleOtkYsCg1D2E0qLGI3KOSGtpO3gSouZzwUxglarmBUMT50C37kJSSVc6nZZHN1fuO+N0eTo1weumdyE0wHM+Sf7aF5QysBkVUtm4QrLyLqBrN0LHZ31mpPEjU00S49CpNyeQZ91xiamgpRXg+AUzJFi6kM4bbMuZCtKOsiDGfJYuKdbO27aTSsocVPSZHn3rZTm/7YLu793lR3xp5T7bIR5KRXbJHvpJ9MiSS/CK/ySW5on/oNf1L/91dXaELzyZZAr39D5RIpJk=</latexit>
+˜Jy 1
+<latexit sha1_base64="S/nJjra0DZ5Ne0v9JoiIxNp+84U=">AAACJHicZVDNbhMxGLQLpSEUaOHYi0WE1FOURVXpsSoXhIQUVNJWym4j2/tta8U/W/vbQmTtc3Cllz4NN8SBC8+Ck+ZA6EiWR2OP5/OIWquAg8Fvuvbg4fqjjc7j7pPNp8+eb22/OAmu8RJG0mnnzwQPoJWFESrUcFZ74EZoOBXTd/Pz02vwQTn7GWc1FIZfWFUpyTFJRY5KlxA/tJPs/OtkqzfoDxZg90m2JD2yxHCyTWleOtkYsCg1D2F8UGMRuUclNbTdvAlQcznlFzBO1HIDoYiLoVv2Oiklq5xPyyJbqP864kd7PDPC6ZV3IjfBcLxM/vkWVjOwOiiisnWDYOVdRNVoho7N/85K5UGiniXCpVdpSiYvuecSU0MrKcLzKWBKtvBFOmO4LWMuRDvOihjzebKoWC9r224qLfu/ovvk5E0/2+/vfdrrHR4t6+uQHfKK7JKMvCWH5D0ZkhGR5Ip8I9/JDb2lP+hP+uvu6hpdel6SFdA/fwGSlKSY</latexit>
+˜Jx 1
+<latexit sha1_base64="egI5yeiGtJ9k/oC95n4Lbc1DkF8=">AAACInicZVDNahsxGJTS5s9N0qQ59iJqCjkZbwipjyG9lEAhpXES8C5G0n6bCOtnkb5NMGIfo9fm0qfpreRU6MNUdnyomwGhYaTRfBpRaxWw3/9NV168XF1b39jsvNra3nm9u/fmMrjGSxhKp52/FjyAVhaGqFDDde2BG6HhSkw+zs6v7sAH5ewFTmsoDL+xqlKSY5JGOSpdQjxrx4fj3W6/15+DPSfZgnTJAufjPUrz0snGgEWpeQijQY1F5B6V1NB28iZAzeWE38AoUcsNhCLOR27Z+6SUrHI+LYtsrv7riJ/t16kRTi+9E7kJhuNt8s+2sJyB1aCIytYNgpVPEVWjGTo2+zkrlQeJepoIl16lKZm85Z5LTP0spQjPJ4Ap2cK9dMZwW8ZciHaUFTHms2RRsW7Wtp1UWvZ/Rc/J5WEvO+4dfTnqnpwu6tsgb8k7ckAy8oGckE/knAyJJI58I9/JA/1Bf9Jf9PHp6gpdePbJEuifv9SCo68=</latexit>
+˜J2
+<latexit sha1_base64="zID6Bwgc9vv6Xca3m+rTKscWiIo=">AAACLHicZVDLbhMxFLXLq4RXSpdsLCIkViGDKuiygk1VCalVSVspM4xsz53Wih8j+05L5M63sIUNX8MGVWz5jjppFoQeyfLRsc89V0c0WgUcjX7TtTt3791/sP6w9+jxk6fP+hvPj4JrvYSxdNr5E8EDaGVhjAo1nDQeuBEajsX04/z9+Bx8UM5+xlkDheGnVtVKckxS2d+8zFHpCuJeV+5evtkrsy9fy/5gNBwtwG6TbEkGZIn9coPSvHKyNWBRah7CZLvBInKPSmroenkboOFyyk9hkqjlBkIRF8t37FVSKlY7n45FtlD/dcRP9nBmhNMrcyI3wXA8S/75FVYzsN4uorJNi2DlTUTdaoaOzTtglfIgUc8S4dKrtCWTZ9xziamplRTh+RQwJVu4kM4YbquYC9FNsiLGfJ4sajbIuq6XSsv+r+g2OXo7zN4Ntw62BjsflvWtkxfkJXlNMvKe7JBdsk/GRJIZ+Ua+kx/0J/1Fr+ifm69rdOnZJCugf68BpfmnHQ==</latexit>
+￿ ˜JH ￿￿Jx 1
+<latexit sha1_base64="mOs6bPAcnZxVemBlpYga9EGFGPA=">AAACJXicZVDLahsxFJWSPhL3ESddZiNqClkZTwlJlqYttJtASms74JkESb6TCOsxSHeSGjH/kW26ydd0Vwpd9VcqO17UzQGhw5GOztURlVYBe73fdG390eMnTzc2W8+ev3i51d7eGQZXewkD6bTzp4IH0MrCABVqOK08cCM0jMT0/fx8dAU+KGe/4qyCwvALq0olOSbpLEf4hvHjBxYQqua83el1ewuwhyRbkg5Z4uR8m9J84mRtwKLUPITxUYVF5B6V1NC08jpAxeWUX8A4UcsNhCIupm7Ym6RMWOl8WhbZQv3XEY/tl5kRTq+8E7kJhuNl8s+3sJqB5VERla1qBCvvI8paM3Rs/nk2UR4k6lkiXHqVpmTyknsuMVW0kiI8nwKmZAvX0hnD7STmQjTjrIgxnyeLknWypmml0rL/K3pIhm+72UF3//N+p/9uWd8G2SWvyR7JyCHpk0/khAyIJJ7ckFvynd7RH/Qn/XV/dY0uPa/ICuifv3C3pQw=</latexit>
+GD step
+<latexit sha1_base64="8o4Ut4zZcO9MPGuoLs2ELzCvW2M=">AAACPHicZVBLS1wxGE20Dzt9+Vh2EzoIXQ1zi1iXohsRCko7Ksy9DEnudzVMHpfku9Uh3B/QX9Ot3fR/dO9Ouu26mceiowdCDiffyUmOqLUK2O//piurT54+e772ovPy1es3b9c3Ns+Ca7yEgXTa+QvBA2hlYYAKNVzUHrgRGs7F+HB6fv4NfFDOfsVJDYXhl1ZVSnJM0mi9myPcYNTAvYWyZbnwfAwYc1S6hHjcjo7aNNXv9Wdgj0m2IF2ywMlog9K8dLIxYFFqHsJwr8Yico9Kamg7eROg5nLML2GYqOUGQhFnn2nZdlJKVjmflkU2U/93xM/2y8QIp5fuidwEw/Eq+adbWM7Aaq+IytYNgpXziKrRDB2bdsJK5UGiniTCpVfplUxecc8lpuaWUubtpGQL19IZw20ZcyHaYVbEmE+TRcW6Wdt2UmnZw4oek7OPvWy3t3O6090/WNS3Rt6R9+QDycgnsk+OyAkZEEm+kx/klvykv+gdvad/5qMrdOHZIkugf/8BqX+uxw==</latexit>
+learned ￿ ˜JH ￿
+<latexit sha1_base64="37QYfUU++ui7i/KAhK4eZW/qmKI=">AAACLHicZVBPSxwxHE20tnZr21WPvYQuhZ6WnSLWo+hFhIJiV4WdYUmyv9Gw+TMkv6kuYT5Lr/XST9NLKb36Ocyse+jWByGPl7y8X56otAo4GPymK6vP1p6/WH/ZebXx+s3b7ubWeXC1lzCUTjt/KXgArSwMUaGGy8oDN0LDhZgetucX38AH5exXnFVQGH5lVakkxySNu9s5wi1G6bwHiaxhx+Ojcbc36A/mYE9JtiA9ssDJeJPSfOJkbcCi1DyE0V6FReQeldTQdPI6QMXllF/BKFHLDYQizodv2IekTFjpfFoW2Vz91xG/2LOZEU4vvRO5CYbjdfK3W1jOwHKviMpWNYKVjxFlrRk61nbAJqr9rJ4lwqVXaUomr7nnElNTSynC8ylgSrZwI50x3E5iLkQzyooY8zZZlKyXNU0nlZb9X9FTcv6pn+32d053evsHi/rWyTvynnwkGflM9skROSFDIsmMfCc/yB39SX/RP/Tv49UVuvBskyXQ+we/+qcr</latexit>
+correct JH
+FIG. S6. Reconstructing multi-leg systems. a, Approximation of the correlations Mx,y 1 , M2 with randomly sampled
+snapshots (solid lines) together with an exact evaluation using the underlying thermalized MPS (dashed lines). Errors to the
+mean are indicated by the coloured background. The J x 1 −J y 1 −J2 system is of size Lx ×Ly = 20×4, with J y 1 /J x 1 = 0.7, J2/J x 1 = 0.3,
+and T /J x 1 = 5/3. b, Learning the Hamiltonian’s coupling parameters using GD. We start the GD from randomized positions
+in coupling space and plot the resulting paths of ∣ ˜JH ∣ =
+√
+( ˜J x 1 )2 + ( ˜J y 1 )2 + ( ˜J2)2 during the GD. For each run, correlations are
+approximated using 3,000 measurements. The actual Hamiltonian’s parameters are marked by the red solid line. The green line
+results from averaging ∣ ˜JH ∣ after 7 GD steps. The inset shows in more detail the resulting averages of { ˜JH } (green asterisk),
+with their corresponding errors (black box). For all three parameters, the actual parameters (red asterisk) match the predicted
+ones. c, ℓ2 error of the learned and actual parameters for a 12 × 2 system after reaching convergence for varying temperature
+βJ x 1 ∼ 0.2 . . . 0.8. Errors to the mean are indicated by the coloured background. Intermediate temperatures are found to work
+best for a reconstruction.
+regime accessible for quantum gas microscopes.
+Supplementary Note 6: Numerical finite temperature simulations
+We use purification schemes within the MPS framework to simulate both mixD t − J and J x 1 − J y 1 − J2 Heisenberg
+models at finite temperature. In the spin sector, we employ a grand-canonical ensemble, allowing for thermal spin
+magnetizations. In the mixD model, we conserve its additional symmetries in the charge sector, namely the separate
+U (1) charge conservation symmetries in each ladder leg (i.e. in the charge sector, calculations are canonical in each
+leg separately).
+We here shortly summarize the purification schemes used in the main text, and refer to e.g. [35, 65] for more detailed
+discussions. When purifying the system, the Hilbert space is enhanced by one auxiliary (often also called ancilla) site
+per physical site, which allows to display mixed states in the physical subset of the Hilbert space as pure states on
+the enlarged space. Thermal expectation values are then computed via
+⟨ ˆO⟩β = ⟨Ψ(β)∣ ˆO∣Ψ(β)⟩ ⟨Ψ(β)∣Ψ(β)⟩ , (S2)
+where ∣Ψ(β)⟩ = e−β ˆH/2 ∣Ψ(β = 0)⟩ is the maximally entangled state ∣Ψ(β = 0)⟩ evolved in imaginary time τ = β/2, and
+O is an operator acting on the physical sites only (i.e., all auxiliary degrees of freedom are traced out in the evaluation
+of the expectation value). Note that this is indeed an exact formulation of the usual form ⟨ ˆO⟩ = 1 Z Tr(ρ ˆO), where
+Z = dim(H)⟨Ψ(β)∣Ψ(β)⟩ with dim(H) the dimension of the Hilbert space.
+13
+The structure of the system employed in our calculations is depicted in Fig. S7. Physical sites (interactions) are
+represented by solid circles (lines), ancilla sites are shown by crossed circles connected to their corresponding physical
+sites by wavy lines.
+<latexit sha1_base64="ERCQDNDbhMN4fQAxABECKbk/Sx4=">AAAB7HicbVBNS8NAFHypX7V+VT16WSyCp5KIqMeCCB4rmLbQhrLZbtqlm03YfRFK6G/w4kERr/4gb/4bt20O2jqwMMy8Yd+bMJXCoOt+O6W19Y3NrfJ2ZWd3b/+genjUMkmmGfdZIhPdCanhUijuo0DJO6nmNA4lb4fj25nffuLaiEQ94iTlQUyHSkSCUbSS3xskaPrVmlt35yCrxCtIDQo0+9Uvm2NZzBUySY3pem6KQU41Cib5tNLLDE8pG9Mh71qqaMxNkM+XnZIzqwxIlGj7FJK5+juR09iYSRzayZjiyCx7M/E/r5thdBPkQqUZcsUWH0WZJJiQ2eVkIDRnKCeWUKaF3ZWwEdWUoe2nYkvwlk9eJa2LundVv3y4rDXuijrKcAKncA4eXEMD7qEJPjAQ8Ayv8OYo58V5dz4WoyWnyBzDHzifP/U9js4=</latexit>
+...
+<latexit sha1_base64="ERCQDNDbhMN4fQAxABECKbk/Sx4=">AAAB7HicbVBNS8NAFHypX7V+VT16WSyCp5KIqMeCCB4rmLbQhrLZbtqlm03YfRFK6G/w4kERr/4gb/4bt20O2jqwMMy8Yd+bMJXCoOt+O6W19Y3NrfJ2ZWd3b/+genjUMkmmGfdZIhPdCanhUijuo0DJO6nmNA4lb4fj25nffuLaiEQ94iTlQUyHSkSCUbSS3xskaPrVmlt35yCrxCtIDQo0+9Uvm2NZzBUySY3pem6KQU41Cib5tNLLDE8pG9Mh71qqaMxNkM+XnZIzqwxIlGj7FJK5+juR09iYSRzayZjiyCx7M/E/r5thdBPkQqUZcsUWH0WZJJiQ2eVkIDRnKCeWUKaF3ZWwEdWUoe2nYkvwlk9eJa2LundVv3y4rDXuijrKcAKncA4eXEMD7qEJPjAQ8Ayv8OYo58V5dz4WoyWnyBzDHzifP/U9js4=</latexit>
+...
+<latexit sha1_base64="MlbBUdyq5hD5obLRna1JJL/n56g=">AAACBHicbVDLSsNAFJ3UV62vqks3wSLUTUmkaJdFN66kgmmLbQiT6aQdOpmEmRuhhGz9Arf6Be7Erf/hB/gfTtssbOuBC4dz7uXee/yYMwWW9W0U1tY3NreK26Wd3b39g/LhUVtFiSTUIRGPZNfHinImqAMMOO3GkuLQ57Tjj2+mfueJSsUi8QCTmLohHgoWMIJBS49O1T730jvPzrxyxapZM5irxM5JBeVoeeWf/iAiSUgFEI6V6jVicFMsgRFOs1I/UTTGZIyHtKepwCFVbjo7ODPPtDIwg0jqEmDO1L8TKQ6VmoS+7gwxjNSyNxX/83oJBA03ZSJOgAoyXxQk3ITInH5vDpikBPhEE0wk07eaZIQlJqAzWtjiSzymkJV0LvZyCqukfVGzL2v1+3qleZ0nVEQn6BRVkY2uUBPdohZyEEECvaBX9GY8G+/Gh/E5by0Y+cwxWoDx9QsIrZgs</latexit>
+U (1)N1
+<latexit sha1_base64="M4xVqvPrFFO/8hrYkIJ1SEeMDAU=">AAACBHicbVDLSsNAFL2pr1pfVZdugkWom5KUol0W3biSCqYW2xAm00k7dDIJMxOhhGz9Arf6Be7Erf/hB/gfTtssbOuBC4dz7uXee/yYUaks69sorK1vbG4Vt0s7u3v7B+XDo46MEoGJgyMWia6PJGGUE0dRxUg3FgSFPiMP/vh66j88ESFpxO/VJCZuiIacBhQjpaVHp2qfe+mtV8+8csWqWTOYq8TOSQVytL3yT38Q4SQkXGGGpOw1Y+WmSCiKGclK/USSGOExGpKephyFRLrp7ODMPNPKwAwioYsrc6b+nUhRKOUk9HVniNRILntT8T+vl6ig6aaUx4kiHM8XBQkzVWROvzcHVBCs2EQThAXVt5p4hATCSme0sMUXaExUVtK52MsprJJOvWZf1Bp3jUrrKk+oCCdwClWw4RJacANtcAADhxd4hTfj2Xg3PozPeWvByGeOYQHG1y8KRZgt</latexit>
+U (1)N2             particle                              
+conservation
+             particle                              
+conservation
+FIG. S7. Cartoon of the physical and ancilla system to emulate a thermal bath for finite temperature calculations. Physical
+sites and bonds are illustrated by grey filled circles and black lines, auxiliary sites and their artificial connection to the physical
+system are shown by crosses and wavy lines. There exists no physical connection between the two Hilbert spaces, nevertheless
+ancilla sites can act on physical sites implicitly through their entanglement.
+The maximally entangled state for the Heisenberg model at infinite temperature and in the grand-canonical ensemble
+reads
+∣Ψ(β = 0)⟩ =
+L−1
+⊗
+i=0
+⎛
+⎝ ∑ σ=↑,↓ ∣σ, ¯σ⟩⎞ ⎠ . (S3)
+Here, {∣↑⟩ , ∣↓⟩} is the single particle basis of the Heisenberg model with ¯↑ =↓, ¯↓ =↑.
+On the other hand, in the mixD system, whose local Hilbert space dimension is larger by one degree, we have for
+the maximally entangled state in the “leg-canonical” ensemble in the charge sector and the grand-canonical ensemble
+in the spin sector
+∣Ψ(β = 0)⟩ = ∏
+ℓ
+ˆPNℓ
+L−1
+⊗
+i=0
+⎛
+⎝∣0, 0⟩+ ∑ σ=↑,↓ ∣σ, ¯σ⟩⎞ ⎠ . (S4)
+Here, ℓ is the physical chain index, L = LxLy the total number of physical sites in the ladder system, {∣0⟩ , ∣↑⟩ , ∣↓⟩} is
+the single particle basis of the t − J model with ¯↑ =↓, ¯↓ =↑, and ˆPNℓ is the projector to the subspace with Nℓ dopants
+0.00 0.25 0.50 0.75 1.00 1.25 1.50 1.75 2.00
+q/
+0.04
+0.05
+0.06
+0.071(q)
+Hybrid wK=1e-07, wT=1e-08
+Hybrid wK=1e-07, wT=1e-09
+Krylov wK=1e-06
+TDVP wT=1e-08
+TDVP wT=1e-09
+TDVP wT=1e-10
+FIG. S8. Convergence properties of finite-T simulations of a Lx × Ly = 40 × 4 J x 1 − J y 1 − J2 Heisenberg model. To evaluate
+convergence of spin-spin correlations, we compute the static spin-structure factor (SSSF) along a single ladder leg y, given by
+Sy (q) = 1√Lx ∑xi ,xj e−iq(xi −xj ) ⟨ ˆSz [xi ,y] ˆSz [xj ,y]⟩. Purely local TDVP evolution schemes starting from the maximally entangled
+state, Eq. (S3), perform poorly compared to global evolution methods (Krylov). A single global step with ∆τ = 0.1 followed by
+TDVP imaginary time evolution (denoted by “Hybrid”) is observed to be sufficient to reach convergence towards to the fully
+global result.
+14
+in the ℓth physical chain; the first and second entries in the kets correspond to physical and auxiliary sites, respectively.
+In order to get the MPS representation of the maximally entangled state, we perform a ground state search of
+specifically tailored entangler Hamiltonians, cf. [65] for a general introduction and [35] for details regarding the
+implementation of the mixD setup. After retrieving the maximally entangled state, we employ imaginary time
+evolution techniques to evolve the state away from β = 0 towards finite temperatures.
+Since the infinite temperature states (being projected product states) are of low bond dimension, local approxi-
+mations of the Hamiltonian (and subsequent exponentiation) will suffer from large projection errors and are of low
+quality. Hence, we start by employing global methods for a single step in imaginary time, after which the entanglement
+in the system (and the bond dimension of the thermal MPS) has sufficiently increased to switch to local methods for
+computational speed.
+In particular, we start with the global Krylov scheme for a single step ∆τ = 0.1, after which we switch to the
+local two-site TDVP method [45]. Convergence of the spin-structure factor in a 40 × 4 Heisenberg model for various
+evolution schemes and cutoff parameters is shown in Fig. S8. Starting solely via TDVP from the maximally entangled
+state shows poor convergence towards the global Krylov result (purple curve), even for low weight cutoffs of wT = 10−10
+(blue curve). A single Krylov step followed by TDVP steps (denoted here the hybrid scheme) is seen to be sufficient
+to converge towards the purely global evolution.
+For our mixD calculations, we fix weight cutoffs to wK = 10−7 and wT = 10−10 for the Krylov and TDVP imaginary
+time evolution, respectively, where convergence is observed. Reconstructions of the spin-Hamiltonian in squeezed
+space using the J x 1 − J y 1 − J2 Heisenberg model are done with identical truncation parameters. For the J x 1 − J y 1 − J2
+Heisenberg model of size 20 × 4, we choose wK = 10−6 and wT = 10−9 for both the initial simulation as well as the
+reconstruction.
+∗ H.Schloemer@physik.uni-muenchen.de
+† Annabelle.Bohrdt@physik.uni-regensburg.de
+[1] P. A. Lee, N. Nagaosa, and X.-G. Wen, Doping a mott in-
+sulator: Physics of high-temperature superconductivity,
+Rev. Mod. Phys. 78, 17 (2006).
+[2] B. Keimer, S. A. Kivelson, M. R. Norman, S. Uchida, and
+J. Zaanen, From quantum matter to high-temperature
+superconductivity in copper oxides, Nature 518, 179
+(2015).
+[3] J. P. F. LeBlanc, A. E. Antipov, F. Becca, I. W. Bulik,
+G. K.-L. Chan, C.-M. Chung, Y. Deng, M. Ferrero, T. M.
+Henderson, C. A. Jim´enez-Hoyos, E. Kozik, X.-W. Liu,
+A. J. Millis, N. V. Prokof’ev, M. Qin, G. E. Scuseria,
+H. Shi, B. V. Svistunov, L. F. Tocchio, I. S. Tupitsyn,
+S. R. White, S. Zhang, B.-X. Zheng, Z. Zhu, and E. Gull
+(Simons Collaboration on the Many-Electron Problem),
+Solutions of the two-dimensional hubbard model: Bench-
+marks and results from a wide range of numerical algo-
+rithms, Phys. Rev. X 5, 041041 (2015).
+[4] B.-X. Zheng, C.-M. Chung, P. Corboz, G. Ehlers, M.-P.
+Qin, R. M. Noack, H. Shi, S. R. White, S. Zhang, and
+G. K.-L. Chan, Stripe order in the underdoped region of
+the two-dimensional hubbard model, Science 358, 1155
+(2017).
+[5] H.-C. Jiang and T. P. Devereaux, Superconductivity in
+the doped hubbard model and its interplay with next-
+nearest hopping t′, Science 365, 1424 (2019).
+[6] M. Qin, C.-M. Chung, H. Shi, E. Vitali, C. Hubig,
+U. Schollw¨ock, S. R. White, and S. Zhang (Simons Col-
+laboration on the Many-Electron Problem), Absence of
+superconductivity in the pure two-dimensional hubbard
+model, Phys. Rev. X 10, 031016 (2020).
+[7] T. Sch¨afer, N. Wentzell, F. ˇSimkovic, Y.-Y. He, C. Hille,
+M. Klett, C. J. Eckhardt, B. Arzhang, V. Harkov,
+F. m. c.-M. Le R´egent, A. Kirsch, Y. Wang, A. J. Kim,
+E. Kozik, E. A. Stepanov, A. Kauch, S. Andergassen,
+P. Hansmann, D. Rohe, Y. M. Vilk, J. P. F. LeBlanc,
+S. Zhang, A.-M. S. Tremblay, M. Ferrero, O. Parcollet,
+and A. Georges, Tracking the footprints of spin fluctua-
+tions: A multimethod, multimessenger study of the two-
+dimensional hubbard model, Phys. Rev. X 11, 011058
+(2021).
+[8] H.-C. Jiang and S. A. Kivelson, Stripe order enhanced su-
+perconductivity in the hubbard model, Proceedings of the
+National Academy of Sciences 119, e2109406119 (2022).
+[9] D. P. Arovas, E. Berg, S. A. Kivelson, and S. Raghu,
+The hubbard model, Annual Review of Condensed Mat-
+ter Physics 13, 239 (2022).
+[10] A. Bohrdt, L. Homeier, I. Bloch, E. Demler, and
+F. Grusdt, Strong pairing in mixed-dimensional bi-
+layer antiferromagnetic mott insulators, Nature Physics
+10.1038/s41567-022-01561-8 (2022).
+[11] S. Hirthe, T. Chalopin, D. Bourgund, P. Bojovi´c,
+A. Bohrdt, E. Demler, F. Grusdt, I. Bloch, and T. A.
+Hilker, Magnetically mediated hole pairing in fermionic
+ladders of ultracold atoms, Nature 613, 463 (2023).
+[12] I. Bloch, J. Dalibard, and W. Zwerger, Many-body
+physics with ultracold gases, Rev. Mod. Phys. 80, 885
+(2008).
+[13] I. Bloch, J. Dalibard, and S. Nascimb`ene, Quantum sim-
+ulations with ultracold quantum gases, Nature Physics
+8, 267 (2012).
+[14] L. W. Cheuk, M. A. Nichols, M. Okan, T. Gersdorf, V. V.
+Ramasesh, W. S. Bakr, T. Lompe, and M. W. Zwierlein,
+Quantum-gas microscope for fermionic atoms, Phys. Rev.
+Lett. 114, 193001 (2015).
+[15] M. F. Parsons, F. Huber, A. Mazurenko, C. S.
+Chiu, W. Setiawan, K. Wooley-Brown, S. Blatt, and
+M. Greiner, Site-resolved imaging of fermionic 6Li in an
+optical lattice, Phys. Rev. Lett. 114, 213002 (2015).
+15
+[16] C. Gross and I. Bloch, Quantum simulations with ultra-
+cold atoms in optical lattices, Science 357, 995 (2017).
+[17] F. Sch¨afer, T. Fukuhara, S. Sugawa, Y. Takasu, and
+Y. Takahashi, Tools for quantum simulation with ultra-
+cold atoms in optical lattices, Nature Reviews Physics 2,
+411 (2020).
+[18] T. Esslinger, Fermi-hubbard physics with atoms in an op-
+tical lattice, Annual Review of Condensed Matter Physics
+1, 129 (2010).
+[19] R. A. Hart, P. M. Duarte, T.-L. Yang, X. Liu, T. Paiva,
+E. Khatami, R. T. Scalettar, N. Trivedi, D. A. Huse, and
+R. G. Hulet, Observation of antiferromagnetic correla-
+tions in the hubbard model with ultracold atoms, Nature
+519, 211 (2015).
+[20] E. Cocchi, L. A. Miller, J. H. Drewes, M. Koschorreck,
+D. Pertot, F. Brennecke, and M. K¨ohl, Equation of state
+of the two-dimensional hubbard model, Phys. Rev. Lett.
+116, 175301 (2016).
+[21] C. S. Chiu, G. Ji, A. Bohrdt, M. Xu, M. Knap, E. Demler,
+F. Grusdt, M. Greiner, and D. Greif, String patterns in
+the doped hubbard model, Science 365, 251 (2019).
+[22] T. A. Hilker, G. Salomon, F. Grusdt, A. Omran, M. Boll,
+E. Demler, I. Bloch, and C. Gross, Revealing hidden an-
+tiferromagnetic correlations in doped hubbard chains via
+string correlators, Science 357, 484 (2017).
+[23] J. Koepsell, D. Bourgund, P. Sompet, S. Hirthe,
+A. Bohrdt, Y. Wang, F. Grusdt, E. Demler, G. Salomon,
+C. Gross, and I. Bloch, Microscopic evolution of doped
+mott insulators from polaronic metal to fermi liquid, Sci-
+ence 374, 82 (2021).
+[24] A. Bohrdt, L. Homeier, C. Reinmoser, E. Demler, and
+F. Grusdt, Exploration of doped quantum magnets with
+ultracold atoms, Annals of Physics 435, 168651 (2021),
+special issue on Philip W. Anderson.
+[25] M. Endres, M. Cheneau, T. Fukuhara, C. Weitenberg,
+P. Schauß, C. Gross, L. Mazza, M. C. Ba˜nuls, L. Pollet,
+I. Bloch, and S. Kuhr, Observation of correlated particle-
+hole pairs and string order in low-dimensional mott in-
+sulators, Science 334, 200 (2011).
+[26] C. Di Franco, M. Paternostro, and M. S. Kim, Hamil-
+tonian tomography in an access-limited setting without
+state initialization, Phys. Rev. Lett. 102, 187203 (2009).
+[27] J. Zhang and M. Sarovar, Quantum hamiltonian identi-
+fication from measurement time traces, Phys. Rev. Lett.
+113, 080401 (2014).
+[28] X.-L. Qi and D. Ranard, Determining a local Hamilto-
+nian from a single eigenstate, Quantum 3, 159 (2019).
+[29] C. Cao, S.-Y. Hou, N. Cao, and B. Zeng, Supervised
+learning in hamiltonian reconstruction from local mea-
+surements on eigenstates, Journal of Physics: Condensed
+Matter 33, 064002 (2020).
+[30] A. Anshu, S. Arunachalam, T. Kuwahara, and
+M. Soleimanifar, Sample-efficient learning of interacting
+quantum systems, Nature Physics 17, 931 (2021).
+[31] E. Bairey, I. Arad, and N. H. Lindner, Learning a local
+hamiltonian from local measurements, Phys. Rev. Lett.
+122, 020504 (2019).
+[32] H. V. Kruis, I. P. McCulloch, Z. Nussinov, and J. Zaanen,
+Geometry and the hidden order of luttinger liquids: The
+universality of squeezed space, Phys. Rev. B 70, 075109
+(2004).
+[33] F. Grusdt, Z. Zhu, T. Shi, and E. Demler, Meson forma-
+tion in mixed-dimensional t-J models, SciPost Phys. 5,
+57 (2018).
+[34] F. Grusdt and L. Pollet, z2 parton phases in the mixed-
+dimensional t − Jz model, Phys. Rev. Lett. 125, 256401
+(2020).
+[35] H. Schl¨omer, A. Bohrdt, L. Pollet, U. Schollw¨ock, and
+F. Grusdt, Robust stripes in the mixed-dimensional t − j
+model, Phys. Rev. Res. 5, L022027 (2023).
+[36] S. Trotzky, P. Cheinet, S. F¨olling, M. Feld, U. Schnor-
+rberger, A. M. Rey, A. Polkovnikov, E. A. Demler, M. D.
+Lukin, and I. Bloch, Time-resolved observation and con-
+trol of superexchange interactions with ultracold atoms
+in optical lattices, Science 319, 295 (2008).
+[37] I. Dimitrova, N. Jepsen, A. Buyskikh, A. Venegas-
+Gomez, J. Amato-Grill, A. Daley, and W. Ketterle, En-
+hanced superexchange in a tilted mott insulator, Phys.
+Rev. Lett. 124, 043204 (2020).
+[38] S. R. White and D. J. Scalapino, Density matrix renor-
+malization group study of the striped phase in the 2d
+t − J model, Phys. Rev. Lett. 80, 1272 (1998).
+[39] J. M. Tranquada, Stripes and superconductivity in
+cuprates, Physica B: Condensed Matter 407, 1771
+(2012), proceedings of the International Workshop on
+Electronic Crystals (ECRYS-2011).
+[40] F. Grusdt, M. K´anasz-Nagy, A. Bohrdt, C. S. Chiu, G. Ji,
+M. Greiner, D. Greif, and E. Demler, Parton theory of
+magnetic polarons: Mesonic resonances and signatures in
+dynamics, Phys. Rev. X 8, 011046 (2018).
+[41] F. Grusdt, A. Bohrdt, and E. Demler, Microscopic
+spinon-chargon theory of magnetic polarons in the t−j
+model, Phys. Rev. B 99, 224422 (2019).
+[42] A. Bohrdt, C. S. Chiu, G. Ji, M. Xu, D. Greif, M. Greiner,
+E. Demler, F. Grusdt, and M. Knap, Classifying snap-
+shots of the doped hubbard model with machine learning,
+Nature Physics 15, 921 (2019).
+[43] M. Ogata and H. Shiba, Bethe-ansatz wave function, mo-
+mentum distribution, and spin correlation in the one-
+dimensional strongly correlated hubbard model, Phys.
+Rev. B 41, 2326 (1990).
+[44] U. Schollw¨ock, The density-matrix renormalization group
+in the age of matrix product states, Annals of Physics
+326, 96 (2011), january 2011 Special Issue.
+[45] S. Paeckel, T. K¨ohler, A. Swoboda, S. R. Manmana,
+U. Schollw¨ock, and C. Hubig, Time-evolution methods
+for matrix-product states, Annals of Physics 411, 167998
+(2019).
+[46] A. J. Ferris and G. Vidal, Perfect sampling with unitary
+tensor networks, Phys. Rev. B 85, 165146 (2012).
+[47] M. Buser, U. Schollw¨ock, and F. Grusdt, Snapshot-based
+characterization of particle currents and the hall response
+in synthetic flux lattices, Phys. Rev. A 105, 033303
+(2022).
+[48] O. A. Starykh and L. Balents, Dimerized phase and tran-
+sitions in a spatially anisotropic square lattice antiferro-
+magnet, Phys. Rev. Lett. 93, 127202 (2004).
+[49] F. Mezzacapo, Ground-state phase diagram of the quan-
+tum J1 − J2 model on the square lattice, Phys. Rev. B
+86, 045115 (2012).
+[50] W.-J. Hu, F. Becca, A. Parola, and S. Sorella, Direct
+evidence for a gapless Z2 spin liquid by frustrating n´eel
+antiferromagnetism, Phys. Rev. B 88, 060402 (2013).
+[51] L. Wang, D. Poilblanc, Z.-C. Gu, X.-G. Wen, and F. Ver-
+straete, Constructing a gapless spin-liquid state for the
+spin-1/2 J1 − J2 heisenberg model on a square lattice,
+Phys. Rev. Lett. 111, 037202 (2013).
+[52] S.-S. Gong, W. Zhu, D. N. Sheng, O. I. Motrunich, and
+16
+M. P. A. Fisher, Plaquette ordered phase and quantum
+phase diagram in the spin- 1 2 J1−J2 square heisenberg
+model, Phys. Rev. Lett. 113, 027201 (2014).
+[53] H.-C. Jiang, H. Yao, and L. Balents, Spin liquid ground
+state of the spin- 1 2 square J1-J2 heisenberg model, Phys.
+Rev. B 86, 024424 (2012).
+[54] R. Haghshenas and D. N. Sheng, u(1)-symmetric infi-
+nite projected entangled-pair states study of the spin-1/2
+square J1−J2 heisenberg model, Phys. Rev. B 97, 174408
+(2018).
+[55] P. Anderson, Resonating valence bonds: A new kind of
+insulator?, Materials Research Bulletin 8, 153 (1973).
+[56] S. A. Kivelson, D. S. Rokhsar, and J. P. Sethna, Topology
+of the resonating valence-bond state: Solitons and high-
+Tc superconductivity, Phys. Rev. B 35, 8865 (1987).
+[57] P. W. Anderson, The Resonating Valence Bond State
+in La2CuO4 and Superconductivity, Science 235, 1196
+(1987).
+[58] V. Kalmeyer and R. B. Laughlin, Equivalence of the
+resonating-valence-bond and fractional quantum hall
+states, Phys. Rev. Lett. 59, 2095 (1987).
+[59] G. Kotliar, Resonating valence bonds and d-wave super-
+conductivity, Phys. Rev. B 37, 3664 (1988).
+[60] N. Nagaosa and P. A. Lee, Normal-state properties of the
+uniform resonating-valence-bond state, Phys. Rev. Lett.
+64, 2450 (1990).
+[61] G. Baskaran, Z. Zou, and P. Anderson, The resonating
+valence bond state and high-tc superconductivity — a
+mean field theory, Solid State Communications 88, 853
+(1993), special Issue A Celebratory Issue to Commemo-
+rate 30 Years of Solid State Communications.
+[62] S. R. White, R. M. Noack, and D. J. Scalapino, Resonat-
+ing valence bond theory of coupled heisenberg chains,
+Phys. Rev. Lett. 73, 886 (1994).
+[63] C. F. Coll, Excitation spectrum of the one-dimensional
+hubbard model, Phys. Rev. B 9, 2150 (1974).
+[64] Y.-H. Zhang and S. Sachdev, From the pseudogap metal
+to the fermi liquid using ancilla qubits, Phys. Rev. Res.
+2, 023172 (2020).
+[65] A. Nocera and G. Alvarez, Symmetry-conserving purifi-
+cation of quantum states within the density matrix renor-
+malization group, Phys. Rev. B 93, 045137 (2016).
+[66] A. E. Feiguin and G. A. Fiete, Spectral properties of a
+spin-incoherent luttinger liquid, Phys. Rev. B 81, 075108
+(2010).
+[67] M. Leifer and D. Poulin, Quantum graphical models and
+belief propagation, Annals of Physics 323, 1899 (2008).
+[68] C. Hubig, F. Lachenmaier, N.-O. Linden, T. Reinhard,
+L. Stenzel, A. Swoboda, M. Grundner, and S. Mardazad,
+The SyTen toolkit.
+[69] C. Hubig, Symmetry-protected tensor networks (2017).

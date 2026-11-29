@@ -1,0 +1,579 @@
+         Symmetry-broken local-density approximation for one-dimensional systems
+
+                               Fergus  J.  M.  Rogers,  Caleb  J.  Ball,∗  and  Pierre-Fran¸cois  Loos†
+                 Research  School  of  Chemistry,  Australian  National  University,  Canberra  ACT  2601,  Australia
+
+                  Within density-functional theory, the local-density approximation (LDA) correlation functional
+                is typically built by ﬁtting the diﬀerence between the near-exact and Hartree-Fock (HF) energies
+                of the uniform electron gas (UEG), together with analytic perturbative results from the high- and
+                low-density regimes.  Near-exact energies are obtained by performing accurate diﬀusion Monte Carlo
+                calculations, while HF energies are usually assumed to be the Fermi ﬂuid HF energy.  However, it has
+                been known since the seminal work of Overhauser that one can obtain lower, symmetry-broken (SB)
+                HF energies at any density.  Here, we have computed the SBHF energies of the one-dimensional UEG
+                and constructed a SB version of the LDA (SBLDA) from the results.  We compare the performance
+                of the LDA and SBLDA functionals when applied to one-dimensional systems, including atoms and
+                molecules.  Generalization to higher dimensions is also discussed.
+
+                Keywords:  uniform electron gas; symmetry-broken solution; local-density approximation; density-functional
+                theory
+
+
+                   I.      INTRODUCTION                                     Overhauser57,58  showed that the FF state is never the
+                                                                            Hartree-Fock (HF) ground state due to spin- and charge-
+   In 1965, Kohn and Sham1 showed that the knowledge of                     density instabilities.59 Therefore, for any density, one can
+an analytical parametrization of the uniform electron gas                   ﬁnd a symmetry-broken HF (SBHF) solution which has
+(UEG) correlation energy2 allows one to perform approxi-                    a lower energy than the FFHF solution.Unfortunately,
+mate calculations for atoms, molecules and solids.3 This                    the exact character of this SBHF solution is not given,
+led to the development of various local-density approxima-                  nor is it necessary for it to remain the same over the full
+tion (LDA) correlation functionals (VWN,4 PZ,5 PW92,6                       density range.
+etc.), all of which require information on the high- and low-                  Zhang and Ceperley60 have recently presented a com-
+density regimes of the UEG,7–35 and are parametrized us-                    putational  “proof”  of  this  statement.   Performing  un-
+ing results from near-exact diﬀusion Monte Carlo (DMC)                      restricted HF (UHF) calculations on the paramagnetic
+calculations.36–52                                                          state  of  ﬁnite-size  three-dimensional  UEGs,  they  have
+   The LDA is the simplest approximation within density-                    succeeded  in  ﬁnding  a  ground  state  with  broken  spin-
+functional theory (DFT).3  It assumes that a real, non-                     symmetry in the high-density region.  For lower densities,
+uniform system (such as a molecule or a solid) may be                       Trail et al. discovered that the Wigner crystal (WC) is
+treated as a collection of inﬁnitesimally-small UEGs of                     more stable than the FF state for rs > 1.44 in 2D and
+electronic densityρ.  In principle, if one knows the reduced                rs > 4.5 in 3D,61 where the Wigner-Seitz radius rs is the
+(i.e.  per electron) correlation energy eFFc   (ρ) of the UEG               average distance between electrons.These calculations
+for any densityρ, by summing the individual contributions                   were recently reﬁned by Holzmann and coworkers.62–67
+over all space, it is therefore possible to obtain the LDA                     Physically, a WC represents a state whose energy is
+correlation energy                                                          dominated  by  the  potential  energy  term,  resulting  in
+                            ∫                                               the electrons localizing on lattice points.This situation
+                 ELDAc      =   ρ(r)eFFc   [ρ(r)]dr.                 (1)    typically occurs at low densities, where the WC becomes
+                                                                            the ground state.At high densities the kinetic energy
+   Although  it  describes  molecular  bonding  reasonably                  dominates and the delocalized FF is the ground state.
+well  compared  to  the  Thomas-Fermi(TF)model                   53,54      In addition to the usual FF and WC phases, they have
+(which  approximates  the  kinetic  energy  using  the  TF                  also considered incommensurate crystals (a state in which
+functional and ignores the exchange interaction between                     the number of the charge density maxima is higher than
+same-spin  electrons),  this  rather  crude  approximation                  the number of electrons), showing that such a phase is
+has  managed  only  mixed  success.55  In  particular,  the                 always favored over the FF; independently of the imposed
+functional consistently overestimates correlation energies,                 polarization and crystal symmetry and in agreement with
+giving  rise  to  errors  up  to  some  factor  of  two.3  Fortu-           the earlier prediction of Overhauser.57,58
+nately,  errors in the exchange and correlation energies                       Here,  we  propose  to  construct  a  symmetry-broken
+approximately compensate each other, thus generating                        version  of  the  LDA,  taking  the  one-dimensional  (1D)
+a  total energy  that is  usually in  good  agreement with                  UEG as an example, and using SBHF energies instead
+experimental results.56                                                     of  the  usual  FFHF  expression.    From  an  experimen-
+   Since the emergent days of DFT, the UEG correlation                      tal  point  of  view,  1D  systems  have  recently  attracted
+energy eFFc   (ρ) has always been deﬁned as the diﬀerence                   much attention due to their practical realization in car-
+between the exact energye(ρ) and the Fermi ﬂuid Hartree-                    bon nanotubes,68–72 organic conductors,73–77 transition
+Fock (FFHF) energyeFFHF(ρ).  However, in the early sixties,                 metal oxides,78 edge states in quantum Hall liquids,79–81
+                                                                                                                                               2
+
+                                                                           with
+                                                                               tHF(n) = π2     n2− 1
+                                                                                           (124  n2  ,                                              (4a))[()(1)]
+                                                                              vHF(n) =       2−   18n2     ψ    n + 12    −ψ      2     − 14,
+                                                                                                                                            (4b)
+
+                                                                           where ψ(x) is the digamma function.98 This corresponds
+                                                                           to occupying the n lowest plane waves
+
+                                                                                                 φm(θ) = exp (imθ)√2πR ,                        (5)
+
+FIG. 1. rSBs    as a function of n.  The dashed curve represents           where θ is the angle of the electron around the ring and
+the ﬁt deﬁned by Eq. (11)                                                  m∈ Z.  The FFHF energy (3) diverges logarithmically
+                                                                           for large numbers of electrons,7,99–101
+
+semiconductor  heterostructures,82–86  conﬁned  atomic                                       eFFHF(rs,n)∼ ln√n
+gases,87–89 and atomic or semiconducting nanowires.90,91                                                        rs    +O(1),                  (6)
+  This  article  is  organized  as  follows.   In  Sec.  II,  we           but an identical divergence in the exact energy e(rs,n)
+introduce the paradigm we have used to create a strict 1D                  results in a ﬁnite correlation energy
+UEG. Section III covers the acquisition of accurate SBHF
+energies at various densities, followed by the deﬁnition                                 eFFc   (rs,n) =e(rs,n)−eFFHF(rs,n).             (7)
+of the two correlation functionals in Sec. IV. These are
+compared in Sec. V for 1D systems, including atoms and                        As stated in Sec. I, our goal here is to determine the
+molecules.  Unless otherwise stated, atomic units are used                 SB correlation energy in the thermodynamic limit
+throughout.                                                                                   eSBc   (rs) =  limn→∞eSBc   (rs,n)                    (8)
+
+
+                                                                           via extrapolation, where
+       II.      ONE-DIMENSIONAL UNIFORM                                        eSBc   (rs,n) =e(rs,n)−eSBHF(rs,n)
+                      ELECTRON GAS
+                                                                                           =e(rs,n)−eFFHF(rs,n) + ∆eSBHF(rs,n)               (9)
+  A 1D UEG is constructed by conﬁning a number n of                                        =eFFc   (rs,n) + ∆eSBHF(rs,n).
+interacting electrons to a ring of radius R of electronic
+density7,9,92,93
+
+                                                                            III.      SYMMETRY-BROKEN HARTREE-FOCK
+                        ρ =  n2πR =   12rs.                           (2)                         CALCULATIONS
+
+                                                                              In order to obtain SBHF energies, we have written a
+where rs  is  the  so-called  Wigner-Seitz  radius.3,59  We                self-consistent ﬁeld program102 using plane waves of the
+refer the readers to Ref.  7 for more details about this                   form (5) with
+paradigm, which has been shown to be equivalent to the
+more conventional “electrons-in-a-periodic-box” model in                                     m =−M− 1
+the thermodynamic limit (i.e. n→∞),7,8,10,35 but math-                                                   2  ,...,M− 12  ,                 (10)
+ematically simpler.35 This can be qualitatively explained                  where we have used up to M  = 399 to ensure that our
+by the “short-sightedness” of the electronic matter.94,95                  energies are always converged within microhartree accu-
+Because the paramagnetic and ferromagnetic states are                      racy.  As expected,  large rs  values require larger basis
+degenerate in strict 1D systems, we will consider only the                 sets in order to converge the energy to the same accuracy
+spin-polarized electron gas.7–10,36,92,96,97                               due to the local character of the WC.103  The required
+  The expression of the (non-symmetry-broken) FFHF                         one- and two-electron integrals can be found in Ref. 7.
+energy is7                                                                 The results are reported in Table I, where we have also
+                                                                           reported rSBs   , the lowest rs value for which one can ﬁnd
+               eFFHF(rs,n) = tHF(n)                                        a SBHF solution.  It is interesting to note that rSBs    con-
+                                   r2s     + vHF(n)rs  ,               (3) verges extremely slowly with respect to n, as shown in
+                                                                                                                                                                            3
+
+
+TABLE I.  ∆eSBHF (in millihartree) for various n and rs. rSBs    is the lowest value of rs for which one can ﬁnd a SBHF solution.
+
+                                                                      Wigner-Seitz radius rs = 1/(2ρ)
+  n     rSBs              0.5              1                2                5               10              15              20              50              75             100
+  9           1.22             0                0             2.685         6.852         6.226         5.187         4.392         2.267         1.628         1.273
+ 19          0.79             0             0.666         5.042         7.695         6.621         5.445         4.583         2.346         1.678         1.311
+ 29          0.64             0             1.576         5.525         7.860         6.698         5.496         4.621         2.361         1.688         1.319
+ 39          0.55             0             1.985         5.700         7.920         6.727         5.515         4.635         2.366         1.692         1.321
+ 49          0.50             0             2.188         5.784         7.949         6.741         5.524         4.642         2.369         1.694         1.323
+ 59          0.46         0.000         2.302         5.830         7.965         6.749         5.529         4.646         2.370         1.695         1.324
+ 69          0.43         0.008         2.371         5.859         7.975         6.754         5.532         4.648         2.371         1.695         1.324
+ 79          0.41         0.143         2.418         5.878         7.982         6.757         5.534         4.650         2.372         1.695            —
+ 89          0.40         0.198         2.450         5.891         7.986         6.759         5.535         4.651         2.372            —              —
+ 99          0.38         0.244         2.473         5.901         7.989         6.760         5.536         4.652            —              —              —
+ 109         0.36         0.281         2.490            —              —              —              —              —              —              —              —
+ 119         0.35         0.312         2.503            —              —              —              —              —              —              —              —
+ 129         0.35         0.337            —              —              —              —              —              —              —              —              —
+   ...              ...                ...                 ...                 ...                 ...                 ...                 ...                 ...                 ...                 ...                 ...
+
+ ∞             0            0.476         2.570         5.938         8.002         6.767         5.540         4.655         2.372         1.695         1.324
+
+
+                                                                                          were considered.  The quality of the ﬁt is demonstrated
+                                                                                          in Fig. 2.  A similarexpressionto                 (12) has been used by
+                                                                                          Lee and Drummond to extrapolate DMC calculations to
+                                                                                          the thermodynamic limit.36
+
+
+                                                                                             Physically,  the  appearance  of  the  SBHF  solution  is
+                                                                                          characterized by the formation of a WC, i.e.  where the
+                                                                                          electrons have “crystallized” such that they are separated
+                                                                                          by an angle of 2π/n.7,99–101  This phenomenon is easily
+                                                                                          understood in terms of the behaviour of the kinetic and
+                                                                                          potential energies with respect to rs, which scale as r−2s
+                                                                                          and r−1s    respectively (see Eq. (3)).  Therefore, at small
+                                                                                          rs, occupying the n lowest plane waves is energetically
+                                                                                          favorable, as it minimizes the dominant kinetic energy
+                                                                                          contribution.  However, there exists a critical density rSBs
+                                                                                          for which it becomes compelling to break the spatial sym-
+                                                                                          metry, (by populating higher plane waves) albeit at the
+                                                                                          expense of a meagre increase in the kinetic energy.  This
+                                                                                          has the eﬀect of lowering the potential energy by local-
+  FIG. 2.   ∆eSBHF(rs,n) as a function of n−2 for various rs.                             izing the electrons, and in doing so, eﬀectively reducing
+                                                                                          the interelectronic interaction.
+
+Fig. 1.  We have found that the followingfunction(see                                        The  formation  of  a  Wigner  crystal  is  illustrated  in
+Appendix A)                                                                               Fig.  3  where  we  have  represented  the  HF  and  SBHF
+
+                             rSBs   (n) =   a                                             densities for 19 electrons at rs  = 5.  One can see that,
+                                           lnn +b                        (11)             when the WC forms, a gap opens at the Fermi surface
+(witha = 1.13535 andb =−1.61346) ﬁts our data well.104                                    between  the  occupied  and  vacant  orbitals.   As  shown
+Equation (11) reveals that, in order to observe a SBHF                                    in Table II, the symmetry-breaking stabilization has a
+solution below rs = 0.2, one needs at least 1500 electrons.                               very  signiﬁcant  eﬀect  on  the  values  of  the  correlation
+   We have obtained the thermodynamic values by extrap-                                   energy, especially at intermediate and low densities where
+olation via the following asymptotic form:                                                it represents a large fraction of the total correlation energy.
+                                                                                          These results conﬁrm Overhauser’s prediction that in the
+                 ∆eSBHF(rs,n) = ∆eSBHF(rs) +An−2.           (12)                          thermodynamic limit, it is always favorable to break the
+                                                                                          spatial symmetry (see Appendix A). We have, however,
+For each rs value we have used the six largest n values of                                observed that the stabilization becomes extremely small
+Table I, except forrs = 0.5 where only the last three terms                               at high density.
+                                                                                                                                                            4
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.    Electronic density ρ as a function of θ (left) and
+orbital energies ϵ as a function of m (right) for the HF (solid
+line) and SBHF (dashed line) solutions for n = 19 at rs = 5.
+
+
+TABLE II.  Correlation energies (in millihartree) in the ther-                   FIG. 4.   ∆eSBHF as a function ofrs in the thermodynamic limit.
+modynamic limit for various rs.                                                  The dashed curve represents the ﬁt deﬁned by Eq. (17)
+
+rs      −eFFc      −eSBc                    1−eSBc /eFFc
+0                    27.416                 27.416                        0%
+0.5                 23.962                 23.486                        2%      and k  = 0.418268 is a scaling factor,  determined by a
+1                    21.444                 18.874                       12%     least-squares ﬁt of the DMC data given in Refs. 36 and
+2                    17.922                 11.984                       33%     7.  As reported in Ref. 8, the LDA and DMC correlation
+5                    12.318                  4.316                        65%    energies agree to within 0.1 millihartree.
+10                   8.292                  1.525                        82%
+15                   6.319                  0.779                        88%
+20                   5.133                  0.478                        91%      B.     Symmetry-broken local-density approximation
+50                   2.476                  0.104                        96%
+100                  1.358                  0.034                        97%
+                                                                                     We deﬁne the SBLDA functional as
+
+                                                                                               eSBLDAc         (rs) =eLDAc     (rs) + ∆eSBHF(rs),          (16)
+       IV.      CORRELATION FUNCTIONALS
+                                                                                 where eLDAc     (rs) is given by (13).  We propose to use the
+             A.     Local-density approximation                                  followingexpressionfor the symmetry-breaking stabiliza-
+                                                                                 tion:
+   In this study, we used the LDA functional developed                                       ∆eSBHF(rs) =r2sa0 +a1rs +a2r2s−η0r3s                       (17)
+in Ref. 8, which has been constructed using the “robust”                                                          b0 +b1r5s +b2r11/2s      +r6s
+interpolation proposed by Cioslowski105
+
+                                     3∑                                          where
+                eLDAc     (rs) =t2      cjtj(1−t)3−j,             (13)              a0 =−0.0646228,  a1 = 0.535062,  a2 =−0.490719,
+                                   j=0
+                                √1 + 4krs− 1                                        b0 = 53.1171,    b1 = 1.53114,  b2 = 2.19606.
+                           t =         2krs    ,                   (14)          The expression (17) is illustrated in Fig. 4 alongside the
+with                                                                             corresponding  data  of  Table  II.  The  quality  of  (17)  is
+                                                                                 excellent with a maximum error of 7 microhartrees com-
+        c0 =kη0,         c1 = 4kη0 +k3/2η1,                                      pared to the values reported in Table I.
+                                                                                     In the low-density limit, Eq. (17) behaves as
+        c2 = 5ε0 +ε1/k,    c3 =ε0,
+                                                                                         ∆eSBHF(rs) =−η0rs  +O(r−3/2s      ),   r s≫ 1,        (18)
+and the high- and low-density expansions,8
+         ec(rs) =ε0 +ε1rs +O(r2s),   rs≪ 1,       (15a)                          which, when combined with Eqs. (15b) and (16), gives
+
+      ec(rs) = η0rs  + η1      , +O(r−2s   ),   rs≫ 1,       (15b)                             eSBLDAc         (rs) =O(r−3/2s      ),   rs≫ 1.          (19)
+                          r3/2s
+where                                                                            This behaviour is a direct consequence of the SBHF treat-
+                                                                                 ment allowing the electrons to localize at low densities,
+                                                                                 unlike  the  FFHF  solution.   It  is  therefore  able  to  cor-
+        ε0 =− π2360,           ε1 = +0.00845,                                    rectly identify the appearance of the WC phase, which
+                                                                                 results in the low-density expansion of the SBHF solution
+        η0 =− ln(√2π) + 3/4,    η1 = +0.359933,                                  matching that of the exact energy up to O(r−3/2s     ).  This
+                                                                                                                                                            5
+
+
+TABLE III.  Ionization energy and electron aﬃnity (in eV) of                     TABLE IV.  Equilibrium bond lengthReq, transition structure
+1D atoms calculated with various methods.                                        bond  length Rts,  dissociation  energy Edisso  and  transition
+                Ionization energy                Electron aﬃnity                 barrier ∆Ets of 1D molecules calculated with various methods.
+Atom             A−−→ A+ + e–                    A + e–−−→ A–                     Method                                          Molecules
+           MP3       LDA     SBLDA    MP3     LDA    SBLDA                                                   H+2          HeH2+        He3+2             H2
+H          13.606    14.125     14.013     3.893    4.327      4.154              Exact   Req          2.581         2.182         1.793         2.639
+He         33.895    34.393     34.325        —         —            0                         Rts             —           3.296         4.630           —
+Li           4.522      4.895       4.712      1.395    1.717      1.512                       Edisso −0.3307    +0.1697    +0.0131 −0.1859
+Be         10.408    10.822     10.669        —         —            0                         ∆Ets          —         +0.0209    +0.2924        —-
+B           2.099      2.386       2.190      0.638    0.875      0.688           HF     Req          2.581         2.182         1.793         2.636
+C           4.730      5.056       4.865        —         —            0                       Rts             —           3.296         4.630           —
+N            1.14        1.38         1.20        0.34      0.51        0.37                   Edisso −0.3307    +0.1697    +0.0131 −0.1846
+O            2.56        2.83         2.63         —         —           —                     ∆Ets          —         +0.0209    +0.2924        —-
+F            0.68        0.87         0.72         0.2        0.3          0.2    MP2    Req          2.581         2.182         1.793         2.637
+Ne           1.5          1.7           1.5          —         —           —                   Rts             —           3.296         4.630           —
+                                                                                               Edisso −0.3307    +0.1697    +0.0131 −0.1854
+                                                                                               ∆Ets          —         +0.0209    +0.2924        —-
+diﬀerence in low-density behaviour creates an important                           MP3    Req          2.581         2.182         1.793         2.638
+distinction between eLDA                                                                       Rts             —           3.296         4.630           —
+                            c      and eSBLDAc         .  For small rs, we                     Edisso −0.3307    +0.1697    +0.0131 −0.1857
+have imposed ∆eSBHF(rs) to be quadratic in rs, as shown                                        ∆Ets          —         +0.0209    +0.2924        —-
+in Appendix A.                                                                    LDA    Req          2.573         2.176         1.790         2.627
+                                                                                               Rts             —           3.291         4.630           —
+                                                                                               Edisso −0.3328    +0.1696    +0.0126 −0.1857
+           V.      CORRELATION ENERGY IN                                                       ∆Ets          —         +0.0214    +0.2964        —-
+             ONE-DIMENSIONAL SYSTEMS                                              SBLDA  Req          2.564         2.172         1.788         2.619
+                                                                                               Rts             —           3.285         4.619           —
+   In this Section, we test the LDA and SBLDA functionals                                      Edisso −0.3341    +0.1697    +0.0124 −0.1864
+deﬁned in Secs. IV A and IV B, respectively.  The LDA                                          ∆Ets          —         +0.0216    +0.2995        —-
+and SBLDA correlation energies are obtained via
+                           ∫                                                     of the correlation energy for this system.  On the other
+      ELDA/SBLDAc                 =ρ(x)eLDA/SBLDAc                [ρ(x)]dx.       (20)hand, LDA returns a poor estimate of this energy.  This
+                                                                                 discrepancy is especially clear in the high-density region
+which is computed by numerical quadrature.  These quan-                          (i.e.  small L).  By construction, LDA and SBLDA have
+tities are calculated with the HF density, i.e.  they are not                    similar performances at high densities.  However, SBLDA
+calculated self-consistently.106 However, as expected,107                        is much more accurate than LDA at low densities, where
+we have observed that the diﬀerences between self- and                           stabilization  returned  from  breaking  the  symmetry  is
+non-self-consistent densities are extremely small.9,10  In                       most signiﬁcant.  Similar results are expected for diﬀerent
+some cases, we have also reported the exact, MP2 and                             external potentials.114–116
+MP3  energies.102,108  For  additional  information  about
+these calculations, we refer the readers to Refs. 9 and 97
+where theoretical and computational details are provided.                                                      B.     Atoms
+
+
+                 A.     Two electrons in a box                                      We have calculated the ionization energies and electron
+                                                                                 aﬃnities of 1D atoms97 using the Chem1D software de-
+                                                                                 veloped by one of the authors.117  The values obtained
+   As a simple example to illustrate the performance of                          with the LDA and SBLDA functionals are compared to
+the SBLDA functional, we have thoroughly studied the                             the MP3 values in Table III, which has been observed to
+well-known system composed by two electrons in a box                             be an exceptionally accurate method in such systems.97
+of length L.  In particular,  we report variations in the                        Overall,  LDA and SBLDA overestimate the ionization
+correlation energy as a function of L obtained using the                         energies and electron aﬃnities for these systems.  It is
+MP2, MP3, LDA and SBLDA methods.  In the interest                                interesting to note that, although the performance of the
+of completion, we have also calculated the exact corre-                          LDA and SBLDA functionals are quite poor compared to
+lation energy of this system using a Hylleraas-type (Hy)                         MP3for small atoms, the results become rapidly more
+expansion.109–113 The results of this investigation are il-                      accurate for larger atoms.  In particular, we observe that
+lustrated  in  Fig.  5,  where  the  error  in  the  correlation                 the accuracy of SBLDA improves faster than LDA. For ex-
+energy  ∆Ec  = Ec−EHyc    is  resolved  as  a  function  of                      ample, although the deviation between MP3 and SBLDA
+L.  As expected, MP2 and MP3 yields reliable estimates                           is only 0.04 eV for the ionization energy of the F atom,
+                                                                                                                                               6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                          FIG. 6.   Self-interaction error in H+2  (green), HeH2+ (red) and
+                                                                          He3+2   (blue) calculated with LDA (solid) and SBLDA (dashed)
+                                                                          as a function of the bond length.
+
+
+
+FIG. 5.   Error in correlation energy ∆Ec for two electrons in
+a box of length L with MP2, LDA and SBLDA.
+
+
+the LDA is still 0.19 eV oﬀ.  This eﬀect is most easily
+by acknowledging that larger atoms have more diﬀuse
+orbitals which possess lower density regions.97
+
+
+
+                C.     One-electron diatomics
+
+  As commonly reported,  LDA-type functionals suﬀer                       FIG. 7.    Error in correlation energy ∆Ec  in H2  calculated
+from the self-interaction error (SIE),118–122  i.e.  the un-              with LDA and SBLDA as a function of the bond length.
+physical interaction of an electron with itself.  This phe-
+nomenon is also known as the delocalization error and
+can be understood as the tendency of approximate func-                    predicted  by  LDA  and  SBLDA  are  slightly  too  short
+tionals to artiﬁcially spread the electron density.123–126                while the transition state barriers are overestimated.  It is
+In Fig. 6, we have reported the SIE in the one-electron                   interesting to note that both LDA and SBLDA predict
+diatomic molecules H+2 , HeH2+ and He3+2    as a function                 (correctly) HeH2+ and He3+2    as being metastable species.
+of the bond length.  Although the SIE is obviously still
+present in SBLDA, one can see that it is less pronounced
+than it is in LDA. This statement is true at any bond                                          D.     Dissociating H2
+length for the three molecules considered here.  As an
+illustration, we have computed the energy of the H atom                      The apparently simple problem of stretching H2  has
+to be−0.5,−0.519054 and−0.514971 for HF, LDA and                          been widely studied within DFT, as it reveals a common
+SBLDA, respectively.                                                      pitfall of approximate density functionals known as the
+  As  reported  in  Table  IV,  the  dissociation  energy  of             static correlation error.123,126,127  Figure 7 displays the
+H+2  is−0.3307,−0.3328 and−0.3341 for HF, LDA and                         error in the correlation energy (∆Ec) of H2, as computed
+SBLDA, respectively.  Like in three dimensions, LDA and                   by the LDA and SBLDA functionals, as a function of the
+SBLDA slightly overestimate the binding energy of H+2 .                   bond length.  The exact results have been obtained with
+The equilibrium bond lengths are 2.581, 2.573 and 2.564,                  a James-Coolidge-type (JC) expansion.97,128  Although
+showing that LDA and SBLDA predict bond lengths that                      the error in the SBLDA correlation energy is still signiﬁ-
+are slightly too short.                                                   cant, we observe a clear improvement for all bond lengths
+  As reported in Ref. 97, HeH2+ and He3+2   are metastable,               compared to LDA. This result is encouraging given the
+and  it  is  instructive  to  know  if  LDA  and  SBLDA  can              simplicity of the SBLDA functional.
+predict this peculiar feature properly.  Table IV reports                    Table IV reports the equilibrium bond length of H2 as
+the equilibrium bond length of these molecules as well as                 well as its dissociation energy obtained with HF, MP2,
+the transition structure bond lengths and the height of                   MP3, LDA and SBLDA. Compared to the exact results
+the barrier.  As we have observed in H+2 , the bond lengths               we observe, as previously reported,97 that MP2 and MP3
+                                                                                                                                                7
+
+are extremely accurate in 1D. In contrast to the observa-                  orbitals
+tions of Sec. V C, the LDA slightly underestimates the
+dissociation energy here (agreeing with MP3), while the                                    ϕ1(θ) = φ n−12  (θ) +cφ− n+1√  2  (θ)
+SBLDA continues to overestimate the same value.  Both                                                            1 +c2     ,           (A1a)
+functionals,  however,  continue to yield a shorter bond
+length.                                                                                    ϕ2(θ) = φ− n−12  (θ) +cφ n+1√  2  (θ)
+                                                                                                                 1 +c2     .           (A1b)
+                                                                           This  two-orbital  model  teaches  us  that  there  exists  a
+                                                                           critical density
+       VI.    DISCUSSION AND CONCLUDING
+                           REMARKS                                             rSBs   (n) =           π2/4
+                                                                                           ψ(n− 1/2) +     12n−1 +γ + 2(ln 2− 1)     (A2)
+
+   Inspired by Overhauser’s forecasts made some ﬁfty years                 (where γ is the Euler-Mascheroni constant98) after which
+ago, we have constructed a symmetry-broken (SB) ver-                       it is energetically favourable to mix these two orbitals,
+sion of the commonly-used local-density approximation                      and the value
+(LDA) for one-dimensional systems.  The newly designed
+functional,  which  we  have  named  SBLDA,  has  shown                            c2 =                    1−rSBs /rs
+to  surpass  the  performance  of  its  LDA  parent  in  pro-                            1 +rSBs /rs +   4π2 (    12n+1 +     12n−1)rSBs             (A3)
+viding better estimates of the correlation energy.  More
+importantly,  we  believe  that  this  functional  could  be               minimizes  the  energy  for rs > rSBs  .   Before rSBs  ,  the
+potentially useful as a superior starting point for more                   solution is the usual FF state of energy
+accurate approximations within density-functional the-
+ory (DFT), such as generalized gradient approximations                                     eFFHF(rs,n) = tFFHF(n)
+(GGAs) or hybrid functionals.129 The methodology pre-                                                         r2s     + vFFHF(n)rs  ,             (A4)
+sented here is completely general and can be applied to                    where
+higher-dimensional systems, where SB Hartree-Fock cal-
+culations have already been performed.61,64–66 The design
+of new exchange and correlation functionals for two- and                              tFFHF(n) = π2(n− 1)24n2   ,                                 (A5a)
+three-dimensional systems based on the idea developed
+here is currently under progress in our group.                                       vFFHF(n) = ψ(n− 1/2) +γ + 2 ln 2n       ,             (A5b)
+
+                                                                           minimizes the kinetic energy.  However, for rs >rSBs   , this
+                                                                           is outweighed by negative contributions in the potential
+                  ACKNOWLEDGMENTS                                          term  that  drive  the  symmetry-breaking  process.   The
+                                                                           kinetic  and  potential  parts  of  the  symmetry-breaking
+   The authors would like to thank Peter Gill for many                     stabilization are given by
+
+enlightening discussions about one-dimensional chemistry.                          eSBHF(rs,n) =eFFHF(rs,n)− ∆eSBHF(rs,n),          (A6a)
+P.F.L. thanks the Australian Research Council for a Dis-                         ∆eSBHF(rs,n) = ∆tSBHF(rs,n) + ∆vSBHF(rs,n),       (A6b)
+covery Early Career Researcher Award (DE130101441)
+and a Discovery Project grant (DP140104071).  P.F.L. also                  with
+thanks the NCI National Facility for generous grants of
+supercomputer time.  C.J.B. is grateful for an Australian                    ∆tSBHF(rs,n) =−  π2c2
+Postgraduate Award.                                                                              (1 +c2)nr2s,                                  (A7)
+
+                                                                             ∆vSBHF(rs,n) =         4c2(1 +c2)2nrs
+                                                                                            [ π2/4                                   )]
+        Appendix A:  Behavior of ∆eSBHF near rSBs                                        ×   rSBs   (n)−nc2(     12n− 1−     12n + 1     .  (A8)
+
+   Near  the  critical  density rSBs  ,  it  is  possible  to  use  a      In the thermodynamic limit, Eq. (A2) yields
+simple two-orbital model to study the symmetry-breaking
+process.  When the symmetry breaking occurs, a small                                        rSBs ∼      π2/4lnn +γ + 2(ln 2− 1),               (A9)
+energy gap appears at the Fermi surface thanks to the
+mixing of the HOMO φ± n−1                                                  which has motivated our use of a similar expression in
+                                  2  (θ) and LUMO φ± n+12  (θ).
+Therefore, to study the behavior of ∆eSBHF near rSBs    (see               Eq. (11).  Because limn→∞rSBs   (n) = 0, it also proves that,
+Sec. IV B), we consider the two orthonormalized molecular                  in the thermodynamic limit, there must exist a SBHF
+                                                                                                                                                          8
+
+solution for any rs > 0 in agreement with Overhauser’s                          showing that the behavior of ∆eSBHF is quadratic near rSBs   .
+results.57,58 Expanding ∆eSBHF at rs∼rSBs    yields
+                                                             (rs−rSBs    )2
+   ∆eSBHF(rs,n) =        π2/4[ rSBs(                )      ]
+                       n             1                + 1       (rSBs   )4
+                           π2/2    2n−1 +     12n+1
+                                            [(rs−rSBs     )3]
+                                      +O                       ,    (A10)
+
+
+
+
+
+
+
+
+  ∗  caleb.ball@anu.edu.au                                                       33  P. F. Loos and P. M. W. Gill, Phys. Rev. B 84, 033103
+  †  pf.loos@anu.edu.au; Corresponding author                                       (2011).
+  1  W. Kohn and L. J. Sham, Phys. Rev. 140, A1133 (1965).                       34  P. F. Loos and P. M. W. Gill, Int. J. Quantum Chem. 112,
+  2  P. F. Loos and P. M. W. Gill, WIREs Comput. Mol. Sci. ,                         1712 (2012).
+    doi:  10.1002/wcms.1257 (2016).                                              35  P.-F. Loos and P. M. W. Gill, J. Chem. Phys. 135, 214111
+  3  R.  G.  Parr  and  W.  Yang,  Density-functional  theory  of                   (2011).
+    atoms and molecules  (Oxford, Clarendon Press, 1989).                        36  R. M. Lee and N. D. Drummond, Phys. Rev. B 83, 245114
+  4  S. H. Vosko, L. Wilk,  and M. Nusair, Can. J. Phys. 58,                        (2011).
+    1200 (1980).                                                                 37  B. Tanatar and D. M. Ceperley, Phys. Rev. B 39, 5005
+  5  J. P. Perdew, E. R. McMullen,  and A. Zunger, Phys. Rev.                       (1989).
+    A 23, 2785 (1981).                                                           38  Y. Kwon, D. M. Ceperley,  and R. M. Martin, Phys. Rev.
+  6  J. P. Perdew and Y. Wang, Phys. Rev. B 45, 13244 (1992).                        B 48 (1993).
+  7  P. F. Loos and P. M. W. Gill, J. Chem. Phys. 138, 164124                    39  F.  Rapisarda  and  G.  Senatore,  Aust.  J.  Phys. 49,  161
+    (2013).                                                                         (1996).
+  8  P. F. Loos, J. Chem. Phys. 138, 064108 (2013).                              40  C.  Attaccalite,  S.  Moroni,  P.  Gori-Giorgi,    and  G.  B.
+  9  P. F. Loos, C. J. Ball,  and P. M. W. Gill, J. Chem. Phys.                      Bachelet, Phys. Rev. Lett. 88, 256601 (2002).
+    140, 18A524 (2014).                                                          41  C.  Attaccalite,  S.  Moroni,  P.  Gori-Giorgi,    and  G.  B.
+ 10  P. F. Loos, Phys. Rev. A 89, 052523 (2014).                                     Bachelet, Phys. Rev. Lett. 91, 109902 (2003).
+ 11  R. K. P. Zia, J. Phys. C 6, 3121 (1973).                                    42  P.  Gori-Giorgi,  C.  Attaccalite,  S.  Moroni,    and  G.  B.
+ 12  A. Isihara and T. Toyoda, Ann. Phys. 106, 394 (1977).                           Bachelet, Int. J. Quantum Chem. 91, 126 (2003).
+ 13  A. K. Rajagopal and J. C. Kimball, Phys. Rev. B 15, 2819                    43  N. D. Drummond and R. J. Needs, Phys. Rev. Lett. 102,
+    (1977).                                                                          126402 (2009).
+ 14  M.  L.  Glasser,  J.  Phys.  C:  Solid  State  Phys. 10,  L121              44  D. M. Ceperley and B. J. Alder, Phys. Rev. Lett. 45, 566
+    (1977).                                                                         (1980).
+ 15  A. Isihara and L. Ioriatti, Phys. Rev. B 22, 214 (1980).                    45  P. Ballone, C. J. Umrigar,  and P. Delaly, Phys. Rev. B
+ 16  M. L. Glasser, J. Comp. App. Math. 10, 293 (1984).                              45, 6293 (1992).
+ 17  M. Seidl, Phys. Rev. B 70, 073101 (2004).                                   46  G. Ortiz and P. Ballone, Phys. Rev. B 50, 1391 (1994).
+ 18  S.  Chesi  and  G.  F.  Giuliani,  Phys.  Rev.  B 75,  153306               47  G. Ortiz and P. Ballone, Phys. Rev. B 56, 9970 (1997).
+    (2007).                                                                      48  Y. Kwon, D. M. Ceperley,  and R. M. Martin, Phys. Rev.
+ 19  P. F. Loos and P. M. W. Gill, Phys. Rev. B 83, 233102                           B 58, 6800 (1998).
+    (2011).                                                                      49  G. Ortiz, M. Harris,  and P. Ballone, Phys. Rev. Lett. 82,
+ 20  W. Macke, Z. Naturforsch. A 5a, 192 (1950).                                     5317 (1999).
+ 21  D. Bohm and D. Pines, Phys. Rev. 92, 609 (1953).                            50  F. H. Zong, C. Lin,   and D. M. Ceperley, Phys. Rev. E
+ 22  D. Pines, Phys. Rev. 92, 626 (1953).                                            66, 036703 (2002).
+ 23  M. Gell-Mann and K. A. Brueckner, Phys. Rev. 106, 364                       51  N. D. Drummond, M. D. Towler,  and R. J. Needs, Phys.
+    (1957).                                                                          Rev. B 70, 235119 (2004).
+ 24  D. F. DuBois, Ann. Phys. 7, 174 (1959).                                     52  G. G. Spink, R. J. Needs,  and N. D. Drummond, Phys.
+ 25  W. J. Carr and A. A. Maradudin, Phys. Rev. 133, A371                            Rev. B 88, 085121 (2013).
+    (1964).                                                                      53  L. H. Thomas, Proc. Cam. Phil. Soc. 23, 542 (1927).
+ 26  S. Misawa, Phys. Rev. 140, A1645 (1965).                                    54  E. Fermi, Rend. Accad. Naz. Lincei 6, 602 (1927).
+ 27  L. Onsager, L. Mittag,   and M. J. Stephen, Ann. Phys.                      55  B. Y. Tong and L. J. Sham, Phys. Rev. 144, 1 (1966).
+    18, 71 (1966).                                                               56  M. Ernzerhof, K. Burke,  and J. P. Perdew, “Recent de-
+ 28  Y. Wang and J. P. Perdew, Phys. Rev. B 43, 8911 (1991).                         velopments in density functional theory,”  (Elsevier, Ams-
+ 29  G. G. Hoﬀman, Phys. Rev. B 45, 8730 (1992).                                     terdam, 1997).
+ 30  T. Endo, M. Horiuchi, Y. Takada,  and H. Yasuhara, Phys.                    57  A. W. Overhauser, Phys. Rev. Lett. 3, 414 (1959).
+    Rev. B 59, 7367 (1999).                                                      58  A. W. Overhauser, Phys. Rev. 128, 1437 (1962).
+ 31  P. Ziesche and J. Cioslowski, Physica A 356, 598 (2005).                    59  G.  F.  Giuliani  and  G.  Vignale,  Quantum  theory  of  the
+ 32  J. Sun,  J. P. Perdew,   and M. Seidl, Phys. Rev. B 81,                         electron liquid  (Cambridge University Press, Cambridge,
+    085123 (2010).                                                                   2005).
+                                                                                                                                                        9
+
+
+60  S. Zhang and D. M. Ceperley, Phys. Rev. Lett. 100, 236404                   87  H. Monien, M. Linn,   and N. Elstner, Phys. Rev. A 58,
+   (2008).                                                                         R3395 (1998).
+61  J. R. Trail, M. D. Towler,  and R. J. Needs, Phys. Rev. B                   88  A. Recati, P. O. Fedichev, W. Zwerger,  and P. Zoller, J.
+   68, 045107 (2003).                                                              Opt. B: Quantum Semiclass. Opt. 5, S55 (2003).
+62  F. Delyon, M. Duneau, B. Bernu,  and M. Holzmann,  ,                        89  H.  Moritz,  T.  Stoferle,  K.  Guenter,  M.  Kohl,    and
+   arXiv:0807.0770v1 (2008).                                                       T. Esslinger, Phys. Rev. Lett. 94, 210401 (2005).
+63  B. Bernu, F. Delyon, M. Duneau,  and M. Holzmann, Phys.                     90  J. Sch¨afer, C. Blumenstein, S. Meyer, M. Wisniewski,  and
+   Rev. B 78, 245110 (2008).                                                       R. Claessen, Phys. Rev. Lett. 101, 236802 (2008).
+64  B. Bernu, F. Delyon, M. Holzmann,  and L. Baguet, Phys.                     91  Y. Huang, X. Duan, Y. Cui, L. J. Lauhon, K.-H. Kim,
+   Rev. B 84, 115115 (2011).                                                       and C. M. Lieber, Science 294, 1313 (2001).
+65  L. Baguet, F. Delyon, B. Bernu,  and M. Holzmann, Phys.                     92  P. F. Loos and P. M. W. Gill, Phys. Rev. Lett. 108, 083002
+   Rev. Lett. 111, 166402 (2013).                                                  (2012).
+66  L. Baguet, F. Delyon, B. Bernu,  and M. Holzmann, Phys.                     93  V. Tognetti and P. F. Loos, J. Chem. Phys. 144, 054108
+   Rev. B 90, 165131 (2014).                                                       (2016).
+67  F. Delyon, B. Bernu, L. Baguet,  and M. Holzmann, Phys.                     94  W. Kohn, Phys. Rev. Lett. 76, 3168 (1996).
+   Rev. B 92, 235124 (2015).                                                    95  E. Prodan and W. Kohn, Proc. Natl. Acad. Sci. USA 102,
+68  R. Saito, G. Dresselhauss,  and M. S. Dresselhaus, Proper-                     11635 (2005).
+   ties of Carbon Nanotubes (Imperial College Press, London,                    96  G. E. Astrakharchik and M. D. Girardeau, Phys. Rev. B
+   1998).                                                                          83, 153303 (2011).
+69  R. Egger and A. O. Gogolin, Eur. Phys. J. B 3, 281 (1998).                  97  P. F. Loos, C. J. Ball,   and P. M. W. Gill, Phys. Chem.
+70  M. Bockrath, D. H. Cobden, J. Lu, A. G. Rinzler, R. E.                         Chem. Phys. 17, 3196 (2015).
+   Smalley, L. Balents,  and P. L. McEuen, Nature 397, 598                      98  F. W. J. Olver, D. W. Lozier, R. F. Boisvert,  and C. W.
+   (1999).                                                                         Clark, eds., NIST Handbook of Mathematical Functions
+71  H. Ishii, H. Kataura, H. Shiozawa, H. Yoshioka, H. Ot-                         (Cambridge University Press, New York, 2010).
+   subo, Y. Takayama, T. Miyahara, S. Suzuki, Y. Achiba,                        99  H. J. Schulz, Phys. Rev. Lett. 71, 1864 (1993).
+   M. Nakatake, T. Narimura, M. Higashiguchi, K. Shimada,                      100  M. M. Fogler, Phys. Rev. Lett. 94, 056405 (2005).
+   H. Namatame,  and M. Taniguchi, Nature 426, 540 (2003).                     101  M. M. Fogler and E. Pivovarov, Phys. Rev. B 72, 195344
+72  M. Shiraishi and M. Ata, Sol. State Commun. 127, 215                           (2005).
+   (2003).                                                                     102  A. Szabo and N. S. Ostlund, Modern quantum chemistry
+73  A. Schwartz, M. Dressel, G. Gr¨uner, V. Vescoli, L. Degiorgi,                  (McGraw-Hill, New York, 1989).
+   and T. Giamarchi, Phys. Rev. B 58, 1261 (1998).                             103  P. F. Loos and P. M. W. Gill, Phys. Rev. A 79, 062517
+74  V. Vescoli, F. Zwick, W. Henderson, L. Degiorgi, M. Grioni,                    (2009).
+   G. Gruner,  and L. K. Montgomery, Eur. Phys. J. B 13,                       104  We have used the rSB
+                                                                                                           s    values for n = 49 – 99 from Table I
+   503 (2000).                                                                     to obtain the values of a and b in Eq. (11).
+75  T. Lorenz, M. Hofmann, M. Gr¨uninger, A. Freimuth, G. S.                   105  J. Cioslowski, K. Strasburger,   and E. Matito, J. Chem.
+   Uhrig, M. Dumm,  and M. Dressel, Nature 418, 614 (2002).                        Phys. 136, 194112 (2012).
+76  M. Dressel, K. Petukhov, B. Salameh, P. Zornoza,   and                     106  J. A. Pople, P. M. W. Gill,   and B. G. Johnson, Chem.
+   T. Giamarchi, Phys. Rev. B 71, 075104 (2005).                                   Phys. Lett. 199, 557 (1992).
+77  T.  Ito,  A.  Chainani,  T.  Haruna,  K.  Kanai,  T.  Yokoya,              107  B. G. Johnson, P. M. W. Gill,  and J. A. Pople, J. Chem.
+   S. Shin,  and R. Kato, Phys. Rev. Lett. 95, 246402 (2005).                      Phys. 98, 5612 (1993).
+78  Z. Hu, M. Knupfer, M. Kielwein, U. K. Ro¨ler, M. S. Golden,                108  T.  Helgaker,  P.  Jørgensen,    and  J.  Olsen,  Molecular
+   J. Fink, F. M. F. de Groot, T. Ito, K. Oka,  and G. Kaindl,                     Electronic-Structure  Theory  (John Wiley & Sons,  Ltd.,
+   Eur. Phys. J. B 26, 449 (2002).                                                 2000).
+79  F. P. Milliken, C. P. Umbach,  and R. A. Webb, Sol. State                  109  E. A. Hylleraas, Z. Phys. 48, 469 (1928).
+   Commun. 97, 309 (1996).                                                     110  E. A. Hylleraas, Z. Phys. 54, 347 (1929).
+80  S. S. Mandal and J. K. Jain, Sol. State Commun. 118,                       111  E. A. Hylleraas, Z. Phys. 65, 209 (1930).
+   503 (2001).                                                                 112  E. A. Hylleraas, Adv. Quantum Chem. 1, 1 (1964).
+81  A. M. Chang, Rev. Mod. Phys. 75, 1449 (2003).                              113  P. F. Loos and P. M. W. Gill, J. Chem. Phys. 132, 234111
+
+82  A. R. Gon¨ı, A. Pinczuk, J. S. Weiner, J. M. Calleja, B. S.                    (2010).
+   Dennis, L. N. Pfeiﬀer,  and K. W. West, Phys. Rev. Lett.                    114  P. F. Loos and P. M. W. Gill, J. Chem. Phys. 131, 241101
+   67, 3298 (1991).                                                                (2009).
+83  O. M. Auslaender, A. Yacoby, R. dePicciotto, K. W. Bald-                   115  P.-F. Loos and P. M. W. Gill, Phys. Rev. Lett. 105, 113001
+   win, L. N. Pfeiﬀer,  and K. W. West, Phys. Rev. Lett. 84,                       (2010).
+   1764 (2000).                                                                116  P. F. Loos and P. M. W. Gill, Chem. Phys. Lett. 500, 1
+
+84  S. V. Zaitsev-Zotov, Y. A. Kumzerov, Y. A. Firsov,  and                        (2010).
+   P. Monceau, J. Phys.:  Condens. Matter 12, L303 (2000).                     117  C. J. Ball and P. M. W. Gill, Mol. Phys. 113, 1843 (2015).
+85  F. Liu, M. Bao, K. L. Wang, C. Li, B. Lei,  and C. Zhou,                   118  R. Merkle, A. Savin,  and H. Preuss, J. Chem. Phys. 97,
+   Appl. Phys. Lett. 86, 213101 (2005).                                            9216 (1992).
+86  H. Steinberg, O. M. Auslaender, A. Yacoby, J. Qian, G. A.                  119  A. Savin, “Recent developments and applications of mod-
+   Fiete,  Y. Tserkovnyak,  B. I. Halperin,  K. W. Baldwin,                        ern  density  functional  theory,”   (Elsevier,  Amsterdam,
+   L. N. Pfeiﬀer,  and K. W. West, Phys. Rev. B 73, 113307                         1996) p. 327.
+   (2006).                                                                     120  J. P. Perdew and M. Levy, Phys. Rev. B 56, 16021 (1997).
+                                                                               121  Y. K. Zhang and W. T. Yang, J. Chem. Phys. 109, 2604
+                                                                                   (1998).
+                                                                                                                                                    10
+
+
+122  T. Tsuneda and K. Hirao, J. Chem. Phys. 140, 18A513                      126  A. J. Cohen, P. Mori-Sanchez,  and W. Yang, Chem. Rev.
+    (2014).                                                                        112, 289 (2012).
+123  A. J. Cohen, P. Mori-Sanchez,  and W. Yang, Science 321,                 127  A. J. Cohen, P. Mori-Sanchez,   and W. Yang, J. Chem.
+    792 (2008).                                                                    Phys. 129, 121104 (2008).
+124  A. J. Cohen, P. Mori-S´anchez,  and W. Yang, Phys. Rev.                  128  H. M. James and A. S. Coolidge, J. Chem. Phys. 1, 825
+    B 77, 115123 (2008).                                                          (1933).
+125  P. Mori-S´anchez, A. J. Cohen,  and W. Yang, Phys. Rev.                  129  A. D. Becke, J. Chem. Phys. 140, 18A301 (2014).
+    Lett. 100, 146401 (2008).

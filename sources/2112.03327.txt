@@ -1,0 +1,1198 @@
+  SciPost Physics                                                                                       Submission
+
+
+  Noncoplanar magnetic orders and gapless chiral spin liquid on the
+                 kagome lattice with staggered scalar spin chirality
+
+       Fabrizio Oliviero1⋆, João Augusto Sobral2, Eric C. Andrade2 and Rodrigo G. Pereira1,3
+
+1 Departamento de Física Teórica e Experimental, Universidade Federal do Rio Grande do Norte,
+                                            59072-970 Natal, RN, Brazil
+2 Instituto de Física de São Carlos, Universidade de São Paulo, C.P. 369, 13560-970, São Carlos,
+                                                         SP, Brazil
+  3 International Institute of Physics, Universidade Federal do Rio Grande do Norte, 59078-400
+                                                    Natal, RN, Brazil
+                                          ⋆ fabrizio.oliviero.108@ufrn.edu.br
+
+                                                     August 1, 2022
+Abstract
+
+Chiral three-spin interactions can suppress long-range magnetic order and stabilize quan-
+tum spin liquid states in frustrated lattices. We study a spin-1/2 model on the kagome lattice
+involving a staggered three-spin interaction Jχ in addition to Heisenberg exchange couplings
+J1 on nearest-neighbor bonds and Jd across the diagonals of the hexagons. We explore the
+phase diagram using a combination of a classical approach, parton mean-ﬁeld theory, and
+variational Monte Carlo methods.  We obtain a variety of noncoplanar magnetic orders, in-
+cluding a phase that interpolates between cuboc-1 and cuboc-2 states.   In the regime of
+dominant Jχ, we ﬁnd a classically disordered region and argue that it may harbor a gapless
+chiral spin liquid with a spinon Fermi surface.  Our results show that the competition be-
+tween the staggered three-spin interaction and Heisenberg exchange interactions gives rise
+to unusual ground states of spin systems.
+
+
+Contents
+
+1   Introduction                                                                                                                      2
+
+2   Model and symmetries                                                                                   3
+
+3   Classical phase diagram                                                                                      4
+
+4   Parton mean-ﬁeld theory for gapless chiral spin liquid                                          7
+
+5   Variational Monte Carlo results                                                                           10
+
+6   Discussion                                                                                                                       13
+
+A   Classical ground state degeneracy near the chiral point                                       14
+
+B   Mean-ﬁeld decoupling of the three-spin interaction                                     16
+
+References                                                                                                                            17
+
+
+
+                                                              1
+  SciPost Physics                                                                                       Submission
+
+
+1 Introduction
+
+In quantum magnets, the combination of competing exchange interactions and geometric frustra-
+tion can lead to unconventional magnetic states [1]. One example is the emergence of noncopla-
+nar spin structures in the Heisenberg model on the kagome lattice with further-neighbor inter-
+actions [2].  Besides the spontaneous magnetization, noncoplanar phases are distinguished by a
+scalar spin chirality [3]. In the extreme case, quantum ﬂuctuations can melt the long-range mag-
+netic order, giving rise to quantum spin liquids (QSLs) [4–6    ]. In chiral spin liquids (CSLs) [7–13    ],
+the ground state preserves the spin-rotation symmetry of the Hamiltonian, but supports a ﬁnite
+scalar spin chirality if reﬂection and time reversal symmetries are spontaneously or explicitly bro-
+ken.
+    Chiral three-spin interactions provide a route to stabilizing CSL ground states [14–20     ]. Micro-
+scopically, this type of interaction arises in Mott insulators with a magnetic ﬂux through triangular
+plaquettes, and their ratio to exchange interactions can be enhanced in the vicinity of the Mott
+transition [14,21     ]. In principle, the regime of strong three-spin interactions could be reached by
+Floquet engineering with circularly polarized light [22–24     ]. On the kagome lattice, a model with
+dominant three-spin interactions driving a uniform scalar spin chirality harbors the Kalmeyer-
+Laughlin CSL [10,14     ], a gapped topological phase with anyonic excitations.  On the other hand,
+three-spin interactions that induce a staggered scalar spin chirality favor gapless CSLs [25–27     ],
+which are striking examples of non-Fermi liquids with Fermi surfaces of fractionalized excitations.
+    In this work we investigate a spin-1/2 model on the kagome lattice which includes staggered
+three-spin interaction Jχ as well as frustrated Heisenberg exchange interactions.  Speciﬁcally, we
+consider exchange couplings J1 on nearest-neighbor bonds and Jd on bonds across the diagonals
+of the hexagons.  Our motivation for studying this model is that an antiferromagnetic Jd  is the
+dominant interaction in the spin model for kapellasite [28–32     ], with ferromagnetic J1 as the next-
+leading interaction. In this case, the system is expected to develop a noncoplanar magnetic order
+known as the cuboc-2 state [32,33     ]. On the other hand, based on numerical results and analytical
+arguments, a gapless CSL with a line Fermi surface has been proposed as the ground state of the
+model with chiral interactions only [27].  An important question pertains to the stability of this
+CSL with respect to magnetic order.  Equivalently, from the perspective of the magnetic phases,
+one may ask how the chiral interaction destabilizes the cuboc order for a sufﬁciently large Jχ.
+Besides addressing the stability of the gapless CSL within our numerical methods, our goal is to
+investigate the magnetic phases that appear when the exchange couplings and the chiral three-spin
+interaction become of the same order.
+    We start by mapping out the classical phase diagram of the model.  Coming from the limit
+of dominant Jd> 0, we ﬁnd that varying J1 in the presence of a ﬁnite Jχ  leads to a continuous
+transition to a noncoplanar phase that smoothly interpolates between the cuboc-2 and cuboc-1
+states. This intermediate phase, which we call the AFMd phase, contains a variant of the octahe-
+dral state [2] as a special point at which the staggered spin chirality in the triangles of the kagome
+lattice is maximized.  In our case, we observe antiferromagnetic chains in the diagonals of the
+hexagons of the kagome lattice, instead of the ferromagnetic chains in the original octahedral
+state, but the positions of the Bragg peaks in the spin structure factor are the same. In the regime
+where Jχ dominates, we observe a classically disordered region, compatible with the appearance
+of a QSL phase. To test this idea, we work out a parton mean-ﬁeld theory [5,6   ] of a U(1) CSL with a
+line Fermi surface. In contrast with previous work which considered Majorana fermions [27], here
+we construct variational wave functions using a parton representation with Abrikosov fermions,
+
+
+
+                                                            2
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 1:  Schematic representation of the kagome model with Heisenberg exchange
+      interactions J1 and Jd  and chiral three-spin interaction Jχ.  The staggered chirality is
+      represented by the arrows inside the triangles. The reﬂection axesσ andσ′ are indicated
+      by blue solid lines.
+
+
+employing an ansatz classiﬁed in Ref. [9]. We compute the energy of the trial wave function using
+variational Monte Carlo (VMC) methods and compare it with the energy of competing classical
+states. In addition, we test the stability of the proposed CSL against order-inducing perturbations
+within the VMC approach. We ﬁnd that the gapless CSL persists in a sizeable region in the phase
+diagram around the pure-Jχ point studied in Ref. [27].
+    The paper is organized as follows. In section2, we present the              J1-Jd-Jχ model on the kagome
+lattice. In section3, we explore the classical phase diagram and ﬁnd novel ordered phases for both
+signs of Jd.  Section4is devoted to the parton mean-ﬁeld ansatz and the analysis of the spinon
+spectrum.  In section5, we show our VMC results and the phase diagram obtained by analyzing
+perturbations to the CSL variational wave function. We summarize our results in section6. Finally,
+appendixAhas some considerations about the nature of the classical degeneracy for the                  J1-Jd-Jχ
+model, whereas appendixBcontains some details of the derivation of the mean-ﬁeld Hamiltonian
+for the three-spin interaction.
+
+
+2 Model and symmetries
+
+We consider an SU(2)-symmetric spin-1/2 model on the kagome lattice described by the Hamil-
+tonian
+                                                     H = H0 + Hχ,                                                            (1)
+where
+                                     ∑
+                              H0 =        Ji jSi· Sj,                                                                                 (2)
+                                       i j∑                            ∑
+                              Hχ = Jχ          Si· Sj× Sk− Jχ               Si· Sj× Sk .                                (3)
+
+                                         i jk∈˝                       i jk∈ˇ
+
+
+
+                                                             3
+  SciPost Physics                                                                                       Submission
+
+
+
+The nonzero exchange couplings in H0 are Ji j  = J1 for nearest-neighbor bonds and Ji j  = Jd  for
+bonds across the diagonals of the hexagons, see Fig.1.  In Eq.  (3), the sites             i, j, k belong to an
+up-pointing (˝) or down-pointing (ˇ) triangle and are oriented counterclockwise.  The relative
+minus sign between the two terms in Eq.  (3) induces a staggered scalar spin chirality.  Without
+loss of generality, hereafter we set Jχ> 0.
+    Besides breaking time-reversal symmetry,  the chiral three-spin interaction lowers the point
+group symmetry of the Hamiltonian in comparison with the Heisenberg model on the kagome
+lattice.  The rotational symmetry around the centers of the hexagons is reduced from sixfold to
+threefold. In addition, we can deﬁne reﬂections about two independent axes, indicated byσ and
+σ′ in Fig.1. The staggered chirality pattern breaks the reﬂection symmetry generated by   σ′, but
+preservesσ.
+    Let us highlight two important limits of the model.  For Jd> 0 and Jd≫ Jχ,|J1|, the Hamil-
+tonian describes three sets of weakly coupled antiferromagnetic spin-1/2 chains rotated by 120◦
+with respect to each other [26,32     ]. The low-energy physics of critical spin-1/2 chains is described
+by the SU(2)1 Wess-Zumino-Witten (WZW) model [34].  However, the ﬁxed-point of decoupled
+spin chains, J1 = Jχ  = 0, is unstable against weak interchain couplings, and an arbitrarily small
+J1< 0 drives the system to the cuboc-2 phase [32].  In the limit Jd = J1 = 0 and Jχ> 0, there is
+compelling numerical evidence [25,27     ] that the ground state corresponds to a gapless CSL with a
+line Fermi surface protected by reﬂection symmetryσ [9]. A signature of this gapless CSL is that
+spin correlations decay with distance r as a power law∼ r−2 in the directions perpendicular to
+the Fermi surface lines [26].
+
+
+3 Classical phase diagram
+
+To study the ordered phases for the model in Eq.  (1), we start from the classical limit, and treat
+the spins as classical vectors of size S. Our main goal is to identify novel phases stabilized by the
+chiral interaction Jχ. Because the chiral term contains a three-spin interaction, we cannot employ
+the usual Luttinger-Tisza method [35]. Instead, we numerically minimize Eq. (1) using a gradient
+descent algorithm.  Given a spin Si, we anti-align it with respect to the gradient of the Hamilto-, with the step size 0≤γ≤ 1 and∇iH =∂ H/∂ Si [36].
+nian:  Sm+1i       = (1−γ)Smi −γ∇iH Smi
+We consider Ncf∈ [100, 200] distinct initial random spin conﬁgurations, and we sweep over the
+lattice locally minimizing each spin.  We stop the algorithm when the overall change in the spin
+conﬁguration after the m-th iteration is smaller than a given tolerance, which we typically set
+to 10−10.  Our ground state is given by the spin conﬁguration with the lowest energy in the ﬁ-
+nal set.  This procedure is realized on a kagome lattice with periodic boundary conditions and
+system size N  = 3× L× L (see Sec.4for further details of the direct and reciprocal lattices).
+Speciﬁcally, we consider L∈ [6, 20] to investigate possible ordered phases with distinct magnetic
+unit cells.  For a given classical ground state spin conﬁguration, we compute its Fourier trans-
+form Sk = N−1/2∑j e−ik·rjSj, where rj is the position of site  j and k is a wave vector.  The static
+spin structure factor is given by S (k) = Sk· S−k =|Sk|2.  The order parameter is then given by
+m2 = S (Q)/N, where Q is the ordering wave vector, corresponding to the location of the Bragg
+peaks in S (k).                                                            , we ﬁnd the ground state spin con-
+    Our procedure works as follows. For a ﬁxed set J1, Jd, Jχ
+ﬁguration and its structure factor for a given system size N.  We vary the parameters identifying
+phase transitions by sudden changes in S (k) and peaks in−∂ 2E0/∂ J21,d, where E0 is the classical
+
+
+                                                           4
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 2:  Classical phase diagram for the model in Eq.  (1) on the kagome lattice with
+      Jχ  = 1 setting the energy scale.  We have ﬁve semiclassical ordered states:  cuboc-2,
+      AFMd, FM (ferromagnetic), FM-stripe, and FMd. Black dashed lines indicate ﬁrst-order
+      phase transitions.  The solid line between the cuboc-2 and the AFMd phases indicates
+      a continuous transition.  A classically disordered region, in red, is present around the
+      point J1 = Jd = 0.
+
+
+ground state energy. We repeat this procedure for different system sizes to accommodate commen-
+surate spiral orders.  Figure2shows the classical phase diagram obtained within this formalism.
+In addition to the previously reported cuboc-2 [Fig.3(a)       ] and FM phases [Fig.3(c)       ] [2,37   ], we
+ﬁnd three other magnetically ordered phases: AFMd [Fig.3(b)       ], FM-stripe [Fig.3(d)       ], and FMd
+[Fig.3(e)       ].  These three phases display a net nonzero staggered chirality on the corner-sharing
+triangles of the kagome lattice, indicating that they are stabilized by Jχ. We encounter no incom-
+mensurate spiral orders, but uncover the existence of an extended classically disordered region
+for dominant Jχ, where no sign of magnetic order is detected, Fig.3(f).
+    The AFMd state, Fig.3(b), is characterized by three antiferromagnetic spin chains running
+along the diagonals of the hexagons in the kagome lattice, with the relative orientation among
+the chains controlled by J1 and Jχ. For ﬁxed Jχ, the AFMd phase interpolates between the cuboc-1
+and cuboc-2 phases as we vary J1, Fig.4. Because these three phases display the same magnetic
+unit cell,  by varying  J1  we smoothly modify the relative intensity of the Bragg peaks,  leading
+to a continuous phase transition as the peaks corresponding to one of the cuboc phases vanish.
+For J1  = 0, all Bragg peaks have the same intensity.  This point corresponds to a variant of the
+octahedral state [2],  for which the classical scalar staggered spin chirality is maximized.   The
+continuous evolution of the AFMd phase in real space can be found in Ref. [38].
+    A large and negative J1 favors the FM state with fully polarized spins, Fig.3(c). As we reduce
+the absolute value of J1, a new phase appears, the FM-stripe, Fig.3(d).  In this state, ferromag-
+netic spin chains appear along a single diagonal in the hexagons, with the spins in the other two
+diagonals displaying a small angle between them.  Importantly, this phase possesses a ﬁnite spin
+
+                                                             5
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 3: Classical spin conﬁgurations (left) and corresponding structure factor (right)
+      for the phases in Fig.2with         Jχ  = 1.  The magnetic unit cell is marked by the blue
+      shaded region.  (a) cuboc-2; (b) AFMd (J1 =−0.05, Jd  = 0.3); (c) FM; (d) FM-stripe
+      (J1 =−0.13, Jd =−0.16); (e) FMd (J1 =−0.02, Jd =−0.3); (f) classically disordered
+      region. The color scale on the right is arbitrary. All snapshots show a small portion of a
+      L = 12 lattice. The inner (outer) hexagon in the structure factor represents the original
+      (extended) Brillouin Zone of the kagome lattice. In addition, the darker (lighter) the dot,
+      the stronger (weaker) the relative intensity of the Bragg peaks located at this position.
+      The FM-stripe is stabilized in one of three equivalent conﬁgurations distinguished by a
+      2π/3 rotation. The state shown in (f) is only one of the many possible states inside the
+      disordered region.
+
+
+chirality in the triangles, indicating an energetic trade-off between J1 and Jχ. By symmetry, there
+are two other equivalent spin conﬁgurations, with the ferromagnetic chains running along one of
+the other two diagonals. As in the AFMd case, the relative intensity of the Bragg peaks varies with
+J1.
+    If one starts from the limit J1 = 0, a negative Jd favors ferromagnetic chains along the diag-
+onals of the hexagons.  This gives rise to the FMd phase, Fig.3(e), in analogy to the AFMd.  The
+magnetic unit cell, however, contains 48 spins as opposed to the 12 spins in the AFMd, and the
+relative intensity of the Bragg peaks also depends on J1. We ﬁnd that the transitions between the
+FM and FM-stripe and FM-stripe and FMd are discontinuous. We leave a more detailed character-
+ization of the magnetically ordered phases for future work.
+    Finally, we address the classically disordered region. In all its extent, the static spin structure
+factor shows neither Bragg peaks nor sharp features, and its weight is distributed over the entire
+Brillouin zone,  Fig.3(f).   A classically disordered region is tied to the presence of massively
+degenerate states and usually occurs at isolated points in the phase diagram, for instance at the
+boundaries between two ordered phases.   Its extended nature in the present problem may be
+traced back to the frustrating nature of the kagome lattice. In fact, the classical model at the pure
+chiral point with J1 = Jd = 0 is known to have an extensive ground state degeneracy which is not
+completely lifted by J1⁄= 0 [39].  We elaborate on this point in appendixA. Although quantum
+
+
+                                                            6
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 4: Order parameter squared (normalized with respect to its value in the cuboc-2
+      state) as a function of J1, indicating the continuous transition between the cuboc-2 and
+      AFMd phases for Jχ = 1 and Jd = 0.2. This is true for all Jd> 0 where the cuboc phases
+      are stable. The red (light-blue) curve shows the normalized Bragg peak intensity at the
+      cuboc-2(1) ordering wave vectors. At the point J1 = 0, an octahedral state maximizing
+      the staggered chirality emerges. The phase transition to the cuboc-1 is slower and takes
+      place in the vicinity of J1 = 1 (not shown). Inset: structure factor for the cuboc-1 phase.
+
+
+ﬂuctuations may lift the massive degeneracy via the order-by-disorder mechanism [39–42     ], the
+presence of an extended classically disordered region in the regime Jχ≫|J1|,|Jd| is a promising
+sign that a CSL might be stable for S = 1/2, as indicated by numerical results for the pure chiral
+model [27].
+
+
+4 Parton mean-ﬁeld theory for gapless chiral spin liquid
+
+As discussed in Sec.3, the classical phase diagram features a disordered region that may support
+a QSL ground state for S = 1/2. To describe this state, we employ a parton construction in which
+we fractionalize the spin operator into fermionic spinons, also called Abrikosov fermions [6,43   ].
+    Our choice of fermionic spinons is motivated by the suggestion of a gapless CSL for the model
+with staggered scalar spin chirality [25–27     ]. The projective symmetry group classiﬁcation of U(1)
+chiral spin liquids with fermionic partons on the kagome lattice can be found in Ref. [9].  In the
+following, we focus on a speciﬁc ansatz that is compatible with all symmetries of the Hamilto-
+nian and reproduces a line Fermi surface in the spinon spectrum, as expected for the model with
+J1 = Jd = 0.  This choice can be justiﬁed a posteriori since we will show that it generates a com-
+petitive variational wave function, whose energy is lower than that of the magnetically ordered
+states. Since in the following we restrict the number of mean-ﬁeld parameters and do not explore
+all possible Ansätze, we cannot rule out the possibility of a better ansatz which yields an even
+lower energy.
+    We introduce charge-neutral spin-1/2 fermions  fiα, withα  =↑,↓, which satisfy the algebra
+
+
+
+
+
+                                                           7
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 5:  (a) Mean-ﬁeld ansatz on the kagome lattice.  Sites are labeled by the corre-
+      sponding sublattice index s∈{1, 2, 3}, see Eq. (9). The arrows on the solid lines indicate
+      the bond direction in whichξi j = iξ1. Likewise,ξi j = iξd in the direction indicated by
+      the arrow on the dashed line.  The red arrow represents the nearest-neighbor vector
+      δ1/2. (b) Three-dimensional plot of the spinon dispersion forκd/κ1 = 1.2. (c) Density
+      plot of the dispersion relations for the lower bandϵ1(k) (left) and the middle bandϵ2(k)
+      (right). The dashed lines represent the spinon Fermi surface for the middle band.
+
+
+{fiα, f †jβ} =δi jδαβ,{fiα, f jβ} = 0. The spin operator at site i is written as
+
+                                                         ∑
+                                               Sai  = 12      f †iα(σa)αβ fiβ,                                                    (4)
+                                                         αβ
+
+whereσa are Pauli matrices. Following the standard parton mean-ﬁeld decoupling of the Heisen-
+berg interactions in Eq. (1)    [43] , we obtain
+                                           ∑    Ji j                        ∑    Ji jξi j2 ,                                (5)
+                               HMF0    =−        2   ξji f †iα f jα + h.c. +       2
+                                           α,i j                               i j
+
+withξi j  = ∑α〈f †iα f jα〉 a mean-ﬁeld parameter that speciﬁes the QSL ansatz.   This description
+leads to a U(1) gauge redundancy [44].  In order to recover physical states, we must impose the
+single-occupancy constraint locally
+                                            ∑           ∑
+                                                niα =        f †iα fiα = 1, ∀ i.                                                (6)
+                                             α           α
+
+The three-spin interaction in Eq. (2) can also be decoupled into fermion bilinears using the same
+mean-ﬁeld parameters [45].  For instance, the contribution from the up-pointing triangles takes
+the form (see appendixB)
+                                                   ∑     ∑   −ξikξk jξji +ξk jξji f †
+                             HMFχ      =    3iJχ16                                       iα fkα
+                                                  i jk∈˝  α
+                                                                                         
+                                           +ξikξk j f †jα fiα +ξjiξik f †kα f jα− h.c.     .                                    (7)
+
+    On the kagome lattice, we denote by fsα(R) the annihilation operator for a fermion with spin
+α on sublattice s∈{1, 2, 3} of the unit cell at position R.  As our ansatz, we consider a U(1) CSL
+given by a staggered ﬂux phase classiﬁed as No.  11 in Table IX of Ref. [9], where we set the
+second-neighbor exchange coupling J2  = 0.  The unit cell is deﬁned as an up-pointing triangle,
+
+                                                              8
+  SciPost Physics                                                                                       Submission
+
+
+
+see Fig.5(a).  The lattice vectors are        δ1 = (1, 0),δ2 = (−1/2,p3/2), and δ3 = (−1/2,−p3/2).
+Using translational invariance, we introduce the notation
+                                                      ∑
+f †
+                                       ξ(s, s′;v) =         sα(R + v)fs′α(R).                                            (8)
+                                                       α
+The mean-ﬁeld amplitudes are taken as imaginary numbers,
+
+                                   ξ(s + 1, s;0) =−ξ(s + 1, s;−δs−1) = iξ1,                                       (9)
+                                       ξ(s, s;δs) =−iξd,                                                                    (10)
+
+so thatξ(s, s′;v) =ξ∗(s′, s;−v) with s+3≡ s. Hereξ1 andξd are real order parameters. The gauge
+ﬂux Φ∆ through an up-pointing triangle is deﬁned byξ(3, 2;0)ξ(2, 1;0)ξ(1, 3;0) =−ξ31 =|ξ1|3 eiΦ∆.
+Thus, Φ∆ =−π2 sgn(ξ1).  The three-spin interaction with Jχ> 0 selects negative chirality on up-
+pointing triangles, which corresponds toξ1> 0.  We can also characterize the ansatz by the ﬂux
+through a trapezoid with the longer base along a Jd bond, see Fig.5(a). We obtain zero ﬂux if   ξ1
+andξd have the same sign andπ ﬂux otherwise.
+    We can diagonalize the mean-ﬁeld Hamiltonian by taking the Fourier transform of the fermion
+operators:                                         v√
+                                                       3  ∑
+                                        fsα(R) =       N      eik·(R+as) fsα(k),                                           (11)
+                                                           k
+where a1 = 0, a2 = δ3/2 and a3 =−δ2/2 are the relative positions within the unit cell and N is
+the total number of sites. The mean-ﬁeld Hamiltonian takes the form
+                                    ∑   ∑                                          d            1
+                       HMF    =              ψ†kαH(k)ψkα + NJ1ξ21 + NJdξ22      + NJχξ32     ,                     (12)
+                                     α    k
+
+with the spinorψkα = (f1α(k), f2α(k), f3α(k))T. The Bloch Hamiltonian H(k) is given by
+                                         κd sin(k1)  κ1 sin(k3/2) κ1 sin(k2/2)              
+
+                        H(k) =−         κ1 sin(k3/2)  κd sin(k2)  κ1 sin(k1/2)               ,                        (13)
+                                         κ1 sin(k2/2) κ1 sin(k1/2)  κd sin(k3)
+
+where ki = k·δi and we deﬁne the effective hopping amplitudesκ1 =  38 Jχξ21−J1ξ1 andκd = Jdξd.
+For Jχ> 0 and J1< 0, we haveκ1> 0. For Jd> 0, the sign ofκd depends onξd, which is related
+to the gauge ﬂux on trapezoids.  Diagonalizing H(k), we obtain the dispersion relationsϵλ(k),
+whereλ = 1, 2, 3 is a band index. Due to particle-hole symmetry,ϵλ(k) =−ϵ4−λ(−k), the chemical
+potential must be set toµ = 0 to satisfy the half-ﬁlling condition∑α〈f †iα fiα〉 = 1. The mean-ﬁeld
+ground state|ΨMF〉 is identiﬁed with a Fermi sea in which all negative-energy single-particle states
+are occupied.
+    Figure5(b) shows the spectrum for    κ1> 0 andκd/κ1 = 1.2, which is representative of the
+parameter regime 0<κd< 2κ1.  In this case, the lower and upper bands exhibit a Dirac cone at
+the Γ  point of the Brillouin zone. The middle band shows gapless lines along the Γ -M directions,
+see Fig.5(c).  The Fermi surface lines are robust against variations of the ratio   κd/κ1 and their
+location is ﬁxed by the reﬂection symmetryσ.  However, as we increaseκd/κ1, the energy gap
+for the lower and upper bands at the K and K′ points decreases.  Precisely at the critical value
+κd/κ1 = 2, these bands cross the Fermi level with a quadratic dispersion at the K and K′ points, as
+represented in Fig.6. The crossing of the Fermi level and subsequent formation of Fermi pockets
+
+                                                            9
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 6:  Spinon dispersion for the lower and upper bands,ϵ1(k) andϵ3(k), along the
+      Γ -K direction, for different values of the ratioκd/κ1.   Forκd/κ1 < 2, the bands are
+      gapped at the K and K′ points. At the critical valueκd/κ1 = 2, the bands cross the Fermi
+      level at the K and K′ points, forming Fermi pockets forκd/κ1> 2.
+
+
+around K and K′ forκd/κ1> 2 signals a nesting instability [46] of our CSL at largeκd. We have
+also looked at the spectrum forκd< 0.  In this case, a possible instability of the CSL is indicated
+by a ﬂattening of the middle band aroundκd/κ1  =−1.  For either sign ofκd, the instabilities
+at large|κd| can be associated with the regime of dominant Jd interaction, where we expect the
+gapless CSL to be replaced by the ordered phases discussed in Sec.3. This analysis shows that the
+range of mean-ﬁeld parameters where we may consider a CSL wave function must be restricted
+to−1<κd/κ1< 2.
+
+
+5 Variational Monte Carlo results
+
+With the CSL ansatz at hand, we can construct a free fermion wave function that is invariant under
+the symmetries of the system once the single-site occupancy, Eq.  (6), is enforced.  However, the
+ansatz tells us nothing about the energy of these wave functions.  To obtain reliable energy esti-
+mates, we carry out a variational analysis based on the projection of the mean-ﬁeld wave function
+in the region−1<κd/κ1< 2.  Speciﬁcally, we enforce the constraint in Eq.  (6) considering a
+Gutzwiller projection                                  ∏ ni↑− ni↓2 .                                                    (14)
+                                                ˆPG =
+                                                         i
+    To compare the energy of our CSL state to that of the ordered states discussed in Sec.2, we
+rewrite Eq. (12) as                              ∑                    ∑
+                                        ˜HMF =        κi j f †iα f jα + h Mi· Si.                                          (15)
+                                                 α,i j                  i
+Besides the oriented hopping structure encoded inκi j, as discussed in Sec.4, we include a Zeeman
+term. Here h controls the strength of the Zeeman coupling, and Mi is a classical spin conﬁguration
+corresponding to one of the ordered states in Fig.2.  It sufﬁces to consider         h≥ 0.  The vector Mi
+effectively acts as a staggered magnetic ﬁeld and magnetic order can be induced on top of the
+CSL state if h⁄= 0 variationally [47,48     ].  In this situation, the spinon spectrum is gapped and
+we interpret the resulting state as adiabatically connected to a conventional magnetically ordered
+one.
+    We performed VMC simulations [49] and measured the ground state energy,  E  =〈Ψ|H|Ψ〉,
+with H given in Eq. (1) and
+                                                    |Ψ〉 =  ˆPG|˜ΨMF〉.                                                         (16)
+
+
+                                                            10
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 7:  Variational energy E  =〈Ψ|H|Ψ〉 as a function ofκd  for h = 0 obtained via
+      VMC. We calculate the expectation values of all three terms in Eq. (1): chiral term (black
+      curve), Heisenberg J1 (green curve) and Jd  (purple curve) terms.  For comparison, we
+      show the exact ground state energy of the antiferromagnetic Heisenberg chain (orange
+      line).  The vertical dashed lines indicate the region of stability for the CSL ansatz as
+      discussed in Sec.4.  We considered          L = 12 and error bars are smaller than the symbol
+      markers.
+
+
+Here,|˜ΨMF〉 is the ground state of Eq. (15) at half-ﬁlling, with the Gutzwiller projector       ˆPG given
+by Eq. (14). In general, including local correlations in our variational wave function – for instance
+adding Jastrow factors or optimizing the classical angles – will reduce the energy of the ordered
+states further. We refrain to do so here to limit the number of variational parameters and to explore
+in detail the phase diagram.  Even with this simpliﬁcation, we have a ﬂexible ansatz containing
+energetically competitive magnetic states in addition to the CSL.
+    In the VMC simulations, we randomly place each spinon spin ﬂavor on N/2 sites of our lattice.
+Our VMC moves consist of exchanging a random pair of sites of distinct spin ﬂavors. The exchanges
+are accepted or rejected according to the Metropolis-Hastings algorithm [50]. The probability of
+each conﬁguration is proportional to the square of the wave function. A number N of exchanges
+attempts deﬁne a VMC sweep.  After Nwarm∼ 104 sweeps for thermalization, we calculate our
+observables considering further Nmeas∼ 104 sweeps. We takeκd and h as our variational param-
+eters, settingκ1 = 1 as an inconsequential energy scale. Besides the state discussed in Sec.4, we
+also considered an ansatz withπ/2-ﬂux on the trapezoids. This extra case corresponds to ansatz
+No. 9 in Table IX of Ref. [9]. In contrast with the state discussed in Sec.4, ansatz No. 9 allows for
+a more general shape of the Fermi surface. We ﬁnd its energy not to be competitive and we refrain
+from discussing it further. We consider periodic boundary conditions for H and work with systems
+sizes up to L = 14.  To mitigate ﬁnite-size effects, we implement mixed boundary conditions for
+˜HMF [51,52     ].  Speciﬁcally, we consider periodic boundary conditions along the δ1 direction and
+antiperiodic boundary conditions in the δ2 direction.
+    The VMC result for the CSL limit (h = 0) is shown in Fig.7as a function of   κd. For large|κd|,
+our ansatz recovers the energy of the antiferromagnetic Heisenberg chain in the limit Jd≫ Jχ,|J1|
+[53]. As we discussed in Sec.2, we expect the CSL to be unstable in this limit. Inside the stability
+range of the CSL ansatz,−1<κd< 2, we observe that the minimum value of the energy occurs
+
+
+
+                                                           11
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 8:  Finite-size scaling for the magnetic order parameter as a function of 1/L for
+      J1 =−0.01, Jχ = 1, and several values of Jd. Inset: Extrapolation of m2 to the thermo-
+      dynamic limit.  m2 = (>)0 corresponds to the CSL (AFMd) phase.  The colored region
+      indicates the numerical uncertainty in the location of the phase transition.
+
+
+forκd≈−0.1. The energy, per spin, of the CSL state is then given by
+
+                               ECSL/N =−0.392 (1) J1− 0.015 (1) Jd− 0.131 (1) Jχ,                                   (17)
+
+in the limit Jχ≫|Jd|,|J1|.  An alternative competitive ansatz for the CSL comes from a parton
+construction in terms of Majorana fermions [25]. We ﬁnd that the energy of this state is the same
+as the one in Eq. (17) as long as one does not include a BCS-like       p-wave pairing in|˜ΨMF〉. For the
+sake of simplicity, we did not pursue this possibility.
+    We are now in position to explore the stability of the CSL with respect to the magnetically
+ordered phases present in Fig.2. In our variational language, we say that a given ordered state is
+selected if the energy is minimized for h⁄= 0. To complement the characterization of the ordered
+phases, we compute the square of the sublattice magnetization m
+
+                                                m2 =    lim|i−j|→∞〈Si· Sj〉.                                                    (18)
+
+This observable estimates the spin-spin correlation at the maximum distance for two spins belong-
+ing to the same magnetic sublattice and gives the square of the staggered magnetization. We then
+have m = 0 in the CSL and m> 0 in the corresponding magnetically ordered phase. In Fig.8we
+show the phase transition between the CSL and the AFMd phase as we vary Jd  for J1 =−0.01.
+The ﬁnite size-scaling allows us to estimate the transition taking place at Jd  = 0.08(2), showing
+that the CSL is stable around the classically disordered region.  Notice that in the ordered phase
+we have m< S due to the quantum ﬂuctuations captured by our variational calculation.
+    In practice, we construct our phase diagram mainly considering a ﬁxed system size (L = 12)
+due to the complex nature of the ordered phases present. Since the classical spin conﬁgurations of
+the AFMd, FMd and FM-stripe phases depend on J1, but not on Jd, we compare the energy of the
+different phases by ﬁxing J1 and varying Jd in the VMC simulation. For a given J1, we then extract
+
+
+                                                            12
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 9:  Phase diagram of the model in Eq.  (1) on the kagome lattice obtained via
+      VMC for Jχ = 1 and S = 1/2. We focus on the region around the chiral spin liquid (CSL)
+      phase. The classical representation of the magnetically ordered phases is shown in Fig.
+      3.
+
+
+the classical spin conﬁguration Mi.  These spins act as a rigid staggered ﬁeld on top of the spin-
+liquid phase. The sole variational parameter is h. The resulting phase diagram for S = 1/2, in the
+vicinity of the CSL, is displayed in Fig.9. The error bars in Fig.9come mainly from the presence
+of magnetization plateaus, due to ﬁnite size effects, which hamper a precise determination of the
+phase boundaries. Overall, the CSL is expanded with respect to the classically disordered region,
+towards both the AFMd and FM-stripe phases, strongly suggesting the selection of a CSL by a
+dominant Jχ.
+    The position of the transition between the magnetically ordered phases is also altered. Quan-
+tum ﬂuctuations reduce the width of the FM-stripe phase with respect to the FMd phase, in the
+vicinity of the CSL where|Jd|>|J1|.  The FMd phase has three coupled FM chains along the di-
+agonal of the hexagons [Fig.3(e)       ], as opposed to a single FM chain in the FM-stripe [Fig.3(d)       ],
+which could explain its relative stability despite the larger magnetic unit cell.
+
+
+6 Discussion
+
+We investigated the rich phase diagram that stems from the competition between staggered three-
+spin interactions and frustrated Heisenberg interactions on the extended kagome lattice.  In the
+regime of dominant three-spin interactions, our results support the existence of the gapless chiral
+spin liquid phase identiﬁed in Refs. [25,27     ].  The classically disordered region that we observed
+in this regime is consistent with the analysis of trial wave functions by variational Monte Carlo,
+which shows that the chiral spin liquid state has lower energy and is stable against order-inducing
+
+
+                                                            13
+ SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 10:  (a) Example of a three-color triaxial state.  The directions A, B, and C form
+      an orthogonal basis.  (b) Variant of the octahedral phase with AFM chains along the
+      diagonals of the hexagons.  The axis are illustrative and not unique.  The unit cell is
+      represented by the parallelograms.
+
+
+perturbations.
+    Increasing the strength of the Heisenberg interactions, we found several noncoplanar mag-
+netic states beyond the previously reported cuboc phases.   The AFMd and FMd phases can be
+pictured as coupled spin chains with Néel or ferromagnetic order, respectively, running along the
+diagonals of the hexagons in the kagome lattice. The angle between the magnetization in differ-
+ent sets of crossing chains varies continuously with the nearest-neighbor exchange coupling, and
+the cuboc-1, cuboc-2, and octahedral states can be viewed as particular limits of the AFMd phase.
+We found a continuous transition from the AFMd phase to the cuboc-2 phase which is manifested
+in the relative intensity of Bragg peaks in the spin structure factor.  This continuous transition is
+reminiscent of the transition from canted antiferromagnetism to the fully polarized state driven
+by an external magnetic ﬁeld [54], but here it is driven by a compromise between the frustrating
+exchange couplings and the three-spin interaction. In addition, we identiﬁed an FM-stripe phase
+at intermediate couplings. This phase breaks the C3 lattice rotational symmetry as the spins select
+one out of the three diagonals of the hexagons to form ferromagnetically ordered spin chains.
+    As an extension of this work, it would be interesting to further characterize the novel magnetic
+phases, in particular by investigating the effects of thermal and quantum ﬂuctuations [39].  An-
+other important question pertains to the nature of the quantum phase transitions from the gapless
+chiral spin liquid to the magnetically ordered phases.  For the topological chiral spin liquid with
+uniform scalar spin chirality, numerical evidence indicates that exotic continuous transitions may
+take place as a result of quantum melting of the noncoplanar order [18].  In contrast, transitions
+from the gapless chiral spin liquid with staggered spin chirality remain largely unexplored.
+
+
+A Classical ground state degeneracy near the chiral point
+
+In section3we encountered an extended disordered region in the classical model with dominant
+three-spin interactions. Generically, a classically disordered phase can be connected to classically
+degenerate states and often appears at the boundaries between two ordered phases. Its extended
+nature in the present problem may be traced back to the frustrated geometry of the kagome lattice
+combined with the effects of the three-spin interaction.
+    The extensive degeneracy of the classical J1-Jχ  model was discussed in Ref. [39] for J1> 0
+
+
+                                                          14
+  SciPost Physics                                                                                       Submission
+
+
+
+and both uniform and staggered chirality.  Let us take the pure chiral model, J1 = Jd = 0, as our
+reference point.  The energy of the staggered chiral interaction is minimized imposing that the
+spins in the up (down) triangles form a right (left)-handed orthogonal basis. An important subset
+of theses states are the triaxial states [39], shown in Fig.10(a), in which each spin is collinear
+with one of three directions represented by three colors.  Triaxial states in the pure chiral model
+have an extensive degeneracy which scales as 2N/6  and is associated with local Z2  degrees of
+freedom. The latter is reminiscent of the degeneracy of coplanar states for the antiferromagnetic
+Heisenberg model on the kagome lattice [55].  In the presence of nonzero J1, the triaxial states
+can be generalized by considering three directions which are no longer orthogonal.   In terms
+of the angleθ  that the spins form with the space diagonal, the energy for a single triangle is
+E(θ) =  34[J1S2(1 + 3 cos 2θ)−p3JχS3 sinθ sin 2θ].  For J1< 0, the angleθ0 that minimizes the
+energy decreases with|J1| until we reach the critical value J1c =−S/p3. For J1< J1c, we obtain
+θ0 = 0, corresponding to the ferromagnetic state.  On the other hand, for J1> J1c  the classical
+ground state remains massively degenerate because one can construct a subextensive set of states
+which are degenerate with a given three-color state, as explained in Ref. [39].
+    The construction of classically degenerate ground states for the J1-Jχ  model does not hold
+once we add the exchange coupling Jd. In fact, starting from the pure chiral point, a small Jd> 0
+has an immediate impact:  it selects triaxial states with AFM chains along the diagonals of the
+hexagons, shown in Fig.10(b).  This state minimizes both the           Jχ  and Jd  terms.  As a result, the
+extensive ground state degeneracy is lifted at ﬁrst order in Jd> 0 and we enter the AFMd phase,
+see Fig.2. The situation for         Jd< 0 is distinct because FM chains running along the diagonals of the
+hexagons are incompatible with triaxial states. Within the set of triaxial states, those in which spins
+across the diagonals point in perpendicular directions, as in Fig.10(a), have lower energy than the
+AFMd state in Fig.10(b). However, the criterion of triaxial states with orthogonal spins across the
+diagonals still leaves an extensive residual degeneracy due to the Z2 degrees of freedom. On the
+other hand, in the states obtained by the gradient descent minimization algorithm for small Jd< 0,
+such as the one illustrated in Fig.3(f), the spins within the same unit cell remain approximately
+orthogonal to each other, but the directions of the axes vary in an apparently disordered fashion
+between different unit cells.  Thus, they are not obviously related to triaxial states.  While we
+have not been able to identify the local transformations that may connect these ground states, our
+numerical results strongly suggest that a massive classical ground state degeneracy persists in the
+regime of small J1 and Jd< 0 up to some critical values beyond which the system enters the FMd
+or FM-stripe ordered phases.
+    We can make this argument more quantitative by calculating the classical ground-state energy
+per site.  In Fig.11we show the energy for the AFMd, FMd, FM-stripe, and triaxial states—the
+latter for the pure chiral point—comparing them with the energy of the gradient descent mini-
+mization algorithm.  In accordance with our qualitative analysis, for Jd > 0 the AFMd order is
+immediately selected out of the set of triaxial states.  For Jd< 0, on the other hand, the ground
+state energy remains close to the energy of the triaxial state, and the FMd state is reached only
+at Jd≈−0.15.  Moreover, the energy difference between the FMd and FM-stripe phases is rather
+small in this region.  In the interval−0.15 ≲ Jd< 0, the structure factor displays no Bragg peaks
+and we interpret this disordered region as partially inheriting the extensive ground state degen-
+eracy of the triaxial state.
+
+
+
+
+
+
+                                                           15
+  SciPost Physics                                                                                       Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 11: Ground state energy per site for the classically ordered phases: FMd, AFMd
+      and FM-stripe for J1≈−0.02 and Jχ  = 1.  The energy of the triaxial state corresponds
+      to minimizing the chiral term. The energy coming from the gradient descent (GD) min-
+      imization, Sec.3, is also shown for comparison. Same color code as in Fig.2.
+
+B Mean-ﬁeld decoupling of the three-spin interaction
+
+Using the parton representation in Eq.  (4), we rewrite the three-spin interaction on a single up-
+pointing triangle as
+
+         Hi jk    =    JχSi· (Sj× Sk)
+
+                 =    Jχ8εabc(σa)α1β1(σb)α2β2(σc)α3β3 f †iα1 fiβ1 f †jα2 f jβ2 f †kα3 fkβ3
+                                                                                                                    
+                 =    iJχ4    f †i↑ fi↑ f †j↑ f j↓ f †k↓ fk↑− f †i↑ fi↑ f †j↓ f j↑ f †k↑ fk↓ + (cyclic perm. i jk) + (↑↔↓)
+                                                                                                                    
+                 =    iJχ4    f †i↑ fk↑ f †k↓ f j↓ f †j↑ fi↑− f †i↑ f j↑ f †j↓ fk↓ f †k↑ fi↑ + (cyclic perm. i jk) + (↑↔↓).   (19)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                              16
+  SciPost Physics                                                                                       Submission
+
+
+
+There are in total 12 terms in the last line of Eq. (19). In the mean-ﬁeld approximation, we take
+f †i↑ f j↑ =  12ξi j + ˆδi j,↑, where ˆδi j,↑ is the ﬂuctuation. Thus,
+                           ξik             ξk j              ξji
+       Hi jk    =    iJχ4      2   + ˆδik,↑      2   + ˆδk j,↓     2   + ˆδji,↑
+                        ξi j             ξjk              ξki             
+                     −     2   + ˆδi j,↑     2   + ˆδjk,↓      2   + ˆδki,↑   + (cyclic perm. i jk) + (↑↔↓)
+
+                          
+               ≈    iJχ16  −ξikξk jξji +ξk jξji f †i↑ fk↑ +ξikξk j f †j↑ fi↑ +ξjiξik f †k↓ f j↓ +ξkiξjkξi j
+                                                                                                                  
+                     −ξjkξi j f †k↑ f j↑−ξkiξjk f †i↑ f j↑−ξi jξki f †j↓ fk↓ + (cyclic perm. i jk) + (↑↔↓)
+                            ∑                                                                                   
+               =    3iJχ16        −ξikξk jξji +ξk jξji f †iα fkα +ξikξk j f †jα fiα +ξjiξik f †kα f jα− h.c.       .    (20)
+                             α
+If i jk are oriented counterclockwise as in Fig.5, we substitute   ξik =ξk j =ξji =−iξ1 and obtain
+
+
+                                        1            1 ∑                                          
+                        Hi jk = 3Jχξ34 − 3iJχξ216            f †iα fkα + f †jα fiα + f †kα f jα− h.c..                      (21)
+                                                        α
+We also have to take into account the down-pointing triangles, which contribute with hopping
+outside the unit cell. To count the energy per site, we note that each site belongs to two triangles
+and the energy of each triangle has to be divided by three sites.  At the end, the total mean-ﬁeld
+Hamiltonian has the form given in Eqs. (12) and (13).
+
+
+Acknowledgements
+
+The authors are thankful to Vitor Dantas for helpful discussions.
+
+Author contributions    F.O. and J.A.S. contributed equally to this work.
+
+Funding information    We acknowledge funding by Brazilian agencies FAPESP (E.C.A.) and CNPq
+(F.O., E.C.A., R.G.P.).  J.A.S. acknowledges funding by CAPES - Finance Code 001, via Grant No.
+88887.474253/2020-00.   Research  at  IIP-UFRN  is  supported  by  Brazilian  ministries  MEC  and
+MCTI. This work was also supported by a grant from Associação Instituto Internacional de Física
+(R.G.P.).
+
+
+References
+
+ [1]  O. A. Starykh, Unusual ordered phases of highly frustrated magnets: a review, Rep. Prog. Phys.
+       78(5), 052502 (2015), doi:10.1088      /0034-4885/78/5/052502.
+
+ [2]  L.  Messio,   C.  Lhuillier  and  G.  Misguich,      Lattice  symmetries  and  regular  magnetic
+       orders   in   classical   frustrated   antiferromagnets,       Phys.   Rev.   B  83,   184401   (2011),
+       doi:10.1103      /PhysRevB.83.184401.
+
+
+                                                             17
+  SciPost Physics                                                                                       Submission
+
+
+
+ [3]  C.  D.  Batista,  S.-Z.  Lin,  S.  Hayami  and  Y.  Kamiya,    Frustration  and  chiral  orderings  in
+       correlated electron systems,   Rep. Prog. Phys. 79(8),  084504 (2016),   doi:10.1088      /0034-
+       4885/79/8/084504.
+
+ [4]  L.  Balents,      Spin  liquids  in  frustrated  magnets,      Nature  464(7286),   199  (2010),
+       doi:10.1038      /nature08917.
+
+ [5]  L. Savary and L. Balents,  Quantum spin liquids:  A review,  Rep. Prog. Phys. 80(1), 016502
+       (2017), doi:10.1088      /0034-4885/80/1/016502.
+
+ [6]  Y. Zhou, K. Kanoda and T.-K. Ng,  Quantum spin liquid states,  Rev. Mod. Phys. 89, 025003
+       (2017), doi:10.1103      /RevModPhys.89.025003.
+
+ [7]  X. G. Wen, F. Wilczek and A. Zee,  Chiral spin states and superconductivity,  Phys. Rev. B 39,
+       11413 (1989), doi:10.1103      /PhysRevB.39.11413.
+
+ [8]  G.    Baskaran,           Novel    local    symmetries    and    chiral-symmetry-broken    phases    in
+       S=1/2   triangular-lattice   Heisenberg   model,         Phys.   Rev.   Lett.   63,    2524   (1989),
+       doi:10.1103      /PhysRevLett.63.2524.
+
+ [9]  S. Bieri, C. Lhuillier and L. Messio,   Projective symmetry group classiﬁcation of chiral spin
+       liquids, Phys. Rev. B 93, 094437 (2016), doi:10.1103      /PhysRevB.93.094437.
+
+[10]  V. Kalmeyer and R. B. Laughlin,   Equivalence of the resonating-valence-bond and fractional
+       quantum Hall states, Phys. Rev. Lett. 59, 2095 (1987), doi:10.1103      /PhysRevLett.59.2095.
+
+[11]  Y.-C.   He,    D.   N.   Sheng   and   Y.   Chen,          Chiral   Spin   Liquid   in   a   Frustrated
+       Anisotropic   Kagome   Heisenberg   Model,         Phys.   Rev.   Lett.   112,    137202   (2014),
+       doi:10.1103      /PhysRevLett.112.137202.
+
+[12]  S.-S. Gong, W. Zhu and D. N. Sheng, Emergent Chiral Spin Liquid: Fractional Quantum Hall
+       Effect in a Kagome Heisenberg Model, Sci. Rep. 4(1), 6317 (2014), doi:10.1038      /srep06317.
+
+[13]  A. Szasz, J. Motruk, M. P. Zaletel and J. E. Moore, Chiral Spin Liquid Phase of the Triangular
+       Lattice Hubbard Model:  A Density Matrix Renormalization Group Study,   Phys. Rev. X 10,
+       021042 (2020), doi:10.1103      /PhysRevX.10.021042.
+
+[14]  B. Bauer, L. Cincio, B. P. Keller, M. Dolﬁ, G. Vidal, S. Trebst and A. W. W. Ludwig,  Chiral
+       spin liquid and emergent anyons in a Kagome lattice Mott insulator,  Nat. Comm. 5(1), 5137
+       (2014), doi:10.1038      /ncomms6137.
+
+[15]  W.-J. Hu, W. Zhu, Y. Zhang, S. Gong, F. Becca and D. N. Sheng, Variational monte carlo study
+       of a chiral spin liquid in the extended heisenberg model on the kagome lattice, Phys. Rev. B 91,
+       041124 (2015), doi:10.1103      /PhysRevB.91.041124.
+
+[16]  W.-J.  Hu,  S.-S.  Gong  and  D.  N.  Sheng,   Variational  Monte  Carlo  study  of  chiral  spin  liq-
+       uid in quantum antiferromagnet on the triangular lattice,  Phys. Rev. B 94, 075131 (2016),
+       doi:10.1103      /PhysRevB.94.075131.
+
+[17]  A.  Wietek  and  A.  M.  Läuchli,     Chiral  spin  liquid  and  quantum  criticality  in  extended
+       s   =    12  heisenberg  models  on  the  triangular  lattice,     Phys.  Rev.  B  95,  035141  (2017),
+       doi:10.1103      /PhysRevB.95.035141.
+
+                                                            18
+  SciPost Physics                                                                                       Submission
+
+
+
+[18]  C.  Hickey,  L.  Cincio,  Z.  Papi´c  and  A.  Paramekanti,     Emergence  of  chiral  spin  liquids
+       via  quantum  melting  of  noncoplanar  magnetic  orders,    Phys.  Rev.  B  96,  115115  (2017),
+       doi:10.1103      /PhysRevB.96.115115.
+
+[19]  S. N. Saadatmand and I. P. McCulloch,  Detection and characterization of symmetry-broken
+       long-range orders in the spin- 12 triangular Heisenberg model, Phys. Rev. B 96, 075117 (2017),
+       doi:10.1103      /PhysRevB.96.075117.
+
+[20]  G. Ferraz, F. B. Ramos, R. Egger and R. G. Pereira, Spin Chain Network Construction of Chiral
+       Spin Liquids, Phys. Rev. Lett. 123, 137202 (2019), doi:10.1103      /PhysRevLett.123.137202.
+
+[21]  D. Sen and R. Chitra, Large-U limit of a Hubbard model in a magnetic ﬁeld: Chiral spin inter-
+       actions and paramagnetism, Phys. Rev. B 51, 1922 (1995), doi:10.1103      /PhysRevB.51.1922.
+
+[22]  S. Kitamura, T. Oka and H. Aoki, Probing and controlling spin chirality in Mott insulators by cir-
+       cularly polarized laser, Phys. Rev. B 96, 014406 (2017), doi:10.1103      /PhysRevB.96.014406.
+
+[23]  M. Claassen, H.-C. Jiang, B. Moritz and T. P. Devereaux,  Dynamical time-reversal symmetry
+       breaking and photo-induced chiral spin liquids in frustrated Mott insulators,  Nature Commu-
+       nications 8(1), 1192 (2017), doi:10.1038      /s41467-017-00876-y.
+
+[24]  V. L. Quito and R. Flint,   Floquet Engineering Correlated Materials with Unpolarized Light,
+       Phys. Rev. Lett. 126, 177201 (2021), doi:10.1103      /PhysRevLett.126.177201.
+
+[25]  B.   Bauer,   B.   P.   Keller,   M.   Dolﬁ,   S.   Trebst   and   A.   W.   W.   Ludwig,       Gapped   and
+       gapless   spin   liquid   phases   on   the   kagome   lattice   from   chiral   three-spin   interactions,
+       doi:10.48550      /ARXIV.1303.6963(2013).
+
+[26]  R. G. Pereira and S. Bieri, Gapless chiral spin liquid from coupled chains on the kagome lattice,
+       SciPost Phys. 4, 004 (2018), doi:10.21468      /SciPostPhys.4.1.004.
+
+[27]  B. Bauer, B. P. Keller, S. Trebst and A. W. W. Ludwig,  Symmetry-protected non-Fermi liquids,
+       kagome spin liquids, and the chiral Kondo lattice model,   Phys. Rev. B 99, 035155 (2019),
+       doi:10.1103      /PhysRevB.99.035155.
+
+[28]  B.  Bernu,   C.  Lhuillier,   E.  Kermarrec,   F.  Bert,   P.  Mendels,   R.  H.  Colman  and  A.  S.
+       Wills,      Exchange  energies  of  kapellasite  from  high-temperature  series  analysis  of  the
+       kagome  lattice   J1 −  J2 −  Jd-heisenberg  model,       Phys.  Rev.  B  87,   155107  (2013),
+       doi:10.1103      /PhysRevB.87.155107.
+
+[29]  B. Fåk, E. Kermarrec, L. Messio, B. Bernu, C. Lhuillier, F. Bert, P. Mendels, B. Koteswararao,
+       F.  Bouquet,  J.  Ollivier,  A.  D.  Hillier,  A.  Amato  et  al.,     Kapellasite:   A  Kagome  Quan-
+       tum  Spin  Liquid  with  Competing  Interactions,     Phys.  Rev.  Lett.  109,  037208  (2012),
+       doi:10.1103      /PhysRevLett.109.037208.
+
+[30]  E. Kermarrec,  A. Zorko,  F. Bert,  R. H. Colman,  B. Koteswararao,  F. Bouquet,  P. Bonville,
+       A. Hillier, A. Amato, J. van Tol, A. Ozarowski, A. S. Wills et al.,  Spin dynamics and disorder
+       effects in the S =  12 kagome Heisenberg spin-liquid phase of kapellasite, Phys. Rev. B 90, 205103
+       (2014), doi:10.1103      /PhysRevB.90.205103.
+
+
+
+
+                                                             19
+  SciPost Physics                                                                                       Submission
+
+
+
+[31]  Y. Iqbal, H. O. Jeschke, J. Reuther, R. Valentí, I. I. Mazin, M. Greiter and R. Thomale,  Para-
+       magnetism in the kagome compounds (Zn, Mg, Cd)cu3(OH)6cl2,  Phys. Rev. B 92, 220404(R)
+       (2015), doi:10.1103      /PhysRevB.92.220404.
+
+[32]  S.-S. Gong, W. Zhu, K. Yang, O. A. Starykh, D. N. Sheng and L. Balents, Emergent quasi-one-
+       dimensionality in a kagome magnet:  A simple route to complexity,  Phys. Rev. B 94, 035154
+       (2016), doi:10.1103      /PhysRevB.94.035154.
+
+[33]  J.-C.  Domenge,   P.  Sindzingre,   C.  Lhuillier  and  L.  Pierre,      Twelve  sublattice  ordered
+       phase  in  the  J1− J2  model  on  the  kagomé  lattice,     Phys.  Rev.  B  72,  024433  (2005),
+       doi:10.1103      /PhysRevB.72.024433.
+
+[34]  A. Gogolin, A. Nersesyan and A. Tsvelik, Bosonization and Strongly Correlated Systems, Cam-
+       bridge University Press, ISBN 9780521617192 (2004).
+
+[35]  J. M. Luttinger and L. Tisza,   Theory of Dipole Interaction in Crystals,   Phys. Rev. 70, 954
+       (1946), doi:10.1103      /PhysRev.70.954.
+
+[36]  P. Mehta, M. Bukov, C.-H. Wang, A. G. Day, C. Richardson, C. K. Fisher and D. J. Schwab,
+       A high-bias, low-variance introduction to Machine Learning for physicists,  Phys. Rep. 810, 1
+       (2019), doi:https:      //doi.org/10.1016/j.physrep.2019.03.001.
+
+[37]  K. Mondal and C. Kadolkar,  Regular magnetic orders in triangular and kagome lattices,  J.
+       Phys.: Condens. Matter 33(50), 505801 (2021), doi:10.1088      /1361-648x/ac27d9.
+
+[38]  See Supplemental Material athttps:   //github.com/joaosds/suppl_noncoplanarfor a visual-
+       ization of the order parameter of the classical phases for ﬁxed Jχ  = 1, Jd> 0 and varying
+       J1.
+
+[39]  J. Pitts, F. L. Buessen, R. Moessner, S. Trebst and K. Shtengel,  Order by disorder in classical
+       kagome antiferromagnets with chiral interactions, doi:10.48550      /ARXIV.2110.11427(2021).
+
+[40]  J. Villain, R. Bidaux, J.-P. Carton and R. Conte, Order as an effect of disorder, J. Phys. France
+       41(11), 1263 (1980).
+
+[41]  E. Shender,  Antiferromagnetic garnets with ﬂuctuationally interacting sublattices,  Sov. Phys.
+       JETP 56, 178 (1982).
+
+[42]  C. L. Henley, Ordering due to disorder in a frustrated vector antiferromagnet, Phys. Rev. Lett.
+       62, 2056 (1989), doi:10.1103      /PhysRevLett.62.2056.
+
+[43]  X. G. Wen,  Quantum Field Theory of Many-body Systems:  From the Origin of Sound to an
+       Origin of Light and Electrons, Oxford University Press (2004).
+
+[44]  I. Afﬂeck, Z. Zou, T. Hsu and P. W. Anderson,  SU(2) gauge symmetry of the large-U limit of
+       the Hubbard model, Phys. Rev. B 38, 745 (1988), doi:10.1103      /PhysRevB.38.745.
+
+[45]  F. J. Burnell and C. Nayak, SU(2) slave fermion solution of the Kitaev honeycomb lattice model,
+       Phys. Rev. B 84, 125125 (2011), doi:10.1103      /PhysRevB.84.125125.
+
+[46]  W.   G.   F.   Krüger   and   L.   Janssen,       Nesting   instability   of   gapless   U(1)   spin   liquids
+       with  spinon  Fermi  pockets  in  two  dimensions,      Phys.  Rev.  B  104,   165133  (2021),
+       doi:10.1103      /PhysRevB.104.165133.
+
+                                                           20
+  SciPost Physics                                                                                       Submission
+
+
+
+[47]  J. Iaconis, C. Liu, G. B. Halász and L. Balents,  Spin Liquid versus Spin Orbit Coupling on the
+       Triangular Lattice, SciPost Phys. 4, 003 (2018), doi:10.21468      /SciPostPhys.4.1.003.
+
+[48]  Y. Iqbal, F. Ferrari, A. Chauhan, A. Parola, D. Poilblanc and F. Becca,   Gutzwiller projected
+       states for the J1− J2 Heisenberg model on the Kagome lattice: Achievements and pitfalls, Phys.
+       Rev. B 104, 144406 (2021), doi:10.1103      /PhysRevB.104.144406.
+
+[49]  C.   Gros,        Physics   of   projected   wavefunctions,        Ann.   Phys.   189(1),   53   (1989),
+       doi:https:      //doi.org/10.1016/0003-4916(89)90077-8.
+
+[50]  M. Newman and G. Barkema,  Monte Carlo Methods in Statistical Physics,  Clarendon Press,
+       ISBN 9780198517962 (1999).
+
+[51]  Y.  Ran,  M.  Hermele,  P.  A.  Lee  and  X.-G.  Wen,     Projected-Wave-Function  Study  of  the
+       Spin-1/2  Heisenberg  Model  on  the  Kagomé  Lattice,    Phys.  Rev.  Lett.  98,  117205  (2007),
+       doi:10.1103      /PhysRevLett.98.117205.
+
+[52]  M. Hermele, Y. Ran, P. A. Lee and X.-G. Wen,  Properties of an algebraic spin liquid on the
+       kagome lattice, Phys. Rev. B 77, 224413 (2008).
+
+[53]  F. Gebhard and D. Vollhardt,  Correlation functions for Hubbard-type models:  The exact re-
+       sults for the Gutzwiller wave function in one dimension,   Phys. Rev. Lett. 59, 1472 (1987),
+       doi:10.1103      /PhysRevLett.59.1472.
+
+[54]  L. Janssen and M. Vojta,  Heisenberg–Kitaev physics in magnetic ﬁelds,  J. Phys.:  Condens.
+       Matter 31(42), 423002 (2019), doi:10.1088      /1361-648x/ab283e.
+
+[55]  A. B. Harris, C. Kallin and A. J. Berlinsky, Possible néel orderings of the kagomé antiferromag-
+       net, Phys. Rev. B 45, 2899 (1992), doi:10.1103      /PhysRevB.45.2899.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                            21

@@ -1,0 +1,1505 @@
+   Solving Schr¨odinger Equation Using Tensor Neural
+                                                   Network∗
+
+        Yangfei Liao†,  Zhongshuo Lin‡,   Jianghao Liu§,   Qingyuan Sun¶,
+             Yifan Wang‖,  Teng Wu∗∗,   Hehu Xie††  and   Mingfeng He‡‡
+
+
+
+
+                                                      Abstract
+            In this paper, we introduce a novel approach to solve the many-body Schr¨odinger
+       equation by the tensor neural network.  Based on the tensor product structure, we
+       can  do  the  direct  numerical  integration  by  using  fixed  quadrature  points  for  the
+       functions constructed by the tensor neural network within tolerable computational
+       complexity.  Especially,  we design several types of efficient numerical methods to
+       treat the variable-coupled Coulomb potentials with high accuracy.  The correspond-
+       ing machine learning method is built for solving many-body Schr¨odinger equation.
+       Some numerical examples are provided to validate the accuracy and efficiency of
+       the proposed algorithms.
+
+   ∗This  work  was  supported  by  the  National  Key  Research  and  Development  Program  of  China
+(2023YFB3309104),  National  Natural  Science  Foundations  of  China  (NSFC  1233000214),  National
+Key Laboratory of Computational Physics (No.  6142A05230501), Beijing Natural Science Foundation
+(Z200003), National Center for Mathematics and Interdisciplinary Science, CAS.
+   †LSEC,  NCMIS,  Institute  of  Computational  Mathematics,  Academy  of  Mathematics  and  Systems
+Science,  Chinese  Academy  of  Sciences,  Beijing  100190,  China,  and  School  of  Mathematical  Sciences,
+University of Chinese Academy of Sciences, Beijing 100049, China (liaoyangfei@lsec.cc.ac.cn).
+   ‡LSEC,  NCMIS,  Institute  of  Computational  Mathematics,  Academy  of  Mathematics  and  Systems
+Science,  Chinese  Academy  of  Sciences,  Beijing  100190,  China,  and  School  of  Mathematical  Sciences,
+University of Chinese Academy of Sciences, Beijing 100049, China (linzhongshuo@lsec.cc.ac.cn).
+   §Zhiyuan College, Department of Mathematics and Applied Mathematics, Shanghai Jiao Tong Uni-
+versity, Shanghai 201100, China (jh-liu@sjtu.edu.cn).
+   ¶Zhiyuan College, Department of Mathematics and Applied Mathematics, Shanghai Jiao Tong Uni-
+versity, Shanghai 201100, China (1025757709@sjtu.edu.cn).
+   ‖School    of    Mathematical    Sciences,    Peking    University,    Beijing    100871,    China    (wangyi-
+fan1994@pku.edu.cn).
+  ∗∗Zhiyuan College, Department of Mathematics and Applied Mathematics, Shanghai Jiao Tong Uni-
+versity, Shanghai 201100, China (sdwt2022sjtu@sjtu.edu.cn).
+  ††LSEC,  NCMIS,  Institute  of  Computational  Mathematics,  Academy  of  Mathematics  and  Systems
+Science,  Chinese  Academy  of  Sciences,  Beijing  100190,  China,  and  School  of  Mathematical  Sciences,
+University of Chinese Academy of Sciences, Beijing 100049, China (hhxie@lsec.cc.ac.cn).
+  ‡‡Zhiyuan College, Department of Mathematics and Applied Mathematics, Shanghai Jiao Tong Uni-
+versity,  Shanghai  201100,  China  (18666263369@sjtu.edu.cn).   All  contributions  by  this  author  involve
+conducting numerical tests for the interpolation method.
+
+                                                           1
+           Keywords.  Tensor neural network, direct numerical integration, fixed quadra-
+       ture  points,  many-body  Schr¨odinger  equation,  TNN  interpolation,  discrete  TNN
+       expansion.
+           AMS subject classifications.  65N25, 65L15, 65B99, 68T07
+
+1    Introduction
+
+The Schr¨odinger equation is the most fundamental problem in quantum mechanics, which
+is named after Erwin Schr¨odinger, who won the Nobel Prize along with Paul Dirac in
+1933 for their contributions to quantum physics. Schr¨odinger equation describes the wave
+function of a quantum mechanical system, which gives probabilistic information about
+the location of a particle and other observable quantities such as its momentum, energy
+[5].  The physical system, and different values for observable quantities can be obtained
+by applying the corresponding operators to the wave functions.
+    Under the Born-Oppenheimer approximation [3], the system of    N  electrons and M
+ions is described by the following Hamiltonian
+
+                N∑         N∑    N∑       1         M∑   N∑      ZI          M∑    M∑       ZIZJ
+    ˆH = −12       ∆i +               |ri − rj| −            |ri − RI| +                |RI − RJ|,   (1.1)
+
+               i=1         i=1 j=i+1                I=1  i=1                I=1  J=I+1
+
+where  r  =  (r1,··· , rN)  and  R  =  (R1,··· , RM)  denote  the  coordinates  of  electrons
+and ions, respectively, ZI  is the nuclear charge for the I-th ion.  Since the Hamiltonian
+(1.1)  is  spin-independent,  the  wave  function  can  be  written  as  the  time-independent
+form Ψ(r, R).  For easy description and understanding, we concentrate on computing the
+electronic structure of the ground state of the system with the Hamiltonian
+
+                              N∑          N∑   N∑       1          M∑   N∑      ZI
+                  ˆH = −12        ∆i +              |ri − rj| −             |ri − RI|.                     (1.2)
+
+                             i=1         i=1 j=i+1                I=1  i=1
+
+Then the wave function can be denoted by Ψ(r).  And the ground state of the system can
+be acquired directly by minimizing the following energy functional
+
+                                          E[Ψ] = ⟨Ψ| ˆH|Ψ⟩⟨Ψ|Ψ⟩  ,                                                  (1.3)
+
+which will be called the Schr¨odinger equation in this paper.
+    Unfortunately, there are two main difficulties in solving Schr¨odinger equation (1.3).
+The first difficulty is that (1.3) is a high-dimensional optimization problem and the di-
+mension of the wave function Ψ(r) is 3N.  Both the number of grids meshed from the r
+space and the computational complexity of direct quadrature scheme grow exponentially
+in N.  This crisis which is known as the curse of dimensionality (CoD) [2] leads to that
+(1.3) is almost impossible solved by traditional numerical methods.  The second difficulty
+is that the Pauli exclusion principle must be imposed on the wave function [21]. Based on
+
+                                                       2
+Pauli exclusion principle, the wave function should satisfy the anti-symmetry property,
+i.e., the following equality holds for 1 ≤ i ̸= j ≤ N
+
+                                            ⟨TijΨ|Ψ⟩
+                                             ⟨Ψ|Ψ⟩   = −1,                                                   (1.4)
+where Tij denotes the exchange operator for different position of electrons
+
+   TijΨ(r1,··· , ri,··· , rj,··· , rN) = Ψ(r1,··· , rj,··· , ri,··· , rN),    1 ≤ i, j ≤ N.   (1.5)
+
+Such coercive conditions restrict the selection of the trial function set and always generate
+extra computational work.
+    To overcome the first difficulty, the good performances of the artificial neural network
+(NN) solving high-dimensional partial differential equations (PDEs) had received a lot
+of  attentions  [6, 7, 10, 25].   These  type  of  methods  provides  a  possible  way  to  solve
+many useful high-dimensional PDEs from physics, chemistry, biology, engineers and so
+on [4,11,25].  Naturally, many fully-connected NN (FNN) based methods are applied
+to  solve  Schr¨odinger  equation  by  approximating  wave  function  via  FNN  architecture.
+Among these applications,  due to the universal approximation property [13,14],  FNN
+can always provide a sufficient trial function set of wave function within the tolerable
+number of parameters. But neither the high-dimensional FNN itself nor the corresponding
+energy integration of FNN is easy to implement direct quadrature scheme.  Therefore,
+Monte-Carlo method is always adopted to do these high-dimensional integration.  Monte-
+Carlo  method  is  an  inspiring  idea  to  bypass  the  CoD  and  can  be  naturally  combined
+with stochastic gradient descent method [7], but in exchange for the extra uncertainty
+in the whole algorithm process.  For the bottleneck task such as solving the Schr¨odinger
+equation, some necessary sampling methods need to be considered [11].
+    To overcome the second difficulty, Slater determinant structure [29] is the most widely
+used way to ensure the anti-symmetry property. There are many methodologies developed
+based on this structure such as Hartree-Fock (HF) based methods [26,24]. Recently, there
+are lots of attempts that combine the Slater determinant with the artificial neural network
+[11,12,23].  In these studies, the NN is constructed with a Slater determinant-like part
+which ensure the all elements in trial function set satisfy the anti-symmetry property.
+This  extra  part  will  generate  additional  number  of  nodes  of  the  NN,  and  give  rise  to
+computational complexity in the forward and backward propagation.
+    In this paper, the main idea that finding a way out of the two difficulties mentioned
+above  is  using  a  type  of  tensor  neural  network  (TNN)  to  build  the  trial  function  set.
+Under TNN architecture, the high-precision direct quadrature rule, like tensor product
+Gauss quadrature rule, can be preformed in each terms of (1.3) instead of using Monte-
+Carlo method.  In our previous work [33], we introduce the TNN architecture, prove the
+universal approximation property and show that the computational work for the integra-
+tion of the functions built by TNN is only polynomial scale of the dimension. This means
+that TNN can be another idea to bypass the CoD and has the potential to work in solving
+high-dimensional PDE such as many-body Schr¨odinger equation.  The most important
+
+                                                       3
+property of TNN is that the corresponding high-dimensional functions can be easily in-
+tegrated  with  high  accuracy  and  high  efficiency.   Then,  the  deduced  machine  learning
+method can achieve high accuracy in solving high-dimensional problems.  The reason is
+that the integration of TNN functions can be separated into one-dimensional integration
+which can be computed by classical quadrature schemes with high accuracy. The TNN has
+been used to solve 20,000 dimensional Schr¨odinger equation with coupled quantum har-
+monic oscillator potential function [15],  high-dimensional Fokker-Planck equations [32]
+and  high-dimensional  time-dependent  problems  [17].   Since  the  high  accuracy  of  high-
+dimensional  integration  of  TNN  functions,  in  this  paper,  the  anti-symmetry  property
+is ensured by adding penalty terms, which are the inner product of the wave functions
+before  and  after  exchanging  electron  positions,  to  the  loss  function.   Since  ˆH  is  spin-
+independent, for simplicity, we assume that the first N↑ electrons are of spin-up and the
+remaining N↓ = N − N↑ electrons are of spin-down [9].  Since the aim here is to compute
+the ground state of the system, we can assume N↑ = ⌈N2 ⌉, where ⌈k⌉ the smallest integer
+not less than k.  Then we modify the objective function as follows
+
+                                     N↑∑   N↑∑                     N↓∑  N↓∑
+           O[Ψ] = ⟨Ψ| ˆH|Ψ⟩⟨Ψ|Ψ⟩   +           λ↑ij ⟨TijΨ|Ψ⟩⟨Ψ|Ψ⟩   +        λ↓ij ⟨TijΨ|Ψ⟩⟨Ψ|Ψ⟩  ,             (1.6)
+                                     i=1 j=i+1                    i=1  j=i+1
+
+where λ↑ij  and λ↓ij  are the Lagrange multipliers corresponding to spin-up and spin-down
+electrons, respectively.
+    As preliminary tests, we show that our TNN-based method is able to solve the ground
+state electronic structure of atomic system without the pre-information of the reference
+energy and any information of atomic or molecular orbital.   Furthermore,  the method
+here gives a potential to compute the ground state for the molecules without any pre-
+information.  The method in this paper provides a possible way for solving large scale
+many-body Schr¨odinger equations directly with high accuracy.
+    An outline of the paper goes as follows.  In Section2, we introduce the TNN archi-
+tecture.  The numerical integration method for the functions built by TNN is designed
+in Section3.  Section4is devoted to proposing the TNN-based machine learning method
+for computing the ground state of many-body Schr¨odinger equation. In Section5, several
+types of efficient numerical methods are built for computing the loss function by designing
+TNN interpolations or discrete TNN expansion for Coulomb potentials.  Some numerical
+examples are provided in Section6to show the validity and accuracy of the proposed
+numerical  methods  for  computing  the  electronic  structure  and  molecular  structure  of
+diatomic molecules.  Some concluding remarks are given in the last section.
+
+2    Tensor neural network architecture
+
+TNN structure, its approximation property and the computational complexity of related
+integration have been detailedly discussed in [33]. In order to express clearly and facilitate
+
+
+                                                      4
+the construction of the TNN method for solving Schr¨odinger equation, in this section, we
+will also elaborate on some important definitions and properties.
+    The  TNN  is  constructed  with  d  subnetworks  and  each  subnetwork  is  a  continuous
+mapping from a bounded closed set Ωi ⊂ R to Rp, which can be expressed as:
+
+          ϕi(xi; ϑi) = (ϕi,1(xi; ϑi), ϕi,2(xi; ϑi),··· , ϕi,p(xi; ϑi))T,    i = 1,··· , d,           (2.1)
+
+where each xi denotes the one-dimensional input, θi denotes the parameters of the i-th
+subnetwork,  typically  the  weights  and  biases.   In  this  paper,  the  FNN  architecture  is
+chosen for building the subnetworks.
+    After building all subnetworks, we combine the output layers of each subnetwork to
+construct TNN architecture by the following mapping from Rd to R
+
+                       p∑                                                     p∑   d∏
+        Ψ(x; ϑ) =         ϕ1,j(x1; ϑ1)ϕ2,j(x2; ϑ2)··· ϕd,j(xd; ϑd) =                  ϕi,j(xi; ϑi),         (2.2)
+                      j=1                                                    j=1  i=1
+
+where x  =  (x1,··· , xd) ∈  Ω1 × ··· × Ωd,  and ϑ  = {ϑ1,··· , ϑd} denotes  the  set of  all
+trainable parameters.  In this paper, we simply assume Ω = Ω1 × ··· × Ωd.  This setting
+of the calculation domain is reasonable for many high-dimensional physical problems.
+    In order to improve the numerical stability,  we normalize each ϕi,j(xi) and use the
+following normalized TNN structure:
+
+                                 p∑                                          p∑     d∏
+            Ψ(x; c, ϑ)   =          cjˆϕ1,j(x1; ϑ1)··· ˆϕd,j(xd; ϑd) =          cj     ˆϕi,j(xi; ϑi),        (2.3)
+
+                                j=1                                        j=1     i=1
+
+where each cj  is a scaling parameter which describes the length of each rank-one func-
+tion,  c  = {cj}pj=1  is a set of trainable parameters, {c, ϑ}  = {c, ϑ1,··· , ϑd} denotes all
+parameters  of  the  whole  architecture.   For  i  =  1,··· , d, j  =  1,··· , p, ˆϕi,j(xi; ϑi)  is  a
+L2-normalized function as follows:
+
+                                  ˆϕi,j(xi; ϑi) =       ϕi,j(xi; ϑi)
+                                                   ∥ϕi,j(xi; ϑi)∥L2(Ωi).
+
+For simplicity of notation,  ϕi,j(xi; ϑi) denotes the normalized function in the following
+parts.
+    Since the isomorphism relation between  L2(Ω1 × ··· × Ωd) and the tensor product
+space  L2(Ω1) ⊗ ··· ⊗ L2(Ωd)  [27],  the  process  of  approximating  the  function      f(x)  ∈
+L2(Ω1 × ··· × Ωd) with the TNN defined by (2.2) is actually to search an approximation
+f(x) in the space L2(Ω1) ⊗ ··· ⊗ L2(Ωd) with the rank being not greater than p.  Due
+to the low-rank structure, we will find that the polynomial mapping acting on the TNN
+and  its  derivatives  can  be  integrated  on  the  tensor-product  domain  with  small  scale
+computational  work.   In  order  to  show  the  validity  of  solving  PDEs  by  the  TNN,  we
+introduce the following approximation result to the functions of the space L2(Ω1×···×Ωd)
+in the sense of Hm(Ω)-norm.  For more information, please check [33].
+
+                                                        5
+Figure 1: Architecture of TNN. Black arrows mean linear transformation (or affine trans-
+formation).  Each ending node of blue arrows is obtained by taking the scalar multiplica-
+tion of all starting nodes of blue arrows that end in this ending node.  The finall output
+of TNN is derived from summation of all starting nodes of red arrows.
+
+Theorem  2.1.  [33]  Assume  that  each      Ωi  is  a  bounded  closed  interval  in R  for  i  =
+1,··· , d, Ω = Ω1 × ··· × Ωd,  and the function f(x) ∈ Hm(Ω).  Then for any tolerance
+ε > 0, there exist a positive integer p and the corresponding TNN defined by (2.2) such
+that the following approximation property holds
+
+                                      ∥f(x) − Ψ(x; ϑ)∥Hm(Ω) < ε.                                        (2.4)
+
+    For the Schr¨odinger equation, it is enough to consider the case m = 1 in this paper.
+
+3    Quadrature scheme for TNN
+
+For easily understanding the way we’re dealing with the integration of the kinetic energy
+and the Coulomb potential energy in the Schr¨odinger equation, in this section, we intro-
+duce the method to compute the numerical integration for polynomial composite function
+
+
+                                                      6
+of TNN and its derivatives.  We will find that each integration in Section4can fits this
+scheme naturally.  The reader may refer to [33] for more details.
+    We will show that the application of TNN can bring a significant reduction of the
+computational complexity for the related numerical integration.  For the description, we
+introduce the following sets of multiple indices
+                                {                              ⏐⏐⏐ |β| :=  d∑          }
+                      B   :=      β = (β1,··· , βd) ∈ Nd0                     βi ≤ m     ,                    (3.1)
+                                {                          ⏐⏐⏐ |α| := ∑i=1         }
+                      A   :=      α = (αβ)β∈B ∈ N|B|0                     αβ ≤ k     ,                        (3.2)
+                                                                      β∈B
+where N0  denotes  the  set  of  all  the  non-negative  integers,  m  and  k  are  two  positive
+integers, |B| and |A| denote the cardinal numbers of B  and A,  respectively.  Here,  we
+only focus on the high-dimensional cases where m ≪ d and k ≪ d.  Simple calculation
+leads to the following equations
+
+                                m∑  (j + d − 1)                    k∑ (j + |B| − 1)
+                       |B| =               j        ,    |A| =                j         .
+                               j=0                               j=0
+
+It is easy to know that the scales of magnitudes of |B| and |A| are O((d + m)m) and
+O(((d + m)m + k)k), respectively.
+    In the following parts of this paper, the parameter ϑ in (2.2) will be omitted for brevity
+without confusion.  The activation function of TNN is chosen to be smooth enough such
+that Ψ(x) has partial derivatives up to order m.  Here, we assume F(x) is built by the
+k-degree  complete  polynomial  of  d-dimensional  TNN  and  its  partial  derivatives  up  to
+order m that can be expressed as follows
+                                                       (                  )αβ
+                           F(x) = ∑       Aα(x) ∏           ∂|β|Ψ(x)           ,                               (3.3)
+
+                                     α∈A          β∈B    ∂xβ11  ··· ∂xβdd
+
+where the coefficient Aα(x) is defined by the following expansion such that the rank of
+Aα(x) is not greater than q in the tensor product space L2(Ω1) ⊗ ··· ⊗ L2(Ωd)
+
+                                      q∑
+                         Aα(x) =         B1,ℓ,α(x1)B2,ℓ,α(x2)··· Bd,ℓ,α(xd).                             (3.4)
+                                     ℓ=1
+Here Bi,ℓ,α(xi) denotes the one-dimensional function in L2(Ωi) for i = 1,··· , d and ℓ =
+1,··· , q.   The  essential  idea  to  reduce  the  computational  complexity  of  the  numerical
+integration ∫Ω F(x)dx is that the TNN function F(x) can be decomposed into a tensor
+product structure.
+    In order to implement the decomposition, for each α = (α1,··· , α|B|) ∈ A, we give
+the following definition
+                                    {                                       }
+                            Bα :=     β = (β1,··· , βd) ∈ B ⏐⏐ αβ ≥ 1         .                                 (3.5)
+
+                                                       7
+With the help of the index set A, we can deduce that |Bα| ≤ k for any α ∈ A.
+    Since Ψ(x) has the TNN structure (2.2), the cumprod can be further decomposed as
+           (                  )αβ                                                αβ
+     ∏          ∂|β|Ψ(x)                     ∂|β|   p∑                         
+                                    = ∏              j=1 ϕ1,j(x1)··· ϕd,j(xd)
+
+     β∈Bα    ∂xβ11  ··· ∂xβdd          β∈Bα              ∂xβ11  ··· ∂xβdd
+              (   p∑                                   )αβ
+     = ∏             ∂β1ϕ1,j(x1)    ··· ∂βdϕd,j(xd)
+
+        β∈Bα    j=1      ∂xβ11               ∂xβdd
+                   ∑         (                                      )      (                                       )
+     = ∏                       ∂β1ϕ1,j1(x1)    ··· ∂β1ϕ1,jαβ (x1)      ···    ∂βdϕd,j1(xd)   ··· ∂βdϕd,jαβ (xd)
+
+        β∈Bα  1≤j1,··· ,jαβ≤p       ∂xβ11                ∂xβ11                    ∂xβdd                ∂xβdd
+                   ∑         ( αβ∏                 )      ( αβ∏                 )
+     = ∏                            ∂β1ϕ1,jℓ(x1)      ···        ∂βdϕd,jℓ(xd)
+
+        β∈Bα  1≤j1,··· ,jαβ≤p  ℓ=1      ∂xβ11               ℓ=1      ∂xβdd
+                         ( ∏      αβ∏                 )      ( ∏      αβ∏                  )
+     =      ∑                         ∂β1ϕ1,jβ,ℓ(x1)     ···               ∂βdϕd,jβ,ℓ(xd)     .                   (3.6)
+
+        β∈Bα,ℓ=1,··· ,αβ,  β∈Bα  ℓ=1       ∂xβ11                β∈Bα  ℓ=1       ∂xβdd
+           1≤jβ,ℓ≤p
+With the help of expansion (3.6), we can give the following expansion for     F(x)
+                       (   q∑                               )
+     F(x)   =  ∑               B1,ℓ,α(x1)··· Bd,ℓ,α(xd)
+                  α∈A     ℓ=1           ( ∏                          )      ( ∏                           )
+                                                 αβ∏ ∂β1ϕ1,jβ,ℓ(x1)                  αβ∏  ∂βdϕd,jβ,ℓ(xd)
+                     ·     ∑                              ∂xβ11         ···                    ∂xβdd
+                       β∈Bα,ℓ=1,··· ,αβ,  β∈Bα  ℓ=1                            β∈Bα  ℓ=1
+                          1≤jβ,ℓ≤p
+                         q∑                  (                     αβ∏                  )
+              =  ∑                ∑             B1,ℓ,α(x1) ∏           ∂β1ϕ1,jβ,ℓ(x1)
+
+                  α∈A   ℓ=1 β∈Bα,ℓ=1,··· ,αβ,               β∈Bα  ℓ=1       ∂xβ11
+                                1≤jβ,ℓ≤p
+                              (                     αβ∏ ∂βdϕd,jβ,ℓ(xd))
+                          ···    Bd,ℓ,α(xd) ∏                 ∂xβdd         .                                     (3.7)
+                                              β∈Bα  ℓ=1
+Based on the decomposition (3.7), we have the following splitting scheme for the integra-
+tion ∫Ω F(x)dx
+      ∫                          q∑        ∑         ∫    (                     αβ∏ ∂β1ϕ1,jβ,ℓ(x1)   )
+                                                             B1,ℓ,α(x1) ∏                ∂xβ11          dx1
+       Ω F(x)dx   =  ∑α∈A       ℓ=1  β∈Bα,ℓ=1,··· ,αβ, Ω1                β∈Bα   ℓ=1
+                                        1≤jβ,ℓ≤p
+                                       ∫    (                    αβ∏ ∂βdϕd,jβ,ℓ(xd))
+                                   ···        Bd,ℓ,α(xd) ∏                 ∂xβdd         dxn.                (3.8)
+                                        Ωd                 β∈Bα  ℓ=1
+
+    It is time to introduce the detailed numerical integration method for the TNN function
+F(x).  Without loss of generality, for i = 1,··· , d, we select Ni Gauss points {x(ni)i   }Nini=1
+
+                                                        8
+and the corresponding weights {w(ni)i   }Nini=1 for the i-th dimensional domain Ωi, and denote
+¯N  = max{N1,··· , Nd}.  Introducing the index n = (n1,··· , nd) ∈ N  := {1,··· , N1} ×
+··· × {1,··· , Nd}, the tensor product Gauss points and their corresponding weights on
+the domain Ω can be expressed as follows
+             {                    {      }N1        {       }N2              {       }Nd
+               x(n)}               x(n1)1             x(n2)2                   x(nd)d
+            {         n∈N   =     {  d∏    n1=1 ×⏐⏐⏐ w(ni){   n2=1 × ··· ×}Ni          nd=1 ,}           (3.9)
+              w(n)}                       i        i    ∈   w(ni)i                          .
+                      n∈N   =       i=1 w(ni)                       ni=1 , i = 1,··· , d
+
+Fortunately, with the help of expansion (3.6), we can give the following splitting numerical
+quadrature scheme for ∫Ω F(x)dx:
+ ∫                          q∑       ∑          (  N1∑                             αβ∏ ∂β1ϕ1,jβ,ℓ(x(n1)    )
+                                                        w(n1)                                        1    )
+                                                          1    B1,ℓ,α(x(n1)1    ) ∏           ∂xβ11
+   Ω F(x)dx  ≈  ∑α∈A       ℓ=1 β∈Bα,ℓ=1,··· ,αβ,  n1=1                       β∈Bα  ℓ=1
+                                   1≤jβ,ℓ≤p
+                               (  Nd∑                              αβ∏ ∂βdϕd,jβ,ℓ(x(nd)    )
+                           ···         w(nd)                                         d    )  .            (3.10)
+                                         d    Bd,ℓ,α(x(nd)d    ) ∏            ∂xβdd
+                                  nd=1                       β∈Bα  ℓ=1
+
+The aim to design the quadrature scheme (3.10) is to decompose the high-dimensional in-
+tegration ∫Ω F(x)dx into to a series of one-dimensional integration. The scheme (3.10) can
+reduce the computational work of the high-dimensional integration for the d-dimensional
+function F(x) to the polynomial scale of dimension d due to the simplicity of the one-
+dimensional integration.  The following theorem shows the low computational complexity
+for the high dimension TNN functions.  For more information, please refer to [33].
+
+Theorem 3.1. [33] Assume that the function      F(x) is defined by (3.3) with the coefficient
+Aα(x) having the expansion (3.4).  On the       d-dimensional tensor product domain Ω,  we
+choose the tensor product Gauss points and their corresponding weights which are defined
+by (3.9) to determine the quadrature scheme.  Based on these Gauss points and weights,
+let us perform the numerical integration (3.10) for the function         F(x) on the domain Ω.
+Let  T1  denote  the  computational  complexity  for  the  1-dimensional  function  evaluation
+operations.
+    If the function Ψ(x) involved in the function F(x) has the TNN form (2.2), the compu-
+tational complexity for the numerical integration (3.10) can be bounded by       O(dqT1k2pk((d+
+m)m + k)kN), which is the polynomial scale of the dimension d.
+
+4    Solving Schr¨odinger equation by TNN
+
+In  this  section,  we  introduce  the  application  of  TNN  for  computing  the  ground  state
+of the many-body Schr¨odinger equation (1.3) by using the TNN-based machine learning
+method.
+
+
+
+                                                       9
+    For the description of the numerical method, let us state the the energy definition for
+the Hamiltonian (1.2)
+
+                      N∑  ∫                   N∑    N∑  ∫    |Ψ|2              M∑   N∑  ∫    ZI|Ψ|2
+   ⟨Ψ| ˆH|Ψ⟩ = 12            |∇iΨ|2dr +                     |ri − rj|dr −                  |ri − RI|dr.  (4.1)
+                     i=1                     i=1  j=i+1                       I=1  i=1
+In order to compute the singular integrals of the Coulomb potential terms in (4.1), the
+spherical coordinates (r, θ, φ) are adopted here.  Then the wave function Ψ(r) should be
+written as Ψ(r1, θ1, φ1, ··· , rN, θN, φN).  The Laplace ∆ has following expression
+
+               ∆Ψ   =   ∂2Ψ            ∂Ψ          ∂2Ψ                ∂Ψ                 ∂2Ψ
+                            ∂r2  + 2(r  ∂r  +  1)r2∂θ2  +   cos θr2 sin θ(∂θ  +      1)r2 sin2 θ∂φ2
+                      =    1   ∂     r2∂Ψ      +     1       ∂    sin θ∂Ψ       +      1      ∂2Ψ
+                           r2  ∂r       ∂r         r2 sin θ ∂θ           ∂θ        r2 sin2 θ  ∂φ2 .           (4.2)
+
+In order to do the integration for the term ∫    |Ψ|2|ri−rj|dr in (4.1), we introduce the expansion
+for 1/|ri − rj| by the associated Legendre polynomials [1].  For this aim, it is enough to
+consider the expansion for the term 1/r12  := 1/|r1 − r2|.  Let us define the ℓ-th order
+Legendre polynomial Pℓ(x) in the interval x ∈ [−1, 1].  When ℓ is a positive integer, the
+ℓ-th order Legendre polynomial is defined by the Rodrigues formula
+
+                                      Pℓ(x) =   1      ∂ℓ
+                                                 2ℓℓ!  ∂xℓ (x2 − 1)ℓ,                                            (4.3)
+which can be computed by the following recursive formula
+
+                             Pℓ(x) = 2ℓ − 1ℓ    xPℓ−1(x) − ℓ − 1ℓ   Pℓ−2(x).                                 (4.4)
+
+When ℓ is a nonnegative integer and |m| ≤ ℓ, the associated Legendre polynomials P mℓ  (x)
+can be generated from the Legendre polynomial Pℓ(x) by the following way
+
+                                                                          m
+                                                                          2   dℓ+m    (x2 − 1)ℓ .            (4.5)
+                P mℓ  (x)   =  (1 − x2) m2   dm
+                                              dxm Pℓ(x) = (1 − x2)2ℓℓ!       dxℓ+m
+Finally,  based  on  the  definitions  of  (4.3),  (4.4)  and  (4.5),  the  term  1                 /|r1 − r2|  can  be
+expanded as follows
+               1           ∞∑   rℓ< [
+              r12   =          rℓ+1   Pℓ(cos θ1)Pℓ(cos θ2)
+                          ℓ=0   >
+                                ℓ∑ (ℓ − m)!                                                     ]
+                         +2        (ℓ + m)!P mℓ  (cos θ1)P mℓ  (cos θ2) cos(m(φ1 − φ2))
+                              m=1
+                           ∞∑   rℓ< [
+                     =         rℓ+1   Pℓ(cos θ1)Pℓ(cos θ2)
+                          ℓ=0   >
+                                ℓ∑ (ℓ − m)!
+                         +2        (ℓ + m)!P mℓ  (cos θ1)P mℓ  (cos θ2) cos(mφ1) cos(mφ2)
+                              m=1
+
+                                                        10
+                                ℓ∑ (ℓ − m)!                                                        ]
+                         +2        (ℓ + m)!P mℓ  (cos θ1)P mℓ  (cos θ2) sin(mφ1) sin(mφ2)            ,         (4.6)
+                              m=1
+where r1  = (r1, θ1, φ1), r2  = (r2, θ2, φ2), r>  = max{r1, r2} and r<  = min{r1, r2}.  The
+important property of the expansion (4.6) is that the variables       r1, θ1, φ1, r2, θ2, φ2 in the
+expansion are separable except the functions r> and r< which will be discussed in Section
+5.  In practical numerical computation, we will truncate the expansion of 1  /|r1 − r2| into
+finite n terms as follows
+               1            n∑  rℓ<  [
+              r(n)   =         rℓ+1   Pℓ(cos θ1)Pℓ(cos θ2)
+               12         ℓ=0    >
+                                ℓ∑  (ℓ − m)!
+                          +2        (ℓ + m)!P mℓ  (cos θ1)P mℓ  (cos θ2) cos(mφ1) cos(mφ2)
+                              m=1
+                                ℓ∑  (ℓ − m)!                                                        ]
+                          +2        (ℓ + m)!P mℓ  (cos θ1)P mℓ  (cos θ2) sin(mφ1) sin(mφ2)           .         (4.7)
+                              m=1
+The terms 1/rij := 1/|ri − rj| and rIi := 1/|ri − RI| can be done the same truncations as
+(4.7) for 1      /r12. Based on these truncations, in practical computation, we use the following
+truncated Hamiltonian operator
+
+                                      N∑           N∑    N∑    1       M∑   N∑   ZI
+                         ˆHn = −1         ∇2i +                    −                 ,                           (4.8)
+                                   2 i=1          i=1 j=i+1   r(n)ij  I=1   i=1 r(n)Ii
+
+where 1/r(n)ij   and 1/r(n)Ii   denote the truncations of the terms 1/rij and 1/rIi, respectively.
+    In the following parts of this paper, for the simple description of the TNN for problem
+(1.3), we use       x to denote the coordinates (r1, θ1, φ1,··· , rN, θN, φN) and xi denotes one
+coordinate  component.   In  order  to  solve  the  optimization  problem  (1.3),  we  build  a
+TNN structure Ψ(x; ϑ) by the way (2.2),  and define the set of all possible values of       ϑ
+as Θ.  For i = 1,··· , d, the subnetworks ϕi(xi; ϑi), i = 1,··· , d are defined as (2.1).  We
+choose sufficient smooth activation functions, such that Ψ(x; ϑ) ∈ H10(Ω) with the open
+boundary conditions.
+    The trial wave function set V  is modeled by the TNN structure Ψ(x; ϑ) where pa-
+rameters ϑ take all the possible values and it is obvious that V  ⊂ H10(Ω).  The solution
+Ψ(x; ϑ∗) of the following optimization problem is the approximation to the ground state
+wave function :
+
+                                                                      N↑∑   N↑∑
+    Ψ(x, ϑ∗)   =   arg   min          ⟨Ψ(x; ϑ)| ˆHn|Ψ(x; ϑ)⟩                     λ↑
+                           Ψ(x;ϑ)∈V     ⟨Ψ(x; ϑ)|Ψ(x; ϑ)⟩    +                    ij ⟨TijΨ(x; ϑ)|Ψ(x; ϑ)⟩⟨Ψ(x; ϑ)|Ψ(x; ϑ)⟩
+                                                                     i=1  j=i+1
+                          N↓∑   N↓∑
+                       +             λ↓ij ⟨TijΨ(x; ϑ)|Ψ(x; ϑ)⟩⟨Ψ(x; ϑ)|Ψ(x; ϑ)⟩  .                                                (4.9)
+                          i=1 j=i+1
+    Note that all integrals of the numerator and the denominator of (4.9) have the form
+(3.3).  With the help of Theorem3.1, these numerical integration can be implemented by
+
+                                                        11
+the scheme (3.10) with the computational work being bounded by the polynomial scale of
+dimension d = 3N.  We choose the tensor product Gauss points and their corresponding
+weights which are defined by (3.9) to discretize these numerical integration.  Then the
+loss function can be defined as follows
+                ∑                                                           ∑   (TijΨ(x(n); ϑ))Ψ(x(n); ϑ)
+                                                             N↑∑  N↑∑
+ L(ϑ)   :=     n∈N w(n)|Ψ(x(n), ϑ) ˆHnΨ(x(n), ϑ)|∑                     λ↑  n∈N       ∑
+                                                                         ij
+                          n∈N Ψ2(x(n); ϑ)              +    i=0  j=i+1              n∈N Ψ2(x(n); ϑ)
+                                  ∑   (TijΨ(x(n); ϑ))Ψ(x(n); ϑ)
+                  N↓∑   N↓∑
+               +             λ↓  n∈N      ∑
+                               ij
+                  i=0 j=i+1               n∈N Ψ2(x(n); ϑ)           ,                                          (4.10)
+
+where all integrals are computed by the quadrature scheme (3.10).
+    In  this  paper,  the  gradient  descent  (GD)  method  is  adopted  to  minimize  the  loss
+function L(ϑ).  The GD scheme can be described as follows:
+
+                                     ϑ(k+1) = ϑ(k) − η∇L(ϑ(k)),                                          (4.11)
+
+where ϑ(k)  denotes the parameters after the k-th GD step, η  is the learning rate (step
+size).  In practical learning process, we use Adam optimizer [18] with adaptive learning
+rates and L-BFGS to get the optimal solution Ψ(x; ϑ∗).
+
+5    Efficient computation for the loss function
+
+This section is devoted to designing efficient algorithm for computing the energy (4.10),
+especially for the integration involved the n-term expansion (4.7).  Since the term           rℓ<rℓ+1
+                                                                                                          >    in
+(4.7) is basically non-separable, special treatment must be applied to this non-separable
+function so as to further improve the computing efficiency for the loss function (4.10).  In
+this section, we introduce two types of way to achieve this, namely to build the variable-
+separated approximating version for (4.7), and to explore the structure of two-dimensional
+discrete values to accelerate the involved two-dimensional integration.
+
+5.1    TNN interpolation
+
+Since the two dimensional function    rℓ<rℓ+1
+                                                >    in (4.7) represents the primary singularity and
+exhibits  poor  separability,  it  cannot  be  directly  expressed  in  the  separable  format  of
+TNN. Compared with the one dimensional integration, the complexity of two-dimensional
+Gaussian integration is quite high and computationally expensive. Based on the universal
+approximation capability of TNNs [33], it is natural idea to employ TNN interpolation
+[19] techniques to approximate         rℓ<rℓ+1
+                                         >    to achieve a variable separable approximation, which
+can then be substituted into the expression    rℓ<rℓ+1
+                                                           >   r21r22, transforming it into a product of
+
+
+                                                       12
+one-dimensional Gaussian integrals in separable form
+
+
+                                           p(ℓ)r∑     2∏
+                         Φ(ℓ)(r1, r2) =        α(ℓ)j     ψ(ℓ)i,j (ri) −→   rℓ<rℓ+1
+                                           j=1       i=1                   >   r21r22.                            (5.1)
+
+    The reason for  employing  TNN interpolation for    rℓ<rℓ+1
+                                                                        >   r21r22  is that  incorporating the
+ rℓ<
+rℓ+1>    with the term r21r22  helps control the overall singularity, since it exhibits a uniform
+bound with respect to the parameter ℓ.  This owns a significant advantage during the ap-
+proximation process, as it localizes the singularity to the line y = x.  This characteristic
+facilitates the subsequent use of adaptive interpolation points to address the singularity.
+However, a drawback is the extension of the function’s range.  For example, for the wave
+function of the ground state helium atom, the radial truncation interval in polar coordi-
+nates is [0, 5], but the range of this function sometimes need to be extended to [0, 125].
+This extension leads to a rapid increase of the derivatives for the objective function as ℓ
+increases.  To address this issue, we come to introduce a coordinate transformation.  As
+an example,  for the helium atom,  the Schr¨odinger equation in spherical coordinates is
+given by:
+                                    −12∆Ψ − 2Ψr1  − 2Ψr2  +  Ψr12 = EΨ,                                   (5.2)
+
+where Ψ = Ψ(r1, θ1, φ1, r2, θ2, φ2). Here, the distance term r12 is defined as r12 = |r1−r2|,
+where r1  =  (r1, θ1, φ1),  r2  =  (r2, θ2, φ2).   By  using  the  coordinate  transformation  as
+ri = s · ti, we can define the tensor neural network to approximate the wave function as
+follows
+
+                Ψ(s · t1, θ1, φ1, s · t2, θ2, φ2)
+                     p∑
+                =       αjϕt1,j(s · t1)ϕt2,j(s · t2) · ϕθ1,j(θ1)ϕθ2,j(θ2) · ϕφ1,j(φ1)ϕφ2,j(φ2).      (5.3)
+                    j=1
+We  are  interested  in  finding  the  ground  state  of  the  helium  atom,  which  satisfies  the
+Courant-Fischer min-max theorem.  In numerical computations, we truncate the integra-
+tion domain to a bounded region D ⊂ R6.  The region D in spherical coordinates can be
+transformed to the domain ~D = [0, 1]2 × [0, π]2 × [0, 2π]2.  Then the ground state energy
+E1 can be computed as follows
+
+                        1 ∫                        Ψ2               Ψ2             Ψ2
+            E1 = infΨ   2   D |∇Ψ|2dx − 2∫D        ∫r1 dx − 2∫D     r2 dx + ∫D     r12 dx
+                        ∫                            D Ψ2 dx
+                      1                                 Ψ2(t;θ)              Ψ2(t;θ)             Ψ2(t;θ)
+            =  inf    2   ~D |∇Ψ(t; θ)|2dt − 2s∫      ~D   t1   dt − 2s∫~D      t2   dt + s∫~D     t12   dt
+               Ψ(t;θ)                                  s2 ∫ ~D Ψ2(t; θ)dt                                      , (5.4)
+
+where the constant s = radial(D)/radial( ~D).
+    By  employing  the  variable  separation  property  of  TNN,  the  integration ∫D Ψ2dD
+in (5.4) can be efficiently computed by using the one-dimensional Gaussian quadrature
+
+                                                        13
+scheme:
+∫                        p∑   p∑        ∫  1                                      ∫  1
+                                 αiαj
+ D Ψ2dD   =   s6       i=1   j=1          0  t21ϕt1,i(s · t1)ϕt1,j(s · t1)dt1 ·     0  t22ϕt2,i(s · t2)ϕt2,j(s · t2)dt2
+                     ∫  π                                     ∫  π
+                    ·
+                     ∫  2π0   sin θ1ϕθ1,i(θ1)ϕθ1,j(θ1)dθ1 ·∫  2π0   sin θ2ϕθ2,i(θ2)ϕθ2,j(θ2)dθ2
+                    ·
+                       0    ϕφ1,i(φ1)ϕφ1,j(φ1)dφ1 ·         0    ϕφ2,i(φ2)ϕφ2,j(φ2)dφ2.                       (5.5)
+Based  on  the  Laplace  operator’s  representation  (4.2)  in  polar  coordinates,  the  kinetic
+energy term can be transformed via the coordinate change into the following form with
+separated variables:
+     ∫                                                    [(∂Ψ)2 +  1        ( ∂Ψ)2 +       1          ( ∂Ψ    )2
+
+
+       D |∇Ψ|2dD   =   s4 ∫        ~D t21t22 sin θ1 sin θ2    ∂t1         t21  ∂θ1         t21 sin2 θ1   ∂φ1
+                                 (∂Ψ)2 +  1       ( ∂Ψ   )2 +       1       ( ∂Ψ    )2]
+                              +    ∂t2         t22  ∂θ2          t22 sin2 θ2   ∂φ2       d ~D.                      (5.6)
+
+Similarly, applying the scale transformation to the coordinates, the Coulomb potential
+term ∫     Ψ2
+         D  r1 dD can be immediately expressed as the following separated variable form:
+      ∫    Ψ2                   p∑   p∑        ∫  1                               ∫  1
+           r1 dD   =   s5                αiαj
+        D                      i=1  j=1          0  t1ϕt1,i(t1)ϕt1,j(t1)dt1 ·       0  t22ϕt2,i(t2)ϕt2,j(t2)dt2
+                             ∫  π                                    ∫  π
+                           ·
+                             ∫  2π0   sin θ1ϕθ1,i(θ1)ϕθ1,j(θ1)dθ1 ·∫  2π0   sin θ2ϕθ2,i(θ2)ϕθ2,j(θ2)dθ2
+                           ·
+                              0    ϕφ1,i(φ1)ϕφ1,j(φ1)dφ1 ·          0    ϕφ2,i(φ2)ϕφ2,j(φ2)dφ2.             (5.7)
+Then the term ∫          Ψ2
+                      D  r2 dD can be computed similarly.
+    Combining the spherical harmonics and associated Legendre polynomials (4.7), TNN
+approximation (5.1) to           rℓ<rℓ+1
+                                 >   r21r22, the following integration formulas hold:
+        ∫    Ψ2                p∑   p∑          n∑  p(ℓ)r∑    ∫  1
+             r12 dD = s5                αiαj             α(ℓ)k       t1,k(t1)ϕt1,i(st1)ϕt1,j(st1) dt1
+          D                   i=1  j=1         ℓ=0  k=1         0  ψ(ℓ)
+         ∫  1
+        ·        t2,k(t2)ϕt2,i(st2)ϕt2,j(st2) dt2
+         [∫  π0  ψ(ℓ)                                            ∫  π
+        ·
+          ∫  2π0   sin θ1Pℓ(cos θ1)ϕθ1,i(θ1)ϕθ1,j(θ1)dθ1 ·∫  2π    0   sin θ2Pℓ(cos θ2)ϕθ2,i(θ2)ϕθ2,j(θ2)dθ2
+        ·
+            0    ϕφ1,i(φ1)ϕφ1,j(φ1) dφ1 ·         0    ϕφ2,i(φ2)ϕφ2,j(φ2) dφ2
+               ℓ∑              ∫  π
+        +2         (ℓ − m)!
+
+             m=1   (ℓ + m)!      0   sin θ1P mℓ  (cos θ1)ϕθ1,i(θ1)ϕθ1,j(θ1)dθ1
+
+                                                          14
+         ∫  π                                                 ∫  2π
+        ·
+         ∫  2π0   sin θ2P mℓ  (cos θ2)ϕθ2,i(θ2)ϕθ2,j(θ2)dθ2 ·   0    cos(mφ1)ϕφ1,i(φ1)ϕφ1,j(φ1) dφ1
+        ·
+           0    cos(mφ2)ϕφ2,i(φ2)ϕφ2,j(φ2)dφ2
+              ℓ∑             ∫  π
+        +2        (ℓ − m)!
+
+            m=1   (ℓ + m)!     0   sin θ1P mℓ  (cos θ1)ϕθ1,i(θ1)ϕθ1,j(θ1) dθ1
+         ∫  π                                                  ∫  2π
+        ·
+         ∫  2π0   sin θ2P mℓ  (cos θ2)ϕθ2,i(θ2)ϕθ2,j(θ2) dθ2 ·]  0    sin(mφ1)ϕφ1,i(φ1)ϕφ1,j(φ1) dφ1
+        ·                                                 .                                                           (5.8)
+           0    sin(mφ2)ϕφ2,i(φ2)ϕφ2,j(φ2) dφ2
+By  using  the  coordinate  transformation,  we  can  use  TNN  interpolation  techniques  to
+approximate   rℓ<rℓ+1
+                  >   r21r22 in the region [0, 1]2 due to its universal approximation ability [33].
+    We use the same TNN interpolation approximation method as in [19]. For the detailed
+approximation process, at each iteration m, we obtain a bunch of training points x(m)k    :=
+(x(m)k,1 ,··· , x(m)k,d )⊤, k = 1,··· , K  according to sampling rules, and minimize the squared
+loss
+
+                                        K∑  (                            )2
+                      Lm(Θ)   :=              Ψ(x(m)k   , Θ) − f(x(m)k   )
+                                       k=1
+                                        K∑  (   p∑      d∏                              )2
+                                  =                cj      ˆϕi,j(x(m)k,i ; ϑi) − f(x(m)k   ),                   (5.9)
+
+                                       k=1     j=1    i=1
+
+to obtain the desired network parameters Θ = {c, ϑ1,··· , ϑd}. This procedure is repeated
+M times until obtain good enough results on the validation scheme, such as the accuracy
+on the set of test points.
+    In each training process, we split the parameters into two groups {c} and {ϑ1,··· , ϑd}.
+The parameter c can be regarded as the linear coefficients on the p-dimensional subspace
+                                           {                      d∏                 }
+                          V (m)p     := span  ψj(x; ϑ(m)) :=          ˆϕi,j(xi; ϑ(m)i   ).
+
+                                                                 i=1
+And therefore, we only need to solve a linear equation to obtain the optimal coefficient c
+on the current subspace V (m)p     in the sense of the squared loss on training points.  Using
+the optimal coefficient c, we update the network parameters {ϑj} by minimizing the loss
+function with some optimization algorithm.  The detailed TNN interpolation method to
+obtain an approximation for a given target function is defined in Algorithm1.  It is note-
+worthy that the model derived from directly interpolating the function   rℓ<rℓ+1
+                                                                                               >   r21r22 is highly
+efficient in practice.  This approach not only requires minimal memory but also allows for
+eigenvalue calculations on a personal computer once the interpolation is completed.  Ad-
+ditionally, this method has a broad applicability:  all singular terms involving Coulomb
+potentials  can  be  represented  in  a  similar  form  using  associated  Legendre  polynomial
+
+                                                        15
+  Algorithm 1: TNN interpolation method
+    Input:  Target function f(x), TNN function Ψ(x; Θ) defined by (3.1), initial
+              model parameters Θ, domain Ω.
+    Output:  Learned approximate TNN function Ψ(x; Θ∗).
+    Data:  Number of total training iterations M, number of training points in each
+             iteration K, number of optimization steps T  for each training points set,
+             hyper-parameters of optimization algorithm such as learning rate γ.
+ 1  for m ← 1 to M do
+ 2       Sample x(m)k   ∈ Ω, k = 1,··· , K according to some sampling rules.
+ 3      for t ← 1 to T do
+ 4            Assemble matrix A(t) and vector B(t) as follows:
+
+
+                           K∑   d∏      (               )   d∏     (               )
+                 A(t)µ,ν =          ˆϕi,µ x(m)k,i ; ϑ(t−1)i    ˆϕi,ν x(m)k,i ; ϑ(t−1)i,    1 ≤ µ, ν ≤ p,
+
+                          k=1  i=1                        i=1
+                           K∑             d∏      (              )
+                 B(t)µ   =     f(x(m)k   )   ˆϕi,µ x(m)k,i ; ϑ(t−1)i,   1 ≤ µ ≤ p.
+
+                          k=1            i=1
+              Solve the following linear equation to obtain the solution c ∈ Rp:
+
+                                                     A(t)c = B(t),
+
+              and update the coefficient parameter as c(t) = c.
+ 5            Compute the loss function:
+
+                                         K∑  (   p∑      d∏      (              )              )2
+                      L(t)m (ϑ(t−1)) =              c(t)j    ˆϕi,j x(m)k,i ; ϑ(t−1)i− f(x(m)k   )  .
+
+                                        k=1    j=1      i=1
+
+ 6            Use an optimization step to update the neural network parameters of
+              TNN as follows:
+
+                                        ϑ(t) = ϑ(t−1) − γ ∂L(t)m∂ϑ  (c(t), ϑ(t−1)).
+
+
+ 7      end
+ 8  end
+
+
+expansions.  The computational effort is predominantly concentrated on the TNN inter-
+polation for the function    rℓ<rℓ+1
+                                 >   r21r22.  However, once the interpolated data is obtained, it is
+possible to directly load it from the model, transforming the task of finding the ground
+state energy into TNN structures and a product of one-dimensional integrals.
+
+
+
+
+                                                       16
+5.2    Discrete tensor-product expansion
+This subsection is dedicated to designing two types of methods to obtain the the discrete
+tensor expansion for (4.7) at two-dimensional quadrature points, so that the involved two-
+dimensional integration can be efficiently computed.  In fact, to enhance the efficiency for
+computing the loss function (4.10), it is necessary to transform the expansion (4.7) into
+a variable-separated form.
+    One of the key advantages of using TNNs to solve PDEs is their exceptional ability to
+separate variables, which enables high-dimensional integrals to be computed as products
+of several one-dimensional integrals.
+    When computing the loss function for the Schr¨odinger equation, the only term that re-
+mains non-separable in integration after expanding    1r12  with spherical harmonic functions
+is a two-dimensional function   rℓ<rℓ+1
+                                        >   .
+    In order to find the essential difficulty for computing Coulomb potential, as an ex-
+ample, let us also consider the calculation of the ground state energy of a helium atom,
+which involves the following term in the integral
+
+      p∑   p∑   n∑ ∫
+
+
+     i=1  j=1  ℓ=0   R2 r21r22  rℓ<rℓ+1>   ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2)dr1dr2
+      ∫  π                                                 ∫  π
+     ·
+      ∫  2π0   sin(θ1)Pℓ(cos θ1)ϕθ1,i(θ1)ϕθ1,j(θ1)dθ1 ·∫  2π0   sin(θ2)Pℓ(cos θ2)ϕθ2,i(θ2)ϕθ2,j(θ2)dθ2
+     ·
+        0    ϕφ1,i(φ1)ϕφ1,j(φ1)dφ1 ·       0    ϕφ2,i(φ2)ϕφ2,j(φ2)dφ2,                                      (5.10)
+where r< = min{r1, r2}, r> = max{r1, r2}, ℓ is a constant, and the function r21r22                         rℓ<
+                                                                                                          rℓ+1>    is
+not variable-separated.
+    The main difficulty for computing (5.10) is the two-dimensional integration over the
+r1 × r2 direction.  For practical computation, we truncate the whole space R2 to the finite
+Cartesian-product-type region [0, r1,max] × [0, r2,max].  Now, we should come to consider
+the following two-dimensional integration
+                 ∫  r1,max∫  r2,max
+
+
+                  0         0        r21r22  rℓ<rℓ+1>   ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2)dr1dr2.
+
+5.2.1    Method 1:  leveraging the separable structure on each subdomain
+In this subsection, we dig into the separable structure of   rℓ<rℓ+1
+                                                                          >    on each subdomain.  Notice
+that the function r21r22    rℓ<
+                           rℓ+1>   can be written as r1−ℓ1   r2+ℓ2    in the triangular region where r1 ≥ r2,
+and as r1−ℓ                                                                                          rℓ<
+          2   r2+ℓ1    in the region where r1 ≤ r2.  And therefore, the function r21r22             rℓ+1>    can be
+represented in a variable-separated TNN structure over both triangular regions.
+    For  simplicity  and  understanding,  we  set  r1,max  =  r2,max  =:  rmax  and  choose  the
+same quadrature scheme for r1 and r2.  Let C = {pm} ¯Nm=1 be the set of one-dimensional
+
+
+                                                       17
+Gaussian quadrature points and {ωm} ¯Nm=1 the corresponding quadrature weights on the
+interval [0, rmax], where pm ≤ pm+1 for 1 ≤ m ≤  ¯N − 1.  Consider the TNN interpolating
+function with a rank parameter p =  ¯N, defined as follows
+
+              Ψ(r1, r2)   =   Ψupper(r1, r2) + Ψlower(r1, r2)
+
+                                  ¯N                                    ¯N
+                                  2 −1∑                                 2 −1∑
+                            =          ψupperr1,m (r1) · ψupperr2,m (r2) +   ψlowerr1,k  (r1) · ψlowerr2,k  (r2),       (5.11)
+                                 m=0                                    k=0
+where
+
+                                  ¯N
+                                 2 −1∑
+        Ψupper(r1, r2)   =            ψupperr1,m (r1) · ψupperr2,m (r2) = I[0,p2](r1)r2+ℓ1   · I[p2,rmax](r2)r1−ℓ2
+                                 m=0
+                                     ¯N
+                                    2 −1∑
+                                 +       I(p2m,p2m+2](r1)r2+ℓ1   · I[p2m+2,rmax](r2)r1−ℓ2   ,                    (5.12)
+                                    m=1
+and
+
+                                  ¯N
+                                  2 −1∑
+        Ψlower(r1, r2)   =             ψlowerr1,k  (r1) · ψlowerr2,k  (r2) = I[p1,rmax](r1)r1−ℓ1   · I[0,p1](r2)r2+ℓ2
+                                  k=0
+                                     ¯N
+                                     2 −1∑
+                                 +        I(p2k+1,rmax](r1)r1−ℓ1   · I(p2k−1,p2k+1](r2)r2+ℓ2   .                  (5.13)
+                                     k=1
+Here, IΩ(rk), for k  = 1, 2, denotes the characteristic function over the region Ω in the
+k-th dimension.
+    For all two-dimensional quadrature points (r1, r2) ∈ C×C, according to the expression
+of the TNN interpolation function (5.11), we have
+
+                                             Ψ(r1, r2) = r21r22  rℓ<rℓ+1
+                                                                    >   ,
+at the two-dimensional quadrature points.  Then, we can compute the two dimensional
+integration as follows
+     ∫  rmax  ∫  rmax
+
+
+       0        0      r21r22  rℓ<rℓ+1>   ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2) dr1 dr2
+          ¯N∑   ¯N∑
+     ≈             ωµων(pµ)2(pν)2  min{pµ, pν}ℓmax{pµ, pν}ℓ+1 ϕr1,i(pµ)ϕr1,j(pµ)ϕr2,i(pν)ϕr2,j(pν)
+         µ=1  ν=1
+          ¯N∑   ¯N∑
+     =             ωµων · Ψ(pµ, pν)ϕr1,i(pµ)ϕr1,j(pµ)ϕr2,i(pν)ϕr2,j(pν)
+         ∫  rmaxµ=1ν=1∫  rmax
+     ≈
+          0        0      Ψ(r1, r2)ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2) dr1 dr2
+                                                          18
+         ¯N
+         2 −1∑∫  rmax  ∫  rmax
+     =                           r1,m (r1) · ψupperr2,m (r2)ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2) dr1 dr2
+         m=0    0       0      ψupper
+
+         ¯N   ∫  rmax ∫  rmax
+         2 −1∑
+     +                           r1,k  (r1) · ψlowerr2,k  (r2)ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2) dr1 dr2
+         k=0   0        0      ψlower
+
+         ¯N
+         2 −1∑∫  rmax                                         ∫  rmax
+     =                   r1,m (r1)ϕr1,i(r1)ϕr1,j(r1) dr1                r2,m (r2)ϕr2,i(r2)ϕr2,j(r2) dr2
+         m=0    0      ψupper                                   0      ψupper
+
+         ¯N   ∫  rmax                                        ∫  rmax
+         2 −1∑
+     +                  r1,k  (r1)ϕr1,i(r1)ϕr1,j(r1) dr1               r2,k  (r2)ϕr2,i(r2)ϕr2,j(r2) dr2.  (5.14)
+         k=0   0      ψlower                                   0      ψlower
+
+By directly considering the numerical integration on the two dimensional discrete quadra-
+ture nodes, we have successfully achieved discrete variable separation for two-dimensional
+integrals with high accuracy.
+    From the definition (5.12) and the property of characteristic function,  it is easy to
+know that the following quadrature scheme holds for m = 0,··· ,  ¯N2
+        ∫  rmax                                              2m+2∑
+
+                   r1,m (r1)ϕr1,i(r1)ϕr1,j(r1) dr1 =                 (pµ)2+ℓϕr1,i(pµ)ϕr1,j(pµ)ωµ,       (5.15)
+          0      ψupper                                     µ=2m+1
+
+which is only summation of two terms.  Similarly, from (5.13), we also have
+                  ∫  rmax
+
+                             r2,0  (r2)ϕr2,i(r2)ϕr2,j(r2) dr2 = (p1)2+ℓϕr2,i(p1)ϕr2,j(p1)ω1,       (5.16)
+                  ∫  rmax0      ψlower
+
+                             r2,k  (r2)ϕr2,i(r2)ϕr2,j(r2) dr2
+                    0      ψlower
+                               2k+1∑
+                            =       (pν)2+ℓϕr2,i(pν)ϕr2,j(pν)ων,    k = 1,··· ,  ¯N2 .                  (5.17)
+                               ν=2k
+From (5.15)-(5.17), half of the one dimensional integrals in (5.14) can be simplified into
+a sum of two terms.  Then, the integration (5.14) can be further simplified.
+
+5.2.2    Method 2:  dealing with the two-dimensional data itself
+
+This subsection is dedicated to dealing with the two-dimensional data itself by expressing
+it in a different form. This new perspective allows us to design the optimal tensor summa-
+tion order for computing the two-dimensional integration involved in Coulomb potentials
+of the loss function (4.10), and speeding up the whole training process.
+    For the calculation of the Hamiltonian (4.1), the term 1      /r12 := 1/|r1 − r2| is the ob-
+stacle to our efficient computation since it is highly non-separable.  And that is the initial
+motivation  for  us  to  seek  a  separable  expansion  of  this  term  for  efficiently  computing
+the involved energy.  Using the associated Legendre expansion of 1/r12 := 1/|r1 − r2| is
+
+
+                                                         19
+an almost perfect way for our purpose.   However,  the term    rℓ<rℓ+1
+                                                                                   >    in (4.7) remains non-
+separable and the two-dimensional integration seems to be inevitable, which becomes the
+speed bottleneck for computing the loss function.  In Subsections5.1and5.2, we develop
+two  ways  to  approximate  the  non-separable  term    rℓ<rℓ+1
+                                                                      >    using  separable  TNN  functions
+and all that remains is one-dimensional integration.  In this subsection, we deal with the
+two-dimensional integration directly using a trick adapted for PyTorch to accelerate com-
+putation.  In our numerical test, we observe a rather satisfactory speed-up for computing
+the two-dimensional integration.
+    To illustrate our trick to deal with the two-dimensional integration, as an example, let
+us also consider computing the integral (5.10).  The key point is to perform the following
+two-dimensional integration over a Cartesian product-type region [0, r1,max] × [0, r2,max]
+                 ∫  r1,max ∫  r2,max
+
+
+                   0         0        r21r22  rℓ<rℓ+1>   ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2)dr1dr2.
+Let C1 := {p1,m}N1m=1 and C2 := {p2,k}N2k=1 be the set of one-dimensional Gaussian quadra-
+ture points on r1 ∈ [0, r1,max] and r2 ∈ [0, r2,max], respectively, {w1,m}N1m=1 and {w2,k}N2k=1
+the corresponding quadrature weights.  We conduct the two-dimensional Gauss-Legendre
+quadrature to compute the integration.  Let us define g(r1, r2) := r21r22                      rℓ<
+                                                                                              rℓ+1>    and compute
+the two-dimensional function values on the quadrature points {(p1,m, p2,k)}m=1,··· ,N1,k=1,··· ,N2.
+The pointwise values can be expressed in the following form
+
+                                     N1∑
+                      g(r1, r2) =        I[r1=p1,m]g(p1,m, r2),    for r1 ∈ C1, r2 ∈ C2,                (5.18)
+                                    m=1
+where  I[r1=p1,m]  is  the  indicator  function  of  the  single-point  set {p1,m}.   Then  we  can
+compute the two-dimensional integration as follows
+       ∫  r1,max ∫  r2,max
+
+       ∫  r1,max0∫  r2,max0        r21r22  rℓ<rℓ+1>   ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2)dr1dr2
+     =
+         0         0        g(r1, r2)ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2)dr1dr2
+       ∫  r1,max ∫  r2,max  N1∑
+     =                           I[r1=p1,m]g(p1,m, r2)ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2)dr1dr2
+         0         0       m=1
+        N1∑  ∫  r1,max                                     ∫  r2,max
+     =
+       m=1    0        I[r1=p1,m]ϕr1,i(r1)ϕr1,j(r1)dr1       0        g(p1,m, r2)ϕr2,i(r2)ϕr2,j(r2)dr2
+        N1∑   N1∑                                             N2∑
+     ≈            w1,µI[p1,µ=p1,m]ϕr1,i(p1,µ)ϕr1,j(p1,µ)           w2,kg(p1,m, p2,k)ϕr2,i(p2,k)ϕr2,j(p2,k)
+       m=1   µ=1                                              k=1
+        N1∑                                   N2∑
+     =       w1,mϕr1,i(p1,m)ϕr1,j(p1,m)            w2,kg(p1,m, p2,k)ϕr2,i(p2,k)ϕr2,j(p2,k).
+       m=1                                    k=1
+Note that in (5.18), we express the multi-dimensional function values on the Cartesian
+product of one-dimensional points in a tensor-product form, similar to the structure of
+
+                                                         20
+TNN function.  This is achieved using indicator functions on single-point sets and piling
+up  all  the  discrete  values  onto  one  dimension  (in  this  case  r2).   Instead  of  generating
+the function values of ϕr1,i(r1)ϕr1,j(r1)ϕr2,i(r2)ϕr2,j(r2) over C1 × C2  and performing the
+two-dimensional integration, we utilize the tensor-product structure of the TNN function,
+and eliminate one dimension of the sum at a time.
+    It is easy to know that g(r1, r2) on C1 × C2 can also be expressed as
+
+                                                  N2∑
+                                   g(r1, r2) =        g(r1, p2,k)I[r2=p2,k],
+                                                 k=1
+where all the discrete values are ‘piled up’ onto the r1  dimension.  This results in the
+computation order where the r1  dimension is eliminated first in the sum.  While elimi-
+nating one dimension at a time might seem natural and straightforward, expressing the
+discrete multi-dimensional point values in the form of  (5.18) allows for flexibility in de-
+signing different computation orders, enabling us to choose the most efficient one for our
+purpose.  For example, suppose we are given the values of a four-dimensional function
+h(r1, r2, r3, r4)  on  the  discrete  point  set {p1,m}N1m=1 × {p2,k}N2k=1 × {p3,µ}N3µ=1 × {p4,ν}N4ν=1.
+If we want to compute a four-dimensional integral involving h(r1, r2, r3, r4) using these
+discrete values, we can express
+
+                                         N1∑  N4∑
+                  h(r1, r2, r3, r4) =             I[r1=p1,m]h(p1,m, r2, r3, p4,ν)I[r4=p4,ν].
+                                        m=1  ν=1
+In this approach, during the actual computation, the two-dimensional integration over
+r2  and  r3  is  performed  first,  followed  by  the  sequential  elimination  of  the  r1  and  r4
+dimensions. The optimal order of computation for multi-dimensional integration depends
+on factors such as memory layout, parallel computing strategies, and other considerations.
+In our numerical tests, the method outlined in (5.18) has been highly effective, particularly
+in enabling efficient two-dimensional integration.  In future work, we intend to apply this
+strategy by using TNN to solve the Kohn-Sham equations.
+
+6    Numerical experiments
+
+In this section, we provide several examples to validate the efficiency and accuracy of the
+TNN-based machine learning method for solving Schr¨odinger equation. First, we test the
+numerical performance of TNN interpolation for the kernel function 1/r12  of Coulomb
+potential.   Then,  in  the  following  subsections,  the  discrete  TNN  expansion  is  adopted
+to build the TNN based machine learning method for solving Schr¨odinger equations of
+helium and lithium atoms, hydrogen molecule.
+
+6.1    Numerical experiments for interpolation
+
+In  the  first  subsection,  we  investigate  the  performance  of  the  TNN  interpolation  [19]
+techniques to approximate    rℓ<rℓ+1                    1, we propose the adaptive inter-
+                                    >   r21r22.  Using Algorithm
+
+                                                      21
+polation method to address the singularity at y = x.  This method increases the density
+of  interpolation  points  near  the  Gaussian  points  on  the  diagonal.   Concretely,  we  add
+eight nodes surrounding each Gaussian point on the diagonal in each adaptive step, as
+illustrated in Figure2.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        Figure 2:  Adaptively adding interpolation points
+
+    For the radial direction of the wave function, the interval [0, 1] is uniformly divided
+into  25  subintervals,  with  each  subdivided  interval  containing  4  quadrature  points  for
+the Gaussian quadrature.  The selected interpolation points for training include both the
+aforementioned Gaussian nodes and additional nodes introduced by the adaptive strategy.
+However, test of interpolation errors uses only the Gaussian nodes.  The training process
+involves alternating between the Adam and LBFGS steps.  Specifically, 30,000 steps are
+performed using the Adam optimizer with a learning rate of 9 × 10−3, followed by 2,000
+steps using the LBFGS optimizer with a learning rate of 1.  The results are summarized
+in Table1.
+    The interpolation error comparison for ℓ = 0, 3, 6, 9 is illustrated in Figure3, revealing
+that as ℓ increases, the regions of high error become more concentrated along the diagonal
+line y = x. Moreover, the width of the error band around the diagonal shows no significant
+increase, indicating the effectiveness of the adaptive interpolation method.
+
+6.2    Numerical experiments on helium atom
+In this subsection, we utilize the machine learning method developed in Section4to de-
+termine the wave function by solving the associated optimization problem (4.10).  After
+implementing the TNN  expansions for discrete  Gaussian integration points in  Subsec-
+tion5.2, all components can be represented using tensor structures.  By leveraging the
+efficiency of the TNN framework, multidimensional integrals are transformed into prod-
+
+
+                                                     22
+                              Table 1:  Interpolation Error for    rℓ<rℓ+1
+                                                                        >   r21r22
+                    ℓ              Errormax                      Errorabs−average
+                    0    0.000585367069217746    2.4671756475080075e-05
+                    1    0.001681433020818357    6.8502735081223843e-05
+                    2    0.002995919036041683    0.00011106611019363546
+                    3    0.003820942582003439    0.00014025911765069184
+                    4    0.004323711752593218    0.00019276806158503203
+                    5    0.005621666556553995    0.00022419848555393435
+                    6    0.005967029102881383    0.00027846794433434256
+                    7    0.007773735374113855    0.00031117257239226967
+                    8    0.007595491789484543    0.00034901699692397800
+                    9    0.008349611108816768    0.00033828793430037285
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                            Figure 3:  Interpolation error for different ℓ
+
+ucts of one-dimensional integrals, leading to a significant enhancement in computational
+efficiency.
+    Table2summarizes the errors associated with various Gaussian quadrature points,
+
+
+                                                      23
+                selected after coordinate transformation, along with different neural network parameters.
+                In our experiments, the first part of the parameter column in Table2specifies the grid
+                parameters in the radial direction (r).  For example, “4 × 25” indicates that the interval
+                [0, 1] is divided into 25 subintervals, with four Gaussian nodes placed within each interval.
+                In  the  θ  and  φ  directions,  the  intervals  [0, π]  and  [0, 2π]  are  divided  into  10  and  20
+                subintervals, respectively, with each interval using the same number of Gaussian nodes
+                as specified for the radial direction.
+                     In Table2, the parameter         p denotes the rank of the TNN structure.  The first two
+                rows of the table provide details on the number of layers in the neural network along
+                the r, θ, and φ directions.  As previously mentioned, we approximate the term ∫                               Ψ2
+                                                                                                                           D  r12 dD
+                using spherical harmonic expansion.  Given that this series is infinite, we truncate it to
+                a finite number of terms for computing the final ground state energy.  The parameter n
+                represents the number of truncation terms used in the spherical harmonic expansion, as
+                defined in (5.8).  The activation function employed is the tanh function.
+                     For the helium atom calculations, we utilized the Adam optimizer with a learning rate
+                of 1 × 10−4 and trained over 1,500,000 steps.  The term Errorlowest represents the relative
+                error between the minimum ground state energy achieved during optimization and the
+                known standard value.   Errorbest  denotes the relative error of the ground state energy
+                that is closest to the standard value obtained during optimization.  Erroraverage refers to
+                the average loss values computed over three intervals:  300,000 steps, 300,000 steps, and
+                100,000 steps, centered around the epoch with the best test error.
+
+                                               Table 2:  Ground state energy error of He
+
+
+
+
+
+
+
+
+
+
+
+
+
+                     Note  that  in  the  above  three  training  processes  with  a  learning  rate  of  1e-4,  after
+                enough steps, the ground state energy will fluctuate around the standard value with an
+                amplitude of 1e-5.  However, after taking the mean value, it can be seen from the above
+                experiments that our calculation results still have a high accuracy.
+                     In order to obtain accurate results,  we adopt the strategy of reducing the learning
+                rate  to  stabilize  the  approximate  energies.   The  grid  parameters  in  the  r  direction  is
+                8 × 20,  p  =  50,  n  =  80.   Activation  function  remains  the  tanh  function.   We  use  the
+                Adam optimizer to train 1,100,000 steps at a learning rate of 1e-04, with this number of
+                steps chosen based on the observed oscillations and fluctuations.  Subsequently, we train
+
+                                                                         24
+
+                        FNNr                                                  FNNθ                                 FNNφ
+                    (1,30,30,50)                                         (1,20,20,50)                        (1,20,20,50)
+
+Parameters                               Errorlowest                          Errorbest                          Erroraverage
+4 × 25, p = 50, n = 20    3.356093833168120E-05    -3.559429939675050E-10    4.082875081367040E-07
+8 × 20, p = 50, n = 30    1.329360227686580E-05    2.336020701329850E-09    4.206106945562550E-06
+8 × 20, p = 50, n = 20    8.938809036191620E-06    1.714849308980520E-09    1.164228948335800E-08
+for 50,000 steps at learning rates of 1e-6,  1e-7,  and 1e-8,  followed by 150,000 steps at
+1e-9, 1e-10, and 1e-11.  Finally, the LBFGS optimizer is employed for 300,000 steps to
+achieve the final result.  In Figure4, we plot the loss and log(error) as the epoch changes,
+where error is the relative error of approximate energy compared to the standard value.
+As  shown  in  Figure4,  the  stability  of  the  loss  greatly  improves  after  decreasing  the
+learning rate, ultimately reaching a convergence value with the LBFGS optimizer.  The
+final approximate ground state energy is -2.903724133801756, with a relative error of
+8.37696586e-08 [20].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                         Figure 4:  Results for He
+
+
+6.3    Numerical experiments on lithium atom
+
+For the lithium atom, the Schr¨odinger equation in Cartesian coordinates is given by:
+
+                       −12∆Ψ − 3Ψr1  − 3Ψr2  − 3Ψr3  +  Ψr12 +  Ψr13 +  Ψr23 = EΨ,                     (6.1)
+
+where Ψ = Ψ(x1, y1, z1, x2, y2, z2, x3, y3, z3).
+    In numerical computations, we truncate the integration domain to a bounded region
+D ⊂ R9, which in spherical coordinates is denoted as ˆD = [0, 12]3 × [0, π]3 × [0, 2π]3.  As
+with the helium atom case, we perform a coordinate transformation in the r direction,
+mapping [0, 12]2 into [0, 1]2. Thus for ri = s·ti with s = 12, we have  ¯D = [0, 1]2×[0, π]2×
+[0, 2π]2, and the variational principle is
+                  ∫                         (                )                 (                   )
+                1   ¯D |∇Ψ|2dx − 3∫     ¯D s  1                Ψ2dx + ∫    ¯D s   1                  Ψ2dx
+                2                             r1 +  1r2 +  1∫r3                  r12 +   1r13 +   1r23
+    E1 = infΨ
+                                                         ¯D s2Ψ2dx                                               ,
+where Ψ = Ψ(r1, θ1, φ1, r2, θ2, φ2, r3, θ3, φ3) = Ψ(s · t1, θ1, φ1, s · t2, θ2, φ2, s · t3, θ3, φ3).
+    Unlike the helium atom, the anti-symmetry property of lithium is ensured by incor-
+porating penalty terms into the loss function.  Thus we use the following loss function
+
+                                   L[Ψ] = ⟨Ψ| ˆH|Ψ⟩⟨Ψ|Ψ⟩   + k · ⟨T12Ψ|Ψ⟩⟨Ψ|Ψ⟩   ,                                   (6.2)
+
+                                                       25
+where
+
+                              p∑   p∑ ∫  12                            ∫  12
+         ⟨T12Ψ|Ψ⟩   =
+                            j=1  i=1   0    r21ϕr1,i(r1)ϕr2,j(r1)dr1     0    r22ϕr1,i(r2)ϕr2,j(r2)dr2
+                            ∫  12                            ∫  π
+
+                            ∫  π0    r23ϕr3,i(r3)ϕr3,j(r3)dr3  0   sin θ1ϕθ1,i(θ1)ϕθ2,j(θ1)dθ1∫  π
+
+                            ∫  2π0   sin θ2ϕθ1,i(θ2)ϕθ2,j(θ2)dθ2∫  2π0   sin θ3ϕθ3,i(θ3)ϕθ3,j(θ3)dθ3
+
+                            ∫  2π0    ϕφ1,i(φ1)ϕφ2,j(φ1)dφ1    0    ϕφ1,i(φ2)ϕφ2,j(φ2)dφ2
+
+
+
+                              0    ϕφ3,i(φ3)ϕφ3,j(φ3)dφ3.                                                      (6.3)
+    In our experiment,  we initially choose the penalty parameter as  k  =  100.   For the
+lithium atom calculation,  we utilized the Adam optimizer with a learning rate of 1e-4
+and  trained  for  300,000  steps.   During  the  training  process,  the  anti-symmetry  of  the
+lithium atom is enforced by adding a penalty term to the loss function, which introduce
+some instability due to optimization challenges.   To achieve more accurate results,  we
+adopt a strategy of reducing the learning rate and adjusting the hyperparameter  k  to
+10,000.  Although this requires more time, it significantly improves the precision of the
+anti-symmetry term, enhancing the stability of the calculations.  The grid parameters in
+the r direction are set to 8 × 25, with the rank parameter of TNN being p = 50 and the
+truncation number n = 140.  The activation function remains the tanh function.  Using
+the Adam optimizer, we trained for 1,050,000 steps at a learning rate of 1e-06, followed
+by 250,000 steps at 1e-08, 150,000 steps at 1e-10, and finally 500,000 stepsat 1e-12.
+    Subsequently,  we  use  the  LBFGS  optimizer  for  additional  300,000  steps  to  obtain
+the  final  result.   In  Figure5,  we  plot  the  loss  and  log(error)  against  the  number  of
+epochs,  where  error  represents  the  relative  error  of  the  approximate  energy  compared
+to the standard value.  From Figure5,  we can see that although the ground state en-
+ergy loss increased slightly after changing the hyperparameter k, the stability of the loss
+improves  significantly  after  reducing  the  learning  rate.   The  loss  eventually  converges,
+maintaining high precision for the anti-symmetry term after training with LBFGS. The
+final approximate ground state energy is -7.4780545032264572, with a relative error of
+7.77846092e-07 [22].
+
+6.4    Numerical experiments on hydrogen molecule
+The  hydrogen  molecule  (H2)  consists  of  two  positively  charged  hydrogen  atoms,  each
+contributing one electron to form a shared electron pair.  The Hamiltonian operator  ˆH
+for the hydrogen molecule can be expressed in the following form
+
+                                2∑            2∑                  2∑ (  1          )
+                   ˆH = −12        ∆i − 12       ∆j −  1r12 −           rj1 +  1rj2   +  1rab ,               (6.4)
+
+                               i=1           j=1                 j=1
+
+                                                       26
+                                        Figure 5:  Results for Li
+
+where ∆i and ∆j  are the Laplacian operators for the electrons and nuclei, respectively;
+r12 is the distance between the two electrons; rj1 and rj2 are the distances between the
+electrons and the nuclei; and rab is the distance between the two nuclei.  In (6.4), the first
+term represents the kinetic energy of the electrons, the second term represents the kinetic
+energy of the nuclei, the third term denotes the electron-electron repulsion, the fourth
+and fifth terms account for the electron-nucleus attractions, and the last term represents
+the nucleus-nucleus repulsion, with rab fixed at 1.4 bohr.
+    Similar  to  the  calculations  for  helium  and  lithium  atoms  described  above,  we  can
+also formulate the hydrogen molecule as an optimization problem aimed at minimizing
+the loss function using TNNs.  In the optimization process for the hydrogen molecule,
+we  select  8 × 20  Gaussian  nodes  in  the  r  direction,  8 × 30  nodes  in  the  θ  direction,
+and  8 × 60  nodes  in  the  ψ  direction.   The  sizes  of  TNN  are  set  to  [1, 30, 30, 50]  and
+[1, 20, 20, 50],  respectively.  The spherical harmonics expansion is truncated at n = 60.
+Due to observed oscillations with the Adam optimizer during the optimization process,
+we employ a progressively decreasing learning rate approach to achieve higher precision,
+with final convergence performed using the LBFGS optimizer.   Unlike the helium and
+lithium atoms, the optimization of the hydrogen molecule is significantly affected by a
+large proportion of singular terms.  As a result, the Galerkin method-based loss function
+optimization is very slow. To address this, we introduce the Ritz form of the least-squares
+method.  From a mathematical point of view, this can be understood as first using neural
+network optimization to identify a larger subspace, followed by applying the least-squares
+method to search for the extremum within this initialized subspace.
+    Using the Adam optimizer, we trained for 447,500 steps at a learning rate of 1×10−4,
+with this number of steps chosen based on observed oscillations and fluctuations.  We
+then trained for 650,000 steps at a learning rate of 1 × 10−6, followed by 1,400,000 steps
+at 1×10−7 using the Galerkin method, 2,900,000 steps at 1×10−7 using the Ritz method,
+500,000 steps at 1 × 10−9 using the Ritz method, and finally 900,000 steps at 1 × 10−11
+using the Ritz method.  The LBFGS optimizer was then employed to obtain the final
+result.  In Figure6, we plot the loss and log(error) as the epochs changing, where error is
+
+                                                      27
+the relative error of the approximate energy compared to the standard value.  As shown
+in Figure6, the stability of the loss significantly is improved after decreasing the learning
+rate, ultimately reaching a convergence value after using LBFGS. The final approximate
+ground state energy is -1.1744752290871725, with a relative error of 4.13063311e-7
+[28].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                        Figure 6:  Result for H2
+
+
+7    Conclusions
+
+The aim of this paper is to propose a machine learning method to address one of the most
+significant high-dimensional problem:  the Schr¨odinger equation.  The main contribution
+of this work is the first-time application of the TNN structure to solve the Schr¨odinger
+equation, along with the corresponding machine learning methodology.
+    Based on the high accuracy and high efficiency quadrature scheme for the TNN struc-
+ture,  we design the TNN interpolation and TNN expansion methods for Coulomb po-
+tential terms.  Additionally, we incorporate anti-symmetric penalty terms in the form of
+the inner product to satisfy Pauli exclusion principle.  Experimental results demonstrate
+that the proposed TNN-based machine learning method can effectively solve the ground
+state of many-electron systems while maintaining manageable computational complex-
+ity.  Furthermore, we report preliminary work on computing the ground state molecular
+structures of two diatomic molecules to further illustrate the efficacy of TNN in solving
+Schr¨odinger equations, providing a novel perspective for bond length calculations.
+    It  is  noteworthy  that,  due  to  the  high  accuracy  of  high-dimensional  integration  of
+TNN functions, the multiple energy levels of small particle systems, such as helium atoms,
+lithium atoms, and hydrogen molecules, can be readily computed [34].
+    Based on the analysis and numerical experiments presented in this paper, we believe
+that the TNN method holds significant potential for solving more complex Schr¨odinger
+equations.  In future work, a broader range of electronic systems should be considered to
+
+                                                     28
+evaluate the performance of TNN on Schr¨odinger equations.  Additionally, some method-
+ological details require further refinement.  First, we should explore the application of the
+Slater determinant method to address the anti-symmetry property, aiming for more sta-
+ble and accurate results.  Second, we will also consider the excited states of Schr¨odinger
+equations, utilizing a similar approach in [34].
+
+References
+
+ [1]G. Arfken and H. J. Weber,  Mathematical Methods for Physicists, Orlando, 1985.
+
+ [2]R. E. Bellman,  Dynamic programming, princeton, NJ: Princeton University Press,
+     1957.
+
+ [3]M. Born and W. Heisenberg, Zur quantentheorie der molekeln, In     Original Scientific
+     Papers Wissenschaftliche Originalarbeiten, pages 216–246. Springer, 1985.
+
+ [4]M. Daneker, Z. Zhang, G. E. Karniadakis and L. Lu, Systems biology: Identifiability
+     analysis and parameter identification via systems-biology informed neural networks,
+     arXiv:2202.01723, 2022.
+
+ [5]P.  A.  M.  Dirac,   Quantum  mechanics  of  many-electron  systems,       Proceedings  of
+     the  Royal  Society  of  London,  Series A, Containing Papers of a Mathematical and
+     Physical Character, 123(792) (1929), 714–733.
+
+ [6]W. E, Machine learning and computational mathematics, Communications in Com-
+     putational Physics, 28(5) (2020), 1639–1670.
+
+ [7]W. E and B. Yu, The deep Ritz method: a deep learning-based numerical algorithm
+     for  solving  variational  problems,  Communications  in  Mathematics  and  Statistics,
+     6(1) (2018), 1–12.
+
+ [8]W. C. Ermler, R. S. Mulliken and A. C. Wahl, Molecular orbital correlation diagrams
+     for He2, He+2 , N2, N+2 , CO, and CO+, The Journal of Chemical Physics, 66(7) (1977),
+     3031–3038.
+
+ [9]W. M. C. Foulkes, L. Mitas, R. J. Needs and G. Rajagopal,  Quantum Monte Carlo
+     simulations of solids, Reviews of Modern Physics, 73(1) (2001), 33.
+
+[10]J. Han, A. Jentzen and W. E, Overcoming the curse of dimensionality: Solving high-
+     dimensional  partial  differential  equations  using  deep  learning,   arXiv:1707.02568,
+     2017.
+
+[11]J. Han, L. Zhang and W. E, Solving many-electron Schr¨odinger equation using deep
+     neural networks, Journal of Computational Physics, 399 (2019), 108929.
+
+
+
+                                                     29
+[12]J. Hermann, Z. Sch¨atzle and F. No´e, Deep-neural-network solution of the electronic
+     Schr¨odinger equation, Nature Chemistry, 12(10) (2020), 891–897.
+
+[13]K.  Hornik,  M.  Stinchcombe  and  H.  White,   Multilayer  feedforward  networks  are
+     universal approximators, Neural networks, 2(5) (1989), 359–366.
+
+[14]K. Hornik, M. Stinchcombe and H. White, Universal approximation of an unknown
+     mapping and its derivatives using multilayer feedforward networks, Neural networks,
+     3(5) (1990), 551–560.
+
+[15]Z. Hu, K. Shukla, G. E. Karniadakis and K. Kawaguchi, Tackling the curse of di-
+     mensionality with physics-informed neural networks, Neural Networks, 176 (2024),
+     106369.
+
+[16]R. D. Johnson III,  CCCBDB computational chemistry comparison and benchmark
+     database, NIST Standard Reference Database, 101, 1999.
+
+[17]T. Kao, J. Zhao and L. Zhang, pETNNs: partial evolutionary tensor neural networks
+     for solving time-dependent partial differential equations, arXiv:2403.06084v1, 2024.
+
+[18]D.  P.  Kingma  and  J.  Ba,      Adam:    A  method  for  stochastic  optimization,
+     arXiv:1412.6980, 2014.
+
+[19]Y.  Li,  Z.  Lin,  Y.  Wang  and  H.  Xie,  Tensor  neural  network  interpolation  and  its
+     applications, arXiv:2404.07805, 2024.
+
+[20]H. Nakatsuji and H. Nakashima, Solving the schr¨odinger equation for helium atom
+     and its isoelectronic ions with the free iterative complement interaction (ici) method,
+     Chem. Phys., 127 (2007), 224104.
+
+[21]W. Pauli,       ¨Uber den zusammenhang des abschlusses der elektronengruppen im atom
+     mit der komplexstruktur der spektren, Zeitschrift f¨ur Physik, 31(1) (1925), 765–783.
+
+[22]D. Pfau, S. Axelrod, H. Sutterud, I. von Glehn and J. S. Spencer, Accurate compu-
+     tation of quantum excited states with neural networks, Science, 385 (2024), 6711.
+
+[23]D. Pfau, J. S. Spencer, A. G. D. G. Matthews and W. M. C. Foulkes, Ab initio solu-
+     tion of the many-electron Schr¨odinger equation with deep neural networks, Physical
+     Review Research, 2(3) (2020), 033429.
+
+[24]J. A. Pople and R. K. Nesbet,  Self-consistent orbitals for radicals, The Journal of
+     Chemical Physics, 22(3) (1954), 571–572.
+
+[25]M. Raissi, P. Perdikaris and G. E. Karniadakis, Physics-informed neural networks: A
+     deep learning framework for solving forward and inverse problems involving nonlinear
+     partial differential equations, Journal of Computational physics, 378 (2019), 686–707.
+
+
+                                                     30
+[26]C. C. J. Roothaan,  Self-consistent field theory for open shells of electronic systems,
+      Reviews of Modern Physics, 32(2) (1960), 179–185.
+
+[27]R. A. Ryan,       Introduction to Tensor Products of Banach spaces, volume 73. Springer,
+      2002.
+
+[28]J. S. Sims and S. A. Hagstrom , High precision variational calculations for the born-
+      oppenheimer energies of the ground state of the hydrogen molecule, Chem. Phys.,
+      124(9) (2006), 94101.
+
+[29]J. C. Slater,  Note on Hartree’s method, Physical Review, 35(2) (1930), 210.
+
+[30]C.  Urdaneta,  A.  L.  -Cabrerizo,  J.  Li´evin,  G.  C.  Lie  and  E.  Clementi,   Gaussian
+      functions in hylleraas-CI calculations. I. Ground state energies for H2, HeH+, and
+      H+3 , The Journal of chemical physics, 88(3) (1988), 2091–2093.
+
+[31]A. Veillard and E. Clementi,  Correlation energy in atomic systems. v. degeneracy
+      effects  for  the  second-row  atoms,  The  Journal  of  Chemical  Physics,  49(5)  (1968),
+      2415–2421.
+
+[32]T.  Wang,  Z.  Hu,  K.  Kawaguchi,  Z.  Zhang  and  G.  E.  Karniadakis,  Tensor  neural
+      networks for high-dimensional Fokker-Planck equations, arXiv:2404.05615v1, 2024.
+
+[33]Y. Wang, P. Jin and H. Xie,  Tensor neural network and its numerical integration,
+      arXiv:2207.02754, 2022.
+
+[34]Y.  Wang  and  H.  Xie,  Computing  multi-eigenpairs  of  high-dimensional  eigenvalue
+      problems  using  tensor  neural  networks,  J.  Comput.  Phys.,  506  (2024),  112928
+      (arXiv:2305.12656, 2023).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                       31

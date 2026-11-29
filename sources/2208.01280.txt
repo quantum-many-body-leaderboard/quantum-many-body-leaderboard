@@ -1,0 +1,1405 @@
+ Twenty Years of Auxiliary-Field Quantum Monte Carlo in Quantum Chemistry:  An
+          Overview and Assessment on Main Group Chemistry and Bond-Breaking
+
+                                   Joonho  Lee,1,∗  Hung  Q.  Pham,1  and  David  R.  Reichman1
+                    1Department  of  Chemistry,  Columbia  University,  3000  Broadway,  New  York,  NY,  10027
+
+                  In this work, we present an overview of the phaseless auxiliary-ﬁeld quantum Monte Carlo (ph-
+               AFQMC) approach from a computational quantum chemistry perspective, and present a numerical
+               assessment of its performance on main group chemistry and bond-breaking problems with a total of
+               1004 relative energies.  While our benchmark study is somewhat limited, we make recommendations
+               for the use of ph-AFQMC for general main-group chemistry applications.  For systems where single
+               determinant  wave  functions  are  qualitatively  accurate,  we  expect  the  accuracy  of  ph-AFQMC  in
+               conjunction with a single determinant trial wave function to be between that of coupled-cluster with
+               singles and doubles (CCSD) and CCSD with perturbative triples (CCSD(T)). For these applications,
+               ph-AFQMC should be a method of choice when canonical CCSD(T) is too expensive to run.  For
+               systems where multi-reference (MR) wave functions are needed for qualitative accuracy, ph-AFQMC
+               is far more accurate than MR perturbation theory methods and competitive with MR conﬁguration
+               interaction  (MRCI)  methods.   Due  to  the  computational  eﬃciency  of  ph-AFQMC  compared  to
+               MRCI,  we  recommended  ph-AFQMC  as  a  method  of  choice  for  handling  dynamic  correlation  in
+               MR problems.  We conclude with a discussion of important directions for future development of the
+               ph-AFQMC approach.
+
+
+                    I.    INTRODUCTION                                      a  method  by  the  community  cannot  occur  before  care-
+                                                                            ful  and  extensive  benchmark  studies  are  carried  out  to
+  As  computational  power  grows  and  theoretical  algo-                  establish  the  domain  of  validity  as  well  as  the  beneﬁts
+rithms have improved, the importance of the role played                     and drawbacks of the method in question.  It is our aim
+by electronic structure theory in chemistry, physics and                    here to review the foundations of one particularly promis-
+biology has increased dramatically.1 For a number of im-                    ing electronic structure framework, namely the auxiliary-
+portant  applications,  the  predictive  power  of  quantum                 ﬁeld quantum Monte Carlo (AFQMC) approach, and to
+chemistry has reached the level of “chemical accuracy,”                     present,  for  the  ﬁrst  time,  the  performance  of  this  ap-
+namely  relative  errors  of  one  kcal/mol.2  However  the                 proach on a large-scale chemical benchmark set.
+most accurate methods are generally the most computa-                          Unlike  DFT  or  conventional  wave  function  methods,
+tionally expensive, and for systems with many electrons,                    AFQMC  employs  a  statistical  as  opposed  to  determin-
+often one must resort to approaches where convergence to                    istic  route  to  calculating  electronic  structure.   This  ne-
+predictive accuracy is far from guaranteed.  When “gold-                    cessitates consideration of an entirely diﬀerent approach
+standard”  wave  function-based  approaches  are  imprac-                   to the extraction of ground state energies, and requires
+tical,  Kohn-Sham  density  functional  theory  (DFT)  has                  the  consideration  of  the  role  played  by  statistical  ﬂuc-
+been the method of choice, due to its combination of ac-                    tuations  and  error  in  the  solution  of  the  Schr¨odinger
+curacy and mild scaling with system size.  However, there                   equation.  The use and development of AFQMC has no-
+are many variants of DFT which depend on the choice                         tably accelerated in recent years due to new algorithmic
+of functional and it can be diﬃcult a priori to select the                  advances5–9    and the publication of promising results on
+most accurate density functional for a given application.                   non-trivial chemical problems.10–17     Unlike standard DFT
+In addition,  DFT generally suﬀers from self-interaction                    approaches, AFQMC is free of self-interaction error16 (as
+errors  and  has  diﬃculty  in  the  treatment  of  the  eﬀects             it is a wavefunction method) and is often capable of de-
+of strong static correlation prevalent in the breaking of                   scribing strong correlation eﬀects,9,18–31        although our fo-
+chemical  bonds  and  in  the  electronic  structure  of  tran-             cus is not limited to such problems in this work.
+sition metal-containing systems.3 Indeed, even more ex-                        AFQMC   has   its   roots   in   the   determinant   QMC
+pensive wave function approaches such as coupled-cluster                    (DQMC) method proposed by Blankenbecler, Scalapino,
+theory4 can have diﬃculty accurately describing strongly                    and  Sugar.32  DQMC  is  an  exact,  unbiased  technique,
+correlated cases.  Clearly there is still room for the devel-               initially  developed  to  describe  interacting  bosons  and
+opment  of  novel  methods  in  quantum  chemistry  which                   fermions  at  ﬁnite  temperatures  in  lattice  ﬁeld  theory
+have  a  high  ratio  of  accuracy  to  expense  and  may  be               models  of  high  energy  physics.     Since  its  invention,
+reliably applied to challenging chemical problems.                          DQMC  has  been  applied  to  numerous  condensed  mat-
+                                                                            ter problems, most notably the Hubbard model.33 More
+  Since  the  viability  of  an  electronic  structure  method              recently this approach has been applied to more realis-
+depends critically on the trade-oﬀ between accuracy and                     tic chemical systems with long-ranged interactions.34–37
+scaling with respect to system size,  the development of                    As is the case for DQMC, the scalability of AFQMC is
+new techniques that push the envelope of accuracy and                       limited by the fermionic sign problem, rendering exact,
+scalability is the primary goal of the ﬁeld.  Adoption of                   brute force applications to large chemical systems com-
+                                                                                                                                                 2
+
+putationally  infeasible.38  To  be  more  precise,  the  sign              such as perturbation theory and conﬁguration interaction
+problem  manifests  in  the  following  way:  Per  statistical              methods.
+sample, the complexity of the calculation scales polyno-                       The goal of this manuscript is both to present a ped-
+mially with system size.  However, the sample complex-                      agogical review of ph-AFQMC from the quantum chem-
+ity (i.e., the number of statistical samples required for a                 istry  perspective  as  well  as  to  investigate  the  perfor-
+ﬁxed  statistical  error)  scales  exponentially  with  system              mance  of  ph-AFQMC  on  a  large  chemical  benchmark
+size, rendering practical calculations impossible.                          series,  namely  a  thermochemistry  benchmark  set  (W4-
+  To remedy this fundamental barrier in DQMC, Fahy                          11),85 a non-covalent interaction benchmark set (A24),86
+and Hamann proposed the approximate positive projec-                        and model molecular bond dissociation problems (H4 and
+tion  method,39  which  imposes  a  constraint  to  control                 N2).87–95      From  this,  we  hope  to  establish  fair  expec-
+the sign problem, resembling the ﬁxed-node approxima-                       tations  for  ph-AFQMC  for  main  group  chemistry  and
+tions used in Green’s function Monte Carlo (GFMC)40,41                      simple  strong  correlation  problems  associated  with  the
+and diﬀusion Monte Carlo (DMC).42  Adopting this ap-                        breaking of chemical bonds, and to further encourage the
+proximation for open-ended random walks, Zhang, Carl-                       use and development of ph-AFQMC in quantum chem-
+son,  and  Gubernatis43  proposed  the  constrained  path                   istry in the future.  We note that there exist other ped-
+approximation,  and  this  method  will  be  referred  to  as               agogical reviews written from a somewhat diﬀerent per-
+cp-AFQMC.  cp-AFQMC  has  been  successfully  applied                       spective96–98      which  the  interested  reader  is  encouraged
+to  non-trivial  electronic  lattice  problems,44–61      bosonic           to consult.
+lattice  problems,62,63      and  mixed  fermions-bosons  sys-                 It  should  be  noted  that  the  applications  considered
+tems.64,65     cp-AFQMC has been shown to be one of the                     here, while chemically important, are somewhat uncom-
+more accurate and scalable many-body methods in nu-                         mon for ph-AFQMC. In particular, the benchmark sets
+merous benchmark studies,49,57,58         although it is impor-             (W4-1185 and A2486) considered here are predominantly
+tant to bear in mind that like all constrained quantum                      single  reference  problems.   These  do  not  involve  strong
+Monte  Carlo  methods,  cp-AFQMC  is  approximate  and                      electron correlation for which ph-AFQMC has been fre-
+its domain of validity has not been fully mapped out.                       quently used.  Indeed, these benchmark problems are al-
+  The generalization of cp-AFQMC to chemical systems                        ready known to be well-characterized by coupled-cluster
+with long-range interactions yields the phaseless AFQMC                     techniques.   Furthermore,  we  mostly  consider  the  least
+(ph-AFQMC) which is the focus of this work.66 Since its                     accurate  and  the  most  eﬃcient  variant  of  ph-AFQMC.
+invention by Zhang and Krakauer in 2003,66 ph-AFQMC                         Namely we employ a simple single-determinant trial wave
+has gained popularity in the quantum chemistry commu-                       function, although we do discuss selected examples where
+nity due to its relative computational aﬀordability and its                 the use of multi-determinant trials can greatly improve
+accuracy, as demonstrated in recent calculations includ-                    accuracy.  These choices are purposeful ones:  we aim to
+ing those performed on small but challenging molecular                      assess the breadth and baseline accuracy of the approach
+systems,9,18–31         simple  transition  metal  complexes,10–17          in  situations  where  other  quantum  chemistry  methods
+and  solids.5,67–80        ph-AFQMC  is  highly  ﬂexible  in  that          such as CCSD(T) are often well-suited.  The main points
+the accuracy of the approach may be systematically im-                      that we will deliver in this manuscript are as follows:
+proved by the use of increasingly sophisticated trial wave                      1.For   main   group   chemistry   applications,   with
+functions.   In  addition,  ph-AFQMC  has  become  more                            O(N3)  –O(N4)  scaling  per  sample,  ph-AFQMC
+accessible  to  users  via  the  development  of  open-source                      with a single-reference trial wave function is more
+codes.81–83                                                                        accurate  than  CCSD  (O(N6))  and  is  competi-
+  Despite  its  growing  usage  in  the  chemistry  commu-                         tive  with,   albeit  somewhat  less  accurate,   than
+nity, it is not clear how well ph-AFQMC performs for a                             CCSD(T)   (O(N7))   and   state-of-the-art   density
+wide range of main group chemistry applications.  While                            functionals.
+it  has  been  speculated  that  ph-AFQMC  with  the  sim-
+plest  form  of  a  single-reference  trial  wave  function  has                2.For  bond  breaking,  while  maintaining  O(N3)  –
+an  accuracy  on  par  with  coupled-cluster  with  singles,                       O(N4)  scaling  per  sample,  the  accuracy  of  ph-
+doubles,  and  perturbative  triples  (CCSD(T)),18,31,73,84                        AFQMC with a multi-reference trial wave function
+there has been no extensive body of work that conﬁrms                              surpasses that of low-order multi-reference pertur-
+this expectation.  While ph-AFQMC has been compared                                bation theory (O(N5) –O(N6)) and is comparable
+to  other  commonly  used  quantum  chemistry  methods                             in  accuracy  with  multi-reference  conﬁguration  in-
+such  as  CCSD(T)  on  simple  bond  breaking  problems                            teraction methods (O(N6)).
+such  as  those  that  occur  in  H2O,18  BH,21  N2,21  F2,23
+C2,22 Cr2,11 and  Mo2,12 studies comparing ph-AFQMC                             3.Given  the  relatively  short  history  of  ph-AFQMC
+with  both  single-reference  CCSD(T)  and  other  multi-                          in  quantum  chemistry,  many  aspects  of  the  algo-
+reference  methods  have  been  relatively  scarce.    Given                       rithm  deserve  further  investigation  and  there  is
+the  accuracy  of  ph-AFQMC  for  dynamic  correlation                             much room for improvements to the current imple-
+problems,15,31,69,75             it is crucial to compare its accuracy             mentation of the approach.  We will conclude this
+with other multi-reference dynamic correlation methods,                            work with a discussion of these opportunities.
+                                                                                                                                                3
+
+  This  manuscript  is  organized  as  follows:    In  Sec-                ensemble  of  non-interacting  systems,  each  coupled  to  a
+tionIIwe present an overview of the AFQMC method                           classical, ﬂuctuating external potential.  The many-body
+and its phaseless variant (ph-AFQMC). A discussion of                      correlation  beyond  mean-ﬁeld  theory  is  recovered  upon
+trial wave functions, the calculation of observables, size-                the integration over the auxiliary ﬁelds.
+consistency and computational cost is contained in this                       The phaseless AFQMC (ph-AFQMC)66 approach uti-
+section.  In SectionIIIwe present benchmark results with                   lizes  importance  sampling  based  on  a  trial  wave  func-
+a comparison with other approaches.  SectionIVpresents                     tion|ΨT⟩ during the random walk process.  To carry this
+a discussion of lessons learned from our calculations and                  out, one writes the global wave function at time τ  as a
+prospects for future development.  We conclude in Sec-                     weighted statistical sum over Nwalkers “walkers”,
+tionV. The Appendices contain details omitted from the                                               Nwalkers∑
+main text.                                                                               |Ψ(τ)⟩ =             wi(τ) |ψi(τ)⟩
+
+                                                                                                       i=1           ⟨ΨT|ψi(τ)⟩.             (4)
+
+           II.    OVERVIEW OF PHASELESS                                    Given this importance sampling,  the walker weight up-
+AUXILIARY-FIELD QUANTUM MONTE CARLO                                        date rule follows
+
+              A.    Ground-state calculations                                        wi(τ + ∆τ) =wi(τ)×S(xi(τ),|ψi(τ)⟩),         (5)
+
+  We refer the interested readers to AppendixA0 A1for                      where the overlap ratio S is given by
+a more detailed formal exposition of AFQMC. Here, we
+focus on a short summary of the methodology.  We as-                                 S(xi(τ),|ψi(τ)⟩) =⟨ΨT| ˆB(xi(τ))|ψi(τ)⟩⟨ΨT|ψi(τ)⟩   .       (6)
+sume the spin-orbital notation throughout this paper.
+  AFQMC  is  what  is  called  a  “projector”  QMC  algo-                  Since this weight update rule cannot guarantee that the
+rithm because it projects towards the ground state from                    walker weights are real and positive,{wi}, Eq. (5) leads
+an initial wave function which has a non-zero overlap with                 to  the  fermionic  phase  (sign)  problem  with  a  diverging
+the true, exact ground state of the system.  Formally, the                 variance for any observable when calculated by the pro-
+ground-state wave function|Ψ0⟩ of a Hamiltonian  ˆH  is                    tocol outlined below.38
+found by via imaginary time propagation                                       To control the phase problem, ph-AFQMC imposes a
+                     |Ψ0⟩ =  limτ→∞e−τ ˆH|Φ0⟩,                      (1)    constraint to ensure the positivity of the weights through-
+                                                                           out the imaginary time propagation.  The constraint that
+                                                                           deﬁnes the standard ph-AFQMC approach is given by a
+where  ˆH is an ab initio Hamiltonian,                                     modiﬁed overlap ratio, Sph,
+          ˆH =∑hpqa†paq + 1         ∑(pr|qs)a†pa†qasar,       (2)                     Sph(xi(τ),|ψi(τ)⟩) =||S(xi(τ)|ψi(τ)⟩)||
+
+                pq               2  pqrs                                                                     × max (0, cosθi(τ)),         (7)
+
+τ  is the imaginary time, and|Φ0⟩ is an initial wave func-                 where the phase θi(τ) is given by
+tion that is not orthogonal to|Ψ0⟩.  The form of|Ψ0⟩ in                                      θi(τ) = arg S(xi(τ)|ψi(τ)⟩).                  (8)
+Eq. (1) resembles the CCSD wave function with general-
+ized singles and doubles,99,100     but in AFQMC there is no               This modiﬁed overlap ratio is used in ph-AFQMC to up-
+cluster amplitude to be determined, and formally Eq. (1)                   date the weights.  It should be emphasized that this con-
+is exact.                                                                  strained random walk introduces systematic biases which
+  Discretizing τ  and  applying  the  Trotter  decomposi-                  induce  deviations  in  the  values  of  observables  (such  at
+tion101  followed  by  the  Hubbard-Stratonovich  (HS)102                  the ground state energy) compared to the exact values.
+transformation to the propagator e−∆τ ˆH, one obtains a                    It should be noted that this bias disappears in the limit of
+high-dimensional integral formula for the imaginary time                   |ΨT⟩ becoming an exact eigenstate of  ˆH.  This fact intro-
+evolution operator over a short time interval                              duces a means to improve the accuracy of ph-AFQMC by
+                       ∫                                                   increasing the sophistication of the trial function|ΨT⟩.
+          e−∆τ ˆH =       dNγx p(x) ˆB(x) +O(∆τ 2),         (3)            We will return to this point later in this work.  A diﬀerent
+                                                                           way to view the constraint is that one imposes a gauge
+where ∆τ  is the inﬁnitesimal time step, p(x) is the stan-                 boundary  condition  (i.e.,  a  global  phase)  for  the  wave
+dard  normal  distribution  and  ˆB(x)  is  an  eﬀective  one-             function sampled through the imaginary time evolution.
+body propagator that is obtained from one-body opera-                         Within this framework, the global energy estimate at a
+tors coupled to x, a vector ofNγ classical auxiliary ﬁelds.                given imaginary time τ  is given by a weighted statistical
+Since only one-body operators now appear, this represen-                   average,
+tation of the short-time propagator is often viewed as the                                                   ∑
+                                                                                          ⟨O(τ)⟩mixed =         iwi(τ)OL,i(τ)∑
+exact mapping of an interacting many-body system to an                                                              iwi(τ)   ,              (9)
+                                                                                                                                                    4
+
+where  the  local  estimate  for  observable   ˆO  of  the i-th              MSD trial can be obtained from a truncated conﬁgura-
+walker is given by                                                           tion interaction (CI) expansion, complete active space CI
+                                                                             (CASCI),  or  from  selected  CI  methods.117  While  these
+                    OL,i(τ) =⟨ΨT| ˆO|ψi(τ)⟩                                  trial wave functions can yield excellent ph-AFQMC ener-
+                                   ⟨ΨT|ψi(τ)⟩ .                  (10)        gies, they are brute-force in nature and the cost of obtain-
+                                                                             ing these trial wave functions generally scales exponen-
+If  ˆO  =   ˆH,  these  estimates  are  global  energy  and  local           tially with system size, which can limit the applicability
+energy  estimates,  respectively.   Given  the  positivity  of               of their use within ph-AFQMC.
+{wi}, the variance of this energy estimate grows linearly                       Lastly, there are non-linear trial wave functions which
+with system size, ensuring the polynomial-scaling sample                     may   be   used.     These   include  Jastrow   factors,51,118
+complexity of the overall algorithm.  It is important to                     coupled-cluster   wave   functions,4,37,119         perfect-pairing
+remark here that the resulting ph-AFQMC energy com-                          wave functions,23,119,120          and transcorrelated wave func-
+puted via Eq. (9) is not guaranteed to be variational.    103                tions.121 The cost of obtaining these wave functions in all
+                                                                             such cases is polynomial-scaling, which makes them ap-
+                                                                             pealing for use as trials.  Furthermore, these wave func-
+                   B.    Trial wave functions                                tions approximate the exact ground state much more ac-
+                                                                             curately  than  do  SD  trial  functions  as  they  all  include
+  The  accuracy  of  ph-AFQMC  heavily  depends  on  the                     electron correlation inherently missing from the SD de-
+quality of the trial wave function employed in the calcu-                    scription.    Unfortunately,  using  these  non-linear  wave
+lation.   Conceptually,  the  role  played  by  the  trial  wave             function  as  a  trial  wave  functions  without  any  approx-
+function is very diﬀerent from that of the reference wave                    imations is currently extremely diﬃcult on both classical
+function used in conventional quantum chemistry meth-                        and quantum computing platforms.119 The eﬃcient and
+ods such as CCSD(T). Despite this diﬀerence, it is conve-                    accurate use of such trial states within ph-AFQMC will
+nient to think of ph-AFQMC as adding correlation energy                      require further work to become viable.
+on top of an a  priori chosen trial wave function.  Here,
+we summarize existing strategies for generating these ph-                     C.    Physical properties extracted from ph-AFQMC
+AFQMC trial states.
+  Single  determinant  (SD)  trial  wave  functions  are  the                   In practical applications, one may want to evaluate ob-
+most  widely  used  and  they  oﬀer  the  most  aﬀordable                    servables that do not commute with  ˆH.  Most commonly,
+variant  of  the  ph-AFQMC  algorithm.   There  are  mul-                    these  observables  are  associated  directly  with  reduced
+tiple approaches to obtain single determinant trial wave
+functions.  One way is to employ the lowest energy spin-                     density matrices (RDMs) or some elements of them.  The
+unrestricted or spin-generalized Hartree-Fock (HF) wave                      computation  of  such  observables  introduces  additional
+function.16,30      This  approach  can  be  well-suited  for  de-           challenges  within  the  ph-AFQMC  framework,  because
+scribing  bond  dissociation  as  shown  in  SectionIII C.                   the  mixed  estimator  in  Eq.  (9)  is  no  longer  unbiased.
+While this approach is completely parameter-free, it of-                     For such quantities, we need to use a diﬀerent estimator
+ten runs into issues associated with artiﬁcial symmetry                      known as the “pure” estimator.  This problem is analo-
+breaking.16,104     In particular, HF wave functions can ex-                 gous to the issues associated with coupled-cluster expec-
+hibit  an  unphysical  breaking  of  symmetry  that  makes                   tation values122 which are typically now handled by the
+post-HF calculations behave erratically in energetics and                    coupled-cluster Lagrangian formalism.123
+properties.105–112        While  ph-AFQMC  can  correct  artiﬁ-                 A computationally simple approach to this problem is
+cial  symmetry  breaking  to  some  extent  through  imag-                   to use the approximate variational estimator
+inary  time  evolution,  there  are  cases  where  the  lowest
+energy HF solution is clearly not the best SD trial wave                            ⟨O(τ)⟩pure≈ 2⟨O(τ)⟩mixed−⟨ΨT| ˆO|ΨT⟩
+function.16  Alternatively, one can obtain a single Slater                                                                 ⟨ΨT|ΨT⟩ ,         (11)
+determinant from methods that include electron correla-
+tion  eﬀects.   For  this,  DFT10,66     and  regularized  orbital           which is frequently used in diﬀusion Monte Carlo.124,125
+optimized Møller-Plesset perturbation theory (OOMP2)                         Recently,  Eq.  (11)  was  used  within  the  ph-AFQMC
+have been used.16,113     More broadly, one can employ any                   framework  to  estimate  the  dipole  moments  of  simple
+approximate Brueckner orbital wave functions 114,115      for                molecules.9  Here,  it  was  found  that  the  quality  of  the
+this purpose.  We also note that the recently-deﬁned self-                   trial wave function is critically important for accurately
+consistent trial wave function method98,116     also ﬁts into                approximating the pure estimates.  For this quantity, us-
+the category of an SD trial wave function approach.                          ing  SD  trial  wave  functions  yielded  very  inaccurate  re-
+  More elaborate trial wave functions may be used within                     sults for the systems considered in Ref.9.
+ph-AFQMC, which confer greater accuracy for a greater                           Another  approach  that  is  more  commonly  used  in
+computational expense.  Most commonly,  a linear com-                        ph-AFQMC  calculations  is  the  back-propagation  algo-
+bination of SDs, often referred to as multi-Slater deter-                    rithm.25,62,126         Here, one propagates the bra state (⟨ΨT|)
+minants  or  MSDs  for  short,  are  employed.9,21,23,30           The       in  the  mixed  estimator  (Eq.  (A10))  backward  in  time
+                                                                                                                                                   5
+
+such that the resulting estimator is symmetric with re-                      The product separability of the walker wave function can
+spect to both the bra and ket, ultimately resembling the                     be  satisﬁed  as  long  as  we  start  from  a  product  separa-
+pure  (or  variational)  estimator.   Formally,  this  entails               ble wave function since the propagator itself is product
+computing observables using the following estimate:                          separable.   With  this  overlap  ratio,  walker  weights  are
+                                                                             also product separable as wAB  = wAwB.  Since the lo-
+       ⟨O(τ)⟩pure≈  limκ→∞     ⟨ΨT|e−κ ˆH ˆO|Ψ(τ)⟩                           cal  energy  in  Eq.  (10)  is  additively  separable  (  EABL     =
+                                ⟨ΨT|e−κ ˆH|Ψ(τ)⟩                             EAL +EBL ), we conclude that⟨EAB⟩ =⟨EA⟩ +⟨EB⟩.
+                         ∑                                                      However,  the  above  analysis  does  not  apply  to  the
+                            iwi(τ +κ)⟨ψi(κ)| ˆO|ψi(τ)⟩⟨ψi(κ)|ψi(τ)⟩          modiﬁed overlap ratio for arbitrary imaginary time steps
+               =  limκ→∞         ∑                                           in Eq. (7) used in the constrained ph-AFQMC formalism.
+                                    iwi(τ +κ),                   (12)        To see this, noting the cosine projection which deﬁnes the
+where the back-propagation time,κ, while formally taken                      constraint for the ph-AFQMC framework, we have
+to∞,  is  in  practice  ﬁxed  to  a  long  enough  ﬁnite  time                    exp(iθAB) = exp(iθA) exp(iθB)                           (15)
+length.  This approach is computationally eﬃcient,  but
+its accuracy for at least some ab initio systems has been                     cos(θA +θB) = cos(θA) cos(θB)− sin(θA) sin(θB),  (16)
+shown to be rather poor.25,80     There are additional algo-
+rithmic ways to reduce the back-propagation bias, such                       where  the  cosine  factor  is  not  product  separable,  lead-
+as partially restoring the phase and cosine factors along                    ing  to  size-inconsistency  in  the  overall  approach  if  the
+the back propagation portion of the path.25,98     However,                  time  step  is  not  taken  to  zero.    In  other  words,  the
+even  with  these  considerations,  the  resulting  1-RDMs                   walker weights of the total system are not product sep-
+were found to be inaccurate, at least in some systems.80                     arable  (wAB ⁄= wAwB).    The  magnitude  of  the  size-
+Devising improved algorithms for accurately computing                        inconsistency  error  is  proportional  to  the  magnitude  of
+pure estimates for observables without greatly increasing                    the sine terms in Eq. (16), and can be practically small.
+the  computational  cost  of  the  calculations  is  a  worthy               Importantly, if the time step ∆t is small, thenθA andθB
+goal for future research.                                                    are  small.   Therefore,  we  expect  the  size-inconsistency
+                                                                             error to vanish in the limit of ∆t→ 0.  We present nu-
+                                                                             merical  results  to  support  this  in  AppendixA0 A2.   In
+                     D.    Size-consistency                                  this  sense,  the  size-inconsistency  error  is  a  part  of  the
+                                                                             time step error with anO(∆t) error scaling as opposed
+  Size-consistency  is  a  property  of  a  wave  function  for              toO(∆t2) of the Trotter error.  Like other time step er-
+isolated  systems A  and B  that  guarantees  the  product                   rors, the above analysis suggests that size-inconsistency
+separability  of  a  supersystem  wave  function  (|ΨAB⟩  =                  error can be controlled within ph-AFQMC by taking the
+|ΨA⟩|ΨB⟩) as well as the additive separability of energy                     limit of ∆t→ 0.  While we examined the size-consistency
+(EAB =EA+EB).127 This property has important impli-                          of ph-AFQMC assuming localized orbitals and product-
+cations concerning the applicability of a given method to                    separability of the trial wavefunction, it is possible that
+large systems and is therefore considered to be an impor-                    these assumptions may not be necessary to examine the
+tant formal property in method development.  The size-                       size-consistency more generally.
+consistency of ph-AFQMC was ﬁrst examined in Ref.73,                            In summary, we have shown that ph-AFQMC is strictly
+but  some  subtle  issues  were  not  fully  discussed  in  that             size-consistent  in  the  limit  of  ∆t →   0.     The  size-
+work.  Here, we will provide the ﬁrst rigorous analysis of                   consistency is critically important to reliably apply ph-
+size-consistency within ph-AFQMC.                                            AFQMC to large systems and solid state problems, sim-
+  We  will  assume  that  the  trial  wave  function  is  prod-              ilarly  to  more  traditional  quantum  chemistry  methods
+uct  separable,  and  that  for  isolated  systems A  and B,                 such as coupled-cluster theory.
+the total Hamiltonian separates into  ˆHA and  ˆHB  which
+commute  with  each  other.   Given  these  conditions,  the
+propagator is product separable,                                                                E.    Computational cost
+
+   exp(−∆τ ˆHAB) = exp(−∆τ ˆHA) exp(−∆τ ˆHB),    (13)                           The  computational  expense  and  scaling  with  system
+                                                                             size of ph-AFQMC is an important factor when consid-
+which  leads  to  the  product  separability  of   ˆB,   ˆBAB  =ˆBA ˆBB.     ering suitable applications for this approach.  The inte-
+                                                                             gral transform often necessary for ph-AFQMC scales as
+  Provided that the walker wave function is product sep-                     O(N4).   There  are  three  additional  considerations  that
+arable, it can be shown that the overlap ratio in Eq. (6)                    need to be considered within ph-AFQMC to determine
+of  the  total  system, SAB,  is  product  separable  into                   the  scaling  behavior  and  how  it  depends  on  the  choice
+monomer overlap ratios, SA and SB                                            of a trial wave function.  For the following discussion, we
+                                                                             will assume that the walker wave functions are SDs.  The
+     SAB =⟨ΨAT| ˆBA|ψA⟩         ⟨ΨBT| ˆBB|ψB⟩                                ﬁrst  consideration  concerns  the  propagation  step.   The
+                 ⟨ΨT|ψA⟩          ⟨ΨT|ψB⟩     =SASB.       (14)              central quantity to be computed is the modiﬁed overlap
+                                                                                                                                                 6
+
+                          SD            MSD           Non-linear           that in practice one may not experienceO(N2) sample
+       ⟨ΨT |ψi(τ)⟩      O(N3)      O(Nc +N3)37          O(eN)              complexity if the trial wave function is accurate such that
+    Green’s function    O(N3)      O(Nc +N3)9           O(eN)              the statistical ﬂuctuations are suppressed below a desired
+      Local energy      O(N4)    O(NcN +N4)37           O(eN)              error threshold for the range of system sizes under con-
+                        O(N3)    O(NcN2 +N3)8                              sideration.
+
+TABLE  I.  Summary  of  ph-AFQMC  per-sample  costs  of
+each  component  (overlap,  one-body  Green’s  function  (see                  III.    PERFORMANCE OF PH-AFQMC FOR
+Eq.  (A14)),   and  local  energy  (see  Eq.  (10)))  for  single-          THERMOCHEMISTRY AND THE TREATMENT
+determinant (SD), multi Slater determinant (MSD), and non-                     OF NON-COVALENT INTERACTIONS AND
+linear trial wave functions. N  denotes system size and Nc is                                 BOND DISSOCIATION
+the number of determinants in an MSD trial wave function.
+The cubic-scaling for the local energy evaluation in the case
+of SD follows from arguments presented in Refs.5–8.                           We  will  now  assess  the  accuracy  of  ph-AFQMC  us-
+                                                                           ing well-known thermochemistry and non-covalent inter-
+                                                                           action  benchmark  sets,  along  with  several  simple  bond
+ratio  in  Eq.  (7).   Speciﬁcally,  the  overlap  between  the            dissociation  examples.   For  simplicity,  we  will  refer  to
+trial and walker wave functions,⟨ΨT|ψi(τ)⟩, must be ef-                    ph-AFQMC as AFQMC in this section.  Computational
+ﬁciently evaluated if the method is to be computationally                  details are available in AppendixA0 A3. Note that nearly
+viable.  In addition to the overlap, one needs to evaluate                 all  of  the  AFQMC  calculations  presented  here  are  new
+the one-body Green’s function for the force bias evalua-                   and have not been previously published.
+tion (see   AppendixA0 A1for more details).  The ﬁnal
+consideration relates to cost of the local energy evalua-
+tion in Eq. (10) assuming that the ground state energy                            A.    Thermochemistry benchmark (W4-11)
+is the quantity of interest.  In TableIwe summarize the
+cost of these three parts for diﬀerent types of trial wave                    W4-1185 is a high-quality benchmark set with a total of
+functions discussed in SectionII B.                                        979 relative energies.  This data set has been extensively
+  For  the  local  energy  evaluation  there  has  been  a  va-            used to assess the performance of distinct density func-
+riety of recent algorithmic improvements.  For example,                    tionals2,128    and  other  quantum  chemical  methods.87–95
+the  best  algorithms  now  available  reduce  the  standard               It  covers  a  variety  of  chemical  reactions  for  the  main-
+quartic-scaling algorithm of the SD local energy evalua-                   group elements, including 140 total atomization energies
+tion to a cubic-scaling algorithm.  This can be achieved                   (TAE140), 707 heavy-atom transfer energies (HAT707),
+by using double factorization,6 tensor hypercontraction,5                  99 bond dissociation energies (BDE99), 20 isomerization
+stochastic  resolution-of-the-identity,7  or  via  the  use  of            energies (ISO20), and 13 nucleophilic substitution reac-
+localized  orbitals.8  Accelerating  the  local  energy  evalu-            tion  energies  (SN13).   In  addition,  it  is  an  economical
+ation with multi-SD trials has not been explored as ex-                    benchmark set because one can generate the remainder
+tensively as that of the simpler SD case, but recent ex-                   of the 839 data points using the TAE140 data, which only
+plorations with localized orbitals8  and with generalized                  requires 152 single point energy calculations.
+Wick’s theorem9,37    are encouraging.  Future work should                    We  note  that  not  every  data  point  in  the  W4-11  set
+be aimed at lowering the complexity of the overlap and                     is a simple single-reference (SR) problem.  The TAE140
+the force bias evaluation since these computations often                   subset contains 16 multi-reference (MR) data points de-
+form the bottleneck for medium-sized molecules.                            termined by the %TAEe[(T)] diagnostic.85 Similarly, 202
+  If one is to compare the cost of standard deterministic                  energies in the HAT707 set and 16 energies in the BDE99
+quantum chemistry methods to the cost of ph-AFQMC,                         set  have  also  been  deemed  MR  data  points.2  We  will
+a  subtlety  arises  due  to  the  statistical  nature  of  ph-            discuss the performance of ph-AFQMC on 745 SR data
+AFQMC. For bulk systems when energy per particle or                        points  seperately  from  the  234  MR  data  points,  as  is
+other size-intensive quantities are relevant, our cost anal-               often  done  for  density  functionals  and  other  quantum
+ysis  given  in  Table  TableIis  suﬃcient,  assuming  the                 chemistry methods.2
+number  of  samples  required  for  desired  precision  does
+not grow with system size.  For ﬁnite molecular systems,                                     1.    Single atom total energies
+it  is  sensible  to  estimate  the  cost  of  ph-AFQMC  for  a
+ﬁxed  statistical  error  as  the  system  size, N,  increases.
+Assuming that the auto-correlation time in the Markov                         The simplest systems in the W4-11 set are single atoms
+chain does not grow with N  and that the standard er-                      (Be, B, C, N, O, F, Al, Si, P, S, Cl). These are systems are
+ror  in  the  energy  estimate  grows  linearly  with N,  one              small enough that brute-force methods such as SHCI can
+crudely requiresO(N2) statistical samples to maintain a                    be reliably performed to obtain exact total energies.  We
+ﬁxed statistical error.  Therefore, we ﬁnd aO(N2) multi-                   ﬁrst look at the performance of CCSD(T) and AFQMC
+plicative factor in addition to the cost in TableI. While                  for these in the aug-cc-pVTZ basis set as shown in Fig.1.
+this is a correct formal asymptotic scaling, it is possible                We used spin-restricted open-shell Hartree-Fock (ROHF)
+                                                                                                                                                  7
+
+                                                                            of these simple systems for future studies, and focus on
+                                                                            the  performance  of  AFQMC  for  W4-11  where  we  use
+                                                                            CCSD(T) atomic energies but AFQMC molecular ener-
+                                                                            gies.  Lastly, we note that due to the frozen core approx-
+                                                                            imation, Be contains only two electrons that need to be
+                                                                            correlated.  Therefore, CCSD is exact for this system, as
+                                                                            shown in Fig.1.  However, this exactness does not apply
+                                                                            to AFQMC.
+
+
+                                                                                               2.    Single-reference systems
+
+
+
+
+
+
+
+
+FIG.  1.    Deviation  (in  kcal/mol)  of  AFQMC  (blue)  and
+CCSD(T)  (orange)  from  exact  energies  in  an  aug-cc-pVTZ
+basis.  The error bars for AFQMC are nearly undetectable on
+this energy scale.  In the X-axis ticks, we also indicate the an-
+gular momentum (L) of the ground state of each atom.  The
+black dotted lines indicate the “chemical accuracy” value of
+1 kcal/mol.
+
+
+as a reference state for CCSD(T) and as a trial state for
+AFQMC.  The  conclusions  are  unchanged  if  one  uses  a
+spin-unrestricted Hartree-Fock (UHF) trial instead.
+  In  Fig.1,  CCSD(T)  achieves  chemical  accuracy  (1
+kcal/mol) for all the atoms in W4-11.  However, AFQMC                       FIG. 2.  Root-mean-square deviation (RMSD) for each subset
+exhibits  large  errors  above  2  kcal/mol  for  numerous                  of the W4-11 data set and for the overall W4-11 set, including
+atoms.  There is an interesting trend that the AFQMC                        only  nonMR  (i.e.,  SR)  data  points.   The  black  dotted  lines
+error becomes an order of magnitude smaller for atoms                       indicate the “chemical accuracy” value of 1 kcal/mol.
+whose ground state angular momentum is of S symmetry.
+For all the other cases (ground state angular momentum,                        We have performed CCSD(T) and AFQMC using both
+P), AFQMC errors are greater than 2 kcal/mol.  We con-                      SD RHF and UHF states as references or trial functions,
+ducted a preliminary investigation of this trend using var-                 respectively.  We report the raw energies of each case in
+ious diﬀerent SD and MSD trials with the hypothesis that                    the Zenodo repository.130 For AFQMC, it was found that
+these large errors can be attributed to simple symmetry                     the use of UHF trials leads to more accurate results, while
+constraints, as seen in the Hubbard model.48,50     Unfortu-                for CCSD(T) using an RHF references was statistically
+nately, while one can converge all of the atomic energies                   superior.   Hence,  we  will  compare  AFQMC  with  UHF
+to chemical accuracy with a sophisticated multi-SD trial,                   trials  and  CCSD(T)  with  RHF  reference  for  all  single-
+we were unable to ﬁnd a simple, compact trial wave func-                    reference calculations.
+tion that removes this bias.  For instance, we investigated                    In  Fig.2,  we  observe  systematic  improvements  for
+C in aug-cc-pVTZ further with an exact trial wavefunc-                      both the root-mean-square deviation (RMSD) and mean-
+tion generated by SHCI. To achieve chemical accuracy,                       signed  error  (MSE)  as  we  increase  the  sophistication
+we needed more than 200 determinants in the trial wave-                     of  the  correlation  treatment,  with  second-order  Møller-
+function which has more than 0.99 overlap with the exact                    Plesset  perturbation  theory  (MP2)  less  accurate  than
+ground state.                                                               CCSD  which  is  less  accurate  than  CCSD(T).  However,
+  Very  recent  work  suggests  that  using  SD  trial  wave                both  MP2  (9.01  kcal/mol)  and  CCSD  (5.40  kcal/mol)
+functions with a partially relaxed constraint may reduce                    do not achieve chemical accuracy in terms of RMSD for
+the  bias  signiﬁcantly  although  the  accuracy  of  such  a               any of the W4-11 subsets.  CCSD(T) achieves chemical
+constraint on large systems remains unclear.129 Alterna-                    accuracy  in  all  subsets  of  W4-11  (total  RMSD  =  0.63
+tively,  one  could  even  perform  free-projection37  or  re-              kcal/mol).  We compare our results against a combinato-
+lease constraint48  calculations with SD trial wave func-                   rially optimized density functional, namelyωB97M-V,131
+tions on these small atoms, but this is not a viable op-                    which was found to be the best functional out of 200 func-
+tion  for  larger  systems.   We  leave  further  investigation             tionals  examined  in  Ref.2.   While  there  are  now  even
+                                                                                                                                               8
+
+more accurate functionals (e.g.  double hybrid function-                   CCSD(T) for these data points,  it is signiﬁcantly more
+als132,133     ), we believe that ωB97M-V serves as an exam-               accurate than the other approaches considered here.
+ple of an accurate functional for the types of systems we                     The good performance of CCSD(T) for these MR data
+investigate here.  Data for other functionals are available                points  may  be  understood  by  the  fact  that  many  of
+in Ref.2.    ωB97M-V provides chemical accuracy only for                   these  MR  calculations  are  not  necessarily  strongly  cor-
+the SN13 subset and within the complete W4-11 set its                      related ones.  There are multiple ways to diagnose MR
+RMSD is 2.52 kcal/mol.  AFQMC performs quite simi-                         character, with diﬀerent metrics providing distinct clas-
+larly to ωB97M-V in that it achieves chemical accuracy                     siﬁcations.   For  example,  if  we  use  regularized  orbital-
+for the SN13 subset but not for any other subsets.  Over-                  optimized MP2 (κ-OOMP2)113 and inspect the underly-
+all, AFQMC’s RMSD is 3.26 kcal/mol which is slightly                       ing spin-symmetry breaking of the solution, only 7 out of
+worse thanωB97M-V. However, we note that this is still                     the 16 MR data points in the TAE140 set exhibit spin-
+an  improvement  over  CCSD  (5.40  kcal/mol)  by  a  siz-                 symmetry breaking.  Based on this, one would conclude
+able margin.  As the data points in TAE140 completely                      that only 7 data points in TAE140 should be considered
+determine  relative  energies  in  all  the  other  subsets,  we           to carry MR character.  We will discuss bond breaking
+see  qualitatively  similar  statistical  results  between  the            examples in the later sections which will unambiguously
+TAE140 subset and the entire W4-11 data set.                               fall  into  the  strongly  correlated  category  for  stretched
+                                                                           geometries.
+
+                 3.    Multi-reference data points
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                           FIG. 4.  Convergence of AFQMC energy (Eh) with an MSD
+                                                                           trial to the exact energy for C2 in aug-cc-pVTZ as a function
+                                                                           of the number of determinants in the trial.  Gray area indi-
+                                                                           cates chemical accuracy (1 kcal/mol) from the exact answer.
+                                                                           Dotted orange line and orange area denote UHF-AFQMC en-
+                                                                           ergy  and  its  error  bar.   UHF-AFQMC  and  MSD-AFQMC
+FIG. 3.  Root-mean-square deviation (RMSD) (in kcal/mol)                   mean AFQMC performed with UHF and MSD trials, respec-
+forthe MR data points in the TAE140, HAT707, and BDE99                     tively.
+subsets of of the W4-11 data set, along with the overall aggre-
+gate W4-11 MR data points.  The black dotted lines indicate                   To  emphasize  the  ﬂexibility  of  AFQMC,  we  further
+the “chemical accuracy” value of 1 kcal/mol.                               study C2  in aug-cc-pVTZ which is one of the represen-
+                                                                           tative MR examples in the MR16 subset.  We generate a
+  For 234 MR data points, we performed the same anal-                      large MSD trial using SHCI for an active space with 8-
+ysis as shown in Fig.3.  With the exception of the error of                electron and 90-orbital.  We then systematically converge
+CCSD for the TAE140 MR set, the relative performance                       AFQMC  energies  using  that  trial  to  the  exact  answer
+between  diﬀerent  methods  over  MR  data  points  is  the                obtained  by  SHCI.  As  shown  in  Fig.4,  MSD-AFQMC
+same as that over each of the SR data sets and within                      quickly improves its accuracy as one adds more determi-
+W4-11 overall.  Similarly to the SR case shown in Fig.2,                   nants to the trial and becomes chemically accurate with
+MP2  (10.51  kcal/mol)  and  CCSD  (8.59  kcal/mol)  are                   104 determinants or so.  Compared to more conventional
+found  to  be  signiﬁcantly  less  accurate  than  CCSD(T)                 quantum chemistry methods such as coupled-cluster the-
+overall.    CCSD(T)  also  does  not  perform  as  well  for               ory, the generalization of AFQMC to MSD trials is rather
+these data points,  yielding an RMSD of 1.44 kcal/mol.                     straightforward and it can often be used to improve the
+ωB97M-V has an RMSD of 4.27 kcal/mol overall for the                       results  signiﬁcantly  beyond  AFQMC  with  an  SD  trial.
+MR  W4-11  data  set.   AFQMC  is  more  accurate  than                    One can also try to ﬁnd other MSD trials generated from
+all but CCSD(T) for this subset, with an RMSD of 2.88                      a smaller active space to reduce the number of determi-
+kcal/mol.  Although AFQMC does not perform as well as                      nants needed to reach chemical accuracy.22  We will see
+                                                                                                                                                  9
+
+the power of MSD-AFQMC more later in SectionIII C 2.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                            FIG.  6.   Root-mean-square  deviation  (RMSD)  for  the  A24
+                                                                            benchmark set.  The black dotted lines indicate the “chemical
+FIG. 5.  Root-mean-square deviation (RMSD) for the entire                   accuracy” value of 1 kcal/mol.
+W4-11  benchmark  set.   The  black  dotted  lines  indicate  the
+“chemical accuracy” of of 1 kcal/mol.
+                                                                            like ωB97M-V  work  well,   approaching  the  accuracy
+  In  summary,  based  on  this  thermochemistry  bench-                    of  CCSD(T).131  Therefore,  we  recommend  the  use  of
+mark   study,   we   conclude   that   the   performance   of               AFQMC for non-covalent interaction energies only if the
+AFQMC with a simple SD trial is expected to provide ac-                     system  under  study  exhibits  additional  challenges  for
+curacy that lies between CCSD and CCSD(T). It is also                       DFT,  such  as  those  arise  in  cases  with  open-shell  elec-
+quite  competitive  with  a  state-of-the-art  density  func-               trons  or  self-interaction  error.   At  the  same  time,  the
+tional, ωB97M-V,  which  is  a  priori  expected  to  be  ac-               accuracy  for  AFQMC  in  such  cases  in  comparison  to
+curate for the class of systems studied here.  These con-                   CCSD(T)  is  still  under-explored.   Given  the  small  en-
+clusions are summarized in Fig.5.  We thus recommend                        ergy scale and the small number of data points in A24,
+AFQMC  with  a  simple  SD  trial  for  calculations  where                 a  more  thorough  investigation  of  of  non-covalent  inter-
+DFT is expected to struggle (either due to self-interaction                 actions with AFQMC is highly desirable.  The recent re-
+error or due to strong correlation) and CCSD(T) is too                      port134 by Tkatchenko and co-workers of signiﬁcant devi-
+expensive.                                                                  ations between diﬀusion Monte Carlo and CCSD(T) for
+                                                                            large,  non-covalently  bound  complexes  thus  provides  a
+                                                                            worthy target for a future investigation performed with
+   B.    Non-covalent interaction benchmark (A24)                           AFQMC.
+
+  A24 is a high-quality non-covalent interaction bench-
+mark  set  composed  of  24  small,  non-covalently  bound                                  C.    Breaking chemical bonds
+complexes.86 All molecules in the set should be well de-
+scribed by RHF wave functions.  For this set we employ                         Bond breaking in simple molecular systems has been a
+RHF wave functions for both CC and AFQMC methods.                           test bed for the electronic structure treatment of strong
+We also used the counterpoise correction to eliminate the                   correlation.   This  is  because  one  can  simply  tune  the
+basis  set  superposition  error.   The  energy  scale  in  this            strength  of  the  electron  correlation  (i.e.,  the  degree  to
+set is quite small, with interaction energies ranging from                  which an SR wave function fails qualitatively) by chang-
+1.115 kcal/mol to -6.493 kcal/mol.  In Fig.6, we present                    ing the bond distance.  This fact was recognized early in
+the RMSD values of MP2, CCSD, CCSD(T), ωB97M-V,                             the development of AFQMC, as evidenced by the work of
+and  AFQMC  for  this  set.   MP2  has  the  largest  RMSD                  Zhang and co-workers.11,12,21–23             In this section, we add
+(1.12  kcal/mol),  while  CCSD  and  CCSD(T)  are  nearly                   more data to this body of work by considering H4 in STO-
+exact (RMSD = 0.05 kcal/mol). ωB97M-V is also very                          3G and cc-pVQZ bases and N2 (all-electron) in STO-3G
+accurate with an RMSD of 0.09 kcal/mol.  AFQMC ex-                          and cc-pVTZ bases. STO-3G is a minimal basis set and is
+hibits more sizable errors than do the CC methods, with                     known to exaggerate strong correlation eﬀects.135 There-
+an  RMSD  of  0.32(7)  kcal/mol.   This  is  about  a  factor               fore,  bond  breaking  in  the  STO-3G  basis  set  has  been
+of  4  larger  error  than ωB97M-V,  although  still  within                a particularly popular test for strong correlation meth-
+chemical accuracy.                                                          ods.87–95     Larger basis set examples will exhibit a mixture
+  For   relatively   simple   non-covalently   bound   sys-                 of strong and weak correlation eﬀects, which is a common
+tems,   combinatorially   optimized   density   functionals                 challenge encountered in realistic problems.
+                                                                                                                                                 10
+
+  The geometry of H4 in ˚A is
+
+                      H1 : (0, 0, 0),
+                      H2 : (0, 0, 1.23),
+                      H3 : (RH−H, 0, 0),
+                      H4 : (RH−H, 0, 1.23),
+
+where  we  vary  the  distance  between  two  stretched  H2
+units, with each unit with a ﬁxed bond distance of 1.23
+˚A. This value is selected because forRH−H = 1.23 ˚A , two
+RHF determinants become quasi-degenerate, maximizing
+the strong correlation aspect of this model.  Thus RHF
+is qualitatively incorrect and UHF cannot fully remedy
+this problem.  A natural active space for this problem is
+(4e,4o) (i.e., 4-electrons in 4-orbitals), and this is what we
+use to generate complete active space self-consistent ﬁeld
+(CASSCF) states for our subsequent dynamic correlation
+treatment.                                                                  FIG.  7.       Error  in  the  potential  energy  curve  of  H4  as  a
+  In the case of N2, we vary the bond distance,RN−N, be-                    function of RH−H  for methods based on HF states (a) using
+tween the two nitrogen atoms.  As the bond is stretched,                    a STO-3G basis set and (b) using a cc-pVQZ basis set.  Note
+N2  exhibits  strong  correlation  eﬀects,  and  ultimately                 that  there  are  more  data  points  than  markers  shown.   See
+dissociates  to  two  quartet  nitrogen  atoms.   RHF  can-                 Fig.A2for qualitative shapes of these potential energy curves
+not correctly dissociate N2 whereas UHF dissociates this                    in absolute energy scale.
+molecule  correctly.   For  large  bond  distances,  UHF  is
+therefore expected to be qualitatively correct, while RHF
+qualitatively  fails.   Nonetheless,  for  intermediate  bond               the  exact  energy,  but  the  magnitude  of  the  error  is
+distances, UHF is incapable of describing spin-recoupling                   about nine to ten times larger than that of RCCSD(T).
+and will thus lead to quantitatively inaccurate results in                  UCCSD(T)  produces  variational  energies  at  every  dis-
+this regime.  For CASSCF, we use a minimal active space                     tance  considered  here.   UAFQMC  performs  far  better
+of (6e,6o) (i.e., 6-electrons in 6-orbitals).                               than RAFQMC at every bond distance and also outper-
+  To  add  dynamic  correlation  on  top  of  the  CASSCF                   forms UCCSD(T) up to RH−H = 1.64 ˚A. This is highly
+calculation,  we  consider  some  of  the  more  widely  used               encouraging because UAFQMC is very accurate near the
+multi-reference methods in addition to AFQMC. These                         distances  where  strong  correlation  is  most  pronounced.
+methods  are  summarized  in  TableIIalong  with  their                     Nonetheless, UAFQMC does not dissociate this molecule
+acronyms.  For CASPT2 we did not use any shifts.149–152                     into two independent H2 correctly.  Both RCCSD(T) and
+NEVPT2 is performed via the partially contracted algo-                      UCCSD(T)  correctly  describe  dissociation,  but  neither
+rithm,139 whereas the rest of the deterministic MR meth-                    does RAFQMC nor UAFQMC. In SectionIII A 1, we dis-
+ods employed fully internally contracted versions.  These                   cussed the exactness of CCSD(T) and the non-exactness
+methods  represent  commonly  used  dynamic  correlation                    of  AFQMC  for  two-electron  systems.   The  H4→  2  H2
+approaches for MR systems.                                                  dissociation problem is thus another good illustration of
+                                                                            this point.
+                                                                               We observe similar behavior of all four methods in the
+          1.    Assessment of single-reference methods                      larger  basis  set,  cc-pVQZ,  as  illustrated  in  Fig.7(b).
+                                                                            Since  strong  correlation  is  less  pronounced  in  a  larger
+  We  ﬁrst  discuss  the  performance  of  single-reference                 basis  set,  the  magnitude  of  the  error  produced  by  all
+methods  for  H4.    In  Fig.7(a),  we  present  the  error                 methods  is  signiﬁcantly  smaller  compared  to  that  ex-
+for  each  single-reference  method  for  the  STO-3G  ba-                  hibited  in  the  STO-3G  basis.   Nonetheless,  qualitative
+sis  set.    We  examine  both  RHF  and  UHF  states  for                  failures of RCCSD(T), such as non-variationality and a
+CCSD(T) and AFQMC for use as reference or trial func-                       derivative discontinuity at the square geometry are still
+tions.    These  diﬀerent  calculations  are  referred  to  as              observed in this basis set.  As is the case for the STO-
+RCCSD(T)/UCCSD(T)  and  RAFQMC/UAFQMC,  re-                                 3G basis, RAFQMC exhibits a signiﬁcantly larger error
+spectively.                                                                 than RCCSD(T) does in this basis set.  Finally, we ob-
+  The  sharp  derivative  discontinuity  at RH−H  =  1.23                   serve quite similar levels of quantitative accuracy when
+˚A  in RCCSD(T) and RAFQMC is due to the two RHF                            comparing UCCSD(T) to UAFQMC.
+solutions  crossing  at RH−H  =  1.23  ˚A.  As  noted  previ-                  We  continue  the  discussion  of  the  performance  of
+ously in literature,94 RCCSD(T) becomes non-variational                     single-reference methods for N2  as shown in   Fig.8for
+as  the  unit  bond  distance  approaches RH−H  =  1.23  ˚A.                (a) STO-3G and (b) cc-pVTZ. Unlike H4,  we ﬁnd that
+In  the  case  of  RAFQMC,  the  energy  is  always  above                  the  errors  exhibited  by  diﬀerent  methods  are  compa-
+                                                                                                                                                11
+
+                        Acronym                                       Full Name                                  References
+                        CASPT2           Complete Active Space Second-Order Perturbation Theory                     136,137
+                        NEVPT2              N-electron Valence Second-Order Perturbation Theory                     138,139
+                         MRMP2                             Multireference Second-Order                                140
+                                                       Møller-Plesset Perturbation Theory
+                        MRACPF                  Multireference Average Coupled Pair Functional                        141
+                        MRAQCC                Multireference Average Quadratic Coupled Cluster                      142,143
+                      MRCISD+Q                      Multireference Conﬁguration Interaction                         144,145
+                                                with Singles, Doubles, and Davidson correction
+                     DSRG-MRPT2                     Driven Similarity Renormalization Group                           146
+                                              Multiereference Second-Order Perturbation Theory
+                     DSRG-MRPT3                     Driven Similarity Renormalization Group                           147
+                                               Multiereference Third-Order Perturbation Theory
+                     MR-LDSRG(2)                  Multiereference Linearized Driven Similarity                        148
+                                        Renormalization Group Truncated with Two-Body Operators
+
+      TABLE II.  Summary of multi-reference methods considered for bond-breaking benchmark problems in this work.
+
+
+                                                                                                        H4                       N2
+                                                                                               STO-3G     cc-pVQZ      STO-3G       cc-pVTZ
+                                                                                RCCSD(T)            4.43        2.33        74.95       10.96
+                                                                                UCCSD(T)            5.61        4.28          6.23      13.80
+                                                                                RAFQMC         35.37(5)   18.65(36)   140.20(14)    87.72(23)
+                                                                                UAFQMC           2.51(8)   1.57(30)      5.89(16)    9.79(22)
+
+                                                                            TABLE III.  Non-parallelity error (maximum error - minimum
+                                                                            error) in kcal/mol for single-reference methods.
+
+
+                                                                               In  summary,  for  bond  breaking  examples  and  other
+                                                                            typical   strongly   correlated   systems,   it   appears   that
+                                                                            RAFQMC  exhibits  signiﬁcant  errors,  much  larger  than
+                                                                            what  is  seen  with  RCCSD(T).  However,  UAFQMC  is
+                                                                            quantitatively  better  than  UCCSD(T),  although  it  is
+                                                                            still far from chemical accuracy.  This can be seen from
+                                                                            the  non-parallelity  errors  presented  in  TableIII.  Non-
+FIG. 8. Error in the potential energy curve of N2 as a function             parallelity error is a commonly used metric for assessing
+ofRN−N for methods based on HF states (a) using an STO-3G                   the performance of diﬀerent methods in the computation
+basis set and (b) using a cc-pVTZ basis set.  Note that there               of the relative energetics on a potential energy surface.
+are  more  data points  than  markers  shown.  See  Fig.A2for               Therefore among single-reference methods, UAFQMC is
+qualitative shapes of these potential energy curves in absolute             a promising candidate for the treatment of relatively sim-
+energy scale.                                                               ple strongly correlated systems.
+
+
+rable  between  these  two  bases  sets.    While  there  are                         2.    Assessment of multi-reference methods
+multiple  RHF  solutions  for  N2,  we  focused  on  the  one
+that  does  not  break  spatial  symmetry.   RCCSD(T)  ex-
+hibits incorrect turnover behavior and non-variationality                      We  repeat  the  same  analysis  for  MR  methods  where
+at far distances, whereas UCCSD(T) has a large energy                       simple  CASSCF  states  are  employed  either  as  a  refer-
+error  in  the  spin-recoupling  regime.    UCCSD(T)  ulti-                 ence  state  or  a  trial  wave  function,  and  quantify  the
+mately  dissociates  correctly  into  two  N  atoms,  but  its              errors  associated  with  the  treatment  of  dynamic  corre-
+error up to a bond distanceRN−N = 2 ˚A  is quite sizable                    lation.   In  Fig.9,  it  is  clear  that  the  worst  performer
+(7.5 kcal/mol for STO-3G and 15 kcal/mol for cc-pVTZ,                       in  terms  of  absolute  energies  in  both  H2  and  N2  is
+respectively).    RAFQMC  again  performs  signiﬁcantly                     NEVPT2.  CASPT2 and MRMP2 perform much better
+worse than RCCSD(T). UAFQMC is quantitatively com-                          than NEVPT2, by approximately 3 kcal/mol for H2 and
+parable to UCCSD(T) for both bases sets, but the sign of                    by more than 10 kcal/mol for N2.  Nonetheless, in terms
+its error is opposite to that of UCCSD(T). We note that                     of  non-parallelity  error  (NPE),  see  TableIV,  NEVPT2
+the fact that UAFQMC exhibits non-variationality is not                     is  comparable  to  CASPT2  and  MRMP2  for  H4  and  is
+unexpected, as AFQMC energies are not guaranteed to                         better  than  these  two  methods  for  N2  by  more  than  6
+be variational.103                                                          kcal/mol.  CASPT2 and MRMP2 methods perform quite
+                                                                                                                                            12
+
+                                                                                                                H4       N2
+                                                                                              CASPT2            1.30      8.98
+                                                                                              NEVPT2            1.59      2.29
+                                                                                              MRMP2             1.30      9.43
+                                                                                          DSRG-MRPT2            1.39    11.38
+                                                                                          DSRG-MRPT3            0.72      1.16
+                                                                                          MR-LDSRG(2)           0.73      3.16
+                                                                                             MRACPF             0.06      2.08
+                                                                                             MRAQCC             0.13      1.62
+                                                                                            MRCISD+Q            0.05      1.67
+                                                                                           CAS+AFQMC         0.48(2)  1.27(8)
+
+                                                                          TABLE IV.  Non-parallelity error (maximum error - minimum
+                                                                          error) in kcal/mol for multi-reference methods.
+
+
+                                                                          absolute energies that are quite far from chemical accu-
+                                                                          racy, but its NPE is quite small and comparable to that
+                                                                          of MRCISD+Q and MRAQCC.
+                                                                             AFQMC with CASSCF trial wave functions works re-
+                                                                          markably well for both H2 and N2 achieving chemical ac-
+                                                                          curacy at all bond distances.  This accuracy comes with
+                                                                          a far lower scaling cost (see TableI) than both MRPT
+                                                                          and MRCI-based methods, where we emphasize the steep
+                                                                          scaling of these methods within the active space due to
+FIG. 9.  Error in the potential energy curve of methods based             the  requirement  of  higher-order  density  matrices.   We
+on CASSCF states (a) H4 using a cc-pVQZ basis set and (b)                 also  note  that  none  of  the  other  MR  methods  except
+N2 using a cc-pVTZ basis set.  For H4, MRMP2 and CASPT2                   NEVPT2  and  the  DSRG  methods  are  size-consistent.
+yield  identical  data.   Note  that  there  are  more  data  points      Since CASSCF is size-consistent, AFQMC with CASSCF
+than  markers  shown.   See  Fig.A3for  qualitative  shapes  of           trial wave functions is also size-consistent in the limit of
+these potential energy curves.                                            ∆t→ 0 (see SectionII D).
+                                                                             Due  to  its  computational  eﬃciency  and  its  accuracy
+similarly (identically for H4), and their performance is far              in  reproducing  both  absolute  energies  and  NPE  values
+from  the  level  of  chemical  accuracy.   The  performance              (see TableIV), AFQMC would appear to be the method
+of  DSRG-MRPT2  falls  between  that  of  NEVPT2  and                     of choice when strong correlation can be handled by the
+CASPT2/MRPT2.    The  poor  performance  of  second-                      CASSCF trial wave function and the remaining dynamic
+order  perturbation  theories  is  particularly  worrying,  as            correlation needs to be corrected at scale.  With the im-
+these  methods  are  the  most  commonly  employed  MR                    proved  algorithm  for  using  SCI  trial  wave  functions,9
+methods due to their simplicity and their relatively in-                  AFQMC  will  likely  become  a  commonly  used  MR  dy-
+expensive nature, namely a scaling ofO(N5) outside the                    namic correlation method in the future.
+active space.
+  We  have  also  investigated  the  performance  of  MR-
+CISD   using   diﬀerent   ways   to   correct   for   its   size-                     IV.    OUTLOOK AND FUTURE
+inconsistency error (namely MRACPF, MRAQCC, MR-                                                 OPPORTUNITIES
+CISD+Q). These methods are computationally more ex-
+pensive than MRPT methods, with a scaling ofO(N6)                            There are many future opportunities for developments
+outside the active space.  This scaling also applies to two               and  improvements  of  diﬀerent  aspects  of  ph-AFQMC.
+DSRG  methods,  DSRG-MRPT3  and  MR-LDSRG(2).                             Due to its relatively new vintage and the comparatively
+MRACPF,  MRAQCC,  and  MRCISD+Q  are  all  nearly                         limited use of the method in quantum chemistry, the de-
+exact for H4. MRAQCC becomes more inaccurate for N2,                      velopment of ph-AFQMC when compared to, for exam-
+exhibiting errors beyond chemical accuracy at small bond                  ple, CC methods has not yet reached full maturity.  We
+distances.  Nonetheless, MRACPF and MRCISD+Q pro-                         note several promising opportunities for future develop-
+vide  near-chemical  acuracy  for  all  bond  distances  for              ment in this section.
+N2.   For  both  molecules,  MR-LDSRG(2)  is  not  as  ac-
+curate as the MRCI methods for both absolute and rel-                        1. Trial   wave   functions:       As  mentioned  in  Sec-
+ative  energies.    Nonetheless,  for  H4,  its  NPE  is  only                   tionII B,  the  form  of  trial  wave  functions  is  cur-
+0.73  kcal/mol.   DSRG-MRPT3  performs  very  similarly                          rently  limited  to  SD  trials  or  relatively  compact
+to MR-LDSRG(2) for H4, but it diﬀers signiﬁcantly from                           MSD trials.  Using more accurate trial wave func-
+MR-LDSRG(2) for N2 For N2, DSRG-MRPT3 produces                                   tions  without  greatly  increasing  the  overall  com-
+                                                                                                                                             13
+
+   putational  cost  is  a  forefront  area  for  future  ph-                                V.    CONCLUSIONS
+   AFQMC  development.    Compared  to  CCSD(T),
+   where  going  beyond  the  SD  reference  is  formally                  The purpose of this work has been two-fold:  First, we
+   challenging, the ﬂexibility aﬀorded by ph-AFQMC                      have presented a self-contained overview of the formalism
+   will lead to important developments along this line.                 behind the ph-AFQMC approach from a quantum chem-
+   Our experience suggests that the sensitivity to the                  istry perspective, and have delineated the considerations
+   trial wave function within ph-AFQMC is far greater                   needed to understand the computational implementation
+   than is the sensitivity of CC methods to the refer-                  and cost of the approach.  Second, we have assessed the
+   ence wave functiton. This both provides opportuni-                   performance of ph-AFQMC for a well-known main group
+   ties to greatly enhance accuracy but also challenges                 chemistry benchmark set (W4-11) and a non-covalent in-
+   for  rationally  developing  strategies  for  the  use  of           teraction benchmark set (A24), leading to a total of 1004
+   trial functions.                                                     relative  energies.   In  addition,  we  have  studied  the  po-
+                                                                        tential energy curves of commonly studied model prob-
+                                                                        lems, namely H4 and N2, documenting the performance
+2. Alternative constraints:   Due to the lack of exten-                 of ph-AFQMC with diﬀerent trial wave functions against
+   sive benchmark studies, we do not know if the con-                   other standard wave function-based quantum chemistry
+   straint provided by the cosine projection in Eq. (7)                 methods.  This constitutes the largest quantum chemical
+   is optimal in terms of accuracy and statistical eﬃ-                  benchmark study to date using ph-AFQMC. While the
+   ciency.  As noted in SectionII D, the currently used                 knowledge gained from our work is far from complete, we
+   phaseless constraint introduces anO(∆t) time step                    will  conclude  our  work  with  some  cautious  recommen-
+   error,  limiting  the  size  of  time  steps  and  necessi-          dations  for  the  use  of  ph-AFQMC  in  a  broad  chemical
+   tating time step extrapolations beyond the Trotter                   context.
+   error.   Furthermore  it  may  well  be  that  diﬀerent                 Single  Slater  determinant  trial  wave  functions:    ph-
+   constraints provide diﬀerent levels of accuracy even                 AFQMC employed with a with single determinant trial
+   when used with the same trial wave function. Much                    is  an  accurate  method  that  can  be  a  method  of  choice
+   more work in this direction is warranted.                            if  CCSD(T)  is  too  expensive  and  if  the  target  system
+                                                                        does not exhibit open-shell electrons with sizable antifer-
+                                                                        romagnetic coupling.  While studies on chemical systems
+3. Observables    other    than    ground    state    ener-             using DMC and GFMC have been limited, AFQMC was
+   gies:        Some   observable   properties   extracted              shown to be more accurate than these for the same single
+   from  ph-AFQMC  have  been  shown  to  be  less                      determinant trial for several speciﬁc systems.15,153     Such
+   reliable  than  is  desirable.25,80      The  accuracy  of           trials will generally take the form of HF wave functions,
+   properties  computed  via  back  propagation  pro-                   or DFT10,66     or regularized OOMP216,113     wave functions
+   vides one concrete example.  Furthermore, excited                    when  HF  exhibits  unphysical  properties  such  as  over-
+   state  energies  also  fall  into  this  category  where             localization.   The  performance  of  ph-AFQMC  for  non-
+   additional complications arise due to the nature of                  covalent  interaction  energies  is  still  unclear  due  to  the
+   projector Monte Carlo.  At this stage ph-AFQMC                       limited number of data points we have considered.  We
+   is an accurate method for the ground state energy                    hope that the community will take up the task of a more
+   in chemical systems, however ancillary algorithms                    detailed investigation in the near future.
+   that  enable  the  computation  of  other  properties                   Multi-Slater  determinant  trial  wave  functions:     For
+   with  the  accuracy  consistent  with  that  of  the                 systems  exhibiting  open-shell  electrons  with  antiferro-
+   ground   state   energy   within   ph-AFQMC   is   an                magnetic coupling either due to bond breaking or aris-
+   important goal for future research.                                  ing from localized d- or f-electrons, ph-AFQMC must be
+                                                                        used  with  more  elaborate  multi-Slater  trial  wave  func-
+                                                                        tions  such  as  CASSCF  or  SCI  wave  functions.   Using
+                                                                        spin-unrestricted single determinant trials can be an op-
+4. Computational cost:   Local energy evaluation algo-                  tion  if  there  are  only  two  electrons  contributing  to  the
+   rithms  for  ph-AFQMC  with  SD  trial  wave  func-                  strong correlation behavior.16,154     However, the phaseless
+   tions  are  relatively  mature  and  provide  multiple               error needs to be carefully quantiﬁed by more sophisti-
+   ways  to  reach  cubic  scaling  per  sample.5–8     How-            cated trial wave functions in realistic strongly correlated
+   ever,  algorithms  to  accelerate  walker  propagation               if possible.  We stress that ph-AFQMC was found to be
+   are scarce.  In addition, local energy evaluation al-                far  more  accurate  than  other  MRPT  methods,  such  as
+   gorithms for ph-AFQMC with more complex MSD                          CASPT2,  NEVPT2,  and  MRMP2.   Given  its  high  eﬃ-
+   trial  wave  functions  have  been  relatively  less  ex-            ciency  compared  to  MRCI  methods,  we  anticipate  ph-
+   plored.8,9   Thus, reducing the computational cost of                AFQMC  to  become  a  clear  method  of  choice  for  in-
+   all components in ph-AFQMC other than the local                      cluding dynamic correlation in active-space calculations.
+   energy  evaluation  forms  another  direction  worthy                With improved algorithms9  and implementations lever-
+   of future eﬀort.                                                     aging graphical processing units (GPUs),28,76     we believe
+                                                                                                                                                 14
+
+that  ph-AFQMC  with∼  105  to  106  determinants  will                     imal propagators
+become routine calculations.  Nonetheless,  enabling the                                                      (
+eﬃcient use of sophisticated trial wave functions is one                                           e−τ ˆH =     e−∆τ ˆH)N,                     (A1)
+of the most pressing topics for near-term development of
+ph-AFQMC.37,51,118,119                                                      whereN is the total number of imaginary time steps and
+  We  hope  that  the  numerical  data  presented  in  this                 the small imaginary time step is deﬁned as ∆τ =τ/N.
+work, as well as the existence of currently available open-                    The eﬃciency of AFQMC relies on the representation
+source packages81–83      will encourage many more develop-                 of  the  short-time  propagator.    One  ﬁrst  recasts   ˆH  in
+ers  and  users  to  explore  uncharted  territory  and  con-               Eq. (2) into
+tribute  to  method  development  within  the  ph-AFQMC
+framework.  While the data provided here constitutes the                                                             Nγ∑
+most extensive data set for ph-AFQMC to date, it is im-                                              ˆH =  ˆH1− 1        ˆv2γ,                      (A2)
+portant to continue producing data and comparisons for                                                            2 γ=1
+a wide class of systems.  Furthermore, compared to other                    where  ˆH1 is the one-body part of the Hamiltonian,
+deterministic quantum chemistry methods, ph-AFQMC
+is  not  yet  at  the  stage  of  development  where  it  can  be                          ˆH1 =∑                 ∑
+considered  a  “black-box”  approach.   In  addition,  its  ﬁ-                                        (hpq− 12        (pr|rq))a†paq,          (A3)
+nal energy is also statistical in nature, introducing addi-                                        pq              r
+tional barrier for users to use the method.  It is,  there-                 and  the  two-body  part  is  written  as  the  sum  of Nγ
+fore, important to have and further develop open-source                     squared  operators,  for  example,  by  using  the  modiﬁed
+frameworks82,83     and to provide straightforward user in-                 Cholesky decomposition155,156       or density ﬁtting,157,158
+terfaces.   Such  eﬀorts  will  enable  the  expansion  of  our
+understanding of the relative beneﬁts and weaknesses of                                              ˆvγ =∑      Lγpra†par,                       (A4)
+ph-AFQMC,  and  we  hope  this  goal  is  taken  up  by  the                                                 pr
+electronic  structure  community  with  enthusiasm  in  the
+coming years.                                                               with
+
+                                                                                                                Nγ∑
+               VI.    ACKNOWLEDGMENT                                                               (pr|qs) =        LγprLγqs.                    (A5)
+                                                                                                               γ=1
+  We thank Luke Bertels, Garnet Chan, Francesco Evan-                       In practice, we modify this Hamiltonian further by per-
+gelista,  Fionn  Malone,  Adam  Rettig,  Sandeep  Sharma,                   forming a mean-ﬁeld subtraction18 or using a shifted con-
+and  Shiwei  Zhang  for  helpful  discussions.   DRR  would                 tour36.  This amounts to writing
+like to thank Richard Friesner and Shiwei Zhang for col-                                          ˆv′γ = ˆvγ−⟨ΨT|ˆvγ|ΨT⟩.                   (A6)
+laboration  on  AFQMC-related  topics  over  the  last  sev-
+eral  years.   We  thank  Richard  Friesner  for  the  sugges-                 To realize Eq. (1) in a computationally eﬃcient man-
+tion to carefully consider basis set extrapolations in this                 ner, we write the global wave function as a weighted sum-
+work.    We  thank  Google  for  their  gift  that  was  used               mation over a statistical sample of wave functions,{|ψi⟩},
+to  support  JL  and  HQP  in  developing  a  code  used  in                commonly referred to as “walkers”:
+this work.  We also thank Francesco Evangelista for pro-
+viding the bond dissociation data of H4  and N2  for the                                                  Nwalkers∑
+DSRG  methods.   We  acknowledge  computing  resources                                        |Ψ(τ)⟩ =            wi(τ)|ψi(τ)⟩,              (A7)
+from Columbia University’s Shared Research Computing                                                        i=1
+Facility project, which is supported by NIH Research Fa-                    wherewi(τ) is the weight of thei-th walker at imaginary
+cility Improvement Grant 1G20RR030893-01, and associ-                       time τ.  We also express  ˆB(x) in Eq. (3) as
+ated funds from the New York State Empire State Devel-                                                                                
+opment, Division of Science Technology and Innovation                                          (           )                Nγ∑
+(NYSTAR)  Contract  C090171,  both  awarded  April  15,                          ˆB(x) = exp     −∆τ ˆH1     exp  √∆τ           xγˆv′γ.     (A8)
+2010.                                                                                                                       γ=1
+
+                                                                            An instance of the short-time propagator in Eq. (A8) is
+                       VII.    APPENDIX                                     then applied to a set of random walkers{|ψi⟩} to obtain
+                                                                            the ground state|Ψ0⟩ from the initial state. Namely, each
+  A1.    Further details on ground-state calculations                       walker is assigned to a vector of Gaussian random vari-
+                                                                            ables xi(τ) at imaginary timeτ and one applies Eq. (A8)
+  Discretizing imaginary time, one may write the imagi-                     to advance the wave function to the next time step
+
+nary time propagation in Eq. (1) as a product of inﬁnites-                                  |ψi(τ + ∆τ)⟩ =  ˆB(xi(τ))|ψi(τ)⟩.            (A9)
+                                                                                                                                                  15
+
+This     procedure     eﬀectively     computes     the     high-             where the phase θi(τ) is given in Eq. (8).  This modiﬁed
+dimensional  integral  in  Eq.  (3)  by  means  of  Monte                    importance function is used in ph-AFQMC to update the
+Carlo  sampling.     Single  Slater  determinants  are  the                  weights.
+most  common  form  of  walker  wave  functions,  and  the
+Thouless  theorem  ensures  that  the  walkers  will  stay  in
+the single Slater determinant manifold upon the action
+of the propagator.159,160                                                       A2.    Numerical investigation of size-consistency
+  Global estimates for operators that commute with  ˆH
+are evaluated by the following mixed estimator
+
+                 ⟨O(τ)⟩mixed =⟨ΨT| ˆO|Ψ(τ)⟩⟨ΨT|Ψ(τ)⟩ ,             (A10)
+
+where|ΨT⟩ is a wave function that allows for a straight-
+forward evaluation of the above expression.  If  ˆO  =  ˆH,
+this provides an unbiased way to estimate the total en-
+ergy. The algorithm discussed so far is deﬁned as the free-
+projection AFQMC (fp-AFQMC) which is exact in prin-
+ciple, however, suﬀers from the phase (sign) problem.66
+Due  to  this  problem,  the  mixed  estimate  in  Eq.  (A10)
+will generically have a variance that scales exponentially
+with system size.38
+  One  way  to  control  the  severe  statistical  ﬂuctuation
+arising  from  the  phase  problem  is  to  use  the  phase-
+less approximation,66 resulting in the phaseless AFQMC
+method  (ph-AFQMC).  ph-AFQMC  utilizes  importance
+sampling based on a trial wave function|ΨT⟩ through-                         FIG. A1.  Correlation energy per N2 molecule as a function of
+out  the  random  walk  process  and  thereby  works  with                   the number of N2 molecules that are inﬁnitely far apart from
+the statistical representation of global wave functions as                   each other for ∆t = 0.05 a.u.  (round, blue) and ∆t = 0.005
+in Eq. (4).  Given this importance sampling, the walker                      a.u.  (triangle, orange).
+weight update rule follows
+   wi(τ + ∆τ) =wi(τ)×I(xi(τ), ¯xi(τ),|ψi(τ)⟩),    (A11)                         We  verify  the  size-inconsistency  error  of  ph-AFQMC
+where  the  importance  function I  which  is  proportional                  with  a  ﬁnite  time  step  via  numerical  results  on  N2  at
+to the overlap ratio in Eq. (6) is given by                                  a bond distance of 1.3 ˚A   and with an RHF trial wave
+  I(xi(τ), ¯xi(τ),|ψi(τ)⟩) =S(xi(τ)− ¯xi(τ),|ψi(τ)⟩)                         function in the cc-pVDZ basis.161 We add N2 molecules
+                                                                             at  inﬁnite  separation.   One  should  expect  the  correla-
+                               ×exi(τ)¯xi(τ)−¯xi(τ)¯xi(τ)/2.   (A12)         tion  energy  per  molecule  to  be  constant  if  the  method
+¯xi(τ)  is  usually  referred  to  as  the  optimal  force  bias97           was  size-consistent.   We  used  640  walkers  and  checked
+which provides a shift to the underlying normal distribu-                    that this result is not due to the population control bias.
+tion.  The optimal force bias is computed as                                 As  shown  in  Fig.A1,  for  a  relatively  large  time  step
+                                                                             (∆t  =  0.05  a.u.),  the  correlation  energy  per  molecule
+                                                                             decreases  as  we  add  more  N2  molecules  to  the  system.
+               ¯xγ,i(τ) =−√∆τ⟨ΨT|ˆv′γ|ψi(τ)⟩⟨ΨT|ψi(τ)⟩                       Going from one N2 molecule to 10 N2 molecules, we ob-
+                                                                             serve the change in the correlation energy per molecule
+                        =−√∆τ∑           LγpqGqp,i(τ),         (A13)         by  10  mEh  for  ∆  =  0.05  a.u.   This  conﬁrms  that  ph-
+                                     pq                                      AFQMC  is  in  general  not  size-consistent  as  illustrated
+where the one-body Green’s functionGqp,i(τ) is given by                      by  Eq.  (16).   We  do  not  see  such  a  large  error  in  the
+                                                                             case of a smaller time step (∆t = 0.005 a.u.).  For larger
+                 Gqp,i(τ) =⟨ΨT|a†paq|ψi(τ)⟩                                  systems, we anticipate that ∆t = 0.005 a.u.  would not
+                                   ⟨ΨT|ψi(τ)⟩  .             (A14)           be small enough to completely eliminate this error, and
+                                                                             thus one must be cautious with respect to time step and
+Beyond Eq. (A11), ph-AFQMC imposes a constraint to                           the possibility of size-inconsistency.  We also emphasize
+ensure the positivity of the weights throughout the imag-                    that when quantifying the size-inconsistency error in this
+inary time propagation.  Such a constraint is achieved by                    numerical experiment, the typical time step error caused
+a modiﬁed importance function, Iph,                                          by the Trotter error in Eq. (3) is the same for each frag-
+  Iph(xi(τ), ¯xi(τ),|ψi(τ)⟩) =||I(xi(τ), ¯xi(τ),|ψi(τ)⟩)||                   ment.  Therefore, our result is not due to the time step
+                                  × max (0, cosθi(τ)),     (A15)             error during the Trotterization,  and is solely caused by
+                                                                             the lack of size-consistency in ph-AFQMC for ﬁnite ∆t.
+                                                                                                                                                 16
+
+ A3.    Additional computational details concerning                         MR-LDSRG(2)  energies  were  obtained  by  relaxing  the
+                        benchmark data                                      reference state twice.148
+                                                                               We used SHCI to generate near-exact benchmark en-
+  We used 640 walkers in all systems considered here and                    ergies for bond dissociation examples.  SHCI energies are
+the corresponding population control bias was found to                      converged more accurately than 0.1 mEh, except for N2
+be negligible with the pair-branch algorithm.162  A time                    in the cc-pVTZ basis.  For N2  in the cc-pVTZ basis, we
+step  of  0.005  au  was  used  and  the  time  step  error  (for           estimate the remaining bias in our SHCI energies to be
+both  Trotterization  and  size-consistency)  was  found  to                less than 1 kcal/mol.  The second-order perturbation the-
+be also negligible at the energy scale we focus on in this                  ory (PT2) contribution was found to be at most 10 mEh
+work.  The frozen core approximation was used through-                      for this system and we did not perform any extrapolation
+out unless speciﬁed otherwise.                                              to reduce the potential bias further.  The SHCI energies
+  For  the  W4-11  set,85  we  used  the  aug-cc-pV5Z  ba-                  used in this work are within 1 mEh of the SHCI energies
+sis set161 to converge the Hartree-Fock (HF) energies to                    from our recent investigation of N2 in the cc-pVTZ basis
+the basis set limit and used aug-cc-pVTZ161 and aug-cc-                     at a limited set of bond distances119 where the PT2 con-
+pVQZ161  to  extrapolate  the  correlation  energies  to  the               tribution in SHCI was converged to better than 2 mEh.
+basis  set  limit  following  Helgaker’s  two-point  extrapo-               We believe that the residual bias in SHCI energies is small
+lation.163  We  also  use  Karton  and  Martin’s  inner-shell               enough that our conclusions are not aﬀected by this bias.
+correlation energy contribution to correct for the missing                  ωB97M-V results are taken from ref.2
+core  correlation  energy  due  to  the  frozen  core  approxi-                All relevant raw energies are available in the Zenodo
+mation.85 Furthermore, to estimate the residual basis set                   repository.130
+error  due  to  the  diﬀerences  in  our  scheme  and  Karton
+and  Martin’s  scheme,  we  also  compared  our  CCSD(T)
+relative  energies  and  their  reported  CCSD(T)  relative                      A4.    Potential energy curves of H4 and N2 in
+energies.   The  root-mean-square-deviation  of  the  diﬀer-                                              STO-3G
+ence  was  0.66  kcal/mol  which  is  small  enough  for  the
+purpose  of  this  paper.   We  note  that  Karton  and  Mar-                  We  present  the  potential  energy  curve  of  H4  and  N2
+tin used the composite W4 scheme to estimate reference                      using an STO-3G basis set with single-reference methods
+energies which involved up to CCSDTQ5 or CCSDTQ6.                           in Fig.A2and multi-reference methods in Fig.A3.  This
+For the A24 set,86 we used aug-cc-pVTZ161 with counter-                     is to give the reader a visual sense for the potential energy
+poise corrections, although the reference data (i.e., CCSD                  curves for each of these problems.
+with triples and perturbative quadruples) were obtained
+in the basis set limit.  For H4  and N2  dissociation data,
+we  used  cc-pVQZ  and  cc-pVTZ,  respectively,  bases161
+without the frozen core approximation.
+  Molecular  integrals  for  ph-AFQMC  were  generated
+by  PySCF,164  all  deterministic  single-reference  quan-
+tum  chemistry  calculations  were  performed  with  Q-
+Chem,165 and AFQMC calculations were performed with
+the  ipie82,83      and  QMCPACK.81  Cholesky  factorization
+and integral transformations necessary for AFQMC cal-
+culations were performed by a script in ipie82,83     with a
+Cholesky  threshold  of  10−5.   Semistochastic  heat-bath
+conﬁguration  interaction  (SHCI)  calculations  were  per-
+formed  with  Dice.166  Multi-reference  dynamic  correla-
+tion  methods  other  than  driven  similarity  renormaliza-
+tion group (DSRG) methods were run on Orca.167 DSRG                         FIG. A2.  The potential energy curve of (a) H4 and (b) N2 as
+methods were run through Psi4 with the ﬂow parameter                        a function of the bond distance using an STO-3G basis set.
+σ = 0.5 a.u..168 DSRG-MRPT2 and DSRG-MRPT3 en-                              Note that there are more data points than markers shown.
+ergies were obtained via the partial relaxation scheme.147
+
+
+
+
+
+
+
+  ∗  linusjoonho@gmail.com                                                       istry:  An overview and extensive assessment of 200 den-
+  1  Trygve  Helgaker,  Poul  Jorgensen,     and  Jeppe  Olsen,                  sity functionals,”Mol. Phys.                   115, 2315–2372 (2017).
+    Molecular electronic-structure theory (John Wiley & Sons,                 3  Aron J. Cohen, Paula Mori-S´anchez,   and Weitao Yang,
+    2014).                                                                       “Challenges for Density Functional Theory,”Chem. Rev.
+  2  Narbe  Mardirossian  and  Martin  Head-Gordon,  “Thirty                     112, 289–320 (2012).
+    years of density functional theory in computational chem-
+                                                                                                                                                        17
+
+                                                                                     ner, “On Achieving High Accuracy in Quantum Chemical
+                                                                                     Calculations of 3d Transition Metal-Containing Systems:
+                                                                                     A Comparison of Auxiliary-Field Quantum Monte Carlo
+                                                                                     with  Coupled  Cluster,  Density  Functional  Theory,  and
+                                                                                     Experiment  for  Diatomic  Molecules,”J.  Chem.  Theory
+                                                                                     Comput. 15, 2346–2358 (2019).
+                                                                                 14  Benjamin  Rudshteyn,  Dilek  Coskun,  John  L.  Weber,
+                                                                                     Evan  J.  Arthur,   Shiwei  Zhang,   David  R.  Reichman,
+                                                                                     Richard   A.   Friesner,      and   James   Shee,   “Predicting
+                                                                                     Ligand-Dissociation  Energies  of  3d  Coordination  Com-
+                                                                                     plexes  with  Auxiliary-Field  Quantum  Monte  Carlo,”J.
+                                                                                     Chem. Theory Comput. 16, 3041–3054 (2020).
+                                                                                 15  Kiel  T  Williams,  Yuan  Yao,  Jia  Li,  Li  Chen,  Hao  Shi,
+                                                                                     Mario  Motta,  Chunyao  Niu,  Ushnish  Ray,  Sheng  Guo,
+                                                                                     Robert J Anderson, et al., “Direct comparison of many-
+                                                                                     body methods for realistic electronic hamiltonians,” Phys.
+                                                                                     Rev. X 10, 011041 (2020).
+                                                                                 16  Joonho Lee, Fionn D. Malone,   and Miguel A. Morales,
+                                                                                     “Utilizing  Essential  Symmetry  Breaking  in  Auxiliary-
+                                                                                     Field  Quantum  Monte  Carlo:   Application  to  the  Spin
+FIG. A3.  The potential energy curve of (a) H4  in cc-pVQZ                           Gaps of the C36  Fullerene and an Iron Porphyrin Model
+and  (b)  N2  in  cc-pVTZ  as  a  function  of  the  bond  distance                  Complex,”J.  Chem.  Theory  Comput.                 16,  3019–3027
+using  multi-reference  methods..   Note  that  there  are  more                 17  Benjamin  Rudshteyn,  John  L.  Weber,  Dilek  Coskun,(2020).
+data points than markers shown.                                                      Pierre  A.  Devlaminck,  Shiwei  Zhang,  David  R.  Reich-
+                                                                                     man,  James  Shee,    and  Richard  A.  Friesner,  “Calcula-
+                                                                                     tion  of  Metallocene  Ionization  Potentials  via  Auxiliary
+  4  Rodney J. Bartlett and Monika Musia l, “Coupled-cluster                         Field Quantum Monte Carlo:  Toward Benchmark Quan-
+    theory in quantum chemistry,”Rev. Mod. Phys.    79, 291                          tum Chemistry for Transition Metals,”J. Chem. Theory
+    (2007).                                                                          Comput. 18, 2845–2862 (2022).
+  5  Fionn D. Malone, Shuai Zhang,   and Miguel A. Morales,                      18  W.  A.  Al-Saidi,  Shiwei  Zhang,    and  Henry  Krakauer,
+    “Overcoming the Memory Bottleneck in Auxiliary Field                             “Auxiliary-ﬁeld  quantum  Monte  Carlo  calculations  of
+    Quantum  Monte  Carlo  Simulations  with  Interpolative                          molecular systems with a Gaussian basis,”J. Chem. Phys.
+    Separable  Density  Fitting,”J.  Chem.  Theory  Comput.                          124, 224101 (2006).
+    15, 256–264 (2019).                                                          19  Malliga Suewattana,  Wirawan Purwanto,  Shiwei Zhang,
+  6  Mario  Motta,  James  Shee,  Shiwei  Zhang,    and  Garnet                      Henry Krakauer,  and Eric J Walter, “Phaseless auxiliary-
+    Kin-Lic Chan, “Eﬃcient Ab Initio Auxiliary-Field Quan-                           ﬁeld   quantum   monte   carlo   calculations   with   plane
+    tum Monte Carlo Calculations in Gaussian Bases via Low-                          waves and pseudopotentials:  Applications to atoms and
+    Rank Tensor Decomposition,”J. Chem. Theory Comput.                               molecules,” Phys. Rev. B 75, 245123 (2007).
+    15, 3510–3521 (2019).                                                        20  W. A. Al-Saidi, Henry Krakauer,   and Shiwei Zhang, “A
+  7  Joonho   Lee   and   David   R.   Reichman,   “Stochastic                       study of H+H2 and several H-bonded molecules by phase-
+    resolution-of-the-identity  auxiliary-ﬁeld  quantum  Monte                       less auxiliary-ﬁeld quantum Monte Carlo with plane wave
+    Carlo:   Scaling  reduction  without  overhead,”J.  Chem.                        and  Gaussian  basis  sets,”J.  Chem.  Phys.         126,  194105
+    Phys. 153, 044131 (2020).                                                        (2007).
+  8  John  L.  Weber,  Hung  Vuong,  Pierre  A.  Devlaminck,                     21  W.  A.  Al-Saidi,  Shiwei  Zhang,    and  Henry  Krakauer,
+    James  Shee,   Joonho  Lee,   David  R.  Reichman,     and                       “Bond   breaking   with   auxiliary-ﬁeld   quantum   Monte
+    Richard A. Friesner, “A Localized-Orbital Energy Evalua-                         Carlo,”J. Chem. Phys.           127, 144101 (2007).
+    tion for Auxiliary-Field Quantum Monte Carlo,”J. Chem.                       22  Wirawan Purwanto, Shiwei Zhang,  and Henry Krakauer,
+    Theory Comput. 18, 3447–3459 (2022).                                             “Excited state calculations using phaseless auxiliary-ﬁeld
+  9  Ankit Mahajan, Joonho Lee,  and Sandeep Sharma, “Se-                            quantum  Monte  Carlo:  Potential  energy  curves  of  low-
+    lected conﬁguration interaction wave functions in phase-                         lying  C2  singlet  states,”J.  Chem.  Phys.            130,  094107
+    less auxiliary ﬁeld quantum Monte Carlo,”J. Chem. Phys.                          (2009).
+    156, 174111 (2022).                                                          23  Wirawan  Purwanto,  W.  A.  Al-Saidi,  Henry  Krakauer,
+ 10  WA   Al-Saidi,   Henry   Krakauer,     and   Shiwei   Zhang,                    and  Shiwei  Zhang,  “Eliminating  spin  contamination  in
+    “Auxiliary-ﬁeld  quantum  monte  carlo  study  of  tio  and                      auxiliary-ﬁeld quantum Monte Carlo:  Realistic potential
+    mno molecules,” Phys. Rev. B 73, 075103 (2006).                                  energy curve of F2,”J. Chem. Phys.    128, 114309 (2008).
+ 11  Wirawan Purwanto, Shiwei Zhang,  and Henry Krakauer,                        24  Wirawan  Purwanto,  Henry  Krakauer,  Yudistira  Virgus,
+    “An  auxiliary-ﬁeld  quantum  Monte  Carlo  study  of  the                       and Shiwei Zhang, “Assessing weak hydrogen binding on
+    chromium dimer,”J. Chem. Phys.            142, 064302 (2015).                    Ca+  centers:  An  accurate  many-body  study  with  large
+ 12  Wirawan Purwanto, Shiwei Zhang,  and Henry Krakauer,                            basis sets,”J. Chem. Phys.      135, 164105 (2011).
+    “Auxiliary-ﬁeld quantum Monte Carlo calculations of the                      25  Mario   Motta   and   Shiwei   Zhang,   “Computation   of
+    molybdenum dimer,”J. Chem. Phys.           144, 244306 (2016).                   Ground-State  Properties  in  Molecular  Systems:   Back-
+ 13  James Shee, Benjamin Rudshteyn, Evan J. Arthur, Shi-                            Propagation    with    Auxiliary-Field    Quantum    Monte
+    wei  Zhang,  David  R.  Reichman,   and  Richard  A.  Fries-                     Carlo,”J. Chem. Theory Comput.           13, 5367–5378 (2017).
+                                                                                                                                                        18
+
+
+26  James  Shee,  Shiwei  Zhang,  David  R.  Reichman,    and                   42  D.  M.  Ceperley  and  B.  J.  Alder,  “Ground  State  of  the
+   Richard  A.  Friesner,  “Chemical  Transformations  Ap-                          Electron Gas by a Stochastic Method,”Phys. Rev. Lett.
+   proaching Chemical Accuracy via Correlated Sampling in                           45, 566–569 (1980).
+   Auxiliary-Field Quantum Monte Carlo,”J. Chem. Theory                         43  Shiwei Zhang, J. Carlson,   and J. E. Gubernatis, “Con-
+   Comput. 13, 2667–2680 (2017).                                                    strained Path Quantum Monte Carlo Method for Fermion
+27  Mario Motta and Shiwei Zhang, “Communication: Calcu-                            Ground States,”Phys. Rev. Lett.            74, 3652–3655 (1995).
+   lation of interatomic forces and optimization of molecular                   44  Shiwei Zhang, J. Carlson,  and J. E. Gubernatis, “Pairing
+   geometry with auxiliary-ﬁeld quantum Monte Carlo,”J.                             Correlations  in  the  Two-Dimensional  Hubbard  Model,”
+   Chem. Phys. 148, 181101 (2018).                                                  Phys. Rev. Lett. 78, 4486–4489 (1997).
+28  James Shee, Evan J. Arthur, Shiwei Zhang, David R. Re-                      45  M.  Guerrero,   J.  E.  Gubernatis,     and  Shiwei  Zhang,
+   ichman,   and Richard A. Friesner, “Phaseless Auxiliary-                         “Quantum Monte Carlo study of hole binding and pair-
+   Field  Quantum  Monte  Carlo  on  Graphical  Processing                          ing correlations in the three-band Hubbard model,”Phys.
+   Units,”J. Chem. Theory Comput.           14, 4109–4121 (2018).                   Rev. B 57, 11980–11988 (1998).
+29  James Shee, Evan J. Arthur, Shiwei Zhang, David R. Re-                      46  M. Enjalran, F. H´ebert, G. G. Batrouni, R. T. Scalettar,
+   ichman,   and  Richard  A.  Friesner,  “Singlet–Triplet  En-                     and  Shiwei  Zhang,  “Constrained-path  quantum  Monte
+   ergy  Gaps  of  Organic  Biradicals  and  Polyacenes  with                       Carlo simulations of the zero-temperature disordered two-
+   Auxiliary-Field  Quantum  Monte  Carlo,”J.  Chem.  The-                          dimensional  Hubbard  model,”Phys.  Rev.  B        64,  184402
+   ory Comput. 15, 4924–4932 (2019).                                                (2001).
+30  Edgar   Josu´e   Landinez   Borda,   John   Gomez,      and                 47  Chia-Chen Chang and Shiwei Zhang, “Spatially inhomo-
+   Miguel  A.  Morales,  “Non-orthogonal  multi-Slater  deter-                      geneous phase in the two-dimensional repulsive Hubbard
+   minant  expansions  in  auxiliary  ﬁeld  quantum  Monte                          model,”Phys. Rev. B        78, 165101 (2008).
+   Carlo,”J. Chem. Phys.           150, 074105 (2019).                          48  Hao Shi and Shiwei Zhang, “Symmetry in auxiliary-ﬁeld
+31  Joonho Lee, Fionn D. Malone,  and David R. Reichman,                            quantum  Monte  Carlo  calculations,”Phys.  Rev.  B                    88,
+   “The  performance  of  phaseless  auxiliary-ﬁeld  quantum                        125132 (2013).
+   Monte Carlo on the ground state electronic energy of ben-                    49  Simons  Collaboration  on  the  Many-Electron  Problem,
+   zene,”J. Chem. Phys.          153, 126101 (2020).                                J.  P.  F.  LeBlanc,  Andrey  E.  Antipov,  Federico  Becca,
+32  R.  Blankenbecler,  D.  J.  Scalapino,    and  R.  L.  Sugar,                   Ireneusz  W.  Bulik,   Garnet  Kin-Lic  Chan,   Chia-Min
+   “Monte Carlo calculations of coupled boson-fermion sys-                          Chung,  Youjin  Deng,  Michel  Ferrero,  Thomas  M.  Hen-
+   tems. I,”Phys. Rev. D    24, 2278–2286 (1981).                                   derson,  Carlos  A.  Jim´enez-Hoyos,  E.  Kozik,  Xuan-Wen
+33  J. E. Hirsch, “Two-dimensional Hubbard model:  Numeri-                          Liu, Andrew J. Millis, N. V. Prokof’ev, Mingpu Qin, Gus-
+   cal simulation study,”Phys. Rev. B           31, 4403–4419 (1985).               tavo E. Scuseria, Hao Shi, B. V. Svistunov, Luca F. Toc-
+34  Pier Luigi Silvestrelli, Stefano Baroni,  and Roberto Car,                      chio, I. S. Tupitsyn, Steven R. White, Shiwei Zhang, Bo-
+   “Auxiliary-ﬁeld  quantum  Monte  Carlo  calculations  for                        Xiao  Zheng,  Zhenyue  Zhu,    and  Emanuel  Gull,  “Solu-
+   systems  with  long-range  repulsive  interactions,”Phys.                        tions  of  the  Two-Dimensional  Hubbard  Model:   Bench-
+   Rev. Lett. 71, 1148–1151 (1993).                                                 marks and Results from a Wide Range of Numerical Al-
+35  D. M. Charutz and Daniel Neuhauser, “Electronic struc-                          gorithms,”Phys. Rev. X                5, 041041 (2015).
+   ture  via  the  auxiliary-ﬁeld  Monte  Carlo  algorithm,”J.                  50  Mingpu  Qin,   Hao  Shi,     and  Shiwei  Zhang,  “Bench-
+   Chem. Phys. 102, 4495–4504 (1995).                                               mark study of the two-dimensional Hubbard model with
+36  Naomi  Rom,  Eyal  Fattal,  Ashish  K.  Gupta,  Emily  A.                       auxiliary-ﬁeld quantum Monte Carlo method,”Phys. Rev.
+   Carter,        and    Daniel    Neuhauser,    “Shifted-contour                   B 94, 085103 (2016).
+   auxiliary-ﬁeld Monte Carlo for molecular electronic struc-                   51  Chia-Chen Chang, Brenda M Rubenstein,  and Miguel A
+   ture,”J. Chem. Phys.         109, 8241–8248 (1998).                              Morales,  “Auxiliary-ﬁeld-based  trial  wave  functions  in
+37  Ankit Mahajan and Sandeep Sharma, “Taming the Sign                              quantum  monte  carlo  calculations,”  Phys.  Rev.  B  94,
+   Problem in Auxiliary-Field Quantum Monte Carlo Using                             235144 (2016).
+   Accurate Wave Functions,”J. Chem. Theory Comput.               17,           52  Bo-Xiao Zheng, Chia-Min Chung, Philippe Corboz, Georg
+   4786–4798 (2021).                                                                Ehlers,   Ming-Pu  Qin,   Reinhard  M.  Noack,   Hao  Shi,
+38  Matthias  Troyer  and  Uwe-Jens  Wiese,  “Computational                         Steven  R.  White,  Shiwei  Zhang,    and  Garnet  Kin-Lic
+   Complexity  and  Fundamental  Limitations  to  Fermionic                         Chan, “Stripe order in the underdoped region of the two-
+   Quantum Monte Carlo Simulations,”Phys. Rev. Lett.              94,               dimensional  Hubbard  model,”Science        358,  1155–1160
+   170201 (2005).                                                                   (2017).
+39  S. B. Fahy and D. R. Hamann, “Positive-projection Monte                     53  Mingpu  Qin,  Hao  Shi,    and  Shiwei  Zhang,  “Numerical
+   Carlo simulation:  A new variational approach to strongly                        results  on  the  short-range  spin  correlation  functions  in
+   interacting fermion systems,”Phys. Rev. Lett.              65, 3437–             the ground state of the two-dimensional Hubbard model,”
+   3440 (1990).                                                                     Phys. Rev. B 96, 075156 (2017).
+40  Jules W. Moskowitz, K. E. Schmidt, Michael A. Lee,  and                     54  Peter  Rosenberg,  Hao  Shi,    and  Shiwei  Zhang,  “Ultra-
+   M. H. Kalos, “A new look at correlation energy in atomic                         cold Atoms in a Square Lattice with Spin-Orbit Coupling:
+   and molecular systems. II. The application of the Green’s                        Charge Order, Superﬂuidity, and Topological Signatures,”
+   function  Monte  Carlo  method  to  LiH,”J.  Chem.  Phys.                        Phys. Rev. Lett. 119, 265301 (2017).
+   77, 349–355 (1982).                                                          55  Adam Chiciak, Ettore Vitali, Hao Shi,  and Shiwei Zhang,
+41  H. J. M. van Bemmel, D. F. B. Ten Haaf, W. van Saarloos,                        “Magnetic orders in the hole-doped three-band Hubbard
+   J. M. J. van Leeuwen,  and G. An, “Fixed-Node Quantum                            model:   Spin  spirals,  nematicity,  and  ferromagnetic  do-
+   Monte  Carlo  Method  for  Lattice  Fermions,”Phys.  Rev.                        main walls,”Phys. Rev. B        97, 235127 (2018).
+   Lett. 72, 2442–2445 (1994).                                                  56  Ettore Vitali, Hao Shi, Adam Chiciak,  and Shiwei Zhang,
+                                                                                    “Metal-insulator  transition  in  the  ground  state  of  the
+                                                                                                                                                       19
+
+   three-band Hubbard model at half ﬁlling,”Phys. Rev. B                           164102 (2018).
+   99, 165116 (2019).                                                           72  Brandon Eskridge, Henry Krakauer,   and Shiwei Zhang,
+57  The  Simons  Collaboration  on  the  Many-Electron  Prob-                      “Local  Embedding  and  Eﬀective  Downfolding  in  the
+   lem, Chia-Min Chung, Mingpu Qin, Shiwei Zhang, Ulrich                           Auxiliary-Field   Quantum   Monte   Carlo   Method,”J.
+   Schollw¨ock,  and Steven R. White, “Plaquette versus ordi-                      Chem. Theory Comput. 15, 3949–3959 (2019).
+                                    ′-Hubbard model on a width-4                73  Joonho Lee, Fionn D. Malone,   and Miguel A. Morales,
+   naryd-wave pairing in thet
+   cylinder,”Phys. Rev. B               102, 041106 (2020).                        “An auxiliary-Field quantum Monte Carlo perspective on
+58  Simons  Collaboration  on  the  Many-Electron  Problem,                        the ground state of the dense uniform electron gas:  An
+   Mingpu  Qin,  Chia-Min  Chung,  Hao  Shi,  Ettore  Vitali,                      investigation  with  Hartree-Fock  trial  wavefunctions,”J.
+   Claudius Hubig, Ulrich Schollw¨ock, Steven R. White,  and                       Chem. Phys. 151, 064122 (2019).
+                                                                                74  Mario   Motta,   Shiwei   Zhang,      and   Garnet   Kin-Lic
+   Shiwei Zhang, “Absence of Superconductivity in the Pure
+   Two-Dimensional  Hubbard  Model,”Phys.  Rev.  X        10,                      Chan,  “Hamiltonian  symmetries  in  auxiliary-ﬁeld  quan-
+   031016 (2020).                                                                  tum  monte  carlo  calculations  for  electronic  structure,”
+59  Adam Chiciak, Ettore Vitali,   and Shiwei Zhang, “Mag-                         Phys. Rev. B 100, 045127 (2019).
+   netic and charge orders in the ground state of the Emery                     75  Mario  Motta,  Claudio  Genovese,  Fengjie  Ma,  Zhi-Hao
+   model:  Accurate numerical results,”Phys. Rev. B             102,               Cui, Randy Sawaya, Garnet Kin-Lic Chan, Natalia Chep-
+   214512 (2020).                                                                  iga, Phillip Helms, Carlos Jim´enez-Hoyos, Andrew J Mil-
+60  Hao Xu, Hao Shi, Ettore Vitali, Mingpu Qin,   and Shi-                         lis, et al., “Ground-state properties of the hydrogen chain:
+   wei Zhang, “Stripes and spin-density waves in the doped                         dimerization, insulator-to-metal transition, and magnetic
+   two-dimensional Hubbard model:  Ground state phase di-                          phases,” Phys. Rev. X 10, 031058 (2020).
+   agram,”Phys. Rev. Res.            4, 013239 (2022).                          76  Fionn D. Malone, Shuai Zhang,   and Miguel A. Morales,
+
+61  Ettore Vitali, Peter Rosenberg,   and Shiwei Zhang, “Ex-                       “Accelerating   Auxiliary-Field   Quantum   Monte   Carlo
+   otic Superﬂuid Phases in Spin-Polarized Fermi Gases in                          Simulations of Solids with Graphical Processing Units,”
+   Optical Lattices,”Phys. Rev. Lett.               128, 203201 (2022).            J. Chem. Theory Comput. 16, 4286–4297 (2020).
+62  Wirawan Purwanto and Shiwei Zhang, “Quantum Monte                           77  Miguel A. Morales and Fionn D. Malone, “Accelerating
+   Carlo  method  for  the  ground  state  of  many-boson  sys-                    the convergence of auxiliary-ﬁeld quantum Monte Carlo
+   tems,”Phys. Rev. E          70, 056702 (2004).                                  in  solids  with  optimized  Gaussian  basis  sets,”J.  Chem.
+63  Wirawan  Purwanto  and  Shiwei  Zhang,  “Correlation  ef-                      Phys. 153, 194111 (2020).
+   fects in the ground state of trapped atomic Bose gases,”                     78  Fionn  D  Malone,  Anouar  Benali,  Miguel  A  Morales,
+   Phys. Rev. A 72, 053610 (2005).                                                 Michel Caﬀarel, Paul RC Kent,  and Luke Shulenburger,
+64  Brenda  M.  Rubenstein,  Shiwei  Zhang,    and  David  R.                      “Systematic  comparison  and  cross-validation  of  ﬁxed-
+   Reichman,  “Finite-temperature  auxiliary-ﬁeld  quantum                         node  diﬀusion  monte  carlo  and  phaseless  auxiliary-ﬁeld
+   Monte Carlo technique for Bose-Fermi mixtures,”Phys.                            quantum monte carlo in solids,” Phys. Rev. B 102, 161104
+   Rev. A 86, 053606 (2012).                                                       (2020).
+65  Joonho  Lee,  Shiwei  Zhang,    and  David  R.  Reichman,                   79  Siyuan  Chen,  Mario  Motta,  Fengjie  Ma,    and  Shiwei
+   “Constrained-path  auxiliary-ﬁeld  quantum  Monte  Carlo                        Zhang,  “Ab  initio  electronic  density  in  solids  by  many-
+   for  coupled  electrons  and  phonons,”Phys.  Rev.  B               103,        body plane-wave auxiliary-ﬁeld quantum monte carlo cal-
+   115123 (2021).                                                                  culations,” Phys. Rev. B 103, 075138 (2021).
+66  Shiwei  Zhang  and  Henry  Krakauer,  “Quantum  Monte                       80  Joonho Lee, Fionn D. Malone, Miguel A. Morales,   and
+   Carlo  Method  using  Phase-Free  Random  Walks  with                           David R. Reichman, “Spectral Functions from Auxiliary-
+   Slater Determinants,”Phys. Rev. Lett.      90, 136401 (2003).                   Field Quantum Monte Carlo without Analytic Continua-
+67  Wirawan Purwanto, Henry Krakauer,  and Shiwei Zhang,                           tion:  The Extended Koopmans’ Theorem Approach,”J.
+   “Pressure-induced diamond toβ-tin transition in bulk sil-                       Chem. Theory Comput. 17, 3372–3387 (2021).
+   icon:  A quantum monte carlo study,” Phys. Rev. B 80,                        81  P. R. C. Kent, Abdulgani Annaberdiyev, Anouar Benali,
+   214116 (2009).                                                                  M. Chandler Bennett, Edgar Josu´e Landinez Borda, Peter
+68  Fengjie  Ma,  Wirawan  Purwanto,  Shiwei  Zhang,    and                        Doak, Hongxia Hao, Kenneth D. Jordan, Jaron T. Krogel,
+   Henry  Krakauer,  “Quantum  monte  carlo  calculations  in                      Ilkka Kyl¨anp¨a¨a, Joonho Lee, Ye Luo, Fionn D. Malone,
+   solids with downfolded hamiltonians,” Phys. Rev. letters                        Cody A. Melton,  Lubos Mitas,  Miguel A. Morales,  Eric
+   114, 226401 (2015).                                                             Neuscamman,  Fernando  A.  Reboredo,  Brenda  Ruben-
+69  Mario Motta,  David M Ceperley,  Garnet Kin-Lic Chan,                          stein,   Kayahan   Saritas,   Shiv   Upadhyay,   Guangming
+   John  A  Gomez,  Emanuel  Gull,  Sheng  Guo,  Carlos  A                         Wang,  Shuai  Zhang,    and  Luning  Zhao,  “QMCPACK:
+   Jim´enez-Hoyos,  Tran  Nguyen  Lan,  Jia  Li,  Fengjie  Ma,                     Advances in the development, eﬃciency, and application
+   et al., “Towards the solution of the many-electron prob-                        of  auxiliary  ﬁeld  and  real-space  variational  and  diﬀu-
+   lem in real materials:  Equation of state of the hydrogen                       sion quantum Monte Carlo,”J. Chem. Phys.           152, 174105
+   chain  with  state-of-the-art  many-body  methods,”  Phys.                      (2020).
+   Rev. X 7, 031059 (2017).                                                     82  Seehttps://github.com/linusjoonho/ipiefor  details  on
+
+70  Fengjie   Ma,   Shiwei   Zhang,      and   Henry   Krakauer,                   how to obtain the source code.
+   “Auxiliary-ﬁeld  quantum  monte  carlo  calculations  with                   83  Fionn  D.  Malone,  Ankit  Mahajan,  James  S.  Spencer,
+   multiple-projector  pseudopotentials,”  Phys.  Rev.  B  95,                     and   Joonho   Lee,   “ipie:    A   Python-based   Auxiliary-
+   165103 (2017).                                                                  Field  Quantum  Monte  Carlo  Program  with  Flexibility
+71  Shuai Zhang, Fionn D. Malone,   and Miguel A. Morales,                         and  Eﬃciency  on  CPUs  and  GPUs,”arXiv     (2022),
+   “Auxiliary-ﬁeld quantum Monte Carlo calculations of the                         10.48550/arXiv.2209.04015,2209.04015.
+   structural properties of nickel oxide,”J. Chem. Phys.         149,           84  Krishnan Raghavachari, Gary W. Trucks, John A. Pople,
+                                                                                   and  Martin  Head-Gordon,  “A  ﬁfth-order  perturbation
+                                                                                                                                                          20
+
+   comparison of electron correlation theories,”Chem. Phys.                      100  Marcel  Nooijen,  “Can  the  eigenstates  of  a  many-body
+   Lett. 157, 479–483 (1989).                                                        hamiltonian be represented exactly using a general two-
+85  Amir Karton, Shauli Daon,  and Jan M.L. Martin, “W4-                             body  cluster  expansion?”  Phys.  Rev.  letters  84,  2108
+   11:  A  high-conﬁdence  benchmark  dataset  for  computa-                         (2000).
+   tional  thermochemistry  derived  from  ﬁrst-principles  w4                   101  H. F. Trotter, “On the Product of Semi-Groups of Oper-
+   data,”Chem. Phys. Lett.          510, 165–178 (2011).                             ators on JSTOR,”Proc. Amer. Math. Soc.              10, 545–551
+86  Jan Rez´ac and Pavel Hobza, “Describing noncovalent in-                          (1959).
+   teractions beyond the common approximations:  How ac-                         102  J.  Hubbard,  “Calculation  of  partition  functions,”Phys.
+   curate  is  the  “gold  standard,”  ccsd  (t)  at  the  complete                  Rev. Lett. 3, 77 (1959).
+   basis set limit?” J. Chem. Theory Comput 9, 2151–2155                         103  J.  Carlson,  J.  E.  Gubernatis,  G.  Ortiz,     and  Shiwei
+   (2013).                                                                           Zhang,  “Issues  and  observations  on  applications  of  the
+87  K.  Jankowski  and  J.  Paldus,  “Applicability  of  coupled-                    constrained-path  monte  carlo  method  to  many-fermion
+   pair  theories  to  quasidegenerate  electronic  states:    A                     systems,”Phys. Rev. B              59, 12788 (1999).
+   model  study,”Int.  J.  Quantum  Chem.            18,  1243–1269              104  Joonho Lee and Martin Head-Gordon, “Distinguishing ar-
+   (1980).                                                                           tiﬁcial and essential symmetry breaking in a single deter-
+88  Per  E.  M.  Siegbahn,  “The  externally  contracted  CI                         minant:  approach and application to the C60, C36, and
+   method applied to N2,”Int. J. Quantum Chem.   23, 1869–                           C20 fullerenes,”Phys. Chem. Chem. Phys.                21, 4763–4778
+   1889 (1983).                                                                      (2019).
+89  J Paldus, P Piecuch, L Pylypow,   and B Jeziorski, “Ap-                      105  Leslie Farnell, John A. Pople,   and Leo Radom, “Struc-
+   plication of hilbert-space coupled-cluster theory to simple                       tural  predictions  for  open-shell  systems:  a  comparative
+   (h 2) 2 model systems:  Planar models,” Phys. Rev. A 47,                          assessment of ab initio procedures,”J. Phys. Chem.        87,
+   2738 (1993).                                                                      79–82 (1983).
+90  Uttam  Sinha  Mahapatra,  Barnali  Datta,   and  Debashis                    106  Ross H. Nobes, John A. Pople, Leo Radom, Nicholas C.
+   Mukherjee,  “A  size-consistent  state-speciﬁc  multirefer-                       Handy,   and Peter J. Knowles, “Slow convergence of the
+   ence  coupled  cluster  theory:   Formal  developments  and                       møller-plesset perturbation series: the dissociation energy
+   molecular applications,”J. Chem. Phys.                    110, 6171–6188          of hydrogen cyanide and the electron aﬃnity of the cyano
+   (1999).                                                                           radical,”Chem. Phys. Lett.             138, 481–485 (1987).
+91  Karol Kowalski and Piotr Piecuch, “Complete set of so-                       107  Peter   M.   W.   Gill,    John   A.   Pople,    Leo   Radom,
+   lutions  of  multireference  coupled-cluster  equations:  The                     and  Ross  H.  Nobes,  “Why  does  unrestricted  Møller-
+   state-universal  formalism,”  Phys.  Rev.  A  61,  052506                         Plesset  perturbation  theory  converge  so  slowly  for  spin-
+   (2000).                                                                           contaminated wave functions?”J. Chem. Phys.                 89, 7307–
+92  Francesco A. Evangelista, Wesley D. Allen,  and Henry F.                         7314 (1988).
+   Schaefer,  “High-order  excitations  in  state-universal  and                 108  Frank  Jensen,  “A  remarkable  large  eﬀect  of  spin  con-
+   state-speciﬁc   multireference   coupled   cluster   theories:                    tamination on calculated vibrational frequencies,”Chem.
+   Model systems,”J. Chem. Phys.              125, 154113 (2006).                    Phys. Lett. 169, 519–528 (1990).
+93  Jing Ma, Shuhua Li,  and Wei Li, “A multireference con-                      109  Jamie S. Andrews, Dylan Jayatilaka, Richard G.A. Bone,
+   ﬁguration interaction method based on the separated elec-                         Nicholas  C.  Handy,    and  Roger  D.  Amos,  “Spin  con-
+   tron pair wave functions,”J. Comput. Chem.                27, 39–47               tamination in single-determinant wavefunctions,”Chem.
+   (2006).                                                                           Phys. Lett. 183, 423–431 (1991).
+94  David  W.  Small  and  Martin  Head-Gordon,  “A  fusion                      110  S.  Yamanaka,  M.  Okumura,  M.  Nakano,    and  K.  Ya-
+   of  the  closed-shell  coupled  cluster  singles  and  doubles                    maguchi,  “EHF  theory  of  chemical  reactions  Part  4.
+   method and valence-bond theory for bond breaking,”J.                              UNO  CASSCF,  UNO  CASPT2  and  R(U)HF  coupled-
+   Chem. Phys. 137, 114103 (2012).                                                   cluster (CC) wavefunctions,”J. Mol. Struct.                 310, 205–218
+95  Joonho  Lee,  William  J.  Huggins,  Martin  Head-Gordon,                        (1994).
+   and  K.  Birgitta  Whaley,  “Generalized  Unitary  Coupled                    111  Philippe   Y.   Ayala   and   H.   Bernhard   Schlegel,   “A
+   Cluster  Wave  functions  for  Quantum  Computation,”J.                           nonorthogonal  CI  treatment  of  symmetry  breaking  in
+   Chem. Theory Comput. 15, 311–324 (2019).                                          sigma  formyloxyl  radical,”J.  Chem.  Phys.              108,  7560
+96  S.  E.  Koonin,  G.  Sugiyama,  H.  Friedrichl,   and  W.  K.                    (1998).
+   Kellogg,   “Auxiliary-Field   Quantum   Monte   Carlo   for                   112  T. Daniel Crawford and John F. Stanton, “Some surpris-
+   Correlated  Electron  Systems,”  in   Emergent   Phenom-                          ing failures of Brueckner coupled cluster theory,”J. Chem.
+   ena  in  Correlated  Matter:   Autumn  School  organized  by                      Phys. 112, 7873 (2000).
+   the Forschungszentrum J¨ulich and the German Research                         113  Joonho   Lee   and   Martin   Head-Gordon,   “Regularized
+   School  for  Simulation  J¨ulich  23  –  27  September  2013                      Orbital-Optimized  Second-Order  Møller–Plesset  Pertur-
+   (Forschungszentrum J¨ulich, 2013) p. 15.1.                                        bation Theory:  A Reliable Fifth-Order-Scaling Electron
+97  Mario  Motta  and  Shiwei  Zhang,  “Ab  initio  computa-                         Correlation Model with Orbital Energy Dependent Reg-
+   tions of molecular systems by the auxiliary-ﬁeld quantum                          ularizers,”J.  Chem.  Theory  Comput.                14,  5203–5219
+   Monte Carlo method,”WIREs Comput. Mol. Sci.     8, e1364                          (2018).
+   (2018).                                                                       114  Cliﬀord  E.  Dykstra,  “An  examination  of  the  Brueckner
+98  Hao Shi and Shiwei Zhang, “Some recent developments in                           condition  for  the  selection  of  molecular  orbitals  in  cor-
+   auxiliary-ﬁeld quantum Monte Carlo for real materials,”                           related  wavefunctions,”Chem.  Phys.  Lett.                  45,  466–469
+   J. Chem. Phys. 154, 024107 (2021).                                                (1977).
+99  Hiroshi Nakatsuji, “Equation for the direct determination                    115  Krishnan Raghavachari, John A. Pople, Eric S. Replogle,
+   of the density matrix,” Phys. Rev. A 14, 41 (1976).                               Martin  Head-Gordon,    and  Nicholas  C.  Handy,  “Size-
+                                                                                     consistent Brueckner theory limited to double and triple
+                                                                                                                                                           21
+
+    substitutions,”Chem. Phys. Lett.                      167, 115–121 (1990).        Way’ in Between WFT and DFT,”Isr. J. Chem.          60, 787–
+116  Mingpu  Qin,  Hao  Shi,    and  Shiwei  Zhang,  “Coupling                        804 (2020).
+    quantum  monte  carlo  and  independent-particle  calcula-                   134  Yasmine  S.  Al-Hamdani,  P´eter  R.  Nagy,  Andrea  Zen,
+    tions:    Self-consistent  constraint  for  the  sign  problem                    Dennis  Barton,  Mih´aly  K´allay,  Jan  Gerit  Brandenburg,
+    based on the density or the density matrix,” Phys. Rev.                           and  Alexandre  Tkatchenko,  “Interactions  between  large
+    B 94, 235119 (2016).                                                              molecules pose a puzzle for reference quantum mechani-
+117  Adam A.  Holmes,  Norm M.  Tubman,   and  C. J.  Umri-                           cal methods,”Nat. Commun.       12, 1–12 (2021).
+    gar, “Heat-Bath Conﬁguration Interaction:  An Eﬃcient                        135  Joonho Lee, David W. Small, Evgeny Epifanovsky,   and
+    Selected Conﬁguration Interaction Algorithm Inspired by                           Martin   Head-Gordon,   “Coupled-Cluster   Valence-Bond
+    Heat-Bath  Sampling,”J.  Chem.  Theory  Comput.                 12,               Singles  and  Doubles  for  Strongly  Correlated  Systems:
+    3674–3680 (2016).                                                                 Block-Tensor  Based  Implementation  and  Application  to
+118  R  Hlubina,  Sandro  Sorella,   and  F  Guinea,  “Ferromag-                      Oligoacenes,”J.  Chem.  Theory  Comput.                     13,  602–615
+    netism in the two dimensional t-t’ hubbard model at the                           (2017).
+    van hove density,” Phys. Rev. letters 78, 1343 (1997).                       136  Kerstin.  Andersson,  Per  Aake.  Malmqvist,  Bjoern  O.
+119  William J. Huggins, Bryan A. O’Gorman, Nicholas C. Ru-                           Roos,   Andrzej   J.   Sadlej,      and   Krzysztof.   Wolinski,
+    bin,  David  R.  Reichman,  Ryan  Babbush,    and  Joonho                         “Second-order  perturbation  theory  with  a  CASSCF  ref-
+    Lee, “Unbiasing fermionic quantum Monte Carlo with a                              erence function,”J. Phys. Chem.               94, 5483–5488 (1990).
+    quantum computer,”Nature                 603, 416–420 (2022).                137  Kerstin  Andersson,  Per-˚Ake  Malmqvist,   and  Bj¨orn  O.
+120  William A. Goddard, Thom H. Dunning, William J. Hunt,                            Roos, “Second-order perturbation theory with a complete
+    and P. Jeﬀrey Hay, “Generalized valence bond description                          active  space  self-consistent  ﬁeld  reference  function,”J.
+    of bonding in low-lying states of molecules,”Acc. Chem.                           Chem. Phys. 96, 1218–1226 (1992).
+    Res. 6, 368–376 (1973).                                                      138  C. Angeli, R. Cimiraglia, S. Evangelisti, T. Leininger,  and
+121  Thomas  Schraivogel,  Aron  J.  Cohen,  Ali  Alavi,    and                       J.-P.  Malrieu,  “Introduction  of  n-electron  valence  states
+    Daniel Kats, “Transcorrelated coupled cluster methods,”                           for multireference perturbation theory,”J. Chem. Phys.
+    J. Chem. Phys. 155, 191101 (2021).                                                114, 10252–10264 (2001).
+122  Rodney   J.   Bartlett   and   Jozef   Noga,   “The   expecta-              139  Celestino Angeli, Renzo Cimiraglia,  and Jean-Paul Mal-
+    tion value coupled-cluster method and analytical energy                           rieu,  “n-electron  valence  state  perturbation  theory:   A
+    derivatives,”Chem. Phys. Lett.      150, 29–36 (1988).                            spinless  formulation  and  an  eﬃcient  implementation  of
+123  Thomas  Bondo  Pedersen  and  Henrik  Koch,  “Coupled                            the  strongly  contracted  and  of  the  partially  contracted
+    cluster response functions revisited,”J. Chem. Phys.               106,           variants,”J. Chem. Phys.      117, 9138–9153 (2002).
+    8059–8072 (1997).                                                            140  K.   Hirao,   “Multireference   Møller—Plesset   method,”
+124  PA Whitlock, DM Ceperley, GV Chester,  and MH Kalos,                             Chem. Phys. Lett. 190, 374–380 (1992).
+    “Properties  of  liquid  and  solid  he  4,”  Phys.  Rev.  B 19,             141  Robert J. Gdanitz and Reinhart Ahlrichs, “The averaged
+    5598 (1979).                                                                      coupled-pair functional (ACPF): A size-extensive modiﬁ-
+125  M. RothsteinStuart, “A survey on pure sampling in quan-                          cation of MR CI(SD),”Chem. Phys. Lett.              143, 413–420
+    tum Monte Carlo methods,”Can. J. Chem.  (2013).                                   (1988).
+126  Shiwei  Zhang,  Joseph  Carlson,    and  James  E  Guber-                   142  P´eter G. Szalay and Rodney J. Bartlett, “Multi-reference
+    natis, “Constrained path monte carlo method for fermion                           averaged   quadratic   coupled-cluster   method:     a   size-
+    ground states,” Physical Review B 55, 7464 (1997).                                extensive   modiﬁcation   of   multi-reference   CI,”Chem.
+127  R.  J.  Bartlett,  “Many-Body  Perturbation  Theory  and                         Phys. Lett. 214, 481–488 (1993).
+    Coupled   Cluster   Theory   for   Electron   Correlation   in               143  P´eter G. Szalay and Rodney J. Bartlett, “Approximately
+    Molecules,”Annu. Rev. Phys. Chem.                 32, 359–401 (1981).             extensive  modiﬁcations  of  the  multireference  conﬁgura-
+128  Lars Goerigk, Andreas Hansen, Christoph Bauer, Stephan                           tion interaction method: A theoretical and practical anal-
+    Ehrlich,  Asim  Najibi,     and  Stefan  Grimme,  “A  look                        ysis,”J. Chem. Phys.         103, 3600–3612 (1995).
+    at  the  density  functional  theory  zoo  with  the  advanced               144  Pablo  J.  Bruna,  Sigrid  D.  Peyerimhoﬀ,   and  Robert  J.
+    GMTKN55 database for general main group thermochem-                               Buenker,  “The  ground  state  of  the  CN+  ion:   a  multi-
+    istry, kinetics and noncovalent interactions,”Phys. Chem.                         reference  Ci  study,”Chem.  Phys.  Lett.            72,  278–284
+    Chem. Phys. 19, 32184–32215 (2017).                                               (1980).
+129  J. Weber, David R. Reichman, Richard A. Friesner,  and                      145  Peter G. Burton, Robert J. Buenker, Pablo J. Bruna,  and
+    Shiwei Zhang, “unpublished,”  (2022).                                             Sigrid D. Peyerimhoﬀ, “Comparison of perturbatively cor-
+130  “Data repository for “twenty years of auxiliary-ﬁeld quan-                       rected MRD CI results with a full CI treatment of the BH
+    tum  monte  carlo  in  quantum  chemistry:   An  overview                         ground state,”Chem. Phys. Lett.        95, 379–385 (1983).
+    and  assessment  on  main  group  chemistry  and  bond-                      146  Chenyang  Li  and  Francesco  A.  Evangelista,  “Multiref-
+    breaking”,”(2022).                                                                erence   Driven   Similarity   Renormalization   Group:    A
+131  Narbe Mardirossian and Martin Head-Gordon, “ωB97M-                               Second-Order  Perturbative  Analysis,”J.  Chem.  Theory
+    V: A combinatorially optimized, range-separated hybrid,                           Comput. 11, 2097–2108 (2015).
+    meta-GGA density functional with VV10 nonlocal corre-                        147  Chenyang Li and Francesco A. Evangelista, “Driven sim-
+    lation,”J. Chem. Phys.            144, 214110 (2016).                             ilarity renormalization group:  Third-order multireference
+132  Narbe Mardirossian and Martin Head-Gordon, “Survival                             perturbation theory,”J. Chem. Phys.   146, 124132 (2017).
+    of  the  most  transferable  at  the  top  of  Jacob’s  ladder:              148  Chenyang Li and Francesco A. Evangelista, “Towards nu-
+    Deﬁning  and  testing  the ωB97M(2)  double  hybrid  den-                         merically robust multireference theories:  The driven sim-
+    sity functional,”J. Chem. Phys.                 148, 241736 (2018).               ilarity renormalization group truncated to one- and two-
+133  Jan  M.  L.  Martin  and  Golokesh  Santra,  “Empirical                          body operators,”J. Chem. Phys.             144, 164114 (2016).
+    Double-Hybrid  Density  Functional  Theory:    A  ‘Third
+                                                                                                                                                         22
+
+
+149  Bj¨orn O. Roos and Kerstin Andersson, “Multiconﬁgura-                            Clain,  Mario  Motta,  Bastien  Mussard,  Hung  Q.  Pham,
+    tional perturbation theory with level shift — the Cr2 po-                         Artem Pulkin, Wirawan Purwanto, Paul J. Robinson, En-
+    tential revisited,”Chem. Phys. Lett.               245, 215–223 (1995).           rico Ronca, Elvira R. Sayfutyarova, Maximilian Scheurer,
+150  Bj¨orn O. Roos, Kerstin Andersson, Markus P. F¨ulscher,                          Henry F. Schurkus, James E. T. Smith, Chong Sun, Shi-
+    Luis    Serrano-Andr´es,     Kristine    Pierloot,     Manuela                    Ning Sun, Shiv Upadhyay, Lucas K. Wagner, Xiao Wang,
+    Merch´an,  and Vicent Molina, “Applications of level shift                        Alec White, James Daniel Whitﬁeld, Mark J. Williamson,
+    corrected perturbation theory in electronic spectroscopy,”                        Sebastian Wouters, Jun Yang, Jason M. Yu, Tianyu Zhu,
+    J. Mol. Struct. THEOCHEM 388, 257–276 (1996).                                     Timothy C. Berkelbach, Sandeep Sharma, Alexander Yu.
+151  Niclas  Forsberg  and  Per-˚Ake  Malmqvist,  “Multiconﬁgu-                       Sokolov,    and  Garnet  Kin-Lic  Chan,  “Recent  develop-
+    ration  perturbation  theory  with  imaginary  level  shift,”                     ments in the PySCF program package,”J. Chem. Phys.
+    Chem. Phys. Lett. 274, 196–204 (1997).                                            153, 024109 (2020).
+152  Giovanni Ghigo, Bj¨orn O. Roos,  and Per-˚Ake Malmqvist,                    165  Evgeny Epifanovsky, Andrew T. B. Gilbert, Xintian Feng,
+    “A  modiﬁed  deﬁnition  of  the  zeroth-order  Hamiltonian                        Joonho  Lee,  Yuezhi  Mao,  Narbe  Mardirossian,  Pavel
+    in multiconﬁgurational perturbation theory (CASPT2),”                             Pokhilko,  Alec  F.  White,  Marc  P.  Coons,  Adrian  L.
+    Chem. Phys. Lett. 396, 142–149 (2004).                                            Dempwolﬀ,   Zhengting   Gan,   Diptarka   Hait,   Paul   R.
+153  Fionn  D.  Malone,  Anouar  Benali,  Miguel  A.  Morales,                        Horn,  Leif  D.  Jacobson,  Ilya  Kaliman,  J¨org  Kussmann,
+    Michel  Caﬀarel,  Paul  R.  C.  Kent,    and  Luke  Shulen-                       Adrian W. Lange, Ka Un Lao, Daniel S. Levine, Jie Liu,
+    burger,  “Systematic  comparison  and  cross-validation  of                       Simon  C.  McKenzie,  Adrian  F.  Morrison,  Kaushik  D.
+    ﬁxed-node diﬀusion Monte Carlo and phaseless auxiliary-                           Nanda,   Felix   Plasser,   Dirk   R.   Rehn,   Marta   L.  Vi-
+    ﬁeld quantum Monte Carlo in solids,”Phys. Rev. B           102,                   dal,   Zhi-Qiang  You,   Ying  Zhu,   Bushra  Alam,   Ben-
+    161104 (2020).                                                                    jamin  J.  Albrecht,  Abdulrahman  Aldossary,  Ethan  Al-
+154  Joonho   Lee   and   Martin   Head-Gordon,   “Two   single-                      guire,   Joseﬁne  H.  Andersen,   Vishikh  Athavale,   Den-
+    reference  approaches  to  singlet  biradicaloid  problems:                       nis   Barton,   Khadiza   Begam,   Andrew   Behn,   Nicole
+    Complex,   restricted   orbitals   and   approximate   spin-                      Bellonzi,   Yves   A.   Bernard,   Eric   J.   Berquist,   Hugh
+    projection  combined  with  regularized  orbital-optimized                        G. A. Burton, Abel Carreras, Kevin Carter-Fenk, Romit
+    Møller-Plesset perturbation theory,”J. Chem. Phys.   150,                         Chakraborty,  Alan  D.  Chien,  Kristina  D.  Closser,  Vale
+    244106 (2019).                                                                    Cofer-Shabica,  Saswata  Dasgupta,  Marc  de  Wergifosse,
+155  Nelson H.F. Beebe and Jan Linderberg, “Simpliﬁcations                            Jia  Deng,  Michael  Diedenhofen,  Hainam  Do,  Sebastian
+    in the generation and transformation of two-electron inte-                        Ehlert,  Po-Tung  Fang,  Shervin  Fatehi,  Qingguo  Feng,
+    grals in molecular calculations,”Int. J. Quantum Chem.                            Triet  Friedhoﬀ,  James  Gayvert,  Qinghui  Ge,  Gergely
+    12, 683–705 (1977).                                                               Gidofalvi,   Matthew  Goldey,   Joe  Gomes,   Cristina  E.
+156  Francesco   Aquilante,   Luca   De   Vico,   Nicolas   Ferr´e,                   Gonz´alez-Espinoza, Sahil Gulania, Anastasia O. Gunina,
+    Giovanni  Ghigo,  Per-˚ake  Malmqvist,  Pavel  Neogr´ady,                         Magnus W. D. Hanson-Heine, Phillip H. P. Harbach, An-
+    Thomas  Bondo  Pedersen,  Michal  Pitoˇn´ak,  Markus  Rei-                        dreas Hauser, Michael F. Herbst, Mario Hern´andez Vera,
+    her, Bj¨orn O Roos, Luis Serrano-Andr´es, Miroslav Urban,                         Manuel  Hodecker,  Zachary  C.  Holden,  Shannon  Houck,
+    Valera Veryazov,  and Roland Lindh, “Molcas 7:  the next                          Xunkun  Huang,  Kerwin  Hui,  Bang  C.  Huynh,  Maxim
+    generation,”J. Comput. Chem.                  31, 224–247 (2010).                 Ivanov,   ´Ad´am  J´asz,  Hyunjun  Ji,  Hanjie  Jiang,  Ben-
+157  B. I. Dunlap,  J. W.D. Connolly,   and J. R. Sabin, “On                          jamin  Kaduk,  Sven  K¨ahler,  Kirill  Khistyaev,  Jaehoon
+    some  approximations  in  applications  of  Xα  theory,”J.                        Kim,  Gergely  Kis,  Phil  Klunzinger,  Zsuzsanna  Koczor-
+    Chem. Phys. 71, 3396–3402 (1979).                                                 Benda, Joong Hoon Koh, Dimitri Kosenkov, Laura Kou-
+158  Florian  Weigend,  Andreas  K¨ohn,   and  Christof  H¨attig,                     lias,  Tim  Kowalczyk,  Caroline  M.  Krauter,  Karl  Kue,
+    “Eﬃcient  use  of  the  correlation  consistent  basis  sets  in                  Alexander  Kunitsa,   Thomas  Kus,   Istv´an  Ladj´anszki,
+    resolution  of  the  identity  MP2  calculations,”J.  Chem.                       Arie  Landau,  Keith  V.  Lawler,  Daniel  Lefrancois,  Susi
+    Phys. 116, 3175–3183 (2002).                                                      Lehtola,  Run  R.  Li,  Yi-Pei  Li,  Jiashu  Liang,  Marcus
+159  D. J. Thouless, “Stability conditions and nuclear rotations                      Liebenthal, Hung-Hsuan Lin, You-Sheng Lin, Fenglai Liu,
+    in the Hartree-Fock theory,”Nuc. Phys.    21, 225 (1960).                         Kuan-Yu Liu, Matthias Loipersberger, Arne Luenser, Aa-
+160  D. J. Thouless, “Vibrational states of nuclei in the random                      ditya  Manjanath,  Prashant  Manohar,  Erum  Mansoor,
+    phase approximation,”Nuc. Phys.                22, 78 (1961).                     Sam F. Manzer, Shan-Ping Mao, Aleksandr V. Marenich,
+161  Thom H. Dunning, “Gaussian basis sets for use in corre-                          Thomas  Markovich,  Stephen  Mason,  Simon  A.  Maurer,
+    lated molecular calculations. I. The atoms boron through                          Peter F. McLaughlin,  Maximilian F. S. J. Menger,  Jan-
+    neon  and  hydrogen,”J.  Chem.  Phys.                90,  1007–1023               Michael Mewes, Stefanie A. Mewes, Pierpaolo Morgante,
+    (1989).                                                                           J.  Wayne  Mullinax,  Katherine  J.  Oosterbaan,  Garrette
+162  Lucas  K.  Wagner,  Michal  Bajdich,    and  Lubos  Mitas,                       Paran,  Alexander  C.  Paul,  Suranjan  K.  Paul,  Fabijan
+    “Qwalk:  A quantum monte carlo program for electronic                             Pavoˇsevi´c,  Zheng  Pei,  Stefan  Prager,  Emil  I.  Proynov,´Ad´am R´ak, Eloy Ramos-Cordoba, Bhaskar Rana, Alan E.
+    structure,”J. Comput. Phys.                228, 3390 (2009).
+163  Trygve Helgaker, Wim Klopper, Henrik Koch,  and Jozef                            Rask, Adam Rettig, Ryan M. Richard, Fazle Rob, Elliot
+    Noga, “Basis-set convergence of correlated calculations on                        Rossomme, Tarek Scheele, Maximilian Scheurer, Matthias
+    water,”J. Chem. Phys.         106, 9639–9646 (1997).                              Schneider,  Nickolai Sergueev,  Shaama M. Sharada,  Wo-
+164  Qiming  Sun,   Xing  Zhang,   Samragni  Banerjee,   Peng                         jciech  Skomorowski,   David  W.  Small,   Christopher  J.
+    Bao, Marc Barbry, Nick S. Blunt, Nikolay A. Bogdanov,                             Stein,   Yu-Chuan  Su,   Eric  J.  Sundstrom,   Zhen  Tao,
+    George H. Booth, Jia Chen, Zhi-Hao Cui, Janus J. Erik-                            Jonathan  Thirman,  G´abor  J.  Tornai,  Takashi  Tsuchi-
+    sen,  Yang  Gao,  Sheng  Guo,  Jan  Hermann,  Matthew  R.                         mochi,  Norm  M.  Tubman,  Srimukh  Prasad  Veccham,
+    Hermes,  Kevin  Koh,  Peter  Koval,  Susi  Lehtola,  Zhen-                        Oleg Vydrov,  Jan Wenzel,  Jon Witte,  Atsushi Yamada,
+    dong  Li,  Junzi  Liu,  Narbe  Mardirossian,  James  D.  Mc-                      Kun Yao, Sina Yeganeh, Shane R. Yost, Alexander Zech,
+                                                                                                                                                   23
+
+Igor Ying Zhang, Xing Zhang, Yu Zhang, Dmitry Zuev,                        166  Seehttps://github.com/sanshar/Dicefor details on how
+Al´an  Aspuru-Guzik,  Alexis  T.  Bell,  Nicholas  A.  Besley,                  to obtain the source code.
+Ksenia B. Bravaya, Bernard R. Brooks, David Casanova,                      167  Frank Neese, “Software update:  the ORCA program sys-
+Jeng-Da  Chai,  Sonia  Coriani,  Christopher  J.  Cramer,                       tem,  version  4.0,”WIREs  Comput.  Mol.  Sci.        8,  e1327
+Gy¨orgy  Cserey,  A.  Eugene  DePrince,  Robert  A.  DiS-                       (2018).
+tasio,  Andreas  Dreuw,  Barry  D.  Dunietz,  Thomas  R.                   168  Daniel G. A. Smith, Lori A. Burns, Andrew C. Simmon-
+Furlani,  William  A.  Goddard,  Sharon  Hammes-Schiﬀer,                        ett, Robert M. Parrish, Matthew C. Schieber, Raimondas
+Teresa Head-Gordon,  Warren J. Hehre,  Chao-Ping Hsu,                           Galvelis,  Peter  Kraus,  Holger  Kruse,  Roberto  Di  Remi-
+Thomas-C.  Jagau,  Yousung  Jung,  Andreas  Klamt,  Jing                        gio,  Asem  Alenaizan,  Andrew  M.  James,  Susi  Lehtola,
+Kong, Daniel S. Lambrecht, WanZhen Liang, Nicholas J.                           Jonathon P. Misiewicz,  Maximilian Scheurer,  Robert A.
+Mayhall, C. William McCurdy, Jeﬀrey B. Neaton, Chris-                           Shaw, Jeﬀrey B. Schriber, Yi Xie, Zachary L. Glick, Do-
+tian Ochsenfeld, John A. Parkhill, Roberto Peverati, Vi-                        minic  A.  Sirianni,  Joseph  Senan  O’Brien,  Jonathan  M.
+taly  A.  Rassolov,  Yihan  Shao,  Lyudmila  V.  Slipchenko,                    Waldrop, Ashutosh Kumar, Edward G. Hohenstein, Ben-
+Tim  Stauch,  Ryan  P.  Steele,  Joseph  E.  Subotnik,  Alex                    jamin P. Pritchard, Bernard R. Brooks, Henry F. Schae-
+J. W. Thom, Alexandre Tkatchenko, Donald G. Truhlar,                            fer, Alexander Yu. Sokolov, Konrad Patkowski, A. Eugene
+Troy  Van  Voorhis,  Tomasz  A.  Wesolowski,  K.  Birgitta                      DePrince,  U˘gur  Bozkaya,  Rollin  A.  King,  Francesco  A.
+Whaley, H. Lee Woodcock, Paul M. Zimmerman, Shirin                              Evangelista, Justin M. Turney, T. Daniel Crawford,  and
+Faraji, Peter M. W. Gill, Martin Head-Gordon, John M.                           C.  David  Sherrill,  “PSI4  1.4:   Open-source  software  for
+Herbert,    and  Anna  I.  Krylov,  “Software  for  the  fron-                  high-throughput  quantum  chemistry,”J.  Chem.  Phys.
+tiers of quantum chemistry: An overview of developments                         152, 184108 (2020).
+in the Q-Chem 5 package,”J. Chem. Phys.       155, 084801
+(2021).

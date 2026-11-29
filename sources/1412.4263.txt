@@ -1,0 +1,1305 @@
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                 Modern Physics Letters  B
+                 c© World Scientiﬁc Publishing Company
+
+
+
+
+
+
+                 Quantum phases of the frustrated XY  models on the honeycomb lattice
+
+
+
+                                                                  Zhenyue Zhu
+                               Department  of  Physics and  Astronomy,  University  of  California,  Irvine
+                                                            Irvine,  CA  92617,  USA
+                                                                zhenyuez@uci.edu
+
+                                                                Steven  R. White
+                               Department  of  Physics and  Astronomy,  University  of  California,  Irvine
+                                                            Irvine,  CA  92617,  USA
+                                                                   srw@uci.edu
+
+                                                          Received (22 October  2014)
+                                                         Accepted (3 November 2014)
+
+
+                      Searching for spin liquid states has long been attracting both experimentalists and the-
+                      orists. In  this article,  we review recent  density  matrix renormalization group studies  of
+                      the spin-1/2 XY  model on the honeycomb lattice, with ﬁrst-neighbor (J1 = 1) and frus-
+                      trating  second-neighbor  (J2  >  0)  interactions.  For  the  intermediate  frustration  regime
+                      0.22 ≲ J2  ≲ 0.36,  there  exists  a  surprising antiferromagnetic  Ising  phase,  with  ordered
+                      moments pointing along the z  axis, despite the absence of any SzSz  interactions  in the
+                      Hamiltonian.  Surrounding  this  phase  as  a  function  of  J2  are  antiferromagnetic  phases
+                      with  the  moments  pointing  in  the  x-y  plane  for  small  J2  and  a  close  competition  be-
+                      tween  an  x-y  plane  magnetic  collinear  phase  and  a  dimer  phase  for  large  values  of  J2.
+                      No spin-liquid phases was found in the XY  model even with the third neighbor (J3 > 0)
+                      interactions.
+
+                      Keywords: frustration; XY  model; spin liquid; honeycomb lattice; DMRG.
+
+                 1.  Introduction
+                 Progress  in  ﬁnding  model  quantum  Hamiltonians  with  spin-liquid  (SL)  ground
+                 states has accelerated dramatically in the last two years, almost 40 years since An-
+                 derson ﬁrst proposed a resonating valence bond (RVB) state as a possible ground
+                 state  of  the  triangular  Heisenberg  model.1  However,  it  was  later  shown  that  the
+                 ground state has antiferromagnetic √3 × √3 order, where the  moments lie  in  the
+                 same plane with 120◦ angles between neighboring spins.2
+                     The main deﬁning feature of a quantum spin liquid is the absence of any spon-
+                 taneously  broken  symmetry,  particularly  either  magnetic  or  valence-bond  order.
+                 Frustration, which discourages order, is a key ingredient of models potentially con-
+                 taining  spin  liquid  phases.  Spin  liquids  arise  in  several  analytic  treatments  and
+                 exactly  solvable,  simpliﬁed,  but  less  realistic  models.3  A  key  feature  distinguish-
+                 ing  types  of spin liquids  is  the presence or  absence of a  gap to  all excitations. To
+
+                                                                         1
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+            2    Zhenyue  Zhu and  Steven  R.  White
+
+            satisfy the Lieb-Schultz-Mattis theorem, gapped spin liquids for models with a net
+            half-integer  spin per  unit  cell  must have  “hidden”  topological degeneracies in  the
+            thermodynamic limit, which depending on the topology of the system. These topo-
+            logical SL states possess “hidden” non-local order — long range entanglement. The
+            simplest possibility is a Z2 spin liquid. There are two classes of lattice models with
+            hard local constraints, namely the quantum dimer4,5 and loop models (toric code6
+            and string-net model7) that possess Z2 topological SL ground state.
+                The  quantum dimer  model  was ﬁrst introduced by  Rokhsar and Kivelson4  on
+            the  square lattice, where the degrees of freedom consist of dimers on links  with a
+            constraint that there is only one dimer touching each vertex. At the RK point, the
+            ground state is the equal weight superposition of all possible dimer coverings on the
+            square lattice (RVB state). It was later generalized by Moessner and Sondhi5 to the
+            triangular lattice, where  the  system has  a  Z2  topological ground state. There  are
+            four degenerate ground states on a torus, since there are two non-contractible loops;
+            each loop can possess even or odd parity, depend on whether a loop cuts an even
+            or odd number of bonds. Note that on a small ﬁnite size torus, these states are not
+            degenerate, with an energy splitting between diﬀerent topological sectors decaying
+            exponentially with the loop size. The toric code model also has Z2 topological order
+            with 4 fold ground state degeneracy on a torus.
+                Since  local  measurements  cannot  identify  Z2  or  other  topological  order,  it  is
+            challenging to identify its presence in a numerical study. The degeneracies charac-
+            teristic of a 2D gapped Z2 spin liquid have not been accessible for the system sizes
+            studied  to  date.  Odd-width  cylinders  spontaneously  dimerize  in  a  pattern  that  is
+            characteristic  of  a  quasi-one-dimensional  system.8  Besides  these  properties  for  a
+            Z2  topological  SL  state,  another  key  feature  of  a  Z2  spin  liquid  is  the  presence
+            of  topological entanglement entropy  (TEE) γ  introduced  by  Kitaev-Preskill9  and
+            Levin-Wen10. For a  topological phase, γ  = − ln D, where  D is the  total quantum
+            dimension of the system. For conventionally ordered phases, D=1. For topological
+            states, D > 1. Physically we can understand the origin of this term using the toric
+            code or string net model. These models have a wavefunction describing closed loops.
+            Each loop must cross the boundary twice, thus there is a reduction of entanglement
+            entropy. For a Z2 topological state γ = − ln 2.
+                The  quantum  dimer  and  toric  code  models  are  artiﬁcial  Hamiltonians  con-
+            structed  with  a  delicate  topological  order.  The  last  few  years  have  seen  a  major
+            resurgence  in  both  experimental  and  theoretical  interest  in  quantum  spin  liquid
+            ground states. Much of the interest stems from strong evidence that quantum spin
+            liquids exist experimentally in several diﬀerent materials.3 In the case of the kagome
+            lattice material Herbertsmithite ZnCu3(OH)6Cl2  with all the Cu2+  carrying spins
+            S=1/2 occupy the sites of a Kagome lattice in weakly coupled layers, there are sub-
+            stantial experimental evidence that this material has a spin liquid low temperature
+            phase, with no magnetic or valence bond order down to 50mk, along with a gapless
+            spin  excitations.11,12,13,14,15  The  eﬀective  Hamiltonian  can  be  described  by  the
+            spin S=1/2 Heisenberg Kagome anti-ferromagnetic model.
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                       Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    3
+
+                    This SL state has coincided with recent strong numerical evidence that the spin-
+               1/2 Heisenberg kagome antiferromagnet has a spin liquid ground state,8  and that
+               this state has Z2 topological order,16 since a − ln 2 constant term correction to the
+               linear  growth of  the  entanglement entropy with  subsystem  perimeter  is  observed.
+               The same thing happens for the kagome system with next-nearest-neighbor inter-
+               action J2,17  where  for  J2  = 0.1  the  gaps are large and  the entanglement entropy
+               correction  term  can  be  measured  particularly  precisely.  Thus,  there  is  now  solid
+               evidence that the ground state of the kagome spin-1/2 antiferromagnet is a gapped
+               Z2 spin liquid. However, the most important issue is that Herbertsmithite seems to
+               be a gapless SL, where the Z2 SL state is fully gapped. Hopefully this discrepancy
+               can be solved by reﬁning the model Hamiltonian for the real material. So there is
+               great interest in understanding the kagome SL in more detail, and in ﬁnding other
+               SLs in simple realistic models.
+                    The numerical work has become possible through continued advances in density
+               matrix renormalization group (DMRG) techniques;18,19,20 these methods can now
+               be  used  to  study  frustrated spin  Hamiltonians  on  cylinders  with  widths  up  to  12
+               or 14 lattice spacings, which, when combined with careful ﬁnite  size analysis, can
+               determine phases and properties in the two-dimensional thermodynamic limit with
+               good  conﬁdence  in  many  cases.  At  the  same  time,  the  reduced  density  matrix  is
+               calculated in the DMRG algorithm at each sweeping step. Therefore we can directly
+               compute the entanglement entropy from DMRG.
+                    SL  phases  have  been  suggested  for  various  other  realistic  models,  such  as  the
+               half-ﬁlled  honeycomb  Fermi-Hubbard  model21  and  the  square  lattice  spin-1/2
+               Heisenberg antiferromagnet with second-neighbor (J2) interactions.22,23 However,
+               some  skepticism  has  been  expressed  about  the  evidence  for  spin  liquids  in  these
+               two  models.24,25  There  are  two  very  recent  papers  pointing  out  that  these  two
+               models do not possess SL ground states. The half-ﬁlled honeycomb Fermi-Hubbard
+               model only has one single phase transition at  Ut  ∼ 3.78 between a semi-metal phase
+               for  small  U  and  an  AFM  state  for  large  U.26  A  recent  DMRG  calculation  care-
+               fully analyzed the J1 − J2  model on the square lattice and showed that there is a
+               much stronger square plaquette valence bond pattern for intermediate coupling at
+               0.5  <  J2  <  0.6,  showing  that  the  plaquette  correlation  length  increases  faster  as
+               the cylinder gets wider.27
+                    In  2011,  Varney  et  al.28  studied  the  spin-1/2  XY   model  on  the  honeycomb
+               lattice, with ﬁrst-neighbor (J1 = 1, ⟨i, j⟩) and frustrating second-neighbor (J2 > 0,
+               ⟨⟨i, j⟩⟩) XY  interactions, with Hamiltonian
+                                          ∑                               ∑
+                                H = J1         (S+i  S−j  + H.c.) + J2         (S+i   S−j  + H.c.).                       (1)
+                                          ⟨i,j⟩                          ⟨⟨i,j⟩⟩
+               Based on exact diagonalization (ED) of various small clusters, they suggested that
+               a particular spin-liquid ground state, a “Bose liquid,” appears for 0.21 ≲ J2 ≲ 0.36.
+               Bose liquids may have a singular surface in momentum space, similar to a Fermi sur-
+               face for a Fermi system, with gapless excitations and power-law correlations,29,30
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+            4    Zhenyue  Zhu and  Steven  R.  White
+
+            or they may be gapped and incompressible.31,32  This spin model is equivalent to
+            spinless hard-core bosons with ﬁrst- and second-neighbor hopping and zero oﬀ-site
+            interactions.
+                Later  on, DMRG  calculations  on large cylinders  showed that  although the  lo-
+            cations  of  the  two  phase  boundaries  and  the  properties  of  the  phase  for  small  J2
+            are  correct,  the  intermediate  phase  has  long-range  Ising  antiferromagnetic  order,
+            instead  of  the  Bose  metal  phase.33  This  phase  was  not  noticed  in  previous  work
+            on smaller systems. In terms of bosons, this intermediate Ising phase has “charge-
+            density” order of the bosons, with higher density on one sub-lattice than the other.
+            Afterwards,  the  coupled  cluster  method  also  veriﬁed  the  existence  of  this  Ising
+            ordered phase.37
+                In the rest of the paper, we will review the progress of the J1 − J2  XY  model
+            on  the  honeycomb  lattice,  and  also  present some  new  results  unpublished  before.
+            In Sec. 2, we present the results of DMRG calculations on this model, including the
+            determination of the phase transition points, properties of the Ising antiferromag-
+            netic order at J2 = 0.3, and the competition of the dimer and collinear state at large
+            J2. In Sec. 3, we include the further neighbor interaction J3  in the Hamiltonian to
+            study  the  phase  diagram on  the  XC8  cylinder. In  Sec.  4,  we  study  the  transition
+            between J1 − J2 XY  and Heisenberg model at J2 = 0.3. We summarize the results
+            in Sec. 5.
+
+            2.  Quantum  phases  of the  J1 − J2  XY  model
+            In this section, we review the results obtained using DMRG on the J1−J2 XY  model
+            on the honeycomb lattice and compare the results with other numerical techniques,
+            such as series expansions and the coupled cluster method. In the unfrustrated limit
+            J2  =  0,  the  ground  state  has  the  expected  N´eel  order  in  the  xy  plane.  We  ﬁnd
+            that this phase extends to J2 ∼ 0.22. In the interval 0.22 ≲ J2 ≲ 0.36, we ﬁnd an
+            antiferromagnetic  phase  that  surprisingly  has  staggered  magnetization  polarized
+            along  the  z-direction  in  spin  space;  we  call  this  Ising  antiferromagnetic  order,  to
+            distinguish it from Neel order in the xy  plane. Finally, for J2 /greaterorsimilar 0.36, we ﬁnd that
+            there is a close competition between a magnetically ordered xy-plane collinear phase
+            and a magnetically disordered dimer phase.
+
+            2.1.  Setup  of  cylinder  geometries  for  the  DMRG  calculation
+            We  have  performed  numerous  DMRG18,19,20  calculations  on  this  model  on  long
+            cylinders with circumferences up to 12 lattice spacings. The properties of the ground
+            state are governed by the ratio J2/J1. In all of our calculations, we take J1 = 1 and
+            0 ≤ J2  ≤ 1, thus  antiferromagnetic interactions. The  cylinder geometries we used
+            in our DMRG calculations are adopted from Ref. 34. For example, XC8 represents
+            a cylinder where one set of edges of each hexagon lie along the x direction (which
+            always coincides with the cylinder axis), and there are 8 spins along the circumfer-
+            ential zigzag columns, connected periodically (Fig. 1(a)). The actual circumference
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                        Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    5
+
+                (Euclidean distance) of XC8 is C = 4√3 lattice spacings. For the YC6 cylinder, one
+                set of edges of each hexagon lies along the  y  (circumferential) direction and there
+                are  6  spins  (in  3  pairs)  along  a  straight  circumference  of  C  =  9  lattice  spacings
+                [Fig. 6(b)].  For narrow cylinders like XC8, we are easily able to achieve a trunca-
+                tion error of about 10−8 with M = 2400 states, which determines the ground state
+                essentially exactly. For YC8, our widest cylinder with C = 12, we need to keep M
+                =  5800  to  achieve  a  truncation  error  of  10−6—still  excellent  accuracy.  In  all  our
+                DMRG calculations, we keep enough states to make sure that the truncation error
+                is smaller than 10−6.
+                    When performing DMRG calculations on cylinders, we have to map the lattice
+                into a one dimensional chain and start the regular sweeping process. Let A and B
+                denote two diﬀerent sub-lattice on the honeycomb lattice. In the XC cylinders, we
+                ﬁnd that it is better to map into the 1D vertical zigzag chains one by one (AB site
+                chains .....), instead of all the straight columns of sites  (A site chain, B site chain
+                .....). Otherwise, it is easy to get stuck in a higher energy state on wider cylinders
+                which have magnetic domain walls .
+
+                2.2.  Determination  of  the  phase  transitions
+                The  classical  phase  diagram  of  the  J1 − J2  XY  model  on  the  honeycomb  lattice
+                has  the  following  phase  diagram:  for  0  <  J2  <   16,  it  is  the  Neel  order  with  wave
+                vector  Q  located  at  the  center  of  the  Brillouin  zone  (Γ  point);  For   16  <  J2  <   12,
+                it is the coplanar spiral I phase with Q forms closed contours around the Γ point;
+                At J2 =   12, it is the collinear state with nearest neighbor bonds are ferromagnetic
+                in  one  direction  and  antiferromagnetic  in  the  other  two  direction  with  the  closed
+                contour  has  a  hexagonal  shape  and  touch  the  edge  center  of  the  Brillouin  zone
+                (M  point);  For  J2  >   12,  it  is  the  spiral  II  phase  with  closed  contours  around  the
+                corner of the  Brillouin zone (K  or K’ point).35  Considering quantum correlations
+                to the classical spin waves, it is found that the Neel state extends up to J2 = 0.26,
+                well beyond the  classical value   16.  On the  other hand, the  collinear state is  stable
+                from  J2  =   12  to  a  regime  of  0.26 <  J2  <  1.35  In  the  quantum  limit  of  the  phase
+                diagram, the critical point usually expands to an the intermediate phase. Therefore,
+                we  would expect  that  there  will  be  a  intermediate  phase  between  Neel  order  and
+                collinear order state. Next we will apply DMRG to investigate the quantum phase
+                diagram.
+                    In Fig. 1, we present two cylinders to ﬁrst give a quick summary of the whole
+                phase diagram. These are XC8 cylinders in which J2 is varied along the length of the
+                cylinder, showing locally the various phases. In Fig. 1(a), J2 varies from 0.12 to 0.30.
+                At the J2 = 0.12 left edge, a staggered ﬁeld in the xy plane was applied to “pin” the
+                Neel order. The ordered moments rotate from the  x to the  z  direction, indicating
+                that there is a phase transition between Neel and Ising order, at J2 ∼ 0.22. In Fig.
+                1(b), J2 is varied from 0.28 to 0.46, with AF pinning ﬁelds along the x direction at
+                the  J2  = 0.46  right  end  to  show the  collinear  pattern.  The  phase  transition from
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                6    Zhenyue  Zhu and  Steven  R.  White
+
+                                  0.12                                                            0.22                                               0.30
+
+
+                         (a)
+
+
+
+
+                                  0.28                                                0.36                                                           0.46
+
+
+                         (b)
+
+
+
+
+
+
+
+
+
+
+                                                                                           <S>
+                                                                                           <Sx>
+                                                  0.2                                      <Sz>
+
+                                                           (c)
+
+                                                  0.1
+
+
+
+
+                                                     00.12      0.16       0.2       0.24      0.28      0.32      0.36       0.4
+                                                                                       J2
+                                 0.28                                          0.36                                                     0.46  -0.1
+
+
+
+                          (d)
+
+
+
+
+
+
+
+                Fig.  1.   (a)  Local  magnetic  moments  along  the  XC8-0  cylinder  with  J2  varying  along  the  length
+                of the cylinder. The length of the arrows are ﬁxed, while their angle correctly represents the spin
+                orientation. The dashed lines show particular J2s, which are constant along a column of hexagons.
+                In (a), we show a system with J2 varying from 0.12 to 0.30. For J2 ∼ 0.22, the xy-plane Neel order
+                ﬂips to z-direction Ising order. In (b), J2  is varied from 0.28 to 0.46. The second phase transition
+                point  is  located  at  J2  ∼ 0.36  between  Ising  and  metastable  collinear  state.  (c)  shows  the  size  of
+                |⟨S⟩|, |⟨Sx⟩|, |⟨Sz⟩|  along the  cylinder  column versus  J2. The phase  transition is apparent  at J2s
+                where  |⟨S⟩|  is  a  minimum.  (d)  shows  the  phase  transition  from  Ising  order  to  dimer  order  with
+                phase transition point is also located at J2 ∼ 0.36.
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                           Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    7
+
+
+                                      1e+00                                     0.2
+                                                                               0.15             (b)
+
+                                                                                 0.1
+                                      1e-02                                    0.05            XC 8-0
+
+                                                 J2=0.10                         100
+                                                 J2=0.20                          8             (c)
+                                      1e-04      J2=0.22
+                                                 J2=0.24           (a)            6
+                                                 J2=0.28                          4
+                                                 J2=0.34
+                                                 J2=0.38                          2
+                                                 J2=0.40
+                                      1e-060                     5                    10                   1500.2            0.25            0.3            0.35            0.4
+                                                          X                                     J2
+
+                 Fig. 2. (a) Local magnetization |⟨Sz⟩| versus distance from the end of an XC8 cylinder for various
+                 J2 values. (b) The magnetization at the cylinder center versus J2. (c) The derivative of the central
+                 |⟨Sz⟩| versus J2. The peaks of the derivative at J2 = 0.23 and 0.36 indicate the two phase transition
+                 points. From Zhu et  al. Ref. 33.
+
+
+
+                 Ising  to  metastable  collinear  order  is  visible  at  J2  ∼  0.36,  where  spin  ﬂips  to  x
+                 direction again. In Fig. 1(c), we show the actual size of |⟨S⟩|, |⟨Sx⟩|, |⟨Sz⟩| for each
+                 J2. It’s clearly seen that the intermediate phase has |⟨Sz⟩| ∼ 0.14 with |⟨Sx⟩| = 0.
+                 The  minimum  of  |⟨S⟩|  locates  the  two  phase  transition  points  at  J2  =  0.22  and
+                 0.36. We also show in Fig. 1(d) that the phase transition between Ising order and
+                 dimer order is also located at J2 = 0.36, since ground state in the XC8-0 cylinder
+                 at large J2 is the a dimer instead of collinear state. See next section for the detailed
+                 discussion of the collinear and dimer states. We also applied these methods to other
+                 cylinders and ﬁnd that the values of J2  at the estimated phase transitions change
+                 only slightly between diﬀerent width and orientation cylinders. Thus the locations
+                 of these phase transitions show only small ﬁnite size eﬀects, which is consistent with
+                 our agreement with the small-size ED results from Ref. 28.
+                     In Fig. 2, we apply a staggered ﬁeld with hz = 0.5 at a cylinder end to measure
+                 the decay of |⟨Sz⟩| with distance from the end for various values of J2. As shown in
+                 Fig. 2(a), |⟨Sz⟩| decays exponentially within  both the Neel and the  dimer  phases,
+                 but the  correlation length gets longer and |⟨Sz⟩| becomes spatially uniform in the
+                 cylinder center for the Ising ordered phase. In Fig. 2(b), we show the magnetization
+                 in  the  cylinder  center  versus  J2.  It  is  clear  from  this  plot  that  the  intermediate
+                 Ising phase is a broad regime, and from its derivative versus J2, we determine the
+                 two  phase  transition  points  at  ∼  0.23  and  0.36,  which  approximately  match  the
+                 phase  transitions  determined  from  Fig.  1.  It  is  interesting  to  note  that  |⟨Sz⟩|  is
+                 almost independent  of J2  for much of this  intermediate Ising  phase. The  moment
+                 |⟨Sz⟩| ∼ 0.14 is strongly reduced from the maximum “classical” value of 0.5.
+                     The  derivative  of  |⟨Sz⟩|  shown  in  Fig.  2(c)  shows  markedly  diﬀerent  behavior
+                 for the two transitions, with the second transition being much sharper. A natural
+                 interpretation  is  that  the  phase  transition  between  Neel  and  Ising  phases  is  con-
+                 tinuous, but the  second phase transition point is ﬁrst order. To test this, we have
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+            8    Zhenyue  Zhu and  Steven  R.  White
+
+            performed calculations on cylinders with a much narrower range of J2 values along
+            the  length  of  the  cylinder,  zooming  in  on  the  transitions.  If  the  phase  transition
+            is ﬁrst order, we expect that the phase transition region should remain narrow as
+            we zoom in. For a continuous phase transition, the phase transition region should
+            broaden  as  we  zoom  in.  Varying  the  gradient  of  J2  by  a  factor  of  5,  we  do  ﬁnd
+            that the Neel-Ising phase transition region broadens, but the second phase transi-
+            tion region stays narrow. Thus, it does appear that the former is continuous, and
+            the  latter  is ﬁrst order. However, any conclusions about the second transition are
+            tentative, because of the close competition between the dimer and collinear phases
+            for J2 > 0.36.
+                 In comparison, the ﬁdelity measurement from the exact diagonalization on small
+            size  clusters  found  two  phase  transition  points  at  0.210(8) and  0.356(9).28  Series
+            expansions,  measuring  the  local  magnetization  in  the  Neel  and  collinear  phases,
+            determined  phase  transitions  at  0.22(1)  and  around  0.35.36  Similarly,  the  cou-
+            pled  cluster  method  determined  the  two  phase  transition  points  at  0.216(5)  and
+            0.355(5).37  Therefore,  it  is  believed  that  the  two  phase  transition  points  are  lo-
+            cated around 0.22 and 0.36 in the thermodynamic limit with an intermediate phase
+            between them.
+
+            2.3.  The  detailed  study  of  ground  state  properties  at  J2  = 0.3
+            We  have  tested  the  stability  of  the  Ising  phase  in  several ways. For  example, one
+            can measure the decay of the local staggered magnetization away from an applied
+            staggered ﬁeld  on  an  end  of  the  cylinder.  For  the  Neel  ordered  phase  (small  J2),
+            when we apply  the  pinning  magnetic ﬁeld along the  z  direction, |⟨Sz⟩| decays ex-
+            ponentially from the cylinder end [Fig. 3(a)]. To similarly test the Ising phase, we
+            apply the  pinning  ﬁeld along the  x direction at the ends of an XC8 cylinder with
+            J2 = 0.3. We ﬁnd that |⟨Sx⟩| decays exponentially with distance from the cylinder
+            end with a very short correlation length ξx = 1.8, but |⟨Sz⟩| rises from the end and
+            saturates  in  the  center  of cylinder  (not  shown). This  provides solid evidence  that
+            Ising order is very robust on this cylinder. As another test, we have measured the
+            correlation function |⟨S+i  (0)S−j  (x)⟩| and ﬁnd that its correlation length decreases as
+            a function of increasing J2  for J2  near 0.22, and then increases rapidly for J2  near
+            0.36. The minimum correlation length is roughly ξ ∼ 1.5 at J2 = 0.3 (not shown).
+            This result again conﬁrms that xy-plane order is absent in the intermediate phase.
+                 We  also  measured the entanglement entropy for  various cylinder  sizes and  ex-
+            trapolated  to  see  if  there  is  a  possible  topological  entanglement  entropy  contri-
+            bution  (γ)  in  Fig.  4(b).  Entanglement  entropy  area  law  states  that  for  a  gapped
+            phase entanglement entropy only depends on the boundary size, independent of the
+            subsystem size.
+                                                 S ∼ aL + γ + O(1/L),                                                  (2)
+            with L its boundary length.38  In Fig. 3, we show the entanglement entropy versus
+            the subsystem size x for various XC and YC cylinders. For XC cylinders, the entropy
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                                   Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    9
+
+
+
+                                3                                                          4
+                                    (a)                                                                                            (b)
+                                                                                          3.5
+                               2.5
+
+                                                                                           3
+
+
+                                2                                                         2.5
+                                                                                                                       YC4-0
+                                                                                                                       YC6-0
+                                                                                                                       YC8-0
+                               1.5                                                         2
+
+                                                      XC6
+                                                      XC8                                 1.5
+                                                      XC10
+                                1                     XC12
+
+                                                                                           10                  5                 10                15                20                25                30
+                                 0                      5                     10                    15                    20                    25position x
+                                                        Position X
+
+                    Fig. 3. The unextrapolated ground state entanglement entropy versus subsystem size x for (a) XC
+                    cylinders  and  (b)  YC  cylinders.  The entanglement  entropy  for  the  widest  cylinder  shown  here is
+                    not quite converged,  where the number of states kept is M=5600.
+
+
+
+
+
+                                              0.2                                               4
+                                                                     XC8-0
+                                             0.18     (a)            XC10-0                          (b)
+                                                                     XC12-0
+                                             0.16                    YC6-0                      3          XC cylinders
+                                                                     YC8-0                                 YC cylinders
+                                             0.14
+                                             0.12          0.15                                 2
+
+
+                                              0.1          0.14
+                                             0.08                                               1
+                                                           0.130.05         0.1         0.15
+                                             0.06                    1/C
+                                                 0          5         10        15        20        25        3000                 4                 8                12
+                                                                 Position X                                        C
+
+                    Fig. 4. (a) The absolute value of the  local magnetization  |⟨Sz⟩| for various XC and YC cylinders
+                    versus distance along the cylinder. The inset shows the extrapolated magnetization (extrapolated
+                    versus the truncation error) at the cylinder center, with error bars, versus the inverse of cylinder
+                    circumference C. (b) The entanglement entropy versus circumference for XC and YC cylinders in
+                    the  intermediate  Ising  ordered  phase  at  J2  = 0.3.  The  intercepts  are  consistent  with  zero.  From
+                    Zhu et  al. Ref. 33.
+
+
+                    is  lower at the  cylinder  ends,  but  saturated in  the  cylinder  center  independent  of
+                    the  cylinder  length.  The  entropy  oscillates  near  the  YC  cylinder  edges,  because
+                    the system shows plaquette pattern only at the edges with short PVB correlation
+                    length.
+                         We  then  use  the  entropy  at  the  center  for  various  cylinders  (extracted  from
+                    Fig. 3) to linear extrapolate γ  from the above equation. For a Z2  spin liquid, one
+                    would expect γ  = − ln 2. We  ﬁnd γ  ∼ 0.09 for XC cylinders and γ  ∼ 0.04 for YC
+                    cylinders, values consistent with zero, as expected for a non-topologically ordered
+                    state. We expect that if we could include larger cylinders, the resulting data would
+                    extrapolate to γ = 0.
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+             10    Zhenyue  Zhu  and  Steven  R.  White
+
+
+                                    -0.2942      240 sites - 192 sites
+                                   -0.29425      288 sites - 240 sites                      -0.28154
+                                                                            -0.285           J2=0.3
+                                    -0.2943                                             ED results on 4x4x2 torus
+                                                                                        DMRG results on cylinders
+                                   -0.29435                                   -0.29     DMRG estimate for 2D limit
+                                                                                        VMC results
+
+                                    -0.2944                                 -0.295  -0.2945(1)      -0.295275
+
+                                   -0.29445    E = -0.29445(1)     (a)                                                          (b)
+
+                                            0              0.001          0.002          0.003-0.30          0.05         0.1
+                                                         ε                                      1/C
+
+             Fig.  5.  (a)  The  extrapolation  of  the  ground  state  energy  per  spin for  J2  = 0.3  versus  truncation
+             error for the XC12 cylinder. The black curve is the energy per spin from subtracting the energies
+             of  two  XC12  cylinders  with  lengths  Lx  =  20  and  Lx  =  16.  The  red  curve  is  from  subtracting
+             two cylinders with Lx = 24 and Lx = 20. These two subtractions  extrapolate to the same energy
+             per  spin of  −0.29445(1).  (b)  The  ground state  energy  per  spin for J2  = 0.3 versus  the  inverse of
+             cylinder circumference from our DMRG calculations, compared with the variational Monte Carlo
+             (VMC) result from Table III in the supplemental  material, and  exact  diagonalization.  From Zhu
+             et  al. Ref. 33.
+
+
+                  To make sure that the Ising order is not a ﬁnite size eﬀect, we have studied the
+             J2  =  0.3  system  for  cylinders  with  various  widths.  Figure  4(a)  shows  |⟨Sz⟩|  as  a
+             function of x for XC and YC cylinders. In the inset, we plot the extrapolated mag-
+             netization  at  the  cylinder  center  versus  the  inverse of  the  cylinder  circumference.
+             For these cylinders, the staggered magnetization is nearly constant with circumfer-
+             ence, taking a value of about 0.135 − 0.142. Thus, we believe that |⟨Sz⟩| ∼ 0.14 in
+             the 2D limit for J2 = 0.3. If anything, the staggered magnetization increases with
+             increasing  C,  so  this  should  be  viewed  as  a  lower  bound  on  the  value  in  the  2D
+             limit.
+                  We have not been able to ﬁnd a simple analytical argument or calculation that
+             gives  an  intuitive  picture  for  this  robust  Ising  ordered  state.  However,  viewing
+             the  system  as  hard-core  bosons  at  half  ﬁlling  provides  an  additional  perspective.
+             The  Hamiltonian  can  be  mapped  straightforwardly  and  exactly  into  a  hard-core
+             boson  model  with  ﬁrst-neighbor  hopping  t1  = J1/4  and second-neighbor hopping
+             t2  =  J2/4,  since  S†  =  b†/2,  Sz  =  b†b − 0.5.  The  Ising  order  would  appear  as  a
+             charge  density  wave  (CDW)  order,  where  the  density  is  higher  on  sub-lattice  A
+             (nA  ∼  0.64)  than  on  sub-lattice  B  (nB  =  1 − nA  ∼  0.36).  Although  there  are
+             only hopping terms in this hard-core boson Hamiltonian, the hard-core constraint
+             (one  boson per  lattice  site)  is  an on-site interaction. One  could imagine  that  this
+             on-site  interaction  renormalizes  in  some  way  to  produce  a  ﬁrst-neighbor  density-
+             density  interaction,  which  could  produce  the  CDW.  This  system  is  the  ﬁrst  that
+             we are aware of where a CDW is produced only from the combination of frustrated
+             hopping and a hard-core constraint.
+                  Very  recently, a  variational Monte  Carlo study  of  this  model  has  appeared.39
+             In  Ref.  39,  a  variational spin-liquid wave  function  is  constructed by  decomposing
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                       Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    11
+
+               the boson operators into a pair of fermions with a long-range Jastrow factor, with
+               Gutzwiller  projection  enforcing  single  occupancy.  At  J2  =  0.3,  the  lowest  energy
+               for  such  a  state  had  energy  per  spin  E  =  −0.28154, which  is  ∼  4%  higher  than
+               ED of the 4 × 4 × 2 torus (E = −0.295275)39. Although this might appear to be a
+               small diﬀerence in energy, for competing phases in geometrically frustrated spin-1/2
+               models near spin liquids, this is actually a very large energy diﬀerence. For example,
+               the spin-1/2 kagome antiferromagnet (with J2 = 0) has an energy diﬀerence of only
+               about 1% between the (metastable) honeycomb valence bond crystal and the spin-
+               liquid ground state.8  In our DMRG calculations, the energy per spin for a speciﬁc
+               cylinder  geometry  can  be  calculated  by  subtracting  two  cylinders  with  the  same
+               width but diﬀerent lengths.20 When the cylinder is long enough, this method gives
+               the  energy per spin in the cylinder center, with minimal edge eﬀects. We  show in
+               Fig. 5(a) that the energy per spin from subtracting two diﬀerent pairs of cylinders
+               gives precisely the same energy for the XC12 cylinder. Thus, we ﬁnd that the ground
+               state energy per spin is -0.29445(1) for an inﬁnitely long XC12 cylinder at J2 = 0.3.
+               In Fig. 5(b), we compare our DMRG results for the ground state energy on various
+               cylinders  at J2  = 0.3. For  the cylinders  we  study,  the  DMRG energies  have quite
+               small ﬁnite size eﬀects. We estimate that the ground state energy is E = −0.2945(1)
+               in the 2D limit. The small-size ED result is only slightly (∼ 0.26%) lower in energy,
+               due  to  its  ﬁnite  size  eﬀects.  The  state  DMRG  ﬁnds  has  antiferromagnetic  Ising
+               order with the spin moments ordered in the z direction. This ordered ground state
+               has much lower energy than the variational spin-liquid state.
+                    At J2  = 0.3, series expansions fail to  give accurate ground states for the  Ising
+               phase  due  to  poor  convergence.  However,  indirect  evidence  to  support  the  Ising
+               antiferromagnetic order phase is that the ⟨SixSjx +SiySjy⟩ correlations decrease, while
+               the ⟨SizSjz⟩ correlations increase with J2 and approach the same value near the ﬁrst
+               phase  transition  point  at  J2  =  0.22.36  It’s  expected  that  the  ⟨SizSjz⟩  correlations
+               will dominate in the intermediate phase regime as in the z-direction Ising AF order.
+               The coupled cluster method starts from the Ising ordered state as a reference state
+               and ﬁnds a ground state energy E = −0.2947 and magnetization M  = 0.138 in the
+               2D limit, very similar to the DMRG results.37  It would interesting to check these
+               results with other numerical techniques in the future.
+
+
+               2.4.  The competition  between VBC  and collinear order  for  large J2
+               At  large  J2s,  we  ﬁnd  that  both  collinear  and  dimers  state  can  be  stabilized  on
+               even  XC  cylinders.  We  will  start  from  the  XC8-0  cylinders  and  discuss  how  we
+               analyze  this  issue.  When  we  perform  DMRG  calculations  from  diﬀerent  random
+               states,  we  can  produce  diﬀerent  ﬁnal  states.  For  example,  at  J2  =  0.4,  we  can
+               easily  get  a  collinear  state  (Fig.  6d)  and  (less  likely)  also  get  a  dimer  state  (Fig.
+               6a).  The  opposite  happens  for  J2  =  0.5.  Therefore  it  appears  that  both  dimer
+               and  collinear  states  are  stable  on  the  XC8-0  cylinder. We  add extra  terms  in  the
+               Hamiltonian  to  prepare  diﬀerent  initial  state  and  then  remove  these  extra  terms
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+             12    Zhenyue  Zhu  and  Steven  R.  White
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                (c)                                             (d)
+
+
+
+
+
+
+
+
+
+             Fig. 6.  (a) The ground state  on the  XC8 cylinder  at J2 = 0.5,  showing strong dimer correlations
+             aligned horizontally. We call this state a dimer state or SVBC. It has strong J2  bonds connecting
+             these  dimers  vertically  and  wrapping  around  the  cylinder  (not  plotted  in  this  ﬁgure).  (b)  The
+             ground state on YC6 cylinder at J2 = 0.5. It has xy-plane collinear magnetic order, with antifer-
+             romagnetic chains along the horizontal zigzag direction together with ferromagnetic ﬁrst-neighbor
+             correlations between these zigzag chains. (c) The ground state on XC8 cylinder at J2 = 0.37 shows
+             the diagonal SVBC with ladder pattern. (d) The metastable collinear state on the XC8-0 cylinder
+             at J2 = 0.5.
+
+
+
+             after  several sweeps. For  example, to  start from a  dimer  state, we  strengthen  the
+             horizontal bonds (S+i  S−j  + h.c.) of the XC cylinder by 20%. For an initial collinear
+             state, we weaken these bonds by 20% to enforce the strong bonds along the vertical
+             zigzag  direction.  Since  the  collinear  state  has  magnetic  order  along  the  xy  plane,
+             we can also apply the pinning ﬁeld along the x direction on the cylinder edges and
+             measure the  Sx  locally, which is possible  by not keeping the quantum number  Sz
+             conserved. Starting from diﬀerent possible collinear states  on the  XC8-0 cylinder,
+             it turns out that only the collinear pattern shown in Fig. 6(d) is a stable collinear
+             state.  These  results  are  presented  in  the  following  table.  The  second  and  fourth
+             column are calculated with quantum number Sz  conserved, while the third column
+             is calculated without quantum number conservation, but with ﬁelds applied along
+             the x direction on the cylinder edges to show the proper collinear magnetic pattern.
+             The two diﬀerent calculations for the collinear state have exactly the same energy,
+             but the ground state for these cylinders are actually a dimer state.
+                 We look at the entanglement entropy to understand these diﬀerent states in Fig.
+             7. At J2 = 0.4, the entanglement entropy for the collinear state is much lower than
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                            Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    13
+
+
+
+                                                    Table 1. The energy for diﬀerent states on
+                                                    the XC8-0 cylinder at various J2s.
+                                                       J2       collinear     edge hx        dimer
+                                                      0.40      -0.29815      -0.29814       -0.3007
+                                                      0.45      -0.30778      -0.30778       -0.3112
+                                                      0.50      -0.31896      -0.31895       -0.3229
+
+
+                                  2.5
+                                                                       J2=0.4                                      collinear
+                                    2                                                                              collinear
+                                                                                                                   dimer
+                                                                                                                   dimer
+                                  1.5
+                                  2.50                                  5                                10                                15                               20
+
+                                                                       J2=0.45
+                                    2
+
+
+
+                                  1.50                                  5                                10                                15                               20J2=0.5
+
+
+
+                                  1.8
+
+
+
+                                     0                                  5                                10                                15                               20x
+
+
+                  Fig. 7. The entanglement entropy for collinear and dimer states at diﬀerent J2s versus the position
+                  of  the  entanglement  cut  for  the  XC8-0  cylinders.  There  are  two  collinear  and  two  dimer  states
+                  with diﬀerent length for each subﬁgure.
+
+
+                  the dimer state. Since we know that the DMRG algorithm prefers the low entropy
+                  state if  energies are nearly degenerate, DMRG could easily get the  collinear state
+                  (low  entropy  but  high  energy  state)  from  a  random  state  at  J2  =  0.4,  instead  of
+                  the dimer state (high entropy but low energy state). At J2 = 0.5, the dimer state
+                  actually has lower entropy than the collinear. Thus DRMG ﬁnds the correct ground
+                  state - a dimer state with low entropy and low energy. The entropy is measured from
+                  dimer  and  collinear  states  with  quantum  number  Sz  conserved.  For  the  collinear
+                  state with edge ﬁelds applied along the x direction, the entropy is lower, since this
+                  state  has  only  magnetic  moments  pointing  in  one  speciﬁc  direction,  instead  of  a
+                  superposition of all possible directions in the xy  plane.
+                       The horizontal dimer state on the XC8-0 cylinder has strong J2 bonds connect-
+                  ing  them  to  form  ladders  wrapping  periodically  around  the  cylinder  with  length
+                  4. Therefore the horizontal dimer state can only appear on even XC4N-0 cylinders
+                  with ladder length 2N to accommodate the AFM correlation. Thus we do not ob-
+                  tain stable horizontal dimer states on the XC10-0 cylinder. For the  YC cylinders,
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+            14    Zhenyue  Zhu  and  Steven  R.  White
+
+            the possible dimer state should be vertical with J2 bonds connecting them to form
+            the  ladders  horizontally. However, we  ﬁnd  that  at  J2  = 0.5,  vertical dimer  states
+            can not be stablized in our DMRG calculation. Initially pinned dimer states always
+            evolve to collinear states. The only stable dimer state on the YC cylinder is at small
+            J2, say J2 = 0.4. Another interesting thing about YC cylinders is that the collinear
+            state pattern can have AFM correlation on the zigzag chains either along the hori-
+            zontal direction (Fig. 6(b)) or wrapping around the cylinder with some angle (when
+            we  start  from  a  random  state).  These  two  states  have  very  similar  energies.  The
+            results are presented in the following table for J2 = 0.40, 0.45 and 0.50.
+
+
+
+                     Table  2.  The  energy  for  diﬀerent  states  on  various  cylinders  at  diﬀerent  J2s.  The
+                     “N/A” symbol means that the particular state can not be stabilized on that cylin-
+                     der.
+                                         J2 = 0.40                 J2 = 0.45                 J2 = 0.50
+                                    Dimer      Collinear      Dimer       Collinear     Dimer       Collinear
+                       XC8-0      -0.3007       -0.2981      -0.3112       -0.3078     -0.3229       -0.3189
+                      XC10-0        N/A         -0.2981        N/A         -0.3077       N/A         -0.3188
+                      XC12-0      -0.2985       -0.2978      -0.3083       -0.3076     -0.3196       -0.3188
+                       YC4-0      -0.2982         N/A          N/A         -0.3078       N/A         -0.3189
+                       YC6-0       -0.2978      -0.2978        N/A         -0.3070       N/A         -0.3189
+
+
+                 In this  table, we can see that the collinear states on these cylinders have rela-
+            tively small ﬁnite size eﬀects at ﬁxed J2s. The collinear states can be stabilized on
+            all the cylinders at diﬀerent J2s, while the dimer state can be stabilized on XC8-0
+            and  XC12-0  cylinders,  where  they  are  the  real  ground  states.  On  YC  cylinders,
+            dimer  states  can  only  be  obtained  for  small  J2.  The  other  tendency  is  that  the
+            energy  diﬀerence  between  dimer  and  collinear  state  decreases  as  the  cylinder  be-
+            comes wider. At J2 = 0.5, the dimer state is 1.2% lower than the collinear state on
+            the XC8-0 cylinder, as compared to 0.25% lower on the XC12 cylinders. It may be
+            possible that the ground state is the collinear state in the 2D limit for larger J2s.
+                 Another interesting feature is that the diagonal dimer state is the ground state
+            on all the  cylinders  for J2  close  to  the  second phase  transition point (J2  = 0.37).
+            Therefore, we suspect that there might be a small phase region for 0.36 < J2 < 0.4
+            where  the  ground  state  is  the  dimer  state.  At  larger  J2s,  the  collinear  state  is
+            more likely to  be  the ground state. In Ref. 39, the authors found that the  energy
+            diﬀerence between the VMC collinear state and small size exact diagonalization has
+            a relatively large error of about 2.5% near the second phase transition point J2 =
+            0.35 and a constant error of about 2% at J2 > 0.4. This means that the variational
+            wavefunction for the collinear state still doesn’t quite capture the properties of the
+            ground state (the dimer state) near J2 = 0.35.
+                 Series expansions ﬁnd that the dimer state is marginally lower than the collinear
+            state at J2 = 0.4, while the collinear state is slightly lower at J2 = 0.5. Therefore
+            at  large  J2,  there  will  be  another  phase  transition  point  between  the  dimer  and
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                          Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    15
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                 Fig.  8.  The  phase  diagram  with  J1 − J2 − J3  XY  interactions  on  the  honeycomb  lattice.  AFM
+                 and two types of collinear orders have moments in the xy plane. The Ising moments are along the
+                 z  direction. Each symbol represents the state calculated with ﬁxed J2  and J3. The solid lines are
+                 the approximate phase transition points from J2  or J3  variation calculations on a single cylinder.
+                 The insets show what the three main phases (AFM and collinear A/B phase) look like, with solid
+                 bond indicating that nearest neighbor  ⟨Si · Sj⟩ is negative  and dashed bond for positive. See the
+                 text for details on the special order phase. The purple pattern at the J3 = 0 axis with J2 > 0.36 is
+                 the region where the ground state is the dimer state on the XC8-0 cylinder. We do not understand
+                 how this phase is connected  with the collinear B phase.
+
+
+
+                 collinear state.36 The coupled cluster method for the dimer response in the collinear
+                 state ﬁnds  a strong competition between collinear and dimer  states at 0.355(5) <
+                 J2  <  0.52(3).  At  J2  >  0.52(3),  the  collinear  state  is  more  favorable.37  Although
+                 the  dimer  state  ﬁrst  found  by  DMRG  was  not  predicted  from  either  small  size
+                 exact diagonalization or VMC calculations,28,39 all these numerical methods both
+                 agree  that  there  is  a  close  competition  between  dimer  and  collinear  state  closer
+                 to  J2  =  0.36,  albeit  it  is  delicate  to  determine  the  transition  between  dimer  and
+                 collinear state.
+
+
+                 3.  Phase diagram of J1 − J2 − J3  XY  model on the XC8-0 cylinder
+                 Searching  for  possible  SL  states  in  the  honeycomb  lattice  with  only  XY  interac-
+                 tions,  we  added  third-neighbor  interactions  (J3  terms)  to  the  system  to  scan  the
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+            16    Zhenyue  Zhu  and  Steven  R.  White
+
+            whole phase diagram in Fig. 8. Since adding another parameter J3 greatly increase
+            the  numerical  eﬀort,  we  only  performed  DMRG  calculations  on  XC8-0  cylinders.
+            We  ﬁrst  calculated the  ground states  on a  set  of  XC8-0 cylinders  with  J2  and  J3
+            starting at J2  = 0 and J3 = 0, then increase each parameter separately by 0.1 on
+            each cylinder. The couplings were constant along the length. By applying pinning
+            magnetic ﬁelds along the  x-direction on the cylinder edges, we characterized each
+            speciﬁc  state. The  phase  transition lines  are  determined by  calculating a cylinder
+            with J2  or J3  varying along the length while ﬁxing the other parameter as in Fig.
+            1(a).
+                 J3  interaction actually favors Neel order. Therefore, we  expect that  the  phase
+            transition  point  between  Neel  and  Ising  order  should  move  to  higher  J2  with  in-
+            creasing J3. This is conﬁrmed on the bottom solid black line on Fig. 8 for J3 < 0.5.
+            Then  with  J3  > 0.5, there is  a  phase  transition between  Neel  and collinear A  or-
+            dered phase. Collinear A phase only have AFM spins along one particular diagonal
+            direction.  The  phase  transition between  them  is  located  roughly  at  J2  =  0.5  and
+            J3  > 0.5. This  phase  boundary  matches  the  classical phase  diagram for  Neel  and
+            collinear A phase.
+                 The red solid line is the phase transition between Ising and a diﬀerent collinear
+            B phase. The intermediate phase region (between solid black and red line) has very
+            robust Ising order at small J3. But Ising order parameter decreases as J3 increasing.
+            At around J2 = 0.6 and J3 = 0.5, valence bond order is much stronger. Therefore,
+            we suspect that there might be a phase transition between Ising and valence bond
+            order  for  the  intermediate  phase  regime.  We  will  not  focus  on  this  issue  in  the
+            paper.
+                 The  green  line  is  the  phase  boundary  between  collinear  A  and  B  phase.  At
+            J2  close  to  1,  we  ﬁnd  that  there  exists  a  small  region  at  0.49  <  J3  <  0.52  and
+            0.8  <  J2  <  1.0,  which  we  call  the  special  order  phase.  This  phase  has  very  weak
+            nearest neighbor bonds, but with strong bonds along the vertical second-neighbor
+            and horizontal third-neighbor directions forming a rectangular lattice. This pattern
+            breaks the honeycomb lattice six fold rotational symmetry, and thus it is also not
+            a spin liquid state. It would be interesting to check if this phase is presented on the
+            wider cylinders.
+                 Note that the collinear B phase is diﬀerent from the collinear phase in Fig. 6(d)
+            at  J3  =  0.  At  J3  =  0,  the  metastable  collinear  phase  has  AFM  correlated zigzag
+            chains with FM correlations between them. But with a little J3  interaction added
+            to the system, the ground state forms a diﬀerent type of collinear phase with AFM
+            correlated chains along the armchair direction of the hexagon lattice. It’s hard for
+            us to determine the phase transition between these two collinear states speciﬁcally.
+            But we can understand this from the following classical picture, instead of including
+            classical spin spiral states.
+                 The classical energy for a Neel state EN , for a collinear state with AFM corre-
+            lation in zigzag chains (collinear Z state in Fig. 6d) Ez, for a collinear A state EA
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                         Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    17
+
+                 and for a collinear B states EB  are as follows:
+
+                                                       EN  = − 38  (J1 − 2J2 + J3)
+                                                        Ez = − 18  (J1 + 2J2 − 3J3)
+                                                       EA =     18   (J1 − 2J2 − 3J3)
+                                                       EB = − 18  (J1 + 2J2 − J3)                                             (3)
+
+
+
+                                            1
+
+
+
+                                          0.8                                         Collinear A
+
+
+
+                                         0.6          Neel phase
+                                      J3
+                                         0.4
+                                                                                     Collinear B
+
+
+                                         0.2
+
+
+
+                                           00                0.2               0.4               0.6               0.8                 1
+                                                                          J2
+
+                 Fig. 9. The classical phase diagram for the J1 −J2 −J3 XY  model, where we only consider several
+                 classical  states  -Neel,  collinear  Z,  A  and  B  states.  Only  at  J3  =  0  and  J2  >  0.25  (the  purple
+                 region), collinear Z and B states have the same energy.
+
+
+
+                     For  J3  =  0,  two  classical  collinear  states  Ez  and  EB  have  exactly  the  same
+                 energy. However with J3 > 0, only the classical collinear B state has lower energy.
+                 These two collinear states in the quantum limit have similar properties as classical
+                 states. Thus only the collinear B state is possible for J3 > 0 in the quantum limit.
+                 For  0  <  J3  <  0.5,  the  classical  ground  state  has  a  transition  from  a  Neel  to  a
+                 collinear  B  state,  with  phase  transition  changing  from  J2  =  0.25  at  J3  =  0  to
+                 J2 = 0.5 at J3 = 0.5. For J3 > 0.5, the classical ground state has a phase transition
+                 from a Neel to a collinear A state. The transition between collinear A to collinear B
+                 state is located at 0.5 < J2 < 1 with J3 = 0.5. These classical states phase diagram
+                 is shown in Fig. 9.
+                     Comparing these  classical phase  diagram with  the  quantum  phase  diagram in
+                 Fig. 8, the Neel, collinear A and collinear B states appear in almost the same place
+                 in phase diagram, except the phase boundary varies slightly. The other diﬀerence is
+                 that there is a intermediate phase between the Neel and the collinear B state in the
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+             18    Zhenyue  Zhu  and  Steven  R.  White
+
+             quantum limit. At J3 = 0, the large J2 phase (purple region) is the dimer state for
+             quantum case on the XC8-0 cylinder. In summary, even with an extra parameter J3
+             included, we still could not ﬁnd any trace of a spin liquid state on the honeycomb
+             lattice with only XY  interaction.
+
+
+             4.  The  transition  between J1 − J2  XY  and  Heisenberg model  at
+                  J2  = 0.3
+
+
+
+
+
+                                      0.1      (a)                                        XC8-0
+                                                                                          YC6-0
+                                     0.05
+
+
+                                        0
+                                      0.4
+                                                (b)
+                                      0.3
+
+                                      0.2
+
+                                      0.1
+
+                                        00              0.2            0.4            0.6            0.8              1
+                                                                           λ
+
+             Fig.  10.  (a)The  magnetization  ⟨Sz⟩  in  the  cylinder  center  for  XC8-0 and  YC6-0  cylinders  versus
+             the  Sz  coupling λ  (see Eq.  4)  for J2  = 0.3.  (b)  The ﬁrst order  derivative  of  ⟨Sz⟩ versus  coupling
+             λ.  The  peak  indicates  the  possible  phase  transition  between  J1  − J2  XY   model  and  J1  − J2
+             Heisenberg model for J2 = 0.3 at around 0.35 ∼ 0.4.
+
+
+
+                  Finally  in  this  section,  we  brieﬂy  discuss  the  eﬀect  when  the  Sz  interaction is
+             included. The Hamiltonian we considered is:
+
+                                            H = ∑        J1(Sxi Sxj  + Syi Syj  + λSzi Szj )
+                                                    ⟨i,j⟩
+                                                +   ∑      J2(Sxi Sxj  + Syi Syj  + λSzi Szj ).                                  (4)
+                                                    ⟨⟨i,j⟩⟩
+
+             For  λ  =  0,  this  Hamiltonian  is  exactly  as  Eq.  (1),  it  is  just  a  pure  J1 − J2  XY
+             model. For λ = 1, the Hamiltonian is the J1 − J2  Heisenberg model.
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                      Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    19
+
+                    The  J1 − J2  Heisenberg  model  has  been  studied  extensively  in  the  literature
+               for  the  past  few  years. 40,41,42,43,44,45,46,47,48,49  Like  the  XY  model  case,  the
+               Heisenberg  model  also  has  an  intermediate  phase.  All  the  references  agree  that
+               this intermediate phase has no magnetic order. Initially there has been controversy
+               about  the  existence  of  SL  or  plaquette  valence  bond  (PVB)  order  for  this  phase.
+               But recent DMRG calculations found that this intermediate phase has long range
+               PVB order, although there might be a very narrow parameter regime near the ﬁrst
+               critical point where the SL phase is possible. DMRG calculation from Ref. 34 found
+               the intermediate phase regime between 0.26 < J2 < 0.36. Ref. 50 measured the two
+               phase transition points located at 0.22 and 0.35. Ref. 51 pointed out the PVB order
+               is between 0.25 and 0.35, with a narrow regime (0.22 < J2 < 0.25) where a SL state
+               is possible. However the SL regime might be a ﬁnite size eﬀect, which may disappear
+               on larger systems.
+                    Therefore  when  tuning  the  parameter  λ  from  0  to  1  inside  the  intermediate
+               phase, there must be a phase transition between Ising and PVB order, i.e. the SzSz
+               interactions terms will disfavor the Ising order. It would be interesting to see where
+               the  phase  transition is. Next  we  will  focus  on  this  transition only  at  J2  = 0.3 for
+               the intermediate phase.
+                    In Fig. 10, we present the magnetization calculated on XC8-0 and YC6-0 cylin-
+               ders with Hamiltonian in Eq. 4 for various λ at J2 = 0.3. We also apply a pinning
+               magnetic ﬁeld hz  in both the cylinder edges to favor only one kind of Ising pattern.
+               For a pure XY  model with λ = 0, magnetization in the cylinder center is maximum.
+               However,  with  increasing  λ,  magnetization  decreases  faster  at  λ  ∼  0.4  to  almost
+               zero  at  the  Heisenberg  limit  with  λ  =  1.  The  peak  of  the  ﬁrst  order  derivative
+               of ⟨Sz⟩ can roughly determine where the magnetization changes fastest. The peak
+               is  located  at  0.40  for  the  XC8-0  cylinder  and  0.35  for  the  YC6-0  cylinder.  Thus
+               there  may  be  a  possible  phase  transition  around  0.35  ∼  0.40.  It  would  be  useful
+               to perform similar calculations on wider cylinders like XC10-0 and XC12-0 in the
+               future. If the  derivative curve becomes  sharper and position of the  peak  does not
+               change too much, we can determine the phase transition points conﬁdently in the
+               thermodynamic limit.
+                    A recent paper52  by Li et. al. studied the same Hamiltonian as Eq. 4 with the
+               coupled cluster method for the whole phase diagram in the parameter J2 − λ space.
+               They found that as increasing SzSz  coupling λ, the Ising order phase changes to a
+               possible SL state for 0.21 < J2 < 0.28(2) and PVB order for 0.28(2) < J2 < 0.38. At
+               J2 = 0.3, they found the transition at λ = 0.65, much larger than λ = 0.35 ∼ 0.40
+               from the DMRG calculations. Meanwhile the boundary between SL and PVB order
+               state has much larger uncertainty. At the Heisenberg limit, they suggested a larger
+               regime  of  possible  SL  states  (0.21  <  J2  <  0.28(2)),  much  larger  than  the  regime
+               claimed  by  DMRG51  (0.22  <  J2  <  0.25).  Therefore,  it  is  still  an  unsolved  issue
+               for the Heisenberg limit, whether there would be a possible SL phase near the ﬁrst
+               phase  transition point. Perhaps future  numerical studies  from the  tensor network
+               method, which works directly toward the thermodynamic limit, such as projected
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+            20    Zhenyue  Zhu  and  Steven  R.  White
+
+            entangled pair states (PEPS)53,54,55 and multi-scale entanglement renormalization
+            ansatz (MERA)56,57  would provide some new insights into the possible existence
+            of the SL phase in the phase diagram.
+
+            5.  Summary
+            In  summary,  we  have  reviewed  the  study  of  J1 − J2  antiferromagnetic  spin-1/2
+            XY  model on the  honeycomb lattice. Instead of a  spin-liquid ground state in  the
+            intermediate  phase  regime for  0.22 < J2/J1  < 0.36, there  exists  an  Ising  ordered
+            phase with a staggered magnetization along the z direction that does not show any
+            strong ﬁnite size eﬀects. Its ground state energy is much lower than proposed spin-
+            liquid  states  with  a  vanishing  topological  entanglement  entropy.  Thinking  about
+            this  in  terms  of  the  spin  model,  it  is  somewhat  puzzling  to  understand  why  this
+            phase appears, since there are no Szi Szj  interaction terms in the spin Hamiltonian.
+            It seems like only the XY  model honeycomb lattice with low coordination number
+            has this exotic phase. We do not ﬁnd any Ising ordered phase of the same model on
+            the square, kagome or triangular lattice. Describing the system instead as hard-core
+            bosons with frustrated hopping, this Ising phase is then a Mott insulator with one
+            boson  per  two-site  unit  cell,  and  the  Ising  order  is  then  CDW  order  that  breaks
+            the Z2 sublattice symmetry of the unit cell. The on-site hard-core interaction must
+            induce  a  ﬁrst-neighbor  repulsion  that  stabilizes  this  CDW  order.  Thus,  although
+            this  model  unfortunately  does  not  appear  to  exhibit  a  spin-liquid  ground  state,
+            it  exhibits  this  somewhat  surprising  CDW  Z2  ordered  phase.  Although  the  third
+            neighbor J3 XY  interaction or the Szi Szj  interaction disfavor the Ising ordered phase,
+            the  system  either  evolves  into  a  PVB  ordered  state  or  a  magnetic  ordered  state,
+            instead of a SL state.
+
+
+            Acknowledgments
+            We would like to thank David Huse, Sasha Chernyshev, Leonid Glazman, Andreas
+            Laeuchli, Sid Parameswaran, Rajiv Singh, Raymond Bishop, Marcos Rigol, Victor
+            Galitski,  Tigran  Sedrakyan,  Juan  Carrasquilla,  Hongcheng  Jiang,  Leon  Balents,
+            Miles  Stoudenmire, and Simeng  Yan for  many  helpful  discussions. This  work was
+            supported by NSF Grant No. DMR-1161348 (Z.Z., S.R.W.).
+
+
+            References
+             1.   P. W. Anderson, Mater. Res. Bull. 8, 153, (1973).
+             2.   D. A. Huse and U. Elser, Phys. Rev. Lett. 60, 253 (1988).
+             3.   L. Balents, Nature (London) 464, 199 (2010) and references therein.
+             4.   D. S. Rokhsar and S. A. Kivelson, Phys. Rev. Lett. 61, 2376 (1988)
+             5.   R. Moessner and S. L. Sondhi, Phys. Rev. Lett. 86, 1881 (2001)
+             6.   A. Y. Kitaev, Ann. Phys. 303, 2 (2003)
+             7.   M. A. Levin and X. G. Wen, Phys. Rev. B 71, 045110 (2005)
+             8.   S. Yan, D. A. Huse, and S. R. White, Science 332, 1173 (2011).
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+                                          Quantum  phases  of  the  frustrated  XY  models  on  the  honeycomb  lattice    21
+
+                  9.   A. Kitaev and J. Preskill, Phys. Rev. Lett. 96, 110404 (2006).
+                 10.   M. Levin and X. G. Wen, Phys. Rev. Lett. 96, 110405 (2006).
+                 11.   J.  S.  Helton,  K.  Matan,  M.  P.  Shores,  E.  A.  Nytko,  B.  M.  Bartlett,  Y.  Yoshida,  Y.
+                      Takano,  A.  Suslov,  Y.  Qiu,  J.-H.  Chung,  D.  G.  Nocera,  and  Y.  S.  Lee,  Phys.  Rev.
+                      Lett. 98, 107204 (2007).
+                 12.   M.  A.  de  Vries,  K.  V.  Kamenev,  W.  A.  Kockelmann,  J.  Sanchez-Benitez,  and  A.
+                      Harrison, Phys. Rev. Lett. 100, 157205 (2008).
+                 13.   J.  S.  Helton,  K.  Matan,  M.  P.  Shores,  E.  A.  Nytko,  B.  M.  Bartlett,  Y.  Qiu,  D.  G.
+                      Nocera, and Y. S. Lee, Phys. Rev. Lett. 104, 147201 (2010).
+                 14.   T. H. Han, J. S. Helton, S. Chu, A. Prodi, D. K. Singh, C. Mazzoli, P. Muller, D. G.
+                      Nocera, and Y. S. Lee, Phys. Rev. B 83, 100402(R)  (2011).
+                 15.   T. H. Han, J. S. Helton, S. Chu, D. G. Nocera, J. A. R.-Rivera, C. Broholm, and Y.
+                      S. Lee, Nature (London) 492, 406 (2012).
+                 16.   S.  Depenbrock,  I.  P.  McCulloch,  and  U.  Schollwock,  Phys.  Rev.  Lett.  109,  067201
+                      (2012).
+                 17.   H. C. Jiang, Z. H. Wang, and L. Balents, Nat. Phys. 8, 902 (2012).
+                 18.   S. R. White, Phys. Rev. Lett. 69, 2863 (1992).
+                 19.   S. R. White, Phys. Rev. B 48, 10345 (1993).
+                 20.   E. M. Stoudenmire and S. R. White, Annu. Rev. Condens. Matter Phys. 3, 111 (2012).
+                 21.   Z.  Y.  Meng,  T.  C.  Lang,  S.  Wessel,  F.  F.  Assaad  and  A.  Muramatsu,  Nature  464,
+                      847, (2010).
+                 22.   H. Jiang, H. Yao and L. Balents, Phys. Rev. B 86, 024424,  (2012).
+                 23.   L. Wang, Z.-C. Gu, X.-G. Wen and F. Verstraete, arXiv:1112.3331, (unpublished).
+                 24.   Sandro Sorella, Yuichi Otsuka, Seiji Yunoki, Scientiﬁc Reports 2, 992, (2012).
+                 25.   A. W. Sandvik, Phys. Rev. B 85, 134407, (2012).
+                 26.   F. F. Assaad and I. F. Herbut, Phys. Rev. X 3, 031010 (2013).
+                 27.   S.-S. Gong, W. Zhu, D. N. Sheng, O. I. Motrunich, M. P. A. Fisher, Phys. Rev. Lett.
+                      113, 027201 (2014).
+                 28.   C. N. Varney, K. Sun, V. Galitski, and M. Rigol, Phys. Rev. Lett. 107, 077201 (2011).
+                 29.   D. N. Sheng, O. I. Motrunich, and M. P. A. Fisher, Phys. Rev. B 79, 205112 (2009).
+                 30.   M.  S.  Block,  D.  N.  Sheng,  O.  I.  Motrunich,  and  M.  P.  A.  Fisher,  Phys.  Rev.  Lett.
+                      106, 157202 (2011).
+                 31.   I.  Kimchi,  S.  A.  Parameswaran,  A.  M.  Turner,  F.  Wang  and  A.  Vishwanath,  Proc.
+                      Natl. Acad. Sci. U.S.A. 110, 16378 (2013).
+                 32.   T. A. Sedrakyan, L. I. Glazman, and A. Kamenev, Phys. Rev. B 89, 201112 (2014)
+                 33.   Z. Zhu, D. A. Huse, and S. R. White, Phys. Rev. Lett. 111, 257201 (2013).
+                 34.   Z. Zhu, D. A. Huse, and S. R. White, Phys. Rev. Lett. 110, 127205 (2013).
+                 35.   A.  Di Ciolo,  J.  Carrasquilla,  F.  Becca,  M.  Rigol,  and  V. Galitski,  Phys.  Rev. B  89,
+                      094413 (2014).
+                 36.   J. Oitmaa, AND R. R. P. Singh, Phys. Rev. B 89, 104423 (2014).
+                 37.   R. F. Bishop, P. H. Y. Li, and C. E. Campbell, Phys. Rev. B 89, 214413 (2014)
+                 38.   J. Eisert, M. Cramer, and M. B. Plenio, Rev. Mod. Phys. 82, 277 (2010).
+                 39.   J.  Carrasquilla,  A. Di  Ciolo,  F.  Becca,  V. Galitski,  and  M.  Rigol,  Phys.  Rev. B  88,
+                      241109 (2013).
+                 40.   A.  F.  Albuquerque, D.  Schwandt, B.  Het´enyi,  S.  Capponi,  M.  Mambrini  and  A.  M.
+                      L¨auchli, Phys. Rev. B 84, 024406,  (2011).
+                 41.   H.  Mosadeq,  F.  Shahbazi,  and  S.  A.  Jafari,  J.  Phys.:  Condens.  Matter  23,  226006,
+                      (2011).
+                 42.   D. J. J. Farnell, R. F. Bishop, P. H. Y. Li, J. Richter and C. E. Campbell, Phys. Rev.
+                      B 84, 012403,  (2011).
+July 19, 2018    15:45    WSPC/INSTRUCTION FILE        xy
+
+
+
+
+
+
+
+
+
+             22    Zhenyue  Zhu  and  Steven  R.  White
+
+             43.   J. Oitmaa, and R. R. P. Singh, Phys. Rev. B 84, 094424, (2011).
+             44.   J. Reuther, D. A. Abanin, and R. Thomale, Phys. Rev. B 84, 014417, (2011).
+             45.   J. B. Fouet, P. Sindzingre, C. Lhuillier, Eur. Phys. J. B. 20, 241, (2001).
+             46.   A. Mulder, R. Ganesh, L. Capriotti,  and A. Paramekanti, Phys. Rev. B 81, 214419,
+                  (2010).
+             47.   D. C. Cabra, C. A. Lamas, and H. D. Rosales, Mod. Phys. Lett. B 25, 891, (2011).
+             48.   F. Mezzacapo and M. Boninsegni, Phys. Rev. B 85, 060402, (2012).
+             49.   B. K. Clark, D. A. Abanin, and S. L. Sondhi, Phys. Rev. Lett. 332, 1173, (2011).
+             50.   R. Ganesh, J. van den Brink, and S. Nishimoto, Phys. Rev. Lett. 110 127203, (2013).
+             51.   S.-S.  Gong,  D.  N.  Sheng,  O.  I.  Motrunich,  and  M.  P.  A.  Fisher,  Phys.  Rev.  B  88
+                  165138, (2013).
+             52.   P. H. Y. Li, R. F. Bishop, and C. E. Campbell, Phys. Rev. B 89 220408, (2014).
+             53.   F. Verstraete, V. Murg and J. Cirac, Adv. Phys. 57 143, (2008).
+             54.   J. Jordan, R. Orus, G. Vidal, F. Verstraete and J. Cirac, Phys. Rev. Lett. 101 250602,
+                  (2008).
+             55.   R. Orus and G. Vidal, Phys. Rev. B 80 094403,  (2009).
+             56.   G. Vidal, Phys. Rev. Lett. 99 220405, (2007).
+             57.   G. Evenbly and G. Vidal, Phys. Rev. B 79 144108, (2009).

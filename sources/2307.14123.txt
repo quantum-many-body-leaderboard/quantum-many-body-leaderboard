@@ -1,0 +1,1027 @@
+DeepQMC: an open-source software suite for variational optimization of
+deep-learning molecular wave functions.
+           Z. Schätzle      ,1, a) P. B. Szabó       ,1, a) M. Mezera       ,1 J. Hermann         ,2 and F. Noé        1, 2, 3, 4
+           1)FU Berlin,  Department of Mathematics and Computer Science,  Arnimallee 6,  14195 Berlin,
+           Germany
+           2)Microsoft Research AI4Science, Karl-Liebknecht Str. 32, 10178 Berlin, Germany
+           3)FU Berlin, Department of Physics, Arnimallee 14, 14195 Berlin, Germany
+           4)Rice University, Department of Chemistry, Houston, TX 77005, USA
+
+           (Dated: 25 September 2023)
+           Computing accurate yet efficient approximations to the solutions of the electronic Schrödinger equation has been a
+           paramount challenge of computational chemistry for decades. Quantum Monte Carlo methods are a promising avenue
+           of development as their core algorithm exhibits a number of favorable properties: it is highly parallel, and scales favor-
+           ably with the considered system size, with an accuracy that is limited only by the choice of the wave function ansatz.
+           The recently introduced machine-learned parametrizations of quantum Monte Carlo ansatzes rely on the efficiency of
+           neural networks as universal function approximators to achieve state of the art accuracy on a variety of molecular sys-
+           tems. With interest in the field growing rapidly, there is a clear need for easy to use, modular, and extendable software
+           libraries facilitating the development and adoption of this new class of methods.  In this contribution, the DEEPQMC
+           program  package  is  introduced,  in  an  attempt  to  provide  a  common  framework  for  future  investigations  by  unify-
+           ing many of the currently available deep-learning quantum Monte Carlo architectures.  Furthermore, the manuscript
+           provides a brief introduction to the methodology of variational quantum Monte Carlo in real space, highlights some
+           technical challenges of optimizing neural network wave functions, and presents example black-box applications of the
+           program package.  We thereby intend to make this novel field accessible to a broader class of practitioners both from
+           the quantum chemistry as well as the machine learning communities.
+
+
+I.    INTRODUCTION                                                               miNet8,  the  accuracy  of  neural-network  wave  functions  be-
+                                                                                 came  the  state  of  the  art  within  variational  Monte  Carlo.
+   Recently,  the  application  of  machine  learning  to  a  wide               Subsequent  works  have  further  increased  the  accuracy  of
+range of problems from the natural sciences has proven to be                     these ansatzes9–12, extended them to the simulation of excited
+highly successful.  Computational chemistry is a field of par-                   states13 as well as periodic systems14,15, combined them with
+ticular activity:  machine learning force fields model compli-                   pseudo-potentials16,  used  them  in  the  calculation  of  inter-
+cated quantum mechanical effects at the resolution of atoms,                     atomic forces17, utilized them in diffusion Monte Carlo sim-
+while machine learned functionals elevate density functional                     ulations18,19,  and extended them to share parameters across
+theory to unprecedented accuracy  1–3.  These approaches uti-                    multiple molecular geometries20–22 or distinct molecules23,24.
+lize supervised training to learn from accurate quantum me-                         Although  the  method  of  optimizing  deep-learning  wave
+chanical reference calculations, and make predictions for un-                    function ansatzes using variational quantum Monte Carlo was
+seen configurations. While this results in fast yet accurate ap-                 developed  only  a  few  years  ago,  it  already  competes  with
+proximations  to  the  quantum  many-body  problem,  it  inher-                  some  of  the  most  accurate  traditional  quantum  chemistry
+ently depends on high quality training data, which represents                    methods on molecules with up to ∼100 electrons. Exhibiting
+a major bottleneck of these methods.                                             competitive scaling with the number of electrons,  it has the
+   An  orthogonal  way  to  incorporate  machine  learning  into                 potential to be extended to larger systems in the near future.
+computational chemistry is its application to improve ab-initio                  Achieving this will no doubt require further method develop-
+calculations.  Notably, over the course of the last years a new                  ment  as  well  as  efficient  implementations  of  the  core  algo-
+family of deep-learning quantum Monte Carlo (deep QMC)                           rithms, creating the need for open source libraries that facili-
+methods has developed, incorporating advancements from the                       tate experimentation and contribution from the community.
+field  of  machine  learning   4.    Common  to  the  deep  QMC                     Accompanying   the   above   summarized   research,   vari-
+methods is the utilization of neural networks to parametrize                     ous  software  libraries  for  variational  optimization  of  deep-
+highly expressive ansatzes, efficiently approximating the so-                    learning  wave  functions  have  been  released25–28.     While
+lutions of the time-independent electronic Schrödinger equa-                     NETKET25 provides a general implementation of variational
+tion,  thereby  providing  a  complete  description  of  the  sys-               optimization of machine learning wave functions mainly for
+tem’s electronic properties.   Originating from spin lattices5,                  lattice systems with recent extensions to continuous space, the
+deep-learning  ansatzes  were  soon  applied  to  molecules  in                  research for molecular machine learning wave functions was
+real-space6.    With  the  development  of  PauliNet7  and  Fer-                 carried out across various repositories and is lacking a unified
+                                                                                 framework. The presented DEEPQMC program package aims
+                                                                                 to provide a unified implementation of the developments in the
+                                                                                 field of deep-learning molecular wave functions. It intends to
+a)Z. Schätzle and P. B. Szabó contributed equally to this work.
+                                                                                 be easy to use out of the box, while allowing full control and
+                                                                                                                                                              2
+
+flexibility over the ansatz and variational training for advanced                 where different methods yield approximate solutions at vary-
+users.  The library is designed to be modular, facilitating the                   ing trade-offs of accuracy and computational cost.  The class
+rapid development and testing of individual components, and                       of variational quantum chemistry methods phrases the solu-
+easing the implementation of new features. It makes use of the                    tion of the Schrödinger equation as a minimization problem.
+composable function transformations and just-in-time compi-                       The ground state of the Hamiltonian is approximated by opti-
+lation  provided  by  the  JAX  library29  to  express  performant                mizing the parameters θ of a trial wave function (ansatz) ψθ,
+GPU accelerated algorithms using concise Python30  syntax.                        to minimize the expectation value of the Hamiltonian
+Neural network models are encapsulated in higher-level ob-                                                  θ′ = argmin
+jects, using the haiku deep-learning library31.  The project is
+open-source and distributed online under the MIT license26.                                                            θ   ⟨ ˆH⟩ψθ .                             (4)
+                                                                                  This objective is rooted in the variational principle of quan-
+II.    THEORY                                                                     tum mechanics, which states that the ground state energy of
+                                                                                  the Hamiltonian is a lower bound for the energy expectation
+                                                                                  value of any wave function from the associated antisymmetric
+A.    The electronic structure problem                                            Hilbert space H−
+
+   In  computational  chemistry,  molecular  systems  are  often                                         E0 ≤ minψ  ⟨ ˆH⟩ψ   ψ ∈ H−.                        (5)
+described by the non-relativistic molecular Hamiltonian using
+the Born–Oppenheimer approximation:                                               The  variational  methods  can  be  categorized  based  on  the
+                     (                                         )                  means of calculating the expectation value ⟨·⟩, and choice of
+                  N∑                M∑    ZI       i−1∑   1                       ansatz ψθ.
+           ˆH =        − 12∆ri −        |ri−RI| +      |ri−r j|  ,         (1)       The DEEPQMC program package implements VMC in real
+                 i=1               I=1             j=1                            space (first quantization) with neural network wave functions.
+where  ri  denotes  the  position  of  the  ith  electron,  while  ZI             In VMC, expectation values are estimated through a stochastic
+and RI are the charge and position of the Ith nucleus, respec-                    sampling of electron configurations
+tively.  To determine the electronic structure of these molec-
+ular systems, one must solve the associated time independent                          ⟨ ˆH⟩ψθ = ⟨ψθ| ˆH|ψθ⟩⟨ψθ|ψθ⟩
+Schrödinger equation                                                                              ∫ dr1,...,drNψ∗θ(r1,...,rN) ˆHψθ(r1,...,rN)
+                  ˆHψ(x1,...,xN) = Eψ(x1,...,xN),                  (2)                         =          ∫ dr1,...,drN|ψθ(r1,...,rN)|2
+                                                                                                  ∫ dr1,...,drN|ψθ(r1,...,rN)|2Eloc[ψθ](r)
+where xi = (ri,σi) comprise the positions of the electrons and                                 =         ∫ dr1,...,drN|ψθ(r1,...,rN)|2                     (6)
+their spin. A solution is an eigenfunction of the Hamiltonian,
+the electronic wave function ψ, and its corresponding energy                                   = Er∼|ψθ|2[Eloc[ψθ](r)]
+eigenvalue E.  With the exact wave function at hand, any ob-                                            n∑
+servable electronic property of the system can in principle be                                 ≈ 1
+computed, as the wave function gives a complete description                                       n r∼|ψθ|2 Eloc[ψθ](r).
+of  the  system’s  electronic  state.   Since  electrons  have  half-
+integer spin, their wave functions must be antisymmetric with                     Because the molecular Hamiltonian does not depend on the
+respect to electron exchanges                                                     spin,  it  is  possible  to  compute  the  energy  using  the  spatial
+                                                                                  wave function ψ(r1,...,rN), where fixed spins are assigned to
+         ψ(...,xi,...,x j,...) = −ψ(...,x j,...,xi,...) .       (3)               the electrons and spin-up and spin-down electrons are treated
+                                                                                  as distinguishable32.  The convention is to sort the electrons
+While general wave functions are complex-valued, the solu-                        by spin and consider the first N↑ electrons to have spin-up and
+tions  of  the  time  independent  Schrödinger  equation  can  be                 the remaining N↓ = N − N↑ electrons to possess spin-down.
+chosen as real without loss of generality, due to the hermiticity                    In  practice,  a  VMC  simulation  then  consists  of  choosing
+of the molecular Hamiltonian.  Therefore in all of the follow-                    an ansatz (see Section III), and optimizing it in an alternating
+ing discussions, as well as in the DEEPQMC library, only real                     scheme of sampling and parameter updates.  The expectation
+valued wave functions are considered.                                             value in (6) is approximated by sampling the probability den-
+                                                                                  sity given by the square of the wave function (see Section V),
+                                                                                  followed by a parameter update using the gradient of the ex-
+B.    Variational optimization                                                    pectation value (see Section IV).
+
+   Even  with  the  aforementioned  approximations,  the  elec-
+tronic Schrödinger equation involving the molecular Hamil-                        C.    Neural network wave functions
+tonian can only be solved analytically for hydrogenic atoms
+–  the  special  case  of  the  two-body  problem.    This  makes                    Being exact in principle,  the choice of the wave function
+computational quantum chemistry a mainly numerical field,                         ansatz is crucial for the efficiency of a VMC simulation.  Re-
+                                                                                                                                                               3
+
+cently, neural network parametrizations of real-space molec-                          The approach most suited for implementation in the con-
+ular wave functions were introduced by PauliNet7, and Fer-                         text of variational optimization of deep-learning wave func-
+miNet8.  They both rely on generalized Slater determinants,                        tions is the use of pseudopotentials, which has been previously
+that augment the single particle orbitals of conventional Slater                   demonstrated by Li et al.16. In this method, the core electrons
+determinants with many-body correlation,                                           are excluded from the explicit calculation and replaced by ad-
+                 ψθ(r1,...,rN) = ∑pcp det[Ap(r)],                  (7)             ditional terms in the Hamiltonian, to simulate their influence
+                                                                                   on the remaining Nv valence electrons.  The modified Hamil-
+                                                                                   tonian reads as
+                 Apik = φ pk (ri,{r↑},{r↓})×ϕ pk (ri).                 (8)                         ˆH =  Nv∑(              i−1∑   1    )
+                                                                                                              − 12∆ri +         |ri−r j| + ˆVPP .            (10)
+Here, φ pk  are many-body orbitals, and ϕ pk  are single particle                                       i=1                j=1
+envelopes that ensure the correct asymptotic behavior of the                       The  ˆVPP pseudopotential term is in turn decomposed to local
+wave function with increasing distance from the nuclei.  The                       and non-local parts
+set notation {·} is to be understood as a permutation invari-                                                   (                               )
+ant  dependence  on  the  spin-up  electrons r↑,  and  spin-down                                         M∑  Nv∑               lmax∑
+electrons r↓, respectively.  The ansatz may be a linear com-                                    ˆVPP =             V I(riI)+       W Il (riI) ˆPiIl,          (11)
+bination  of  multiple  generalized  Slater  determinants,  which                                       I=1i=1                 l=0
+are distinguished with the  p index.  The form of φ pk  in (8) is
+closely related to the backflow transformation33, which intro-                     where riI = |ri − RI|, V I  and W Il   are sets of scalar functions
+duces quasi-particles to obtain many-body orbital functions.                       describing the local and non-local pseudopotential contribu-
+The key observation motivating this augmentation is that the                       tions, while  ˆPiIl  = ∑lm=−l |lm⟩iI ⟨lm|iI  is a projection operator
+antisymmetry of Slater determinants constructed from many-                         of the i-th electron on spherical harmonics centered on the I-th
+body orbitals is preserved as long as the orbital functions are                    nucleus.  To evaluate the contribution of the non-local part of
+equivariant with the exchange of electrons,                                        the pseudopotential (second term of (11)) one considers inte-
+                                                                                   grals of the form
+            P∥i jφk(ri,{r↑},{r↓}) = φk(r j,{r↑},{r↓}),           (9)
+                                                                                              ⟨r|W Il  ˆPiIl  |ψ⟩             l∑
+where P∥i j is the operator exchanging same-spin electrons i and                                   ⟨r|ψ⟩      = W Il (riI)       Ylm(ΩiI)
+j.                                                                                                      ∫                  m=−l                            (12)
+   Most of the currently used deep-learning molecular wave                                            ×    Ylm(Ω′iI)∗ ψ(r1,...,(riI,Ω′iI),...,rNv)
+functions7,8,11  share the functional form of (7), and (8), and                                                        ψ(r1,...,(riI,ΩiI),...,rNv) dΩ′iI
+differ only in the parametrization of the many-body orbitals
+φ pk  and single-particle envelopes ϕ pk . DEEPQMC aims to pro-                    where Ylm  is a spherical harmonic and (riI,ΩiI) denotes the
+vide a general framework for variational optimization of deep-                     position vector of the i-th electron ri, expressed in spherical
+learning molecular wave functions, facilitating the investiga-                     coordinates  centered  on  nucleus  I.   Following  the  first  im-
+tion of the design space spanned by the PauliNet, FermiNet,                        plementation of pseudopotentials for deep-learning molecular
+and DeepErwin neural network ansatzes.                                             wave functions by Li et al.16, the above integral is approxi-
+                                                                                   mated using an icosahedral quadrature of 12-points.
+                                                                                      The scalar functions V I and W Il  are typically pre-computed
+D.    Pseudopotentials                                                             by  expanding  them  in  a  Gaussian  basis,  and  fitting  the  ex-
+                                                                                   pansion parameters directly to a database of reference ener-
+   Despite the favorable asymptotic scaling of VMC with the                        gies.   The  DEEPQMC  program  package  currently  includes
+number of electrons, systems containing heavy nuclei remain                        the widely used BFD34, and the most recent ccECP35  pseu-
+challenging due to a variety of reasons.  The high energy of                       dopotentials, with an application of the latter presented in Sec-
+electrons near these nuclei complicates simulations by spoil-                      tion VIII B.
+ing the optimization and reducing the effectiveness of MCMC
+sampling.  Furthermore, the kinetic energy of these electrons                      III.    WAVE FUNCTION DESIGN SPACE
+reaches the relativistic regime, requiring the treatment of rel-
+ativistic effects that are not accounted for in the standard non-
+relativistic molecular Hamiltonian of (1).  On the other hand,                        DEEPQMC implements a variety of options to obtain the
+while  the  core  regions  of  heavily  charged  nuclei  contribute                equivariant many-body orbitals φ pk  and the accompanying en-
+dominantly to the total energy, they are typically unchanged                       velopes  ϕ pk ,  covering  PauliNet,  FermiNet,  DeepErwin  and
+during chemical processes and thus have little effect on the                       their derivatives. In the following, the main architectural con-
+chemically relevant relative energies.  Therefore most quan-                       cepts  of  these  wave  function  ansatzes  will  be  described  in
+tum chemistry methods targeted at computing relative ener-                         more detail.  For ease of use DEEPQMC provides predefined
+gies  reduce  the  above  outlined  difficulties,  by  treating  the               configuration  files  to  obtain  the  above  mentioned  ansatzes,
+outer (valence) electrons separately from the inner (core) elec-                   while allowing their interpolation through a manual choice of
+trons.                                                                             hyperparameters.
+                                                                                                                                                                4
+
+A.    Graph Neural Networks                                                        of the given electron and all nuclei (see the second case of
+                                                                                   (13)).
+   Central to the neural network wave function ansatzes is the
+computation of equivariant many-body embedding vectors for                         Node features:
+the electrons,  which are used downstream to obtain the en-
+tries of the generalized Slater determinant.   Many strategies                        The output of DEEPQMC GNNs are electron node embed-
+of obtaining these embeddings can be unified in the frame-
+work of graph neural networks (GNNs). GNNs are well suited                         dings f(n)i    which are subsequently used to generate the many-
+to  model  functions  on  graphs  that  exhibit  certain  permuta-                 body  orbitals  that  constitute  the  entries  of  the  generalized
+tional symmetries,  and can be adapted to describe electrons                       Slater determinants and an optional trainable Jastrow factor.
+of molecules in real-space.                                                        To enforce the equivariance of these quantities with respect
+   An electronic configuration of a molecule can be encoded                        to the exchange of electrons, the initialization of the electron
+as  a  graph,  where  the  nodes  are  electrons  and  nuclei,  and                embeddings has to be chosen appropriately.   In  DEEPQMC
+the connecting edges carry pairwise features, e.g.  difference                     one can either use identical embeddings for all electrons of
+vectors.  GNNs are functions of these graphs, yielding high-                       the same spin (invariant under permutation of same-spin elec-
+dimensional latent space embeddings of the nodes.  The elec-                       trons), or a concatenation of the electron nuclei difference vec-
+tronic  node  embeddings  are  initialized  with  single-electron                  tors (equivariant under electron permutations)
+features and iteratively updated to incorporate many-body in-                                              {
+formation of the electronic environment.  Using graph convo-                                   f(n),0,el       E (n),elθ     (σi)
+lutions, the updates are invariant under the exchange of elec-                                  i        =     E (n),el
+                                                                                                                θ     (ri − R1,...,ri − RN),             (13)
+trons  in  the  environment,  and  the  conditions  of  (9)  are  ful-
+filled.                                                                            where E (n),elθ        are  parameterized  node  embedding  functions
+   The most relevant aspects of the GNN architecture imple-                        implemented through MLPs.
+mented in DEEPQMC are sketched on the right pane of Fig-                              If  the  GNN  is  chosen  to  explicitly  consider  electron-
+ure 1, and are discussed in detail in the following.  Electron                     nuclei  interactions,  the  embeddings  associated  with  the  nu-
+positions (spins) are denoted with r (σ),  while R and Z  in-                      clear nodes have to be initialized besides the electronic em-
+dicate nuclei positions and charges.  Node and edge quanti-                        beddings. DEEPQMC implements fixed nuclear node embed-
+ties are denoted with the superscripts (n) and (e), respectively.                  dings f(n)I   , that either distinguish all nuclei or depend on the
+Furthermore, l indexes the GNN interaction layers, θ denotes                       respective atom type:
+functions parametrized by MLPs, and t runs over the different                                                         {
+edge types (those between electrons of identical or opposite                                            f(n),0,nuc       E (n),nucθ       (I)
+spins, or between electrons and nuclei), node types (electron                                            I          =    E (n),nuc
+                                                                                                                           θ       (ZI).                        (14)
+or nuclei nodes) or message types.  Lastly, vertical brackets
+indicate the different options implemented in DEEPQMC for
+the computation of various quantities.                                             Edge features :
+
+                                                                                      The  edges  of  the  graph  hold  the  pairwise  differences  of
+The graph representation:                                                          node  positions  (ri j)  and  their  embeddings  are  consequently
+                                                                                   initialized as
+   A graph is a natural way to denote the electronic config-                                                f(e),0,t(e)
+uration of a molecule in real-space.  The nodes of the graph                                                 i j        = E (e),t(e)(ri j),                        (15)
+represent  particles  (electrons  and  nuclei),  carrying  informa-                where E (e),t(e)  is an edge type dependent featurization based
+tion such as spin or nuclear charge.   The edges support the                       on the pairwise differences.  This may correspond to directly
+difference vectors between the particles, resulting in a repre-                    feeding the difference vectors,  using the pairwise distances,
+sentation invariant under global translation.  Note that using                     expanding in a basis of Gaussians or working with rescaled
+internal  coordinates  that  are  invariant  under  global  rotation               difference vectors amongst other options.  In later interaction
+may not be sufficient to represent all wave functions (simple                      layers, the original edge embeddings are either reused or iter-
+counterexamples are atomic wave functions with P symme-                            atively updated,
+try), and can only be employed with a careful treatment of the                                                    {
+spatial symmetries.                                                                                                   f(e),0,t(e)
+   To implement a variety of wave function ansatzes, DEEP-                                           f(e),l,t(e)i j        =i j
+QMC  provides configuration options to define the specifics                                                           ul,t(e)θ   (f(e),l−1,t(e)i j          ),                     (16)
+of the graph construction outlined above.  Most importantly,                       with  the  latter  option  making  use  of  a  parametrized  update
+the nodes corresponding to nuclei, and their respective nuclei-                    function ul,t(e)
+electron edges can optionally be excluded from the graph.  In                      chitecture at the cost of additional MLPs.  The parameters ofθ    ,  thus increasing the effective depth of the ar-
+this case, electron-nuclei information can still be introduced
+to the GNN, by initializing the electron embeddings using a                        the update function ul,t(e)θ     may be shared across different edge
+concatenation of the difference vectors between the positions                      types.
+                                                                                                                                                                  5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1. Sketch of a general neural network wave function ansatz and its graph neural network architecture. This sketch comprises the
+implemented design space for the neural network wave function (left) and the GNN architecture (right). Solid lines can carry MLPs and dotted
+lines correspond to forwarding without further change.  Numbers in parentheses refer to the corresponding equations of the main text.  The
+choice among the drawn connections, the depths of the associated MLPs as well as the aggregation and update rules distinguish the previously
+published works PauliNet, FermiNet, and DeepErwin.
+
+
+Message generation:                                                                  Electron embedding update:
+
+                                                                                        To  obtain  updated  electron  embeddings,  messages  from
+   The  electron  embeddings  are  updated  in  each  interaction                    various edge types are combined and added to a residual con-
+layer by aggregating messages passed along the graph edges.                          nection. DEEPQMC implements a few protocols for the com-
+These messages are constructed via an elementwise product                            bination of messages, that can be summarized as follows
+between functions of the sending node and edge embeddings                                                                            (ml,t(m))
+(graph convolution),                                                                                                       ∑t(m) gl,t(m)
+                                                                                                                              (∑t(m) ml,t(m)θi )
+                                                                                            f(n),l+1,eli           = f(n),l,eli       +glθ(⨁i),            (18)
+                                                                                                                           glθ     t(m) ml,t(m)i
+       ml,t(m)i      = ∑    θ   (f(e),l,t(e)i j       )· hl,t(n)θ    (f(n),l,t(n)j        ).          (17)
+                    j∈t(n) wl,t(e)                                                   where ⨁ refers  to the  concatenation of  the messages.   Ad-
+                                                                                     ditionally to the messages constructed according to equation
+                                                                                     (17) the message types t(m) can include a residual connection
+                                                                                     f(n),li      such that the trainable self-interaction of FermiNet and
+The superscript t(n)  on the node features specifies the subset                      DeepErwin can be reproduced.
+of sending nodes and the superscript t(e) on the edge features                          In the above outlined general GNN framework a wide va-
+depends on the type of the sending and the receiving nodes re-                       riety  of  ansatzes  can  be  obtained.   Furthermore,  the  imple-
+spectively. The choice of how to distinguish electron-electron                       mentation of  DEEPQMC  and its GNN framework focus on
+messages based on their spin (relative spin of sending and re-                       facilitating  rapid  extensions  with  new  ansatz  variants  either
+ceiving  electron,  spin  of  sending  electron,  or  no  distinction                by exploration within the existing hyperparameter space or by
+between messages from spin-up and spin-down electrons) is                            extending it with new features.
+another  hyperparameter  of  the  GNN.  Optionally,  the  above
+sum  over  the  edges  can  be  normalized  by  dividing  it  with
+the number of edges.  Note that messages depending only on                           B.    Orbital construction
+node (edge) information can be obtained by setting the func-
+tion wl,t(e)θ     (hl,t(n)θ    ) to return identity.  The superscript t(m) runs         The entries of the generalized Slater determinant in (8) are
+over all the constructed messages, which may include differ-                         obtained as products of many-body orbitals φ pk  and envelopes
+ent choices of wl,t(e)θ     and hl,t(n)θ    .                                        ϕ pk .  The many-body orbitals are functions of the final equiv-
+                                                                                                                                                              6
+
+ariant electron embeddings                                                         equivariant with respect to exchanges of electrons with oppo-
+                                                                                   site spins, the terms on the right hand side of (23) with differ-
+                   φ pk (ri,{r↑},{r↓}) = κθ(f(n),Li     ),                  (19)   ent Ss will in general be unrelated.  In practice, it is conceiv-
+                                                                                   able that due to the concrete form of parametrization of the
+where κθ is an MLP applied electronwise, projecting the em-                        many-body orbitals, there remains some structure in the set of
+bedding dimension to the required number of orbitals. For the                      factorized determinants, that makes the full determinant more
+ϕ pk  envelopes, DEEPQMC implements linear combinations of                         effective than using an equivalent number of spin-factorized
+exponentials centered on the nuclei                                                determinants formed from independent orbitals.
+                                    (
+     ϕ pk (ri) = ∑I∑βIω pkβI exp      −||ΣpkβI(ri − RI)||α),       (20)
+                                                                                   D.    Jastrow factor and cusp correction
+where ω pkβI  and ΣpkβI  are trainable parameters and βI indexes
+the  basis  function  centered  on  atom  I.   The  hyperparame-                      The  antisymmetry  of  the  wave  function  is  retained  when
+ter  α ∈ (1,2)  represents  the  choice  of  Slater  type  orbitals                multiplying it with a global correction term symmetric under
+with α = 1, and Gaussian type orbitals (GTOs) with α = 2.                          the exchange of the same spin particles.  This symmetric cor-
+DEEPQMC provides an option to restrict the envelopes to be                         rection, traditionally called a Jastrow factor, is well suited to
+isotropic (ΣpkβI := σ pkβI · I). The GTOs can be initialized from                  introduce known asymptotics to the ansatz.  DEEPQMC im-
+the molecular orbital coefficients of reference solutions with                     plements a learnable Jastrow factor eJ, where J is computed
+standard quantum chemistry basis sets obtained in PySCF36.                         from  the  permutation  invariant  sum  of  many-body  electron
+                                                                                   embeddings
+                                                                                                              J = ηθ(∑f(n),L),                            (24)
+C.    Determinant construction                                                                                               i
+                                                                                                                          i
+   Because the antisymmetry of the wave function is required                       with ηθ  again being implemented by an MLP. Furthermore,
+with  respect  to  the  exchange  of  same-spin  particles  only,                  DEEPQMC provides a fixed Jastrow factor that implements
+Slater  determinants  in  VMC  are  typically  considered  block                   the  known  asymptotic  behavior  37  when  two  electrons  ap-
+diagonal and are factored into a spin-up and a spin-down com-                      proach
+ponent
+              ψθ = ∑pcp det[A↑,p(r)]det[A↓,p(r)].            (21)                                       γ(r) = ∑     −       αci j1+α|ri − r j| ,                     (25)
+                                                                                                                 i< j
+Additionally, DEEPQMC implements the full determinant op-                          where ci j is  1
+tion explored by Lin et al.10, which constructs a single deter-                    1              4 if the electrons i and  j are of the same spin and
+minant using both spin-up and spin-down electrons                                  eter alpha scales the width of the correction term.  If cuspless2  if the electrons possess opposite spins and the hyperparam-
+
+                      ψθ = ∑pcp det[A↿⇂,p(r)].                      (22)           Gaussian envelopes are used, a similar cusp correction can be
+                                                                                   employed for the nuclei
+It’s noted that since the many-body orbitals are not equivariant                                                              αZI
+under the exchange of opposite spin electrons, the full deter-                                         γ(r,R) =∑
+minant ansatz is still not antisymmetric with respect to these                                                      i,I 1+α|ri − RI| ,                    (26)
+permutations.   Instead,  a full determinant can practically be
+understood as an expansion in multiple spin-factorized deter-                      serving as a simple replacement for the more involved tech-
+minants, e.g. by relying on the generalized Laplace expansion                      nique utilized by Hermann et al.7.
+of determinants to expand det[A↿⇂,p(r)] according to the rows
+corresponding to spin-up electrons
+          [         ]                              [          ]                    E.    Log-representation of the wave function
+      det   A↿⇂(r)    = ∑SεS det[A↑,S(r)]det         A↓, ¯S(r)  .         (23)
+                                                                                      The  output  of  the  (unnormalized)  neural  network  wave
+Here,  S  runs  over  all  subsets  of  the  orbitals  that  contain  as           functions typically spans many orders of magnitude,  poten-
+many elements as the number of spin-up electrons,  ¯S stands                       tially resulting in instabilities due to finite floating-point pre-
+for the complement subset of S, A↑,S(r) denotes the subma-                         cision.  In order to improve numerical stability,  DEEPQMC
+trix of A↿⇂(r) formed from the orbitals in S and the spin-up                       represents wave functions in the log-domain
+electrons, while εS  is the sign of the permutation defined by
+the subset S.  For the block diagonal matrices of (21), the de-                                          ψ = (sign(ψ),log(|ψ|)).                      (27)
+terminants for all subsets of spin-up orbitals containing off-
+diagonal elements evaluate to zero and the sum in (23) reduces                     We mitigate over- and underflow problems during the com-
+to a single product of a spin-up and spin-down determinant.                        putation  of the  determinant by  performing it  directly  in the
+Note that since the many-body orbitals defined in (19) are not                     log-domain using the appropriate slogdet function provided
+                                                                                                                                                             7
+
+by JAX. In order to perform the summation over multiple de-                       B.    Local energy evaluation
+terminants φ p we apply the log-sum-exp trick
+        (⏐⏐∑                                                                         The evaluation of the local energies of the wave function
+    log              =  max{log(|φ p|)}                                           ansatz is by far the most computationally demanding part of
+            p φ p⏐⏐)           (⏐⏐∑                                               the training (and evaluation)
+                        +log                                           (28)                                    (∆riψθ(r)     )
+                                   p  sign(φ p)exp(log(|φ p|)                       Eloc[ψθ](r) =− 1                           +V(r)
+                                                                                                         2 ∑i      ψθ(r)
+                                  − max{log(|φ p|)})⏐⏐)      .                                                 (                                         (31)
+                                                                                                   =− 12 ∑       ∆ri log|ψθ(r)|
+Note that for the variational principle to remain valid, it is suf-                                          i
+ficient to ensure the antisymmetry of the trial wave function,                                                    +(∇ri log|ψθ(r)|)2)+V(r).
+and its explicit sign is not needed for the evaluation of any of
+the quantities involved in the optimization (30).                                 While the potential energy term is very cheap to evaluate, the
+                                                                                  cost  of  the  Laplacian  within  the  kinetic  energy  term  scales
+IV.    TRAINING                                                                   steeply with the number of electrons. In this step, one obtains
+                                                                                  second  derivatives  of  the  wave  function  with  respect  to  the
+                                                                                  electron coordinates. We obtain these derivatives of the wave
+   In  this  section,  some  technical  aspects  of  the  variational             function by applying automatic differentiation in backward-
+optimization  of  deep-learning  trial  wave  functions  are  dis-                forward mode,  which we confirmed to be a good choice in
+cussed.  While these ansatzes are trained within the standard                     the setting of molecular wave functions.  Further discussions
+VMC framework, the characteristics of their optimization dif-                     regarding the memory bottleneck associated with the Lapla-
+fer  markedly  from  other  VMC  ansatzes,  mainly  due  to  the                  cian and details regarding the implementation choices are pre-
+greatly increased parameter count introduced by neural net-                       sented in the Appendix A.
+works.  On the other hand, it is also distinct from most other
+deep-learning settings owing to the unusual complexity of the
+loss function and the self-supervised setting,  where training                    C.    Pretraining
+data is generated in parallel to the optimization.
+                                                                                     Choosing initial values for ansatz parameters is a non-trivial
+A.    Loss function and gradient trick                                            question common to many computational chemistry methods.
+                                                                                  One need only think of the sensitivity of the self-consistent it-
+                                                                                  erations to the initial guess in Hartree–Fock (HF) and related
+   As discussed in Section II B, VMC relies on the variational                    methods39–41. The case of deep-learning VMC ansatzes is no
+principle by optimizing the wave function ansatz to minimize                      different – a random initialization of the neural network pa-
+the expectation value of the local energies.  From a machine                      rameters according to some of the widely adopted schemes
+learning  perspective,  this  translates  to  considering  the  loss              of the machine learning community can lead to the optimiza-
+function                                                                          tion diverging or converging to local minima.  This problem
+                  L (θ) = Er∼|ψθ|2[Eloc[ψθ](r)].                 (29)             becomes increasingly severe with growing system size, pre-
+                                                                                  sumably due to the higher-dimensional, more complex wave
+Naively computing the gradient of this loss would involve tak-                    functions of larger molecules and their intricate nodal struc-
+ing derivatives of the local energies Eloc[ψθ] with respect to                    ture.
+the ansatz parameters θ.   However,  evaluating the local en-                        A practical solution to this issue is the initialization of the
+ergy already involves second derivatives of the wave function                     wave function based on a cheap reference solution.  To that
+with respect to the electron coordinates due to the Laplacian                     end DEEPQMC interfaces with PYSCF36, enabling the ini-
+in (1).  Consequently, this naive gradient computation would                      tialization of wave functions from the coefficients of a pre-
+necessitate taking mixed third derivatives of the ansatz.                         ceding HF or multi-configurational self consistent field (MC-
+   To reduce the computational costs and numerical instabili-                     SCF) calculation.   While this allows the direct initialization
+ties associated with higher order derivatives, a different unbi-                  of the neural network wave function ansatz as introduced by
+ased estimator of the loss gradient is utilized,                                  Hermann  et  al.7,  subsequent  work  suggested  that  explicitly
+      ∇θL (θ) = 2Er∼|ψθ|2[(Eloc[ψθ](r)                                            incorporating an approximate reference wave function in the
+                                                                                  model can deteriorate performance11.  Instead a short, super-
+                                    −L (θ))∇θ log|ψθ|].        (30)               vised pretraining with respect to a reference solution before
+The derivation of this estimator exploits the hermiticity of the                  the self-supervised variational optimization is recommended.
+Hamiltonian and is given in full detail by Inui et al.38.  It re-                 In this step, the many-body orbitals of the ansatz are trained
+places the derivatives of the local energy with a simple gradi-                   to match the reference by minimizing the pretraining loss(ϕrefk  (ri)
+ent of the wave function, therefore it is expected to be more                        Lp(θ) = Er∼|ψθ|2[∑
+efficient and numerically stable to evaluate than the direct gra-                                             ki                                         (32)
+dient computation.                                                                                           −φk(ri,{r↑},{r↓})×ϕk(ri))2],
+                                                                                                                                                              8
+
+where ϕrefk    are the occupied orbitals of the HF/MCSCF wave                     the Kronecker-Factored Approximate Curvature (KFAC) opti-
+function.  Unlike the variational loss of (29), computing Lp                      mizer implementation of A. Botev and J. Martens46. To show-
+does not involve evaluating the Laplacian of the ansatz, which                    case the importance of the choice of the optimizer, the perfor-
+means  that  pretraining  requires  significantly  less  computa-                 mance of KFAC is compared to the commonly employed first-
+tional resources than variational training.  Initialization with                  order optimizer AdamW47, on variational trainings on six test
+pretrained  orbitals,  as  introduced  by  Pfau  et  al.8,  improves              systems.  The obtained training energy curves are plotted in
+the convergence properties of the variational training and, if                    Figure 2.  To account for the 10–25% longer per iteration run
+well  balanced  with  the  subsequent  variational  optimization,                 time of KFAC compared to AdamW, the wall clock time of the
+can even slightly boost the final accuracy, as Gerard et al. re-                  training (instead of the usual iteration count) is shown on the
+cently demonstrated11.                                                            horizontal axes.  The results show that the slightly increased
+                                                                                  per-iteration cost is offset by the significantly improved per-
+                                                                                  iteration convergence speed of the KFAC optimizer.  Further-
+D.    Gradient clipping                                                           more, it is found that the increase in the relative cost of KFAC
+                                                                                  over AdamW optimization is smaller for systems with larger
+   Despite the utilization of sophisticated gradient estimators                   numbers of electrons. In practice, this means that the last per-
+and pretraining, the convergence of the variational optimiza-                     cents of correlation energy can be recovered much more effi-
+tion is still often hindered by outliers in the training batches of               ciently with KFAC, resulting in improved final energies for a
+local energies.  The existence of these outliers is not surpris-                  given computational budget.
+ing, considering that the electrostatic energy is singular when                       The effectiveness of natural gradient descent in this setting
+two particles coincide, while the kinetic energy is singular at                   can be rationalized through its connection to the stochastic re-
+the nodes of the wave function – energy contributions that the                    configuration method8,48, known from traditional variational
+shape of the wave function precisely levels out in later stages                   quantum Monte Carlo optimization49,50.
+of the training.  While the outliers are valid contributions to                       These higher order methods utilize the Fisher information
+the energy expectation value,  their presence can inject a lot                    of the unnormalized density associated with the wave function
+of noise into the gradient estimates. To reduce their contribu-                   as a preconditioner to the gradients. KFAC extends the appli-
+tion to the parameter update, the loss and its gradient (given in                 cation range of natural gradient descent by low-rank approxi-
+(29) and (30)) are evaluated using clipped local energies  ˆEµ,σloc  ,            mating the Fisher information, facilitating its computation for
+where µ  is the center and σ  is the half-width of the clipping                   neural network wave functions with large numbers of model
+window.                                                                           parameters.
+   Regarding concrete choices for µ  and σ,  some empirical                           Instead  of  following  the  steepest  descent  in  parameter
+findings have been reported in the related literature.  Investi-                  space, an optimization step with the preconditioned gradient
+gating transition metal atoms using pseudopotentials, Li and                      is  in  the  direction  of  steepest  descent  in  distribution  space,
+coworkers report16, that choosing σ = 10× std(Eloc) signifi-                      with  distance  defined  by  the  Kullback–Leibler  (KL)  diver-
+cantly outperforms all other options they’ve considered. More                     gence51.    Considering  that  in  VMC  the  predicted  quantity
+recently,  von  Glehn  et  al.12  found  that  centering  the  clip-              ψθ(r) directly defines the distribution p(r|θ) ∝ |ψθ(r)|2, one
+ping window at the median of local energies,  and using the                       concludes  that  a  natural  gradient  step  is  in  the  direction  of
+mean absolute deviation from the median to determine σ, im-                       maximal loss decrease for a given KL divergence between ψθ
+proves the training of multiple deep-learning ansatzes.  Con-                     and ψθ+dθ. This is an advantageous property, as relying on the
+sidering the practical importance of the clipping mechanism,                      KL divergence results in updates that are independent of the
+DEEPQMC implements the algorithm of von Glehn et al.12,                           way ψθ  is parameterized, as opposed to the steepest descent
+along with an analogous logarithmically scaling “soft” clip-                      where the Euclidean metric introduces strong dependence.
+ping scheme introduced by Hermann et al.7,  but also offers
+full flexibility to the user in specifying custom clipping func-
+tions.                                                                            V.    SAMPLING
+   Finally, it should be highlighted that the local energies are
+only to be clipped for computing the gradient of the loss dur-                        An important characteristic of VMC is that the data (elec-
+ing optimization.  Since clipping can introduce a bias to the                     tron positions) used to fit the model is generated in tandem
+estimate of the energy expectation value,  variational energy                     with the optimization, by sampling the probability distribution
+estimates can only be obtained from unclipped local energies.                     of the electronic degrees of freedom defined by the square of
+                                                                                  the  wave  function.   This  sampling  task  comes  with  its  own
+E.    Optimizer                                                                   challenges,  due  to  its  tight  coupling  with  the  training.   For
+                                                                                  the variational principle to remain valid, the samples used to
+                                                                                  evaluate (6) must be equilibrated according to the distribution
+   Utilizing   natural   gradient   descent   optimization42    or                r ∼ |ψθ(r)|2. Furthermore, since ψθ is updated in every train-
+Kronecker-factored  approximations  thereof43  has  proven  to                    ing iteration, the sampling must account for the correspond-
+be  a  crucial  ingredient  to  the  success  of  variational  opti-              ing changes in the distribution of the electron positions.  To
+mization of deep-learning wave functions on molecular sys-                        carry out this demanding sampling task in a computationally
+tems8,11,12,44,45.    Consequently,  DEEPQMC  makes  use  of                      efficient manner, the DEEPQMC program package offers two
+                                                                                                                                                                9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 2.  Comparing the performance of the AdamW and KFAC                           FIG. 3.  Top: Evaluation of a trained wave function ansatz, bot-
+optimizers.    Total  energy  errors  during  the  training  process  are          tom: sampling error for the evaluation of a trained ansatz.  The
+shown for beryllium, lithium hydride, methane, ammonia, water, and                 convergence of the energy expectation value is depicted during the
+cyclobutadiene. The horizontal axes show the wall clock time of the                evaluation of an optimized CH4 ansatz using two thousand MCMC
+training,  measured on a single Nvidia GTX 1080 Ti GPU. To ob-                     walkers.  In the top pane, sampling is performed with the Random
+tain smooth training curves, the exponential moving average of the                 Walk MCMC algorithm. The evaluated energy is compared to the fi-
+training energy is plotted.  While on smaller systems (Be and LiH)                 nal training energy, with shaded areas showing error estimates. In the
+AdamW converges slightly faster, due to its lower per-iteration cost,              bottom pane, the convergence of the sampling errors of evaluations
+on the larger systems the benefit of using KFAC is clear.                          with the Metropolis sampler and the Langevin sampler are compared.
+                                                                                   The sampling errors converge as n−1/2 with the number of samples
+optimized Markov chain Monte Carlo (MCMC) algorithms.                              n, as expected from the central limit theorem.
+
+Along with the Random Walk MCMC algorithm52,53, referred
+to as Metropolis sampler, the Metropolis-Adjusted Langevin                         means estimator, as reviewed by Flegal et al.55. We first obtain
+Algorithm54 (MALA), referred to as Langevin sampler, is also                       independent estimates of the energy by averaging the local en-
+implemented, that proposes walker updates using overdamped                         ergies over the walker trajectories (batches)
+Langevin dynamics.   The implemented MALA includes the
+correction proposed by Hermann et al.7, which scales the elec-                                                       ns∑
+tron step sizes around the nuclei to avoid "overshooting" the                                          ⟨E⟩i =  1ns       Eloc[ψθ]({r}i j).                  (34)
+latter. Additionally, changes of the wave function during train-                                                     j=1
+ing can be accounted for by re-equilibration after each gradi-                     Considering  these  batches,  the  sampling  error  is  then  esti-
+ent step or using a batch reweighting scheme.  In the follow-                      mated as
+ing sections, these MCMC samplers along with the above de-                                                       √
+scribed sampling difficulties are characterized in more detail.                                                      ∑nbi=1(⟨E⟩i −⟨E⟩)2
+                                                                                                       ⟨σE⟩ =             nb(nb − 1)        .                  (35)
+
+A.    Energy convergence                                                               The convergence of the energy estimate and its error bar
+   First, the convergence of the energy expectation value es-                      throughout  the  evaluation  of  an  ansatz  trained  on  the  CH4
+timate is investigated, when sampling an unchanging, previ-                        molecule is plotted in Figure 3. In the top pane, the final value
+ously trained ansatz.   In order to draw n = nb × ns  electron                     of the exponential walking mean of the training energies, and
+samples {r}i j, distributed according to |ψθ(r)|2, a batch of nb                   its estimated error are also shown with a horizontal line and
+many walkers is propagated for ns  MCMC steps.  Based on                           shaded area.  It can be seen from this plot that the energy es-
+the electron samples the energy expectation value is estimated                     timate of the evaluation converges gradually towards the fi-
+as                                                                                 nal training energy as expected, while its sampling error con-
+                                                                                   verges towards zero.  Note that due to the parameter updates
+                              nb∑  ns∑                                             during the optimization, the energy estimate from the training
+                  ⟨E⟩ = 1n            Eloc[ψθ]({r}i j).                 (33)       is an unreliable estimate and a thorough evaluation of the en-
+                              i=1 j=1                                              ergy expectation value requires sampling the ansatz with fixed
+                                                                                   parameters.
+Following the central limit theorem32,55,  the sampling error                          On the bottom pane of Figure 3, the convergence of the es-
+of such estimates decays proportional to n−1/2.  To approxi-                       timated sampling error is compared between the Metropolis
+mate the sampling error, we utilize the nonoverlapping batch                       sampler and the Langevin sampler. Importantly, the expected
+                                                                                                                                                             10
+
+                                                                                   more,  the autocorrelation time is expected to grow with the
+                                                                                   increasing complexity of the wave functions and their nodal
+                                                                                   surfaces. On the other hand, the Langevin sampler seems less
+                                                                                   affected by this trend, delivering largely constant autocorre-
+                                                                                   lation times for all systems.  It is reasonable to assume that
+                                                                                   by explicitly making use of information about the gradient of
+                                                                                   the  wave  function,  the  MALA  update  proposal  retains  bet-
+                                                                                   ter decorrelation efficiency than Random Walk MCMC, when
+                                                                                   considering more and more complicated wave functions.  Fi-
+                                                                                   nally, the showcased autocorrelation times are in reasonably
+                                                                                   good agreement with the fact that the default number of decor-
+                                                                                   relating steps performed between parameter updates is chosen
+                                                                                   between 10–30 in the currently used neural wave function pro-
+                                                                                   gram packages.
+                                                                                      The  experiments  depicted  in  Figure 4  also  demonstrate  a
+FIG. 4.  Autocorrelation times of the local energy samples.  The                   slightly  smaller  correlation  between  subsequent  samples  of
+top pane shows the MCMC sampling autocorrelation time τ, as de-                    the Langevin sampler in comparison to those of the Metropo-
+fined in Section V B, for a sequence of atoms and the ground state of              lis sampler, for all but the smallest of systems.  On the bot-
+cyclobutadiene.  The bottom pane shows the run time of performing                  tom pane of Figure 4, the wall clock run time of performing τ
+τ  sampling steps for the same systems.  The electrons are sampled                 sampling steps are shown for each system, to account for the
+using either the Metropolis sampler or the Langevin sampler.  Fol-                 slightly  increased  computational  cost  of  the  MALA  update
+lowing the suggestion of Sokal56, the autocorrelation times are esti-              proposal.  Considering wall clock run times,  the Metropolis
+mated using MCMC chains of length ≈ 5τ.                                            sampler  is  more  efficient  on  atoms  up  to  carbon,  while  the
+                                                                                   Langevin sampler performs slightly to considerably better on
+                                                                                   the larger atoms and cyclobutadiene.  While we find MALA
+n−1/2  convergence  behavior  is  observed  for  both  methods.                    to be more efficient than Random Walk Metropolis,  we ob-
+Comparing the two algorithms,  it can be seen that the error                       serve that for larger systems with heavier nuclei it could result
+of MALA converges slightly faster than that of Random Walk                         in less stable optimization.  To improve the black-boxed na-
+MCMC, indicating a lower degree of correlation between the                         ture of the method, we applied Random Walk MCMC in all
+subsequent positions of the walkers of the Langevin sampler.                       subsequent experiments.
+
+
+B.    Decorrelated sampling                                                        VI.    SCALING
+
+   To  characterize  the  phenomenon  of  correlated  samples                         Understanding the scaling of a method’s computational cost
+hinted at in Section V A, autocorrelation functions of the local                   with  the  considered  system  size  is  of  utmost  importance  in
+energy samples are investigated. The autocorrelation function                      the field of quantum chemistry, where a pervasive caveat of
+of the local energies sampled by a single MCMC chain is de-                        the most accurate approaches is their unfavorable scaling be-
+fined as:                                                                          havior.   Given  its  high  accuracy,  the  asymptotic  scaling  of
+                  ∫  ∞  (                )(                )                       VMC (typically listed with N4)32 is considered favorable. Al-
+     ρEloc(t) =          Et′+tloc  − µEloc   Et′loc − µEloc   dt′ ,       (36)     though  this  general  scaling  is  indeed  much  better  than  e.g.
+                    −∞                                                             the  N7  scaling  of  the  gold-standard  CCSD(T)  method,  and
+where  Etloc  denotes  the  local  energy  sampled  at  step t,  and               on  par  with  the  scaling  of  hybrid  density  functionals  (such
+µEloc  is the mean of the local energies over the entire trajec-                   as DM213), deep QMC calculations incur a larger prefactor,
+tory. The autocorrelation time of the local energy is then com-                    resulting in much higher practical costs on systems of interme-
+puted as τ′  =  2∫ ∞0  ρEloc(t)dt. Finally, τ is obtained by taking                diate size.  While reducing this prefactor is an important long
+the mean of τ′s over all propagated MCMC chains, providing                         term goal of method developers in the field, investigating the
+a simple measure of local energy autocorrelation.                                  method’s scaling is also of interest, to estimate the prospect of
+   The autocorrelation times for five atoms of increasing size                     system sizes feasible with further improvement and serve as a
+and the cyclobutadiene molecule are plotted on the upper pane                      baseline for future developments.  In this section, the scaling
+of Figure 4,  for both the Metropolis and the Langevin sam-                        of the computational cost of the variational training of deep-
+pler.   The  general  trend  of  longer  autocorrelation  times  for               learning  ansatzes  is  investigated  using  the  DEEPQMC  pro-
+larger  systems  can  be  observed  for  the  Metropolis  sampler.                 gram package.   Further scaling aspects of the pseudopoten-
+One of the main causes of this trend is the increasing nuclear                     tial implementation, and design choices regarding the major
+charge, which induces higher and higher peaks in the distribu-                     computational bottlenecks of the algorithm are discussed in
+tion of the electrons near the nuclei. These pronounced peaks                      Appendix A.
+necessitate shorter update proposal radii, ultimately resulting                       The theoretical scaling of VMC (N4) is obtained when com-
+in a higher correlation between subsequent samples. Further-                       bining the N3 cost of the determinant evaluation with an addi-
+                                                                                                                                                           11
+
+                                                                                 erence implementations. Additionally, it is verified that when
+                                                                                 using the same parameters, the DEEPQMC implementations
+                                                                                 predict the same wave function value and local energy as their
+                                                                                 reference counterparts for a given configuration of electrons
+                                                                                 and nuclei.  Note that we have refrained from exactly match-
+                                                                                 ing the cusp-corrected GTOs of PauliNet, because subsequent
+                                                                                 work  has demonstrated  that  explicitly  including a  reference
+                                                                                 solution  is  limiting  the  accuracy  of  the  ansatz.    However,
+                                                                                 by combining Gaussian envelopes initialized from the coeffi-
+                                                                                 cients of a reference calculation with a nuclear cusp correction
+                                                                                 in the Jastrow factor (26) it is possible to obtain a variant of
+                                                                                 PauliNet within DEEPQMC, that matches the characteristics
+                                                                                 of the original ansatz.
+                                                                                     In  Figure  6  the  empirical  performance  of  the  various
+                                                                                 ansatzes is checked against results published in the literature
+FIG. 5.  Scaling of the computational cost with system size.  The                for a small set of molecules.  It can be seen that our DEEP-
+figure depicts the time in seconds per variational optimization step              QMC implementation of PauliNet, FermiNet, and DeepErwin
+for systems with up to 45 electrons.  The timings were obtained for              matches the reference energies well.  The remaining discrep-
+training steps with a batch size of 2000 run, on a single A100 GPU.              ancies of FermiNet result from slightly different experimental
+A power law fit gives the scaling exponent of 2.79 for the hydrogen              setups, such as an increased number of reference optimization
+chains and 2.37 for the atoms respectively.                                      steps (200 000 compared to 50 000 used here) and batch size
+                                                                                 (4096 compared to 2048 used here), or an older TensorFlow-
+tional factor of N from the Laplacian required in the compu-                     based implementation being used in case of N2. The impact of
+tation of the kinetic energy.  In practice, however, for simula-                 these changes on the deviations of the model accuracy high-
+tions with the currently feasible system sizes, the determinant                  lights the importance and difficulty of comparing ansatzes im-
+evaluation makes up only a fraction of the computational cost,                   plemented in different codebases under the same experimental
+which  is  instead  dominated  by  the  evaluation  of  the  neural              conditions.
+networks of the ansatz. To investigate the practical scaling of                      As a further contribution, we introduce and analyze the per-
+a variational training step in DEEPQMC, single iteration run                     formance  of  a  new  default  ansatz  for  the  DEEPQMC  pro-
+times are compared across atoms with increasing atomic num-                      gram package, which we refer to as PauliNet2.  This exem-
+bers, as well as across chains containing an increasing number                   plary ansatz was optimized to have a good trade-off between
+of hydrogen atoms (Figure 5).  Although the systems contain                      accuracy  and  trainable  model  parameters.   Despite  achiev-
+different numbers of particles, due to the parametrization with                  ing  a  similar  accuracy  as  FermiNet  and  DeepErwin  for  the
+GNNs the total parameter count of the wave function ansatz                       small systems under investigation (see Figures 6 and 7), the
+changes only marginally between systems. On the other hand,                      PauliNet2 ansatz has only about a third of the model parame-
+owing to the varying numbers of nuclei, isoelectronic species                    ters of FermiNet and a quarter of DeepErwin (i.e. for the CO
+can have slightly different computational requirements.  The                     molecule 239 829, 766 944, and 998 816 parameters respec-
+system  classes  of  atoms  and  hydrogen  chains  were  chosen,                 tively).   The ansatz combines the SchNet-like graph convo-
+as  they  represent  the  lower  and  upper  bounds  respectively,               lutions of PauliNet (17) with the iterative update of the edge
+on the number of nuclei a neutral system with a fixed num-                       embeddings of FermiNet (18).  Edge features are constructed
+ber of electrons can contain. Consequently, the scaling of the                   from  difference  vectors  between  the  electrons  and  isotropic
+run time with the number of electrons is also expected to be                     exponentials are used as envelopes.  Furthermore, the ansatz
+bounded  by  these  system  classes.   With  the  tight  empirical               comprises a trainable Jastrow factor (24) as well as the fixed
+bounds of N2.36−2.79 depicted in Figure 5, the observed scal-                    electronic cusp correction (25). While these hyperparameters
+ing of DEEPQMC is still far below the theoretical estimate of                    are found to be suitable for the presented experiments,  it is
+N4, highlighting the potential for extension to larger systems.                  conceivable that an extended hyperparameter search targeting
+                                                                                 specific applications could further improve its performance.
+                                                                                 The detailed settings of the discussed ansatzes can be found
+                                                                                 in the respective configuration files shipped with the DEEP-
+VII.    ANSATZ VALIDATION                                                         QMC package.
+
+   Relying  on  the  general  framework  introduced  above,  the                 VIII.    APPLICATION EXAMPLES
+DEEPQMC software suite enables the use of many of the pre-
+viously published deep-learning ansatzes by providing config-
+uration files to reproduce PauliNet7, FermiNet8 and DeepEr-                          In this section,  the ease of applying the  DEEPQMC  pro-
+win11.  To validate our implementation of these ansatzes, the                    gram package as a black-box method to obtain electronic en-
+hyperparameters of sampling, optimization, and GNN archi-                        ergies is demonstrated on benchmark datasets.   Two widely
+tecture are compared in depth to those of the respective ref-                    different example problems are chosen in order to showcase
+                                                                                                                                                          12
+
+                                                                                 molecules are built from H, C, O, N, and F atoms, containing
+                                                                                 at least 2 and at most 22 electrons.  To facilitate the compari-
+                                                                                 son with the DMC results of Nemec57, the same molecular ge-
+                                                                                 ometries are considered, obtained from the work of Feller59.
+                                                                                 Reference energies are taken from the review of O’Neill60. All
+                                                                                 electron,  complete basis set extrapolated CCSD(T) energies
+                                                                                 are computed in house, using the PySCF program package36.
+                                                                                    First, single-point electronic energies obtained for the par-
+                                                                                 ticipating molecules are compared in Figure 7.  On the verti-
+                                                                                 cal axis, the error of the recovered total energy is plotted, for
+                                                                                 VMC and DMC calculations utilizing SJ type trial wave func-
+                                                                                 tions, and for VMC with deep-learning ansatzes.  Looking at
+                                                                                 Figure 7, one can observe that the total energy errors of SJ-
+                                                                                 VMC ansatzes are consistently above 47 mEh (with a mean of
+                                                                                 114 mEh), while the associated DMC errors are in the range
+                                                                                 of 8 - 50 mEh (26 mEh on average).  In comparison,  deep-
+                                                                                 learning ansatzes exhibit at maximum only 11 mEh total en-
+                                                                                 ergy error, with a mean deviation of 2.6 mEh. While the main
+                                                                                 goal  of  quantum  chemistry  methods  is  to  accurately  model
+                                                                                 energy  differences,  rather  than  recover  exact  total  energies,
+                                                                                 it  is  encouraging  to  see  that  DEEPQMC  and  deep-learning
+                                                                                 ansatzes in general are very competitive in this area.
+                                                                                    The accuracy of the energy differences obtained with SJ-
+                                                                                 DMC, CCSD(T), and deep-learning QMC methods are com-
+                                                                                 pared in Figure 8.  Note that energy differences obtained with
+                                                                                 SJ-VMC are not shown in this figure, as they are an order of
+                                                                                 magnitude less accurate than the depicted approaches.  Com-
+                                                                                 paring SJ-DMC results with those obtained from DEEPQMC,
+                                                                                 one concludes that combining the VMC method with expres-
+                                                                                 sive deep-learning ansatzes greatly increases its accuracy, sur-
+                                                                                 passing SJ-DMC on eleven out of twelve reactions.  The ac-
+FIG.  6.   Validating the  DEEPQMC  implementation of various                    curacy advantage of DEEPQMC’s PauliNet2, FermiNet, and
+ansatzes by comparing their accuracy to published results ob-                    DeepErwin ansatzes is similarly clear when comparing their
+tained with their respective reference implementations. Note that                respective reaction energy mean absolute deviations (MADs)
+results obtained with the DEEPQMC or DeepErwin codebases were                    of 2.4 mEh and 2.3 mEh, and 1.5 mEh to the 7.6 mEh of SJ-
+computed using 50 000 variational optimization steps and a batch                 DMC. As a final comparison,  Figure 8 also shows the reac-
+size  of  2048,  while  the  FermiNet  reference  results  used  200  000        tion energy differences obtained from a complete basis set ex-
+training steps and 4096 samples in a batch.  Results computed with               trapolated, all-electron CCSD(T). Not surprisingly, CCSD(T)
+the  reference  implementations  are  taken  from  the  works  of  Pfau8,
+Spencer44, and Gerard11.                                                         performs outstandingly on these small, single reference sys-
+                                                                                 tems in equilibrium geometry, achieving a MAD of 1.3 mEh,
+                                                                                 and chemical accuracy (less than 1 kcal/mol or 1.6 mEh er-
+the general applicability of the presented method. The exper-                    ror)  on  ten  reactions.    In  comparison,  the  MAD  value  of
+iments are performed using DEEPQMC command line inter-                           PauliNet2, FermiNet and DeepErwin for this exemplary study
+face, which exposes all configuration options of the software                    with DEEPQMC is found to approach that of CCSD(T), and
+suite while also allowing for effortless submission of simple                    chemical accuracy is achieved on seven, seven and eight out
+calculations.  Short usage examples of the DEEPQMC com-                          of twelve reactions respectively.
+mand line interface are provided in Appendix B.
+
+                                                                                 B.    Transition metal oxides
+A.    Small molecule reactions
+                                                                                    The effects of utilizing pseudopotentials in variational opti-
+   The electronic contributions to the reaction energies of 12                   mization of deep-learning molecular wave function are evalu-
+reactions involving small inorganic molecules and hydrocar-                      ated on a series of four first-row transition metal oxides.  The
+bons are investigated. These reactions were used by Nemec57                      bond  lengths  of  the  ScO,  TiO,  VO,  and  CrO  molecules  are
+to benchmark the accuracy of Slater–Jastrow (SJ) type trial                      taken from the experimental results of Annaberdieyev et al.61.
+wave functions, constructed following Drummond et al.58 us-                      The latest ccECP pseudopotentials61 are applied to the transi-
+ing electron-electron, electron-nucleus, and electron-electron-                  tion metal atoms only, replacing neon-like cores of 10 elec-
+nucleus  terms  in  the  Jastrow  factor.    The  14  participating              trons.   Although  replacing  argon  cores  (18  electrons)  with
+                                                                                                                                                            13
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7.  Total energy deviations for small molecules of H, C, O, N, and F atoms.  The presented molecules participate in the reactions
+investigated by Nemec57.  Reference energies are taken from the review of O’Neill60, while SJ VMC and SJ DMC results are taken from the
+work of Nemec57. Results for the hydrogen molecule are omitted, as it is described nearly exactly by all depicted methods. Error bars denote
+the sampling error as estimated according to (35).
+
+
+pseudopotentials  would  result  in  even  larger  computational                  IX.    SUMMARY AND CONCLUSIONS
+savings, this is avoided as the third shell electrons are known
+to play a non-negligible role in the bond formation of tran-                         We  have  presented  the  DEEPQMC  program  package  –  a
+sition  metal  atoms62.   Apart  from  the  introduction  of  pseu-               general variational quantum Monte Carlo framework for op-
+dopotentials, the ansatz employed on small molecule reactions                     timizing  deep-learning  molecular  wave  functions.   The  im-
+(Section VIII A) is utilized here without further modifications.                  plementation focuses on modularity, facilitating rapid devel-
+   Comparing the technical details of pseudopotential calcula-                    opment  of  new  ansatzes,  and  provides  maximal  freedom  in
+tions to all-electron ones, the advantage of the former is clear.                 choosing the specifics of the variational training setup.  The
+Due to the exclusion of the fastest moving core electrons, the                    ansatz shipped with DEEPQMC attempts to unify most of the
+length  of  the  electron  position  updates  is  sixfold  increased,             currently  existing  deep-learning  molecular  wave  functions,
+and higher accuracy is achieved in a given number of train-                       while remaining easy to extend as new models emerge.   To
+ing steps, at about half of the computational cost.  Next, the                    reduce the computational complexity associated with heavy
+dissociation energies of the four transition metal oxides are                     nuclei, some popular precomputed pseudopotentials are also
+estimated.  The dissociation energy for transition metal X is                     implemented.
+defined as                                                                           Using the framework provided by DEEPQMC, the most im-
+                                                                                  portant practical aspects of variational optimization of deep-
+                                                                                  learning molecular wave functions are discussed. The impor-
+                      ∆EXOd    = EX + EO − EXO ,                      (37)        tance  of  a  proper  gradient  estimator  along  with  robust  gra-
+                                                                                  dient  clipping  is  highlighted.   For  consistent  ansatz  initial-
+                                                                                  ization, supervised pretraining to HF wave functions is sug-
+where EO = −75.0631(1)Ha is the result of an all-electron                         gested. The advantages of using the second-order KFAC opti-
+calculation  with  the  same  hyperparameters.   Figure 9  com-                   mizer are demonstrated, along with a rationalization of its ef-
+pares  the  obtained  dissociation  energies  to  experimental                    fectiveness. The theoretical convergence of the Markov Chain
+values63,  and  some  other  accurate  computational  methods                     Monte Carlo sampling error is verified, and MALA is shown
+like CCSD(T)61, FermiNet16, auxiliary field quantum Monte                         to be more effective in obtaining decorrelated samples than
+Carlo (AFQMC), semi-stochastic heat bath configuration in-                        the widely utilized Random Walk MCMC algorithm. The em-
+teraction  (SHCI),  and  density  matrix  renormalization  group                  pirical scaling of the method’s computational cost is found to
+(DMRG)64.  Apart from the TiO case, the accuracy of DEEP-                         be more favorable than the most popular post-HF approaches,
+QMC with pseudopotentials is comparable to other theoret-                         while its large prefactor is identified as an obstacle on the path
+ical  methods,  such  as  CCSD(T)  or  AFQMC.  The  fact  that                    to wider adoption.
+the  dissociation  energy  estimates  with  DEEPQMC  are  sys-                       The  black-box  application  of  the  program  package  is
+tematically lower than the experimental results, indicates that                   demonstrated in two significantly different settings. The elec-
+the single atoms are described more accurately than the oxide                     tronic  reaction  energies  of  12  small  molecule  reactions  are
+molecules. This can be counteracted by increasing the expres-                     computed  with  a  mean  absolute  deviation  of  1.5  mEh,  and
+siveness of the ansatz and investing more compute. Note that                      compared to the 1.3 mEh achieved by CCSD(T) and 7.6 mEh
+results obtained with FermiNet16 utilized a larger ansatz and                     achieved by DMC with SJ ansatzes. Using the same ansatz hy-
+trained for about ten times more training iterations than done                    perparameters, dissociation energies are computed for a series
+in this study.                                                                    of  transition  metal  monoxides,  utilizing  the  latest  ccECP61
+                                                                                                                                                                 14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                     FIG. 9. Dissociation energy of transition metal oxides calculated
+                                                                                     using different methods. DEEPQMC+ECP result was obtained us-
+                                                                                     ing 55000 training steps and 5000 evaluation steps.  The results for
+                                                                                     FermiNet+ECP are taken from Li et al.16, where they used 10 times
+                                                                                     more steps and consequently achieve higher accuracy.  Other results
+                                                                                     are from the references62,64.
+
+
+                                                                                     DATA AVAILABILITY
+
+                                                                                        The data that support the findings of this study will be made
+FIG.  8.   Reaction energy deviations for the reactions involving                    openly available upon publication of the manuscript.
+small  molecules  of  H,  C,  O,  N,  and  F  atoms.   Reference  reac-
+tion energies are computed from the electronic energies reviewed by
+O’Neill60, SJ-DMC results are obtained from Nemec57, while com-                      ACKNOWLEDGMENTS
+plete basis set extrapolated CCSD(T) values are calculated in house
+using PySCF36.  The energies for PauliNet2, FermiNet and DeepEr-
+win are obtained with the DEEPQMC program package.  The range                           We would like to thank Jannes Nys for helpful discussions
+of ±1 kcal/mol deviation (often referred to as chemical accuracy) is                 regarding  the  nuclear  cusp  correction,  and  Leon  Gerard  for
+highlighted with dashed lines.                                                       providing reference data for the ansatz comparison. The work
+                                                                                     of Z.S. and P.B.S. is funded and supported by the Berlin Math-
+                                                                                     ematics Research Center MATH+ (Projects AA2-8 and AA2-
+pseudopotential.  Improved training characteristics compared                         10).   The work of M.M. has received funding from the Eu-
+to all-electron calculations highlight the benefit of employing                      ropean Research Council under the European Union’s Hori-
+pseudopotentials.   The  accuracies  of  the  predicted  dissocia-                   zon 2020 research and innovation program (ERC CoG 772230
+tion energies are on par with or exceed those of some other                          "ScaleCell"). Computing time granted by the HLRN and pro-
+recently popularized methods such as auxiliary field quantum                         vided  on  the  supercomputer  Lise  compute  at  NHR@ZIB  is
+Monte Carlo, or density matrix renormalization group.                                gratefully acknowledged.
+   To conclude, the presented method shows great promise to                           1F. Noé, A. Tkatchenko, K.-R. Müller,  and C. Clementi, Annual review of
+become an easy-to-use, general, black-box method accurately                            physical chemistry 71, 361 (2020).
+describing the molecular electronic structure.  Especially en-                        2H. Kulik, T. Hammerschmidt, J. Schmidt, S. Botti, M. Marques, M. Boley,
+couraging is the favorable scaling of computational require-                           M. Scheffler, M. Todorovi´c, P. Rinke, C. Oses, et al., Electronic Structure
+ments with increasing system size.  It is easy to envision that                        4, 023004 (2022).
+                                                                                      3J. Kirkpatrick, B. McMorrow, D. H. P. Turban, A. L. Gaunt, J. S. Spencer,
+after further development reducing the large prefactor of the                          A. G. D. G. Matthews, A. Obika, L. Thiry, M. Fortunato, D. Pfau, L. R.
+computational costs, the DEEPQMC package will prove valu-                              Castellanos,  S.  Petersen,  A.  W.  R.  Nelson,  P.  Kohli,  P.  Mori-Sánchez,
+able to the wider quantum chemistry community.                                         D. Hassabis,  and A. J. Cohen, Science 374, 1385 (2021).
+                                                                                                                                                                                             15
+
+
+ 4J.  Hermann,  J.  Spencer,  K.  Choo,  A.  Mezzacapo,  W.  M.  C.  Foulkes,                       36Q. Sun, X. Zhang, S. Banerjee, P. Bao, M. Barbry, N. S. Blunt, N. A. Bog-
+  D. Pfau, G. Carleo,  and F. Noé, “Ab-initio quantum chemistry with neural-                          danov,  G.  H.  Booth,  J.  Chen,  Z.-H.  Cui,  J.  J.  Eriksen,  Y.  Gao,  S.  Guo,
+  network wave functions,”  (2022), arXiv:2208.12590 [physics, stat].                                 J. Hermann,  M. R. Hermes,  K. Koh,  P. Koval,  S. Lehtola,  Z. Li,  J. Liu,
+ 5G. Carleo and M. Troyer, Science 355, 602 (2017).                                                   N.  Mardirossian,  J.  D.  McClain,  M.  Motta,  B.  Mussard,  H.  Q.  Pham,
+ 6J. Han, L. Zhang,  and W. E, Journal of Computational Physics 399, 108929                           A.  Pulkin,  W.  Purwanto,  P.  J.  Robinson,  E.  Ronca,  E.  R.  Sayfutyarova,
+  (2019).                                                                                             M. Scheurer, H. F. Schurkus, J. E. T. Smith, C. Sun, S.-N. Sun, S. Upad-
+ 7J. Hermann, Z. Schätzle,   and F. Noé, Nature Chemistry 12, 891 (2020),                             hyay, L. K. Wagner, X. Wang, A. White, J. D. Whitfield, M. J. Williamson,
+  arXiv:1909.08423 [physics, stat].                                                                   S. Wouters, J. Yang, J. M. Yu, T. Zhu, T. C. Berkelbach, S. Sharma, A. Y.
+ 8D.  Pfau,  J.  S.  Spencer,  A.  G.  D.  G.  Matthews,   and  W.  M.  C.  Foulkes,                  Sokolov,  and G. K.-L. Chan, The Journal of Chemical Physics 153, 024109
+  Physical Review Research 2, 033429 (2020), publisher: American Physical                             (2020), publisher: American Institute of Physics.
+  Society.                                                                                          37T.  Kato,  Communications  on  Pure  and  Applied  Mathematics  10,  151
+ 9Z. Schätzle, J. Hermann,  and F. Noé, The Journal of Chemical Physics 154,                          (1957).
+  124108 (2021).                                                                                    38K. Inui,  Y. Kato,   and Y. Motome, Physical Review Research 3, 043126
+10J. Lin, G. Goldshlager,  and L. Lin, Journal of Computational Physics 474,                          (2021), publisher: American Physical Society.
+  111765 (2023).                                                                                    39S. Sæther, T. Kjærgaard, H. Koch,  and I.-M. Høyvik, Journal of Chemical
+11L. Gerard, M. Scherbela, P. Marquetand,  and P. Grohs, “Gold-standard so-                           Theory and Computation 13, 5282 (2017), publisher:  American Chemical
+  lutions to the Schrödinger equation using deep learning: How much physics                           Society.
+  do we need?”  (2022), arXiv:2205.09438 [physics].                                                 40X. He and K. M. J. Merz, Journal of Chemical Theory and Computation 6,
+12I.  von  Glehn,  J.  S.  Spencer,   and  D.  Pfau,  “A  Self-Attention  Ansatz  for                 405 (2010), publisher: American Chemical Society.
+  Ab-initio Quantum Chemistry,”  (2022), arXiv:2211.13672 [physics].                                41D. L. Yeager and P. Jo/rgensen, The Journal of Chemical Physics 71, 755
+13M. T. Entwistle, Z. Schätzle, P. A. Erdman, J. Hermann,  and F. Noé, Nature                         (1979), publisher: American Institute of Physics.
+  Communications 14, 274 (2023), number:  1 Publisher:  Nature Publishing                           42S.-i. Amari, in Advances in Neural Information Processing Systems, Vol. 9,
+  Group.                                                                                              edited by M. C. Mozer, M. Jordan,  and T. Petsche (MIT Press, 1996).
+14G. Pescia, J. Han, A. Lovato, J. Lu,   and G. Carleo, Physical Review Re-                         43J. Martens and R. Grosse, in Proceedings of the 32nd International Con-
+  search 4, 023138 (2022), publisher: American Physical Society.                                      ference on Machine Learning (PMLR, 2015) pp. 2408–2417, iSSN: 1938-
+15M. Wilson, S. Moroni, M. Holzmann, N. Gao, F. Wudarski, T. Vegge,  and                              7228.
+  A. Bhowmik, Physical Review B 107, 235139 (2023).                                                 44J. S. Spencer, D. Pfau, A. Botev,   and W. M. C. Foulkes, “Better, Faster
+16X. Li, C. Fan, W. Ren,  and J. Chen, Physical Review Research 4, 013021                             Fermionic Neural Networks,”  (2020), arXiv:2011.07125 [physics].
+  (2022), arXiv:2108.11661 [physics.chem-ph].                                                       45G. Pescia,  J. Nys,  J. Kim,  A. Lovato,   and G. Carleo, “Message-Passing
+17Y. Qian, W. Fu, W. Ren,   and J. Chen, The Journal of Chemical Physics                              Neural  Quantum  States  for  the  Homogeneous  Electron  Gas,”    (2023),
+  157, 164104 (2022).                                                                                 arXiv:2305.07240 [quant-ph].
+18M. Wilson,  N. Gao,  F. Wudarski,  E. Rieffel,   and N. M. Tubman, arXiv                          46A. Botev and J. Martens, “KFAC-JAX,”  (2022).
+  preprint arXiv:2103.12570  (2021).                                                                47I. Loshchilov and F. Hutter, “Decoupled Weight Decay Regularization,”
+19W. Ren,  W. Fu,  X. Wu,   and J. Chen, Nature Communications 14, 1860                               (2019), arXiv:1711.05101 [cs, math].
+  (2023).                                                                                           48Y. Nomura, A. S. Darmawan, Y. Yamaji,  and M. Imada, Physical Review
+20M. Scherbela,  R. Reisenhofer,  L. Gerard,  P. Marquetand,   and P. Grohs,                          B 96, 205152 (2017), publisher: American Physical Society.
+  “Solving the electronic Schrödinger equation for multiple nuclear geome-                          49S. Sorella, Physical Review Letters 80, 4558 (1998).
+  tries with weight-sharing deep neural networks,”  (2021), arXiv:2105.08351                        50S. Sorella, Physical Review B 64, 024512 (2001).
+  [physics].                                                                                        51J.  Martens,  The  Journal  of  Machine  Learning  Research  21,  146:5776
+21N. Gao and S. Günnemann, “Ab-Initio Potential Energy Surfaces by Pairing                            (2020).
+  GNNs with Neural Wave Functions,”  (2022), arXiv:2110.05064 [physics].                            52N. Metropolis,  A. W. Rosenbluth,  M. N. Rosenbluth,  A. H. Teller,   and
+22N. Gao and S. Günnemann, “Sampling-free Inference for Ab-Initio Poten-                              E.  Teller,  The  Journal  of  Chemical  Physics  21,  1087  (1953),  publisher:
+  tial Energy Surface Networks,”  (2023), arXiv:2205.14962 [physics].                                 American Institute of Physics.
+23M. Scherbela, L. Gerard,  and P. Grohs, “Towards a Foundation Model for                           53W. K. Hastings, Biometrika 57, 97 (1970).
+  Neural Network Wavefunctions,”  (2023), arXiv:2303.09949 [physics].                               54J. Besag, Journal of the Royal Statistical Society:  Series B (Methodologi-
+24N.  Gao  and  S.  Günnemann,  “Generalizing  Neural  Wave  Functions,”                              cal) 56, 581 (1994).
+  (2023), arXiv:2302.04168 [physics, physics:quant-ph].                                             55J. M. Flegal, M. Haran,  and G. L. Jones, Statistical Science 23, 250 (2008),
+25F. Vicentini, D. Hofmann, A. Szabó, D. Wu, C. Roth, C. Giuliani, G. Pescia,                         publisher: Institute of Mathematical Statistics.
+  J. Nys, V. Vargas-Calderón, N. Astrakhantsev,  and G. Carleo, SciPost Phys.                       56A. Sokal (Springer, 1996).
+  Codebases , 7 (2022).                                                                             57N. Nemec, M. D. Towler,  and R. J. Needs, The Journal of Chemical Physics
+26J. Hermann,  Z. Schätzle, P. B. Szabó, M. Mezera,   and DeepQMC Con-                                132, 034111 (2010), publisher: American Institute of Physics.
+  tributers, “DEEPQMC,”  (2023).                                                                    58N. D. Drummond, M. D. Towler,  and R. J. Needs, Physical Review B 70,
+27J. S. Spencer, D. Pfau,  and FermiNet Contributors, “FERMINET,”  (2020).                            235119 (2004).
+28M. Scherbela, L. Gerard,  and R. Reisenhofer, “DEEPERWIN,”  (2020).                               59D.  Feller,  K.  A.  Peterson,   and  D.  A.  Dixon,  The  Journal  of  Chemical
+29J. Bradbury, R. Frostig, P. Hawkins, M. J. Johnson, C. Leary, D. Maclaurin,                         Physics 129, 204105 (2008), publisher: American Institute of Physics.
+  G. Necula, A. Paszke, J. VanderPlas, S. Wanderman-Milne,  and Q. Zhang,                           60D. P. O’Neill and P. M. W. Gill, Molecular Physics 103, 763 (2005).
+  “JAX: composable transformations of Python+NumPy programs,”  (2018).                              61A.  Annaberdiyev,  G.  Wang,  C.  A.  Melton,  M.  C.  Bennett,  L.  Shulen-
+30G. Van Rossum and F. L. Drake, Python 3 Reference Manual (CreateSpace,                              burger,  and L. Mitas, The Journal of Chemical Physics 149, 134108 (2018),
+  Scotts Valley, CA, 2009).                                                                           arXiv:1805.06436 [cond-mat.mtrl-sci].
+31T. Hennigan, T. Cai, T. Norman,   and I. Babuschkin, “Haiku:  Sonnet for                          62M. Dolg, U. Wedig, H. Stoll,  and H. Preuss, Journal of Chemical Physics
+  JAX,”  (2020).                                                                                      86, 866 (1987).
+32W. M. C. Foulkes, L. Mitas, R. J. Needs,   and G. Rajagopal, Reviews of                           63Y. A. Aoto, A. P. de Lima Batista, A. Köhn,  and A. G. S. de Oliveira-Filho,
+  Modern Physics 73, 33 (2001).                                                                       Journal of Chemical Theory and Computation 13, 5291 (2017).
+33R. P. Feynman and M. Cohen, Physical Review 102, 1189 (1956), publisher:                          64K. T. Williams, Y. Yao, J. Li, L. Chen, H. Shi, M. Motta, C. Niu, U. Ray,
+  American Physical Society.                                                                          S. Guo, R. J. Anderson, J. Li, L. N. Tran, C.-N. Yeh, B. Mussard, S. Sharma,
+34M. Burkatzki, C. Filippi,  and M. Dolg, Journal of Chemical Physics 126,                            F. Bruneval, M. van Schilfgaarde, G. H. Booth, G. K.-L. Chan, S. Zhang,
+  234105 (2007).                                                                                      E.  Gull,  D.  Zgid,  A.  Millis,  C.  J.  Umrigar,   and  L.  K.  Wagner  (Simons
+35M. C. Bennett, C. A. Melton, A. Annaberdiyev, G. Wang, L. Shulenburger,                             Collaboration on the Many-Electron Problem), Phys. Rev. X 10, 011041
+  and L. Mitas, Journal of Chemical Physics 147, 224106 (2017).                                       (2020).
+                                                                                                                                                             16
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 10. Scaling of the compute time of the non-local part of the
+ccECP pseudopotential.  The evaluation of the second term of Eq.
+(11) on a single NVIDIA GeForce RTX 3090 GPU. An exponential
+fit gives a scaling exponent of 1.19±0.04 with the number of valence               FIG. 11. Comparing the memory requirements and run times of
+(explicitly treated) electrons.  The pseudopotential uses a Neon core              the serial and parallel Laplacian computations.  Data is obtained
+for elements up to Zn and a larger core for heavier atoms.                         by evaluating the Laplacian of an untrained DEEPQMC ansatz with
+
+                                                                                   respect to all electron coordinates. The parallel implementation com-
+Appendix A: Additional scaling experiments                                         putes all diagonal elements of the Hessian at once, while the serial
+                                                                                   version computes one entry at a time.  The number of diagonal Hes-
+                                                                                   sian entries scales linearly with the number of electrons.  Run times
+1.    Pseudopotentials                                                             measured on a single Nvidia GTX 1080 Ti GPU.
+
+   Figure 10 shows the scaling of the run time of the non-local
+pseudopotential evaluation (second term in (12)) on the third
+and fourth-row atoms.  This term dominates the total compu-
+tational overhead of using pseudopotentials overwhelmingly.                        two implementations presumably differing in how they trade
+From the 5 nested summations of (12), only the sum over the                        computational efficiency for memory requirement.
+valence electrons scales with the number of electrons, hinting
+at an approximate linear scaling with system size. Looking at
+Figure 10, the obtained empirical scaling of N1.19 is in good                         To decide between the serial and parallel approach to the
+agreement with expectations.  The sudden jump in run time                          Laplacian computation, benchmark calculations on a series of
+from 20 to 21 electrons is caused by the reduction of valence                      atoms  with  increasing  nuclear  charges  are  performed.   The
+electrons, as the utilized ccECP pseudopotentials use a larger                     obtained relative memory requirements of the parallel and se-
+core for 4p elements than for 3d ones.                                             rial  computations  are  presented  on  the  left  vertical  axis  of
+                                                                                   Figure 11.  The observed linear scaling of the relative mem-
+                                                                                   ory requirement between parallel and serial evaluations can
+2.    Memory requirement                                                           be understood by considering that the parallel implementation
+                                                                                   holds data for all 3N  backward passes in memory, while the
+   For all investigated applications, the memory requirement                       serial approach stores data for a single pass at a time.  How-
+bottleneck is presented by the computation of the Laplacian                        ever, the prefactor of the scaling curve is significantly less than
+of the wave function, ∑3Ni      ∂ 2                                                three, which indicates that JAX performs some optimizations
+                                 ∂ 2ri ψθ(r). In this step, one obtains            on the parallel code that reduce the naive 3N memory require-
+second  derivatives  of  the  wave  function  with  respect  to  the               ment multiplier.   Considering run times of the two versions
+electron coordinates.  We obtain the derivatives of the wave                       (lower panel of 11) it is found that the relative timings of the
+function by applying automatic differentiation in backward-                        serial implementation over the parallel implementation do not
+forward mode.  While the gradient ∇rψθ  is obtained in one                         scale with the system size.  In fact, the ratio of run times be-
+backward pass for all coordinates, the diagonal of the Hessian                     tween the serial and parallel implementations appears to con-
+( ∂ 2ψθ∂ 2ri  )  requires  an  additional  3N  forward  mode  differentia-         verge around 1.5. Taking the above observations into account,
+tions to compute,  one for each electron coordinate.   Due to                      the serial implementation of the Laplacian evaluation is cho-
+the flexible function transformations of JAX, both the serial                      sen, due to its favorable scaling memory requirements which
+and parallel execution of the 3N forward mode differentiation                      outweigh the slight, non-scaling run time edge of the parallel
+passes can be implemented in a few lines of code,  with the                        implementation.
+                                                                                                                                           17
+
+
+#OptimizethedefaultansatzforH2OusingdecorrelatedLangevinSamplingand
+#areducedKFACnormconstraint
+deepqmchamil/mol=H2O  task/sampler=decorr_langevin  task.opt.norm_constraint=0.0005
+
+#NowuseaFermiNetansatzalongwithitsdefaulthyperparameters
+deepqmcansatz=ferminet  task=train_ferminet  hamil/mol=H2O  hydra.run.dir=fn
+
+#Evaluatethepreviouslytrainedansatzusing10kinferencesteps
+deepqmctask=evaluate  task.restdir=fn  +task.steps=10000
+
+
+                   FIG. 12. Example usage of the DEEPQMC program package through its command line interface.
+
+
+Appendix B: Usage of  DeepQMC                                            ansatz as well as the hyperparameters of training and evalua-
+                                                                         tion. For ease of use, the package includes predefined configu-
+  In this section, we provide a few minimal examples of the              ration files, which can be augmented using the command line
+usage of the DEEPQMC command line interface.  The inter-                 or extended with custom configuration files.  For a thorough
+face is based on  HYDRA,  which provides a modular way to                tutorial and API documentation the reader is referred to the
+configure and execute complex jobs. DEEPQMC implements                   DEEPQMC documentation.  For examples of typical DEEP-
+a wide variety of configuration options for the wave function            QMC commands see Figure 12.

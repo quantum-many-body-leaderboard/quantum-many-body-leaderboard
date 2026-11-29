@@ -1,0 +1,1232 @@
+ SciPost Physics                                                                                      Submission
+
+        Critical colored-RVB states in the frustrated quantumHeisenberg model on the square lattice
+
+
+                      Didier Poilblanc1*, Matthieu Mambrini1, Sylvain Capponi1
+1 Laboratoire de Physique Th´eorique, C.N.R.S. and Universit´e de Toulouse, 31062 Toulouse,
+                                                        France
+                                         * didier.poilblanc@gmail.com
+                                                September 13, 2019
+
+Abstract
+
+We  consider  a  family  of  SU(2)-symmetric  Projected  Entangled  Paired  States
+(PEPS) on the square lattice, deﬁning colored-Resonating Valence Bond (RVB)
+states, to describe the quantum disordered phase of the J1−J2 frustrated Heisen-
+berg model.  For J2/J1∼ 0.55 we show the emergence of critical (algebraic) dimer-
+dimer correlations – typical of Rokhsar-Kivelson (RK) points of quantum dimer
+models  on  bipartite  lattices  –  while,  simultaneously,  the  spin-spin  correlation
+length remains short.  Our ﬁndings are consistent with a spin liquid or a weak
+Valence Bond Crystal in the neighborhood of an RK point.
+
+
+Contents
+
+1   Introduction:  RVB and the frustrated Heisenberg model                          2
+
+2   Numerical implementation                                                                     3
+    2.1    iPEPS method                                                                                                         3
+    2.2    Colored-RVB states                                                                                            3
+    2.3    CTMRG algorithm                                                                                     4
+    2.4    Optimization over the tensor parameters                                                 6
+
+3   Results                                                                                                             7
+    3.1    Energetics                                                                                                  7
+    3.2    Dimer-dimer correlations                                                                         7
+    3.3    Spin-spin correlations                                                                              8
+
+4   Conclusion and outlook                                                                                8
+
+A  CTMRG method                                                                                           9
+
+B  VBC order parameters computed by ED                                                 10
+
+References                                                                                                          11
+
+
+
+
+
+                                                            1
+ SciPost Physics                                                                                 Submission
+
+
+1  Introduction:  RVB and the frustrated Heisenberg model
+
+Resonant valence bond (RVB) states were ﬁrst proposed by Anderson [1] to describe a possible
+spin liquid ground state of theS = 1/2 antiferromagnetic Heisenberg model on the triangular
+lattice.  Later on,  it was also introduced as the parent Mott state of high-Tc  superconduc-
+tors [2].  Soon after, along the same spirit, the Rokhsar Kivelson (RK) wavefunction [3] was
+deﬁned as equal weight superposition of nearest neighbor (NN) dimer coverings, avoiding an
+explicit reference to the (hidden) spin degrees of freedom.  It was shown that the RK wave-
+function  is  a  critical  dimer  liquid  state  [4]  on  the  square  lattice,  in  contrast  to  the  case  of
+non-bipartite kagome and triangular lattices [5–8] on which a gapped (     Z2) dimer liquid state
+is realized instead.  Similarly,  the NN RVB state,  deﬁned as an equal weight superposition
+of (non-orthogonal) NN singlet bond (also dubbed “dimer”) coverings, was shown to be also
+critical on the square lattice [9,10] while several numerical work [11–14] have demonstrated
+that their analogs on the kagome and triangular lattices are Z2 spin liquid states.  Note that
+the  (dimer)  critical  RK  point  is  commonly  unstable  –  ie  towards  dimerized  phases  [3,15]
+or gapped dimer liquid phases [16] – upon slightly varying the model parameters.  In fact,
+generically the RK point appears to be a multi-critical point with all sorts of nearby phases
+in which the critical correlations present at the RK point could be correct over a substan-
+tial intermediate range of energy and length scales.  SU(2)-invariant spin models have also
+been engineered [17,18] to mimic quantum dimer physics on the square lattice, with (critical)
+RVB ground state and Valence Bond Crystal (VBC) phases (spontaneously breaking transla-
+tion symmetry), reﬂecting also the multi-critical nature of the RK point in SU(2)-symmetric
+systems.
+    Spin liquid behaviors are expected in two-dimensional (2D) frustrated quantum magnets
+where magnetic frustration prohibits magnetic ordering at zero temperature.  Strong magnetic
+frustration  is  realized  in  the  square  lattice J1−J2  spin-1/2  Heisenberg  model  deﬁned  by
+summing over a 2D grid of lattice points (i,j),
+
+                         H =∑           [J1(S(i,j)· S(i+1,j) + S(i,j)· S(i,j+1)) +
+                                 i,j
+                                       J2(S(i,j)· S(i+1,j+1) + S(i+1,j)· S(i,j+1))]                            (1)
+
+and  including  both  NN  and  next  nearest  neighbor  (NNN)  antiferromagnetic  couplings J1
+(set to 1) and J2,  respectively.  A paramagnetic quantum disordered (QD) region was sug-
+gested by early Lanczos Exact Diagonalizations (ED) extrapolations (including up to N = 36
+spins) in the range J2∈ [0.34, 0.68] [19], and similar results were announced later using ED
+up  to N  =  40  [20].   However,  until  now,  no  agreement  has  been  reached  between  several
+numerical approaches on the nature of the QD region – with proposals of VBC [19,21–24],
+(topological) gapped [25,26] or gapless [24,27–29] spin liquids.  Interestingly, density matrix
+renormalization group (DMRG) approaches [30] with explicit implementation of SU(2) spin
+rotation symmetry [24] suggest that the QD region splits into a (critical) spin liquid phase (for
+0.44<J2< 0.5) and a plaquette VBC phase (for 0.5<J2< 0.61).  Recently, DMRG simula-
+tions of Wang and Sandvik using level spectroscopy [31] also indicate that the QD is formed
+by a gapless spin liquid phase (for 0.46 < J2 < 0.52) and a VBC (for 0.52 < J2 < 0.62).  In
+contrast, other recent computations using U(1)-symmetric (inﬁnite size) Projected Entangled
+Pair States (PEPS) [32] suggest a columnar VBC (for 0  .53<J2 < 0.61) separated from the
+conventional N´eel phase by a deconﬁned critical point [33], in qualitative agreement with a
+
+                                                         2
+ SciPost Physics                                                                                  Submission
+
+
+previous ﬁnite size PEPS computation [34].
+    Despite  such  recent  progress,  the  exact  nature  of  the  QD  phase  remains  still  unclear.
+In  this  paper  we  aim  to  investigate  further  the  QD  phase  in  the  region  around J2  =  0.55
+introducing simple PEPS Ans¨atze which are specially designed to describe SU(2)-invariant
+states with full space group symmetry.  In Sec.2we quickly review the iPEPS method used,
+further details being provided in AppendixA. Results on variational energy and correlation
+functions are analyzed in Sec.3and complementary ED results are provided in AppendixB,
+strongly  suggesting  that  RK  physics  with  long-range  dimer  correlations  emerges.   Finally,
+further discussions and conclusions are given in the last section4.
+
+2  Numerical implementation
+
+2.1iPEPS method
+Tensor networks [35–38] have recently emerged as a state-of-the-art numerical tool to tackle
+correlated lattice models.  Among them, 2D PEPS [39,40] are variational Ans¨atze constructed
+from  local  site  tensors  carrying  the  physical  degrees  of  freedom  (of  dimension  2  for  spin- 12
+systems) and z  “virtual” bonds (z  is the lattice coordination number, z = 4 for the square
+lattice) of arbitrary dimension D  (see Appendix (A)). Interestingly,  local (gauge) or global
+(physical) symmetries can be implemented in PEPS [41–48].  In the inﬁnite-PEPS (iPEPS)
+method [49], one works directly in the thermodynamic limit by approximating the (inﬁnite)
+space around a smallM-site cluster by an eﬀective “environment” (hereM = 2×2 = 4).  One
+of the most accurate computation of the environment is based on a Tensor Renormalization
+Group (TRG) scheme involving Corner Transfer Matrices (CTM) [50–53]. Unrestricted energy
+minimization can be performed [54,55] using a simple update [56,57] or a full update [58] of the
+environment.  Recently, a new variational optimization scheme using a Conjugate Gradient
+(CG)  algorithm  has  been  tested  on  the  non-frustrated  [59,60]  and  on  the  above  spin-1/2
+J1−J2 Heisenberg model [61,62].
+
+2.2Colored-RVB states
+We wish here to reﬁne and extend the previous iPEPS study of Ref. [62] dealing with the spin-
+1/2 frustratedJ1−J2 Heisenberg model on the square lattice.  While Ref. [62] focused mainly
+onJ2 = 0.5 – pointing towards a gapless spin liquid – we focus here on slightly largerJ2∼ 0.55
+where, we shall argue, a new behavior occurs.  For this purpose, we shall consider the same
+families of translationally invariant fully symmetric PEPS involving a linear combination of
+a ﬁnite numberD of single site tensors,
+
+                                                         D∑
+                                                  a =       cαtα.                                                          (2)
+                                                        α=1
+The tensorstα, obtained from a complete classiﬁcation of symmetric site tensors on the square
+lattice [48], are fully invariant under SU(2) spin rotations and under all operations of the  C4v
+point group (90-degree rotations and reﬂections).  These local symmetry properties of the site
+tensors guarantee that the PEPS itself is a fully symmetric wavefunction under all the global
+symmetry operations leaving the Hamiltonian invariant.  The bond virtual space of dimension
+
+
+                                                          3
+ SciPost Physics                                                                                  Submission
+
+
+D = 2N + 1 is of the form
+                                                      N  timesz}|{
+                                             V  =  1
+                                                   2⊕···⊕ 12⊕ 0,                                                    (3)
+corresponding  toN  possible  “colors”  of  spin- 12  and  a  spin-0  (singlet).   In  the  following  we
+shall consider the three PEPS families associated to one, two and three colors of the spin-1/2
+degree of freedom i.e.  namely toV  =  12⊕0 (N  = 1,D = 3),V  =  12⊕ 12⊕0 (N  = 2,D = 5), and
+V  =  12⊕ 12⊕ 12⊕ 0 (N  = 3,D = 7).  Each of these PEPS family is spanned by a small number
+D of linearly independent tensors,D = 2, 10 and 30 respectively, given in Refs. [48,62].
+    It is important to notice that these three PEPS families are not separated from each other
+but rather embedded into one another.  The smallest one (spanned by 2 independent D = 3
+site  tensors)  can  be  viewed  as  a  manifold  of  generalized  RVB  states  which  include,  when
+expended in terms of valence bond (VB) conﬁgurations, singlet bonds extending beyond NN
+sites (in contrast to the original NN RVB state [1]).  Its corresponding phase diagram contains
+a RK dimer liquid phase and a (topological) spin liquid phase [63].  The  N≥ 2 PEPS family
+can be viewed asN -color (generalized) RVB states where singlet valence bonds (VB) carry
+now a color index, ranging from 1 toN , and where the VB amplitudes depend on the coloring
+pattern.  In that new language, it becomes obvious that theN  = 2 PEPS family includes two
+(disjoint) copies of the manifold of single-color RVB states.  Similarly, our largestN  = 3 PEPS
+family – deﬁning the manifold of 3-color RVB states – contains three (disjoint) sub-manifolds
+of single-color RVB states (of diﬀerent colors) and three (disjoint) sub-manifolds of 2-color
+RVB states (with diﬀerent pairs of colors).  These features are summarized in Fig.1.
+    All  site  tensors  contain  either  one  or  three  spin-0  virtual  legs  (leading  to  a  Z2  gauge
+symmetry [63] associated to the odd parity of this number of legs).  Note that, if one restricts
+to only the subset of tensors with a single spin-1/2 leg and three spin-0 legs, the corresponding
+PEPS is the usual NN RVB state (the VB amplitudes do not depend on the coloring pattern
+in that case).  Longer range singlets are created by “teleportation” [28,63] introduced by any
+of the site tensors containing three spin-1/2 (of any color) and one spin-0 on the virtual legs.
+Hence, the most general 3-color (D = 7) RVB Ansatz can be viewed as a resonant state of
+colored VB coverings of the type drawn in Fig.2.  The VB amplitude depends both on the
+VB covering and on the coloring pattern in a complex way set up by the tensor coeﬃcients
+cα entering Eq.2.
+
+2.3CTMRG algorithm
+For a given PEPS realization (i.e.  deﬁned by a particular set{cα} of coeﬃcients in Eq.2)
+the corresponding energy E [{cα}] (in the thermodynamic limit) is computed by a CTMRG
+method  which  takes  advantage  of  the  point  group  symmetry  of  the  lattice  (see  Appendix
+(A)  for  details).   Note  that,  although  the  site  tensor  is  fully  SU(2)-invariant,  the  CTMRG
+procedure of Ref. [62] (used to contract the inﬁnite tensor network outside a 2 ×2 active region)
+was  generically  converging  to  a  ﬁxed-point  environment  exhibiting  a  small  ﬁnite  staggered
+magnetization i.e.  spontaneously breaking SU(2) spin-rotation symmetry, at least forJ2 = 0.5
+which was extensively studied.  Although, this eﬀect is spurious (the data are consistent with
+a vanishing staggered magnetization in the limit of inﬁnite environment dimension, χ→∞),
+it complicates the analysis of the data.  Hence, we have improved the CTMRG procedure in
+order to keep the full SU(2) symmetry at all stage and for all χ (despite numerical rounding
+
+
+
+                                                          4
+ SciPost Physics                                                                               Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 1: N -color RVB manifolds (N  = 1, 2, 3) spanned by onsite PEPS tensors involving,
+on their four virtual bonds, one, two and three colors (here blue, red and green) of spin-1/2
+virtual degrees of freedom.  The spin-0 degrees of freedom (site physical variables) are shown
+as dashed virtual legs (grey bullets) and the number of linearly independent (point group-
+symmetric) tensors of each kind is shown in parenthesis.  All tensors contain either one or
+three spin-0 legs.  The inner ensembles correspond to three (identical) copies of the V  =  12⊕ 0
+PEPS manifold (each spanned by two site tensors).  Each of the three copies of theN  = 2
+PEPS family is spanned by 2× 2 = 4 single-color tensors and,  simultaneously,  by a set of
+six 2-color tensors.  The D = 7 3-color RVB subspace is spanned by all the 30 tensors of the
+picture.
+
+
+
+                                                        5
+ SciPost Physics                                                                              Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 2:  A typical VB covering of the 3-color RVB state whose amplitude depends  both on
+the singlet covering and on the coloring pattern.
+
+
+
+errors) so that the ﬁxed-point solution of the CTMRG indeed corresponds to a fully symmetric
+QD state.
+
+2.4Optimization over the tensor parameters
+In summary, the CTMRG algorithm enables to compute the energy density E [{cα}], in the
+thermodynamic limit, for a given choice of (i) the bond dimension D, (ii) the associatedD
+tensor coeﬃcientscα and (iii) the environment dimensionχ.  We use a brute force (Conjugate
+Gradient) optimization upon the set of coeﬃcients cα to obtain the absolute minimum of the
+variational energy at given D and χ.  This requires to numerically compute each component
+of the local gradient vector ⃗G of the energy E [{cα}] by ﬁnite diﬀerentiation,
+                                                              ]−E [{cα}]
+                                   Gβ≡ ∂E∂cβ≃ E[{cα}β          δ                                                          (4)
+
+where, in the set of parameter{cα}β, onlycβ has been incremented tocβ +δ,δ/cβ correspond-] it
+ing typically to a relative change of less than 1%.  Note that in the calculation of E[{cα}β
+is crucial to take into account the change of the environment by computing the new CTMRG
+ﬁxed point.  Interestingly, we observe that the color-exchange symmetry is broken in the op-
+timal PEPS. The optimization is performed for each choice ofN  = 1, 2, 3 and up to some
+maximum value of χ, χopt(D).
+    Thanks  to  the  reﬁnements  of  the  iPEPS  technique  mentioned  above,  we  have  obtained
+accurate results for J2∼ 0.55 detailed below.
+
+
+
+                                                       6
+ SciPost Physics                                                                                Submission
+
+
+3  Results
+
+3.1Energetics
+The variational energies (per site) at J2  = 0.55 are shown in Fig.3(a) as a function of the
+inverse of the environment dimensionχ.  Note that the local tensors are fully optimized up to
+a maximum bond dimension χopt = 12D2 = 108 for D = 3, χopt = 4D2 = 100 for D = 5 and
+χopt = 2D2 = 98 for D = 7.  Then, energies are computed for larger environment dimensions
+χ>χopt using the ﬁxed optimized tensors obtained atχ =χopt.  Linear ﬁts can be performed
+in 1/χ to provide the χ→∞ true variational energies.  Note that our energy−0.4842 for
+D  =  7  is  quite  close  to  the  value−0.4856(1)  obtained  using  ﬁnite D  =  9  PEPS  cluster
+update  [34] and ﬁnite   D = 8 PEPS Variational Monte Carlo (VMC) [64,65].  Moreover, the
+D→∞ extrapolation shown in Fig.3(b), using either a Taylor series or a power-law in 1   /D,
+gives−0.4894(5), signiﬁcantly below the DMRG [24] and the VMC [29] estimates (reported
+in Fig.3(b) for convenience).  Alternatively, a power-law extrapolation (almost linear) w.r.t.
+1/N  gives a slightly lower energy−0.4909.  This gives us some conﬁdence that the series of
+colored-RVB states, as deﬁned by the PEPS construction, provides a faithful representation
+of the low-energy physics of the J1−J2 model at frustration J2∼ 0.55.
+
+3.2Dimer-dimer correlations
+After optimizing our symmetric PEPS Ansatz w.r.t.  the coeﬃcients of the site tensor, corre-
+lation functions can be computed using arbitrarily long (let’s say horizontal) one dimensional
+strips bounded by environment tensors [62] (which depend on  χ) as depicted in Fig.7(e).  Let
+us ﬁrst deﬁne the connected dimer-dimer correlations,
+                                 Cd(r) =⟨DxDx+rex⟩−⟨Dx⟩⟨Dx+rex⟩,                                     (5)
+
+
+where x = (i,j) is some arbitrary lattice site, dimer operators Dx = Sx· Sx+ex  are oriented
+along the horizontal ex = (1, 0) direction, and the expectation values are taken in the opti-
+mized PEPS. Note that, the PEPS being invariant by lattice translation, the dimer density
+⟨Dx⟩ does not depend in fact on the position x.  Also, although we are using a strip geometry,
+
+the local tensor (and the corresponding environment tensor T ) has been optimized for the
+fully rotationally invariant (inﬁnite) lattice.
+    The dimer correlations are plotted in Fig.4(a) for    D = 7 andJ2 = 0.55 and several values
+ofχ, in semi-log scale to reveal the long-distance exponential decay.  From a linear ﬁt, one can
+extract the corresponding dimer correlation length ξd(χ).  The latter is plotted in Fig.5(a) as
+a function ofχ and, in Fig.5(b), versus    χ/D2 which seems to be the natural rescaled variable
+to compare the behaviors of the 3 diﬀerent families D = 3, 5, 7.  For all cases, we observe a
+clear linear dependence with χ,
+
+                                            ξd(χ)∼ aD χD2 +bD,                                                   (6)
+
+suggesting a divergence of the correlation length, or at least saturation to a very large value
+beyond reach.  It is interesting to notice that, once plotted in terms of the rescaled variable
+χ/D2, the slope aD of the linear increase is quite similar for D = 5 and D = 7, suggesting a
+robust feature of the correlations.  In Fig.5(c) we compare the    D = 7 correlation length at
+diﬀerent J2 values, showing a more pronounced increase at J2 = 0.55.
+
+                                                        7
+ SciPost Physics                                                                                   Submission
+
+
+    Whenever the correlation lengthξd(χ) diverges (or becomes very large), one expect to see
+power-law behaviors in the correlation functions,
+                                                  Cd(r)∼r−αd,                                                         (7)
+in the range of distance 1<r<ξd.  The exponent can be written as αd = 1 +ηd  where ηd
+deﬁned e.g.  in Ref. [66] is the anomalous dimension.  Since the correlation length remains
+moderate for D = 7, we have (i) ﬁrst extrapolated the data in the χ→∞ limit in Fig.4(b)
+(using a power-law ﬁt in 1/χ) for a few distances r and (ii) ﬁtted these extrapolated values
+to  obtain  the  exponent αd ∼  1.08  via  a  power-law  ﬁt  in  Fig.4(a).   The  smallness  of  the
+anomalous  exponent ηd≃  0.08  reveals  very  long-range  dimer  correlations  at J2  =  0.55,  in
+contrast to J2 = 0.5 studied in Ref. [62].  Interestingly, quite similar behaviors are found for
+D = 3, 5 and 7 as shown in Fig.4(c) where the dimer correlations are plotted, using a log-log
+scale, as a function of the rescaled distance ˜r =r/ξd, for the largest attainable environment
+dimension χ.  Linear ﬁts for  ˜r < 1 provide similar values for the exponent αd, between 1.15
+and 1.25, in agreement (within error bars) with the previous analysis.  It is also interesting
+to notice that these values are quite close to the value αd≃ 1.16 reported for the NN RVB
+state [9] and agree with recent DMRG simulations [24].
+
+3.3Spin-spin correlations
+Finally, we have computed the spin-spin correlations (e.g.  along the ex horizontal direction),
+                                             Cs(r) =⟨Si· Si+rex⟩,                                                   (8)
+
+using the same strip geometry of an (inﬁnite) chain of sites bounded by environment tensors
+T  on the edges (Fig.7(d)).  In the original RVB picture [1] spins are correlated only at short
+distance via NN singlet pairing.  Our results obtained for J2  = 0.55, D  = 7 and several χ
+values up to χ = 9D2 = 441 are shown in Fig.6.  Linear ﬁts of the long-distance correlations
+(plotted in log-log scales) enable to estimate accurately the spin correlation length.  The inset
+shows that the latter remains quite small, typically less than 2 lattice spacings, even for the
+largestχ at hand.  The same is also true forD = 3 andD = 5.  However, as shown in Fig.4(a),
+the spin correlations are much stronger than the dimer correlations at short distance.  This is
+consistent with the RVB picture where strong (resonating) singlet bonds are formed between
+NN sites.
+
+4  Conclusion and outlook
+
+The main ﬁndings of this iPEPS study at J2 = 0.55 and J2 = 0.575 are the following:  i) a
+simple SU(2)-symmetric PEPS based on a single site tensor provides a very good variational
+energy; ii) its dimer correlations exhibit slow algebraic decay up to long distance; iii) its spin
+correlations are short range.  Properties ii) and iii) are characteristic of RK physics found e.g.
+in the NN RVB spin liquid on any bipartite lattice.
+    The critical RK point is known to be unstable to small Hamiltonian perturbations [7,15,16]
+breaking the lattice bipartiteness.  However, investigation of classical dimer models at ﬁnite
+temperature [8] indicates that criticality and nonbipartiteness are compatible.  In fact,  our
+D  = 3 PEPS, which realizes exactly an extended RVB state with (inter-sublattice) longer-
+range  singlets,  is  known  to  possess  an  extended  RK  dimer  liquid  phase  [63].   Also,  it  is
+
+                                                          8
+ SciPost Physics                                                                                 Submission
+
+
+likely  that  regions  of  (truly  critical)  RK  phases  exist  also  within  our D  =  5  and D  =  7
+PEPS  manifolds.   Although  one  cannot  prove  that  such  a  RK  dimer  liquid  is  realized  in
+the J1−J2  spin-1/2  Heisenberg  antiferromagnet,  it  is  known  that  the  critical  RVB  state
+is  the  ground  state  of  a  family  of  SU(2)-symmetric  local  spin-1/2  models  with  frustrating
+interactions  [17,18].   In  any  case,  the  critical  dimer  correlations  could  survive  in  nearby
+phases  of  some  RK  point  over  a  substantial  intermediate  range  of  distances.   In  that  case,
+(at least) two scenario (probably beyond our current PEPS description) may apply; First, it
+may well be that the dimer correlation length saturates to a (very) large value leading to a
+(gapped) spin liquid withξd≫ξs. A second possibility is that the system would spontaneously
+break translation symmetry and develops a type of (very weak) VBC ordering (dimerization,
+plaquette formation, . . . )  as suggested by large-N theories [67], series expansions [68,69] or
+numerical work [21,22,24,31,32].  In fact, Lanczos ED of small clusters (see Appendix (B) for
+details) suggests that the tendency to realize a VBC is maximum at J2≃ 0.55, although the
+VBC order parameter should be quite small, and probably very hard to detect directly.  Note
+that a gapped spin liquid with ξd≫ξs could be alternatively seen as a melted VBC.
+
+Acknowledgments
+
+We acknowledge useful discussions with Fabien Alet and thank Juraj Hasik and Laurens Van-
+derstraeten for private communications.  D.P. also acknowledges inspiring conversations with
+Federico Becca, Paul Fendley, Zheng-Cheng Gu, Steve Kivelson, and Wen-Yuan Liu.  S. C.
+thanks Alex Wietek for making some of the ED simulations possible using MPI technique [70].
+
+Funding information    This project is supported by the TNSTRONG ANR-16-CE30-0025
+and TNTOP ANR-18-CE30-0026-01 grants awarded by the French Research Council.  This
+work was granted access to the HPC resources of CALMIP supercomputing center (under the
+allocations P1231 and P0677) and GENCI (Grant number A0050500225).
+
+A CTMRG method
+
+In this appendix, we provide a brief and self-contained description of the CMTRG method
+used to characterize the properties of the iPEPS states considered in this paper.  We focus
+on the renormalization procedure aiming at deriving converged environment tensors (corner
+and  edge  tensors)  at  the  thermodynamic  limit  that  can  be  further  used  to  compute  states
+properties  such  as  energy  or  correlation  functions.   The  discussion  is  restricted  to  the  case
+of  a  fully  symmetric  tensor  (i.e.   transforming  according  to  the A1  representation  of C4v)
+in  the  context  of  a  translationally  invariant  Ansatz  (the  same  tensor  is  used  on  every  site
+of the square lattice).  For a more general presentation, one can refer to the appendix A of
+reference [53].
+    Bilayer tensors.  In the inﬁnite-PEPS (iPEPS) method [49], one considers a PEPS Ansatz
+|Ψ⟩  directly  in  the  thermodynamic  limit.   The  PEPS  is  an  inﬁnite  two-dimensional  tensor
+network deﬁned by a single site tensor, and its normalization⟨Ψ|Ψ⟩ is then a bilayer tensor
+network which can be re-expressed as a tensor network of site rank-4 bilayer tensors (of bond
+dimension D2).  The bilayer tensor is represented in Fig. 7(a) and possesses full invariance
+
+
+                                                         9
+ SciPost Physics                                                                                Submission
+
+
+under spin rotation and point group symmetry operations.
+    Observables.   Computation  of  observables  (like  energy  or  correlations)  also  requires  the
+bilayer tensor network which is approximately contracted over the (inﬁnite) space surrounded
+a smallM-site cluster.  This approximate contraction then leads to an eﬀective “environment”
+of  this  small  region.   For  the  energy  one  needs  a M  =  2× 2  =  4  site  cluster  (ﬁtting  the
+interaction on both NN and diagonal bonds, see Fig. 7(c)) and, for the correlations at distance
+r, a one-dimensional r-site segment connecting two operators at its two ends (see Fig. 7(d)
+and (e)).
+    Renormalization  procedure.   The  computation  of  the  environment  is  based  on  a  Corner
+Transfer Matrix Renormalization Group (CTMRG) [50–53] scheme schematically represented
+in Fig.7(b).
+    The environment involves aχ×χ corner transfer matrixC and a rank-3 boundaryχ×χ×
+D2.  In practice χ =kD2 with k integer.  Before describing the several steps of the CTRMG
+algorithm let us remark that, thanks to theA1 symmetry of the site tensor, several important
+simpliﬁcations occurs in the procedure.  First of all, the four corner matrices as well as the
+four edge tensors are degenerate, so that a single (C,T ) couple is needed.  Furthermore,C is
+a real symmetric matrix.  Hence it can be reduced by diagonalization (instead of a singular
+value decomposition) and only one isometryU  has to be considered.
+
+   1.  Initialization  step.  Corner matrixC  and edge tensorT  are initialized in a similar way
+       as bilayer site tensor is constructed from the site tensor (Fig. 7(a)).  In addition to the
+       physical index, one (resp.  two) virtual bonds are contracted between the two layers.
+
+   2.  Corner  renormalization.  The new corner  ˜C  is obtained in two steps.  Starting with a
+       TCT  corner,  one  adds  a  bilayer  site  tensorA  (see  yellow  square  on  Fig.7(b)).   The
+       resulting (real) symmetric χD2×χD2 matrix is diagonalized and an χD2×χ isometry
+       U  is constructed by keeping only (at most) the χ largest weights.  Special care is taken
+       to preserve the SU(2) spin-rotation symmetry in the truncation by keeping the SU(2)
+       multiplet structure appearing in the corner matrix spectrum.
+
+   3.  Edge  Renormalization  By  adding  a  bilayer  site  tensor A  to  the  edge  tensorT   and
+       contracting with the isometryU, the renormalizedχ×χ×D2 edge tensor  ˜T  is obtained
+       (see yellow rectangle on Fig. 7(b)).
+
+    Steps  2.   and  3.   are  then  repeated  until  a  ﬁxed  point  forC  is  reached.   Note  that  the
+complexity  of  step  2.   is χ3D2 +χ3D4 +χ2D8  = k3D8 +k3D10 +k2D12∼ k2D12  for  the
+untruncated corner matrix computation and (χD2)3  = k3D12  for the diagonalization.  The
+cost of step 3.  is χ3D4 +χ3D6 +χ2D8 =k3D10 +k2D12 +k3D12∼k3D12.  As a result, the
+algorithmic complexity is D12 for large D.
+
+B VBC order parameters computed by ED
+
+In order to investigate if the ground-state is a VBC that breaks lattice symmetries, we have
+computed the dimer-dimer correlation function:
+
+                                Cijkl = 4(⟨(Si· Sj)(Sk· Sl)⟩−⟨Si· Sj⟩2)
+
+
+
+                                                        10
+ SciPost Physics                                                                                    Submission
+
+
+on various ﬁnite-size tori ofN sites. Following Ref. [22], we can then compute various structure
+factors, and in particular                                ∑
+                                          SVBC =   1Nb         ε(k,l)Cijkl
+                                                           k,l
+where the summation is over Nb  parallel bonds (kl) with respect to the reference bond (ij)
+and ε(k,l) =±1 depending on the sublattice,  see Fig.8(c).  It can be shown that    SVBC  is
+ﬁnite both for a VBC with columnar or plaquette order [22].
+    In Fig.8(a), we plot the behavior of    SVBC vs J2 for diﬀerent ﬁnite-size clusters.  In order
+to remove short distance data from this order parameter, we have also considered a slightly
+diﬀerent deﬁnition                                          ′∑
+                                          S∗VBC =   1Nb        ε(k,l)Cijkl
+                                                           k,l
+where  the  summation  does  not  include  the  nearest  six  bonds,  see  Fig.8(b,c).   Note  that,
+compared to the ground-state energy calculations, we only computed VBC order parameter
+on clusters that are compatible with plaquette or columnar order, i.e.  contain (π, 0) and (0,π)
+in their Brillouin zone.  Quite interestingly, both VBC order parameters are maximal around
+J2≃  0.55,  which  is  the  optimal  value  found  in  DMRG  [24],  and  then  have  a  sudden  drop
+beyond J2 = 0.6, which is presumably of ﬁrst-order character.
+    Finite-size  scaling  analysis  is  shown  in  Fig.9for  VBC  order  parameters  at  various    J2
+values.  Reliable extrapolation is not possible, but given the data points and their curvature
+vs 1/N, data are compatible with a vanishing VBC order parameter for J2 = 0.4, 0.5 or 0.6,
+but weak long-range VBC order could be stabilized around J2 = 0.55.
+
+References
+
+ [1]P. W. Anderson,     Resonating valence bonds:  A new kind of insulator?, Materials Research
+      Bulletin 8, 153 (1973),  doi:http://dx.doi.org/10.1016/0025-5408(73)90167-0.
+ [2]P.  W.  Anderson,       The  resonating  valence  bond  state  in  La2CuO4  and  superconductiv-
+      ity,   Science 235,  1196  (1987),   doi:10.1126/science.235.4793.1196,                                                           https://science.
+      sciencemag.org/content/235/4793/1196.full.pdf.
+ [3]D. S. Rokhsar and S. A. Kivelson,      Superconductivity  and  the  quantum  hard-core  dimer
+      gas,  Phys. Rev. Lett. 61, 2376 (1988),  doi:10.1103/PhysRevLett.61.2376.
+ [4]S. Morita, R. Kaneko and M. Imada,      Quantum spin liquid in spin 1/2 J1-J2  Heisenberg
+      model  on  square  lattice:   Many-variable  Variational  Monte  Carlo  study  combined  with
+      quantum-number projections, Journal of the Physical Society of Japan 84, 024720 (2015),
+      doi:10.7566/JPSJ.84.024720,                                                http://dx.doi.org/10.7566/JPSJ.84.024720.
+ [5]R.   Moessner   and   S.   L.   Sondhi,            Resonating   valence   bond   phase   in   the   tri-
+      angular   lattice   quantum   dimer   model,        Phys.   Rev.   Lett.   86,    1881   (2001),
+      doi:10.1103/PhysRevLett.86.1881.
+ [6]G.  Misguich,  D.  Serban  and  V.  Pasquier,       Quantum  dimer  model  on  the  kagome  lat-
+      tice:  Solvable  dimer-liquid  and  ising  gauge  theory,  Phys. Rev. Lett. 89, 137202 (2002),
+      doi:10.1103/PhysRevLett.89.137202.
+
+                                                          11
+ SciPost Physics                                                                                       Submission
+
+
+ [7]P.  Fendley,  R.  Moessner  and  S.  L.  Sondhi,       Classical  dimers  on  the  triangular  lattice,
+      Phys. Rev. B 66, 214513 (2002),  doi:10.1103/PhysRevB.66.214513.
+
+ [8]F. Trousselet, P. Pujol, F. Alet and D. Poilblanc,      Criticality of a classical dimer model on
+      the triangular lattice, Phys. Rev. E 76, 041125 (2007), doi:10.1103/PhysRevE.76.041125.
+
+ [9]A.   F.   Albuquerque   and   F.   Alet,           Critical   correlations   for   short-range   valence-
+      bond   wave   functions   on   the   square   lattice,      Phys.   Rev.   B  82,   180408   (2010),
+      doi:10.1103/PhysRevB.82.180408.
+[10]Y.   Tang,   A.   W.   Sandvik   and   C.   L.   Henley,             Properties   of   resonating-valence-
+      bond   spin   liquids   and   critical   dimer   models,      Phys.  Rev.  B  84,   174427  (2011),
+      doi:10.1103/PhysRevB.84.174427.
+
+[11]N.   Schuch,   D.   Poilblanc,   J.   I.   Cirac   and   D.   P´erez-Garc´ıa,              Resonating   va-
+      lence   bond   states   in   the   PEPS   formalism,      Phys.   Rev.   B  86,   115108   (2012),
+      doi:10.1103/PhysRevB.86.115108.
+
+[12]D. Poilblanc, N. Schuch, D. P´erez-Garc´ıa and J. I. Cirac,        Topological and entanglement
+      properties  of  resonating  valence  bond  wave  functions,  Phys. Rev. B 86, 014404 (2012),
+      doi:10.1103/PhysRevB.86.014404.
+
+[13]J. Wildeboer and A. Seidel,        Correlation functions in su(2)-invariant resonating-valence-
+      bond  spin  liquids  on  nonbipartite  lattices,     Phys.  Rev.  Lett.  109,   147208  (2012),
+      doi:10.1103/PhysRevLett.109.147208.
+
+[14]F.  Yang  and  H.  Yao,          Frustrated  resonating  valence  bond  states  in  two  dimensions:
+      Classiﬁcation  and  short-range  correlations,     Phys.  Rev.  Lett.  109,  147209  (2012),
+      doi:10.1103/PhysRevLett.109.147209.
+
+[15]E.  Fradkin,  D.  A.  Huse,  R.  Moessner,  V.  Oganesyan  and  S.  L.  Sondhi,           Bipartite
+      rokhsar–kivelson  points  and  cantor  deconﬁnement,   Phys.  Rev.  B  69,  224415  (2004),
+      doi:10.1103/PhysRevB.69.224415.
+
+[16]H.  Yao  and  S.  A.  Kivelson,          Exact  spin  liquid  ground  states  of  the  quantum  dimer
+      model  on  the  square  and  honeycomb  lattices,    Phys.  Rev.  Lett.  108,  247206  (2012),
+      doi:10.1103/PhysRevLett.108.247206.
+
+[17]J. Cano and P. Fendley,        Spin  hamiltonians  with  resonating-valence-bond  ground  states,
+      Phys. Rev. Lett. 105, 067205 (2010),  doi:10.1103/PhysRevLett.105.067205.
+
+[18]M.  Mambrini,  S.  Capponi  and  F.  Alet,          Engineering  SU(2)  invariant  spin  models  to
+      mimic  quantum  dimer  physics  on  the  square  lattice,   Phys. Rev. B 92,  134413 (2015),
+      doi:10.1103/PhysRevB.92.134413.
+
+[19]H.  J.  Schulz,  T.  A.  L.  Ziman  and  D.  Poilblanc,          Magnetic  order  and  disorder  in  the
+      frustrated quantum Heisenberg antiferromagnet in two dimensions,  J. Phys. I France 6,
+      675 (1996),  doi:10.1051/jp1:1996236.
+[20]J. Richter and J. Schulenburg,         The  spin-1/2 J1–J2  Heisenberg  antiferromagnet  on  the
+      square lattice:Exact diagonalization for N = 40 spins, Eur. Phys. J. B 73(1), 117 (2010),
+      doi:10.1140/epjb/e2009-00400-4.
+
+                                                            12
+ SciPost Physics                                                                                   Submission
+
+
+[21]D.  Poilblanc,  E.  Gagliano,  S.  Bacci  and  E.  Dagotto,           Static  and  dynamical  corre-
+      lations  in  a  spin-1/2  frustrated  antiferromagnet,    Phys.  Rev.  B  43,  10970  (1991),
+      doi:10.1103/PhysRevB.43.10970.
+
+[22]M. Mambrini, A. L¨auchli, D. Poilblanc and F. Mila,         Plaquette  valence-bond  crystal  in
+      the  frustrated  Heisenberg  quantum  antiferromagnet  on  the  square  lattice,  Phys. Rev. B
+      74, 144422 (2006),  doi:10.1103/PhysRevB.74.144422.
+
+[23]L. Capriotti and S. Sorella,        Spontaneous plaquette dimerization in the J1−J2  heisenberg
+      model,  Phys. Rev. Lett. 84, 3173 (2000),  doi:10.1103/PhysRevLett.84.3173.
+
+[24]S.-S. Gong, W. Zhu, D. N. Sheng, O. I. Motrunich and M. P. A. Fisher,        Plaquette ordered
+      phase and quantum phase diagram in the spin- 12 J1−J2  square Heisenberg model,  Phys.
+      Rev. Lett. 113, 027201 (2014),  doi:10.1103/PhysRevLett.113.027201.
+
+[25]H.-C. Jiang, H. Yao and L. Balents,        Spin liquid ground state of the spin- 12  square J1-J2
+      Heisenberg model,  Phys. Rev. B 86, 024424 (2012),  doi:10.1103/PhysRevB.86.024424.
+
+[26]F. Mezzacapo,        Ground-state phase diagram of the quantum J1−J2  model on the square
+      lattice,  Phys. Rev. B 86, 045115 (2012),  doi:10.1103/PhysRevB.86.045115.
+
+[27]L.  Capriotti,  F.  Becca,  A.  Parola  and  S.  Sorella,           Resonating  valence  bond  wave
+      functions  for  strongly  frustrated  spin  systems,    Phys.  Rev.  Lett.  87,  097201  (2001),
+      doi:10.1103/PhysRevLett.87.097201.
+
+[28]L. Wang, D. Poilblanc, Z.-C. Gu, X.-G. Wen and F. Verstraete,        Constructing a gapless
+      spin-liquid  state  for  the  spin-1/2 J1−J2  Heisenberg  model  on  a  square  lattice,   Phys.
+      Rev. Lett. 111, 037202 (2013),  doi:10.1103/PhysRevLett.111.037202.
+
+[29]W.-J.  Hu,  F.  Becca,  A.  Parola  and  S.  Sorella,           Direct  evidence  for  a  gapless Z2
+      spin  liquid  by  frustrating  N´eel  antiferromagnetism,   Phys.  Rev.  B 88,  060402  (2013),
+      doi:10.1103/PhysRevB.88.060402.
+
+[30]S.  R.  White,         Density  matrix  formulation  for  quantum  renormalization  groups,   Phys.
+      Rev. Lett. 69, 2863 (1992).
+
+[31]L. Wang and A. W. Sandvik,       Critical level crossings and gapless spin liquid in the square-
+      lattice spin-1/2J1−J2 Heisenberg antiferromagnet, Phys. Rev. Lett. 121, 107202 (2018),
+      doi:10.1103/PhysRevLett.121.107202.
+
+[32]R. Haghshenas and D. N. Sheng,   u(1)-symmetric inﬁnite projected entangled-pair states
+      study of the spin-1/2 square J1−J2  Heisenberg model,  Phys. Rev. B 97, 174408 (2018),
+      doi:10.1103/PhysRevB.97.174408.
+
+[33]T.  Senthil,  A.  Vishwanath,  L.  Balents,  S.  Sachdev  and  M.  P.  A.  Fisher,          Deconﬁned
+      quantum critical points,  Science 303(5663), 1490 (2004),  doi:10.1126/science.1091806.
+
+[34]L. Wang, Z.-C. Gu, F. Verstraete and X.-G. Wen,        Tensor-product state approach to spin-
+      1
+      2  square J1−J2  antiferromagnetic  Heisenberg  model:  Evidence  for  deconﬁned  quantum
+      criticality,  Phys. Rev. B 94, 075143 (2016),  doi:10.1103/PhysRevB.94.075143.
+
+
+
+                                                          13
+ SciPost Physics                                                                                     Submission
+
+
+[35]J. I. Cirac and F. Verstraete,        Renormalization and tensor product states in spin chains
+      and lattices, Journal of Physics A: Mathematical and Theoretical 42(50), 504004 (2009),
+      doi:10.1088/1751-8113/42/50/504004,                                                                0910.1130.
+
+[36]J. I. Cirac,        Entanglement  in  many-body  quantum  systems,  In Many-Body  Physics  with
+      ultracold atoms. Les Houches school (2010).
+
+[37]N.  Schuch,          Condensed  matter  applications  of  entanglement  theory,   In  Quantum  In-
+      formation  Processing:   Lecture  Notes,  Schriften  des  Forschungszentrums  J¨ulich.  Reihe
+      Schl¨usseltechnologien / Key Technologies, p. 29. 44th IFF Spring School, David P. Di-
+      Vincenzo, Forschungszentrum J¨ulich (2013).
+
+[38]R. Or´us,        Advances on tensor network theory:  symmetries, fermions, entanglement, and
+      holography,  Eur. Phys. J. B 87, 1 (2014),  doi:10.1140/epjb/e2014-50502-9.
+
+[39]D.  P´erez-Garc´ıa,  F.  Verstraete,  J.  I.  Cirac  and  M.  M.  Wolf,         PEPS  as  unique  ground
+      states of local Hamiltonians,  Quant. Inf. Comp. 8, 0650 (2008),  0707.2260.
+
+[40]R. Or´us,       A practical introduction to tensor networks:  Matrix product states and projected
+      entangled pair states,  Annals of Physics 349, 117 (2014),  doi:10.1016/j.aop.2014.06.013.
+[41]D. P´erez-Garc´ıa, M. Sanz, C. E. Gonz´alez-Guill´en, M. M. Wolf and J. I. Cirac,        Charac-
+      terizing  symmetries  in  a  projected  entangled  pair  state,  New Journal of Physics 12(2),
+      025010 (2010),  doi:10.1088/1367-2630/12/2/025010.
+[42]N.  Schuch,  J.  I.  Cirac  and  D.  P´erez-Garc´ıa,         PEPS  as  ground  states:  Degeneracy  and
+      topology,  Annals of Physics 325(10), 2153 (2010),  doi:10.1016/j.aop.2010.05.008.
+
+[43]S. Singh, R. N. C. Pfeifer and G. Vidal,       Tensor network decompositions in the presence of
+      a global symmetry,  Phys. Rev. A 82, 050301 (2010),  doi:10.1103/PhysRevA.82.050301.
+
+[44]S. Singh and G. Vidal,        Tensor network states and algorithms in the presence of a global
+      SU(2) symmetry,  Phys. Rev. B 86, 195114 (2012),  doi:10.1103/PhysRevB.86.195114.
+
+[45]A.    Weichselbaum,                Non-abelian    symmetries    in    tensor    networks:       A    quan-
+      tum    symmetry    space    approach,           Annals    of    Physics    327,     2972    (2012),
+      doi:http://dx.doi.org/10.1016/j.aop.2012.07.009.
+[46]S. Jiang and Y. Ran,        Symmetric tensor networks and practical simulation algorithms to
+      sharply identify classes of quantum phases distinguishable by short-range physics,  Phys.
+      Rev. B 92, 104414 (2015),  doi:10.1103/PhysRevB.92.104414.
+
+[47]J.  Haegeman,  K.  Van  Acoleyen,  N.  Schuch,  J.  I.  Cirac  and  F.  Verstraete,          Gauging
+      quantum states:  From global to local symmetries in many-body systems,  Phys. Rev. X 5,
+      011024 (2015),  doi:10.1103/PhysRevX.5.011024.
+[48]M. Mambrini, R. Or´us and D. Poilblanc,        Systematic construction of spin liquids on the
+      square  lattice  from  tensor  networks  with  SU(2)  symmetry,   Phys.  Rev.  B 94,  205124
+      (2016),  doi:10.1103/PhysRevB.94.205124.
+[49]J.  Jordan,  R.  Or´us,  G.  Vidal,  F.  Verstraete  and  J.  I.  Cirac,          Classical  simulation  of
+      inﬁnite-size  quantum  lattice  systems  in  two  spatial  dimensions,  Phys. Rev. Lett. 101,
+      250602 (2008),  doi:10.1103/PhysRevLett.101.250602.
+
+                                                           14
+ SciPost Physics                                                                                      Submission
+
+
+[50]T.  Nishino  and  K.  Okunishi,          Corner  transfer  matrix  renormalization  group  method,
+      Journal of the Physical Society of Japan 65, 891 (1996), doi:10.1143/JPSJ.65.891,                                     http:
+      //dx.doi.org/10.1143/JPSJ.65.891.
+
+[51]T.  Nishino,  Y.  Hieida,  K.  Okunishi,  N.  Maeshima,  Y.  Akutsu  and  A.  Gendiar,         Two-
+      dimensional tensor product variational formulation, Progress of Theoretical Physics 105,
+      409 (2001),  doi:10.1143/PTP.105.409.
+
+[52]R. Or´us and G. Vidal,         Simulation  of  two-dimensional  quantum  systems  on  an  inﬁnite
+      lattice revisited:  Corner transfer matrix for tensor contraction, Phys. Rev. B 80, 094403
+      (2009),  doi:10.1103/PhysRevB.80.094403.
+
+[53]R.  Or´us,            Exploring   corner   transfer   matrices   and   corner   tensors   for   the   classi-
+      cal  simulation  of  quantum  lattice  systems,    Physical  Review  B  85,  205117  (2012),
+      doi:10.1103/PhysRevB.85.205117.
+
+[54]G. Vidal,        Classical simulation of inﬁnite-size quantum lattice systems in one spatial di-
+      mension,  Physical Review Letters 98(7), 5 (2007),  doi:10.1103/PhysRevLett.98.070201.
+
+[55]R. Or´us and G. Vidal,        Inﬁnite time-evolving block decimation algorithm beyond unitary
+      evolution,  Phys. Rev. B 78, 155117 (2008),  doi:10.1103/PhysRevB.78.155117.
+
+[56]G. Vidal,         Eﬃcient  Classical  Simulation  of  Slightly  Entangled  Quantum  Computations,
+      Physical Review Letters 91(14), 4 (2003), doi:10.1103/PhysRevLett.91.147902,                                          0301063.
+
+[57]H. C. Jiang, Z. Y. Weng and T. Xiang,        Accurate determination of tensor network state
+      of  quantum  lattice  models  in  two  dimensions,   Phys.  Rev.  Lett.  101,  090603  (2008),
+      doi:10.1103/PhysRevLett.101.090603.
+
+[58]H.  N.  Phien,  J.  A.  Bengua,  H.  D.  Tuan,  P.  Corboz  and  R.  Or´us,          Inﬁnite  projected
+      entangled pair states algorithm improved:  Fast full update and gauge ﬁxing,  Phys. Rev.
+      B 92, 035142 (2015),  doi:10.1103/PhysRevB.92.035142.
+
+[59]P. Corboz,        Variational  optimization  with  inﬁnite  projected  entangled-pair  states,  Phys.
+      Rev. B 94, 035133 (2016),  doi:10.1103/PhysRevB.94.035133.
+
+[60]L.  Vanderstraeten,  J.  Haegeman,  P.  Corboz  and  F.  Verstraete,         Gradient  methods  for
+      variational  optimization  of  projected  entangled-pair  states,   Phys.  Rev.  B  94,  155123
+      (2016),  doi:10.1103/PhysRevB.94.155123.
+
+[61]W.-Y.  Liu,   S.-J.  Dong,   Y.-J.  Han,   G.-C.  Guo  and  L.  He,            Gradient   optimiza-
+      tion   of   ﬁnite   projected   entangled   pair   states,     Phys.  Rev.  B  95,   195154  (2017),
+      doi:10.1103/PhysRevB.95.195154.
+
+[62]D. Poilblanc and M. Mambrini,        Quantum critical phase with inﬁnite projected entangled
+      paired states,  Phys. Rev. B 96, 014414 (2017),  doi:10.1103/PhysRevB.96.014414.
+
+[63]J.-Y. Chen and D. Poilblanc,        Topological z2  resonating-valence-bond  spin  liquid  on  the
+      square lattice,  Phys. Rev. B 97, 161107 (2018),  doi:10.1103/PhysRevB.97.161107.
+
+[64]W.-Y. Liu and Z.-C. Gu,        Private communication  .
+
+
+                                                           15
+ SciPost Physics                                                                                    Submission
+
+
+[65]W.-Y. Liu, Y.-Z. Huang, S.-S. Gong and Z.-C. Gu,       Accurate simulation for ﬁnite projected
+      entangled pair states in two dimensions  http://arxiv.org/abs/1908.09359.
+
+[66]J. Lou, A. W. Sandvik and N. Kawashima,        Antiferromagnetic to valence-bond-solid tran-
+      sitions in two-dimensional SU(N) Heisenberg  models with multispin interactions,  Phys.
+      Rev. B 80, 180414 (2009),  doi:10.1103/PhysRevB.80.180414.
+
+[67]N.   Read   and   S.   Sachdev,               Valence-bond   and   spin-Peierls   ground   states   of
+      low-dimensional   quantum   antiferromagnets,      Phys.   Rev.   Lett.  62,   1694   (1989),
+      doi:10.1103/PhysRevLett.62.1694.
+
+[68]R.  R.  P.  Singh,   Z.  Weihong,   C.  J.  Hamer  and  J.  Oitmaa,            Dimer   order   with
+      striped  correlations  in  the J1−J2  Heisenberg  model,    Phys.  Rev.  B  60,  7278  (1999),
+      doi:10.1103/PhysRevB.60.7278.
+
+[69]V. N. Kotov, J. Oitmaa, O. Sushkov and Z. Weihong,       Spontaneous dimer order, excitation
+      spectrum  and  quantum-phase  transitions  in  the J1−J2  Heisenberg  model,  Philosophical
+      Magazine B 80,  1483 (2000),  doi:10.1080/13642810008208579,                                                        https://doi.org/10.
+      1080/13642810008208579.
+
+[70]A. Wietek and A. M. L¨auchli,        Sublattice coding algorithm and distributed memory par-
+      allelization  for  large-scale  exact  diagonalizations  of  quantum  many-body  systems,  Phys.
+      Rev. E 98, 033309 (2018),  doi:10.1103/PhysRevE.98.033309.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                          16
+ SciPost Physics                                                                                  Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 3: (a) Variational iPEPS energies plotted vsD2/χ forV  =  12⊕0 (D = 3),V  =  12⊕ 12⊕0
+(D = 5) andV  =  12⊕ 12⊕ 12⊕ 0 (D = 7).  Dashed lines are linear ﬁts.  (b)χ→∞ extrapolated
+iPEPS  energy  plotted  vs  1/D.   Polynomial  and  power-law  ﬁts  give  very  similar D →∞
+extrapolations.   The  same  data  are  also  plotted  vs    1N  (× 13)  using  smaller  blue  dots.   An
+(almost linear) power-law extrapolation w.r.t.  1/N  gives a slightly lower energy.  Comparison
+with  ﬁnite  size  Lanczos  ED  of  N-site  square-shaped  tori  (plotted  vs  1/N)  in  (a)  and  with
+DMRG [24] and VMC extrapolations [29] in (b) are shown.  Note that error bars are included
+in the 50-site ED energy data obtained by Lanczos step extrapolation after 30 steps.
+
+
+
+
+
+
+
+
+
+
+                                                         17
+ SciPost Physics                                                                               Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 4:    (a) Dimer-dimer correlations vs distance (in semi-log scale) for J2 = 0.55, D = 7
+and several environment dimension χ.  Spin-spin correlations at the largest χ value are also
+shown for comparison.  (b) χ→∞ extrapolation of the correlations at ﬁxed distances using
+power-law ﬁts in 1/χ.  The extrapolated values are reported in (a) as black bullets ﬁtted as a
+power law (dashed line).  (c) Dimer-dimer correlations plotted in log-log scale as a function of
+the renormalized distancer/ξd(χ).  For the values ofχ used here, the dimer correlation length
+was found to beξd≃ 61.5, 16.4 and 9.65, forD = 3, 5 and 7 respectively.  From the linear ﬁts
+one obtains the exponent αd of the power laws.
+                                                       18
+ SciPost Physics                                                                            Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 5:  Dimer correlation lengthξd atJ2 = 0.55 plotted vs environment dimensionχ (a) or
+vsχ/D2 (b), forD = 3,D = 5 andD = 7.  TheD = 3 data are multiplied by a factor 1/2 to
+ﬁt the vertical scale.  (c) Comparison of ξd vs χ/D2 for diﬀerent J2 values and ﬁxed D = 7.
+Data for J2 = 0.5 are taken from Ref. [62].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                      19
+ SciPost Physics                                                                                Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 6:   (a) Spin-spin correlations vs distance (on a log-log scale) for J2 = 0.55,D = 7 and
+several values of the environment dimension.  Inset:  spin-spin correlation length vs χ.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                        20
+ SciPost Physics                                                                                   Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 7:   (a) The bilayer site tensorA is obtained by contracting the physical indices (red
+line)  of  the  site  tensor a  and  its  conjugate a∗  (note  that  in  our  case a  is  real).   (b)  The
+two steps CTMRG procedure involving corner and edge tensors.  The 2D lattice is contracted
+starting from its corners (the four corners are identical).  The insertion of a site (i) is absorbed
+by inserting approximate isometriesU.  The latter are used, in a second step, to absorb the
+insertion of a site on the edge tensor (ii) (see text for details).(c-e) Geometric setup used to
+compute energy (c), spin-spin correlation functions (d) and dimer-dimer correlation functions
+(e).
+
+
+
+
+
+
+
+
+                                                         21
+ SciPost Physics                                                                          Submission
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 8:  (a) VBC order parameterSVBC vsJ2 computed on square-shaped√N×√N tori of
+N  sites.  (b) Same data for the modiﬁed VBC order parameter (see text).  (c) Sign structure
+ε(k,l) of the VBC order parameter (see text).  In the modiﬁed VBC order parameter S∗VBC,
+the dashed bonds are excluded in the summation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 9:   (a) Scaling of the VBC order parameter square SVBC vs 1/N.  (b) Same data for
+the modiﬁed VBC order parameter S∗VBC (see text).
+
+
+
+
+
+                                                    22

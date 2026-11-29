@@ -1,0 +1,714 @@
+Variational  Monte  Carlo study  of  chiral  spin  liquid  in the  extended  Heisenberg  model
+                                                        on the  Kagome  lattice
+
+                Wen-Jun  Hu,1  Wei  Zhu,1  Yi  Zhang,2  Shoushu  Gong,1  Federico  Becca,3  and  D.  N.  Sheng1
+           1  Department  of  Physics  and  Astronomy,  California  State  University,  Northridge,  California  91330,  USA
+                          2  Department  of  Physics,  Stanford  University,  Stanford,  California  94305,  USA
+                        3  Democritos  National  Simulation  Center,  Istituto  Oﬃcina  dei  Materiali  del  CNR,
+                and  SISSA-International  School  for  Advanced  Studies,  Via  Bonomea  265,  I-34136  Trieste,  Italy
+
+                   We  investigate  the  extended  Heisenberg  model  on  the  Kagome  lattice  by  using  Gutzwiller  pro-
+                jected fermionic states and the variational Monte Carlo technique.  In particular, when both second-
+                and third-neighbor super-exchanges are considered, we ﬁnd that a gapped spin liquid described by
+                non-trivial  magnetic  ﬂuxes  and  long-range  chiral-chiral  correlations  is  energetically  favored  com-
+                pared  to  the  gapless  U(1)  Dirac  state.   Furthermore,  the  topological  Chern  number,  obtained  by
+                integrating  the  Berry  curvature,  and  the  degeneracy  of  the  ground  state,  by  constructing  linearly
+                independent  states,  lead  us  to  identify  this  ﬂux  state  as  the  chiral  spin  liquid  with  C  = 1/2  frac-
+                tionalized Chern number.
+
+                PACS numbers:  75.10.Jm, 75.10.Kt, 75.40.Mg, 75.50.Ee
+
+  Introduction  –  Quantum  spin  liquids  (QSL)  are  ex-                    tionalized quasi-particles.2,31–34        Recently, Zhang et  al.35
+otic  phases  of  strongly  correlated  spin  systems,  which                 revealed the semionic statistics of quasi-particles for the
+do  not  possess  any  local  order  even  at  zero  tempera-                 CSL state on a square lattice using the Gutzwiller projec-
+ture1  but develop topological order due to the long-range                    tive  fermionic representation with  the π-ﬂux  phase.24,36
+entanglement  in  the  system.2          Various  QSL  have  been             Motivated  by  the  discovery  of  the  CSL  in  extended
+suggested  as  the  ground  state  of  some  frustrated  mag-                 Kagome systems,20,21         recent variational studies based on
+netic systems,1     and have been searched for many years in                  the Gutzwiller projected parton wave function found that
+both experimental and theoretical studies.  The Kagome                        the third-neighbor coupling could stabilize the CSL in the
+antiferromagnet  is  the  most  promising  system  for  host-                 Heisenberg  model  on  the  Kagome  lattice.15              This  ﬁnd-
+ing QSL.3–22     In the corresponding Heisenberg model on                     ing stimulates a deeper study and characterization (e.g.,
+the Kagome lattice with nearest-neighbor interactions, a                      topological properties) of variational wave functions.  In
+time-reversal symmetric QSL has been discovered by dif-                       particular, it is interesting to compare the topological na-
+ferent advanced numerical methods, with gapped16–19                   or      ture of such a CSL in the variational approach with the
+gapless excitations.13,14                                                     DMRG results.20,21,37
+  A  sub-class  of  QSL,  which  breaks  time-reversal  sym-                     In this paper, we consider both theJ1−J2−J3 Heisen-
+metry, is called chiral spin liquid (CSL).23–26            By doping          berg model:
+the CSL, the condensation of the anyonic quasi-particles                                  ∑                  ∑                     ∑
+might  realize  exotic  superconductivity.24,27,28           The  sim-         H =J1           ⃗Si ·⃗Sj +J2        ⃗Si ·⃗Sj +J3           ⃗Si ·⃗Sj,  (1)
+plest CSL is given by the Kalmeyer-Laughlin state, which                                  ⟨ij⟩               ⟨⟨ij⟩⟩              ⟨⟨⟨ij⟩⟩⟩
+was  proposed  as  the ν  =  1/2  fractional  quantum  Hall
+state in frustrated magnetic systems.23            However, the re-           and the J1−Jχ  model (with explicit chiral interactions):
+alization of CSL by a spontaneous time-reversal symme-                                            ∑                    ∑
+try breaking in realistic frustrated magnetic systems was                              Hχ =J1          ⃗Si ·⃗Sj +Jχ          ⃗Si · (⃗Sj ×⃗Sk),       (2)
+elusive  in  past.29,30    Recently,  the  state-of-art  density-
+                                                                                                  ⟨ij⟩                △/▽
+matrix  renormalization  group  (DMRG)  has  been  im-
+plemented  to  study  diﬀerent  spin-1/2  antiferromagnets                    on the Kagome lattice.  In theJ1−J2−J3 model, the sys-
+on  Kagome  lattice  with  the  spin  couplings  up  to  the                  tem  has  the  ﬁrst-  (J1),  second- (J2)  and third-neighbor
+third  neighbors.20,21     A  CSL  has  been  suggested  as  the              (J3) couplings (the latter ones, only inside each hexagon);
+ν  =  1/2  Laughlin  state  in  these  systems,  based  upon                  while in the J1−Jχ  model, it has the chiral couplings in
+the calculation of the fractionally quantized Chern num-                      each up (△) and down (▽) triangles, and the sites i, j,
+ber C  =  1/220     and  chiral  edge  spectrum.21        Meanwhile,          and k follow the clockwise order in the triangles.  In the
+the same CSL has been also obtained in the Heisenberg                         following, we will take J1 = 1 as the unit of energies.
+model with explicit time-reversal symmetry breaking chi-                         Variational  wave  functions  are  constructed  by  pro-
+ral interactions on the Kagome lattice.22                                     jecting mean-ﬁeld states in the fermionic representation.
+  In theoretical studies, Wen et al.24           described the CSL            Through  careful  optimization  of  the  variational  param-
+states through the ﬂuxes of an underlying gauge ﬁeld the-                     eters  and simulations  on large clusters,  we  compare the
+ory within the fermionic representation, which had shed                       energies of the U(1) Dirac spin liquid (DSL) and CSL. For
+light  on  the  understanding  of  the  topological  order  of                theJ1−J2−J3 model, the CSL overcomes the DSL when
+the CSL, including the topological degeneracy and frac-                       J3  is  slightly  larger than J2.  We  would  like  to  mention
+                                                                                                                                                                                                                              2
+
+that,  with  even larger values  of J3,  DMRG  calculations                                                         where c†i,σ  (ci,σ)  creates  (destroys) an  electron  on  site i
+suggested that the CSL has a transition to another spin                                                             with spinσ.  Diﬀerent spin-liquid phases can be described
+ordered  phase,37                 but  this  issue  is  not  addressed  in  the                                     by the diﬀerent patterns oftij on the bonds of the lattice.
+present  paper.   For  the J1−Jχ  model,  a  consistent  en-                                                        Here, we consider the hoppings for nearest-neighbor (NN)
+ergy  gain  is  obtained  for  the  CSL  state  at Jχ  =  0.15.                                                     and next-nearest neighbor (NNN) bonds, indicated byt1
+The chiral-chiral correlation functions show a long-range                                                           and t2, respectively.  Since we are interested in CSL, we
+chiral order, consistent with DMRG results.  Most impor-                                                            allow  for  both  real  and  imaginary  parts  in  the  hopping
+tantly, the calculation of the topological Chern number26                                                           i.e., tij  = |tij|eiφij .  In Fig.                  1, we show the Ansatz of our
+allows  us  to  conclude  that  the  CSL  in  both  models  is                                                      variational wave function;  since t∗ij  = tji  an  orientation
+equivalent to the ν  = 1/2 Laughlin state, as established                                                           of  the  bond  is  needed:  for  the  hopping  from i  to j, tij
+in DMRG calculations.20,21                          Finally, we show that also the                                  (t∗ij) is taken in (opposite to) the direction of the arrow.
+ground-state degeneracy, obtained by considering diﬀer-                                                                 Here,  we choose the  case where the up  and down tri-
+ent boundary conditions in the mean-ﬁeld Hamiltonian,                                                               angles  have  the  same  ﬂuxes  (i.e., θ1  =  3φ1),  and  the
+is consistent with what expected from a CSL.                                                                        ﬂux  in  the  hexagon is θ2  = π − 6φ1.  This  state  can  be
+    Method  and  Wave  Function  –  The  variational  wave                                                          represented  as  [3φ1,π − 6φ1],  as  considered  in  Refs.                                             13
+functions are deﬁned by the projected mean-ﬁeld states:                                                             and      15.   When  including  also  the  NNN  bonds,  a  more
+                                 |ΨV ⟩ = PG|ΨMF ⟩,                              (3)                                 complex ﬂux structure appears in the hexagon, as shown
+                                                                                                                    in Fig.       1:  the triangles abc have ﬂux θ3 =π − 2φ1 −φ2,
+where PG  = ∏i(1 −ni↑ni↓) is  the  Gutzwiller projector,                                                            and  the  triangles acd  have  ﬂux θ4  =  3φ2.    Thus,  the
+which enforces no double occupation on each site.  |ΨMF ⟩                                                           variational  state  can  be  represented  by  using  the  four
+is the ground state of a mean-ﬁeld Hamiltonian that only                                                            ﬂuxes (θi) as [3φ1,π − 6φ1;π − 2φ1 −φ2, 3φ2].  The U(1)
+contains hopping:                                                                                                   DSL, which has two Dirac point (for each spin), has ﬂuxes
+                                                                                                                    [0,π,π, 0]; otherwise, the wave function describes a CSL.7
+                         HMF  = ∑               tijc†iσcjσ +h.c.,                      (4)                          In our calculations, we set the real part of the NN hop-
+                                         ij,σ                                                                       ping Re(t1)  =  1,  and  tune  the  imaginary  part Im(t1)
+                                                                                                                    to  change φ1.   For  each φ1,  we  optimize  the  other  two
+                                                                                                                    parameters  (i.e., Re(t2)  and Im(t2))  using  variational
+  (a)               t1                t1                  t1                t1                                      Monte  Carlo  to  ﬁnd  the  energetically  favored  state.   In
+                                                                                                                    particular, we use the stochastic reconﬁguration (SR) op-
+                  θ1            t2          t2           θ1           t2           t2       t1                      timization  method,38                      which  allows  us  to  obtain  an  ex-
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3
+             t1          t1                        t1          t1                                                   tremely  accurate  determination  of  variational  parame-
+
+                  3        t2         θ2                                θ2t26t2        t2                           ters.
+
+             t1          t1     t2                  t1         t1                            t1                         Results  –  We  performed  our  variational  calculations
+                                            t2                         t2         t2
+
+
+
+
+
+2
+    a2            θ1                                     θ1                                                         for the mean-ﬁeld Hamiltonian Eq. (4) at half ﬁlling on
+           1                  2t1      t1       4                 5t1         t1                                    toric clusters withL ×L × 3 sites under the antiperiodic
+            a1                                                                                                      boundary  conditions  (APBC),  and  compared  the  U(1)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                              4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      6                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      8
+               b                   c                                                                                DSL and the CSL. We start from the U(1) DSL, and add
+                                                         0.8                                                        the ﬂuxes gradually through increasingφ1 to get the CSL.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         1.5                                    (c)
+ (b)               θ3                                    0.6Chiral spin liquid                                      If  we  only  consider  the  NN  hopping  term t1  within  the
+                                                                                                                    variational wave function, we ﬁnd that, forJ2 =J3> 0.3,
+
+
+
+
+
+
+
+
+         1.0
+      a                 θ4                               0.4                                                        the CSL appears in the J1−J2−J3  Heisenberg model as
+
+                                                         0.2
+
+
+
+
+
+         0.5                                                                                                        a local minimum.  Most importantly, only when the NNN
+                                                         0.00.0         0.2         0.4         0.6                 termt2 is taken into account, the CSL has an energy gain
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         0.0
+
+
+
+
+
+                  1.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                    2.0J2/J1with respect to the U(1) DSL. Therefore, in the following,
+                                    d                                                                               we use the wave function including both φ1  andφ2.
+
+                                                                                                                        Our  main  results  are  presented  in  Fig.                                     2.    For  the
+FIG.  1:     (Color  online)  (a)  and  (b)  The  variational  Ansatz                                               J1−J2−J3 Heisenberg model of Eq. (1), we ﬁnd that the
+with  the  NN  hopping  t1  (black)  and  NNN  hopping  t2  (red)                                                   CSL  is  energetically  favored  when J3  is  a  little  larger
+is  shown.    Solid  (dashed)  lines  indicate  positive  (negative)                                                than J2.   As  an  example  in  Fig.                            2(a),  we  show  that,  at
+hoppings, which deﬁne the U(1) DSL. The phases φ1  and φ2                                                           J2 = 0.5 andJ3 = 0.6, the energy exhibits a minimum at
+are  added  upon  this  Ansatz  to  obtain  a  CSL.  The  direction                                                 a ﬁnite value ofφ1, which is φ1 = 0.0505π forL = 8 and
+of arrows indicates one possible convention of phases.  In each                                                     φ1  =  0.0567π  for L  =  12  and  16.   It  is  quite  time  con-
+up  and  down  triangle,  the ﬂux is  θ1  = 3φ1;  in  each  hexagon                                                 suming to perform SR optimization on larger sizes, but,
+the  ﬂux  is  θ2  =  π − 6φ1.    The  triangle  abc  has  ﬂux  θ3  =                                                fortunately,  the  variational parameters are only  slightly
+π − 2φ1 − φ2,  and  the  triangle  acd  has  ﬂux  θ4  =  3φ2.   (c)
+Phase  diagram:  the  red  dots  (CSL)  and  blue  squares  (U(1)                                                   modiﬁed from L = 12 to L = 16 (see supplemental ma-
+DSL) are the calculated  data.  The red  dashed line  indicates                                                     terial).  Therefore, we take the  wave function  optimized
+the approximate phase boundary between the CSL and U(1)                                                             forL = 16 to calculate variational energies up toL = 36.
+DSL.                                                                                                                After the ﬁnite-size scaling, which is shown in the inset of
+                                                                                                                                                                    3
+
+Fig.  2(a), the estimated energy per site at J2 = 0.5 and                             function between two triangles deﬁned as:
+J3  = 0.6  is E  = −0.4387(1).  In  this  case,  the  accuracy
+is about 5.8%, compared with the DMRG data on cylin-                                            ⟨χiχj⟩ = ⟨[⃗Si1 · (⃗Si2 ×⃗Si3)][⃗Sj1 · (⃗Sj2 ×⃗Sj3)]⟩,        (5)
+der geometries (where E = −0.465603).  By contrast, at
+J2 =J3 = 0.5 and up toL = 12, the best energy is given                                whereχi = ⃗Si1 · (⃗Si2 ×⃗Si3) is the chirality of triangle △i123.
+by the U(1) DSL, see Fig.             2(b).  However, when we take                    In Fig.   3, we show the chiral-chiral correlation ⟨χiχj⟩ as
+the optimized wave functions at eachφ1 and perform the                                a function of the distance |i−j| between two up triangles
+calculations  up  to L  =  28,  we  ﬁnd  that  the  diﬀerence                         at J2  = 0.5  and J3  = 0.6  on  8 × 8 × 3  and  12 × 12 × 3
+between the energies atφ1 = 0 and 0.0159π is very small                               lattices.   On  both  clusters,  ⟨χiχj⟩  decays  rapidly  to  a
+(i.e.,  of the  order  of 10−4).  Actually,  performing  the  ﬁ-                      ﬁnite  value,  indicating  the  long-range  chiral  order,  the
+nite size scaling yields the same estimated energy per site                           diﬀerence  between L  =  8  and  12  being  small.   It  is  in-
+E = −0.4420(1), as shown in the insert of Fig.                   2(b).  This          teresting  to  note  that  the  chiral  order  is  larger  in  the
+point  is  very close  to  the  boundary of  the  phase transi-                       accurate  DMRG  calculations  (performed  cylinder  with
+tion, thus it is hard to distinguish the CSL from the U(1)                            L = 6) than in variational Monte Carlo ones.
+DSL.  More  results  for  diﬀerent  values  of J2  and J3  are                           The variational state with non-trivial ﬂuxes ([3φ1,π −
+shown in the supplemental material.                                                   6φ1;π − 2φ1 −φ2, 3φ2]) can be also implemented to the
+   The  rough  phase  diagram  for  the J1−J2−J3  Heisen-                             J1−Jχ  model of Eq. (2).  In this  case, the  CSL is  stabi-
+berg  model  is  presented  in  Fig.          1(c).   Here,  for J2  =  0,            lized  much  easier:  even for  a  small  value  of Jχ,  namely
+we get the CSL for J3 ≥ 0.2, which is diﬀerent from the                               Jχ = 0.15, there is a clear minimum in the energy around
+conclusion  in  Ref.       15,  which  obtained J3 >  0.3.   The                      φ1  =  0.0928π,  see  Fig.        2(c).   For L  =  12,  the  CSL  has
+reason  of  this  discrepancy  might  be  due  to  the  energy                        an  energy  per  site E  =  −0.45057(1),  much  lower  than
+gain  obtained  by  including  the  NNN  hopping t2  in  the                          E = −0.42872(2) of the U(1) DSL. Also the chiral-chiral
+variational wave function.                                                            correlation  function  in  Fig.          3  indicates  a  robust  chiral
+                                                                                      order atJχ = 0.15.
+   In  order  to  detect  the  chiral  order  in  the  optimized                         Until now,  we have shown that  the  chiral state arises
+wave functions,  we  measure the  chiral-chiral correlation                           in  these  two  models  in  view  of  the  chiral-chiral  corre-
+                                                                                      lation.   However,  a  CSL  is  further  characterized by  the
+                                                                                      non-trivial topological structures, including the topolog-
+                                                                                      ical  Chern  number26          and  the  degeneracy  of  the  ground
+                                                           8x8x3        (a)           state.2   In  the  following,  we  proceed  in  these  two  direc-
+   –0.4379                                        J2=0.5,J3=0.612x12x3
+                                 –0.4379                   16x16x3                    tions  to  clarify  that  our  variational  state  indeed  repre-
+           –0.4380φ1=0                                                                sents a CSL state.
+   –0.4382            φ1=0.0505π–0.4382
+           –0.4384                                                                       First,  the  topological  Chern  number  is  computed  as
+                                 –0.4385                                              the integral over the Berry curvatureF (Θ1, Θ2):39–42
+   –0.4385               φ1=0.0567π–0.4388                          20x20x3
+           –0.4388                     0.000.050.100.150.200.25     28x28x3                                         ∫
+                0.00      0.04      0.08      0.121/L               36x36x3
+   –0.4388                                                                                              C =   12π       dΘ1dΘ2F (Θ1, Θ2),                  (6)
+          0.00                 0.05                 0.10                 0.15                 0.20                 0.25φ1
+   –0.4400                                        (c)
+           –0.4412φ1=0.0317π           (b)  –0.43
+                                                    –0.4502                                0.020
+   –0.4405 –0.4416       φ1=0.0159π
+                                                    –0.4504                                                                           J2=0.5,J3=0.6, DMRG(L=6)
+           –0.4420           φ1=0                                                                                                     J2=0.5,J3=0.6, 8x8x3
+   –0.4410      0.00   0.03   0.06   0.09   0.12–0.44                                      0.016                                      J2=0.5,J3=0.6, 12x12x3
+                          1/L                       –0.4506
+                                                                                                                                      Jχ=0.15, 8x8x3
+             J2=0.5,J3=0.5                               0.24   0.26   0.28   0.30   0.32  0.012
+   –0.4415                          8x8x3                      Jχ=0.15
+                                    12x12x3            8x8x3
+                                    20x20x3 –0.45
+                                    28x28x3            12x12x3                             0.008
+   –0.44200.00            0.05            0.10            0.150.00         0.10         0.20         0.30
+                         φ1                                    φ1
+                                                                                           0.004
+
+FIG.  2:     (Color  online)  The  energy  per  site  as  function  of                     0.000
+φ1 on diﬀerent lattices.  Results for the J1−J2−J3 Heisenberg                                    2                 4                 6                 8                10               12|i−j|
+model  at  J2  =  0.5  with  J3  =  0.6  (a)  and  0.5  (b),  for  the
+J1−Jχ  model at Jχ = 0.15 (c).  Insets:  the energy per site as
+function of 1/L for the U(1) DSL (φ1 = 0) up to L = 28, and                           FIG. 3:    (Color online) The chiral-chiral correlation function
+the CSL with φ1 = 0.0505π on L = 8 lattice and φ1 = 0.0567π
+on  larger  clusters  up  to  L  =  36  (a);  the  ﬁnite  size  eﬀect  for            along ⃗a1 direction on L = 8 and 12 lattices for the J1−J2−J3
+diﬀerent φ1  (b) and with enlarged scale around φ1 = 0.0928π                          Heisenberg model (at J2 = 0.5 and J3 = 0.6)  and the J1−Jχ
+(c).  The arrows in (a) and (c) show the energy minimum, and                          model  (at  Jχ  =  0.15).   The  DMRG  data  are  calculated  on
+indicate the CSL stabilized in both models.                                           cylinder with L = 6 at J2 = 0.5 and J3 = 0.6.
+                                                                                                                                                      4
+
+where  0  ≤  Θk  ≤  2π  (k  =  1, 2).  To  compute  the  Chern                (see Fig.   1).  We denote the four states as |ψ1,ψ2⟩, where
+number numerically, we consider twisted boundary con-                         ψi  =  0  for  periodic  boundary  condition  and π  for  an-
+ditions in the mean-ﬁeld Hamiltonian, namely cj+Lk↑ =                         tiperiodic boundary condition (i = 1, 2).  In order to ﬁnd
+cj↑eiΘk  and cj+Lk↓  = cj↓e−iΘk.    Then,  we  divide  the                    the linearly independent states from these four projected
+the  Brillouin  zone  into M  plaquettes,  with  the  Berry                   states  (i.e.,  {|0, 0⟩, |0,π⟩, |π, 0⟩, |π,π⟩}),  we  calculate  the
+curvature  being Fl  = arg ∏i⟨Ψli+1V    |ΨliV ⟩  (l  =  1,...,M;              overlaps between all possible states.  The  numerical cal-
+i = 1, 2, 3, 4 for the four corners of thel-th plaquette, and                 culations  up  to L  =  32  indicate  strong  size  eﬀects,  due
+Ψl5V  = Ψl1V ), where |ΨlV ⟩ is the projected ground state of                 to the smallness of the mean-ﬁeld gap.  For example, for
+the mean-ﬁeld Hamiltonian with twisted boundary condi-                        J2  =  0.5  and J3  =  0.6  on  the  16 × 16 × 3  lattice  with
+tions.  The overlap ⟨Ψli+1                                                    φ1  = 0.0567π and φ2  = −0.2807π, the  band gap is only
+                           V    |ΨliV ⟩ = ∑xP (x)   ⟨x|ΨliV ⟩⟨x|Ψli+1         about 0.6.
+                                                           V      ⟩  is cal-
+culated by Monte Carlo method according to the weight                            Thus,  in  order  to  suppress  the  ﬁnite-size  eﬀects  on
+P (x)  =        |⟨x|Ψli+1∑V      ⟩|2                                          small  clusters,  we  tune φ1  and φ2  to  enlarge  the  mean-
+
+              x |⟨x|Ψli+1V      ⟩|2 .    In  order  to  numerically  check    ﬁeld band gap (up to a value of 2), still keeping the long-
+the accuracy, we changedM  from 100 up to 400 plaque-                         range chiral order  and  a  non-zero Chern  number.  Con-
+ttes.  The  numerical results  show  that  the  dimension  of                 sequently,  even  on  the  small  8 × 8 × 3  lattice,  we  ﬁnd
+mesh  changes  the  Berry  curvature,  but  gives  the  same                  the two linear independent states indicating the two-fold
+topological Chern number.  We must emphasize that the                         degeneracy, which are (see the supplemental material for
+integration  from  0  to  2π  in  the  twist  of  the  fermionic              details):
+operators includes two periods of phases for the spin op-
+erators and,  therefore,  the  result  must  be  divided  by  4.                         |1⟩ = |00⟩ =   1√
+The integration between 0 and 2π  gives 2 with high ac-                                                     3 (|0,π⟩ + |π, 0⟩ + |π,π⟩),          (7)
+curacy  (see  Fig.    4),  leading  to C  =  1/2,  which  is  fully
+consistent with recent DMRG results.20                                                   |2⟩ =   1√                 3  |π, 0⟩ +e−i 2π3  |π,π⟩).     (8)
+  The degeneracy of the wave function, which indicates                                             6 (|0,π⟩ +ei 2π
+non-trivial ground-state structure, was not obvious to ob-                       Conclusions  – In conclusion, we investigated the CSL
+tain  from  the  variational  approach  with  the  Gutzwiller                 in the J1−J2−J3 Heisenberg models on the Kagome lat-
+projected parton construction.  Recently,  Zhang  et  al.35
+realized  that  the  ground-state  degeneracy  is  consistent                 tice  by  the  variational  approach  with  Gutzwiller  pro-
+with the linear dependence for variational wave functions                     jected  fermionic  construction.    Our  variational  studies
+through fermionic construction for SU(2) Chern-Simons                         reveal that the CSL is energetically favored in the phase
+theory.  We follow the same idea to construct the linearly                    region consistent with  the  recent DMRG calculations.20
+independent  states  from  the  four  projected  states  that                 However,  diﬀerently  from  the  DMRG  results,  we  found
+are obtained through changing the  boundary conditions                        that  when J3  is  larger  than J2,  instead  of J2  = J3,  the
+of  the  mean  ﬁeld  Hamiltonian  in ⃗a1  and ⃗a2  directions                 CSL  begins  to  appear  as  indicated  by  the  existence  of
+                                                                              energy  minimum  while  tuning  the  ﬂuxes.  On  the  other
+                                                                              hand, we have shown that our wave function also works
+                                                                              for theJ1 −Jχ model, which includes a three-spin parity
+                                                                              and time reversal violating interaction.
+                                                                                 Further investigations with these optimized wave func-
+                                                                              tions show that the spin-spin correlation functions decay
+                                                                              fast  (see  supplemental  material),  indicating  short-range
+                                                                              correlations.   Instead,  the  chiral-chiral  correlation  func-
+                                                                              tion  presents  a  long-range  chiral  order,  consistent  with
+                                                                              DMRG  results.  The  variational wave  function  underes-
+                                                                              timates  the  robust  of  the  CSL,  as  the  accurate  DMRG
+                                                                              calculations  show  stronger  chiral  order  than  variational
+                                                                              state.     Moreover,   our  calculations  of  the  topological
+                                                                              Chern number and the ground state degeneracy suggest
+                                                                              that the chiral state is the ν = 1/2 Laughlin state.
+                                                                                 Acknowledgements – W.-J.H. and F.B. thank D. Poil-
+                                                                              blanc and Y. Iqbal for useful discussions.  This research
+                                                                              is supported by the National Science Foundation through
+                                                                              grants  DMR-1408560  (W.-J.H,  D.N.S),  DMR-1205734
+FIG. 4:    (Color online) The Berry curvature at J2 = 0.5 and                 (S.S.G.), and U.S. Department of Energy, Oﬃce of Basic
+J3 = 0.6 on L = 12 lattice.  The Brillouin zone is divided into               Energy Sciences  under  grant No.  DE-FG02-06ER46305
+a mesh  with  100  plaquettes.  The summation  between  0  and                (W.Z.).  Y.Z. is supported by SITP. F.B. by PRIN 2010-
+2π  gives C = 2.01.                                                           11.
+                                                                                                                                                              5
+
+
+
+
+
+
+
+ 1  L. Balents, Nature (London) 464, 199 (2010).                                  32  R.B. Laughlin, Phys. Rev. Lett. 50, 1395 (1983).
+ 2  X.-G. Wen, Phys. Rev. B 40, 7387 (1989); X.-G. Wen, Int.                      33  D. Arovas, J.R. Schrieﬀer, and F. Wilczek, Phys. Rev. Lett.
+   J.  Mod.  Phys.  B  4,  239  (1990);  X.-G.  Wen  and  Q.  Niu,                    53, 722 (1984).
+   Phys. Rev. B 41, 9377 (1990).                                                  34  X.-G. Wen, Phys. Rev. B 44, 2664 (1991).
+ 3  P.A. Lee, Science 321, 1306 (2008).                                           35  Y.  Zhang,  T.  Grover,  and  A.  Vishwanath,  Phys.  Rev.  B
+ 4  P.  Mendels  and  F.  Bert,  J.  Phys.  Conf.  Ser.  320,  012004                 84,  075128  (2011);  Y.  Zhang,  T.  Grover,  A.  Turner,  M.
+   (2011).                                                                            Oshikawa,  and  A.  Vishwanath,  Phys.  Rev.  B  85,  235151
+ 5  T.-H.  Han,  J.  S.  Helton,  S.  Chu,  D.  G.  Nocera,  J.  A.                   (2012);  Y.  Zhang  and  A.  Vishwanath,  Phys.  Rev.  B  87,
+   Rodriguez-Rivera, C. Broholm, and Y. S. Lee, Nature 492,                           161113 (2013).
+   406 (2012).                                                                    36  A.W.W. Ludwig, M.P.A. Fisher, R. Shankar, and G. Grin-
+ 6  J. Marston and C. Zeng, J. Appl. Phys. 69, 5962 (1991).                           stein, Phys. Rev. B 50, 7526 (1994).
+ 7  M.B. Hastings, Phys. Rev. B 63, 014413 (2000).                                37  S.S. Gong, W. Zhu, L. Balents, and D.N. Sheng, in prepa-
+ 8  L. Balents, M.P.A. Fisher, and S.M. Girvin, Phys. Rev. B                          ration.
+   65, 224412 (2002).                                                             38  S. Sorella, Phys. Rev. B 71, 241103 (2005).
+ 9  F.  Wang  and  A.  Vishwanath,  Phys.  Rev.  B  74,  174423                   39  Q.  Niu,  D.J.  Thouless,  and  Y.-S.  Wu,  Phys.  Rev.  B  31,
+   (2006).                                                                            3372 (1985).
+10  M. Hermele, Y. Ran, P.A. Lee, and X.-G. Wen, Phys. Rev.                       40  D.N.  Sheng,   Xin  Wan,   E.H.  Rezayi,   Kun  Yang,   R.N.
+   B 77, 224413 (2008).                                                               Bhatt,  and F.D.M.  Haldane,  Phys. Rev. Lett. 90,  256802
+11  Y.-M. Lu, Y. Ran, and P.A. Lee, Phys. Rev. B 83, 224413                           (2003).
+   (2011);  Y.-M. Lu,  G. Y. Cho,  and A. Vishwanath,  arXiv:                     41  X. Wan, D.N. Sheng, E.H. Rezayi, Kun Yang, R.N. Bhatt,
+   1403.0575.                                                                         and F.D.M. Haldane, Phys. Rev. B 72, 075325 (2005).
+12  L.  Messio,  B.  Bernu,  and  C.  Lhuillier,  Phys.  Rev.  Lett.              42  M.  Hafezi,  A.S.  Sorensen,  M.D.  Lukin,  and  E.  Demler,
+   108, 207204 (2012).                                                                Europhys. Lett. 81, 1005 (2008)
+13  Y. Ran, M. Hermele, P.A. Lee, and X.-G. Wen, Phys. Rev.
+   Lett. 98, 117205 (2007).
+14  Y.  Iqbal,  F.  Becca,  and  D.  Poilblanc,  Phys.  Rev.  B  84,
+   020407 (2011); Y. Iqbal, F. Becca, S. Sorella, and D. Poil-
+   blanc, Phys. Rev. B 87, 060405  (2013);  Y. Iqbal, D. Poil-
+   blanc, and F. Becca, Phys. Rev. B 89, 020407 (2014).
+15  J.-W. Mei and X.-G. Wen, arXiv:1407.0869.
+16  H.C. Jiang, Z.Y. Weng, and D.N. Sheng, Phys. Rev. Lett.
+   101, 117203 (2008).
+17  S. Yan, D. Huse, and S. White, Science 332, 1173 (2011).
+18  S. Depenbrock, I.P. McCulloch,  and U. Schollw¨ock, Phys.
+   Rev. Lett. 109, 067201 (2012).
+19  H.C.  Jiang,  Z.  Wang,  and  L.  Balents,  Nat.  Phys.  8,  902
+   (2012).
+20  S.S. Gong, W. Zhu, and D.N. Sheng, Scientiﬁc Reports 4,
+   6317 (2014).
+21  Y.C. He, D.N. Sheng, and Y. Chen, Phys. Rev. Lett. 112,
+   137202 (2014).
+22  B.  Bauer,  B.P.  Keller,  M.  Dolﬁ,  S.  Trebst,  and  A.W.W.
+   Ludwig, arXiv:1303.6963; B. Bauer, L. Cincio, B.P. Keller,
+   M.   Dolﬁ,   G.   Vidal,   S.   Trebst,   and   A.W.W.   Ludwig,
+   arXiv:1401.3017.
+23  V.  Kalmeyer and  R.B.  Laughlin,  Phys.  Rev. B 39,  11879
+   (1989).
+24  X.-G.  Wen,  F.  Wilczek,  and  A.  Zee,  Phys.  Rev.  B  39,
+   11413 (1989).
+25  K. Yang, L.K. Warman, and S.M. Girvin, Phys. Rev. Lett.
+   70, 2641 (1993).
+26  F.D.M.  Haldane and D.P. Arovas, Phys. Rev. B 52,  4223
+   (1995).
+27  R.B. Laughlin, Phys. Rev. Lett. 60, 2677 (1988).
+28  F. Wilczek, Fractional Statistics and Anyon Superconduc-
+   tivity (World Science, Singapore, 1990).
+29  D.F.  Schroeter,  E.  Kaplt,  R.  Thomale,  and  M.  Grelter,
+   Phys. Rev. Lett. 99, 097202 (2007).
+30  A.E.B. Nielsen, J.I. Cirac, and G. Sierra, Phys. Rev. Lett.
+   108, 257206 (2012).
+31  F. Wilczek and A. Zee, Phys. Rev. Lett. 52, 2111 (1984).
+                                                                                                                                                         6
+
+                Supplemental  Material                                          that  only  two  eigenvalues  are  non-zero,  indicating  that
+   More  energy  data  and  spin-spin  correlation  functions                   only  two  eigenvectors  are  linearly  independent.    This
+— We show the energy per site at diﬀerent values of J2                          fact implies that the ground-state degeneracy is two-fold.
+and J3  with  antiperiodic  (APBC)  and  periodic  (PBC)                        In  particular,  these  two  states  can  be  constructed  such
+boundary conditions in Fig.           5.  On the 4 × 4 × 3 lattice,             to  preserve  lattice  symmetries.    For  example,  we  can
+the results depend on diﬀerent boundary conditions, ow-                         consider  the  2π/3  rotations,  generated  by  the  operator
+ing  to  ﬁnite-size  eﬀect.   As  the  size  is  increased  to  the             R2π/3.  Within the Gutzwiller projected fermionic repre-
+8 × 8 × 3 lattice, the energy per site only exhibits slight                     sentation, the four wave functions from diﬀerent bound-
+diﬀerence under diﬀerent boundary conditions (of the or-                        ary  conditions  have  the  following  relations  under R2π/3
+der of 10−4).  On larger clusters, the energy results with                      rotations:
+diﬀerent  boundary  conditions  are  the  same  within  one                                              R2π/3|00⟩  =  |00⟩,
+error bar.  The optimized values of the phasesφ1  andφ2                                                  R2π/3|0π⟩  =  |π0⟩,
+for the wave functions with APBC and PBC are reported                                                    R2π/3|π0⟩  =  |ππ⟩,
+in Table   I. By taking the wave functions optimized on the
+12 × 12 × 3 or 16 × 16 × 3 lattice, we perform variational                                              R2π/3|ππ⟩  =  |0π⟩.
+calculations  up  to  36 × 36 × 3  lattice,  and  perform  the                  Eigenstates  of R2π/3   can  be  easily  constructed,   with
+ﬁnite-size  scaling  to  obtain  the  estimated  energies  (see
+                                                                                                                                     2πi
+the insets of Fig.     5).                                                      eigenvaluesr = 1,r =e− 2πi3  , and r =e               3  :
+   Fig.  6 shows several calculations on the 8×8×3 lattice                              R2π/3   : r = 1
+with APBC at diﬀerent J2  and J3,  qualitatively similar
+results are obtained with diﬀerent boundary conditions.                                              |1⟩ = |00⟩,
+The CSL is energetically favored when the energy per site                               R2π/3   : r =e− 2πi3
+decreases as the ﬂuxφ1 is increased.  The schematic phase
+                                                                                                                       2πi
+diagram shown in the main text is constructed from these                                             |2⟩ ∝ |0π⟩ +e      3  |π0⟩ +e− 2πi3  |ππ⟩,
+results.                                                                                                    2πi
+   Taking the optimized variational wave function on the                                R2π/3   : r =e       3
+
+                                                                                                                                        2πi
+16 × 16 × 3 lattice, we measure the spin-spin correlation                                            |3⟩ ∝ |0π⟩ +e− 2πi3  |π0⟩ +e        3  |ππ⟩,
+function,  see  Fig.    7  that  also  shows  a  comparison  with                       R2π/3   : r = 1
+DMRG results on cylinder withL = 4.  The fast decay of                                               |4⟩ ∝ |0π⟩ + |π0⟩ + |ππ⟩.
+the spin correlation indicates the absence of a long-range
+order, consistent with DMRG conclusions.                                           Our  numerical results  of  Eq. (9)  imply  that  only  two
+   Details  for  the  degeneracy  — In order to ﬁnd the lin-                    linearly independent states exist:
+early  independent  ground  states,  we  numerically  calcu-
+late all the overlaps between states with diﬀerent bound-                                  |1⟩ = |00⟩,                                                           (10)
+ary conditions in the mean-ﬁeld Hamiltonian, which are                                                               2πi
+indicated  by  {|ψ1,ψ2⟩} = {|0, 0⟩, |0,π⟩, |π, 0⟩, |π,π⟩}.  In                             |2⟩ =   1√                 3  |π, 0⟩ +e− 2πi3  |π,π⟩),   (11)
+order  to  maximize  the  mean-ﬁeld  gap,  i.e.,  ∆  ≃  2,  we                                       6(|0,π⟩ +e
+take φ1 = 0.1015π and φ2 = 0.25π and perform the cal-                                      |3⟩ = ∅,                                                               (12)
+culations  on  the  8 × 8 × 3  lattice.   By  ﬁxing  the  global                           |4⟩ =   1√
+phases in such a way that all the overlaps with |0, 0⟩ are                                           3(|0,π⟩ + |π, 0⟩ + |π,π⟩) = |1⟩.          (13)
+real, we get the overlap matrix O:35
+                                                                                 Therefore, the four projected states {|ψ1,ψ2⟩} can be
+             ⟨0, 0|0, 0⟩   ⟨0, 0|0,π⟩   ⟨0, 0|π, 0⟩   ⟨0, 0|π,π⟩                represented by using the two independent states |1⟩ and
+O   =     ⟨0,π|0, 0⟩   ⟨0,π|0,π⟩   ⟨0,π|π, 0⟩   ⟨0,π|π,π⟩                   |2⟩:
+            ⟨π, 0|0, 0⟩   ⟨π, 0|0,π⟩   ⟨π, 0|π, 0⟩   ⟨π, 0|π,π⟩
+           ⟨π,π|0, 0⟩  ⟨π,π|0,π⟩  ⟨π,π|π, 0⟩  ⟨π,π|π,π⟩                                        |00⟩  =  |1⟩,          √
+              1          0.57            0.57            0.57                                   |0π⟩  =     1√              2
+    ≈    0.57          1          0.57e−i1.6    0.58ei1.6                                                3 |1⟩ +      3 |2⟩,
+            0.57    0.57ei1.6           1          0.57e−i1.6                                                           √   2
+            0.57  0.57e−i1.6    0.57ei1.5           1                                           |π0⟩  =     1√              3e− 2πi3   |2⟩,
+                            1       1                                                                        3 |1⟩ +  √
+             1          1√3 √3      √3                                                                                      2  2πi
+         √1              √      √i    .                                 (9)             |ππ⟩  =     1√                  3   |2⟩.
+    ≈         13      1      −   ii3  3                                                                        3 |1⟩ +      3e
+             √3     √3        1      −   i√3
+             √1      √      √i                                                     Relation  between  the  ground  states  and  the  minimum
+               3   −   i3     3        1                                        entropy  states  —  In  this  part,  we  want  to  ﬁnd  the  re-
+The  independent  ground  states  can  be  found  by  diago-                    lation  between  the  two  linearly  independent  states  |1⟩
+nalizing  the  overlap  matrix,  i.e.,  O  = U †ΛU.   We  ﬁnd                   and |2⟩ of Eqs. (10) and (11) and the minimum entropy
+                                                                                                                                                         7
+
+states  (MESs).35      The  MESs  are  the  useful  basis  of  the                 Since  under R2π/3  rotations, ⃗w1  → ⃗w2, ⃗w2  → ⃗w3  and
+degenerate ground-state manifold for topological ordered                        ⃗w3 → ⃗w1, we may construct its eigenstates as the follow-
+phases and label the eigenstates with diﬀerent quasipar-                        ing:
+ticles  threaded  through  the  non-contractible  loop  along
+a given direction.  The transformation between the MES
+bases along diﬀerent directions connected by a symmetry                                 R2π/3    : r = 1 :
+rotation  is  encoded  in  the  corresponding  modular  ma-                               |1⟩R   ∝  Ξ1, ⃗w1 + Ξ1, ⃗w2 + Ξ1, ⃗w3
+trix.35
+                                                                                                                        πi
+   Since the Kagome lattice is symmetric under 2π/3 ro-                                           ∝  (1 + e− πi12  +e√  12       12  +e− 5πi√12
+tation R2π/3  and  the  topological  order  involve  no  sym-                                                       2   ,e− πi        2         )T
+metry  breaking,   the  overall  ground-state  manifold  is                                       ∝  (1 + √2 cos π
+invariant  under R2π/3.     Nevertheless,  each  individual                                                           12, (1 −i) cosπ6 )T,         (16)
+ground state may still transform diﬀerently underR2π/3,
+which can be interpreted as a conformal transformation:                                 R2π/3    : r =e− 2πi3   :
+
+                                                                                                                  2πi
+(⃗w1,⃗w2)T  → (⃗w2,⃗w3)T  = (⃗w2, −⃗w1 − ⃗w2)T , where                                    |2⟩R   ∝  Ξ1, ⃗w1 +e     3  Ξ1, ⃗w2 +e− 2πi3  Ξ1, ⃗w3
+
+                                                                                                              7πi                7πi      11πi
+                                                                                                               12  +e− 7πi12      12  +e   12
+                      ⃗w1   =   ˆx,(          )                                                   ∝  (1 + e        √2   ,e           √2        )T
+                      ⃗w2   =    −ˆx + √3ˆy     /2,                                               ∝  (1 − √2 sin π
+                               (              )                                                                      12), (−1 +i) cosπ6 )T,    (17)
+                      ⃗w3   =    −ˆx − √3ˆy     /2,                                                          2πi
+                                                                                        R2π/3    : r =e       3   :
+
+                                                                                                                                     2πi
+are three directional vectors along the Bravais lattice vec-                              |3⟩R   ∝  Ξ1, ⃗w1 +e− 2πi3  Ξ1, ⃗w2 +e      3  Ξ1, ⃗w3
+tors.                                                                                                                    3πi                πi
+                                                                                                                 4   +e   4         4   +e   4
+   Therefore,  on the  Kagome lattice,  the R2π/3  rotation                                       ∝  (1 + e− 3πi√                    √
+leads to the modular transformation SU  on MESs.35                    For                                            2   ,e− 3πi       2        )T
+the  CSL  phase  (e.g.,  the ν  =  1/2  Laughlin  state),  we                                     =  ∅,                                                          (18)
+have the modular SU  matrix:
+                                 ( 1    1   )
+                      S =   1√2     1  −1      ,                            (14)which   are   consistent   with   the   requirement   that   the
+                             ( 1  0   )                                         ground  states  are  only  two-fold  degenerate  (similar  re-
+
+                                             24 ,                           (15)sults are obtained by using Ξs, ⃗wi).
+                      U =       0 i     e− 2πi
+                                                                                   From Eqs. (10), (11), (16), and (17), we have that:
+where the phase factor in the deﬁnition of U  is given by
+the chiral edge central charge.  The ﬁrst and the second
+columns (rows) are the  identity particle and the semion                                  |1⟩R   =  |1⟩
+quasi-particle, respectively.  Physically, for Abelian topo-
+logical orders, the modular S  matrix determines the mu-                                         ∝  (1 + √2 cos π12, (1 −i) cosπ6 )T
+tual statistics of a given quasi-particle encircling around                                      ∝  |0,π⟩ + |π, 0⟩ + |π,π⟩ ∝ |0, 0⟩,
+another  one,  while  the  modular  U  matrix  contains  the                              |2⟩R   =  |2⟩
+self-statistics of the each quasi-particle.
+   With  the  modular  SU  matrix  as  the  2π/3  rotation                                       ∝  (1 − √2 sin π
+operator,  we  can  obtain  the  MESs  along  the ⃗w2  and                                                           12, (−1 +i) cosπ6 )T
+                                                                                                                  2πi
+⃗w3  directions  Ξ1, ⃗w2   and  Ξ1, ⃗w3   in  terms  of  the  MESs                               ∝  |0,π⟩ +e       3  |π, 0⟩ +e− 2πi3  |π,π⟩),
+along the ⃗w1  direction Ξ1, ⃗w1, i.e., Ξ1, ⃗w2  = SUΞ1, ⃗w1  and                         |3⟩R   =  |3⟩
+Ξ1, ⃗w3  = SUΞ1, ⃗w2.  Similarly, we can construct the other                                                                       2πi
+set of MESs Ξs, ⃗w1, Ξs, ⃗w2, and Ξs, ⃗w3:                                                       ∝  |0,π⟩ +e− 2πi3  |π, 0⟩ +e        3  |π,π⟩
+MES direction                 Ξ1, ⃗wi                    Ξs, ⃗wi                                 ∝  ∅.
+
+         ⃗w1                 (1, 0)T                    (0, 1)T
+         ⃗w2         (1, 1)Te−πi/12/√2         (1, −1)T e5πi/12/√2
+         ⃗w3         (i, 1)Te−5πi/12/√2          (1,i)Te−πi/12/√2
+                                                                                                                                                                                      8
+
+
+                              –0.4308                   J2=0.2,J3=0.2(a)                                                                         (b)–0.4413J2=0.5,J3=0.5
+                                                                   φ1=0.09987                                                          φ1=0.09987
+                                             −0.4310(1)                                                     −0.4417(1)
+                              –0.4312                                                         –0.4417                φ1=0.04996
+                                                    φ1=0.04996
+                                            −0.4314(1)                                                                                    φ1=0
+                              –0.4316       −0.4316(1)                     φ1=0                             −0.4420(1)
+                                                                                              –0.4421
+                                       0.00     0.03     0.06     0.09     0.12                         0.00     0.03     0.06     0.09     0.12
+                                                                1/L                                                              1/L
+                                             (c)                                                                          (d)–0.4382
+                                –0.425                –0.4290                                   –0.435
+                                                      –0.4292                                                           –0.4385
+                                                               −0.4292(1)                                                                                             −0.4387(1)–0.4388
+                                                            0.00     0.04     0.08     0.121/L                                 0.00    0.04    0.08    0.12
+                                –0.427                                                          –0.437                                     1/L
+                                              J2=0.2,J3=0.3                    4x4x3                          J2=0.5,J3=0.6                 4x4x3
+                                                                                                                                            8x8x3
+                                                                                  8x8x3                                                        12x12x3
+                                –0.429                                     12x12x3              –0.439                            16x16x3
+                                        0.0               0.1               0.2φ1                        0.0            0.1            0.2            0.3φ1
+
+                                             (e)                                                                         (f)–0.4296–0.4389
+                                –0.426                 –0.4299                                  –0.433
+                                                                                                                     –0.4392
+
+                                                       –0.4302    −0.4301(1)                                                                                    −0.4395(1)–0.4395
+                                                              0.00     0.04     0.08     0.12   –0.435
+                                                                           1/L                                              0.00      0.04      0.08      0.12
+                                –0.428                                                                                                     1/L
+                                                                    4x4x3                       –0.437                                        4x4x3
+                                            J2=0.2,J3=0.4                     8x8x3                                                              8x8x3
+                                –0.430                                                          –0.439        J2=0.5,J3=0.7                   12x12x3
+                                                                           12x12x3
+                                        0.0         0.1         0.2         0.3                          0.0     0.1     0.2     0.3     0.4     0.5
+                                                                 φ1                                                              φ1
+
+
+FIG.  5:     (Color  online)  The  energy  per  site  on  diﬀerent  lattices.   The  ﬁnite-size  scaling  and  diﬀerent  ﬂux  φ1  is  shown  for
+J3  = J2  =  0.2  (a)  and  J3  =  J2  = 0.5  (b).  Energy  per  site  as  a  function  of  φ1  for  diﬀerent  values  of  J2  and  J3  are  reported
+in  (c),  (d),  (e),  and  (f),  for  various  sizes  of  the  cluster:  4 × 4 × 3  (red  circles),  8 × 8 × 3  (blue  squares),  12 × 12 × 3  (green
+diamonds), and 16 × 16 × 3 (black stars).  The ﬁlled (empty) points with solid (dashed) lines indicate APBC (PBC). The insets
+show the ﬁnite size scaling.
+
+
+TABLE I: We list the ﬂuxes φ1  and φ2  from  the best chiral states in Fig.                                  5  for diﬀerent values of J2  and J3  on diﬀerent sizes
+with APBC and PBC.
+                              AP BC               N  = 48                    N  = 192                     N  = 432                    N  = 768
+                              J1   J2         φ1             φ2           φ1             φ2            φ1             φ2           φ1             φ2
+                              0.2  0.3         0               0      0.0032π  −0.3387π            0.0380π  −0.3801π
+                              0.2  0.4    0.0869π  −0.6100π           0.0869π  −0.6117π            0.0869π  −0.6150π
+                              0.5  0.6         0               0      0.0505π  −0.2332π            0.0567π  −0.2802π           0.0567π  −0.2807π
+                              0.5  0.7    0.1043π  −0.6071π           0.0986π  −0.5755π            0.0986π  −0.5803π
+                               P BC               N  = 48                    N  = 192                     N  = 432                    N  = 768
+                              J1   J2         φ1             φ2           φ1             φ2            φ1             φ2           φ1             φ2
+                              0.2  0.3                                0.0032π  −0.3347π            0.0380π  −0.3805π
+                              0.2  0.4                                0.0869π  −0.6138π            0.0869π  −0.6154π
+                              0.5  0.6                                0.0505π  −0.2390π            0.0567π  −0.2785π
+                              0.5  0.7                                0.0986π  −0.5780π            0.0986π  −0.5805π
+                                                                                                                                                                                        9
+
+                             –0.426
+
+                                                         J2=0.0,J3=0.2                        –0.426                           J2=0.1,J3=0.3
+
+
+                             –0.427
+                                                                                              –0.427
+                                                   J2=0.0,J3=0.1                                                              J2=0.1,J3=0.2
+
+                             –0.4280.00             0.05             0.10             0.15    –0.4280.00             0.05             0.10             0.15
+                             –0.428                                                           –0.430
+
+                                                   J2=0.3,J3=0.5                                             J2=0.4,J3=0.6
+                             –0.431
+                                                J2=0.3,J3=0.4                                 –0.435        J2=0.4,J3=0.5
+
+
+                             –0.434                              J2=0.3,J3=0.3                                                     J2=0.4,J3=0.4
+
+                                    0.00             0.05             0.10             0.15          0.00             0.05             0.10             0.15
+
+                             –0.442                                                            –0.446
+                                                             J2=0.6,J3=0.7                                         J2=0.7,J3=0.8
+                             –0.444                                                            –0.448
+
+
+                                                                                               –0.450              J2=0.7,J3=0.7
+                             –0.446                         J2=0.6,J3=0.6
+                                    0.00             0.05             0.10             0.15    –0.4520.00             0.05             0.10             0.15
+
+                                                                φ1                                                                 φ1
+
+
+FIG. 6:    (Color online) The energy per site at diﬀerent J2  and J3  on the 8 × 8 × 3 lattice.  A CSL is energetically favored when
+the energy per site shows a minimum as a function of φ1.
+
+
+
+
+
+
+
+                                             10–1
+                                                                   J2=0.5, J3=0.6
+
+
+
+                                             10–2
+
+
+
+
+
+                                             10–3
+                                                                   VMC, 12x4x3
+                                                                   DMRG, L=4
+                                                                   VMC, 36x36x3
+                                             10–4
+
+
+
+
+
+                                             10–5              2                                     4                                     6                                     8
+
+                                                                                                  |i−j|
+
+
+FIG.  7:    (Color  online)  The  spin-spin  correlation  function  along  the ⃗a1  direction  for  J2  = 0.5  and  J3  = 0.6  is  shown  for  the
+variational Monte Carlo (VMC) and density-matrix renormalization  group (DMRG) calculations.

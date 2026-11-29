@@ -1,0 +1,565 @@
+Eﬃcient  neural-network  based  variational  Monte  Carlo  scheme  for  direct  optimization
+                              of  excited  energy  states  in  frustrated  quantum  systems
+
+                                                            Tanja   Ðurić   and   Tomislav   Ševa
+             Department  of  Physics,  Faculty  of  Science,  University  of  Zagreb,  Bijeni˘cka  c.   32,  10000  Zagreb,  Croatia
+                                                                 (Dated:   February  24,  2020)
+                     We  examine  applicability  of  the  valence  bond  basis  correlator  product  state  ansatz,  equivalent  to
+                  the  restricted  Boltzmann  machine  quantum  artiﬁcial  neural  network  ansatz,  and  variational  Monte
+                  Carlo  method  for  direct  optimization  of  excited  energy  states  to  study  properties  of  strongly  corre-
+                  lated  and  frustrated  quantum systems.   The  energy  eigenstates  are  found  by  stochastic  minimization
+                  of  the  variational  function  for  the  energy  eigenstates  which  allows  direct  optimization  of  particular
+                  energy  state  without  knowledge  of  the  lower  energy  states.   This  approach  combined  with  numerous
+                  tensor   network   or   artiﬁcial   neural   network   ansatz   wavefunctions   then   allows   further   insight   into
+                  quantum  phases  and  phase  transitions  in  various  strongly  correlated  models  by  considering  proper-
+                  ties  of  these  systems  beyond  the  ground  state  properties.   Also,  the  method  is  in  general  applicable
+                  to  any  dimension   and   has  no  sign   instability.    An  example  that   we  consider   is   the  square  lattice
+                  J1-J2   antiferromagnetic  Heisenberg  model.    The  model  is  one  of  the  most  studied  models  in  frus-
+                  trated  quantum  magnetism  since  it  is  closely  related  to  the  disappearance  of  the  antiferromagnetic
+                  order  in  the  high-Tc  superconducting  materials  and  there  is  still  no  agreement  about  the  properties
+                  of   the   system   in   the   highly   frustrated   regime   near J2/J1  =  0.5.     For J1-J2   model   we   write   the
+                  variational  ansatz  in  terms  of  the  two  site  correlators  and  in  the  valence  bond  basis  and  calculate
+                  lowest   energy  eigenstates  in  the  highly  frustrated   regime  near J2/J1  =  0.5  where  the  system  has
+                  a  paramagnetic  phase.    We  ﬁnd  that  our   results  are  in  good   agreement   with   previously  obtained
+                  results  which  conﬁrms  applicability  of  the  method  to  study  frustrated  spin  systems.
+
+                  PACS  numbers:   05.10.Ln,  71.27.+a,  75.10.Jm
+
+
+                       I.      INTRODUCTION                                           allows  to  target  particular  eigenstate  without  knowledge
+                                                                                      of  the  lower  energy  states  by  tuning  the  value  of  the  en-
+   Simulating      frustrated      quantum      spin      systems      is             ergy  shift  parameter  included  in  the  variational  function
+amongst the  most  challenging computational tasks and  is                            for   the   eigenstates  and   has   so   far   been   mostly   used   to
+one  of  the  central  problems  in  condensed  matter  physics.                      study   molecular   excitations.    In   this   paper   we   examine
+Approximating  wavefunction  of  the  system  with  a  tensor                         and   conﬁrm   applicability   of   the   mentioned   variational
+network  (TN)  or  artiﬁcial  neural  network  (ANN)  ansatz                          principle  combined  with  a  suitable  TNS  or  ANN  ansatz
+and  employing  Monte  Carlo  sampling  to  eﬃciently  com-                           to  study  properties  of  strongly  correlated  and  frustrated
+pute  expectation  values  proved  recently  to  be  a  very  ef-                     quantum  systems.
+ﬁcient   approach  to   study   variety   of   strongly  correlated                       Speciﬁcally,  we  calculate  lowest  energy  eigenstates  for
+models.1–21    The   approach   can   be   applied   to   systems                     the   square   lattice J1-J2    antiferromagnetic   Heisenberg
+of   any   spatial   dimensionality   and   is   sign   problem   free,               model  in  the  highly  frustrated  regime  near J2/J1  = 0.5
+and   therefore   overcomes   the   limitations   of   two   other                    where the  system has a paramagnetic phase. J1-J2  model
+main   numerical   techniques   used   to   simulate   correlated                     is  one  of  the  most  studied  models  in  frustrated  quantum
+quantum   spin   systems,   density-matrix   renormalization                          magnetism.33–46   It   is   closely   related   to   the   disappear-
+group  (DMRG)  method22–25  and  quantum  Monte  Carlo                                ance   of   the   antiferromagnetic   order   in   high   Tc   super-
+(QMC).26  While  the  DMRG  method  gives  very  accurate                             conducting   materials47,48   and   is   therefore   of   great   im-
+results  only  in  one  dimension,  the  QMC  suﬀers  from  the                       portance.     Model   has   also   been   proposed   as   a   possible
+sign problem for frustrated (fermionic) quantum systems.                              model   that   supports   topologically   ordered   chiral   spin-
+                                                                                      liquid  state49–51  orZ2  spin  liquid  state.43,52–56
+   The    tensor    network    states    (TNS)    and    variational                      The  model  has  so  far  been  studied  using  several  meth-
+Monte   Carlo   (VMC)   approach   has   so   far   been   mostly                     ods,  among which  are,  for  example,  exact diagonalization
+used    to    study    the    ground-state   properties    of    various              (ED),37,57,58   variational  methods,12,42,45,59–61   DMRG,25
+quantum   correlated  systems.    The   main   reason  for   this                     the   Green  function   Monte  Carlo  with   stochastic  recon-
+limitation  was  the  lack  of  a  robust  and  eﬃcient  excited                      ﬁguration   (GFMCSR)   technique41   and   the   cluster   up-
+state  variational  principle  analogous  to  the  ground-state                       date  algorithm  for  tensor  product  states  (TPSs).33  Prop-
+variational  principle  where  the  function  that  can  be  eﬃ-                      erties   of   the   phase(s)   in   the   highly   frustrated   regime
+ciently  minimized  is  the  energy E(ψ) = ⟨ψ|H|ψ⟩/⟨ψ|ψ⟩.                             near J2/J1  =  0.5   and   presence   of   deconﬁned   quantum
+Recently,   Zhao   and   Neuscamman   proposed   an   eﬃcient                         critical   point16,33,62–66   at   the   transition   from   antiferro-
+variational principle  for the  direct optimization of excited                        magnetic  to  paramagnetic  phase  have  been  debated  for
+states27–32  which can be  used  at polynomial cost with  nu-                         decades33–45,49–56  and  there  is  still  no  general  agreement.
+merous  approximate  ansatz  wavefunctions.   The  method                                 Here  we  demonstrate  that  VMC  method  for  direct  op-
+                                                                                                                                                                        2
+
+timization  of  excited  energy  states  combined  with  appro-                             II.      VALENCE  BOND  BASIS  CORRELATOR
+priate TN  or ANN  ansatz can  provide further  insight  into                                                    PRODUCT  STATES
+quantum phases and phase transitions in  complex models
+such  as  frustrated  HeisenbergJ1-J2  model.   The  method                                We  consider  the  square  latticeJ1-J2  antiferromagnetic
+is applicable in any dimension,  allows studying properties                             Heisenberg  model
+of  the  system  beyond  the  ground  state  properties  and  in                                                     ∑     ⃗Si⃗Sj +J2     ∑      ⃗Si⃗Sj,                        (1)
+general  has  no  sign  instability.                                                                     H =J1
+   Our  calculations  are  performed  with  correlator  prod-                                                        ⟨i,j⟩               ⟨⟨i,j⟩⟩
+uct  state  (CPS)  ansatz9,10,14,15  in  the  valence  bond  (VB)                       where ⃗Si    are   spin-1/2   operators,    and J1    and J2    are
+basis42–45,47,59,67–72   as   an   ansatz   for   the   energy   eigen-                 antiferromagnetic   couplings   for   neighboring   and   next-
+states.    Here  the  CPS  ansatz  is  built  from  two-site  cor-                      neighboring  sites,  respectively.
+relators  associated  with  the  pairs  of  sites.   The  ansatz  is                       In   general,   in   the   usual  basis   of   the Stot
+equivalent  to  the  restricted  Boltzmann  machine  (RBM)                              eigenstates,  an  eigenstate  of  the  Hamiltonian  (1)  can  bez     =  ∑Ni=1Szi
+representation  of  the  wavefunction  where  the  number  of                           written  in  the  form
+hidden   units   equals   to   the   number   of   diﬀerent   pairs  of
+sites.   RBMs  are  types  of  generative  stochastic  artiﬁcial                                                |ψ⟩ = ∑        W ({⃗s})|{⃗s}⟩,                                    (2)
+neural   networks   (ANNs)5,6,8,17–21   that   can   learn   a   dis-
+tribution   over   the   set   of   their   inputs.    The   inputs   here                                                {⃗s}
+are spin  conﬁgurations and  the  wavefunction corresponds                              where |{⃗s}⟩ = |s1,...,sN ⟩  andsi ∈ {−1/2, 1/2} are eigen-
+to  the  complex  probability  distribution  that  the  network                         values   of   the   local Szi    operator.     Since   the   total   mag-
+tries  to  approximate.  Correlations  in  ANNs  are  included                          netization  along  the z   axis  is  a  good  quantum  number,
+by  hidden  units  and  are  nonlocal  in  space.   Due  to  their                      i.    e.    the   Hamiltonian  (1)  commutes  with  the   operator
+non-local geometry ANNs  can  describe  some of the  states                             Mz =Stotz    ,
+that  can  not  be  described  by  traditional  TNSs,  for  exam-
+ple,  chiral  spin  liquid  states  or  lattice  fractional  quantum                                                    [H,Mz] = 0,                                                  (3)
+Hall  states.                                                                           all  calculations  can  be  performed  in  the  canonical  ensem-
+   Variational         function         for         the         energy         eigen-   ble,  i.e.   for  a  chosenMz  sector.  The  eigenstates  can  then
+states      is      minimized      using      stochastic      optimization              also  be  written  in  the  form
+scheme10,14–16,44,73,74     which     requires     knowledge     only
+of   the   ﬁrst   derivatives   of   the   variational   function   with                                   |ψ⟩Mz  = ∑        W ({⃗s})PMz |{⃗s}⟩,                           (4)
+respect  to  the  variational  parameters  in  the  CPS  ansatz.                                                        {⃗s}
+We  calculate  lowest  energy  eigenstates  in  total  spin  zero                       where  the  projection  operator PMz   projects  to  the  spin
+sector  for   the  system  sizes  with N  =  36  and  64  lattice
+sites,   and   with   periodic   boundary   conditions.     Our   re-                   conﬁgurations  with ∑Ni=1Szi  =Mz.
+sults  for  the  energy  gap  between  the  ﬁrst  excited  energy                          The  ground  state  and  the  lowest  excited  energy  state
+state  and  the  ground  state  in  total  spin  zero  sector  is  in                   in  the  highly  frustrated  regime  near J2/J1  = 0.5  are  in
+good   agreement   with   results   obtained   previously   with                        the Mz  =  0   sector34,35,45   and   we   therefore  restrict   our
+other  methods.   This  demonstrates  general  applicability                            calculations  to Mz  = 0.   Then  the  most  suited  basis  for
+of  the  method  to  study  properties  of  complex  interacting                        the   spin-rotationally   invariant   Hamiltonians   is   the   VB
+many-body  systems.                                                                     basis.42–45,47,67–72  A  VB  conﬁguration |α⟩
+   We    also    note    that    statistical    error    present    in    the                          |α⟩ = |(iα1,jα1 )(iα2,jα2 )...(iαN/2,jαN/2)⟩,                   (5)
+stochastic  algorithm  can  result  in  signiﬁcant  error  for  en-
+ergy  eigenstates   for   smaller   system   sizes.    However,   in-                   is  a  product  of  two-spin  singlets
+ﬂuence  of  the  error  can  be  controlled  by  increasing  the
+system  size  and  does  not  aﬀect  results  for  the  energy  gap                                        (i,j) =   1√2 (| ↑i↓j⟩ − | ↓i↑j⟩),                           (6)
+where   the   error   cancels  when   subtracting   values   of   the
+eigenenergies.                                                                          and  any  total  singlet  state  with Stot
+                                                                                                                                         z    = 0  can  be  written
+   The  paper  is  organized  as  follows.   In  Sec.   II  we  deﬁne                   in  the  VB  basis
+CPS   variational   ansatz   in   terms   of   two-site   correlators                                              |ψ⟩ = ∑       W (α)|α⟩,                                         (7)
+and   in   the   VB   basis.    In   Sec.    III   we   describe   stochas-
+tic  optimization  scheme  for  eﬃcient  minimization  of  the                                                               α
+variational  function  for  energy  eigenstates.   Our  numer-                          where   VB   conﬁgurations α   correspond   to   all   possible
+ical  results  for  the  system  sizes N  = L ×L  lattice  sites                        pairings  of N   spins  into N/2  valence  bonds.
+with L = 6  and 8  and  periodic  boundary  conditions  are                                The  VB  basis  is  an  overcomplete  basis  and  the  overlap
+presented  in  Sec.   IV.  In  the  ﬁnal  section  Sec.V  we  draw                      between  the  VB  states  is42–44,47,69–71
+our  conclusions,  summarize  results  and  discuss  possible
+directions  for  future  research.                                                                 ⟨α|β⟩ = (−1)nα+nβ2Nl−N/2 = ±2Nl−N/2,             (8)
+                                                                                                                                                                     3
+
+                                                                                      ∞.77,78  Also,  for  anyJ2/J1  exists  in  principle  a  positive-
+                                                                                      deﬁnite  expansion  of  the  wavefunction  in  the  VB  basis,
+                                                                                      sinceW (α)  can  be  made  positive  by  simply  reversing  the
+                                                                                      order of  the  indices  in  one  singlet  in  that  particular state.
+                                                                                      However,  in  general  there  is  no  practically  useful  rule  for
+                                                                                      ﬁxing  the  order.
+                                                                                         Within  the  CPS  approach10,14,15  the  coeﬃcients  in  Eq.
+                                                                                      (2)  or  Eq.    (7)  are  written  in  terms  of  correlator  coeﬃ-
+                                                                                      cients  associated  with  groups  of  sites.    The  CPS  ansatz
+                                                                                      can  then  be  used  as  a  basis  for  VMC  simulations  where
+                                                                                      the coeﬃcients are optimized using one of the eﬃcient op-
+                                                                                      timization  methods,  for  example  stochastic  optimization
+                                                                                      scheme  described  in  the  following  section,  which  requests
+                                                                                      only  the  ﬁrst  energy  derivatives.
+FIG.   1:    Transposition   graph   (c)  ⟨α|β⟩   of   two   valence   bond              Here   we   consider   two-site   CPS   where   a   correlator   is
+states  (a)  |α⟩  and  (b)  ⟨β|.    The  valence  bond  basis  (5)  is  an            associated  with  a  pair  of  sites
+overcomplete  basis  and  the  overlap  between  two  valence  bond
+states  is ⟨α|β⟩ = ±2Nl−N/2  whereNl  is  the number of  loops  in                                           W (α) = (−1)nα ∏Cij.                                    (9)
+the  transposition  graph  and N   is  the  number  of  lattice  sites.                                                              i,j
+HereN  = 16  and Nl = 2.
+                                                                                      In  the  previous  calculations  for  the J1-J2  model  compu-
+                                                                                      tational   cost   was   reduced   by   assuming   symmetries   for
+where Nl   is   the   number   of   loops   in   the   transposition                  the   coeﬃcients   in   an   ansatz   wavefunction,   for   example
+graph  obtained  when  the  VB  states  |α⟩  and  |β⟩  are  su-                       2 × 2  sublattice  structure  and  translational  invariance  of
+perimposed  (FIG.  1)  and  the  overall  sign  depends  on  the                      the  coeﬃcients  in  terms  of  the  sublattice  period.45  Since
+convention  for  assigning  directions  to  the  bonds  (nα  and                      it   is   better   to   use   a   ﬂexible   ansatz   wavefunction   with-
+nβ  denote  the  number  of  valence  bonds  in |α⟩  and |β⟩  in                      out  any  constraint  on  coeﬃcientsCij  we  do  not  take  into
+the   opposite   direction   than   deﬁned   to   be   +   direction).                consideration  any  symmetries  and  we  also  do  not  impose
+Because  of  the  overcompleteness  of  the  VB  basis  the  ex-                      any  constraint  betweenCij  andCji.   AmplitudesCij  can
+pansion coeﬃcientsW (α) in  Eq.  (7) are not unique.  This                            than  be  taken  to  be  real  and  positive.   We  considerL ×L
+is  however  not  a  problem  for  any  practical  calculations.                      square  lattices  with  periodic  boundary  conditions  where
+   Also,   the   trial   wavefunction   doesn’t   have   to   be   con-               i = (x,y)  andx,y = 1,...,L.  For  theL×L  square lattice,
+structed   from   the   largest   possible   set   of   VB   states   in              with N  =L2  lattice  sites,  the  number  of  coeﬃcientsWα
+which  all  spins  are  joined  by  valence  bonds  in  all  possi-                   isN!,  and  the  two-site  CPS  ansatz  (9)  leads  toN(N − 1)
+ble ways.  A more restricted (and still overcomplete) basis                           variational  parameters.
+can  be  obtained  by  dividing  the  system  into  two  groups                          CPS  states  in  VB  basis  can  be  used  to  describe  both
+of  sites,   A  and  B,  and  keeping  only  VB  states  with  bi-                    ordered  and  disordered  phases.69,70  Neel  ordered  ground
+partite  bonds  which  connect  sites  from  diﬀerent  groups                         state   with   spin   correlations  decaying   with   a   power   law
+A  and  B.  The  overcompleteness  property  can  be  written                         as  a  function  of  distance  requires  long-range  amplitudes
+as  (i,k)(j,l)  →  (i,j)(k,l) − (i,l)(k,j)68   and   VB   states                      Cij   while  a  disordered  state  requires  larger  decay  rate  of
+with   non-bipartite   AA   and   BB   bonds   can   be   therefore                   amplitudes Cij   with  distance |i −j|.
+written  in  terms  of  VB  states  with  AB  bonds.                                     Also   this   CPS   ansatz   is   equivalent   to   the   RBM   rep-
+   For  a  bipartite  lattice  typical  choice  of  the  sites  A  and                resentation  of  the  wavefunction  with M  = N(N − 1)/2
+B  corresponds  to  the  two  sublattices  in  the  bipartite  lat-                   hidden  units.5,21  Boltzmann  machines  are  types  of  gener-
+tice.   For  a  square  lattice  AB  labels  are  usually  assigned                   ative  stochastic  artiﬁcial  neural  networks  that  can  learn
+to   form   checkerboard  or   collinear   patterns.    If   in   addi-               a  distribution  over  the  set  of  their  inputs.5,6,8,17–21  Here
+tion  the  direction  of  each  singlet  (i,j)  in  a  VB  state  is                  the  network  inputs  are  spin  conﬁgurations  and  the  wave-
+ﬁxed  such  that i  ∈ A  and j  ∈ B   it  can  be  shown  that                        function  corresponds  to  a  complex  probability  distribu-
+all  expansion  coeﬃcients W (α)  can  be  taken  to  be  real                        tion  that  the  network  tries  to  approximate.
+and   positive.67,69   That   corresponds   to   Marshall’s   sign
+rule75,76   in   the   absence   of   frustration   when   the   wave-
+function  is  written  in  the  standard  basis  of  eigenstates  of                     III.      STOCHASTIC  OPTIMIZATION  OF  THE
+the Szi   operator  (2).                                                                   VARIATIONAL  FUNCTION  FOR  ENERGY
+   The  Marshall’s  sign  rule  exists  in  two  limitsJ2/J1 = 0                                                  EIGENSTATES
+and J2/J1  = ∞  and  it  can  be  shown  that  the  sign  rule
+survives  the  frustration  in  theJ1-J2  model  on  the  square                         So   far   variational   calculations   have   been   mostly   re-
+lattice  for  a  relatively  large  range  of  the  parameterJ2/J1                    stricted  to  studying   the  ground  state  properties  of  var-
+values   away   from   the   points J2/J1  =  0   and J2/J1  =                        ious  systems  with  the  energy  as  a  function  that  can  be
+                                                                                                                                                                         4
+
+                                                                                        transposition   graph.67–70The   spin-spin   correlations  and
+                                                                                        ⟨α′|H|α⟩/⟨α′|α⟩  can  be  computed  from  the  relation
+
+                                                                                                              ⟨α′|⃗Si⃗Sj|α⟩
+                                                                                                                  ⟨α′|α⟩      =  34φiφjδλi,λj,                            (16)
+
+FIG.    2:      Local    two-bond    updates.        First    site i1    is    ran-     where φi  =  +1   if   sites i   and j   belong   to   two   diﬀerent
+domly   chosen,   then   one   of   four   diagonal   neighbor   sites i2               groups  of  sites  (A  and  B),φi = −1  if  sitesi  andj  belong
+is   chosen   randomly   and   the   ends   of   bonds   are   exchanged:               to   the   same   group   of   sites   (A   or   B),   and δλi,λj  =  1   if
+(i1,j1)(i2,j2)  →  (i1,j2)(i2,j1)   .     The   reconﬁguration   is   ac-               λi  = λj   and  zero   otherwise.    Here λi   is  a   label   for   the
+cepted  with  probability  (19).                                                        loop   to   which   site i   belongs,   and   matrix   element   (16)
+                                                                                        vanishes  if  sites i  andj  belong  to  diﬀerent  loops.
+                                                                                            Within   VMC   scheme   the   phase   space   considered   as
+eﬃciently  minimized,                                                                   ensemble  of  pairs m = (α,α′)  is  summed  over  according
+                                                                                        to  probability  distributionP (m)  and
+                            E(ψ) =  ⟨ψ|H|ψ⟩⟨ψ|ψ⟩ ,                                        (10)                                       ∑
+                                                                                                              ΩV MC(ψ,ω) =           ∑m∈ζwm
+whereH  is  the  Hamiltonian  of  the  system.   Optimization                                                                            m∈ζw2m,                            (17)
+of  an  excited  energy  state  would  then  require  knowledge                         where  elements  of ζ   are  sampled  via  a  Metropolis  walk.
+of  all  energy  states  with  energy  lower  than  the  energy  of                     In   evaluating   the   sums   in   equation   (17)   a   new   pair   of
+the  chosen  excited  state.                                                            valence   bonds m′   is   generated   starting   from   a   valence
+   However,   Zhao   and  Neuscamman28–32   recently   intro-                           bond pairm with a chosen update scheme and Metropolis
+duced   an   eﬃcient   variational   principle   for   direct   opti-                   acceptance  probability  for  such  update  is
+mization  of  excited  states  that  does  not  require  knowl-                                                                [Wm′                ]
+edge  of  lower energy  states.  They  have deﬁned  a  function
+                                                                                                              Pacc = min          Wm 2∆Nl, 1                         (18)
+     Ω(ψ,ω) =  ⟨ψ|(ω −H)|ψ⟩⟨ψ|(ω −H)2|ψ⟩  =   ω −E(ω −E)2 +σ2,          (11)
+                                                                                        where Wm  = Wα′Wα   and  ∆Nl  = Nl(m′) −Nl(m)   de-
+where                                                                                   notes  change  in  the  number  of  loops  in  the  transposition
+                                                                                        graph (FIG.  1).   Here  Monte  Carlo sampling  is  performed
+                         σ2 =  ⟨ψ|(H −E)2|ψ⟩                                            by  non-local  bond-loop  updates70  instead  with  local  two-
+                                         ⟨ψ|ψ⟩                                                 (12)bond   updates69,70   since   non-local   updates   sample   the
+is  the  variance,  whose  global  minimum  is  an  excited  en-                        phase  space  in  the  highly  frustrated  regime  much  more
+ergy  state  with  the  energy  immediately  above  the  energy                         eﬃciently.   In  local  two-bond  update  a  new  conﬁguration
+shift ω  that  is  placed  between  distinct  eigenvalues  of H .                       in  the  MC  move  is  generated  by  exchanging  the  ends  of
+   To  eﬃciently  evaluate  and  optimize Ω(ψ,ω)  using  vari-                          two   bonds  (i1,j1)   and  (i2,j2)   as   illustrated   in   FIG.   2.
+ational  Monte  Carlo  scheme, Ω(ψ,ω)  is  rewritten  in  the                           First  site i1   is  randomly  chosen,  then  one  of  four  diag-
+form                                                                                    onal  neighbor  sites i2   is  chosen  randomly  and  the  ends
+                                      ∑                                                 of   bonds   are  exchanged  (i1,j1)(i2,j2)  →  (i1,j2)(i2,j1).
+                                          mP (m)wm                                      The  Metropolis  acceptance  probability  is  then
+                      Ω(ψ,ω) =        ∑                                                                                    [Ci1,j1Ci2,j2                ]
+                                          mP (m)w2m,                              (13)
+                                                                                                          Pacc = min         Ci1,j2Ci2,j1 2∆Nl, 1                    (19)
+where m  =  (α,α′)  denotes  a  pair  of  two  VB  conﬁgura-
+tions |α⟩  and |α′⟩,
+
+                        wm ≡  ⟨α′|(ω −H)|α⟩⟨α′|α⟩   ,                                  (14)
+
+and
+
+                   P (m) =   Wα′Wα⟨α′|α⟩∑
+                                    α,α′Wα′Wα⟨α′|α⟩.                        (15)
+                                                                                        FIG.   3:    Non-local   bond-loop   updates.     The   ﬁrst   step   in   a
+P (m)   is   always   positive   since   the   coeﬃcients Cij    are                    bond-loop  update  discussed  in  the  text  which  creates  two  de-
+taken  here  to  be  real  and  positive.                                               fects   (one   site   with   two   bonds   and   one   empty   site).     Since
+   Similarly     to     the     overlap     of     two     VB     conﬁgura-             such  defects  can  not  be  present  in  a  valence  bond  state  one
+tions    (8)    matrix    elements    of    relevant    operators    can                of  these  defects  is  further  moved  by  subsequent  bond  moves
+be    typically    calculated    by    considering    loops    in    the                until  it  annihilates  with  the  second  defect  and  the  loop  closes.
+                                                                                                                                                                     5
+
+and  ∆Nl   can  be   +1,-1  or   0   corresponding  to   the   cases                     Similarly  as  in  simulated  annealing  methods,81  the  op-
+when  two  loops  join  in  one,  one  loop  splits  into  two,  or                   timization stepδ(k) is reduced in each iterationk  to reach
+number  of  loops  is  preserved.    However,  local  two-bond                        the  optimum  solution.    Here  the  annealing  scheme  that
+updates  usually  involve  long  bonds  through  reconﬁgura-                          ensures  convergence  of  the  method  is
+tion  and  the  sampling  process  becomes  ineﬃcient  when
+long  bond  amplitudes  have  small  weights.   Since  the  val-                                                    δ(k) =δ0 ·  1kν                                              (22)
+ues  of  longer  bond  amplitudes  decrease  with  decrease  of
+antiferromagnetic   ordering   non-local   bond   updates   can                       with  0.5 < ν <  1,   as   demonstrated   previously   for   the
+be  much  more  eﬃcient  sampling  scheme,  particularly  in                          energy  minimization.44  We  ﬁnd  that  takingδ0 = 0.5  and
+the  highly  frustrated  regime  where  disappearance  of  an-                        ν  =  0.75   works   well.     Alternatively,   a   geometric   form
+tiferromagnetic  ordering  is  predicted.   Within  bond-loop                         δ(k)  = δ0νk   for  the   annealing  scheme  can  also  be  used
+update   scheme   one   end   of   a   randomly   chosen   bond   is                  with ν = 1 −ǫ  and ǫ ≪ 1.44
+moved   resulting   in   two   defects   that   correspond   to   an                     First  derivatives ∂Ω/∂Cij   can  be  eﬃciently  evaluated
+empty  site  and  one  site  with  two  bonds  (FIG.  3).   Since                     using  variational  Monte  Carlo  scheme  using  the  following
+such  defects  can  not  be  present  in  a  VB  state  one  of these                 expression
+defects  is  further  moved  by  subsequent  bond  moves  until
+it  annihilates  with  the  second  defect  and  the  loop  closes.                                   ∂Ω                ∂⟨O1⟩                 ∂⟨O2⟩
+   In  the  algorithm  the  bonds  are  represented  by  an  array                                   ∂Cij  =     1⟨O2⟩   ∂Cij   −  ⟨O1⟩⟨O2⟩2   ∂Cij ,                (23)
+of   links   between   sites,   here   denoted   by v,   such   that   if
+sites i  and j   are  connected  by  a  VB  then v(i)  = j   and                      where ⟨O1⟩ = ⟨ψ|ω −H|ψ⟩/⟨ψ|ψ⟩ ≡ ⟨ω −H⟩  and ⟨O2⟩ =
+v(j)  = i.    In   the   bond-loop   update   algorithm,   starting                   ⟨(ω −H)2⟩,
+from  a  randomly  selected  lattice  site j0   with v(j0)  = i,
+a   new   lattice   site j   is   chosen   according   to   probability                                 ∂⟨Ok⟩
+distribution                                                                                             ∂Cij   = ⟨∆ijOk⟩ − ⟨∆ij⟩⟨Ok⟩                       (24)
+
+                             Pij  =  Cij∑                                             for k = 1  or 2,  and
+                                          jCij,                                             (20)
+proportional to corresponding weightCij .  After the bond                                                    ∆ij  =   1     ∂Wm
+emerging fromi  is  moved to an  acceptablej,v(i)  changes                                                             Cij   ∂Cij   = bijCij.                                (25)
+fromv(i) =j0  to v(i) =j,  and  the  original  link  between                          Here bij   denotes  the  number  of  times  the  coeﬃcient Cij
+sites i  andj0  is  destroyed  and  no  longer  needed.                               appears  in  the  product Wm =WαWα′   where  the  ampli-
+   The   original   site j0   now   has   no   bond   attached   to   it              tudeWα  for the VB conﬁguration |α⟩ is given by equation
+(unless j  = j0   which  immediately  terminates  bond-loop                           (9).   Since  we  do  not  include  any  symmetries  a  coeﬃcient
+update   and   a   new   loop   update   starts   from   a   diﬀerent                 Cij   appears  in  each  VB  conﬁguration  only  once.   There-
+randomly  chosen  site)  and  the  new  sitej  has  two  VBs  on                      fore bij  =  1   if Cij   appears  in   only   one   of   the   VB   con-
+it,  corresponding  to  two  defects  in  VB  conﬁguration.   To                      ﬁgurations  (α   or α′)   or bij  =  2   if Cij   appears   in   both
+remove  such  defects   which  can   not  be   present  in   a   VB                   VB  conﬁgurations  (α  and α′).   The  ﬁrst  derivatives  can
+state   the   end   of   the   old   bond i   is   moved   by   repeating             be  calculated  from  the  same  sample  as ΩV MC(ψ,ω)  (17)
+the   same   steps   as   for   the   initial   bond   move   only   with             obtained  by  a  Markov  chain  in  the  Metropolis  algorithm.
+j0   replaced  by j.    This  procedures  are  repeated  until  it                       The  variational algorithm starts from randomly chosen
+happens  that j =j0  which  results  in  annihilation  of  the                        values  for  the  coeﬃcients Cij   (between 0  and 1),  then Ω
+double-bond  and  no-bond  defects  and  closing  of  the  loop.                      and  its  gradient  vector  is  evaluated  for  particular  value
+Since  the   loops  can  be  large  bond-loop  updates  can  be                       of  the  parameter ω   and  all  coeﬃcients Cij   are  updated
+much  more  eﬃcient  than  local  two-bond  updates.                                  according  to  (21).   In  each  iteration  the  same  procedure
+   To    optimize   Ω(ψ,ω)    we    further    use    a    stochastic                 is   repeated,   starting   from   the   coeﬃcients Cij   from   the
+optimization   scheme10,14–16,44,73,74   which   requests   only                      previous iteration,  until  convergence of Ω  is  reached.  The
+knowledge  of  the  signs  of  the  ﬁrst  derivatives  of Ω(ψ,ω)                      value  of energyE  is  calculated using  coeﬃcients  obtained
+with   respect   to   parameters Cij   which   are   updated   ac-                    by  minimizing Ω.
+cording  to                                                                              In  each  iteration k   the  variational  function  Ω  and  its
+                                                    ( ∂Ω      )                       derivative  are  estimated  from F (k) ×N   sampled  values
+              lnCij  → lnCij −rδ(k)sign                ∂Cij      ,               (21) whereN  is  the  number  of  lattice  sites. F (k)  is  called  the
+                                                                                      number  of  sweeps  per  sample.    In  each  sweep  a  random
+where r ∈ [0, 1)  is  a  random  number  and δ(k)  is  the  op-                       lattice  site  is  chosen  and  a  move  to  a  new  conﬁguration
+timization   step   for   given   iteration k.    Without   random                    obtained  by  a  bond-loop  update  is  proposedN  times.   In
+number  this  kind  of  update  scheme  is  known  as  Manhat-                        addition   to   careful   tuning   of   the   gradient   step δ(k)   to
+tan  learning79,80  previously  introduced  in  the  context  of                      achieve  the  convergence,  the  number  of  sweeps F (k)  per
+neural  networks.  Here  random  number  is  introduced  be-                          iteration  is  increased  to  reduce  eﬀects  of  noise  on  the  cal-
+cause  it  was  shown  that  it  speeds  up  the  convergence.44                      culation  of  the  ﬁrst  derivatives.   Namely,  the  derivatives
+                                                                                                                                                                     6
+
+become  smaller  as  the Ω  minimum  is  approached  and  re-                                                                    (a)
+                                                                                                                                                              ●   ●
+quire  more  sampled  values  in  order  not  to  be  dominated
+by noise.  Here,  the  number of sweeps is  increased linearly                             0.00              ●   ●●   ●      ●    ●    ●     ●●     ●●   ●   ●●●●●●●●
+                                                                                                 ● ● ●    ●                        ●  ●      ●  ● ●●     ●●●●●●● ● ●●
+for  each  iteration,F (k) =F0 ×k.                                                                                      ●    ●●●●      ●●●     ●●              ●
+                                                                                                     ●      ●● ● ●●● ●●●●  ●●●   ●● ●●●    ●       ●      ●    ●
+   Also,  the  procedure  of  evaluating Ω  and  updating  the                           - 0.02   ●    ●●●●   ●                ●        ●  ●
+coeﬃcients Cij   (21)   is   repeated G(k)  = G0 ×k   times                                     ●●                         ●         ●      ●
+                                                                                                        ●  ●    ●   ●                    ●
+where  increasingG  corresponds  to  a  slower  cooling  rate.                           - 0.04     ●●
+Here  we  take G0  = 20, F0  = 20  for L = 6  and F0  = 10                                                   ●                                   ●
+for L  =  8.     The   minimization   routine   is   performed   for                                           ●         ●      ●
+100  iterations  and  after  the  minimization  is  complete  the                        - 0.06
+values  of Ω,  and  corresponding energyE  for  each  value  of
+ω,  are  calculated  by  repeating  the  procedure  for  a  single                       - 0.08       ●
+iteration  with  zero  step  size  and  large  F  and  G  to  obtain                           - 18.6        - 18.4       - 18.2       - 18.0       - 17.8        - 17.6
+more  accurate  estimates  of Ω  and E.                                                                                           ω
+
+                                                                                                                                  (b)
+                                                                                                                                                              ●    ●
+IV.      NUMERICAL  RESULTS  FOR  THE  SQUARE                                              0.004                                                 ●    ● ● ●
+       LATTICE J1-J2  ANTIFERROMAGNETIC                                                    0.002                      ●
+                     HEISENBERG  MODEL                                                                       ●
+                                                                                           0.000   ●                          ●                                   ●  ●
+                                                                                                           ●                                   ●    ●    ● ●●●
+   Before  proceeding  to  numerical  results  for  the  square                          - 0.002                                        ● ●● ●●      ● ●         ●
+                                                                                                                  ●      ●       ●●   ●●    ●      ●            ●
+lattice J1-J2   antiferromegnatic   Heisenberg   model   it   is                                          ●             ● ●●●       ●●   ●
+                                                                                         - 0.004         ●  ●    ●   ●       ● ●                  ●                 ●
+important  to  clarify  consequences  of  using  approximate                                        ●   ●          ●            ●
+                                                                                                       ●      ● ●
+ansatz  for  the  wavefunctions  that  correspond  to  the  en-                          - 0.006 ●●
+ergy  eigenstates.   For  the  exact  wavefunctionσn = 0  and                                                          ●
+Ω(ψ,ω)   diverges   at ωn  = En.     However,   for   an   ansatz                        - 0.008     ●
+                                                                                                               ●
+wavefunction  varianceσ  has  a  nonzero  value  and  the  op-                                 - 32.2     - 32.1     - 32.0    - 31.9     - 31.8     - 31.7     - 31.6
+timized   ansatz,  its  energy  and  value  of  Ω(ψ,ω)  depend                                                                     ω
+on  particular  choice  of ω.
+   If   the   approximate  ansatz   wavefunction   is   very  close                   FIG.  4:  Ω  as  a  function  of  the  energy  shift  parameter ω   for
+to  the  exact  wavefunction  energy  dependence  on  precise                         the   ground   state   and   the   ﬁrst   excited   energy   state   (Mz  =
+choice   of ω   is   small   and   the   function  Ω(ψ,ω)   has   a   ﬁ-              ∑N
+                                                                                         i=1Szi  = 0  sector)  forJ2/J1 = 0.5  (J1  is  set  toJ1 = 1)  and
+nite  minimum  nearωn =En −σn  for  the  n-th  eigenstate                             the system sizesN  =L×L with  (a)L = 6,  (b)L = 8 and with
+with  energyEn.27  Value  ofωn =En −σn  corresponds  to                               periodic  boundary  conditions.   Here |ψansatz⟩  is  optimized  us-
+the  analytic  solution  for  the  minimum  of  Ω(ψ,ω)  when                          ing  stochastic  optimization  method  to  minimize Ω(ψansatz,ω)
+E   and σ   are   held   ﬁxed.    Consequently   for   a   ﬁnite   and                for  each  value  of ω.   Red  lines  denote  minimal  value  of Ω(ω),
+small σn   the  value  of ωn   at  which  minimum  of  Ω(ψ,ω)                         Ωmin1       ,   for ω   within   the  range E0  ≤ ω  ≤ E1.    Energy  of  the
+changes   states   no   longer   occurs   at   the   energy   of   lower              ﬁrst  excited  energy  state  obtained  by  optimization  procedure
+                                                                                      is  calculated  using  the  optimized  ansatz  that  minimized Ω  at
+energy  eigenstate  and  is  shifted   downward  to   the  value                      ωmin1         where Ω(ωmin1     ) = Ωmin1       .
+ofω  close  toωn =En −σn.   However,  in  the  cases  where
+the  wavefunction  approximation  leads  to   a   larger  value
+of σ  and  the  ansatz  is  not  very  close  to  the  exact  eigen-                  shown   in   FIG.   4   -   FIG.   6.     Statistical   error   present   in
+state   wavefunction   a   strong   dependence   of   the   energy                    the   stochastic  algorithm  is   controlled  by   increasing  the
+on ω   may   arise.     Therefore,   as   proposed   by   Zhao   and                  system  size10,15   since  having  a  larger  number  of  param-
+Neuscamman27 ω   should   be   chosen   to   minimize  Ω   for                        eters   allows   the   optimization   method   more   freedom   in
+particular  eigenstate En.                                                            ﬁnding   the   minimum   of  Ω(ψ,ω)   for   a   given   value   of ω
+   It  is  also  important  to   point  out  that  optimizing   the                   and  consequently  better  estimates  for  the  energy  eigen-
+energyE = ⟨ψ|H|ψ⟩/⟨ψ|ψ⟩  and Ω(ψ,ω)  is  diﬀerent  since                              values.  It  is therefore diﬃcult  to  obtain good estimates of
+quality  of  the  wavefunction  depends  both  on  energy  and                        Ω  andE  for  small  system  sizes.   This  is  clearly  visible  in
+its  variance.   Therefore  even  for  the  ground  state,  which                     our  results  since  we  obtain  much  better  energy  estimates
+can  also  be  obtained  by  minimizing   energy E,   we  need                        for L  =  8   than  for L  =  6  as  it   will  be  clariﬁed  further
+to   take  the   value E0   obtained  by   minimizing  Ω   to   cal-                  in  this  section.   However,  we  obtain  quite  good  estimates
+culate  the  energy  diﬀerence En −E0.    The  value  of E0                           for  energy  gaps  in  both   cases  since  the   statistical  error
+obtained  by  minimizing E   corresponds  to  the  minimum                            equivalently   aﬀects   calculation   of   all   energy   states   and
+of Ω(ψ,ω → ∞).                                                                        cancels  in  the  energy  gap  calculation.
+   Our  results  obtained  by  minimizing Ω  forJ2/J1 = 0.5
+(whereJ1  is set toJ1 = 1) and the system sizesN  =L×L                                    We   calculate   the   energy   of   the   ﬁrst   excited   energy
+with L  =  6,  8   and   periodic   boundary   conditions   are                       state   as   energy   of   the   optimized   ansatz   at   the   value
+                                                                                                                                                                           7
+
+                                            (a)                                          stochastic  algorithm  is  much  smaller  and  therefore  bet-
+   - 0.38
+                ●                                                                        ter   estimates   for E0   and E1   are   obtained   from   mini-
+
+   - 0.40                                                                                mization   of  Ω.     For   the   ﬁrst   excited   energy   state   min-
+                                                                                         imum   of  Ω   is   found   at ω   =  −31.75   and   correspond-
+   - 0.42                                                                                ing   energy   estimate   is Eansatz
+                                                                                                                               1   /L2  =  −0.488457.     The
+                                   ●      ●                ●                             value   of ω0   for   which  Ω(ψ0,ω0)  ≈  Ω(ψ1,ω1)   is ω0  =
+   - 0.44
+                        ● ●                                                              −32.1   for L   =   8    and   the    ground   state   energy   esti-
+   - 0.46                                           ●  ●                                 mate   is Eansatz0   /L2   =  −0.493472.      This   value   diﬀers
+              ●●  ●  ●    ●   ●       ●  ●     ●  ●   ●              ●    ●●             only   by  ≈  1%   from   the   value   obtained   by   the   cluster
+   - 0.48  ●                                ●●●●●    ●       ●     ●●●●●●●  ●
+          ●       ●●●●●●●  ●  ● ●●●● ●●●●●●●      ●●●   ●  ●●●●●        ●●●●●●●●●●       update  algorithm  for   TPSs33   (ET P S0  /L2  =  −0.4984(2),
+            ●  ●         ●  ●                ●  ●      ●       ●●   ●
+   - 0.50                         ●         ●    ●       ●                               (Eansatz0         −ET P S0      )/ET P S0       ≈ 0.00993).  For  the  energy  gap
+           ● ●  ●   ●  ●    ●●  ●       ●                                ●   ●
+                                                                                         we obtain ∆ =Eansatz1         −Eansatz0          ≈ 0.321 (∆/L2 ≈ 0.005)
+         - 18.6        - 18.4       - 18.2        - 18.0       - 17.8        - 17.6      which   is   in   agreement   with   previously   obtained   results
+                                            ω                                            calculated   with   GFMCSR   technique41   and   VMC   com-
+                                             (b)                                         bined  with  the  quantum  number  projection.45
+
+                         ●                                                                  We   also   note   that   variance  (FIG.6)   of   the   optimized
+   - 0.485                       ●                                                       ansatz   wavefunction   obtained   by   minimization   of  Ω   is
+                                                                                ●
+               ●                                                                         quite  large.   This  could  perhaps  be  corrected  by  choosing
+                                           ●                 ●             ●
+   - 0.490  ●             ●                                                 ●            a  more  complex  ansatz  wavefunction  that  would  better
+           ●            ●               ● ●   ●     ●         ●
+                ●             ●                ●       ●          ●    ●                 mimic  correlations  built  into  exact  eigenvalues,  which  is
+              ●  ●●   ●    ●   ●    ●●●     ●   ●●   ●  ●●●    ●●   ●   ●●   ●   ●
+                                  ●●         ●     ●  ●                                  one  of  the  directions  for  future  research.
+   - 0.495          ●       ●
+
+
+                     ●                   ●
+   - 0.500                                                                                                                           (a)
+             ●                                                     ●                         1.30                                        ●
+                                                                 ●    ●       ●                    ● ●  ●    ●  ●     ●  ●       ●               ●           ●      ●  ●
+                       ●        ●                           ●             ●                                ●●  ●●●  ●    ●   ●    ●        ●        ●
+   - 0.505                                                                                   1.25                ●     ●●  ●    ●  ● ●                 ●●● ●●         ●
+         - 32.2     - 32.1     - 32.0     - 31.9     - 31.8     - 31.7     - 31.6                                         ●   ●●  ● ●   ●   ●   ●●●●    ●●  ●    ●
+                                                                                                     ● ●    ●     ●                   ●●   ●  ●    ● ●   ●   ●     ●●●●
+                                             ω                                               1.20   ●  ●●                    ●            ●  ●            ●     ●●       ●●●
+                                                                                                          ●●         ●                                         ●     ●●
+                                                                                                                    ●●     ●        ●    ●   ●●               ●
+FIG.  5:   EnergyE  as  a  function  of  the  energy  shift  parameter                       1.15 ●             ●                      ●
+                                                                                                                       ●    ●                       ●
+ω   calculated  by  taking  the  optimized  ansatz  that  minimizes                          1.10                              ●
+Ω(ψansatz,ω)   for   each   value   of ω.     The   results   are   for   the
+system sizesN  =L×L  with  (a)L = 6,  (b)L = 8 and periodic                                  1.05
+boundary  conditions.   HereJ2/J1 = 0.5  and J1  is  set  toJ1 =
+1.    Blue   lines   denote   the   ground   state   energies   obtained   by                1.00        ●
+exact   diagonalization   and   the   cluster   update   algorithm   for                                          ●
+tensor  product  states.33                                                                        - 18.6        - 18.4       - 18.2        - 18.0        - 17.8        - 17.6
+                                                                                                                                      ω
+
+                                                                                                                                      (b)
+of ω   within E0  ≤ ω  ≤ E1   range   where   the   optimized                                                  ●        ●                                      ●   ●
+value   of  Ω(ψ,ω)   is   minimal.      For L  =  6   the   ground                                   ●       ●                  ●               ●   ●
+                                                                                              2.05                                                     ●  ●             ●
+state  energy  obtained  by  exact  diagonalization isE0(L =                                                                            ●                   ●       ●
+                                                                                                   ●●      ●          ●          ●
+6)/L2  = −0.5038096533,45   and  we  ﬁnd  that  for ω  ≥ E0                                           ●            ●         ●        ●   ●        ●             ●   ●●
+                                                                                                                 ●             ●               ●  ●     ●●
+value  of  Ω(ψ,ω)  is  minimal  at ω1  = −17.89.   Energy  of                                 2.00       ●    ●     ●●     ●● ●        ●     ●             ●      ●
+                                                                                                                                    ●●   ●    ●
+the   corresponding   optimized   ansatz   at ω1  =  −17.89   is                                            ●                      ●        ●                ●  ●
+Eansatz1   /L2 = −0.4386.  The  value  of Eansatz0               that  corre-                             ●       ●                                                       ●
+                                                                                                                                                 ●
+sponds  to  Ω  minimization  is  determined  by  minimizing                                   1.95
+Ω(ψ,ω)   for   a   range  of   values ω < E0   and  then   ﬁnding                                                      ●  ●
+the  valueω0  such  that Ω(ψ0,ω0) ≈ Ω(ψ1,ω1).   ForL = 6                                                ●                                             ●
+we  ﬁnd  that ω0  = −18.42  and Eansatz                                                       1.90
+                                                 0   /L2  =  −0.45168.                                                                                                   ●
+The   ground   state   energy   obtained   by  Ω   minimization                                  - 32.2     - 32.1     - 32.0      - 31.9     - 31.8     - 31.7     - 31.6
+therefore  signiﬁcantly  diﬀers  from  the  exact  ground  state                                                                      ω
+energy   for   the   smaller   system   size   with L   =   6   with
+(EED0     −Eansatz0         )/EED0     ≈ 0.1.   However,  the  energy  gap               FIG.  6:   Varianceσ2  as  a  function  of  the  energy  shift  parame-
+∆  = Eansatz1          − Eansatz0           ≈  0.471   is   very   close   to   the      terω  forJ2/J1 = 0.5  (J1 = 1)  and  the  system  sizesN  =L×L
+value   obtained   by   exact   diagonalization  and   GFMCSR                            with  (a) L = 6,  (b) L = 8  and  periodic  boundary  conditions.
+technique.41,45                                                                          Gray  lines  denote  values  ofω  for  which  the  energy  eigenvalues
+   For L   =  8   inﬂuence   of   the   statistical   error   in   the                   for  the  ground  and  ﬁrst  excited  states  are  calculated.
+                                                                                                                                                                            8
+
+                        V.      CONCLUSIONS                                               parameterJ2/J1  close  to  quantum  critical  point  which  is
+                                                                                          argued  to   be   a   deconﬁned  quantum   critical  point.33We
+   We  have investigated applicability  of the  VMC  method                               also   plan   to   perform   further   calculations   with   several
+for   direct   optimization   of   energy   eigenstates   combined                        diﬀerent,  more  complex  ansatz  states  that  could  approxi-
+with  appropriate  ansatz  for  many-body  wavefunction  to                               mate  correlations built  into  exact  eigenstates  better  than
+study  properties  of  complex  strongly  correlated  and  frus-                          the   ansatz   used   in   the   present   calculation   (for   exam-
+trated  quantum  systems.   To  demonstrate  the  applicabil-                             ple  RBM  wavefunction  with  increased  number  of  hidden
+ity  of  the  model  we  have  calculated  energy  gaps  for  the                         units).
+square  lattice J1-J2  frustrated  Heisenberg  model  related
+to  high-Tc  superconducting  materials.   Our  results  are  in
+good agreement with results obtained previously by other                                                              Acknowledgments
+methods,  particularly  for  larger  system  size  where  the  in-
+ﬂuence  of  the  statistical  error  included  in  the  stochastic
+optimization  scheme  used  in  our  calculations  is  smaller.                              We   thank   Hrvoje   Buljan,    Robert   Pezer,    Osor   Bar-
+The  results  therefore  conﬁrm  applicability  of  the  method                           išić    and    Ivan    Balog    for    very    useful    suggestions    and
+to study  properties of strongly correlated systems beyond                                discussions.      This   work   was   supported   by   the   Quan-
+the  ground  state  properties.   This  allows  further  insight                          tiXLie  Centre  of  Excellence,  a  project  coﬁnanced  by  the
+into quantum phases and phase transitions in various cor-                                 Croatian  Government  and  European  Union  through  the
+related  models.                                                                          European   Regional   Development   Fund   -   the   Competi-
+   Directions  of  our  future  research  are  more  detailed  cal-                       tiveness   and   Cohesion   Operational   Programme   (Grant
+culations of the  system properties for several values of the                             KK.01.1.1.01.0004).
+
+
+
+
+
+
+
+ 1   R.  Orús,  Annals  of  Physics  349  (2014),  117-158.                                   72,  3,  48  (2019).
+ 2   N.   Schuch,   M.   M.   Wolf,   F.   Verstraete,   and   J.   I.   Cirac,           22   S.  R.  White,  Phys.  Rev.  Lett.  69,  2863  (1992).
+    Phys.  Rev.  Lett.  100,  040501  (2008).                                             23   S.  Liang,  and  H.  Pang,  Phys.  Rev.  B  49,  9214  (1994).
+ 3   L.  Wang,   I.  Pi˘zorn,   and  F.  Verstraete,  Phys.  Rev.  B  83,                 24   T.  Ðurić,  K.  Biedroń,  and  J.  Zakrzewski,  Phys.  Rev.  B 95,
+    134421  (2011).                                                                           085102  (2017).
+ 4   A.  Sfondrini,  J.  Cerrillo,  N.  Schuch,  and  J.  I.  Cirac,  Phys.               25   L. Wang,  and A. W. Sandvik, Phys. Rev. Lett. 121,  107202
+    Rev.  B  81,  214426  (2010).                                                             (2018).
+ 5   I.  Glasser,   N.  Pancotti,  M.  August,  I.  D.  Rodriguez,  and                   26   D.  M.  Ceperley,  and  B.  J.  Alder,  Phys.  Rev.  Lett.  45,  566
+    J.  I.  Cirac,  Phys.  Rev.  X  8,  011006  (2018).                                       (1980).
+ 6   S.  R.  Clark,  J.  Phys.  A:  Math.  Theor.  51  135301  (2018).                    27   L.  Zhao,  and  E.  Neuscamman,  J.  Chem.  Theory  Comput.,
+ 7   J.-P.  Song  and  R. T.  Clay,  Phys. Rev. B 89,  075101  (2014).                        2016,  12  (8),  pp  3436  -  3440.
+ 8   G.  Carleo,  and  M.  Troyer,  Science  355,  602  (2017).                           28   E.  Neuscamman,  J.  Chem.  Phys.  145,  081103  (2016).
+ 9   H.  J.  Changlani,  J.  M.  Kinder,  C.  J.  Umrigar,  and  G.  K.-L.                29   N.   S.   Blunt,   and   E.   Neuscamman,   J.   Chem.   Phys.  147,
+    Chan,  Phys.  Rev.  B  80,  245116  (2009).                                               194101  (2017).
+10   S.   Al   -   Assam,   S.   R.   Clark,   C.   J.   Foot,   and   D.   Jaksch,       30   J.  A.  R. Shea  and  E.  Neuscamman,  J.  Chem.  Theory  Com-
+    Phys.  Rev.  B  84,  205108  (2011).                                                      put.  13,  6078  (2017).
+11   F.  Mezzacapo,  Phys.  Rev.  B  86,  045115  (2012).                                 31   N.  S.  Blunt  and  E.  Neuscamman,  J.  Chem.  Theory  Com-
+12   F.  Mezzacapo,  N.  Schuch,  M.  Boninsegni,  and  J.  I.  Cirac,                        put.  15,  178  (2019).
+    New  J.  Phys.  11  (2009)  083026.                                                   32   S.  D.  Pineda  Flores,  and  E.  Neuscamman,  J.  Phys.  Chem.
+13   E.   Neuscamman,   H.  Changlani,   J.   Kinder,   and   G.   K.-L.                      A  2019,  123,  8,  1487-1497.
+    Chan,  Phys.  Rev.  B  84,  205132  (2011).                                           33   L.  Wang,  Z.-C.  Gu,  F.  Verstraete,  and  X.-G.  Wen,  Phys.
+14   T.   Ðurić,   N.  Chancellor,   P.  J.   D.  Crowley,   P.   Di  Cintio,                 Rev.  B  94,  075143  (2016).
+    and  A.  G.  Green,  Phys.  Rev.  B  93,  085143  (2016).                             34   H.J.   Schulz,   and  T.A.L.   Ziman,   Europhys.  Lett.  18,   355
+15   T.  Ðurić,  N.  Chancellor,   and  I.  F.  Herbut,  Phys.  Rev.  B                       (1992).
+    89,  165123  (2014).                                                                  35   H.J.  Schulz,  T.A.L.  Ziman,  and  D.  Poilblanc,  J.  Phys.  I  6,
+16   A.  W.  Sandvik  and  G.  Vidal,  Phys.  Rev.  Lett.  99,  220602                        675  (1996).
+    (2007).                                                                               36   L.  Wang  and  A.  W.  Sandvik,  Phys.  Rev.  Lett. 121,  107202
+17   Z.-A.  Jia,  B.  Yi,  R.  Zhai,  Y.-C.  Wu,  G.-C.  Guo,  G.-P.  Guo,                    (2018).
+    Adv.  Quantum.  Technol.,  1800077  (2019).                                           37   H.  J.  Schulz,  T.  A.  L.  Ziman  and  D.  Poilblanc,  J.  Phys.  I
+18   H.-Q. Shi,  X-Y. Sun,  D.-  F. Zeng,  Communications  in  The-                           6,  675  (1996).
+    oretical  Physics,  Volume  71,  Number  11  (2019).                                  38   H.-C.   Jiang,   H.   Yao,   and   L.   Balents,   Phys.   Rev.   B  86,
+19   D.-L.   Deng,   X.   Li,   and   S.   Das   Sarma,   Phys.   Rev.   X  7,                024424  (2012).
+    021021  (2017).                                                                       39   J.  Sirker,  Z.  Weihong,  O.  P. Sushkov,  and  J.  Oitmaa,  Phys.
+20   J.  Chen,  S.  Cheng,  H.  Xie,  L.  Wang,  and  T.  Xiang,  Phys.                       Rev.  B  73,  184420  (2006).
+    Rev.  B  97,  085104  (2018).                                                         40   R.  Darradi,   O.  Derzhko,   R.  Zinke,   J.   Schulenburg,  S.   E.
+21   S.   Das   Sarma,   D.-L.   Deng,   L.-   M.   Duan,   Physics   Today                   Krüger,  and  J.  Richter,  Phys.  Rev.  B  78,  214415  (2008).
+                                                                                                                                                                                    9
+
+
+41   L.   Capriotti,   and   S.   Sorella,   Phys.   Rev.   Lett.   84,   3173                    F.  McMorrow,   Ch.  Rüegg,   Nature  Physics  10,   373   -  379
+    (2000).                                                                                       (2014).
+42   L.   Capriotti,   F.   Becca,   A.   Parola,   and   S.   Sorella,   Phys.               63   S. Sachdev, and B. Keimer,  Physics Today 64, 2,  29 (2011).
+    Rev.  Lett.  87,  097201  (2001).                                                         64   T.  Senthil,  A.  Vishwanath,  L.  Balents,  S.  Sachdev,  and  M.
+43   T.  Li,  F.  Becca,  W.  Hu,  and  S.  Sorella,  Phys.  Rev.  B  86,                         P.  A.  Fisher,  Science  303,  1490  (2004).
+    075111  (2012).                                                                           65   S. Wenzel,  L.  Bogacz,  and  W.  Janke,  Phys.  Rev. Lett. 101,
+44   J.   Lou,   and   A.   W.   Sandvik,   Phys.   Rev.   B   76,   104432                       127202  (2008).
+    (2007).                                                                                   66   S.  Sachdev,  arXiv:1203.4565  (2012),  Rapporteur  presenta-
+45   S.  Morita,   R.  Kaneko,  and  M.  Imada,  J.  Phys.  Soc.  Jpn.                            tion  at  the  25th  Solvay  Conference  on  Physics,  "The  The-
+    84,  024720  (2015).                                                                          ory  of  the  Quantum  World",  Brussels,  Oct  2011.
+46   L.  Capriotti,  Int.  J.  Mod.  Phys.  B,  15,  1799  (2001).                            67   B.  Sutherland,  Phys.  Rev.  B  37,  3786(R)  (1988).
+47   P.  W.  Anderson,  Science  235,  1196  (1987).                                          68   K.  S.  D.  Beach,   and   A.  W.  Sandvik,  Nucl.  Phys.  B  750
+48   P.  A.  Lee,  N.  Nagaosa,  and  X.  G.  Wen,  Rev.  Mod.  Phys.                             142  (2006).
+    78,  17  (2006).                                                                          69   S.  Liang,  B.  Doucot,  and  P.  W.  Anderson,  Phys.  Rev. Lett.
+49   V. Kalmeyer and R. B. Laughlin,  Phys. Rev. Lett. 59,  2095                                  61,  365  (1988).
+    (1987).                                                                                   70   A. W.  Sandvik,  and  H.  G.  Evertz,  Phys. Rev. B 82,  024407
+50   X.   -   G.   Wen,   F.   Wilczek   and   A.   Zee,   Phys.   Rev.   B  39,                  (2010).
+    11413(1989).                                                                              71   N.   Read   and   B.   Chakraborty,    Phys.   Rev.   B   40,    7133
+51   T.   Ðurić   and   A.   Lazarides,    Phys.   Rev.   B   86,    115135                       (1989).
+    (2012).                                                                                   72   Y.  Tang,  A.  W.  Sandvik,  and  C.  L.  Henley,  Phys.  Rev.  B
+52   N.  Read  and  S.  Sachdev,  Phys.  Rev.  Lett. 66,  1773  (1991).                           84,  174427  (2011).
+53   R.  Moessner  and  S.  L.  Sondhi,  Phys.  Rev.  Lett.  86,  1881                        73   H.   Robbins   and   S.   Monro,    Ann.   Math.   Stat.   22,    400
+    (2001).                                                                                       (1951).
+54   X.  -  G.  Wen,  Phys.  Rev.  B  44,  2664  (1991).                                      74   J.  C.  Spall,  in  Wiley  Encyclopedia  of  Electrical  and  Elec-
+55   H.  Yao,  and  S.  A.  Kivelson,  Phys.  Rev.  Lett.  108,  247206                           tronics  Engineering,  Vol.  20,  Edited  by  J.  G.  Webster (Wi-
+    (2012).                                                                                       ley,  1999).
+56   W.  -  J.  Hu,  F.  Becca,  A.  Parola,  and  S.  Sorella,  Phys.  Rev.                  75   W.  Marshall,  Proc.  R.  Soc.  London  Ser.  A, 232,  48  (1955).
+    B  88,  060402(R)  (2013).                                                                76   U.  Schollwöck,  Phys.  Rev.  B  58,  8194  (1998).
+57   F.  Figueirido,  A.  Karlhede,  S.  Kivelson,  S.  Sondhi,  M.  Ro-                      77   J.  Richter,  N.B.  Ivanov,  and  K.  Retzlaﬀ,  Europhys.  Lett.
+    cek  and  D.  S.  Rokhsar,  Phys.  Rev.  B  41,  4619  (1990).                                25  (7),  pp.  545-550  (1994).
+58   J.   Richter   and   J.   Schulenburg,   Eur.   Phys.   J.   B   73,117                  78   A.   Voigt,   J.   Richter,   and   N.   B.   Ivanov,   Physica   A  245
+    (2010).                                                                                       (1997)  269-275.
+59   K.  S.  D.  Beach,  Phys.  Rev.  B  79,  224431  (2009).                                 79   C.   Peterson   and   E.   Hartman,    Neural   Networks   2,    475
+60   M.  Mambrini,  A.  Läuchli,  D.  Poilblanc  and  F.  Mila,  Phys.                            (1989).
+    Rev.  B  74,  144422  (2006).                                                             80   T.  K. Leen  and  J.  E.  Moody,  Phys. Rev. E 56,  1262  (1997).
+61   C.-P.  Chou  and  H.-Y.  Chen,  Phys.  Rev.  B  90,  041106(R)                           81   S.  Kirkpatrick,   C.   D.   Gelatt,   and   M.   P.   Vecchi,   Science,
+    (2014).                                                                                       New  Series,  Vol.  220,  No.  4598.  (May  13,  1983),  pp.  671-
+62   P.  Merchant,  B.  Normand,  K.  W.  Krämer,  M.  Boehm,  D.                                 680.

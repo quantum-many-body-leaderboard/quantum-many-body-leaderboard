@@ -1,0 +1,1617 @@
+Error Cancellation in Diﬀusion Monte Carlo Calculations of Surface Chemistry
+Gopal R. Iyer and Brenda M. Rubenstein∗
+Department of Chemistry, Brown University, Providence, RI 02912, USA
+Abstract—The accurate prediction of reaction mechanisms in heterogeneous (surface) catalysis
+is one of the central challenges in computational chemistry. Quantum Monte Carlo methods —
+Diﬀusion Monte Carlo (DMC), in particular — are being recognized as higher-accuracy, albeit more
+computationally expensive, alternatives to Density Functional Theory (DFT) for energy predictions
+of catalytic systems. A major computational bottleneck in the broader adoption of DMC for catal-
+ysis is the need to perform ﬁnite-size extrapolations by simulating increasingly large periodic cells
+(supercells) to eliminate many-body ﬁnite-size eﬀects and obtain energies in the thermodynamic
+limit. Here, we show that it is possible to signiﬁcantly reduce this computational cost by lever-
+aging the cancellation of many-body ﬁnite-size errors that accompanies the evaluation of energy
+diﬀerences when calculating quantities like adsorption (binding) energies and mapping potential
+energy surfaces. We analyze the cancellation and convergence of many-body ﬁnite-size errors in two
+well-known adsorbate/slab systems, H2O/LiH(001) and CO/Pt(111). Based on this analysis, we
+identify strategies for obtaining binding energies in the thermodynamic limit that optimally utilize
+error cancellation to balance accuracy and computational eﬃciency. Using one such strategy, we
+then predict the correct order of adsorption site preference on CO/Pt(111), a challenging problem
+for a wide-range of density functionals. Our accurate and inexpensive DMC calculations are found
+to unambiguously recover the top > bridge > hollow site order, in agreement with experimental
+observations. We proceed to use this DMC method to map the potential energy surface of CO hop-
+ping between Pt(111) adsorption sites. This reveals the existence of an L-shaped top–bridge–hollow
+diﬀusion trajectory characterized by energy barriers that provide an additional kinetic justiﬁcation
+for experimental observations of CO/Pt(111) adsorption. Overall, this work demonstrates that it is
+routinely possible to achieve order-of-magnitude speedups and memory savings in DMC calculations
+by taking advantage of error cancellation in the calculation of energy diﬀerences that are ubiquitous
+in heterogeneous catalysis and surface chemistry more broadly.
+I. INTRODUCTION
+Solid-state heterogeneous catalysts have transformed
+the ﬁeld of catalysis by enabling the selective catalysis of
+a wide-range of industrially important reactions, often at
+lower cost and in a more sustainable fashion than compa-
+rable homogeneous catalysts.1 Of particular signiﬁcance
+has been the recent design of a variety of promising sur-
+face catalysts for the reduction of CO2.2 Heterogeneous
+catalysts achieve their unrivaled selectivity through the
+careful construction of their surfaces, which can be de-
+signed to complement speciﬁc reactants and thereby steer
+speciﬁc reactions.
+While heterogeneous catalysts have historically been
+designed through a relatively time-consuming experimen-
+tal guess-and-check process,3 in more recent years, re-
+searchers have increasingly turned to simulation to pre-
+dict how subtle surface modiﬁcations will impact reac-
+tion outcomes and accelerate the catalyst design process.
+The leading computational tool for modeling heteroge-
+neous catalysis has long been Density Functional Theory
+(DFT),4 which can determine the potential energies of
+reactants, intermediates, and their products at relatively
+low costs enabling the treatment of solid surfaces and
+adsorbates that consist of hundreds of atoms.5–8 Despite
+DFT’s many triumphs modeling catalytic reactions,9 it
+inherently struggles to capture electron correlation ef-
+fects, which can play an essential role in the description
+of reactions involving covalent bond-breaking and forma-
+tion, particularly at surfaces containing d- and f-block
+metals.10–12 The sometimes not-so-subtle errors that can
+arise from an incomplete description of electron corre-
+lation can lead to incorrect predictions of binding, re-
+activity, and other trends, leading researchers to design
+suboptimal catalysts, ultimately diminishing the com-
+putational catalysis program. A prime example of this
+was the initial, DFT-based modeling of the catalysis of
+CO on Pt(111), which originally predicted adsorption to
+occur at sites that were inconsistent with experimental
+observations,13 and which required a more careful use of
+more advanced functionals to correct.14–16 Such examples
+— and the many examples yet to be identiﬁed for lack
+of comparison — motivate the development and explo-
+ration of other electronic structure methods for studying
+catalysts that can more accurately account for the eﬀects
+of electron correlation. In this work, we therefore exam-
+ine the ability of quantum Monte Carlo (QMC) methods
+to accurately model two important features that char-
+acterize heterogeneous catalytic reactions — adsorption
+(binding) energies and the potential energy surfaces as-
+sociated with adsorbate diﬀusion.
+Diﬀusion Monte Carlo (DMC)17–19 — a real-space,
+ground-state QMC method — has long been viewed as
+the gold standard for modeling the ground state prop-
+erties of correlated solids due to its ability to accurately
+describe electron correlation. Previous work has estab-
+lished QMC as a highly accurate method for describ-
+ing the properties of correlated solids, including transi-
+tion metal oxides,20–23 as well as doped and/or defective
+materials24–28. More recent studies have demonstrated
+arXiv:2206.00729v1  [cond-mat.mtrl-sci]  1 Jun 2022
+2
+similar accuracies for covalent solids, especially materials
+involving van der Waals interactions,29–33 encouraging its
+use in problems that require precise energy calculations,
+including heterogeneous catalysis.
+Furthermore, DMC has a comparatively low, poly-
+nomial (O(N 3 − N 4, where N is the number of
+electrons) cost compared to Coupled Cluster The-
+ory (CCSD(T)) and Full Conﬁguration Interaction
+(FCI)–based methods.18,34,35
+To determine bulk properties, the energies from many-
+body methods like DMC must furthermore be extrapo-
+lated to the inﬁnite-size (thermodynamic) limit to correct
+for many-body ﬁnite-size eﬀects, which conventionally re-
+quires costly calculations at a variety of increasingly large
+system sizes.36–38 Schemes for the control and correction
+of ﬁnite-size eﬀects have been proposed in the past, in-
+cluding the method of special k-points39 and modiﬁca-
+tions to the way Coulomb interactions are treated.40,41
+However, supercell extrapolation remains the most com-
+mon choice (and consequently, a major computational
+bottleneck) for obtaining energies in the thermodynamic
+limit. As a result, DMC has largely been overlooked for
+modeling catalytic processes despite its promise of chem-
+ical accuracy, except for a handful of studies that have
+used DMC to model the adsorption of small molecules
+to surfaces. Known examples of these (at the time of
+writing of this paper) are the binding of H2 on metal
+surfaces42–45, CO on transition metal surfaces,46–48 and
+H2O on LiH(001)49 and hBN,50–52 and O2 on graphene.53
+While our focus here is on the DMC method, other many-
+body electronic structure theories such as Auxiliary-Field
+QMC54,55 and CCSD(T)56 continue to be explored for
+surface science.
+Calculations of binding energies and potential energy
+surfaces may be seen as part of a ubiquitous broader class
+of calculations that involve evaluating energy diﬀerences
+between two largely similar atomic conﬁgurations with
+small chemical or physical modiﬁcations, e.g. the addi-
+tion of an adsorbate to a slab or the displacement of an
+adsorbate from one adsorption site to another. In this
+work, we demonstrate that this subtraction of energies
+leads to robust cancellation of many-body ﬁnite-size er-
+rors. This enables DMC to be used to compute highly
+accurate adsorption energies and precisely map potential
+energy surfaces using relatively small supercells, dramat-
+ically reducing the computational cost of ﬁnite-size ex-
+trapolations or, in some cases, eliminating their necessity
+altogether.
+Some previous works have implicitly recognized the
+role of error cancellation in DMC calculations of bind-
+ing energies.43,46 In the following, we carry out a rigor-
+ous quantitative analysis of the cancellation and conver-
+gence of many-body ﬁnite-size errors for two illustrative
+slab/adsorbate systems. We begin by demonstrating the
+principle of error cancellation in the H2O/LiH(001) sys-
+tem (Fig. 1a) and discuss its implications for accurate
+and inexpensive calculations of binding energetics. We
+then consider the CO/Pt(111) system (Fig. 1b), which
+(a)
+ (b)
+FIG. 1: Minimal unit cells of the two systems studied in
+this work: (a) H2O on a two-layer LiH(001) slab and
+(b) CO on a three-layer Pt(111) slab. These speciﬁc
+systems and cell geometries were chosen since previous
+DMC studies on them46,49 facilitate benchmarking.
+is of greater practical interest and shows less trivial er-
+ror cancellation behavior. Based on the observed er-
+ror cancellation trend in this system, we compare the
+eﬀectiveness of diﬀerent ﬁnite-size extrapolation strate-
+gies to identify — in a generally applicable manner —
+the ones that optimally balance accuracy and computa-
+tional eﬃciency. Subsequently, we apply one such op-
+timally balanced extrapolation strategy to address the
+long-standing issue of determining the correct adsorp-
+tion site preference order in CO/Pt(111). Finally, we use
+DMC to map the potential energy surface associated with
+the diﬀusion of the CO adsorbate between Pt(111) ad-
+sorption sites to obtain kinetic insights into experimen-
+tal observations of preferred adsorption conﬁgurations.
+We conclude with a brief discussion of the computational
+gains made possible by properly leveraging error cancel-
+lation and reﬂect on its role in increasing the practicality
+of QMC simulations for a wider variety of problems in
+solid-state chemistry.
+II. METHODS
+A. Density Functional Theory and Nudged Elastic
+Band Calculations
+DFT calculations were performed for benchmarking as
+well as for the generation of the single-particle orbitals
+used to construct trial wave functions in subsequent Vari-
+ational (VMC) and Diﬀusion Monte Carlo calculations.
+All DFT calculations were performed with Quantum
+ESPRESSO57 using the PBE functional.58 Converged
+values have been chosen for the kinetic energy cutoﬀ and
+the k-point grid. The details of the minimal unit cell ge-
+ometries and DFT parameters used for each system are
+presented in Table I. All DFT and QMC calculations were
+performed using Troullier–Martins pseudopotentials.59
+A climbing-image nudged elastic band (CI-NEB)60 cal-
+3
+culation was performed to determine the lowest energy
+pathway for the diﬀusion of the CO adsorbate from the
+top to the fcc hollow site of Pt(111) (Fig. 9). For each ge-
+ometry on the pathway, the energy was calculated using
+the same DFT settings mentioned above. A force conver-
+gence threshold of 0.05 eV/˚A was used as the termination
+criterion for the NEB calculations.
+B. Diﬀusion Monte Carlo Calculations
+All QMC calculations were performed using the QM-
+CPACK suite.19 For each supercell, Slater–Jastrow-type
+trial wave functions of the form Ψ(R) = D↑D↓eJ were
+constructed using single-particle orbitals from the DFT
+calculations described above. (Here, D↑ and D↓ are
+Slater determinants composed of up- and down-spin
+single-particle orbitals, respectively, and eJ is the corre-
+sponding Jastrow factor.) One- and two-body Jastrows
+were optimized using VMC simulations. Additionally,
+the single-particle orbitals for each system were encoded
+using the hybrid representation developed by Luo et al.61
+This method has been shown to considerably improve
+memory eﬃciency while retaining or improving the accu-
+racy of DMC energies. Following the optimization of the
+Slater–Jastrow wave functions, DMC calculations, each
+with a time-step of 0.01 a.u., were performed. Casula’s
+T-move scheme for the variational evaluation of nonlocal
+pseudopotentials was employed.62 The number of DMC
+walkers was set to 2000 in each case, as this proved ade-
+quate to avoid walker population bias.
+The same relaxed structures were used in both the
+DFT and QMC simulations. Twist-averaged boundary
+conditions were used in the DMC calculations to cor-
+rect for one-body ﬁnite-size eﬀects. To study many-body
+ﬁnite-size eﬀects, we performed DMC calculations on
+1×1, 1×2, 1×3, 2×2, and 3×3 tiled supercells of each
+system. In order to isolate many-body ﬁnite-size eﬀects
+from one-body eﬀects, we have normalized the twist-grid
+density in each direction by the inverse of the supercell
+tiling in that direction. For each of the systems studied
+herein, we use a (6,6,1) twist-grid for the 1×1 cell. This
+then corresponds to a (6,3,1) grid for the 1×2 supercell,
+a (3,3,1) grid for the 2×2 supercell, etc. This ensures
+that energy diﬀerences between diﬀerent supercells (nor-
+malized to the minimal cell) are solely due to many-body
+ﬁnite-size eﬀects.
+While our primary focus here is on many-body ﬁnite-
+size eﬀects, for completeness, we note that DMC is sus-
+ceptible to other sources of error, the most signiﬁcant of
+these being the ﬁxed-node error. A number of strategies
+for curtailing this error have been proposed, including
+variations on the use of conﬁguration interaction using
+a perturbative selection made iteratively (CIPSI),63–65
+and birth–death algorithms that require no a priori in-
+formation about the nodal surface.66 Some other sources
+of error in DMC include pseudopotential errors, which
+may be remedied by stochastic projection–based meth-
+ods (T-moves)62 with size-consistent adjustments,67 and
+time-step errors, which are controlled by modifying the
+approximate Green’s function68 and T-move scheme.69
+C. Binding Energy Calculations
+Binding energies for CO on Pt(111) were calculated
+using the standard formula,
+Eb = Eslab+adsorbate −Eslab −Eisolated adsorbate. (1)
+It has been shown, however, that it is possible to achieve
+signiﬁcant cancellation of DMC time-step errors in bind-
+ing energy calculations70 using the following modiﬁca-
+tion:
+Eb = Eslab+adsorbate −Eslab+displaced adsorbate. (2)
+Here, Eslab+displaced adsorbate refers to the energy of the
+slab/adsorbate system with the adsorbate suﬃciently dis-
+placed from the slab in the vertical direction so that the
+interactions between them are negligible. This alterna-
+tive deﬁnition of binding energy has been used for the
+H2O/LiH(001) system since it displayed better agree-
+ment with DMC benchmarks in the literature.49
+D. Finite Size Extrapolations
+It has been shown that for two-dimensional periodic
+systems, DMC energies evaluated using the Ewald inter-
+action (as we have used here) scale as O(N−5/4).36 Using
+this scaling relation, the energy of a 2D system can be
+extrapolated to the thermodynamic limit using the en-
+ergies of two or more supercells constructed by tiling a
+minimal unit cell.
+To quantify the ﬁnite-size error of a given cell, we de-
+ﬁne it as follows:44
+∆ϵ(N) = |E∞−EN |, (3)
+where E∞ is the extrapolated energy of the inﬁnite sys-
+tem and EN is the energy corresponding to the supercell
+with N electrons.
+III. RESULTS AND DISCUSSION
+A. Demonstration of Error Cancellation in the
+H2O/LiH(001) System
+To illustrate the cancellation of many-body ﬁnite-
+size errors in adsorption calculations, we ﬁrst analyze
+its occurrence in binding energy calculations of H2O
+adsorbed on the LiH(001) surface, a system that has
+been used extensively for benchmarking electronic struc-
+ture methods.49,71,72 For reasons discussed later, the
+H2O/LiH(001) system shows particularly pronounced
+4
+System Slab geometry k-point grid Ecutoﬀ (Ry)
+H2O/LiH(001) 2×2 (16 atoms/layer), 2 layers, dads–ads = 8.522 ˚A (10,10,1) 350
+CO/Pt(111)
+√
+3 ×
+√
+3 (3 atoms/layer), 3 layers, dads–ads = 4.830 ˚A (4,4,1) 260
+TABLE I: Minimal cell geometries and parameters used in the DFT calculations. dads–ads is the distance between
+an adsorbate and its nearest periodic image.
+cancellation of ﬁnite-size errors. However, we later also
+show how the same principles may be used to boost com-
+putational eﬃciency in a case where the degree of error
+cancellation is less-than-ideal, i.e., in the CO/Pt(111)
+system (Section III B).
+The binding energy of the H2O adsorbate on the
+LiH(001) slab is calculated by taking the diﬀer-
+ence between the total energies of the slab with a
+physisorbed adsorbate (Eslab+adsorbate) and the slab
+with a vertically displaced (non-interacting) adsorbate
+(Eslab+displaced adsorbate) as seen in Eq. 2. For each of
+the energies computed, multiple DMC supercell calcula-
+tions are carried out to perform ﬁnite-size extrapolations
+to the thermodynamic limit, as shown in Fig. 2. This
+ﬁgure provides the ﬁrst evidence of error cancellation:
+the energy range (y-axis) spanned by the diﬀerent su-
+percell and extrapolated energies is ∼1 eV for the two
+total energies (top two panels of Fig. 2) but is limited to
+a few hundredths of an eV for the binding energy (bot-
+tom panel of Fig. 2). This indicates that subtraction of
+the energies of two geometrically and chemically similar
+systems (slab+adsorbate and slab+displaced adsorbate)
+is accompanied by some degree of cancellation of many-
+body ﬁnite-size errors in their respective supercell energy
+calculations.
+To quantify this cancellation of errors more concretely,
+we evaluate the many-body ﬁnite-size error associated
+with each supercell calculation with respect to the ex-
+trapolated energy according to Eq. 3. Practically useful
+error cancellation can be said to occur when the ﬁnite-size
+error of the subtracted energy (Eb here) is lower than that
+of the total energy, particularly for smaller supercells,
+while continuing to show the correct O(N−5/4) scaling
+behavior. This is plotted for H2O/LiH(001) in Fig. 3. It
+can be clearly seen that error cancellation leads to a dra-
+matic reduction — and almost immediate convergence
+— in the ﬁnite-size error of the binding energy. Thus,
+while a 3×3 (or larger) supercell is needed to completely
+eliminate the ﬁnite-size error in the total energies, error
+cancellation allows the use of a 1×1 or 1×2 supercell to
+calculate highly accurate binding energies at a fraction
+of the computational cost.
+In any of these types of calculations, identifying the
+smallest supercell that shows a suﬃcient degree of error
+cancellation allows one to bypass the computationally de-
+manding process of repeatedly running DMC calculations
+on progressively larger supercells of the same system in
+order to extrapolate to the thermodynamic limit. This is
+particularly relevant for mapping potential energy land-
+scapes as doing so typically involves multiple calculations
+FIG. 2: Finite-size extrapolation of H2O adsorbed on a
+bilayer of LiH(001). Supercell sizes from right to left:
+1×1, 1×2, 1×3, 2×2, and 3×3.
+on slightly modiﬁed geometries which show similar ﬁnite-
+size error cancellation behavior. We explore the accurate
+and eﬃcient mapping of potential energy landscapes fa-
+cilitated by error cancellation further in the next section.
+We do so with the example of CO/Pt(111) adsorption, a
+theoretically and practically important system in hetero-
+geneous catalysis.
+B. Application to the CO/Pt(111) System
+CO adsorbed on the Pt(111) surface is a well-known
+system in experimental and computational heterogeneous
+catalysis.73,74 In this section, we discuss how error can-
+cellation can be leveraged to probe this system with ac-
+curate and inexpensive DMC calculations. We begin by
+analyzing ﬁnite-size error cancellation in the binding en-
+ergy. This information is then used to determine an op-
+timal and generally applicable strategy for extrapolating
+binding energies to the thermodynamic limit. We then
+apply this strategy to map the CO/Pt(111) potential en-
+ergy surface. In particular, we address the contentious
+issue13–16 of identifying the correct order of CO adsorp-
+5
+FIG. 3: Comparison of ﬁnite-size errors for the isolated
+slab (with displaced adsorbate), the slab+adsorbate
+system, and the binding energy, as a function of system
+size for H2O/LiH(001).
+tion site preference. We also attempt to determine the
+existence of kinetic barriers to the diﬀusion of the CO
+adsorbate between adsorption sites. These results are
+ﬁnally used to suggest a possible explanation for experi-
+mental observations of CO/Pt(111) binding.
+1. Analysis of error cancellation: Identifying an eﬃcient
+strategy for ﬁnite-size extrapolation
+Before utilizing error cancellation, it is worth check-
+ing whether it does indeed take place for the system
+being studied. Here, we analyze error cancellation in
+the binding energy of CO adsorbed at the top site of
+Pt(111) at a coverage of 1/3 monolayer (Fig. 1b). Sim-
+ilar to the H2O/LiH(001) case, this is plotted for ﬁve
+supercells in Fig. 5. It can be seen that error cancel-
+lation visibly occurs for CO/Pt(111) as well. However,
+this cancellation does not occur as rapidly as in the case
+of H2O/LiH(001). There are two possible reasons for
+this: (1) H2O is physisorbed to LiH(001), while CO is
+chemisorbed to Pt(111), meaning that H2O binds more
+weakly to LiH(001) than CO does to the Pt(111) sur-
+face. It is not unreasonable to expect physisorption and
+chemisorption to result in diﬀerent error cancellation be-
+havior because physisorption, almost by deﬁnition, re-
+sults in more mild changes to the electronic structure
+upon binding. (2) The conventional formula used to cal-
+culate the CO/Pt(111) binding energy (Eq. 1) does not
+lend itself to error cancellation as easily as the formula
+used for H2O/LiH(001) (Eq. 2). This issue, too, is not
+always avoidable since Eq. 2 is not universally applica-
+ble. For example, the stoichiometry of molecules involved
+in surface modiﬁcations (such as the addition of a single
+O adatom) may not correspond to the stable molecular
+FIG. 4: Finite-size extrapolation of CO adsorbed on the
+top-site of the Pt(111) slab at 1/3 monolayer coverage.
+Supercell sizes from right to left: 1×1, 1×2, 1×3, 2×2,
+and 3×3.
+FIG. 5: Comparison of ﬁnite-size errors for the isolated
+slab, the slab+adsorbate system, and the binding
+energy, as a function of system size for CO/Pt(111).
+forms of those molecules (e.g., O2). In such cases, Eq. 1
+is clearly the more practical choice.
+While error cancellation accelerates the convergence
+of ﬁnite-size errors on binding energies, it is diﬃcult to
+determine a priori which is the smallest supercell that
+will show adequately small errors. Therefore, it is im-
+6
+FIG. 6: Comparison of the RMSDs from the ﬁnite-size
+extrapolation of absolute energies and additive
+interactions for CO/Pt(111).
+portant to have a general strategy for leveraging error
+cancellation even when it does not result in the imme-
+diate convergence of ﬁnite-size errors for a given system.
+For adsorption calculations, we can ask: What is the min-
+imum amount of data needed to obtain reliable estimates
+of binding energies in the thermodynamic limit?
+In the past, the predicted O(N−5/4) scaling behavior
+of the ﬁnite-size error in two-dimensional systems has, in
+some cases, been exploited by simply ﬁnding the equa-
+tion of a line that passes through two supercell data
+points.44,45 While this strategy promotes computational
+eﬃciency by relying on only two supercell calculations, it
+is important to consider whether the two supercell data
+points being used are suﬃciently well-behaved to permit
+an accurate extrapolation. In the context of calculating
+quantities like binding energies, there are two aspects to
+this problem. First, one can ask whether error cancella-
+tion does in fact lead to better-behaved supercell binding
+energies allowing for more reliable extrapolations. More
+importantly, one can check how well any given extrapola-
+tion strategy agrees with other possible strategies using
+fewer, more, or the same number of supercell data points.
+We address these two issues in turn.
+If it can be shown that the ﬁt in the bottom panel of
+Fig. 4 is “closer” than the ﬁts in the two upper pan-
+els, the binding energy data points can be said to collec-
+tively show greater adherence to the O(N−5/4) scaling
+law compared to the total energies due to error cancella-
+tion. To measure the closeness of the ﬁt, we compute its
+root-mean-square deviation (RMSD). We compare this
+for ﬁnite-size extrapolations of the isolated Pt(111) slab
+energy, (top-)CO/Pt(111) energy, and the binding energy
+(Fig. 6). The RMSD of the ﬁt for the binding energy is
+clearly seen to be smaller than that of the isolated slab
+and CO/Pt(111) total energies. This veriﬁes that, due
+to error cancellation, the binding energy data points are
+indeed more well-behaved and better suited to extrapola-
+tion than the total energies. (We also observe this trend
+for the H2O/LiH(001) system, see Fig. S1 in the Sup-
+porting Information. The RMSD can, thus, be used as a
+metric to assess the reliability of error cancellation.)
+Since error cancellation leads to better quality super-
+cell data points for extrapolating binding energies to the
+thermodynamic limit, one can anticipate that fewer of
+these data points are needed to carry out the extrapo-
+lation reliably. We will now verify this numerically by
+calculating the binding energy of CO absorbed on the
+top site of Pt(111). As an example, we perform a 2-point
+extrapolation using the two smallest square supercells:
+1×1 and 2×2. (This choice is merely illustrative and
+the same extrapolation can also be accurately performed
+using other supercell sizes, as explained below.) Before
+proceeding, we note that DMC predictions of binding
+energies can depend on a number of factors, particularly
+the DFT functional and pseudopotentials used to gener-
+ate the trial wave function. With this caveat in mind,
+we predict that the binding energy of CO adsorbed at
+the top site of the Pt(111) surface is −2.103 ± 0.052 eV.
+This is found to be in agreement with several dispersion-
+corrected and -uncorrected GGA and meta-GGA DFT
+functionals that predict binding energies in the range of
+−1.8 to −2.4 eV.16 It is encouraging to see that our DMC
+binding energy lies within the range of DFT values.
+In the preceding calculation, we have selected two of
+the ﬁve possible supercells, {(1×1), (1×2), (1×3), (2×2),
+(3×3)}, to extrapolate binding energies. However, it is
+possible to perform the extrapolation in a total of 26
+ways based on whether we use any 2, 3, 4, or all 5 of
+these supercell data points:
+(5
+2
+)
++
+(5
+3
+)
++
+(5
+4
+)
++
+(5
+5
+)
+= 26.
+It would, then, be informative to check whether our spe-
+ciﬁc 2-point extrapolation (using the 1×1 and 2×2 su-
+percells) is also internally consistent with all of the other
+possible ways of extrapolating DMC energies. In Fig.
+7, we plot the DMC binding energies obtained using in-
+dividual supercells, and using each of these 26 possible
+extrapolations. Our goal is to determine how well any
+given extrapolation agrees with all of the others. To
+check this, we take the unweighted mean of all of the
+extrapolated energies and their error bars. The range
+of energies spanned by this mean indicates a region of
+global agreement among the diﬀerent possible extrapola-
+tions (horizontal orange shaded region in Fig. 7). It can
+be seen that 6 out of 10 2-point extrapolations, 9/10 3-
+point extrapolations, 5/5 4-point extrapolations, and 1/1
+5-point extrapolation show overlapping error bars within
+the region of agreement. In particular, our 2-point ex-
+trapolation using the 1×1 and 2×2 supercells (marked in
+red in Fig. 7) lies completely within this region. This
+is despite the fact that the individual supercell energy of
+neither the 1×1 nor the 2×2 cell overlaps with this re-
+gion. We also see that some extrapolated energies do not
+overlap with the region of agreement. Unsurprisingly,
+these correspond to using fewer and smaller supercells
+for extrapolation. It is worth mentioning that these are
+7
+FIG. 7: DMC binding energies calculated with one
+supercell, and extrapolated using 2, 3, 4, and 5
+supercells. Supercell combinations for extrapolation are
+taken in order from the set {(1×1), (1×2), (1×3),
+(2×2), (3×3)} and plotted from left to right. Horizontal
+orange shaded region: region of agreement between
+diﬀerent possible extrapolations. Red point indicates
+energy extrapolated using 1×1 and 2×2 supercells.
+not necessarily “bad” extrapolations. While they predict
+moderately diﬀerent binding energies than the rest, they
+all lie comfortably within the range of numerous DFT-
+based predictions.15,16
+Furthermore, when mapping the potential energy sur-
+face of a system, absolute values of binding energy are
+only relevant insofar as they establish an energy baseline
+corresponding to a given conﬁguration of atoms. Rather,
+one is primarily interested in the relative binding energies
+of diﬀerent atomic conﬁgurations with respect to some
+equilibrium geometry. As we will show in Section III B 2,
+it is possible to accurately resolve relative binding en-
+ergies of nearby points on the potential energy surface
+in these systems by using only two supercells for DMC
+ﬁnite-size extrapolation.
+From the foregoing analysis, we see that the approach
+employed in previous works44,45 of using two DMC data
+points for extrapolating binding energies is a quantita-
+tively justiﬁed and computationally desirable strategy.
+In the discussion that follows, we continue to perform
+2-point ﬁnite-size extrapolations using the 1×1 and 2×2
+supercells.
+2. Mapping the CO/Pt(111) potential energy surface
+Next, we attempt to establish the order of adsorption
+site preference on CO/Pt(111). We are now concerned
+only with binding energies relative to a certain base-
+line (say, the top-site binding energy). The statistical
+error bars of the DMC binding energies can, then, be
+FIG. 8: DMC binding energies of CO on Pt(111)
+adsorption sites relative to the top site, obtained using
+two supercell data points (1×1 and 2×2) for
+extrapolation.
+signiﬁcantly reduced. This is achieved by noting that
+the DMC statistical errors associated with the isolated
+Pt(111) slab and the isolated CO molecule will remain
+exactly the same for every calculated binding energy (Eq.
+1). These therefore cancel out when diﬀerences in bind-
+ing energies are computed. This aﬀords us the required
+statistical precision to clearly identify the order of ad-
+sorption energies as seen in Fig. 8. In agreement with
+experimental75,76 and some theoretical14,77 studies, we
+correctly predict that the order of adsorption site prefer-
+ence is top > bridge > fcc hollow. We note that this result
+agrees qualitatively with that of Hsing et al.46 However,
+those authors predict that the top site is favored over the
+fcc hollow site by a much greater margin (∼0.76 eV) than
+we do (∼0.25 eV). This is the only other work we know of
+that uses DMC to study the CO/Pt(111) system. On the
+other hand, previous DFT studies have routinely shown
+that diﬀerences in binding energies between these sites is
+rarely greater than 0.3 eV.13–16,77 We take this to be a
+conﬁrmation of the accuracy of our calculations.
+We now aim to test whether our 2-point–extrapolated
+DMC calculations can map the CO/Pt(111) potential en-
+ergy surface at a ﬁner level. This can be done by selecting
+points that lie closer to each other in molecular conﬁg-
+uration space. In addition to validating the extrapola-
+tion method, this would also oﬀer valuable insights into
+the kinetics of CO adsorption on Pt(111) at the level of
+a many-body theory. Here, we choose points along the
+diﬀusion trajectory from one adsorption site to another.
+Speciﬁcally, our goal is to map the potential energy sur-
+face for the diﬀusion of the CO molecule from the top
+to the fcc hollow site of Pt(111). In the past, there have
+been diﬀering approaches to using QMC methods to map
+diﬀusion or reaction pathways. One approach involves
+calculating the energies of structures obtained by inten-
+8
+FIG. 9: DMC energies (relative to the top site) of
+points on the path from the top to the fcc hollow site,
+obtained using two supercell data points (1×1 and 2×2)
+for extrapolation. The penultimate point is
+geometrically and energetically identical to the bridge
+site. Inset: L-shaped top–fcc hollow diﬀusion pathway
+suggested by the CI-NEB calculation (green arrow).
+tionally displacing the diﬀusing species (adsorbate) along
+a uniform grid of interpolated points between the initial
+and ﬁnal positions.53,78 Alternatively, one can rely on
+DFT-based NEB calculations43 or semi-empirical meth-
+ods like SRP-DFT44,45 (intended to reproduce experi-
+mental barrier heights) to provide structures correspond-
+ing to a reactive trajectory which are then studied using
+QMC methods. Recently, it has also become possible to
+use QMC-level approaches to obtain optimized geome-
+tries and minimum energy pathways.79–81 However, this
+is accompanied by the increased computational cost of
+QMC methods. Here, we take the second approach (fol-
+lowing the precedent of Ref. 43), wherein we perform a
+DFT-NEB calculation to suggest points along the top–fcc
+hollow diﬀusion trajectory. We then perform DMC calcu-
+lations on these points. This approach strikes a balance
+between accuracy (since it relies on physically meaningful
+structures suggested by the DFT-NEB trajectory) and
+computational eﬃciency (since it uses DFT instead of
+QMC to obtain the diﬀusive trajectory).
+In a seminal paper, Feibelman et al.13 suggested that
+the issue of adsorption site preference in the CO/Pt(111)
+system may be partly explained by the existence of a
+hypothetical energy barrier that prevents the diﬀusion
+of the CO molecule to the 3-fold hollow sites on the
+metal surface. While past ab initio studies have fo-
+cused on identifying the correct order of adsorption site
+preference,13–15,46 ours is the only work we know of that
+attempts to map this CO/Pt(111) potential energy bar-
+rier using a many-body theory. Choosing the top site
+and the fcc hollow site as the initial and ﬁnal points,
+respectively, we carry out a climbing-image nudged elas-
+tic band calculation to identify three intermediate points
+along the minimum energy pathway. Visual inspection of
+the penultimate (fourth) point in the overall trajectory
+reveals that it is geometrically identical to the bridge site
+(Fig. 9). This is further conﬁrmed by their closely match-
+ing DMC energies. The NEB calculation, therefore, sug-
+gests an L-shaped trajectory for top–fcc hollow diﬀusion
+(inset: Fig. 9): the CO molecule ﬁrst descends from the
+top to the bridge site, then falls into the fcc hollow site.
+The DMC energies for the points on this trajectory are
+shown in Fig. 9. Clearly, the top site is most favored
+for adsorption, and a signiﬁcant energy barrier exists for
+diﬀusion to the fcc hollow site. It is interesting to note
+that a local minimum exists immediately adjacent to the
+fcc hollow site, which we have classiﬁed as the bridge site
+from the NEB trajectory. Mapping the potential energy
+surface in this way provides a more complete perspective
+on the experimentally observed adsorption conﬁgurations
+of CO on Pt(111). The top site is unambiguously the
+most stable; the bridge site acts as a local minimum dur-
+ing attempted top–fcc hollow diﬀusion, which explains
+the partial bridge-site adsorption seen in electron energy
+loss spectroscopy (EELS) experiments.73 The fcc hollow
+site can only be attained by scaling two energy barri-
+ers (top–bridge and bridge–hollow) during top–fcc hol-
+low diﬀusion. This explains the near absence of observed
+hollow-adsorbed CO on Pt(111) surfaces.
+Certainly, there are other cases one can consider such
+as lower adsorbate coverage, and the topology of the
+top–hcp hollow and hcp–fcc hollow diﬀusion barriers.
+With this example, however, we have demonstrated the
+eﬃcacy of DMC 2-point extrapolations facilitated by er-
+ror cancellation. These relatively inexpensive calcula-
+tions can elucidate potential energy landscapes in surface
+chemistry with high accuracy.
+C. Estimation of Computational Gains
+Let us now estimate the computational savings
+achieved using the strategies described in the preced-
+ing discussions. Conventionally, DMC surface calcula-
+tions report using three or four diﬀerent supercell sizes,
+in some cases as large as 4×4, or even 5×5-tiled su-
+percells of the minimal cell, to carry out ﬁnite-size
+extrapolations.43–45,49,53 However, we have shown that
+error cancellation makes it numerically justiﬁable to per-
+form 2-point extrapolations for binding energies, given
+reasonable agreement between the diﬀerent possible ex-
+trapolation strategies (Fig. 7). If the error cancellation
+is found to be particularly favorable, as seen in the case
+of H2O/LiH(001) (Fig. 3), one can also bypass sub-
+sequent ﬁnite-size extrapolations completely, relying on
+only a single, adequately large supercell for DMC bind-
+ing energy calculations of diﬀerent atomic conﬁgurations
+of interest. By reducing the sheer number of calculations
+required to extrapolate reliably to the thermodynamic
+9
+limit, we eﬀect at least linear savings in computational
+cost.
+To be conservative in our estimates of computational
+gain, let us suppose that one would ordinarily extrapolate
+using only a 2×2 and a 3×3 supercell, without accounting
+for error cancellation. We have veriﬁed, however, that us-
+ing smaller supercells for accurate binding energy extrap-
+olation can be a valid strategy (Section III B 1). Hence,
+it may be reasonable to rely on the minimal 1×1 cell in-
+stead of the 3×3 supercell as an extrapolation data point
+(in addition to the 2×2 supercell). This simple choice
+leads to a nine-fold reduction in the number of simulated
+electrons and a commensurate reduction in memory con-
+sumption as each DMC walker needs to track the trajec-
+tories of 9× fewer electrons during statistical sampling.
+Considering that the time complexity of the DMC algo-
+rithm is O(N 3) at best, this allows us a computational
+speedup of ∼700×. This enables us to achieve appropri-
+ately small statistical error bars in a signiﬁcantly shorter
+time.18
+IV. CONCLUSIONS
+In this work, we have shown that, in Diﬀusion Monte
+Carlo surface calculations, the ubiquitous practice of tak-
+ing energy diﬀerences between geometrically and chem-
+ically similar atomic conﬁgurations is accompanied by
+signiﬁcant cancellation and accelerated convergence of
+many-body ﬁnite-size errors. We have exempliﬁed these
+points by focusing on the examples of H2O/LiH(001)
+and CO/Pt(111) adsorption. By assessing the quality
+of various single-supercell calculations and ﬁnite-size ex-
+trapolation strategies, we have demonstrated that one
+can rely on as few as one or two small supercell cal-
+culations for accurately predicting binding energies and
+potential energy surfaces in the thermodynamic limit.
+We have discussed how considerable computational gains
+may thus be achieved in QMC studies of catalysis by sig-
+niﬁcantly reducing the simulation load associated with
+ﬁnite-size extrapolation or by bypassing the extrapola-
+tion entirely. These ﬁndings validate past researchers’
+use of these strategies to inexpensively evaluate thermo-
+dynamic binding energies44–46 and suggest that compar-
+atively small DMC simulations of adsorption can yield
+meaningful insights into catalysis.
+In the context of the CO/Pt(111) system, the inex-
+pensive 2-point extrapolation strategy was then used to
+accurately predict DMC binding energies and clearly es-
+tablish the order of adsorption site preference as top >
+bridge > fcc hollow. We then used the same method
+to evaluate DMC energies for points on the top–fcc hol-
+low diﬀusion trajectory suggested by nudged elastic band
+calculations. These energies distinctly revealed the exis-
+tence of two potential energy barriers to the diﬀusion of
+CO from the one-fold (top) to the three-fold (fcc hollow)
+sites of Pt(111), providing a kinetic explanation for ex-
+perimental observations of CO/Pt(111) adsorption. Fur-
+thermore, this validated the use of accurate and inexpen-
+sive extrapolation strategies facilitated by error cancella-
+tion in DMC calculations of surfaces.
+We expect error cancellation to be a powerful tool for
+surface calculations when taking energy diﬀerences be-
+tween geometrically and chemically similar atomic con-
+ﬁgurations. As seen in the examples in Sections III A
+and III B, such “subtracted energies” are relevant in two
+important categories of energetic calculations: 1) Chem-
+ical modiﬁcation: Calculations of the energy associated
+with minor changes to chemical composition, such as the
+addition or removal of a small atomic/molecular adsor-
+bate, impurity atom, vacancy or other point defect, etc.;
+and 2) Physical modiﬁcation: Mapping of potential en-
+ergy landscapes associated with moderate rearrangement
+of atomic positions (w.r.t. some equilibrium conﬁgura-
+tion), such as the displacement of an adsorbate, diﬀusion
+of an impurity atom, vacancy or other point defect, ax-
+ial straining of the structure, etc. While we have chosen
+to focus on adsorption here, preliminary results on sub-
+surface O-vacancy formation in TiO2(110) indicate that
+error cancellation can be eﬀectively utilized to reduce the
+cost of DMC calculations in these other classes of prob-
+lems as well. The practical utility of error cancellation,
+and hence DMC methods, may thus be extended to a
+wide variety of problems in solid-state chemistry. We also
+expect this strategy to be applicable to three-dimensional
+bulk systems, not just surfaces. The only diﬀerence here
+would be in the use of an O(1/N) extrapolation82 instead
+of O(N−5/4) in the two-dimensional case.
+By highlighting how error cancellation can be
+leveraged to perform high-accuracy, low-cost DMC
+calculations in surface chemistry, we add to a growing
+body of eﬀorts to identify and develop methods for ac-
+celerating highly accurate QMC calculations, including
+Jastrow sharing,83 the hybrid orbital representation,61
+time-step error cancellation,70 and correlated sam-
+pling approaches,84–86 to name a few. Our work
+also underscores how powerful combining DMC and
+embedding methods that rely on relatively small sur-
+face calculations may be for catalytic research.87 We
+believe this represents a step toward making high-
+throughput QMC methods more practically accessible to
+the broader computational catalysis research community.
+SUPPORTING INFORMATION
+Document includes binding energy benchmark
+comparisons, sample time-step convergence plot for
+CO/Pt(111), RMSD plot for H2O/LiH(001) ﬁnite-size
+extrapolation, and top–hollow diﬀusion barrier plot
+using 2×2 supercell and extrapolated DMC energies.
+10
+ACKNOWLEDGMENTS
+The authors thank Anouar Benali, Andrew Peterson,
+Andrew Medford, Shubham Sharma, Benjamin Comer,
+Richard Stratt, and J. Brad Marston for insightful dis-
+cussions. G.R.I. was funded by AFOSR Award Num-
+ber FA9550-19-1-9999, while B.M.R. graciously acknowl-
+edges funding from the U.S. Department of Energy, Of-
+ﬁce of Science, Basic Energy Sciences Award #DE-FOA-
+0001912. This research was conducted using computa-
+tional resources and services at the Center for Computa-
+tion and Visualization, Brown University.
+∗ brenda rubenstein@brown.edu
+1 Nørskov, J. K.; Studt, F.; Abild-Pedersen, F.; Bligaard, T.
+Fundamental Concepts in Heterogeneous Catalysis; John
+Wiley & Sons, Ltd, 2014.
+2 Zhang, S.; Fan, Q.; Xia, R.; Meyer, T. J. CO2 Reduction:
+From Homogeneous to Heterogeneous Electrocatalysis. Ac-
+counts of Chemical Research 2020, 53, 255–264.
+3 Schl¨ogl, R. Heterogeneous Catalysis. Angewandte Chemie
+International Edition 2015, 54, 3465–3520.
+4 Kohn, W.; Sham, L. J. Self-Consistent Equations Including
+Exchange and Correlation Eﬀects. Phys. Rev. 1965, 140,
+A1133–A1138.
+5 Nørskov, J.; Scheﬄer, M.; Toulhoat, H. Density Functional
+Theory in Surface Science and Heterogeneous Catalysis.
+MRS Bulletin 2006, 31, 669–674.
+6 Hellman, A. et al. Predicting Catalysis: Understanding
+Ammonia Synthesis from First-Principles Calculations.
+The Journal of Physical Chemistry B 2006, 110, 17719–
+17735.
+7 Peterson, A. A.; Abild-Pedersen, F.; Studt, F.; Ross-
+meisl, J.; Nørskov, J. K. How copper catalyzes the elec-
+troreduction of carbon dioxide into hydrocarbon fuels. En-
+ergy Environ. Sci. 2010, 3, 1311–1315.
+8 Jain, A.; Ong, S. P.; Hautier, G.; Chen, W.;
+Richards, W. D.; Dacek, S.; Cholia, S.; Gunter, D.; Skin-
+ner, D.; Ceder, G.; Persson, K. A. Commentary: The Ma-
+terials Project: A materials genome approach to accelerat-
+ing materials innovation. APL Materials 2013, 1, 011002.
+9 Nørskov, J. K.; Abild-Pedersen, F.; Studt, F.; Bligaard, T.
+Density functional theory in surface chemistry and cataly-
+sis. PNAS 2011, 108, 937–943.
+10 Gaggioli, C. A.; Stoneburner, S. J.; Cramer, C. J.;
+Gagliardi, L. Beyond Density Functional Theory: The
+Multiconﬁgurational Approach To Model Heterogeneous
+Catalysis. ACS Catalysis 2019, 9, 8481–8502.
+11 Vogiatzis, K. D.; Polynski, M. V.; Kirkland, J. K.;
+Townsend, J.; Hashemi, A.; Liu, C.; Pidko, E. A. Compu-
+tational Approach to Molecular Catalysis by 3d Transition
+Metals: Challenges and Opportunities. Chemical Reviews
+2019, 119, 2453–2523, PMID: 30376310.
+12 Gagliardi, L.; Truhlar, D. G.; Li Manni, G.; Carlson, R. K.;
+Hoyer, C. E.; Bao, J. L. Multiconﬁguration Pair-Density
+Functional Theory: A New Way To Treat Strongly Corre-
+lated Systems. Accounts of Chemical Research 2017, 50,
+66–73, PMID: 28001359.
+13 Feibelman, P. J.; Hammer, B.; Nørskov, J. K.; Wagner, F.;
+Scheﬄer, M.; Stumpf, R.; Watwe, R.; Dumesic, J. The
+CO/Pt(111) Puzzle. The Journal of Physical Chemistry B
+2001, 105, 4018–4025.
+14 Olsen, R. A.; Philipsen, P. H. T.; Baerends, E. J. CO
+on Pt(111): A puzzle revisited. The Journal of Chemical
+Physics 2003, 119, 4522–4528.
+15 Grinberg, I.; Yourdshahyan, Y.; Rappe, A. M. CO on
+Pt(111) puzzle: A possible solution. The Journal of Chem-
+ical Physics 2002, 117, 2264–2270.
+16 Janthon, P.; Vi˜nes, F.; Sirijaraensre, J.; Limtrakul, J.; Il-
+las, F. Adding Pieces to the CO/Pt(111) Puzzle: The Role
+of Dispersion. The Journal of Physical Chemistry C 2017,
+121, 3970–3977.
+17 Ceperley, D. M.; Alder, B. J. Ground State of the Electron
+Gas by a Stochastic Method. Phys. Rev. Lett. 1980, 45,
+566–569.
+18 Foulkes, W. M. C.; Mitas, L.; Needs, R. J.; Rajagopal, G.
+Quantum Monte Carlo simulations of solids. Rev. Mod.
+Phys. 2001, 73, 33–83.
+19 Kent, P. R. C.; Annaberdiyev, A.; Benali, A.; Ben-
+nett, M. C.; Landinez Borda, E. J.; Doak, P.; Hao, H.;
+Jordan, K. D.; Krogel, J. T.; Kyl¨anp¨a¨a, I.; et al., QMC-
+PACK: Advances in the development, eﬃciency, and ap-
+plication of auxiliary ﬁeld and real-space variational and
+diﬀusion quantum Monte Carlo. The Journal of Chemical
+Physics 2020, 152, 174105.
+20 Luo, Y.; Benali, A.; Shulenburger, L.; Krogel, J. T.;
+Heinonen, O.; Kent, P. R. C. Phase stability of TiO2 poly-
+morphs from diﬀusion Quantum Monte Carlo. New Jour-
+nal of Physics 2016, 18, 113049.
+21 Benali, A.; Shulenburger, L.; Krogel, J. T.; Zhong, X.;
+Kent, P. R. C.; Heinonen, O. Quantum Monte Carlo anal-
+ysis of a charge ordered insulating antiferromagnet: the
+Ti4O7 Magn´eli phase. Phys. Chem. Chem. Phys. 2016,
+18, 18323–18335.
+22 Alf`e, D.; Gillan, M. J. The energetics of oxide surfaces
+by quantum Monte Carlo. Journal of Physics: Condensed
+Matter 2006, 18, L435–L440.
+23 Foyevtsova, K.; Krogel, J. T.; Kim, J.; Kent, P. R. C.;
+Dagotto, E.; Reboredo, F. A. Ab initio Quantum Monte
+Carlo Calculations of Spin Superexchange in Cuprates:
+The Benchmarking Case of Ca2CuO3. Phys. Rev. X 2014,
+4, 031003.
+24 Alf`e, D.; Gillan, M. J. Schottky defect formation energy
+in MgO calculated by diﬀusion Monte Carlo. Phys. Rev. B
+2005, 71, 220101.
+25 Chimata, R.; Shin, H.; Benali, A.; Heinonen, O. Defect
+energetics of cubic hafnia from quantum Monte Carlo sim-
+ulations. Phys. Rev. Materials 2019, 3, 075005.
+26 Ichibha, T.; Benali, A.; Hongo, K.; Maezono, R. Ti in-
+terstitial ﬂows giving rutile TiO2 reoxidation process en-
+hancement in (001) surface. Phys. Rev. Materials 2019, 3,
+125801.
+27 Shin, H.; Luo, Y.; Ganesh, P.; Balachandran, J.; Kro-
+gel, J. T.; Kent, P. R. C.; Benali, A.; Heinonen, O. Elec-
+tronic properties of doped and defective NiO: A quantum
+Monte Carlo study. Phys. Rev. Materials 2017, 1, 073603.
+11
+28 Santana, J. A.; Krogel, J. T.; Kim, J.; Kent, P. R. C.;
+Reboredo, F. A. Structural stability and defect energetics
+of ZnO from diﬀusion quantum Monte Carlo. The Journal
+of Chemical Physics 2015, 142, 164705.
+29 Benali, A.; Shulenburger, L.; Romero, N. A.; Kim, J.; von
+Lilienfeld, O. A. Application of Diﬀusion Monte Carlo to
+Materials Dominated by van der Waals Interactions. Jour-
+nal of Chemical Theory and Computation 2014, 10, 3417–
+3422, PMID: 26588310.
+30 Prayogo, G. I.; Shin, H.; Benali, A.; Maezono, R.;
+Hongo, K. Importance of Van der Waals Interactions in
+Hydrogen Adsorption on a Silicon-carbide Nanotube Re-
+visited with vdW-DFT and Quantum Monte Carlo. ACS
+Omega 2021, 6, 24630–24636.
+31 Hood, R. Q.; Kent, P. R. C.; Needs, R. J.; Briddon, P. R.
+Quantum Monte Carlo Study of the Optical and Diﬀusive
+Properties of the Vacancy Defect in Diamond. Phys. Rev.
+Lett. 2003, 91, 076403.
+32 Ganesh, P.; Kim, J.; Park, C.; Yoon, M.; Reboredo, F. A.;
+Kent, P. R. C. Binding and Diﬀusion of Lithium in
+Graphite: Quantum Monte Carlo Benchmarks and Valida-
+tion of van der Waals Density Functional Methods. Jour-
+nal of Chemical Theory and Computation 2014, 10, 5318–
+5323, PMID: 26583215.
+33 Shin, H.; Kim, J.; Lee, H.; Heinonen, O.; Benali, A.;
+Kwon, Y. Nature of Interlayer Binding and Stacking of
+sp–sp2 Hybridized Carbon Layers: A Quantum Monte
+Carlo Study. Journal of Chemical Theory and Computa-
+tion 2017, 13, 5639–5646, PMID: 28945968.
+34 Malone, F. D.; Benali, A.; Morales, M. A.; Caﬀarel, M.;
+Kent, P. R. C.; Shulenburger, L. Systematic compar-
+ison and cross-validation of ﬁxed-node diﬀusion Monte
+Carlo and phaseless auxiliary-ﬁeld quantum Monte Carlo
+in solids. Phys. Rev. B 2020, 102, 161104.
+35 Motta, M. et al. Towards the Solution of the Many-
+Electron Problem in Real Materials: Equation of State
+of the Hydrogen Chain with State-of-the-Art Many-Body
+Methods. Phys. Rev. X 2017, 7, 031059.
+36 Drummond, N. D.; Needs, R. J.; Sorouri, A.; Foulkes, W.
+M. C. Finite-size errors in continuum quantum Monte
+Carlo calculations. Phys. Rev. B 2008, 78, 125106.
+37 Lin, C.; Zong, F. H.; Ceperley, D. M. Twist-averaged
+boundary conditions in continuum quantum Monte Carlo
+algorithms. Phys. Rev. E 2001, 64, 016702.
+38 Kwee, H.; Zhang, S.; Krakauer, H. Finite-Size Correction
+in Many-Body Electronic Structure Calculations. Phys.
+Rev. Lett. 2008, 100, 126404.
+39 Rajagopal, G.; Needs, R. J.; Kenny, S.; Foulkes, W. M. C.;
+James, A. Quantum Monte Carlo Calculations for Solids
+Using Special k Points Methods. Phys. Rev. Lett. 1994,
+73, 1959–1962.
+40 Fraser, L. M.; Foulkes, W. M. C.; Rajagopal, G.;
+Needs, R. J.; Kenny, S. D.; Williamson, A. J. Finite-
+size eﬀects and Coulomb interactions in quantum Monte
+Carlo calculations for homogeneous systems with periodic
+boundary conditions. Phys. Rev. B 1996, 53, 1814–1832.
+41 Williamson, A. J.; Rajagopal, G.; Needs, R. J.;
+Fraser, L. M.; Foulkes, W. M. C.; Wang, Y.; Chou, M.-
+Y. Elimination of Coulomb ﬁnite-size eﬀects in quantum
+many-body simulations. Phys. Rev. B 1997, 55, R4851–
+R4854.
+42 Karalti, O.; Alf`e, D.; Gillan, M. J.; Jordan, K. D. Ad-
+sorption of a water molecule on the MgO(100) surface as
+described by cluster and slab models. Phys. Chem. Chem.
+Phys. 2012, 14, 7846–7853.
+43 Pozzo, M.; Alf`e, D. Hydrogen dissociation on Mg(0001)
+studied via quantum Monte Carlo calculations. Phys. Rev.
+B 2008, 78, 245313.
+44 Doblhoﬀ-Dier, K.; Meyer, J.; Hoggan, P. E.; Kroes, G.-
+J. Quantum Monte Carlo Calculations on a Benchmark
+Molecule–Metal Surface Reaction: H2 + Cu(111). Jour-
+nal of Chemical Theory and Computation 2017, 13, 3208–
+3219.
+45 Powell, A. D.; Kroes, G.-J.; Doblhoﬀ-Dier, K. Quantum
+Monte Carlo calculations on dissociative chemisorption of
+H2 + Al(110): Minimum barrier heights and their com-
+parison to DFT values. The Journal of Chemical Physics
+2020, 153, 224701.
+46 Hsing, C.-R.; Chang, C.-M.; Cheng, C.; Wei, C.-M. Quan-
+tum Monte Carlo Studies of CO Adsorption on Transi-
+tion Metal Surfaces. The Journal of Physical Chemistry C
+2019, 123, 15659–15664.
+47 Kiraz, A.; Ba˘gcı, A.; Hoggan, P. Quantum Monte Carlo
+method for metal-ﬁlm catalysis: water addition to carbon
+monoxide adsorbed on Pt/Al(111), a route to hydrogen.
+2022,
+48 Hoggan, P.; Bouferguene, A. In Proceedings of MEST 2012:
+Electronic structure methods with applications to experi-
+mental chemistry; Hoggan, P., Ed.; Advances in Quantum
+Chemistry; Academic Press, 2014; Vol. 68; pp 89–103.
+49 Tsatsoulis, T.; Hummel, F.; Usvyat, D.; Sch¨utz, M.;
+Booth, G. H.; Binnie, S. S.; Gillan, M. J.; Alf`e, D.;
+Michaelides, A.; Gr¨uneis, A. A comparison between quan-
+tum chemistry and quantum Monte Carlo techniques for
+the adsorption of water on the (001) LiH surface. The Jour-
+nal of Chemical Physics 2017, 146, 204108.
+50 Al-Hamdani, Y. S.; Alf`e, D.; von Lilienfeld, O. A.;
+Michaelides, A. Water on BN doped benzene: A hard test
+for exchange-correlation functionals and the impact of ex-
+act exchange on weak binding. The Journal of Chemical
+Physics 2014, 141, 18C530.
+51 Brandenburg, J. G.; Zen, A.; Fitzner, M.; Ramberger, B.;
+Kresse, G.; Tsatsoulis, T.; Gr¨uneis, A.; Michaelides, A.;
+Alf`e, D. Physisorption of Water on Graphene: Subchemical
+Accuracy from Many-Body Electronic Structure Methods.
+The Journal of Physical Chemistry Letters 2019, 10, 358–
+368.
+52 Al-Hamdani, Y. S.; Ma, M.; Alf`e, D.; von Lilienfeld, O. A.;
+Michaelides, A. Communication: Water on hexagonal
+boron nitride from diﬀusion Monte Carlo. The Journal of
+Chemical Physics 2015, 142, 181101.
+53 Shin, H.; Luo, Y.; Benali, A.; Kwon, Y. Diﬀusion Monte
+Carlo study of O2 adsorption on single layer graphene.
+Phys. Rev. B 2019, 100, 075430.
+54 Virgus, Y.; Purwanto, W.; Krakauer, H.; Zhang, S. Ab
+initio many-body study of cobalt adatoms adsorbed on
+graphene. Phys. Rev. B 2012, 86, 241406.
+55 Virgus, Y.; Purwanto, W.; Krakauer, H.; Zhang, S. Sta-
+bility, Energetics, and Magnetic States of Cobalt Adatoms
+on Graphene. Phys. Rev. Lett. 2014, 113, 175502.
+56 Lau, B. T. G.; Knizia, G.; Berkelbach, T. C. Regional Em-
+bedding Enables High-Level Quantum Chemistry for Sur-
+face Science. The Journal of Physical Chemistry Letters
+2021, 12, 1104–1109, PMID: 33475362.
+57 Giannozzi, P. et al. QUANTUM ESPRESSO: a modular
+and open-source software project for quantum simulations
+of materials. 2009, 21, 395502.
+12
+58 Perdew, J. P.; Burke, K.; Ernzerhof, M. Generalized Gra-
+dient Approximation Made Simple. Phys. Rev. Lett. 1996,
+77, 3865–3868.
+59 Troullier, N.; Martins, J. L. Eﬃcient pseudopotentials for
+plane-wave calculations. Phys. Rev. B 1991, 43, 1993–
+2006.
+60 Henkelman, G.; Uberuaga, B. P.; J´onsson, H. A climb-
+ing image nudged elastic band method for ﬁnding saddle
+points and minimum energy paths. The Journal of Chem-
+ical Physics 2000, 113, 9901–9904.
+61 Luo, Y.; Esler, K. P.; Kent, P. R. C.; Shulenburger, L. An
+eﬃcient hybrid orbital representation for quantum Monte
+Carlo calculations. The Journal of Chemical Physics 2018,
+149, 084107.
+62 Casula, M.; Moroni, S.; Sorella, S.; Filippi, C. Size-
+consistent variational approaches to nonlocal pseudopo-
+tentials: Standard and lattice regularized diﬀusion Monte
+Carlo methods revisited. The Journal of Chemical Physics
+2010, 132, 154113.
+63 Scemama, A.; Giner, E.; Benali, A.; Loos, P.-F. Taming
+the ﬁxed-node error in diﬀusion Monte Carlo via range
+separation. The Journal of Chemical Physics 2020, 153,
+174107.
+64 Benali, A.; Gasperich, K.; Jordan, K. D.; Applencourt, T.;
+Luo, Y.; Bennett, M. C.; Krogel, J. T.; Shulenburger, L.;
+Kent, P. R. C.; Loos, P.-F.; Scemama, A.; Caﬀarel, M. To-
+ward a systematic improvement of the ﬁxed-node approx-
+imation in diﬀusion Monte Carlo for solids—A case study
+in diamond. The Journal of Chemical Physics 2020, 153,
+184111.
+65 Caﬀarel, M.; Applencourt, T.; Giner, E.; Scemama, A.
+Communication: Toward an improved control of the ﬁxed-
+node error in quantum Monte Carlo: The case of the wa-
+ter molecule. The Journal of Chemical Physics 2016, 144,
+151103.
+66 Booth, G. H.; Thom, A. J. W.; Alavi, A. Fermion Monte
+Carlo without ﬁxed nodes: A game of life, death, and
+annihilation in Slater determinant space. The Journal of
+Chemical Physics 2009, 131, 054106.
+67 Casula, M. Beyond the locality approximation in the stan-
+dard diﬀusion Monte Carlo method. Phys. Rev. B 2006,
+74, 161102.
+68 Umrigar, C. J.; Nightingale, M. P.; Runge, K. J. A diﬀusion
+Monte Carlo algorithm with very small time-step errors.
+The Journal of Chemical Physics 1993, 99, 2865–2890.
+69 Anderson, T. A.; Umrigar, C. J. Nonlocal pseudopotentials
+and time-step errors in diﬀusion Monte Carlo. The Journal
+of Chemical Physics 2021, 154, 214110.
+70 Zen, A.; Sorella, S.; Gillan, M. J.; Michaelides, A.; Alf`e, D.
+Boosting the accuracy and speed of quantum Monte Carlo:
+Size consistency and time step. Phys. Rev. B 2016, 93,
+241118.
+71 Marsman, M.; Gr¨uneis, A.; Paier, J.; Kresse, G. Second-
+order Møller–Plesset perturbation theory applied to ex-
+tended systems. I. Within the projector-augmented-wave
+formalism using a plane wave basis set. The Journal of
+Chemical Physics 2009, 130, 184103.
+72 Booth, G. H.; Gr¨uneis, A.; Kresse, G.; Alavi, A. Towards
+an exact description of electronic wavefunctions in real
+solids. Nature 2013, 493, 365–370.
+73 Steininger, H.; Lehwald, S.; Ibach, H. On the adsorption
+of CO on Pt(111). Surface Science 1982, 123, 264–282.
+74 Bleakley, K.; Hu, P. A Density Functional Theory Study
+of the Interaction between CO and O on a Pt Surface:
+CO/Pt(111), O/Pt(111), and CO/O/Pt(111). Journal of
+the American Chemical Society 1999, 121, 7644–7652.
+75 Hopster, H.; Ibach, H. Adsorption of CO on Pt(111) and Pt
+6(111) × (111) studied by high resolution electron energy
+loss spectroscopy and thermal desorption spectroscopy.
+Surface Science 1978, 77, 109–117.
+76 Stroscio, J. A.; Eigler, D. M. Atomic and Molecular Manip-
+ulation with the Scanning Tunneling Microscope. Science
+1991, 254, 1319–1326.
+77 Mason, S. E.; Grinberg, I.; Rappe, A. M. First-principles
+extrapolation method for accurate CO adsorption energies
+on metal surfaces. Phys. Rev. B 2004, 69, 161401.
+78 Ganesh, P.; Kim, J.; Park, C.; Yoon, M.; Reboredo, F. A.;
+Kent, P. R. C. Binding and Diﬀusion of Lithium in
+Graphite: Quantum Monte Carlo Benchmarks and Valida-
+tion of van der Waals Density Functional Methods. Jour-
+nal of Chemical Theory and Computation 2014, 10, 5318–
+5323, PMID: 26583215.
+79 Saccani, S.; Filippi, C.; Moroni, S. Minimum energy path-
+ways via quantum Monte Carlo. The Journal of Chemical
+Physics 2013, 138, 084109.
+80 Guareschi, R.; Filippi, C. Ground- and Excited-State Ge-
+ometry Optimization of Small Organic Molecules with
+Quantum Monte Carlo. Journal of Chemical Theory and
+Computation 2013, 9, 5513–5525, PMID: 26592286.
+81 Coccia, E.; Varsano, D.; Guidoni, L. Ab Initio Geometry
+and Bright Excitation of Carotenoids: Quantum Monte
+Carlo and Many Body Green’s Function Theory Calcula-
+tions on Peridinin. Journal of Chemical Theory and Com-
+putation 2014, 10, 501–506, PMID: 26580027.
+82 Ceperley, D. M.; Alder, B. J. Ground state of solid hydro-
+gen at high pressures. Phys. Rev. B 1987, 36, 2092–2106.
+83 Wines, D.; Saritas, K.; Ataca, C. A pathway toward high-
+throughput quantum Monte Carlo simulations for alloys:
+A case study of two-dimensional (2D) GaSxSe1-x. The
+Journal of Chemical Physics 2021, 155, 194112.
+84 Shee, J.; Zhang, S.; Reichman, D. R.; Friesner, R. A.
+Chemical Transformations Approaching Chemical Accu-
+racy via Correlated Sampling in Auxiliary-Field Quantum
+Monte Carlo. Journal of Chemical Theory and Computa-
+tion 2017, 13, 2667–2680, PMID: 28481546.
+85 Hao, H.; Shee, J.; Upadhyay, S.; Ataca, C.; Jordan, K. D.;
+Rubenstein, B. M. Accurate Predictions of Electron Bind-
+ing Energies of Dipole-Bound Anions via Quantum Monte
+Carlo Methods. The Journal of Physical Chemistry Letters
+2018, 9, 6185–6190.
+86 Filippi, C.; Umrigar, C. J. Correlated sampling in quantum
+Monte Carlo: A route to forces. Phys. Rev. B 2000, 61,
+R16291–R16294.
+87 Petras, H. R.; Graham, D. S.; Ramadugu, S. K.; Good-
+paster, J. D.; Shepherd, J. J. Fully Quantum Embed-
+ding with Density Functional Theory for Full Conﬁgura-
+tion Interaction Quantum Monte Carlo. Journal of Chemi-
+cal Theory and Computation 2019, 15, 5332–5342, PMID:
+31449406.
+Supporting Information: Error Cancellation in Diﬀusion Monte Carlo Calculations of
+Surface Chemistry
+Gopal R. Iyer and Brenda M. Rubenstein
+Department of Chemistry, Brown University, Providence, RI 02912, USA
+I. BENCHMARK COMPARISONS
+A. CO/Pt(111) Benchmark
+Hsing et al.46 performed DMC calculations of the bind-
+ing energies of CO on Pt(111), among other similar sys-
+tems. Since that paper only reports calculations for a
+single supercell size (2×2 tiling of a
+√
+3 ×
+√
+3 unit cell
+with three metal layers), we work with an identical ge-
+ometry for comparison.
+The DMC binding energy for top-adsorbed
+CO/Pt(111) reported in Ref. 46 is −1.88 ± 0.065
+eV. As per the calculations in this work, the same
+binding energy for an identical geometry and tiling is
+found to be −1.89±0.052 eV, which is in good agreement
+with the former.
+However, as mentioned in the main text, Ref. 46 pre-
+dicts that the top site is favored over the fcc hollow site
+by a much greater margin (∼0.76 eV) than we do (∼0.25
+eV). This is the only other work we know of that uses
+DMC to study the CO/Pt(111) system. Previous DFT
+studies have routinely shown that diﬀerences in binding
+energies between these sites is rarely greater than 0.3
+eV.13–16,77 We take this to be a conﬁrmation of the ac-
+curacy of our calculations.
+B. H2O/LiH(001) Benchmark
+Tsatsoulis et al.49 performed DMC calculations on the
+adsorption of a single H2O molecule to a two-layer, 64-
+atom slab of LiH(001). A few notable departures in cal-
+culation details from this work include the height of the
+vacuum between periodic slab images in the vertical di-
+rection (20.5 ˚A vs. 15 ˚A in this work), the plane-wave
+energy cutoﬀ used to generate the DFT trial wave func-
+tion (500 eV vs. ∼4670 eV in this work), and the DMC
+timestep (0.02 a.u. vs. 0.01 a.u.) in this work. For more
+details, we refer the reader to Ref. 49.
+Despite these diﬀerences in calculation details, the
+binding energy of H2O on LiH(001) extrapolated to in-
+ﬁnite size is found to be −275.69 ± 9.94 meV which is
+within ∼1 mHa of the corresponding value reported in
+Ref. 49 (−250 ± 7 meV). (We note that, in the original
+reference, a diﬀerent sign convention is used, leading to
+positive binding energies.) Possible reasons for the slight
+discrepancies that appear in the extrapolated binding en-
+ergies, in addition to the ones mentioned above, include
+the use of diﬀerent pseudopotentials (Troullier–Martins
+correlation-consistent ECPs are used in this work), the
+FIG. S1: Comparison of RMSD in the ﬁnite-size
+extrapolation of absolute energies and additive
+interactions for H2O/LiH(001).
+use of the hybrid orbital representation in this work, and
+the use of diﬀerent supercell sizes to carry out the ﬁnite-
+size extrapolation.61
+II. H2O/LiH(001) RMSD PLOT
+The RMSD of the extrapolation for the H2O/LiH(001)
+system (Figs. S1) follows a very similar trend to that of
+the CO/Pt(111) system. The quality of the extrapolation
+for the binding energy is signiﬁcantly better than for total
+energies of the isolated slab and slab/adsorbate systems.
+III. DMC TIMESTEP CONVERGENCE
+We have selected a DMC time-step of 0.01 Ha−1 for
+each of our calculations. This is, in most cases, a reason-
+able choice of time-step for systems of the kind studied
+here.45,46 A representative time-step convergence plot for
+the CO/Pt(111) system is shown in Fig. S2. The diﬀer-
+ence between the energies obtained with time-step 0.01
+Ha−1 and time-step 0.005 Ha−1 is within 1 mHa (ignor-
+ing statistical error).
+arXiv:2206.00729v1  [cond-mat.mtrl-sci]  1 Jun 2022
+S2
+FIG. S2: Time-step convergence of the CO/Pt(111)
+system for a 1x1 supercell suggests that a time-step of
+0.01 Ha−1 is a reasonable choice for DMC calculations.
+ FIG. S3: The top–fcc hollow diﬀusion barrier topology
+is largely captured using only a 2×2 supercell compared
+to a 2-point extrapolation using 1×1 and 2×2
+supercells.
+IV. DMC POTENTIAL ENERGY SURFACE
+USING A SINGLE SUPERCELL
+Fig. S3 shows that using only a single 2×2 supercell is
+largely suﬃcient to replicate the topology of the top–fcc
+hollow diﬀusion barrier. This suggests that the cancel-
+lation of many-body ﬁnite-size errors appears to show
+consistent behavior across diﬀerent sites on the surface.
+Note that the value of the absolute binding energy of
+the top site predicted by the 2×2 supercell alone does
+not lie within the region of agreement between diﬀerent
+extrapolations shown in the main text.
+1 Nørskov, J. K.; Studt, F.; Abild-Pedersen, F.; Bligaard, T.
+Fundamental Concepts in Heterogeneous Catalysis ; John
+Wiley & Sons, Ltd, 2014.
+2 Zhang, S.; Fan, Q.; Xia, R.; Meyer, T. J. CO2 Reduction:
+From Homogeneous to Heterogeneous Electrocatalysis. Ac-
+counts of Chemical Research 2020, 53, 255–264.
+3 Schl¨ogl, R. Heterogeneous Catalysis. Angewandte Chemie
+International Edition 2015, 54, 3465–3520.
+4 Kohn, W.; Sham, L. J. Self-Consistent Equations Including
+Exchange and Correlation Eﬀects. Phys. Rev. 1965, 140,
+A1133–A1138.
+5 Nørskov, J.; Scheﬄer, M.; Toulhoat, H. Density Functional
+Theory in Surface Science and Heterogeneous Catalysis.
+MRS Bulletin 2006, 31, 669–674.
+6 Hellman, A. et al. Predicting Catalysis: Understanding
+Ammonia Synthesis from First-Principles Calculations.
+The Journal of Physical Chemistry B 2006, 110, 17719–
+17735.
+7 Peterson, A. A.; Abild-Pedersen, F.; Studt, F.; Ross-
+meisl, J.; Nørskov, J. K. How copper catalyzes the elec-
+troreduction of carbon dioxide into hydrocarbon fuels. En-
+ergy Environ. Sci. 2010, 3, 1311–1315.
+8 Jain, A.; Ong, S. P.; Hautier, G.; Chen, W.;
+Richards, W. D.; Dacek, S.; Cholia, S.; Gunter, D.; Skin-
+ner, D.; Ceder, G.; Persson, K. A. Commentary: The Ma-
+terials Project: A materials genome approach to accelerat-
+ing materials innovation. APL Materials 2013, 1, 011002.
+9 Nørskov, J. K.; Abild-Pedersen, F.; Studt, F.; Bligaard, T.
+Density functional theory in surface chemistry and cataly-
+sis. PNAS 2011, 108, 937–943.
+10 Gaggioli, C. A.; Stoneburner, S. J.; Cramer, C. J.;
+Gagliardi, L. Beyond Density Functional Theory: The
+Multiconﬁgurational Approach To Model Heterogeneous
+Catalysis. ACS Catalysis 2019, 9, 8481–8502.
+11 Vogiatzis, K. D.; Polynski, M. V.; Kirkland, J. K.;
+Townsend, J.; Hashemi, A.; Liu, C.; Pidko, E. A. Compu-
+tational Approach to Molecular Catalysis by 3d Transition
+Metals: Challenges and Opportunities. Chemical Reviews
+2019, 119, 2453–2523, PMID: 30376310.
+12 Gagliardi, L.; Truhlar, D. G.; Li Manni, G.; Carlson, R. K.;
+Hoyer, C. E.; Bao, J. L. Multiconﬁguration Pair-Density
+Functional Theory: A New Way To Treat Strongly Corre-
+S3
+lated Systems. Accounts of Chemical Research 2017, 50,
+66–73, PMID: 28001359.
+13 Feibelman, P. J.; Hammer, B.; Nørskov, J. K.; Wagner, F.;
+Scheﬄer, M.; Stumpf, R.; Watwe, R.; Dumesic, J. The
+CO/Pt(111) Puzzle. The Journal of Physical Chemistry B
+2001, 105, 4018–4025.
+14 Olsen, R. A.; Philipsen, P. H. T.; Baerends, E. J. CO
+on Pt(111): A puzzle revisited. The Journal of Chemical
+Physics 2003, 119, 4522–4528.
+15 Grinberg, I.; Yourdshahyan, Y.; Rappe, A. M. CO on
+Pt(111) puzzle: A possible solution. The Journal of Chem-
+ical Physics 2002, 117, 2264–2270.
+16 Janthon, P.; Vi˜nes, F.; Sirijaraensre, J.; Limtrakul, J.; Il-
+las, F. Adding Pieces to the CO/Pt(111) Puzzle: The Role
+of Dispersion. The Journal of Physical Chemistry C 2017,
+121, 3970–3977.
+17 Ceperley, D. M.; Alder, B. J. Ground State of the Electron
+Gas by a Stochastic Method. Phys. Rev. Lett. 1980, 45,
+566–569.
+18 Foulkes, W. M. C.; Mitas, L.; Needs, R. J.; Rajagopal, G.
+Quantum Monte Carlo simulations of solids. Rev. Mod.
+Phys. 2001, 73, 33–83.
+19 Kent, P. R. C.; Annaberdiyev, A.; Benali, A.; Ben-
+nett, M. C.; Landinez Borda, E. J.; Doak, P.; Hao, H.;
+Jordan, K. D.; Krogel, J. T.; Kyl¨anp¨a¨a, I.; et al., QMC-
+PACK: Advances in the development, eﬃciency, and ap-
+plication of auxiliary ﬁeld and real-space variational and
+diﬀusion quantum Monte Carlo. The Journal of Chemical
+Physics 2020, 152, 174105.
+20 Luo, Y.; Benali, A.; Shulenburger, L.; Krogel, J. T.;
+Heinonen, O.; Kent, P. R. C. Phase stability of TiO2 poly-
+morphs from diﬀusion Quantum Monte Carlo. New Jour-
+nal of Physics 2016, 18, 113049.
+21 Benali, A.; Shulenburger, L.; Krogel, J. T.; Zhong, X.;
+Kent, P. R. C.; Heinonen, O. Quantum Monte Carlo anal-
+ysis of a charge ordered insulating antiferromagnet: the
+Ti4O7 Magn´eli phase. Phys. Chem. Chem. Phys. 2016,
+18, 18323–18335.
+22 Alf`e, D.; Gillan, M. J. The energetics of oxide surfaces
+by quantum Monte Carlo. Journal of Physics: Condensed
+Matter 2006, 18, L435–L440.
+23 Foyevtsova, K.; Krogel, J. T.; Kim, J.; Kent, P. R. C.;
+Dagotto, E.; Reboredo, F. A. Ab initio Quantum Monte
+Carlo Calculations of Spin Superexchange in Cuprates:
+The Benchmarking Case of Ca2CuO3. Phys. Rev. X 2014,
+4, 031003.
+24 Alf`e, D.; Gillan, M. J. Schottky defect formation energy
+in MgO calculated by diﬀusion Monte Carlo. Phys. Rev. B
+2005, 71, 220101.
+25 Chimata, R.; Shin, H.; Benali, A.; Heinonen, O. Defect
+energetics of cubic hafnia from quantum Monte Carlo sim-
+ulations. Phys. Rev. Materials 2019, 3, 075005.
+26 Ichibha, T.; Benali, A.; Hongo, K.; Maezono, R. Ti in-
+terstitial ﬂows giving rutile TiO2 reoxidation process en-
+hancement in (001) surface. Phys. Rev. Materials 2019, 3,
+125801.
+27 Shin, H.; Luo, Y.; Ganesh, P.; Balachandran, J.; Kro-
+gel, J. T.; Kent, P. R. C.; Benali, A.; Heinonen, O. Elec-
+tronic properties of doped and defective NiO: A quantum
+Monte Carlo study. Phys. Rev. Materials 2017, 1, 073603.
+28 Santana, J. A.; Krogel, J. T.; Kim, J.; Kent, P. R. C.;
+Reboredo, F. A. Structural stability and defect energetics
+of ZnO from diﬀusion quantum Monte Carlo. The Journal
+of Chemical Physics 2015, 142, 164705.
+29 Benali, A.; Shulenburger, L.; Romero, N. A.; Kim, J.; von
+Lilienfeld, O. A. Application of Diﬀusion Monte Carlo to
+Materials Dominated by van der Waals Interactions. Jour-
+nal of Chemical Theory and Computation 2014, 10, 3417–
+3422, PMID: 26588310.
+30 Prayogo, G. I.; Shin, H.; Benali, A.; Maezono, R.;
+Hongo, K. Importance of Van der Waals Interactions in
+Hydrogen Adsorption on a Silicon-carbide Nanotube Re-
+visited with vdW-DFT and Quantum Monte Carlo. ACS
+Omega 2021, 6, 24630–24636.
+31 Hood, R. Q.; Kent, P. R. C.; Needs, R. J.; Briddon, P. R.
+Quantum Monte Carlo Study of the Optical and Diﬀusive
+Properties of the Vacancy Defect in Diamond. Phys. Rev.
+Lett. 2003, 91, 076403.
+32 Ganesh, P.; Kim, J.; Park, C.; Yoon, M.; Reboredo, F. A.;
+Kent, P. R. C. Binding and Diﬀusion of Lithium in
+Graphite: Quantum Monte Carlo Benchmarks and Valida-
+tion of van der Waals Density Functional Methods. Jour-
+nal of Chemical Theory and Computation 2014, 10, 5318–
+5323, PMID: 26583215.
+33 Shin, H.; Kim, J.; Lee, H.; Heinonen, O.; Benali, A.;
+Kwon, Y. Nature of Interlayer Binding and Stacking of
+sp–sp2 Hybridized Carbon Layers: A Quantum Monte
+Carlo Study. Journal of Chemical Theory and Computa-
+tion 2017, 13, 5639–5646, PMID: 28945968.
+34 Malone, F. D.; Benali, A.; Morales, M. A.; Caﬀarel, M.;
+Kent, P. R. C.; Shulenburger, L. Systematic compar-
+ison and cross-validation of ﬁxed-node diﬀusion Monte
+Carlo and phaseless auxiliary-ﬁeld quantum Monte Carlo
+in solids. Phys. Rev. B 2020, 102, 161104.
+35 Motta, M. et al. Towards the Solution of the Many-
+Electron Problem in Real Materials: Equation of State
+of the Hydrogen Chain with State-of-the-Art Many-Body
+Methods. Phys. Rev. X 2017, 7, 031059.
+36 Drummond, N. D.; Needs, R. J.; Sorouri, A.; Foulkes, W.
+M. C. Finite-size errors in continuum quantum Monte
+Carlo calculations. Phys. Rev. B 2008, 78, 125106.
+37 Lin, C.; Zong, F. H.; Ceperley, D. M. Twist-averaged
+boundary conditions in continuum quantum Monte Carlo
+algorithms. Phys. Rev. E 2001, 64, 016702.
+38 Kwee, H.; Zhang, S.; Krakauer, H. Finite-Size Correction
+in Many-Body Electronic Structure Calculations. Phys.
+Rev. Lett. 2008, 100, 126404.
+39 Rajagopal, G.; Needs, R. J.; Kenny, S.; Foulkes, W. M. C.;
+James, A. Quantum Monte Carlo Calculations for Solids
+Using Special k Points Methods. Phys. Rev. Lett. 1994,
+73, 1959–1962.
+40 Fraser, L. M.; Foulkes, W. M. C.; Rajagopal, G.;
+Needs, R. J.; Kenny, S. D.; Williamson, A. J. Finite-
+size eﬀects and Coulomb interactions in quantum Monte
+Carlo calculations for homogeneous systems with periodic
+boundary conditions. Phys. Rev. B 1996, 53, 1814–1832.
+41 Williamson, A. J.; Rajagopal, G.; Needs, R. J.;
+Fraser, L. M.; Foulkes, W. M. C.; Wang, Y.; Chou, M.-
+Y. Elimination of Coulomb ﬁnite-size eﬀects in quantum
+many-body simulations. Phys. Rev. B 1997, 55, R4851–
+R4854.
+42 Karalti, O.; Alf`e, D.; Gillan, M. J.; Jordan, K. D. Ad-
+sorption of a water molecule on the MgO(100) surface as
+described by cluster and slab models. Phys. Chem. Chem.
+Phys. 2012, 14, 7846–7853.
+43 Pozzo, M.; Alf`e, D. Hydrogen dissociation on Mg(0001)
+studied via quantum Monte Carlo calculations. Phys. Rev.
+B 2008, 78, 245313.
+S4
+44 Doblhoﬀ-Dier, K.; Meyer, J.; Hoggan, P. E.; Kroes, G.-
+J. Quantum Monte Carlo Calculations on a Benchmark
+Molecule–Metal Surface Reaction: H2 + Cu(111). Jour-
+nal of Chemical Theory and Computation 2017, 13, 3208–
+3219.
+45 Powell, A. D.; Kroes, G.-J.; Doblhoﬀ-Dier, K. Quantum
+Monte Carlo calculations on dissociative chemisorption of
+H2 + Al(110): Minimum barrier heights and their com-
+parison to DFT values. The Journal of Chemical Physics
+2020, 153, 224701.
+46 Hsing, C.-R.; Chang, C.-M.; Cheng, C.; Wei, C.-M. Quan-
+tum Monte Carlo Studies of CO Adsorption on Transi-
+tion Metal Surfaces. The Journal of Physical Chemistry C
+2019, 123, 15659–15664.
+47 Kiraz, A.; Ba˘gcı, A.; Hoggan, P. Quantum Monte Carlo
+method for metal-ﬁlm catalysis: water addition to carbon
+monoxide adsorbed on Pt/Al(111), a route to hydrogen.
+2022,
+48 Hoggan, P.; Bouferguene, A. In Proceedings of MEST 2012:
+Electronic structure methods with applications to experi-
+mental chemistry; Hoggan, P., Ed.; Advances in Quantum
+Chemistry; Academic Press, 2014; Vol. 68; pp 89–103.
+49 Tsatsoulis, T.; Hummel, F.; Usvyat, D.; Sch¨utz, M.;
+Booth, G. H.; Binnie, S. S.; Gillan, M. J.; Alf`e, D.;
+Michaelides, A.; Gr¨uneis, A. A comparison between quan-
+tum chemistry and quantum Monte Carlo techniques for
+the adsorption of water on the (001) LiH surface. The Jour-
+nal of Chemical Physics 2017, 146, 204108.
+50 Al-Hamdani, Y. S.; Alf`e, D.; von Lilienfeld, O. A.;
+Michaelides, A. Water on BN doped benzene: A hard test
+for exchange-correlation functionals and the impact of ex-
+act exchange on weak binding. The Journal of Chemical
+Physics 2014, 141, 18C530.
+51 Brandenburg, J. G.; Zen, A.; Fitzner, M.; Ramberger, B.;
+Kresse, G.; Tsatsoulis, T.; Gr¨uneis, A.; Michaelides, A.;
+Alf`e, D. Physisorption of Water on Graphene: Subchemical
+Accuracy from Many-Body Electronic Structure Methods.
+The Journal of Physical Chemistry Letters 2019, 10, 358–
+368.
+52 Al-Hamdani, Y. S.; Ma, M.; Alf`e, D.; von Lilienfeld, O. A.;
+Michaelides, A. Communication: Water on hexagonal
+boron nitride from diﬀusion Monte Carlo. The Journal of
+Chemical Physics 2015, 142, 181101.
+53 Shin, H.; Luo, Y.; Benali, A.; Kwon, Y. Diﬀusion Monte
+Carlo study of O2 adsorption on single layer graphene.
+Phys. Rev. B 2019, 100, 075430.
+54 Virgus, Y.; Purwanto, W.; Krakauer, H.; Zhang, S. Ab
+initio many-body study of cobalt adatoms adsorbed on
+graphene. Phys. Rev. B 2012, 86, 241406.
+55 Virgus, Y.; Purwanto, W.; Krakauer, H.; Zhang, S. Sta-
+bility, Energetics, and Magnetic States of Cobalt Adatoms
+on Graphene. Phys. Rev. Lett. 2014, 113, 175502.
+56 Lau, B. T. G.; Knizia, G.; Berkelbach, T. C. Regional Em-
+bedding Enables High-Level Quantum Chemistry for Sur-
+face Science. The Journal of Physical Chemistry Letters
+2021, 12, 1104–1109, PMID: 33475362.
+57 Giannozzi, P. et al. QUANTUM ESPRESSO: a modular
+and open-source software project for quantum simulations
+of materials. 2009, 21, 395502.
+58 Perdew, J. P.; Burke, K.; Ernzerhof, M. Generalized Gra-
+dient Approximation Made Simple. Phys. Rev. Lett. 1996,
+77, 3865–3868.
+59 Troullier, N.; Martins, J. L. Eﬃcient pseudopotentials for
+plane-wave calculations. Phys. Rev. B 1991, 43, 1993–
+2006.
+60 Henkelman, G.; Uberuaga, B. P.; J´onsson, H. A climb-
+ing image nudged elastic band method for ﬁnding saddle
+points and minimum energy paths. The Journal of Chem-
+ical Physics 2000, 113, 9901–9904.
+61 Luo, Y.; Esler, K. P.; Kent, P. R. C.; Shulenburger, L. An
+eﬃcient hybrid orbital representation for quantum Monte
+Carlo calculations. The Journal of Chemical Physics 2018,
+149, 084107.
+62 Casula, M.; Moroni, S.; Sorella, S.; Filippi, C. Size-
+consistent variational approaches to nonlocal pseudopo-
+tentials: Standard and lattice regularized diﬀusion Monte
+Carlo methods revisited. The Journal of Chemical Physics
+2010, 132, 154113.
+63 Scemama, A.; Giner, E.; Benali, A.; Loos, P.-F. Taming
+the ﬁxed-node error in diﬀusion Monte Carlo via range
+separation. The Journal of Chemical Physics 2020, 153,
+174107.
+64 Benali, A.; Gasperich, K.; Jordan, K. D.; Applencourt, T.;
+Luo, Y.; Bennett, M. C.; Krogel, J. T.; Shulenburger, L.;
+Kent, P. R. C.; Loos, P.-F.; Scemama, A.; Caﬀarel, M. To-
+ward a systematic improvement of the ﬁxed-node approx-
+imation in diﬀusion Monte Carlo for solids—A case study
+in diamond. The Journal of Chemical Physics 2020, 153,
+184111.
+65 Caﬀarel, M.; Applencourt, T.; Giner, E.; Scemama, A.
+Communication: Toward an improved control of the ﬁxed-
+node error in quantum Monte Carlo: The case of the wa-
+ter molecule. The Journal of Chemical Physics 2016, 144,
+151103.
+66 Booth, G. H.; Thom, A. J. W.; Alavi, A. Fermion Monte
+Carlo without ﬁxed nodes: A game of life, death, and
+annihilation in Slater determinant space. The Journal of
+Chemical Physics 2009, 131, 054106.
+67 Casula, M. Beyond the locality approximation in the stan-
+dard diﬀusion Monte Carlo method. Phys. Rev. B 2006,
+74, 161102.
+68 Umrigar, C. J.; Nightingale, M. P.; Runge, K. J. A diﬀusion
+Monte Carlo algorithm with very small time-step errors.
+The Journal of Chemical Physics 1993, 99, 2865–2890.
+69 Anderson, T. A.; Umrigar, C. J. Nonlocal pseudopotentials
+and time-step errors in diﬀusion Monte Carlo. The Journal
+of Chemical Physics 2021, 154, 214110.
+70 Zen, A.; Sorella, S.; Gillan, M. J.; Michaelides, A.; Alf`e, D.
+Boosting the accuracy and speed of quantum Monte Carlo:
+Size consistency and time step. Phys. Rev. B 2016, 93,
+241118.
+71 Marsman, M.; Gr¨uneis, A.; Paier, J.; Kresse, G. Second-
+order Møller–Plesset perturbation theory applied to ex-
+tended systems. I. Within the projector-augmented-wave
+formalism using a plane wave basis set. The Journal of
+Chemical Physics 2009, 130, 184103.
+72 Booth, G. H.; Gr¨uneis, A.; Kresse, G.; Alavi, A. Towards
+an exact description of electronic wavefunctions in real
+solids. Nature 2013, 493, 365–370.
+73 Steininger, H.; Lehwald, S.; Ibach, H. On the adsorption
+of CO on Pt(111). Surface Science 1982, 123, 264–282.
+74 Bleakley, K.; Hu, P. A Density Functional Theory Study
+of the Interaction between CO and O on a Pt Surface:
+CO/Pt(111), O/Pt(111), and CO/O/Pt(111). Journal of
+the American Chemical Society 1999, 121, 7644–7652.
+75 Hopster, H.; Ibach, H. Adsorption of CO on Pt(111) and Pt
+6(111) × (111) studied by high resolution electron energy
+loss spectroscopy and thermal desorption spectroscopy.
+S5
+Surface Science 1978, 77, 109–117.
+76 Stroscio, J. A.; Eigler, D. M. Atomic and Molecular Manip-
+ulation with the Scanning Tunneling Microscope. Science
+1991, 254, 1319–1326.
+77 Mason, S. E.; Grinberg, I.; Rappe, A. M. First-principles
+extrapolation method for accurate CO adsorption energies
+on metal surfaces. Phys. Rev. B 2004, 69, 161401.
+78 Ganesh, P.; Kim, J.; Park, C.; Yoon, M.; Reboredo, F. A.;
+Kent, P. R. C. Binding and Diﬀusion of Lithium in
+Graphite: Quantum Monte Carlo Benchmarks and Valida-
+tion of van der Waals Density Functional Methods. Jour-
+nal of Chemical Theory and Computation 2014, 10, 5318–
+5323, PMID: 26583215.
+79 Saccani, S.; Filippi, C.; Moroni, S. Minimum energy path-
+ways via quantum Monte Carlo. The Journal of Chemical
+Physics 2013, 138, 084109.
+80 Guareschi, R.; Filippi, C. Ground- and Excited-State Ge-
+ometry Optimization of Small Organic Molecules with
+Quantum Monte Carlo. Journal of Chemical Theory and
+Computation 2013, 9, 5513–5525, PMID: 26592286.
+81 Coccia, E.; Varsano, D.; Guidoni, L. Ab Initio Geometry
+and Bright Excitation of Carotenoids: Quantum Monte
+Carlo and Many Body Green’s Function Theory Calcula-
+tions on Peridinin. Journal of Chemical Theory and Com-
+putation 2014, 10, 501–506, PMID: 26580027.
+82 Ceperley, D. M.; Alder, B. J. Ground state of solid hydro-
+gen at high pressures. Phys. Rev. B 1987, 36, 2092–2106.
+83 Wines, D.; Saritas, K.; Ataca, C. A pathway toward high-
+throughput quantum Monte Carlo simulations for alloys:
+A case study of two-dimensional (2D) GaSxSe1-x. The
+Journal of Chemical Physics 2021, 155, 194112.
+84 Shee, J.; Zhang, S.; Reichman, D. R.; Friesner, R. A.
+Chemical Transformations Approaching Chemical Accu-
+racy via Correlated Sampling in Auxiliary-Field Quantum
+Monte Carlo. Journal of Chemical Theory and Computa-
+tion 2017, 13, 2667–2680, PMID: 28481546.
+85 Hao, H.; Shee, J.; Upadhyay, S.; Ataca, C.; Jordan, K. D.;
+Rubenstein, B. M. Accurate Predictions of Electron Bind-
+ing Energies of Dipole-Bound Anions via Quantum Monte
+Carlo Methods. The Journal of Physical Chemistry Letters
+2018, 9, 6185–6190.
+86 Filippi, C.; Umrigar, C. J. Correlated sampling in quantum
+Monte Carlo: A route to forces. Phys. Rev. B 2000, 61,
+R16291–R16294.
+87 Petras, H. R.; Graham, D. S.; Ramadugu, S. K.; Good-
+paster, J. D.; Shepherd, J. J. Fully Quantum Embed-
+ding with Density Functional Theory for Full Conﬁgura-
+tion Interaction Quantum Monte Carlo. Journal of Chemi-
+cal Theory and Computation 2019, 15, 5332–5342, PMID:
+31449406.

@@ -1,0 +1,961 @@
+Spin-S Kagome quantum antiferromagnets in a ﬁeld with tensor networks
+Thibaut Picot,1 Marc Ziegler,2 Rom´an Or´us,2 and Didier Poilblanc1
+1Laboratoire de Physique Th´eorique, IRSAMC, CNRS and Universit´e de Toulouse, UPS, F-31062 Toulouse, France
+2Institute of Physics, Johannes Gutenberg University, 55099 Mainz, Germany
+Spin-S Heisenberg quantum antiferromagnets on the Kagome lattice oﬀer, when placed in a
+magnetic ﬁeld, a fantastic playground to observe exotic phases of matter with (magnetic analogs of)
+superﬂuid, charge, bond or nematic orders, or a coexistence of several of the latter. In this context,
+we have obtained the (zero temperature) phase diagrams up to S = 2 directly in the thermodynamic
+limit thanks to inﬁnite Projected Entangled Pair States (iPEPS), a tensor network numerical tool.
+We ﬁnd incompressible phases characterized by a magnetization plateau vs ﬁeld and stabilized
+by spontaneous breaking of point group or lattice translation symmetry(ies). The nature of such
+phases may be semi-classical, as the plateaus at 1 3 th, (1 − 2 9S )th and (1 − 1 9S )th of the saturated
+magnetization (the latter followed by a macroscopic magnetization jump), or fully quantum as
+the spin- 1 2 1 9 -plateau exhibiting coexistence of charge and bond orders. Upon restoration of the
+spin rotation U(1) symmetry a ﬁnite compressibility appears, although lattice symmetry breaking
+persists. For integer spin values we also identify spin gapped phases at low enough ﬁeld, such as the
+S = 2 (topologically trivial) spin liquid with no symmetry breaking, neither spin nor lattice.
+PACS numbers:
+Introduction.- The antiferromagnetic quantum Heisen-
+berg model on the Kagome lattice (KHAF) is one of the
+most intriguing strongly-correlated systems. Because of
+the geometric frustration of the lattice, the spin- 1 2 case
+(S = 1 2 ) has proven exceptionally hard to understand: af-
+ter more than twenty years of study, there is still no clear
+consensus about the nature of its ground state [1], though
+recent Density Matrix Renormalisation Group [2] and
+Variational Monte Carlo [3] computations suggest the
+emergence of a topological or critical quantum spin liquid
+(SL), respectively. Tensor network numerical tools have
+come up with good variational energies for the KHAF [4].
+In the presence of a magnetic ﬁeld the system exhibits
+several incompressible phases detectable as plateaus in
+the longitudinal magnetization [5, 6]. An external mag-
+netic ﬁeld may also give rise to additional plateaus which
+behave like chiral spin liquids in the XY regime [7]. The
+model has also been studied for larger values of the spin,
+for which the strong quantum ﬂuctuations present in the
+S = 1 2 case are weaker. For instance, for spin S = 1
+the ground state (GS) is believed to be a simplex solid
+[8, 9] (yet other alternatives have also been put forward
+[10–12]), and in the presence of a ﬁeld a rich phase
+diagram was predicted including nematic and superne-
+matic phases [9]. It is also suspected that incompressible
+phases for non-zero ﬁeld persist for larger spin values [13].
+The KHAF is also of experimental relevance, e.g., miner-
+als such as herbersmithite ZnCu3(OH)6Cl2, volborthite
+Cu3V2O7(OH)2 · 2H2O and vesignieite BaCu3(OH)6Cl2
+can be described by the S = 1 2 KHAF [14]. Some
+nickelate or vanadate compounds such as KV3Ge2O9
+and BaNi3(OH)2(VO4)2 consist also of weakly coupled
+S = 1 KHAF layers [15], and minerals such as chromium-
+jarosite KCr3(OH)6(SO4)2 have a KHAF structure with
+spin S = 3 2 [13].
+In fact, the KHAF is a fantastic toy model to study
+the crossover between quantum and classical mechanics.
+This is so because for the smallest-possible quantum spin
+value, i.e., S = 1 2 , quantum ﬂuctuations due to geometric
+frustration are so strong that the GS at zero ﬁeld stabi-
+lizes, to our best evidence so far, in a quantum spin liquid,
+which is a inherently quantum-mechanical phase. How-
+ever, as the spin gets larger, quantum ﬂuctuations get
+weaker as the classical limit S →∞ is approached. Un-
+derstanding this quantum-to-classical cross-over would
+throw some more light on how quantum eﬀects can be
+enhanced or suppressed in quantum lattice systems. In
+turn, this may also provide guidance in the search of new
+exotic phases of quantum matter, and novel quantum
+materials.
+Motivated by this, here we analyze the zero-
+temperature phase diagram of the KHAF up to spin
+S = 2 with a magnetic ﬁeld. For the numerical simu-
+lations we use tensor network methods [16] based on in-
+ﬁnite Projected Entangled Pair States (iPEPS) [17, 18],
+which work directly in the thermodynamic limit. In the
+presence of a ﬁeld we ﬁnd a host of quantum phases
+of matter at zero temperature for diﬀerent spin values.
+These phases may correspond to a magnetization plateau
+(incompressible) or not (compressible), and also break
+spontaneously or not U(1) (spin rotation), translation,
+C6 and/or reﬂexion symmetries, see Table I. The as-
+sociated long range orders are the magnetic analogs of
+the electronic charge density (here named “Solid”), bond
+density (here named “Valence Bond Crystal” or VBC),
+nematic and superﬂuid orders. Incompressible phases,
+corresponding to plateaus, shrink quickly – or disappear
+– when the value S of the spin increases. Moreover,
+we also ﬁnd macroscopic magnetization jumps at large
+ﬁelds, in accordance with a description of independent
+magnons.[19]
+Model and methods.- Here we consider the antiferro-
+arXiv:1508.07189v3  [cond-mat.str-el]  8 Feb 2016
+2
+x x
+(a) (b)
+σu
+σv
+(c) (d) (e)
+FIG. 1: [Color online] Two patterns from the 9 sites unit cell
+calculations which (a) preserves (the original 3 sites unit cell
+is recovered) or (b) breaks translation symmetry (
+√
+3 ×
+√
+3
+superstructure). In the ﬁgure, the σu and σv reﬂexion sym-
+metry lines are represented by yellow and green dashed lines,
+respectively. 2π 6 -rotations around the crossing point of the
+two dashed lines generate a C6 symmetry. We also show
+the phases (c) Solid 1, (d) Solid 2 and (e) VBC-Solid from
+Table I. The circles represent the longitudinal magnetization
+⟨Sz⟩ at every site, and the lines represent the local energy
+terms ⟨Si · Sj⟩. In all cases, red (blue) means positive (neg-
+ative), with the size/thickness proportional to the absolute
+value. These three plots correspond, in particular, to the
+three plateaus in the S = 1 2 phase diagram at magnetization
+1
+3 (c), 5 9 (d) and 1 9 (e) in Fig. 2(a). Notice that the phase
+(e) is, conceptually, a VBC with coexisting solid order, rather
+than a pure solid phase. If the valence bonds strongly res-
+onate, the VBC order “melts” and one recovers the Solid 2
+phase in (d).
+magnetic quantum Heisenberg model in the presence of
+an external magnetic ﬁeld h along the z direction on the
+Kagome lattice (KHAF),
+H =
+∑
+⟨ij⟩
+Si · Sj −h
+∑
+i
+Sz i . (1)
+We will use values of the spin S up to S = 2. Note that
+spin-rotation around z (U(1) symmetry) is preserved. As
+discussed above, this model exhibits a rich variety of ex-
+otic quantum behaviours for diﬀerent spin values.
+Our numerical calculations are done using tensor net-
+work methods based on iPEPS [17]. More speciﬁcally,
+we run algorithms for imaginary-time evolution in order
+to obtain approximations of the GS of the system in the
+thermodynamic limit. As explained in the supplementary
+material, we use two diﬀerent algorithms. Algorithm 1 is
+based on mapping the kagome lattice to the square lattice
+while keeping the locality of interactions, and applying
+then the simple update for a square-lattice PEPS. We use
+such method to estimate the ground-state energy at zero
+U(1) GT C6 σu σv d
+Spin Liquid (SL) ✓ ✓ ✓ ✓ ✓ 1
+Simplex Solid (SiSo) ✓ ✓ C3 ✓ × 2
+Superﬂuid (SF) × ✓ ✓ ✓ ✓ 1
+Solid 1 (S1) ✓
+√
+3 ×
+√
+3 ✓ ✓ ✓ 3
+Solid 2 (S2) ✓
+√
+3 ×
+√
+3 C2 ✓ ✓ 9
+VBC-Solid (VBCS) ✓
+√
+3 ×
+√
+3 × ✓ × 18
+Nematic (N) ✓ ✓ C2 ✓ ✓ 3
+Supersolid 1 (SS1) ×
+√
+3 ×
+√
+3 ✓ ✓ ✓ 3
+Supersolid 2 (SS2) ×
+√
+3 ×
+√
+3 C2 ✓ ✓ 9
+Super VBCS (SVBCS) ×
+√
+3 ×
+√
+3 × ✓ × 18
+Supernematic (SN) × ✓ C2 ✓ ✓ 3
+TABLE I: Comparison between diﬀerent ﬁeld-induced phases
+as characterized by their preserved (✓) or broken (×) point
+group C6, translation group GT , spin-U(1) and reﬂexion σu
+and σv symmetries. For the GT -symmetry breaking, the phase
+is depicted by 9 sites per unit cell, the so-called
+√
+3 ×
+√
+3
+phase. The rotation symmetry C6 can be broken either into a
+lower rotation symmetry group C3 or C2, or completely (×).
+Parameter d is the GS degeneracy, in accordance with the
+remaining discrete symmetries. The spin liquid listed here
+is topologically trivial (since d = 1). When the continuous
+U(1) symmetry is broken, a zero-energy (Goldstone) mode is
+expected.
+ﬁeld for the spin one-half case (see also supplementary
+material). In algorithm 2, we use a simplex representa-
+tion of the tensor network [4] and a simple update scheme
+as well [18], and given its eﬃciency, we use it for the
+ﬁnite-ﬁeld calculations. The reﬁning parameter of our
+algorithms is the so-called bond dimension D, which con-
+trols the amount of entanglement in the tensor network,
+and which we consider up to D = 15. In algorithm 2, Our
+PEPS is built from a unit cell of 9 sites together with 6
+simplex tensors. Translation symmetry may be preserved
+as in the 3-site pattern of Fig. 1(a) (point group symme-
+try only is broken), or spontaneously broken as in the√
+3 ×
+√
+3 superstructure, i.e. 9-site pattern of Fig. 1(b).
+The characterization of the phases is possible by checking
+the local longitudinal and perpendicular magnetizations
+as a function of the magnetic ﬁeld, as well as the local
+energies ⟨Si ·Sj ⟩ between all nearest sites within the unit-
+cell. To estimate expectation values of local observables,
+we consider here an approximate mean-ﬁeld-like eﬀective
+environment around the unit cell.
+Phase diagrams.- As we apply an external magnetic
+ﬁeld, the system goes through several ﬁeld-induced
+phases summarized in Table I. In Figs. 2(a – d) we show
+the computed phase diagrams, presenting the (reduced)
+longitudinal magnetization as a function of the ﬁeld for
+S = 1 2 , 1, 3 2 and 2. In the plots we can see several magne-
+tization plateaus, corresponding to incompressible phases
+with diﬀerent symmetry breakings, and where the mag-
+3
+0123456789
+Magnetic field h
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+Reduced magnetization mz
+89
+0.8
+0.9
+1
+0 2 4 6 8 10 12
+Magnetic field h
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+Reduced magnetization mz
+11 12
+0.9
+1
+0 0.5 1 1.5 2 2.5 3
+Magnetic field h
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+Reduced magnetization mz
+0123456
+Magnetic field h
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+Reduced magnetization mz
+(c) S=3/2
+1/3
+23/27
+25/27
+1/3
+8/9
+17/18 (d) S=2
+(b) S=1(a) S=1/2
+1/3
+7/9
+8/9
+1/9
+1/3
+5/9
+7/9
+N/S1
+N/S1
+N/S1
+N/S1
+S1
+S1
+S1
+S1
+VBCS
+S2
+S2
+S2
+S2
+SiSo
+SL
+SVBCS
+SS2
+SN/SS1
+SN/SS1
+SN/SS1
+SN/SS1
+SN/SS1
+SN/SS1
+SN/SS1
+FIG. 2: [Color online] Longitudinal magnetization (normalized w.r.t. its value at saturation) versus the external magnetic
+ﬁeld for (a) S = 1 2 , (b) S = 1, (c) S = 3 2 and (d) S = 2, with bond dimension D = 10. The 1 3 -plateau (in red) is present for
+all spin values, and within our accuracies it is compatible with either a nematic or a solid phase. The dark blue phase, with a
+commensurable value of the magnetization (1 − 2 9S ), corresponds to the 2-magnons phase. The green part corresponds to the
+1-magnon phase with magnetization (1 − 1 9S ). Both the 1- and 2-magnon states are solid phases. For S = 1 2 , an additional
+incompressible phase (in light blue) exists at 1 9 of the total magnetization, which is also a solid phase but with coexisting VBC
+order (see text). Moreover, for integer spin values a spin gaped phase is identiﬁed in brown for low value of the ﬁeld, with zero
+magnetization and corresponding to a simplex solid phase for S = 1 and, to the best of our accuracy, to a topologically trivial
+spin liquid for S = 2. Yellow regions are compressible supernematic or supersolid phases. Note that a small jump, highlighted
+by a bond dimension D = 15, in the S = 1 magnetization curve (at low ﬁeld) signals a ﬁrst order transition between two such
+compressible phases (see Ref. 9). Grey regions could not be fully characterized within our approach. The phases are labelled
+according to the notations in Table I.
+netization attains a commensurate value. Three of these
+incompressible phases are common to all the local spin
+values S. These are the plateaus at 1 3 th, (1 − 2 9S )th and
+(1 − 1 9S )th of the saturated value of the magnetization.
+In what follows we discuss some of the observed features
+in these diagrams.
+(i) 1 3 -plateau: all the studied values of the local spin
+show a plateau in the magnetization at one third of the
+saturation value. A full characterization of this phase
+is subtle. Two competing phases, the Nematic and the
+Solid 1 phase, are degenerate within the accuracy of our
+approximations. While both of them are 3-fold degen-
+erate and two sites are always equivalent on every tri-
+angle, the Solid 1 phase breaks translation symmetry
+(see Fig. 1(c)), whereas the Nematic phase breaks the
+C6 point group symmetry.
+(ii) 1-magnon (1 − 1 9S )-plateau: this plateau also ap-
+pears for all values of S. It can be understood exactly by
+a one-magnon picture (see Ref.[19]), and has the symme-
+tries of the Solid 1 phase (see Fig. 1(c)). In the
+√
+3 ×
+√
+3
+4
+superstructure, each independent magnon (ﬂipped spin in
+a polarized environment) is localized on an hexagon with
+C6 symmetry. The one-magnon state is, in fact, also
+an exact PEPS with bond dimensions D = 6. The two
+boundaries of the phase are ﬁrst order phase transitions,
+ending in a direct jump to the saturation value.
+(iii) 2-magnon (1− 2 9S )-plateau: as before, this plateau
+is also common to all values of the spin S. It was ﬁrst un-
+derstood in terms of a
+√
+3 ×
+√
+3 superstructure of (quasi-
+independent) two-magnon states [19] (Solid 1). Our nu-
+merical optimization, however, shows that the C6 sym-
+metry is lowered down to C2, while the two reﬂexions
+σu and σv are preserved. Such a phase is called Solid 2,
+according to Table I (see Fig. 1(d)). Although the Solid
+1 and Solid 2 phases might be quasi-degenerate, the two-
+magnon phase with the Solid 1 pattern was not stabilized
+within our optimization scheme.
+(iv) VBC plateau: independently of the common in-
+compressible phases of semi-classical origin described
+above, we also ﬁnd a speciﬁc “quantum” plateau for
+S = 1 2 at mz = 1 9 . This phase corresponds to a
+VBC-Solid (VBCS), where all symmetries are broken
+except for the σu-reﬂexion, thus being 18-fold degen-
+erate (see Fig. 1(e)). The corresponding pattern can
+be schematically viewed as polarized spin-1/2 forming
+a
+√
+3 ×
+√
+3 superstructure (solid order similar to the S2
+phase) superposed with (phase-locked) dimerized bow-tie
+chains running in the σu direction (VBC order). Note a
+grand canonical DMRG calculation [6] also revealed this
+plateau but associated it to a topological Z3 spin liquid
+with no symmetry breaking, in contrast to our ﬁndings.
+(v) Other features: furthermore, for integer spin values
+we identify a spin gapped phase at low enough magnetic
+ﬁeld. This phase has zero magnetization and corresponds
+to a simplex solid phase for S = 1, whereas for S = 2
+it corresponds, to the best of our accuracy, to a spin liq-
+uid with no symmetry breaking. We believe the simplest
+scenario allowed by the Lieb-Schultz-Mattis-Hasting the-
+orem [20] occurs: the S = 2 spin liquid is topologically
+trivial, its GS being non degenerate. In that case, it
+belongs to the same class as (and can be adiabatically
+connected to) the S = 2 Aﬄeck-Kennedy-Lieb-Tasaki
+(AKLT) state [21], a universal resource for measurement-
+based quantum computation [22], for which we also found
+a spin gap [9]. However, this conclusion disagrees with
+the coupled cluster calculation [10] which states that the
+GS of the spin S = 2 of the zero-ﬁeld Heisenberg model
+has a non-zero magnetization. As shown in Fig. 2, we also
+ﬁnd, for all the spin values, compressible supernematic or
+supersolid phases which bear the same spontaneous lat-
+tice symmetry breaking as their nearby solid phases.
+Quantum-classical crossover.- Large values of the spin
+S tend to quickly suppress quantum ﬂuctuations in the
+system. In order to study this eﬀect, we have analyzed
+the rate at which the 1 3 -magnetization plateau disappears
+as S gets larger. Our results are for bond dimension
+(a) (b)
+0 0.5 1 1.5 2
+1/S
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+mz
+mz
++
+|mz
+-
+|
+0 0.5 1 1.5 2
+1/S
+1.4
+1.6
+1.8
+2
+2.2
+2.4
+2.6
+2.8HC/S D=10
+D=5
+ED
+classical spin + perturbation
+HC1
+HC2
+FIG. 3: [Color online] Properties of the 1 3 -plateau phase. (a)
+Normalized critical magnetic ﬁelds HC1 (circles) and HC2
+(squares) versus the inverse of the spin. Values for bond di-
+mensions D = 10 (blue) and D = 5 (red) are shown, as well
+as results from exact diagonalization and from perturbation
+theory for classical spins [23]. (b) Magnitudes of the longitu-
+dinal local magnetizations along (m+ z ) and opposite (m− z ) to
+the ﬁeld, computed with D = 10. Dashed lines are polynomial
+ﬁts in 1 S .
+up to D = 10 and spin up to S = 2, and these are
+presented in Fig. 3. We plot the two critical lines Hc1
+and Hc2 in Fig. 3(a). For completeness we also show
+the results of an exact diagonalization for small clusters
+from Ref.[23]. For S = ∞, i.e., classical spins, we expect
+the magnetization curve to become smooth and, there-
+fore, both critical lines end up at the same classical value
+Hc1/S = Hc2/S = 2. We indeed observe that, moving
+away from S = 1 2 , the size of the plateau shrinks quickly
+with increasing 1 S . We also plot the local magnetizations
+for the 1 3 -plateau versus 1 S , for D = 10. As shown in
+Fig. 1(b), there are two non-equivalent on-site magneti-
+zations, m+ z > 0 (in the ﬁeld direction) and m− z < 0 (op-
+posite to the ﬁeld direction), such that 2 3 m+ z + 1 3 m− z = 1 3 .
+In the classical limit, the quantum ﬂuctuations disappear
+and m+ z = −m− z = 1.
+Conclusions and outlook.- Here we have studied the
+spin-S KHAF in the presence of a magnetic ﬁeld up to
+S = 2 using tensor network methods based on an iPEPS
+algorithm and an enlarged supercell. We have charac-
+terized a host of (zero temperature) quantum phases,
+some of semi-classical origin, some purely quantum. Our
+results conﬁrm and extend in several directions previ-
+ous results in the literature : we show that the well-
+known S = 1/2 mz = 1 3 and mz = 1 − 1 9S plateaus
+extend to larger spin S. The spin-1 mz = 0 sim-
+plex solid plateau remains stable within our new en-
+hanced variational space. However, we found that the
+spin-1/2 mz = 1/9 plateau is stabilized by spontaneous
+breaking of translation symmetry, in contrast to previous
+claims. Also we found a less-symmetric pattern for the
+mz = 1 − 2 9S two-magnon plateau than proposed previ-
+ously. One important ﬁnding of the present work is also
+the ﬁrst full characterization of all the compressible (i.e.
+superﬂuid) phases between the plateaus.
+5
+Under completion of this work, we became aware of
+a related work showing similar ﬁndings on the Husimi
+lattice [24].
+R.O. and M. Z. acknowledge support from the Jo-
+hannes Gutenberg-Universit¨at, the Deutsche Forschungs-
+gemeinschaft, the MOGON Cluster (Mainz) for CPU
+time, and discussions with A. Kshetrimayum. T. P.
+and D. P. acknowledge the NQPTP ANR-0406-01 grant
+(French Research Council) for support and the CALMIP
+Hyperion Cluster (Toulouse) for CPU time. D. P. also
+thanks Sylvain Capponi for useful discussions.
+[1] J. B. Marston and C. Zeng, J. Appl. Phys. 69 (8):5962-
+5964, (1991); K. Yang, L. K. Warman, and S. M. Girvin,
+Phys. Rev. Lett. 70, 2641 (1993); M. B. Hastings, Phys.
+Rev. B 63, 014413 (2000); F. Wang and A. Vishwanath,
+Phys. Rev. B 74, 174423 (2006); Y. Ran, M. Hermele, P.
+A. Lee, and Xiao-Gang Wen, Phys. Rev. Lett. 98, 117205
+(2007); R. R. P. Singh and D. A. Huse, Phys. Rev. B 77,
+144415 (2008); G. Evenbly and G. Vidal, Phys. Rev. Lett.
+104, 187203 (2010).
+[2] S. Yan, D. A. Huse, and S. R. White, Science, 332
+(6034):1173-1176 (2011); S. Depenbrock, I. P. McCul-
+loch, and U. Schollw¨ock, Phys. Rev. Lett. 109, 067201
+(2012).
+[3] Y. Iqbal, F. Becca, S. Sorella, and D. Poilblanc, Phys.
+Rev. B 87, 060405(R) (2013).
+[4] Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand,
+and T. Xiang, Phys. Rev. X 4, 011025 (2014); See also
+D. Poilblanc and N. Schuch, Phys. Rev. B 87, 140407
+(2013); D. Poilblanc, N. Schuch, D. P´erez-Garc´ıa, and J.
+I. Cirac, Phys. Rev. B 86, 014404 (2012).
+[5] K. Hida, J. Phys. Soc. Jpn, 70:3673 (2001); A. Honecker,
+J. Schulenburg, and J. Richter, J. Phys.: Condens. Mat-
+ter 16, S749-S758 (2004); Y. Okamoto, M. Tokunaga, H.
+Yoshida, A. Matsuo, K. Kindo, and Z. Hiroi, Phys. Rev.
+B 83, 180407(R) (2011); S. Capponi, O. Derzhko, A. Ho-
+necker, A. M. L¨auchli, and J. Richter, Phys. Rev. B 88,
+144416 (2013).
+[6] S. Nishimoto, N. Shibata, and C.Hotta, Nat. Comm.,
+4:2287 (2013).
+[7] Krishna Kumar, Kai Sun, and Eduardo Fradkin, Phys.
+Rev. B 90, 174409 (2014); ibid arXiv:1507.01278 (2015).
+[8] K. Hida, J. Phys. Soc. Jpn. 69(12):4003-4007, (2000); T.
+Liu, W. Li, A. Weichselbaum, J. von Delft, and G. Su,
+Phys. Rev. B 91, 060403(R) (2015); H. J. Changlani and
+A. M. L¨auchli, Phys. Rev. B 91, 100407 (2015); W. Li,
+A. Weichselbaum, J. von Delft, and H.-Hao Tu, Phys.
+Rev. B 91, 224414 (2015); D. Ixert, T. Tischler, and K.
+P. Schmidt, arXiv:1508.05200.
+[9] T. Picot and D. Poilblanc, Phys. Rev. B 91, 064415
+(2015).
+[10] O. G¨otze, D. J. J. Farnell, R. F. Bishop, P. H. Y. Li, and
+J. Richter, Phys. Rev. B 84, 224428 (2011).
+[11] W. Li, S. Yang, M. Cheng, Z.-Xin Liu, and H.-Hao Tu,
+Phys. Rev. B 89, 174411 (2014).
+[12] S. Nishimoto and M. Nakamura, arXiv:1409.5870.
+[13] K. Okuta, S. Hara, H. Sato, Y. Narumi, and K. Kindo,
+J. Phys. Soc. Jpn. 80(6):063703 (2011).
+[14] T. Heng Han, J. S. Helton, S. Chu, D. G. Nocera, J. A.
+Rodriguez-Rivera, C. Broholm, and Y. S. Lee, Nature,
+492: 406-410 (2012).
+[15] D. E. Freedman, R. Chisnell, T. M. McQueen, Y. S. Lee,
+C. Payen, and D. G. Nocera, Chem. Commun., 48:64-66
+(2012); S. Hara, H. Sato, Y. Narumi, J. Phys. Soc. Jpn.
+81(7):073707 (2012).
+[16] F. Verstratete, J. I. Cirac, and V. Murg, Adv. Phys.
+57,143 (2008); J. I. Cirac and F. Verstraete, J. Phys.
+A: Math. Theor. 42, 504004 (2009); R. Augusiak, F.
+M. Cucchietti, and M. Lewenstein, in Modern Theories
+of Many-Particle Systems in Condensed Matter Physics,
+Lect. Not. Phys. 843, 245-294 (2012); J. Eisert, Modeling
+and Simulation 3, 520 (2013); N. Schuch, QIP, Lecture
+Notes of the 44th IFF Spring School (2013); R. Or´us,
+Eur. Phys. J. B 87, 280 (2014); R. Or´us, Ann. Phys.-
+New York 349 117158 (2014).
+[17] J. Jordan, R. Or´us, G. Vidal, F. Verstraete, and J. I.
+Cirac, Phys. Rev. Lett. 101, 250602 (2008); R. Or´us and
+G. Vidal, Phys. Rev. B 80, 094403 (2009); H. N. Phien,
+J. A. Bengua, H. D. Tuan, P. Corboz, and R. Or´us, Phys.
+Rev. B 92, 035142 (2015).
+[18] H. C. Jiang, Z.Y. Weng, and T. Xiang, Phys. Rev. Lett.
+101, 090603 (2008).
+[19] J. Schulenburg, A. Honecker, J. Schnack, J. Richter, and
+H.-J. Schmidt, Phys. Rev. Lett. 88, 167207 (2002); J.
+Richter, J. Schulenburg, A. Honecker, J. Schnack, and H.-
+J. Schmidt, J. Phys.: Condens. Matter 16, S779 (2004).
+[20] Elliott Lieb, Theodore Schultz, and Daniel Mattis, An-
+nals of Physics (NY), 16, Pages 407-466 (1961); M. B.
+Hastings, Phys. Rev. B 69, 104431(2004).
+[21] I. Aﬄeck, T. Kennedy, E. H. Lieb, and H. Tasaki, Phys.
+Rev. Lett. 59, 799 (1987).
+[22] T.-Chieh Wei and R. Raussendorf, Phys. Rev. A 92,
+012310 (2015).
+[23] H. Nakano and T. Sakai, J. Phys. Soc. Jpn. 84, 063705
+(2015).
+[24] H. J. Liao, Z. Y. Xie, J. Chen, X. J. Han, H. D. Xie, B.
+Normand, and T. Xiang, arXiv:1510.08655.
+Spin-S Kagome quantum antiferromagnets in a ﬁeld with tensor networks:
+supplemental material
+Thibaut Picot,1 Marc Ziegler,2 Rom´an Or´us,2 and Didier Poilblanc1
+1Laboratoire de Physique Th´eorique, IRSAMC, CNRS and Universit´e de Toulouse, UPS, F-31062 Toulouse, France
+2Institute of Physics, Johannes Gutenberg University, 55099 Mainz, Germany
+I. OPTIMIZATION METHOD: SIMPLE UPDATE
+A. Description
+Tensor Networks in 2 dimensions in the thermodynamic limit, called inﬁnite Projected Entangled Pair State
+(iPEPS), can be optimized using Full Update or Simple Update schemes. The Full Update is more accurate but
+requires the calculation of the surrounding system of the unit cell – called environment – at every step. The calcula-
+tion of the environment can be performed using a Matrix Product State (MPS)-based approach [3], a Corner Trans-
+fer Matrix Renormalization Group (CTMRG) [3] or a Coarse Graining Tensor Renormalization Group (CGTRG)
+method [4] (or any related technic). In contrast, in the Simple Update, the tensor optimization used in this study,
+the computation of the environment is not done during the optimization stage. The resulting optimized tensor may
+have a lower accuracy, but the method allows to go to higher values of the bond dimension D.
+In this paper we use two types of updates. The ﬁrst one (”algorithm 1”) is based on the mapping of the kagome
+lattice to the square lattice shown in Fig. I.3, and is the one used in the calculation of the energy at zero ﬁeld for
+the spin-1/2 case (see below). In the second one (”algorithm 2”), we use the imbedded cluster of nine sites depicted
+in Fig. I.1, which is reliable if quantum ﬂuctuations do not extend much beyond the unit cell (it becomes exact if
+one considers a Bethe lattice). This iPEPS representation considers a large cluster (the focused triangle with its nine
+neighboring triangles as shown in Fig. I.2), which has proved convenient for the calculations at ﬁnite ﬁeld. Given its
+eﬃciency, in this paper we use this type of update to compute the phase diagrams.
+A[1] B[1]
+C[1]
+A[2] B[2]
+C[2]
+A[3] B[3]
+C[3]
+R4[1]
+R4[2]
+R4[3]
+R5[3]
+R5[2]
+R5[1]
+FIG. I.1: Tensor Network of 9 sites per unit cell, composed by 9 site tensors of dimension dD2 and 6 simplex tensors, located
+on the triangle, of dimension D3.
+arXiv:1508.07189v3  [cond-mat.str-el]  8 Feb 2016
+2
+FIG. I.2: Cluster used in the Simple Update approximation. The red, green and blue site tensors picture the A, B and C
+tensors. The simplex tensors with circle (square) ends depict the down (up) triangle simplex tensors.
+B. Algorithm 1
+The mapping in Fig. I.3 preserves the locality of interactions in the model (one has, at most, nearest-neighbor
+interactions also in the square lattice). The system is thus amenable for simulations with a standard iPEPS algorithm
+on a square lattice, with a squared physical dimension. If a 2-site unit cell is used, then the calculations are, essentially,
+an improvement upon a 6-site unit cell in the original kagome lattice. The improvement comes from the fact that the
+three sites that are coarse-grained are treated by a single tensor instead of three. In our case, here we used also the
+simple update scheme.
+C. Algorithm 2
+The optimization of the tensors in the Simple Update is based on λ matrices which are located on the external
+bonds of the triangles. In one dimensional system, these λ matrices contain the singular values of a decomposition
+of two neighboring sites, and connect these two sites. In two dimensions, they are an approximation of the outside
+system, whereas the R▽(∆) simplex tensor connect the three sites inside the focused triangle.
+In the following, the algorithm [1] for one optimization of the tensors on down triangles around simplex tensor
+R▽[1] is described (see Fig. I.4).
+1. First, we contract the T tensor on the triangle, as shown in Fig. I.4(a),
+TSA ,SB ,SC i,j,k = ∑
+l,m,n
+A[1]SA i,l B[1]SB j,m C [1]SC k,n R▽[1] l,m,nλ∆A[1] i λ∆B[1] j λ∆C[1] k
+2. Then, we apply the imaginary time evolution operator U = exp
+(
+−δτH▽) on T :
+V
+⃗S
+i,j,k =
+∑
+⃗S′
+U⃗S,⃗S′ T
+⃗S′
+i,j,k
+3
+ЋYЙόЁϱЛϩβ ЅАΞАζ ζϩζЁόЭ ϊЋ
+7C<na3 ЋYϺ-KUUCN< c,@3L3 8aRL j@3 G<RL3 jR j@3 c\na3 IjjC,3Y r3 ,RLA
+$CN3 j@3 j@a33 RaN<3 LaG30 cUCNc jR<3j@3a N0 3N0 nU sCj@ 
+c\na3 IjjC,3Y QN3 cCN<I3 ICNG CN j@3 c\na3 IjjC,3 ,Raa3cURN0c
+jR jsR ICNGc CN j@3 G<RL3 IjjC,3Y bCN,3 II N3a3cj N3C<@$Rnac CN
+j@3 G<RL3 IjjC,3 a3 LUU30 jR 3Cj@3a RN3 cCN<I3 cCj3 Ra N3a3cj
+N3C<@$Rnac CN j@3 c\na3 IjjC,3. j@3 CNj3a,jCRN a3LCNc IR,IY
+?LCIjRNCN RN j@3 c\na3 IjjC,3 Cc cjCII IR,I sCj@ RNIw N3a3cjAN3C<@A
+$Rna CNj3a,jCRNcY 00CjCRNIIw s3 ,@RRc3  Й×Й nNCj ,3II RN j@3 c\na3
+IjjC,3 8Ra Rna ,I,nIjCRNY ?3N,3 s3 @q3  nNCj ,3II R8 cCu cCj3c RN j@3
+G<RL3 IjjC,3 N0 U3a8RaL j@3 cCLUI3 nU0j3 8Ra j@3 c\na3 IjjC,3
+jR R$jCN j@3 <aRnN0 cjj3 qC CL<CNaw jCL3 3qRInjCRNY 7aRL j@Cc s3
+,I,nIj3 j@3 3uU3,jjCRN qIn3c. 3Y<Y R8 j@3 3N3a<w U3a IjjC,3 cCj3. qC
+j@3 +iK Ra ?Qi`; I<RaCj@LY
+Q8 ,Rnac3 j@Cc Cc NRj j@3 RNIw LUUCN< c,@3L3 8aRL j@3 G<RL3 RNjR
+j@3 c\na3 IjjC,3Y NRj@3a URccC$I3 LUUCN< sRnI0 $3 ,RL$CNCN< II
+nUAjaCN<I3c jR RN3 IjjC,3 cCj3 Vc33 c3,YYЕWY i@Cc sRnI0 @Rs3q3a a3cnIj
+CN  N3ujAjRAN3a3cj N3C<@$Rna CNj3a,jCRN s@C,@ Cc NRj 3cw jR CLUI3A
+L3Nj CN j@3 I<RaCj@Lc nc30 CN j@Cc j@3cCcY
+ЋYЙόЁϱЛϩβ ЅАΞАζ ζϩζЁόЭ
+#38Ra3 ,I,nIjCN< j@3 <aRnN0 cjj3 3N3a<w 8Ra 0C{3a3Nj $RN0 0CL3NA
+cCRNc Cj Cc nc38nI jR ,@3,G @Rs Ia<3 j@3 $RN0 0CL3NcCRN R8 j@3 3NqCA
+aRNL3Nj c@RnI0 $3 ,@Rc3NY r3 j@3a38Ra3 UIRj j@3 ,RNq3a<3N,3 R8 j@3
+<aRnN0 cjj3 3N3a<w 03U3N0CN< R8 j@3 $RN0 0CL3NcCRNχRN j@3 3NqCA
+aRNL3Nj Vc33 ~<YЋYЙWY i@3 $3@qCRna R8E003U3N0CN< RNχCc  UaCRaC
+NRj ,I3aY Bj Cc URccC$I3 j@j j@3 3N3a<w 03,a3c3c ,RNjCNnRncIw sCj@ CNA
+,a3cCN<χ. $nj IcR j@j ,RNq3a<3N,3 Cc a3,@30 N0 j@3 qIn3 cjnaj3cY
+IcR 8aRL NnL3aC,I CNcj$CICjC3c Cj Cc URccC$I3 j@j j@3 3N3a<w CN,a3c3c
+Ij@Rn<@  Ia<3aχCc nc30Y
+BN Rna ,c3. Cj Cc UICNIw qCcC$I3 j@j j@3 3NqCaRNL3Nj ,RNq3a<3c q3aw
+8cj Ia30w 8Ra cLII qIn3c R8χY BN ~<na3ЋYЙj@3 <aRnN0 cjj3 3N3a<w
+0C0 Ia30w ,RNq3a<3 8Raχ=108Ra  $RN0 0CL3NcCRN R8 j@3 T2Tb R8
+FIG. I.3: Mapping scheme from the kagome to the square lattice. We combine the three orange marked spins together and
+end up with a square lattice. One single link in the square lattice corresponds to two links in the kagome lattice. Since all
+nearest neighbours in the kagome lattice are mapped to either one single site or nearest neighbours in the square lattice, the
+interaction remains local.
+TSA,SB,SC i,j,k
+R5[1] l,m,n
+B[1]SB j,m
+C[1]SC k,n
+A[1]SA i,l 4A[1] i  4B[1] j
+ 4C[1] k
+(a)
+U~S,~S0
+T~S0 i,j,k
+V~S0 i,j,k
+(b)
+⇣
+VS0 A,SB,SC i0,j,k ⌘⇤
+VSA,SB,SC i,j,k
+W(SA,i);(S0 A,i0)
+U(SA,i);j
+U† (S0 A,i0);j
+p
+⌃j
+p
+⌃j
+˜UA (S,i);j
+⇣
+ 4A[1] i
+⌘ 1
+A0[1]S i,j = (d)
+(c)
+FIG. I.4: T tensor contraction, including λ∆ diagonal matrices on the down triangle.
+4
+where ⃗S is a vector, whose components are SA, SB and SC, and δτ ≪ 1 (Fig. I.4(b)).
+3. Now, we have to decompose the V tensor into the new tensors A′[1], B′[1], C′[1] and R′▽[1]. This step is called a
+Higher-Order Singular Value Decomposition (HOSVD). We give the example for the A′[1] tensor. We diagonalize
+the dD×dD matrix W = UΣU† as shown in Fig. I.4(c).
+W(SA ,i);(S′ A ,i′ ) =
+∑
+SB ,SC ,j,k
+(
+VS′ A ,SB ,SC i′ ,j,k )∗ ·VSA ,SB ,SC i,j,k
+4. We keep the D largest eigenvalues of the decomposition in ˜ΣA, and ˜UA is the corresponding dD×D matrix.
+The new tensors are A′[1]S i,j = ˜UA (S,i);j/λ∆A[1] i (Fig. I.4(d)) and λ▽A[1] = √ ˜ΣA (where ΣA ≥ 0 because W† = W ).
+After the updates on the three sites, we can compute the new simplex tensor as
+R′▽ i,j,k = ∑
+{l,m,n}
+∑
+{SA ,SB ,SC }
+TSA ,SB ,SC l,m,n
+(
+˜UA (SA ,l);i
+)∗( ˜UB (SB ,m);j )∗( ˜UC (SC ,n);k )∗
+The renormalization on up triangles is identical, by doing the change ∆⇐⇒▽, and taking
+(
+A[2]SA
+)T
+,
+(
+B[3]SB
+)T
+and
+(
+C [1]SC
+)T
+. Then, we perform two cyclic permutations on the labels [1 → 2 → 3] in order to optimize all the nine
+site tensors and the six simplex tensors. In order to reach the ground state, one can use a succession of several time
+steps from δτ = 10−1, 10−2, 10−3, 10−4, 10−5. For each time step, one can choose a accuracy criterion for which the
+evolution is stopped. In addition, one can stop the evolution if the number of time step is too large. Here, we used
+the normalization of the lambda matrices with a relative accuracy ∆ = 10−10. When the number of time steps was
+too large, we stopped the imaginary time evolution at 4000 iterations. In those cases, the order of the accuracy was
+10−8.
+II. ENERGIES
+Here we show some results for the ground state energy for spin 1/2 and zero ﬁeld using algorithm 2 above. Our
+calculations in this case are for a PEPS with a 6-site unit cell in the kagome lattice, where eﬀective environments are
+computed by Corner Transfer Matrix (CTM) methods, up to PEPS bond dimension D = 10. The results are shown
+in Fig.II.1, where the points are converged in the environment bond dimension. The dashed line corresponds to an
+algebraic ﬁt, leading to asymptotic ground state energy E0(D →∞) ∼−0.436. Our numbers obtained using this
+approach are, in fact, very close to the ones obtained using the PESS approach, which is EPESS 0 = −0.4364 for bond
+dimension D = 13 and a 9-site unit cell [1].
+At ﬁnite ﬁeld, we can show that, using algorithm 1 above, the expectation value calculation using only the lambda
+matrices (called simple calculation) is a good approximation compared to the full calculation, which corresponds to
+the calculation of the full surrounding environment. We show this comparison in the case of the spin S = 1 for the
+nematic (h = 2.6) and supernematic (h = 4.29) phases (Fig. II.2(a-b)) for which the unit cell is made of only three
+diﬀerent sites. The environment was calculated using the MPS-based approach, with the couple {D,Dc}, where Dc is
+the environment bond dimension, {3, 18}, {4, 23} and {5, 30} for the nematic phase and {3, 29}, {4, 29}, {5, 31} and
+{6, 30} for the supernematic phase.
+III. REDUCED MAGNETIZATION
+As we apply an external magnetic ﬁeld, the systems go through several phases. In order to identify these diﬀerent
+phases, we calculcate local expectation values using the procedure describes in the Supplemental Material [2]. First, we
+compute the reduced longitudinal magnetization, as presented before, on each site mµ z = ⟨Sµ z⟩/S, where the label µ∈
+[1, 9] runs over the nine sites. The average of the magnetization along the magnetic ﬁeld mz = ∑ µmµ z/9 is especially
+useful for identifying the several magnetization plateaus. The local reduced magnetizations along the magnetic
+ﬁeld together with the local reduced magnetizations transverse to the magnetic ﬁeld mµ ⊥ = √ ⟨Sµ x⟩2 + ⟨Sµ y⟩2/S give
+information about the symmetries of the phases. The transverse magnetization is shown in Fig. III.1. The SU(2)-
+symmetry breaking is characterized by a non-zero local magnetization in the transverse plane. Since the plateau
+phases preserve this spin symmetry, all the local transverse magnetization are zero, as shown in Fig. III.1, for every
+spins. Moreover, in every phases, but the gray regions, the global SU(2)-symmetry is preserved, which is characterized
+by ⃗mtot ⊥ = ∑ µ ⃗mµ ⊥ = ⃗0
+5
+2 4 6 8 10−0.44
+−0.435
+−0.43
+−0.425
+−0.42
+−0.415
+D
+E0(D)
+E0(D) = −0.436 + 0.044 x D−1.386
+FIG. II.1: Energy of the spin-1/2 case, h=0, for a PEPS with a 6-site unit cell in the kagome lattice, versus the bond dimension
+D.
+0.1 0.15 0.2 0.25 0.3 0.35
+1/D
+-2.69
+-2.685
+-2.68
+-2.675 Energy per site
+Full calculation
+Simple calculation
+(b)
+Supernematic phase
+h=4.29
+0.1 0.15 0.2 0.25 0.3
+1/D
+-1.905
+-1.9
+-1.895
+-1.89
+-1.885
+-1.88
+ Energy per site
+Full calculation
+Simple calculation
+h=2.6
+Nematic phase
+(a)
+FIG. II.2: Comparison between the simple and the full calculation of the spin-1 case for the nematic (a) and the supernematic
+phase (b).
+In addition, we calculate the eigthteen local energies ei,j = ⟨Si · Sj⟩ for i and j nearest neighbours. This density is
+pictured in the Fig. 1(c-e) of the main paper and is necessary to characterize the Valence Bond Crystal phase.
+[1] Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand, and T. Xiang, Phys. Rev. X 4, 011025 (2014);
+[2] T. Picot and D. Poilblanc, Phys. Rev. B 91, 064415 (2015).
+[3] J. Jordan, R. Or´us, G. Vidal, F. Verstraete, and J. I. Cirac, Phys. Rev. Lett. 101, 250602 (2008); R. Or´us and G. Vidal,
+Phys. Rev. B 80, 094403 (2009); H. N. Phien, J. A. Bengua, H. D. Tuan, P. Corboz, and R. Or´us, Phys. Rev. B 92, 035142
+6
+0 2 4 6 8 10 12
+Magnetic field h
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8Reduced transverse magnetizations m⊥
+02468
+Magnetic field h
+0
+0.2
+0.4
+0.6Reduced transverse magnetizations m⊥
+0123456789
+Magnetic field h
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+Reduced magnetization mz
+0123456
+Magnetic field h
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6Reduced transverse magnetizations m⊥
+0 0.5 1 1.5 2 2.5 3
+Magnetic field h
+0
+0.05
+0.1
+0.15
+0.2
+0.25Reduced transverse magnetizations m⊥
+0123456789
+Magnetic field h
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+Reduced magnetization mz
+S=3/2
+1/3
+23/27
+25/27
+1/3
+8/9
+17/18 S=2
+S=1S=1/2
+1/3
+7/9
+8/9
+1/9
+1/3
+5/9
+7/9
+N/S1
+N/S1
+N/S1
+N/S1
+S1
+S1
+S1
+S1
+VBCS
+S2
+S2
+S2
+S2
+SiSo
+SL
+SVBCS
+SS2
+SN/SS1
+SN/SS1
+SN/SS1
+SN/SS1
+SN/SS1
+SN/SS1
+SN/SS1
+FIG. III.1: [Color online] Reduced transverse magnetizations (normalized w.r.t. its value at saturation) versus the external
+magnetic ﬁeld for (a) S = 1 2 , (b) S = 1, (c) S = 3 2 and (d) S = 2, with bond dimension D = 10. The plateau phases
+(in red, light blue, dark blue and green) and the gaped phases for spin S = 1 and S = 2 are characterized by a zero local
+transverse magnetization for every site. Yellow regions are compressible supernematic or supersolid phases. Although the local
+magnetizations are non-zero, the total transverse magnetization is zero ⃗mtot ⊥ = ∑ µ ⃗mµ ⊥ = ⃗0. Grey regions could not be fully
+characterized within our approach as show the transverse magnetization behavior. The phases are labelled according to the
+notations in Table I and the colors correspond to the Fig.2.
+(2015).
+[4] H. C. Jiang, Z.Y. Weng, and T. Xiang, Phys. Rev. Lett. 101, 090603 (2008).

@@ -1,0 +1,469 @@
+                               The S = 1/2 Kagome Heisenberg Antiferromagnet Revisited
+
+                                        Andreas M. L¨auchli,1  Julien Sudan,2  and Roderich Moessner3
+                                1Institut f¨ur Theoretische Physik, Universit¨at Innsbruck, A-6020 Innsbruck, Austria
+                                                   2Rue  du  Stand  16,  CH-2053  Cernier,  Switzerland
+                     3Max-Planck-Institut f¨ur Physik komplexer Systeme, N¨othnitzer Straße 38, D-01187 Dresden, Germany
+                                                                 (Dated: October 31, 2019)
+                    We  examine  the  perennial  quantum  spin-liquid  candidate S  =  1/2  Heisenberg  antiferromagnet  on  the
+                 kagome lattice. Our study is based on achieving Lanczos diagonalization of the Hamiltonian on a 48 site cluster
+                 in sectors with dimensions as a large as 5× 1011. The results reveal novel intricate structures in the low-lying
+                 energy spectrum.  These structures by no means unambiguously support a Z2 spin liquid ground state, but in-
+                 stead appear compatible with several scenarios, including four-fold topological degeneracy, inversion symmetry
+                 breaking and a combination thereof.  We discuss ﬁnite-size effects, such as the apparent absence of ETH, and
+                 note that while considerably reduced, some are still present for the largest cluster.  Finally, we observe that an
+                 XXZ model in the Ising limit reproduces remarkably well the most striking features of ﬁnite-size spectra.
+
+
+   TheS  = 1/2 kagome Heisenberg magnet is arguably the                                Against  this  background,  the  work  reported  here  revisits
+best studied, yet most enigmatic, candidate spin liquid, identi-                   possible  alternative  scenarios.   The  new  material  presented
+ﬁed as such in the very early works of the ﬁeld of highly frus-                    here is based on state-of-the-art exact diagonalisation work.
+trated magnetism [1,2]. Many different numerical approaches                        This  is  in  the  tradition  of  exact  diagonalisation  studies  that
+have been applied to this magnet:  exact diagonalisation [1–                       have  historically  been  a  lynchpin  of  the  study  of  kagome;
+10], resonating valence bond physics inspired methods [11–                         their main advantage is that they are numerically exact and
+19],  variational Monte Carlo [20–25],  coupled cluster treat-                     unbiased, while providing a comprehensive picture of the low-
+ments [26], contractor renormalization (CORE) [27–29], se-                         energy physics, including the quantum numbers of the excita-
+ries expansions [30,31], density matrix renormalization group                      tion spectrum above the ground state. The main disadvantage
+(DMRG) [32–37], and tensor network algorithms [38–42].                             lies in the limitation to ﬁnite sizes, which even given Moore’s
+   These have yielded an enigmatic phenomenology, with evi-                        law, is only being pushed back slowly.
+dence for the following features: (a) all correlations are short-                      The quantiﬁable technical advance lies in our capacity to
+ranged;  (b) the singlet gap, if non-vanishing, is numerically                     treat a cluster of 48 sites with a Hilbert space dimension of
+tiny; (c) there exists a huge number of (near-)degenerate states                   248≈ 2.8×1014. Using a highly optimized, message-passing
+apparently not related by symmetry; (d) these spectral features                    based  exact  diagonalization  (ED)  code  it  has  been  possible
+are remarkably stable for classes of perturbations around the                      to obtain the low-lying energy spectrum in symmetry sectors
+Heisenberg point.  On general grounds, it is not clear how to                      comprising up to≈ 5× 1011 states. To the best of our knowl-
+reconcile these, in particular (a) with (b), and (c) with (d).                     edge,  this  is  among  the  largest  number  of S  =  1/2  spins
+   Given these confusing signals, it is perhaps not surprising                     treated in exact diagonalization in a comparable context.
+that  conﬁdence  in  various  pictures  of  the  behaviour  of  this                   Physically, the 48 site cluster has the following important
+magnet has ebbed and ﬂowed, with new technologies provid-                          properties.  First, it is a highly symmetric cluster.  Second, it
+ing invaluable new insights which in turn generate new sce-                        is compatible with many of the principal proposed ordering
+narios of varying shelﬂife.  An important breakthrough was a                       patterns.  And, third, it severely reduces ﬁnite-size effects by
+DMRG tour de force by Yan and coworkers [33] and a num-                            eliminating a large class of winding loops (loops on the lat-
+ber of follow-on studies using that method [34,35], as it turns                    tice winding around the periodic boundary) of lengthL = 8
+into a tool for the study of two-dimensional magnets.  Taken                       present for the hitherto largest-studied 36- and 42-site clus-
+together, these suggested as the most likely scenario of a Z2                      ters [43].
+gapped spin liquid, based on the following observations: cor-                          In the following, we ﬁrst report the new data on energies
+relations appear to be short-ranged, with candidate ordering                       and gaps, which can act as benchmark and reference for the
+patterns imposed at the boundaries decaying swiftly into the                       future.   For  the  48  site  cluster,  the  ED  ground  state  energy
+bulk.  Evaluations of the universal contribution to the entan-                     is comfortably below that determined from DMRG. Next, we
+glement entropy show, with differing degrees of conﬁdence,                         discuss the structure of the low-lying energy spectrum, which
+the value expected for this topological state [34,35].                             turns out to be consistent with inversion symmetry breaking,
+   A source of uncertainty hard to quantify in this evidence                       or  with  the  presence  of  a  topological  degeneracy.   We  pro-
+lies in the fact that DMRG is not an unbiased method, prefer-                      vide a detailed analysis of correlations for large system, both
+ring low-entanglement states over highly entangled ones, so                        spin-spin  and  energy-energy  (dimer-dimer)  correlators.   We
+that the last word may very well not have been spoken.  In-                        discuss different ﬁnite-size effects, most importantly an appar-
+deed, a more recent DMRG study employing ﬂux threading                             ent absence of eigenstate thermalisation, and structural shifts
+found evidence for a much smaller spin gap than that given                         of levels with respect to each other.  Finally, we identify the
+by previous DMRG estimates, and suggested the possibility                          XXZ antiferromagnet in the Ising limit, Jxy  =  1, ∆→∞
+of a U(1) spin liquid with an excitation spectrum containing                       (or equivalentlyj≡ Jxy/Jz≪ 1), with its considerably re-
+(gapless) Dirac cones [37].                                                        duced Hilbert space, as an effective model for the low-energy
+                                                                                                                                                                2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.  (Color online) Low-energy Lanczos spectra of theS = 1/2 Heisenberg model for clusters with (a)Ns = 42 and (b)Ns = 36 sites.
+The black, empty symbols denote singlet levels, while the the red, full symbols indicate triplet levels. The black and red dashed lines indicate
+the location of the singlet-singlet and singlet-triplet gap.  The spectrum forNs  =  42 is only totally converged for the lowest level in each
+symmetry sector. We nevertheless plot the complete spectrum of the tridiagonal Lanczos matrix in order to provide a visual impression of the
+build-up of a comparatively high density of states in the low-energy spectrum.  The spectrum shown forNs = 36 is fully converged.  In the
+center we display the Brillouin zones of the two clusters including the labelling of the discrete k-points.  The additional orange circles in (b)
+denote eigenstates with pronounced dimer-dimer correlations, see main text for details.
+
+
+
+sector of the Heisenberg magnet,  thereby extending the sta-                       degeneracy so far.  In one of the simplest RVB states on the
+bility  of  its  behaviour  to  the  full  range  of  quantum  models              kagome lattice originating from the quantum dimer model of
+0<j≤∞ [44,45]. We conclude with a discussion.                                      Misguich et al. [14], we would expect two lying levels each at
+                                                                                   the Γ and the (unique)M point forNs = 42, while four levels
+                                                                                   at the Γ point are expected forNs = 36 andNs = 48 [52]
+                     I.    MODEL AND METHOD
+
+   We investigate theS  = 1/2 antiferromagnetic Heisenberg
+model on the kagome lattice
+                          H =J∑          Si· Sj ,                            (1)                      II. Ns = 42 SITE SPECTRUM
+
+                                    ⟨i,j⟩
+with the coupling constant set toJ  = 1.  We investigate the                           Let  us  ﬁrst  discuss  the  symmetry  sector  resolved  low-
+low-lying energy spectrum of ﬁnite kagome clusters with peri-                      energy  spectrum  of  the Ns  =  42  site  cluster.   The  ground
+odic boundary conditions withNs = 36, 42 and 48 sites [46].                        state energy and spin gap of this cluster have been reported
+We apply a newly developed massively parallel exact diago-                         previously [7,8], but not the momentum and lattice   π-rotation
+nalization code to study these systems, tackling Hilbert spaces                    resolved low-energy spectrum.   We display  the spectrum in
+of up to 5× 1011 basis states. Convergence within a few hun-                       panel (a) of Fig.1.  For comparison we show the classic [6]
+dred iterations is typically reached for the lowest two to three                   low-energy spectrum of the highly symmetric Ns  =  36 site
+eigenstates in each symmetry sector.                                               sample in panel (b) on the same scale.
+   Energy spectroscopy is a powerful technique to diagnose                             The  kagome  antiferromagnet  is  notorious  for  its  rather
+various  states  of  quantum  matter.   A  characteristic  ”Tower                  dense low-energy spectrum [5,6,12]. In the     Ns = 36 sample
+of  States”  accompanies  continuous  and  discrete  symmetry                      there is a subspace (including degeneracy) of about two hun-
+breaking,  the  effective  theory  describing  quantum  critical                   dred singlets below the ﬁrst triplet in the spectrum, with the
+points in 1D and 2D [47] can be accessed this way, and ground                      singlet singlet gap about 0.01011J.   Despite not being able
+state degeneracy of topological origin are also directly visible.                  to fully converge all the singlets before the ﬁrst triplet in the
+   Given the earlier DMRG evidence for Z2 topological order                        Ns = 42 case, it is nevertheless apparent that the low-energy
+in the kagome AFM, it thus appears highly desirable to evi-                        spectrum is still very dense.  Taking the number of all the ap-
+dence the required fourfold ground state degeneracy in ED as                       proximate eigenvalues below the triplet gap as a lower bound
+well.  In the recent activity on chiral spin liquids [48–51] it                    for the exact number of singlets, we obtain at least 160 states.
+has been possible to observe the two- (or four-) fold ground                       The singlet-singlet gap is 0.01974J, which remarkably is al-
+state degeneracy even with modest system sizes accessible by                       most two times larger than forNs = 36.  Furthermore no ob-
+ED, while DMRG simulations for the kagome Heisenberg an-                           vious separation of a low-lying set of multiplets forming the
+tiferromagnet have failed to report the required ground state                      ground space and the rest of the spectrum is visible.
+                                                                                                                                                                3
+
+                                                                                   4-fold ground state degeneracy, with a gap to all further exci-
+                                                                                   tations.  This is not what we observe here, implying that the
+                                                                                   spin liquid state of the kagome Heisenberg antiferromagnet is
+                                                                                   either a Z2 spin liquid, but with signiﬁcantly larger correlation
+                                                                                   lengths than anticipated based on the previous DMRG studies,
+                                                                                   or we are observing a more complex spin liquid state.  While
+                                                                                   we are not able to pinpoint which scenario is realized based on
+                                                                                   the available system sizes, there nevertheless are a few point-
+                                                                                   ers for the largest system size.  In Fig.2we have labelled the
+                                                                                   4 expected energy levels for one of the Z2  spin liquids with
+                                                                                   the labels (1), (2) [an exact doublet] and (3), all of them at Γ
+                                                                                   point in the Brillouin zone. Curiously the ﬁrst excited state is
+                                                                                   not part of this set of levels, but seems to be part of an energy-
+                                                                                   shifted ”shadow” structure of levels (i) to (iii) which differs
+                                                                                   from (1) to (3) in their odd quantum number with respect to
+FIG. 2.  (Color online) Low-energy Lanczos spectrum of the S  =                    π lattice rotations. It is also worth pointing out that the lowest
+1/2  Heisenberg  model  for  a  cluster  with Ns  =  48  sites.   Black            singlet excitations at ﬁnite momentum [e.g. levels (a)-(c)] are
+and red dashed lines indicate the location of the singlet-singlet and              at comparatively high energies of≈ 0.05J and above. This is
+singlet-triplet gap.  The spectrum for is only completely converged                in stark contrast to the 36- and 42-site samples, where the low-
+for the lowest level in each symmetry sector.  We nevertheless plot                est ﬁnite momentum levels are either the ﬁrst excited overall,
+the complete spectrum of the ﬁnal tridiagonal Lanczos matrix in or-                or very close in energy, Fig.1.
+der to provide an approximate visual impression of the low-energy
+spectrum. Labeled energy levels are discussed in the main text.
+
+
+
+
+                  III. Ns = 48 SITE SPECTRUM                                               IV. Ns = 48 SITE CORRELATION FUNCTIONS
+
+
+   To break down the full Hilbert space into manageable sec-                           In order to explore whether the lowest excited state – lo-
+tors,  we  use  total Sz  conservation,  the  spin  ﬂip  symmetry,                 cated  in  the Γoe  sector  –  is  related  to  a  rotation  symmetry
+translation  and  point  group  symmetries  in  order,  obtaining                  breaking  tendency,  we  have  calculated  selected  correlations
+tractable  subspaces  of  dimension  up  to≈  5× 1011.   It  is                    functions  in  the  ground  state  and  the  ﬁrst  level  in  the  Γoe
+currently not possible to simultaneously exploit the complete                      sector.  Fig.3(a) displays  ⟨Sz0Szi⟩ in the ground state.  As in
+SU(2) symmetry group and the lattice space group in large                          previous work [7],  we ﬁnd that  the strongest spin-spin cor-
+scale  exact  diagonalizations.    For  performance  reasons  we                   relations are not around the hexagon to which the reference
+only  use  a  subset  of  the  full D6  point  group,  generated  by               site  belongs,  but  instead  along  the  path  which  connects  the
+theπ-rotation around the centre of a hexagon, as well as ei-                       reference site with its image under periodic boundary condi-
+ther a reﬂection along thex ory axis, depending on the mo-                         tions (indicated by the straight dashed line). Another interest-
+mentum sector under consideration.   When labelling spatial                        ing structure is the (weak) staggered correlation signal along
+symmetry sectors we state the momentum sector, followed by                         a  diamond  path  (indicated  by  a  dashed  diamond  lozenge).
+the eigenvalue +1(e) or−1(o) of theπ-rotation and/or the re-                       The correlations in the ﬁrst excited state are not shown, but
+ﬂection. Using this smaller symmetry group it is nevertheless                      are  also  weak  apart  from  the  wrapping  path.   In  Fig.3(b)
+possible to identify the representation ofD6 by a compatibil-                      and (c) we display the connected ”SzSz-dimer” correlations:
+ity table of the representations of the two symmetry groups.                       Czzzz(i,j,k,l)   = ⟨(SziSzj )(SzkSzl )⟩−⟨(SziSzj )⟩⟨(SzkSzl )⟩,
+We have been able to obtain the lowest energy in allSz  = 0                        where (i,j) and (k,l) denote nearest neighbor bonds.  These
+sectors with even spin parity and all but four in the odd spin                     are  diagonal  in  the  computational  basis  and  therefore  com-
+parity sectors.  The available energies are listed in tableIin                     putationally friendlier for the large Hilbert spaces under con-
+the  appendix.   The  ground  state  energy  of  the 48-site  clus-                sideration.   In  the  ground  state  [panel  (b)]  the  correlations
+ter is E/NJ  =−0.438 703 897 156, almost half a percent                            show some interesting structure at short and intermediate dis-
+lower than some of the previous DMRG studies for the same                          tances. We observe a correlation sign pattern which is largely
+cluster [32,34].  Based on the available triplet sectors our es-                   in agreement with a diamond valence bond crystal, ﬁrst dis-
+timate for the spin gap is ∆S=1/J  =  0.168 217,  while the                        cussed in the DMRG study [33], and more recently found to
+singlet-singlet gap is ∆S=0/J  = 0.021 217.  The spin gap is                       be a stable phase in an extended Heisenberg model including
+comparable to earlier CORE [28] and variational results [25]                       ferromagnetic further neighbor couplings [10].  The ﬁrst ex-
+on the same system size [53].                                                      cited state in the sector Γoe [panel (c)] also exhibits sizeable
+   The low-energy spectrum of the 48-site cluster is shown in                      correlations, with the signs of many correlators changed com-
+Fig.2.  In an ideal       Z2 spin liquid situation with a short corre-             pared to the ground state.  We thus do not ﬁnd evidence for a
+lation length one would expect an approximate, but clear-cut,                      valence bond type symmetry breaking tendency.
+                                                                                                                                                                4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 3.  (Color online) Selected correlators for the 48-site cluster.  Filled red (blue) objects denote negative (positive) correlations.  Diameters
+are proportional to correlation strength. (a)⟨Sz0Szi⟩ correlations in the ground state. The empty circle denotes the reference site. (b) connected
+⟨(SziSzj )(SzkSzl )⟩−⟨(SziSzj )⟩⟨(SzkSzl )⟩ nearest-neighbor ”dimer” correlations in the ground state. The black bond denotes the reference bond.
+(c) connected ”dimer” correlations in the ﬁrst excited state (Γoe sector).
+
+
+               V.    LOW-LYING SINGLET LEVELS                                                       VI.    EFFECTIVE HAMILTONIAN
+
+   The large number of low-lying singlets is a hallmark fea-                           In a recent work two of us have uncovered a striking stabil-
+ture in ED studies of the kagome Heisenberg antiferromagnet.                        ity of the energy spectrum of the Heisenberg antiferromagnet
+Despite the long history of the problem, the nature of the sin-                     as one moves towards the easy-plane XY limit [44].  Further-
+glets and a quantitive effective Hamiltonian describing their                       more there is also a remarkable continuity towards the Ising
+energetics have been elusive.   Here we provide a fresh per-                        limit perturbed with in-plane exchange, as observed in ground
+spective  on  these  questions.   First  we  have  determined  the                  state  properties  of  DMRG  simulations  [45].   This  limit  has
+nearest-neighbor  dimer-dimer  correlations  in  all  the  singlet                  the interesting property that the effective Hilbert space is re-
+eigenstates of theNs = 36 below the spin gap. In Fig.1(b) we                        duced, because only the AF Ising ground states of the kagome
+highlight those levels with an orange circle which exhibit par-                     lattice need to be retained. For the 48 site cluster this amounts
+ticularly strong dimer-dimer correlations (presented in detail                      to a reduction by a factor∼ 1000 in total Hilbert space size.
+in Fig.5in the appendix). The fact that these are broadly scat-                     In Fig.4we present the energy spectrum of the XY-exchange
+tered across the investigated energy range is a strong indica-                      perturbed AF Ising model to ﬁrst order in degenerate perturba-
+tion that the eigenstate thermalization hypothesis (ETH) [54]                       tion theory for the 48 site cluster. Interestingly many features
+is  not  (yet)  operative.   While  this  is  not  unexpected  at  the              of the Heisenberg singlet spectrum of Fig.2can be found here
+boundaries of a many-body spectrum, it is puzzling neverthe-                        as well. For example the approximate multiplets (1) to (3) and
+less, since the level spacing is already quite small, reminiscent                   (i) to (iii) are found at similar locations in the spectrum.  Fur-
+of the situation in the inner part of a many-body energy spec-                      thermore the lowest ﬁnite-momentum excitations (a) and (c)
+trum.                                                                               are also low in energy in the effective model.  However there
+                                                                                    are also some differences,  for example the level (4) [(b)] is
+                                                                                    pushed down [up] somewhat when going from the Heisenberg
+                                                                                    spectrum to the effective XXZ model. Overall we feel that the
+                                                                                    XY-perturbed AF Ising conﬁgurations on the kagome lattice
+                                                                                    yields a useful effective Hamiltonian, which is actually able
+                                                                                    to reproduce many features of the low-energy spectrum of the
+                                                                                    Heisenberg antiferromagnet,  and which might be pushed to
+                                                                                    larger system sizes, thereby possibly revealing the true nature
+                                                                                    of the ground state of the kagome Heisenberg antiferromag-
+                                                                                    net.
+
+
+
+                                                                                                            VII.    CONCLUSIONS
+
+                                                                                       Even  for  the  highly  symmetric  large Ns  =  48  site  clus-
+                                                                                    ter, no clear Z2 spin liquid evidence emerges.  Also, correla-
+FIG. 4. (Color online) XY perturbed AF Ising Model (large ∆ XXZ                     tions and spectra at ﬁnite wavevector, do not suggest valence-
+limit) of theNs = 48 site kagome system.                                            bond ordering.   Absent a quantitative understanding of how
+                                                                                    a U(1) spin liquid and its Dirac cones would show up in the
+                                                                                                                                                                       5
+
+ﬁnite-size spectrum on a torus, we cannot judge the likely va-                         the generous support by the Max Planck Computing Centre
+lidity of this new scenario [37].  While ﬁnite-size effects are                        in Garching.   The simulations were performed on the Blue-
+clearly still present in our results, some features nonetheless                        Gene/P and on the PKS-AIMS cluster at the MPG RZ Garch-
+demand special attention.  For instance,  one might have ex-                           ing, as well as on the MACH SGI Altix UV machine operated
+pected  the  gross  features  of  the  physics  in  the  ground  state                 by Uni Innsbruck and Uni Linz. AML acknowledges support
+to  prevail  among  the  lowest  excited  states,  as  it  is  the  case               by the Austrian Science Fund (FWF) through DFG-FOR1807
+for ordered magnets or valence bond crystals.   The absence                            (I-2868)  and  the  SFB  FoQus  (F-4018).   RM  acknowledges
+of ETH in the dimer-dimer correlations then rather suggests                            DFG support via SFB 1143.
+that the low-lying singlets of the kagome antiferromagnet are
+not just a ”soup” of featureless singlets, but instead seem to
+host a large number of possibly competing many-body states.
+In such a setting,  even mildly suboptimal energies obtained
+variationally may reﬂect correlations in the trial state a long
+way from those of the true ground state – e.g., an error of only
+0.5% in the ground state energy of a 48 site cluster amounts to                                     Appendix A: Energy Spectrum forNs = 48
+several times its singlet-singlet gap, a region which hosts quite
+a number of many-body levels.  These aspects clearly require
+further study.  With ongoing progress on several fronts – nu-                             In tableIwe list the lowest energy in each of the targeted
+merically (not least DMRG and ED), ﬁeld-theoretically, and                             sectors for future reference.
+with effective models – the emergence of a consistent picture
+may perhaps not prove to be quite so elusive in the foreseeable
+future.
+
+
+                        ACKNOWLEDGMENTS
+                                                                                          Appendix B: Dimer-Dimer correlation functions in selected
+   We  are  grateful  to  Yin-chen  He,   Frank  Pollmann  and                                                   eigenstates forNs = 36
+Alexander Wietek for various discussions, and acknowledge
+
+
+
+
+
+ [1]V. Elser, Nuclear antiferromagnetism in a registered      3He solid,               [10]A. Wietek and A. M. L       ¨auchli, Valence bond solid and possible
+      Phys. Rev. Lett. 62, 2405 (1989).                                                      deconﬁned quantum criticality in an extended kagome lattice
+ [2]C. Zeng and V. Elser, Numerical studies of antiferromagnetism                            Heisenberg antiferromagnet, arXiv e-prints , arXiv:1908.02762
+      on a kagom´e net,Phys. Rev. B      42, 8436 (1990).                                    (2019),arXiv:1908.02762 [cond-mat.str-el].
+ [3]J. T. Chalker and J. F. G. Eastmond, Ground-state disorder in                      [11]C. Zeng and V. Elser, Quantum dimer calculations on the spin-
+      the spin-1/2 kagom´e heisenberg antiferromagnet,Phys. Rev. B                           1/2 kagome heisenberg antiferromagnet,Phys. Rev. B                         51, 8318
+      46, 14201 (1992).                                                                      (1995).
+ [4]P. W. Leung and V. Elser, Numerical studies of a 36-site     kagome                [12]F. Mila, Low-energy sector of the   s = 1/2 kagome antiferro-
+      antiferromagnet,Phys. Rev. B                         47, 5459 (1993).                  magnet,Phys. Rev. Lett.            81, 2356 (1998).
+ [5]P. Lecheminant, B. Bernu, C. Lhuillier, L. Pierre, and P. Sindz-                   [13]Mambrini, M. and Mila, F., Rvb description of the low-energy
+      ingre, Order versus disorder in the quantum heisenberg antifer-                        singlets of the spin 1/2 kagom antiferromagnet,Eur. Phys. J. B
+      romagnet  on  the  kagom´e  lattice  using  exact  spectra  analysis,                  17, 651 (2000).
+      Phys. Rev. B 56, 2521 (1997).                                                    [14]G. Misguich, D. Serban, and V. Pasquier, Quantum dimer model
+ [6]Waldtmann, Ch., Everts, H.-U., Bernu, B., Lhuillier, C., Sindz-                          on the kagome lattice:  Solvable dimer-liquid and ising gauge
+      ingre, P., Lecheminant, P., and Pierre, L., First excitations of the                   theory,Phys. Rev. Lett.  89, 137202 (2002).
+      spin 1/2 heisenberg antiferromagnet on the kagome lattice,Eur.                   [15]G. Misguich, D. Serban, and V. Pasquier, Quantum dimer model
+      Phys. J. B 2, 501 (1998).                                                              with  extensive  ground-state  entropy  on  the  kagome  lattice,
+ [7]A. M. L     ¨auchli, J. Sudan, and E. S. Sørensen, Ground-state en-                      Phys. Rev. B 67, 214413 (2003).
+      ergy and spin gap of spin- 12  kagom´e-heisenberg antiferromag-                  [16]D. Poilblanc, M. Mambrini, and D. Schwandt, Effective quan-
+      netic clusters:  Large-scale exact diagonalization results,Phys.                       tum dimer model for the kagome heisenberg antiferromagnet:
+      Rev. B 83, 212401 (2011).                                                              Nearby  quantum  critical  point  and  hidden  degeneracy, Phys.
+ [8]H.  Nakano  and  T.  Sakai,  Numerical-diagonalization  study  of                        Rev. B 81, 180402 (2010).
+      spin gap issue of the kagome lattice heisenberg antiferromag-                    [17]D.  Schwandt,  M.  Mambrini,  and  D.  Poilblanc,  Generalized
+      net,Journal of the Physical Society of Japan      80, 053704 (2011).                   hard-core dimer model approach to low-energy heisenberg frus-
+ [9]H.  J.  Changlani,  D.  Kochkov,  K.  Kumar,  B.  K.  Clark,  and                        trated antiferromagnets:  General properties and application to
+      E. Fradkin, Macroscopically degenerate exactly solvable point                          the kagome antiferromagnet,Phys. Rev. B                         81, 214413 (2010).
+      in the spin-1/2 kagome quantum antiferromagnet,Phys. Rev.                        [18]I.  Rousochatzakis,  Y.  Wan,  O.  Tchernyshyov,  and  F.  Mila,
+      Lett. 120, 117202 (2018).                                                              Quantum dimer model for the spin- 12  kagome Z2  spin liquid,
+                                                                                             Phys. Rev. B 90, 100406 (2014).
+                                                                                                                                                                                 6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 5. (Color online) Panel ofNs = 36 dimer-dimer singlet correlations (deﬁned as indicated in the ﬁgure) in the states highlighted by orange
+circles in Fig1(b). For comparison we show the ground state dimer-dimer correlations in the bottom right subplot.
+                                                                                                                                                                             7
+
+           momentum       Rπ    σx (σy)    Stotal          E/J                            [27]R. Budnik and A. Auerbach, Low-energy singlets in the heisen-
+                 Γ        +1      +1       even    −21.057 787 063                               berg antiferromagnet on the kagome lattice,Phys. Rev. Lett.           93,
+                 Γ        +1      −1       even    −21.020 818 760                               187205 (2004).
+                                                                                          [28]S. Capponi, A. L       ¨auchli, and M. Mambrini, Numerical contrac-
+                 Γ        −1      +1       even    −21.036 569 782                               tor  renormalization  method  for  quantum  spin  models,Phys.
+                 Γ        −1      −1       even    −20.980 603 362                               Rev. B 70, 104424 (2004).
+                M         +1      +1       even    −20.996 851 415                        [29]S. Capponi, V. R. Chandra, A. Auerbach, and M. Weinstein,   p6
+                M         +1      −1       even    −20.997 096 022                               chiral resonating valence bonds in the kagome antiferromagnet,
+                                                                                                 Phys. Rev. B 87, 161118 (2013).
+                M         −1      +1       even    −20.974 317 519                        [30]R.   R.   P.   Singh   and   D.   A.   Huse,   Three-sublattice   order
+                M         −1      −1       even    −20.969 472 027                               in  triangular-  and  kagom´e-lattice  spin-half  antiferromagnets,
+                Σ          ×      +1       even    −20.983 214                                   Phys. Rev. Lett. 68, 1766 (1992).
+                Σ          ×      −1       even    −21.005 970                            [31]R. R. P. Singh and D. A. Huse, Ground state of the spin-1/2
+                Λ          ×      +1       even    −20.976 185                                   kagome-lattice  heisenberg  antiferromagnet,Phys.  Rev.  B                          76,
+                                                                                                 180407 (2007).
+                Λ          ×      −1       even    −20.983 468                            [32]H. C. Jiang, Z. Y. Weng, and D. N. Sheng, Density matrix renor-
+                 Γ        +1      +1        odd    −20.882 732 807                               malization group numerical study of the kagome antiferromag-
+                 Γ        +1      −1        odd    −20.882 732 807                               net,Phys. Rev. Lett.      101, 117203 (2008).
+                 Γ        −1      +1        odd    −20.856 149 771                        [33]S. Yan, D. A. Huse, and S. R. White, Spin-liquid ground state
+                                                                                                 of the s = 1/2 kagome heisenberg antiferromagnet,Science                         332,
+                 Γ        −1      −1        odd    −20.854 596 491                               1173 (2011).
+                M         +1      +1        odd    −20.873 944 088                        [34]S. Depenbrock, I. P. McCulloch, and U. Schollw       ¨ock, Nature of
+                M         +1      −1        odd    −20.848 993 609                               the spin-liquid ground state of thes = 1/2 heisenberg model
+                M         −1      +1        odd    −20.889 569 935                               on the kagome lattice,Phys. Rev. Lett.           109, 067201 (2012).
+                                                                                          [35]H.-C. Jiang, Z. Wang, and L. Balents, Identifying topological
+                M         −1      −1        odd    −20.871 871 569                               order by entanglement entropy,Nat Phys  8, 902 (2012).
+                Σ          ×      +1        odd             N/A                           [36]S. Nishimoto, N. Shibata, and C. Hotta, Controlling frustrated
+                Σ          ×      −1        odd             N/A                                  liquids and solids with an applied ﬁeld in a kagome heisenberg
+                Λ          ×      +1        odd             N/A                                  antiferromagnet,Nat Commun                         4, 2287 (2013).
+                Λ          ×      −1        odd             N/A                           [37]Y.-C. He, M. P. Zaletel, M. Oshikawa, and F. Pollmann, Signa-
+                                                                                                 tures of dirac cones in a dmrg study of the kagome heisenberg
+TABLE I.  Lowest energy in each spatial and spin rotation symmetry                               model,Phys. Rev. X           7, 031020 (2017).
+sector considered for theNs = 48 site kagome Heisenberg cluster.                          [38]G. Evenbly and G. Vidal, Frustrated antiferromagnets with en-
+                                                                                                 tanglement renormalization: Ground state of the spin- 12 heisen-
+                                                                                                 berg model on a kagome lattice,Phys. Rev. Lett.           104, 187203
+                                                                                                 (2010).
+[19]A. Ralko, F. Mila, and I. Rousochatzakis, Microscopic theory of                       [39]Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand, and T. Xiang,
+      the nearest-neighbor valence bond sector of the spin- 12  kagome                           Tensor renormalization of quantum many-body systems using
+      antiferromagnet,Phys. Rev. B                         97, 104401 (2018).                    projected  entangled  simplex  states,Phys.  Rev.  X           4,  011025
+[20]Y. Ran, M. Hermele, P. A. Lee, and X.-G. Wen, Projected-wave-                                (2014).
+      function study of the spin-1/2 heisenberg model on the kagom´e                      [40]J.-W.  Mei,  J.-Y.  Chen,  H.  He,  and  X.-G.  Wen,  Gapped  spin
+      lattice,Phys. Rev. Lett.           98, 117205 (2007).                                      liquid  with Z2  topological  order  for  the  kagome  Heisenberg
+[21]Y. Iqbal, F. Becca, and D. Poilblanc, Projected wave function                                model,Phys. Rev. B           95, 235107 (2017).
+      study of Z2  spin liquids on the kagome lattice for the spin- 12                    [41]S. Jiang, P. Kim, J. H. Han, and Y. Ran, Competing Spin Liquid
+      quantum Heisenberg antiferromagnet,Phys. Rev. B                         84, 020407         Phases in the S= 12  Heisenberg Model on the Kagome Lattice,
+      (2011).                                                                                    ArXiv e-prints  (2016),arXiv:1610.02024 [cond-mat.str-el].
+[22]Y. Iqbal, F. Becca, and D. Poilblanc, Valence-bond crystal in the                     [42]H. J. Liao, Z. Y. Xie, J. Chen, Z. Y. Liu, H. D. Xie, R. Z. Huang,
+      extended kagome spin- 12  quantum heisenberg antiferromagnet:                              B. Normand, and T. Xiang, Gapless spin-liquid ground state in
+      A variational monte carlo approach,Phys. Rev. B               83, 100404                   the s  =  1/2  kagome  antiferromagnet,Phys.  Rev.  Lett.                         118,
+      (2011).                                                                                    137202 (2017).
+[23]T. Tay and O. I. Motrunich, Variational study of   J1-J2 heisen-                      [43]The       36, 42 and 48 site clusters have respectively 54, 35 and 12
+      berg model on kagome lattice using projected schwinger-boson                               excess length-8 loops, i.e. loops which have a nontrivial wind-
+      wave functions,Phys. Rev. B               84, 020404 (2011).                               ing number around the torus.
+[24]B. K. Clark, J. M. Kinder, E. Neuscamman, G. K.-L. Chan, and                          [44]A.  M.  L       ¨auchli  and  R.  Moessner,  Quantum  simulations  made
+      M. J. Lawler, Striped spin liquid crystal ground state instabil-                           easy plane (2015), arXiv:1504.04380v1,1504.04380.
+      ity of kagome antiferromagnets,Phys. Rev. Lett.                           111, 187205[45]Y.-C. He and Y. Chen, Distinct spin liquids and their transitions
+      (2013).                                                                                    in  spin-1/2 XXZ  kagome  antiferromagnets,Phys.  Rev.  Lett.
+[25]Y. Iqbal,  D. Poilblanc, and F. Becca, Vanishing spin gap in a                               114, 037201 (2015).
+      competing spin-liquid phase in the kagome heisenberg antifer-                       [46]We chose the       36d and 42b clusters in the notation of Ref. [7],
+      romagnet,Phys. Rev. B               89, 020407 (2014).                                     while the 48 site cluster corresponds to a highly symmetric 4×4
+[26]O.  G       ¨otze,  D.  J.  J.  Farnell,  R.  F.  Bishop,  P.  H.  Y.  Li,  and              unit cells torus.
+      J.  Richter,  Heisenberg  antiferromagnet  on  the  kagome  lattice                 [47]M.  Schuler,  S.  Whitsitt,  L.-P.  Henry,  S.  Sachdev,  and  A.  M.
+      with arbitrary spin:  A higher-order coupled cluster treatment,                            L¨auchli, Universal signatures of quantum critical points from
+      Phys. Rev. B 84, 224428 (2011).                                                            ﬁnite-size torus spectra: A window into the operator content of
+                                                                                                                                                                               8
+
+      higher-dimensional  conformal  ﬁeld  theories,Phys.  Rev.  Lett.                            (2015).
+      117, 210401 (2016).                                                                  [52]The precise sectors in the QDM are as follows:   Ns  = 36, 48:
+[48]B. Bauer, L. Cincio, B. P. Keller, M. Dolﬁ, G. Vidal, S. Trebst,                              3×Γee, 1×Γoe (expressed asD6 representations: 2×ΓA1, 1×
+      and A. W. W. Ludwig, Chiral spin liquid and emergent anyons                                 ΓE2)Ns = 42b: 2× Γe, 2×Mo.
+      in a kagome lattice mott insulator,Nat Commun  5, 5137 (2014).                       [53]In the variational calculation [25] the     S  =  2 gap was deter-
+[49]Y.-C. He, D. N. Sheng, and Y. Chen, Chiral spin liquid in a frus-                             mined. Our S  =  1 gap is about half as large as their S  =  2
+      trated anisotropic kagome heisenberg model,Phys. Rev. Lett.                                 gap.
+      112, 137202 (2014).                                                                  [54]M. Srednicki, Chaos and quantum thermalization,Phys. Rev. E
+[50]S.-S.  Gong,  W.  Zhu,  and  D.  N.  Sheng,  Emergent  chiral  spin                           50, 888 (1994).
+      liquid:  Fractional quantum hall effect in a kagome heisenberg
+      model,Sci. Rep.           4, 6317 (2014).
+[51]A. Wietek, A. Sterdyniak, and A. M. L       ¨auchli, Nature of chiral
+      spin  liquids  on  the  kagome  lattice,Phys.  Rev.  B           92,  125122

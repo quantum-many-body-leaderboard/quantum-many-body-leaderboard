@@ -1,0 +1,469 @@
+                        Piercing the Dirac spin liquid: From a single monopole to chiral states
+
+                                 Sasank Budaraju,1, 2  Yasir Iqbal,2  Federico Becca,3  and Didier Poilblanc1
+                                1Laboratoire de Physique Th´eorique,  Universit´e de Toulouse,  CNRS, UPS, France
+               2Department of Physics and Quantum Centre of Excellence for Diamond and Emergent Materials (QuCenDiEM),
+                                            Indian  Institute  of  Technology  Madras,  Chennai  600036,  India
+                             3Dipartimento di Fisica, Universit`a di Trieste, Strada Costiera 11, I-34151 Trieste, Italy
+                                                                 (Dated: November 27, 2023)
+                    The parton approach for quantum spin liquids gives a transparent description of low-energy elementary ex-
+                 citations, e.g., spinons and emergent gauge-field fluctuations.  The latter ones are directly coupled to the hop-
+                 ping/pairing of spinons.  By using the fermionic representation of the U(1) Dirac state on the kagome lattice
+                 and variational Monte Carlo techniques to include the Gutzwiller projection, we analyse the effect of modifying
+                 the gauge fields in the spinon kinematics.  In particular, we construct low-energy monopole excitations, which
+                 are shown to be gapless in the thermodynamic limit.  States with a finite number of monopoles or with a finite
+                 density of them are also considered, with different patterns of the gauge fluxes. We show that these chiral states
+                 are not stabilized in the Heisenberg model with nearest-neighbor super-exchange couplings, and the Dirac state
+                 corresponds to the lowest-energy Ansatz within this family of variational wave functions.  Our results support
+                 the idea that spinons with a gapless conical spectrum coexist with gapless monopole excitations, even for the
+                 spin-1/2 case.
+
+
+   Introduction.    Quantum  spin  models  on  frustrated  low-                     are  frozen  and  fermions/bosons  are  free.   From  there,  it  is
+dimensional  lattices  represent  a  playground  to  investigate  a                 also possible to extract some information on the nature of the
+variety of different phases of matter and the transitions among                     most relevant gauge fluctuations:  whenever they are gapped
+them [1].  Even though a full characterization of their phase                       (corresponding to a Z2  symmetry) the low-energy spectrum
+diagrams would require a finite-temperature analysis, in most                       of the spinons is not qualitatively modified, leading to stable
+cases the knowledge of the ground state and a few low-energy                        Z2 spin liquids [10] (the most remarkable example being the
+excitations is enough to obtain important information on the                        Kitaev model on the honeycomb lattice [11]).  The situation
+relevant (low-temperature) behavior.   Still,  achieving an ac-                     is more delicate when the low-energy gauge fields are gap-
+curate description of the exact ground state of frustrated spin                     less (with U(1) symmetry), since in this case they can spoil
+models poses itself as a difficult task. Indeed, a faithful char-                   the mean-field properties of the spinon spectrum.  In partic-
+acterization can be obtained whenever (a sizable) magnetic or-                      ular,  monopoles proliferate and may give rise to a confined
+der is present, since here the ground state is well approximated                    phase [12].  Still, the presence of a sufficiently large number
+by a product state, with spins having well-defined expectation                      of massless fermions may screen the monopoles and prevent
+values  on  each  site.   By  contrast,  whenever  magnetic  order                  confinement [7,13,14].
+is significantly suppressed,  or even absent,  the ground-state                        Among various possibilities, the nearest-neighbor S = 1/2
+wave function is much more elusive.  The most complicated                           Heisenberg  antiferromagnetic  model  on  the  kagome  lattice
+case is given by the so-called quantum spin liquids, where the                      represents one of the most intriguing and important examples
+elementary degrees of freedom are no longer the original spin                       in which magnetic frustration may give rise to a non-magnetic
+variables,  but  emergent  particles  (spinons)  and  gauge  fields                 ground state.  The interest in this spin model was raised af-
+(visons or magnetic monopoles) [2]. The standard approach to                        ter  the  discovery  of  a  number  of  compounds,  where  local-
+describe spin liquids is through the parton construction, where                     ized S  =  1/2  moments  interact  through  a  super-exchange
+spin operators are represented by using fermionic or bosonic                        mechanism  in  almost  decoupled  kagome  layers.   The  most
+particles; here, the original Hilbert space is enlarged and ad-                     notable  example  is  given  by  the  so-called  Herbertsmithite
+ditional gauge fields are introduced [3–5].  Thus, the result-                      Cu3Zn(OH)6Cl2 [15–17]. Here, there is no evidence of mag-
+ing model describes fermions or bosons that interact through                        netic order down to extremely small temperatures, thus sug-
+gauge  fields  on  a  lattice.   A  spin  liquid  corresponds  to  the              gesting the possibility that the ground state is indeed a quan-
+deconfined phase of the resulting model,  in which particles                        tum spin liquid [18]. Triggered by these outcomes, a huge ef-
+(spinons) are free at low energies. In this case, the elementary                    fort has been spent in the last years to clarify the actual nature
+excitations of the spin model are fractionalized, i.e., they are                    of the ground state of the Heisenberg model on the kagome
+not integer multiples of those of the original constituents. By                     lattice.   From the theoretical side,  exact diagonalizations of
+contrast, whenever the gauge fields lead to confinement, the                        the Heisenberg model on small clusters highlighted the exis-
+spin liquid is unstable towards some symmetry-breaking phe-                         tence of a very unconventional low-energy spectrum, with an
+nomenon, most notably the establishment of valence-bond or                          exceedingly large number of singlet states below the lowest
+magnetic order [6].  The analysis of these lattice gauge the-                       triplet  excitation  [19, 20].   Early  large-scale  density-matrix
+ories is not easy and requires non-perturbative methods [7–                         renormalization  group  (DMRG)  calculations  suggested  the
+9], which also include a detailed examination of the symme-                         existence of a gapped spin liquid [21,22], while variational
+tries of low-energy excitations. Still, some insight can be ob-                     Monte Carlo techniques, more recent DMRG and tensor net-
+tained from mean-field approaches [10],  where gauge fields                         work  approaches,  and  pseudo-fermion  functional  renormal-
+                                                                                                                                                                    2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 1.    (a) The plane (ϕ, θ) that defines the flux distribution in the unit cell considered in this work, shown in the inset.  The hexagonal
+plaquette has a FH = π − 2θ + 3ϕ/4 and two triangular ones have flux FT  = ϕ/8 + θ. The [π, 0] Dirac state lies at the origin, the uniform
+state [0, 0] is obtained with θ = −ϕ/8 for ϕ = ±π, and the [π, π] state with θ = 3ϕ/8 and ϕ = 2π. The quantized values of ϕ, obtained for
+a few monopoles are marked on the x-axis.  (b) The complex argument αi,j, in units of 2π/L2 = 2π/16, of the hopping parameters eiαi,j
+(for i → j) and e−iαi,j  (for j → i) of the fermionic Hamiltonian (3) that defines a single-monopole configuration (with    θ = 0) on the L = 4
+cluster. Note that the hoppings on the last column break translational symmetry along the diagonally upwards direction.
+
+
+ization group calculations supported a gapless spin liquid [23–                      tion. In particular, we can independently (i) consider an addi-
+27].  The variational approach has a very simple and elegant                         tional flux (parametrized by ϕ and spread uniformly on the
+description within the fermionic parton representation; here,                        lattice)  and/or  (ii)  redistribute  the  flux  inside  the  unit  cell
+the free fermions have only kinetic terms (no pairing), defin-                       (parametrized  by θ);  hence,  we  assume  that  every  unit  cell
+ing peculiar magnetic fluxes piercing the unit cell (i.e., π-flux                    has the same distribution of fluxes in the hexagonal and trian-
+through  hexagonal  plaquettes  and 0-flux  through  triangular                      gular plaquettes, see Fig.1.  The flux through the triangular
+ones),  thus  leading  to  two  Dirac  points  in  the  spinon  spec-                plaquettes is given by FT  = ϕ/8 + θ, while the flux through
+trum [23,28].   As a consequence,  this            Ansatz is dubbed as               the hexagonal ones is FH = π−2θ+3ϕ/4, such that the total
+[π, 0] Dirac spin liquid.  Finally, an accurate variational wave                     flux piercing the unit cell is FC = π +ϕ, the Dirac state being
+function is obtained by including the Gutzwiller projection,                         recovered with ϕ =  θ  = 0.  All calculations are performed
+which  imposes  a  single-fermion  occupation  on  each  lattice                     on tori with 3 × L × L sites by using variational Monte Carlo
+site [23,24].                                                                        techniques to assess the properties of the Gutzwiller-projected
+   Still, alternative scenarios have been proposed, the most in-                     states [48]. On finite clusters,      ϕ is quantized, while θ may as-
+triguing ones suggesting the possibility that the ground state                       sume any value.  A “commensurate” flux ϕ = 2π/q requires
+is a (non-chiral) topological spin liquid [29] or a chiral spin                      a  large  super-cell  that  includes q  unit  cells  (assuming q  di-
+liquid  [30, 31],  which  break  time-reversal  and  point-group                     vides L) and implies a total flux multiple of 2πL on the whole
+symmetries  [32].   Originally,  chiral  spin  liquids  have  been                   torus.  In addition to these standard cases,  we also consider
+constructed  in  analogy  to  the  fractional  quantum  Hall  ef-                    monopole configurations. A single monopole brings a 2π flux
+fect [33].   However,  the main difference with respect to the                       on the torus,  thus leading to ϕ  =  2π/L2  on each unit cell;
+latter case is that time-reversal is spontaneously broken, lead-                     states with Nmp  monopoles are then constructed by consid-
+ing to even more exotic phenomena [34].  Recently, different                         ering a flux density ϕ = 2πNmp/L2.  On the one hand, this
+calculations suggested that chiral spin liquids may exist in ex-                     allows us to study the energetics of a single monopole on fi-
+tended Heisenberg models on the kagome lattice, e.g., adding                         nite clusters and its scaling in the thermodynamic limit; on the
+super-exchange couplings at second or third neighbors, multi-                        other hand, with monopole configurations, the stability of the
+spin interactions, or Dzyaloshinskii-Moriya terms [35–44]. In                        Dirac state may be assessed for very small additional fluxes
+addition,  chiral spin liquids have been also analysed within                        (i.e.,  much  smaller  than  the  minimal  one  accessible  within
+mean-field approaches, in terms of both bosonic [45,46] and                          the commensurate fluxes).   The main outcome of this study
+fermionic partons [34,47].                                                           is  that  the  Dirac  state  is  stable  against  chiral  perturbations.
+   In this paper, we study the stability of the Dirac spin liquid                    Still, monopole excitations are gapless in the thermodynamic
+                                                                                     limit.   We  would  like  to  emphasize  that,  since  we  work  on
+wave function, which has been proposed to capture the cor-                           tori, the analysis of the monopole energy cannot be directly
+rect ground-state properties of the nearest-neighbor Heisen-                         connected to the scaling dimensions, as usually done within
+berg model on the kagome lattice [23,24], against chiral per-                        conformal-field theories, which consider a spherical geome-
+turbations. We analyse the energetics of Gutzwiller-projected                        try [13,14,49,50].
+fermionic states that are obtained by adding non-trivial mag-
+netic  fluxes  to  the  ones  that  define  the  Dirac  wave  func-                      Model and methods. We study the Heisenberg model on the
+                                                                                                                                                                    3
+
+kagome lattice with nearest-neighbor super-exchange interac-
+tion J > 0
+
+                           H = J ∑        Si · Sj,                             (1)
+                                     ⟨i,j⟩
+
+where Si = (Sxi , Syi , Szi ) is the spin-1/2 operator on a site i;
+periodic-boundary conditions are assumed on a cluster with
+3 × L × L sites.
+   The variational wave functions are defined by
+
+                             |Ψ⟩ = PG|Φ0⟩,                                (2)
+
+where  |Φ0⟩   is   the   ground   state   of   the   auxiliary   (non-
+interacting) Hamiltonian:
+                   H0 =  ∑         χi,jc†                                            FIG. 2.   Energy (per site) difference between chiral and Dirac states
+                                          i,σcj,σ + h.c.,                   (3)      as a function of ϕ for three cuts in the plane of Fig.1.  Variational
+                            ⟨i,j⟩,σ                                                  Monte Carlo calculations are performed on a cluster with L  =  8.
+                                                                                     The values of ϕ correspond to Nmp  =  1, . . . , 4 monopoles in the
+where c†i,σ  (ci,σ) creates (destroys) a fermion on site i with                      torus.
+spin σ =↑,↓; χi,j = χ0i,jeiαi,j  defines the hopping amplitude
+for nearest-neighbor sites (i, j).  The “bare” term χ0i,j  = ±1
+defines the [π, 0] flux pattern of the Dirac spin liquid, while the
+presence of αi,j ̸= 0 allows us to consider θ ̸= 0 and/or ϕ ̸= 0
+(including single- or multi-monopole states),  see Fig.1.   In
+addition,  periodic- or anti-periodic-boundary conditions can
+be taken in H0.  In practice, the auxiliary Hamiltonian is di-
+agonalized and |Φ0⟩ is constructed as the Slater determinant
+of the  lowest N  single-particle orbitals  (where N  =  3L2),
+which is well defined whenever there is a closed shell con-
+figuration,  i.e.,  a  finite-size  gap  between  the N-th  and  the
+(N+1)-th levels. For commensurate fluxes, we adopt the Lan-
+dau gauge, which implies a q × 1 super-cell. By contrast, the
+single-monopole configuration requires a super-cell as large
+as the entire cluster (which remains the case also for multi-
+monopole configurations).  A similar monopole construction
+has been discussed in Ref. [51] for the square lattice.  We re-
+mark that, whenever a single monopole is considered on top
+of the Dirac state, there is an exact degeneracy at the Fermi
+level  (which  is  robust  to  changing  the  boundary  conditions
+[52]), with two levels per spin, i.e.  four levels occupied by
+two  fermions  giving  rise  to  6  monopoles  (3  singlets  and  1                  FIG. 3.   Energy (per site) difference between chiral and Dirac states
+triplet) [8,53]. We verified that any occupation of these levels                     as a function of ϕ for θ = 0, i.e., the x-axis of the plane shown in
+gives  the  same  variational  energy.   In  this  case,  the  unpro-                Fig.1.  The variational Monte Carlo calculations are done for both
+jected state |Φ0⟩ does not correspond to a closed shell config-                      commensurate and monopole fluxes.  Inset:  zoom of the results for
+uration and we use the single-particle orbitals obtained by the                      small values of ϕ, where only monopole configurations are present.
+real-space diagonalization, without imposing any lattice sym-
+metry.  Then, monopole configurations do not correspond to
+specific k points of the Brillouin zone.                                             used to evaluate the variational energy [48].  For the Hamil-
+   Finally, PG is the Gutzwiller projection onto the configura-                      tonian (1), the Dirac state has an energy per site Dirac state
+tion space with one particle per site:                                               has an energy per site e ≈ −0.429, which is higher than the
+                                                                                     best DMRG and tensor network estimates for the ground state,
+                       PG = ∏(ni,↑ − ni,↓)2,                         (4)             e ≈ −0.438 [22,26].  Still, this simple variational state may
+                                  i                                                  well capture the correct properties of the actual ground-state
+                                                                                     wave  function,  as  suggested  by  recent  DMRG  calculations
+where ni,σ  = c†i,σci,σ.  As a result, |Ψ⟩ of Eq. (2) defines a                      [25].
+faithful variational wave function for the spin Hamiltonian (1).                         Results.  The main outcome of this Letter is that the Dirac
+Standard Monte Carlo sampling based upon Markov chains is                            state is stable when considering fluxes ϕ ̸= 0 and/or θ ̸= 0.
+                                                                                                                                                                4
+
+                                                                                    spin).  Note that, more generally, monopole excitations in the
+                                                                                    SU(Nf ) Heisenberg model [54] with N      f  even and Nf/2 > 1
+                                                                                    fermions per site were also found to be gapless [52].
+                                                                                       In order to prove (and improve) the statement that spinons
+                                                                                    are  gapless,   we  construct  particle-hole  excitations  of  the
+                                                                                    Hamiltonian (3), by changing the fermion occupation in the
+                                                                                    unprojected state (i.e., by emptying one of the highest-energy
+                                                                                    single-particle  orbital  and  filling  one  of  the  lowest-energy
+                                                                                    ones).  Given the shape of the cluster, there are several ways
+                                                                                    to do this, since both these shells are four-fold degenerate (for
+                                                                                    each  spin  value).   In  particular,  we  can  perform  excitations
+                                                                                    within  the  same  Dirac  cone  or  across  the  two  cones.   Triv-
+                                                                                    ially,  these states are gapless in the unprojected wave func-
+                                                                                    tion, when L → ∞.  Most interestingly, they remain gapless
+                                                                                    even when the Gutzwiller projection is included. As a conse-
+FIG. 4.     Size scaling of the single-monopole gap (with respect to                quence, the [π, 0] Ansatz, obtained from the auxiliary Hamil-
+the Dirac state),  both singlet and triplet cases are shown.  The un-               tonian (3) with    real hoppings χi,j = ±1, has the remarkable
+projected case (no Gutzwiller projection) is reported for comparison.               property  to  describe  the  (approximated)  ground-state  wave
+Particle-hole (P-H) spinon excitations of the Dirac wave function are               function that sustain gapless excitation for both spinons [55]
+also shown,  either within the same Dirac cone or across the Dirac                  and monopoles.
+cones.                                                                                 Discussion.   In  this  Letter,  we  constructed  monopole  ex-
+                                                                                    citations on top of the Dirac spin liquid Ansatz and showed
+Indeed, the best variational energy (per site) when varying θ                       them  to  be  gapless  in  the  thermodynamic  limit.   By  study-
+and ϕ is obtained for θ = ϕ = 0, corresponding to the [π, 0]                        ing the energetics of states with a finite monopole density, we
+case.   As an example,  in Fig.2,  the variational energies for                     found  no  sign  of  an  instability  towards  a  chiral  state.   Our
+different cuts in the (ϕ, θ) plane are reported for L = 8: along                    results provide further evidence that the ground state of the
+θ = 3ϕ/8 (i.e., FH = π, which connects the Dirac state to the                       kagome Heisenberg antiferromagnet is well described by the
+[π, π] one), along θ = −ϕ/8 (i.e., FT  = 0, which connects                          Dirac  spin  liquid,  despite  having  gapless  monopole  excita-
+the  Dirac  state  to  the [0, 0]  one),  and θ  =  0.   In  all  cases,            tions [8]. Such a remarkable robustness was recently linked to
+the  energy  increases  with ϕ,  even  for  the  smallest  possible                 free-fermion band topology dictating symmetry properties of
+values obtained with a few monopoles.  Similar results have                         monopoles [9].  Recently, a similar analysis of monopole and
+been obtained for larger cluster sizes and different cuts.   In                     bilinear excitations was performed on the Dirac spin liquid on
+particular,  the case with θ  =  0 is reported in Fig.3,  where                     the triangular lattice [53]. The existence of gapless monopoles
+several sizes of the cluster are reported from L = 4 to L = 16,                     may provide new experimental ways to identify U(1) Dirac
+including both commensurate fluxes (the smallest one being                          spin liquids and, in particular, to resolve between gapless Z2
+ϕ = 2π/L) and monopole configurations (which allow us to                            and U(1) states.  Recently, a few possibilities have been sug-
+reach much smaller values of the fluxes).  Our results clearly                      gested, e.g., via recently proposed ”monopole Josephson ef-
+show that the minimal variational energy is always obtained                         fect”  [56],  which  would  lead  to  a  measurable  spin  current,
+with ϕ = 0, i.e., for the Dirac state.                                              or  via  the  coupling  between  monopoles  and  phonons  [57],
+   Next,  we perform the explicit size-scaling analysis of the                      which would lead to a broadening/softening of certain phonon
+single-monopole  gap,  see  Fig.4.   At  the  unprojected  level,                   modes.
+i.e., when the Gutzwiller projection of Eq. (4) is not imposed,                        Acknowledgements.   We  thank  L.  Di  Pietro,  A.  L¨auchli,
+the monopole configugration corresponds to an excited state                         U.  Seifert,  C.  Wang,  J.  Knolle,  J.  Willsher,  S.  Bhattachar-
+that becomes gapless in the thermodynamic limit. Obviously,                         jee,  S.  Sachdev,  S.  Capponi,  and  Y.-C.  He  for  helpful  dis-
+this  result  does  not  depend  on  the  filling  of  the  degenerate              cussions.     S.  B.  also  thanks  J.  Colbois,  R.  Mishra,  and
+levels  at  the  Fermi  level,  including  the  case  where  a  triplet             S.  Niu  for  discussions  about  the  project.    Y.I.,  D.P.  and
+state  is  taken.   We  emphasize  that  the  vanishing  extrapola-                 S.B. acknowledge financial support by the Indo-French Cen-
+tion becomes evident only when large clusters are considered                        tre  for  the  Promotion  of  Advanced  Research  –  CEFIPRA
+(e.g., L ≳  30),  since a fitting procedure that only includes                      Project  No.   64T3-1.   Y.I.  and  S.B.  would  like  to  acknowl-
+L ≲ 12 would predict a finite gap for L → ∞.  Most impor-                           edge  support  from  the  ICTP  through  the  Associates  Pro-
+tantly, the presence of the Gutzwiller projection has no effect                     gramme and from the Simons Foundation through grant num-
+on the overall behavior.  In fact, while the slope of the fit is                    ber 284558FY19, IIT Madras through the QuCenDiEM CoE
+increased, the extrapolated value in the thermodynamic limit                        (Project No.  SP22231244CPETWOQCDHOC), the Interna-
+is always consistent (within a few errorbars) with a vanish-                        tional Centre for Theoretical Sciences (ICTS), Bengaluru, In-
+ing gap.  In addition,  there is no appreciable difference (for                     dia during a visit for participating in the program “Frustrated
+large clusters) between states with S  = 0 (two fermions oc-                        Metals and Insulators” (Code:  ICTS/frumi2022/9).   The re-
+cupying orbitals at the Fermi level with up and down spins)                         search of Y.I. was supported in part by the National Science
+or S = 1 (two fermions occupying the orbitals with the same                         Foundation under Grant No. NSF PHY-1748958. The work of
+                                                                                                                                                                            5
+
+Y.I. was performed in part and completed at the Aspen Center                              resources at HPCE, IIT Madras.  This work was granted ac-
+for  Physics,  which  is  supported  by  National  Science  Foun-                         cess to the HPC resources of CALMIP center under the al-
+dation grant PHY-2210452.   The participation of Y.I. at the                              location 2017-P1231.  This work was also supported by the
+Aspen Center for Physics was supported by the Simons Foun-                                TNTOP ANR-18-CE30-0026-01 grant awarded by the French
+dation.  Y.I. and S.B. acknowledge the use of the computing                               Research Council.
+
+
+
+
+
+ [1]C. Lacroix, P. Mendels, and F. Mila,      Introduction to Frustrated                        the quantum spin liquid,Rev. Mod. Phys.          88, 041002 (2016).
+      Magnetism:  Materials,  Experiments,  Theory (Springer Series                       [19]P. Lecheminant, B. Bernu, C. Lhuillier, L. Pierre, and P. Sindz-
+      in Solid-State Sciences, 2011).                                                           ingre, Order versus disorder in the quantum heisenberg antifer-
+ [2]L. Savary and L. Balents, Quantum spin liquids: a review,Rep.                               romagnet  on  the  kagom´e  lattice  using  exact  spectra  analysis,
+      Prog. Phys. 80, 016502 (2016).                                                            Phys. Rev. B 56, 2521 (1997).
+ [3]G.  Baskaran  and  P.  W.  Anderson,  Gauge  theory  of  high-                        [20]A.   M.   L       ¨auchli,   J.   Sudan,   and   R.   Moessner,  S    =     12
+      temperature superconductors and strongly correlated Fermi sys-                            kagome  Heisenberg  antiferromagnet  revisited,Phys.  Rev.  B
+      tems,Phys. Rev. B         37, 580 (1988).                                                 100, 155142 (2019).
+ [4]D. P. Arovas and A. Auerbach, Functional integral theories of                         [21]S. Yan, D. A. Huse, and S. R. White, Spin-Liquid Ground State
+      low-dimensional quantum Heisenberg models,Phys. Rev. B            38,                     of the S = 1/2 Kagome Heisenberg Antiferromagnet,Science
+      316 (1988).                                                                               332, 1173 (2011).
+ [5]I. Affleck, Z. Zou, T. Hsu, and P. W. Anderson, SU(2) gauge                           [22]S. Depenbrock, I. McCulloch, and U. Schollw       ¨ock, Nature of the
+      symmetry  of  the  large-U  limit  of  the  Hubbard  model,Phys.                          Spin-Liquid Ground State of the S  = 1/2 Heisenberg Model
+      Rev. B 38, 745 (1988).                                                                    on the Kagome Lattice,Phys. Rev. Lett.            109, 067201 (2012).
+ [6]N. Read and S. Sachdev, Spin-Peierls, valence-bond solid, and                         [23]Y. Ran, M. Hermele, P. Lee, and X.-G. Wen, Projected-Wave-
+      N´eel ground states of low-dimensional quantum antiferromag-                              Function  Study  of  the  Spin-1/2  Heisenberg  Model  on  the
+      nets,Phys. Rev. B        42, 4568 (1990).                                                 Kagom´e Lattice,Phys. Rev. Lett.            98, 117205 (2007).
+ [7]X. Y. Xu, Y. Qi, L. Zhang, F. F. Assaad, C. Xu, and Z. Y. Meng,                       [24]Y. Iqbal, F. Becca, S. Sorella, and D. Poilblanc, Gapless spin-
+      Monte  Carlo  Study  of  Lattice  Compact  Quantum  Electrody-                            liquid phase in the kagome spin- 12 Heisenberg antiferromagnet,
+      namics with Fermionic Matter:  The Parent State of Quantum                                Phys. Rev. B 87, 060405 (2013).
+      Phases,Phys. Rev. X            9, 021022 (2019).                                    [25]Y.-C. He,  M. Zaletel,  M. Oshikawa, and F. Pollmann, Signa-
+ [8]X.-Y. Song, C. Wang, A. Vishwanath, and Y.-C. He, Unifying                                  tures of Dirac Cones in a DMRG Study of the Kagome Heisen-
+      description of competing orders in two-dimensional quantum                                berg Model,Phys. Rev. X           7, 031020 (2017).
+      magnets,Nat. Commun.              10, 4254 (2019).                                  [26]H. Liao,  Z. Xie,  J. Chen,  Z. Liu,  H. Xie,  R. Huang,  B. Nor-
+ [9]X.-Y.  Song,  Y.-C.  He,  A.  Vishwanath,  and  C.  Wang,  From                             mand, and T. Xiang, Gapless Spin-Liquid Ground State in the
+      Spinon  Band  Topology  to  the  Symmetry  Quantum  Numbers                               S   =  1/2  Kagome  Antiferromagnet,Phys.  Rev.  Lett.               118,
+      of Monopoles in Dirac Spin Liquids,Phys. Rev. X             10, 011033                    137202 (2017).
+      (2020).                                                                             [27]M. Hering, J. Sonnenschein, Y. Iqbal, and J. Reuther, Character-
+[10]X.-G. Wen, Quantum orders and symmetric spin liquids,Phys.                                  ization of quantum spin liquids and their spinon band structures
+      Rev. B 65, 165113 (2002).                                                                 via functional renormalization,Phys. Rev. B                         99, 100405 (2019).
+[11]A. Kitaev, Anyons in an exactly solved model and beyond,Ann.                          [28]M. Hastings, Dirac structure, RVB, and Goldstone modes in the
+      Phys. (Amst.) 321, 2 (2006).                                                              kagom´e antiferromagnet,Phys. Rev. B                         63, 014413 (2000).
+[12]A. M. Polyakov, Quark confinement and topology of gauge the-                          [29]J.-W. Mei, J.-Y. Chen, H. He, and X.-G. Wen, Gapped spin liq-
+      ories,Nucl. Phys. B         120, 429 (1977).                                              uid with Z2 topological order for the kagome heisenberg model,
+[13]V.  Borokhov,  A.  Kapustin,  and  X.  Wu,  Topological  Disorder                           Phys. Rev. B 95, 235107 (2017).
+      Operators  in  Three-Dimensional  Conformal  Field  Theory, J.                      [30]L. Messio, B. Bernu, and C. Lhuillier, Kagome Antiferromag-
+      High Energy Phys. 2002 (11), 049.                                                         net:  A Chiral Topological Spin Liquid?,Phys. Rev. Lett.              108,
+[14]M. Hermele, T. Senthil, M. P. A. Fisher, P. A. Lee, N. Nagaosa,                             207204 (2012).
+      and X.-G. Wen, Stability of U(1) spin liquids in two dimen-                         [31]R.-Y. Sun,  H.-K. Jin,  H.-H. Tu, and Y. Zhou, Possible chiral
+      sions,Phys. Rev. B         70, 214437 (2004).                                             spin  liquid  state  in  the S  =  1/2  kagome  Heisenberg  model
+[15]P. Mendels, F. Bert, M. de Vries, A. Olariu, A. Harrison, F. Duc,                           (2022),arXiv:2203.07321 [cond-mat.str-el].
+      J. Trombe, J. Lord, A. Amato, and C. Baines, Quantum Mag-                           [32]X. G. Wen, F. Wilczek, and A. Zee, Chiral spin states and su-
+      netism in the Paratacamite Family:  Towards an Ideal Kagom´e                              perconductivity,Phys. Rev. B  39, 11413 (1989).
+      Lattice,Phys. Rev. Lett.            98, 077204 (2007).                              [33]V.   Kalmeyer   and   R.   B.   Laughlin,   Equivalence   of   the
+[16]J.  Helton,   K.  Matan,   M.  Shores,   E.  Nytko,   B.  Bartlett,                         Resonating-Valence-Bond and Fractional Quantum Hall States,
+      Y. Yoshida, Y. Takano, A. Suslov, Y. Qiu, J.-H. Chung, D. No-                             Phys. Rev. Lett. 59, 2095 (1987).
+      cera,  and  Y.  Lee,  Spin  Dynamics  of  the  Spin-1/2  Kagome                     [34]S. Bieri, C. Lhuillier, and L. Messio, Projective symmetry group
+      Lattice Antiferromagnet ZnCu3(OH)6Cl2,Phys. Rev. Lett.  98,                               classification of chiral spin liquids,Phys. Rev. B            93, 094437
+      107204 (2007).                                                                            (2016).
+[17]M. de Vries, K. Kamenev, W. Kockelmann, J. Sanchez-Benitez,                           [35]Y.-C. He, D. N. Sheng, and Y. Chen, Chiral Spin Liquid in a
+      and  A.  Harrison,  Magnetic  Ground  State  of  an  Experimen-                           Frustrated Anisotropic Kagome Heisenberg Model,Phys. Rev.
+      tal S  = 1/2 Kagome Antiferromagnet,Phys. Rev. Lett.                           100,       Lett. 112, 137202 (2014).
+      157205 (2008).                                                                      [36]S.-S. Gong, W. Zhu, and D. N. Sheng, Emergent Chiral Spin
+[18]M. R. Norman, Colloquium: Herbertsmithite and the search for                                Liquid:  Fractional Quantum Hall Effect in a Kagome Heisen-
+      berg Model,Sci. Rep.           4, 6317 (2014).
+[37]W. Zhu, S. S. Gong, and D. N. Sheng, Chiral and critical spin
+      liquids in a spin- 12  kagome antiferromagnet,Phys. Rev. B                          92,
+      014424 (2015).
+[38]K. Kumar, K. Sun, and E. Fradkin, Chiral spin liquids on the
+      kagome lattice,Phys. Rev. B           92, 094433 (2015).
+[39]L.   Messio,   S.   Bieri,   C.   Lhuillier,   and   B.   Bernu,   Chi-
+      ral  Spin  Liquid  on  a  Kagome  Antiferromagnet  Induced  by
+      the  Dzyaloshinskii-Moriya  Interaction,Phys.  Rev.  Lett.                  118,
+      267201 (2017).
+[40]A. Wietek, A. Sterdyniak, and A. M. L       ¨auchli, Nature of chiral
+      spin  liquids  on  the  kagome  lattice,Phys.  Rev.  B           92,  125122
+      (2015).
+[41]S.-S. Gong, W. Zhu, L. Balents, and D. N. Sheng, Global phase
+      diagram of competing ordered and quantum spin-liquid phases
+      on the kagome lattice,Phys. Rev. B           91, 075112 (2015).
+[42]Y.-C. He and Y. Chen, Distinct Spin Liquids and Their Transi-
+      tions in Spin-1/2 XXZ Kagome Antiferromagnets,Phys. Rev.
+      Lett. 114, 037201 (2015).
+[43]D.   Kiese,   F.   Ferrari,   N.   Astrakhantsev,   N.   Niggemann,
+      P. Ghosh, T. M¨uller, R. Thomale, T. Neupert, J. Reuther, M. J. P.
+      Gingras,  S.  Trebst,  and  Y.  Iqbal,  Pinch-points  to  half-moons
+      and up in the stars:  The kagome skymap,Phys. Rev. Res.          5,
+      L012025 (2023).
+[44]F. Ferrari, S. Niu, J. Hasik, Y. Iqbal, D. Poilblanc, and F. Becca,
+      Static and dynamical signatures of Dzyaloshinskii-Moriya in-
+      teractions in the Heisenberg model on the kagome lattice,Sci-
+      Post Phys. 14, 139 (2023).
+[45]L. Messio, C. Lhuillier, and G. Misguich, Time reversal symme-
+      try breaking chiral spin liquids: Projective symmetry group ap-
+      proach of bosonic mean-field theories,Phys. Rev. B             87, 125127
+      (2013).
+[46]T.  Lugan,  L.  D.  C.  Jaubert,  M.  Udagawa,  and  A.  Ralko,
+      Schwinger boson theory of the J1, J2  =  J3  kagome antifer-
+      romagnet,Phys. Rev. B                106, L140404 (2022).
+[47]S. Bieri, L. Messio, B. Bernu, and C. Lhuillier, Gapless chiral
+      spin liquid in a kagome Heisenberg model,Phys. Rev. B            92,
+      060407 (2015).
+[48]F. Becca and S. Sorella,        Quantum Monte Carlo Approaches for
+      Correlated Systems (Cambridge University Press, 2017).
+[49]E.  Dupuis  and  W.  Witczak-Krempa,  Monopole  hierarchy  in
+      transitions out of a Dirac spin liquid,Ann. Phys.           435, 168496
+      (2021).
+[50]Y.-C. He, J. Rong, and N. Su, Conformal bootstrap bounds for
+      the U(1) Dirac spin liquid and N  = 7 Stiefel liquid,SciPost
+      Phys. 13, 014 (2022).
+[51]D. Poilblanc, Y. Hasegawa, and T. M. Rice, Numerical study of
+      flux phases in the t-J model,Phys. Rev. B           41, 1949 (1990).
+[52]See supplemental material.
+[53]A. Wietek, S. Capponi, and A. M. L       ¨auchli, Quantum Electro-
+      dynamics in 2+1 Dimensions as the Organizing Principle of a
+      Triangular Lattice Antiferromagnet (2023),arXiv:2303.01585
+      [cond-mat.str-el].
+[54]I. Affleck and J. B. Marston, Large-n limit of the Heisenberg-
+      Hubbard  model:   Implications  for  high-Tc  superconductors,
+      Phys. Rev. B 37, 3774 (1988).
+[55]Y. Iqbal,  D. Poilblanc, and F. Becca, Vanishing spin gap in a
+      competing spin-liquid phase in the kagome Heisenberg antifer-
+      romagnet,Phys. Rev. B                89, 020407 (2014).
+[56]G. Nambiar, D. Bulmash, and V. Galitski, Monopole Josephson
+      effects in a Dirac spin liquid,Phys. Rev. Res.          5, 013169 (2023).
+[57]U.  F.  P.  Seifert,  J.  Willsher,  M.  Drescher,  F.  Pollmann,  and
+      J. Knolle, Spin-Peierls instability of the U(1) Dirac spin liquid
+      (2023),arXiv:2307.12295 [cond-mat.str-el].
+                                                          — Supplemental Material —
+
+
+                       I.    SU(Nf) MONOPOLE
+
+   Here, we generalize the investigation described in the main
+text  by  studying  the  behavior  of  monopole  excitations  for
+fermion flavors Nf  >  2.   For that purpose we consider the
+following SU(Nf ) generalization of the Heisenberg Hamilto-
+nian [S5]
+
+                                  Nf∑
+                    H = ∑             c†i,αci,βc†j,βcj,α                   (S1)
+                           ⟨i,j⟩  αβ
+
+with Nf  even integer and Nf/2 fermions per site.  Here, α, β
+are  “spin”  indices  that  take  the  values α, β  =  1, 2, . . .Nf .
+For the standard SU(2) case, this is related to the Heisenberg                       FIG. S2.  Single-monopole energies scaled by N2f , shown along with
+Hamiltonian as                                                                       the unprojected energy difference ∆E0/N2f  from Eq. (S9).
+            Si · Sj = 1     ∑     c†
+                          2        i,αci,βc†j,βcj,α − 14ninj         (S2)
+                             α,β                                                     ansatz)
+
+where                                                                                                                     N∑
+                        ni = c†                                                                               ϕ†x,α =         Uj,xc†j,α ,                         (S5)
+                                 i,↑ci,↑ + c†i,↓ci↓ .                        (S3)                                        j=1
+
+The latter term in Eq. (S2) is just a constant in the subspace                       where U  is the N × N  eigenvector matrix.  The unprojected
+with one fermion per site.                                                           expectation value
+
+                                                                                                                E0 = ⟨Φ0| H |Φ0⟩⟨Φ0|Φ0⟩                              (S6)
+
+                                                                                     can be evaluated, using Eq. (S5), as
+                                                                                                                        [                      ]
+                                                                                                       E0 = −∑            N2f|Ai,j|2 + Nf4                    (S7)
+                                                                                                                   ⟨i,j⟩
+
+                                                                                     where
+
+                                                                                                                        N/2∑
+                                                                                                              Ai,j =         Uj,xU∗i,x .                         (S8)
+                                                                                                                        x=1
+                                                                                     Thus  the  coefficients Ai,j  can  be  readily  calculated  from  a
+                                                                                     real-space  diagonalization  of  the  tight-binding  model.   The
+                                                                                     single-monople gap is obtained by taking the difference be-
+FIG. S1.     Single-monopole gap as a function of 1/L for various                    tween  the  case  with  one  monopole  (spread  over  the  entire
+values of Nf , along with best linear fits.                                          torus) and no monopoles (i.e., the Dirac state):
+   At the unprojected level, the expectation values of (S1) can                                                ∑    [
+                                                                                            ∆E0 = −N2f               |Amonopolei,j      |2 − |ADiraci,j  |2].          (S9)
+be  computed  using  Wick’s  theorem.   The  many-body  wave                                                  ⟨i,j⟩
+function |Φ0⟩ is constructed as a product of N/2 orbitals for
+each spin flavor:                                                                       For the projected wave functions, we use the Monte Carlo
+                                                                                   sampling to evaluate the variational energies corresponding to
+                               Nf∏    N/2∏                                           the  single  monopole  and  the  Dirac  state  (in  both  cases,  the
+                    |Φ0⟩ =                 ϕ†x,α|0⟩ ,                  (S4)        Gutzwiller projector imposes to have Nf/2 fermions per site).
+
+                              α=1     x=1                                               The  size  scaling  of  the  total  monopole  energy  for  Nf  =
+                                                                                     2, 4, 6, 8, 10, and 12 is shown in Fig.S1.
+where N  = 3L2  is the number of sites.  The (orthonormal)                              At first glance, the data for Nf ≥ 8 would suggest a gapped
+orbitals ϕ†x,α are obtained by diagonalizing the relevant free-                      monopole in the thermodynamic limit. However, after further
+fermion tight-binding model (either the Dirac or the monopole                        investigation, we believe this to be a finite-size effect. Indeed,
+
+
+                                                                                 1
+                                                                                                                                                               2
+
+by scaling the projected energies by N2f , we observe that all                     been  a  multiple  of 2π.   This  necessarily  implies  non-trivial
+the data (except Nf  =  2) collapse perfectly on top of each                       fluxes through the incontractible loops (marked in blue in fig-
+other, see Fig.S2. Furthermore, there is very good agreement                       ureS3) of the torus.   As a result,  translational symmetry is
+between the projected and the unprojected energies calculated                      broken along both the lattice directions ⃗a1 and ⃗a2.
+from Eq. (S9), which increases with system size.  Finally, we
+remark that the unprojected data indicates a gapless monopole
+only  if  large  enough  system  sizes L  ≥  30  are  considered,
+which are very difficult to access for the projected wave func-
+tions.
+
+
+
+
+      II.    MEAN FIELD MONOPOLE SPECTRUM AND
+                     BOUNDARY CONDITIONS
+
+   In the main text, we remarked that the two-fold degeneracy
+at the Fermi level upon adding the monopole flux on top of
+the Dirac state cannot be removed by changing the boundary
+conditions.   Indeed,  this  is  true  for  both  the  square  and  the
+Kagome lattice.  Thus, the open shell at the Fermi level is an                     FIG. S3.     Fluxes through (one set of) incontractible loops of the
+unavoidable consequence of the monopole flux.  We also ob-                         L = 4 torus for the monopole state.  Also shown schematically are
+served that in general (for large enough lattice sizes L), when                    the angles ϕx and ϕy, which control boundary conditions.
+more monopoles Nm are added, the degeneracy at the fermi
+level is 2 × Nm for small values of Nm.                                               In general, for a L×L lattice, the fluxes through these loops
+   Since each plaquette has a flux 2π/L2 piercing it, the total                    are 0, 2π/L, 4π/L, . . ..  A natural consequence of these non-
+flux through a cylindrical strip of the lattice containing L sites                 trivial  fluxes  is  that  the  boundary  conditions ϕx, ϕy  can  be
+is 2π/L, in contrast to the Landau gauge where it would have                       chosen modulo 2π/L.

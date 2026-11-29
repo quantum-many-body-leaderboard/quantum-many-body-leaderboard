@@ -1,0 +1,1073 @@
+Fast Non-Adiabatic Dynamics of Many-Body Quantum Systems
+B. Larder,1 D.O. Gericke,2 S. Richardson,1, 3 P. Mabey,4 T. G. White,5 and G. Gregori1, ∗
+1Department of Physics, University of Oxford, Parks Road, Oxford OX1 3PU, UK
+2Centre for Fusion, Space and Astrophysics, Department of Physics,
+University of Warwick, Coventry CV4 7AL, UK
+3AWE, Aldermaston, Reading, Berkshire RG7 4PR, UK
+4LULI – CNRS, Ecole Polytechnique, CEA, Universit´e Paris-Saclay, F-91128 Palaiseau Cedex, France
+5Department of Physics, University of Nevada, Reno, Nevada 89557, USA
+Modeling many-body quantum systems with
+strong interactions is one of the core challenges
+of modern physics. A range of methods has been
+developed to approach this task, each with its
+own idiosyncrasies, approximations, and realm of
+applicability[1]. Perhaps the most successful and
+ubiquitous of these approaches is density func-
+tional theory (DFT)[2]. Its Kohn-Sham formula-
+tion [3] has been the basis for many fundamen-
+tal physical insights, and it has been successfully
+applied to ﬁelds as diverse as quantum chem-
+istry, condensed matter and dense plasmas [4–
+10]. Despite the progress made by DFT and re-
+lated schemes, however, there remain many prob-
+lems that are intractable for existing methods.
+In particular, many approaches face a huge com-
+putational barrier when modeling large numbers
+of coupled electrons and ions at ﬁnite tempera-
+ture [10–12]. Here, we address this shortfall with
+a new approach to modeling many-body quan-
+tum systems. Based on the Bohmian trajecto-
+ries formalism [13, 14], our new method treats
+the full particle dynamics with a considerable in-
+crease in computational speed. As a result, we
+are able to perform large-scale simulations of cou-
+pled electron-ion systems without employing the
+adiabatic Born-Oppenheimer approximation.
+Let us consider a many-particle electron-ion system
+at ﬁnite temperature. In calculating the dynamics of
+both the electrons and ions, we must account for the fact
+that the ions evolve multiple orders of magnitude more
+slowly than the electrons, as a result of their much higher
+masses. If we are interested in the long-time ionic dy-
+namics (for example, the ion mode structure), we face a
+choice of how to deal with this timescale issue. We can ei-
+ther model the system on the time scale of the electrons
+– non-adiabatically – and incur a signiﬁcant computa-
+tional cost (a cost that is prohibitive in most simulation
+schemes); or we can model the system on the timescale
+of the ions – adiabatically – by treating the electrons as a
+static, instantaneously adjusting background. The latter
+approach is far cheaper computationally, but does not
+allow for a viable description of the interplay of ion and
+electron dynamics.
+∗ Corresponding author: gianluca.gregori@physics.ox.ac.uk
+The method we propose here enables us to employ
+the former (non-adiabatic) approach, retaining the dy-
+namic coupling between electrons and ions, by signiﬁ-
+cantly reducing the simulation’s computational demands.
+We achieve this by treating the system dynamics with
+linearized Bohmian trajectories. Having numerical prop-
+erties similar to those of molecular dynamics for classical
+particles, our approach permits calculations previously
+out of reach: systems containing thousands of particles
+can be modeled for long (ionic) time periods, so that dy-
+namic ion modes can be calculated without discounting
+electron dynamics.
+To begin constructing our method, we consider Bohm’s
+formulation of quantum mechanics. We can imagine
+a classical N-body system as a “N-trajectory” moving
+through 3N-dimensional conﬁguration space. Bohm’s
+theory treats an N-body quantum system as an ensemble
+of these classical N-trajectories, interacting through an
+additional N-body potential VB . This Bohm potential is
+a functional of the density of N-trajectories in conﬁgu-
+ration space, Φ, and a function of the spatial position x;
+that is, VB = VB (x|Φ). Provided matching initial con-
+ditions, the Bohm ensemble of N-trajectories reproduces
+the dynamics of the probability density – as given by the
+Schr¨odinger equation – exactly [13] (see also Supplemen-
+tary Information for more details).
+In its exact form, Bohm’s formulation is as intractable
+as the N-body Schr¨odinger equation, requiring simula-
+tion of a huge number of N-body interacting classical
+systems. However, we can construct a fast computa-
+tional method solving Bohm’s theory by introducing a
+thermally averaged, linearized Bohm potential. The ex-
+act (but inaccessible) calculation for a pure quantum
+state with many particles – based on the theory above –
+would require us to propagate an array of N-trajectories
+through time, at each step recalculating their density and
+thereby VB (see Fig. 1a). Reliable calculations of den-
+sity in 3N-dimensional space would require a prohibitive
+number of N-trajectories, however, making this unfeasi-
+ble. Here, we propose an alternative: as opposed to ap-
+plying this theory to a pure quantum state, we consider
+propagating an array of thermally coupled N-trajectories
+in a similar manner, as a model of a system at ﬁnite tem-
+perature. Our core assumption is that the time evolution
+of a ﬁnite-temperature quantum system can be approx-
+imated by a similar procedure to that used for the pure
+state; we consider an array of N-trajectories, each cou-
+arXiv:1811.08161v1  [cond-mat.stat-mech]  20 Nov 2018
+2
+pled to a heat bath setting its temperature, evolving un-
+der a potential that is a functional of N-trajectory den-
+sity in conﬁguration space. This procedure can be seen
+as a trajectory-based analogue of the linearization of the
+Bohm potential over states in quantum hydrodynamics
+[16].
+For simplicity, we focus initially on systems in ther-
+mal equilibrium. We allow our thermal N-trajectories
+– together modeling the probability density of our ﬁnite-
+temperature system – to evolve in time under a linearized
+mean Bohm potential of the underlying pure states. In
+this linear approximation, we replace the mean Bohm po-
+tential experienced, expressible as a sum over functionals
+of individual states, with a functional of a sum over in-
+dividual states.
+In addition to moving focus from a pure state to a
+more practically important ﬁnite-temperature state, the
+key feature of our approximation is that it dramatically
+reduces the computational expense required to simulate
+the system (as compared to the exact pure state case).
+Crucially, now that we are considering ﬁnite-temperature
+N-trajectories, we need only track a single N-trajectory
+through time, rather than an impractical number of
+them. This follows from two observations:
+1. Properties of a classical system with correlation-
+dependent potentials can be determined self-consistently.
+For an arbitrary system of N well-localized particles,
+the N-particle correlation function can be written as
+g(x) = P (x)/P0(x), where P denotes the joint positional
+probability distribution of the particles, and P0 is the
+distribution for a non-interacting classical system with
+equal particle densities. Here, the variable x is the set
+of particle positions, x = {x1, x2,..., xN }. We may con-
+struct inter-particle potentials that are functionals of g:
+V (x) = V0(x) + Vg (x|g), where V0 denotes pair interac-
+tions and external forces, and Vg is a contribution that
+varies with g. The equilibrium properties of a system
+in this potential can be found self-consistently. Start-
+ing from an initial guess for V (x), we can calculate g(x),
+through a Monte Carlo simulation or a similar method
+[15]. This value of the N-particle correlation function g
+then gives rise to a new approximation for the potential.
+Iterating this procedure allows for both g and V to be
+found.
+2. Our linearized Bohmian system is equivalent to
+a classical system with correlation-dependent potentials.
+Consider a number of coupled thermal N-trajectories
+representing our linearized Bohmian system. Assuming
+that the system is in a temperature regime in which the
+particle motion is ergodic, we ﬁnd that each N-trajectory
+has the same time-integrated correlations; that is, each
+has the same g. In the limit of inﬁnite N-trajectories
+in our ensemble, it follows that the conﬁguration space
+density of N-trajectories Φ is exactly proportional to this
+common g. As a result, each N-trajectory moves in a
+common static potential (see Fig. 1b), and, as this static
+potential is a functional of conﬁguration space density,
+Φ, it is equivalently just a functional of g.
+FIG. 1. Schematic of the applied linearization approxima-
+tion. a) The time evolution of an N -trajectory in an exact
+Bohmian representation of a pure quantum state (upper), and
+the Bohm potential, VB , that it experiences (lower). VB is a
+functional of the density of N -trajectories in conﬁguration
+space, Φ. At each time step, all of the N -trajectories in the
+ensemble must be updated, Φ calculated, and the updated
+Bohm potential determined. b) The time evolution of an N -
+trajectory in our linearized Bohmian representation of a ther-
+mal state (upper), and the Bohm potential that it experiences
+(lower). We need only track a single N -trajectory: its cou-
+pling to a heat bath ensures its ergodicity, so that Φ becomes
+equal, in equilibrium, to its time-averaged density in conﬁg-
+uration space. As a result, the N -trajectory evolves with a
+time-independent Bohm potential, generated self-consistently
+by its own time-integrated density. c) The block panel sum-
+marizes our scheme to determine the Bohmian dynamics and
+gives the sources for the diﬀerent potentials needed as input.
+When combining the results above, our linearization
+approximation becomes a simple mapping:
+VB (x|Φ) ↦→Vg (x|g) = −λℏ2 2√g N∑ i=1 ∇2 i mi √g, (1)
+where mi is the mass of particle i and λ is a lineariza-
+tion factor that still needs to be determined. As g is
+common to all N-trajectories, our approximation scheme
+allows us to consider just a single N-body classical sys-
+tem (Fig. 1b). The required simulation is thus amenable
+to (computationally cheap) classical Molecular Dynam-
+ics [15]. The classical particle trajectories simulated then
+3
+approximate the statistics of the full quantum system.
+Before the scheme above can be implemented, we must
+overcome a ﬁnal fundamental hurdle: the full correlation
+function g appearing in Eq. (1) is too complicated to
+be modeled directly (similar to the full N-body wave-
+function). Therefore, we seek an approximate closure for
+this object in terms of lower-order correlations, which
+can be calculated accurately. For this goal, we employ
+the pair product approximation, whereby the N-body
+correlation is replaced by a product of pair correlations.
+Further, we generalize the dependence on λ to a set of
+λij to accommodate diﬀerent particle species in the pair
+interactions.
+We need an additional correction to our potentials to
+fulﬁl the spin statistics theorem, as the Schr¨odinger equa-
+tion – and thus Bohmian mechanics – does not incorpo-
+rate particle spin directly. In particular, this correction
+will generate a Fermi distribution for the electrons in
+thermal equilibrium. Similar to successful approaches ap-
+plied in quantum hydrodynamics and classical map meth-
+ods [16–18], we introduce an additional Pauli potential
+term. This term is constructed such that exchange ef-
+fects are reproduced exactly for a reference electron gas
+system. We also employ pseudo-potentials, commonly
+applied in modern DFT calculations, to represent core
+electrons bound in deep shells of the ions by an eﬀective
+ion potential seen by the valence electrons.
+Finally, it remains to set the linearization parameters
+λij to fully determine the system’s Hamiltonian. In this
+work, we take λij = 1 for the ion-ion and ion-electron
+terms. To determine the electron-electron parameter λee,
+we match static ion correlations – that is, pair distri-
+bution functions – obtained by DFT calculations. This
+matching can be carried out rigorously with a general-
+ized form of inverse Monte Carlo (see Supplement Infor-
+mation). In this way, we determine λee with only static
+information of the system. Subsequent dynamic simula-
+tions can then be carried out without any free parame-
+ters.
+We can now implement the Bohmian dynamics method
+with a Molecular Dynamics simulation inclusive of the
+potentials discussed above. Within the microcanonical
+ensemble, we could simply integrate the equation of mo-
+tion for the particles. However, we want to simulate sys-
+tems with a given temperature which requires the cou-
+pling of the system to a heat bath. Here, we employ
+a modiﬁed version of the Nos´e-Hoover thermostat. Its
+standard form is popular in classical Molecular Dynam-
+ics studies, achieving reliable thermodynamic properties
+while having minimal impact on the dynamics [19]. We
+use this standard version to control the ion temperature.
+The electrons, however, should relax to a Fermi distri-
+bution, which is not possible with this classical form.
+We have thus produced a modiﬁed version of the Nos´e-
+Hoover thermostat for the dynamic electrons. It cre-
+ates an equilibrium distribution equal to that of a non-
+interacting electron gas of the same density (see Supple-
+mentary Information for details and derivation). With
+this, we ensure the ions interact with an electron sub-
+system with a corrected energy distribution.
+To demonstrate the strength of our new method, we
+apply it to warm dense matter (WDM). With densities
+comparable to solids and temperatures of a few electron
+volts, WDM combines the need for quantum simulations
+of degenerate electrons with the description of a strongly
+interacting ion component. These requirements make
+WDM an ideal testbed for quantum simulations. Fur-
+ther, as the matter in the mantle and core of large planets
+is in a WDM state [20, 21], and experiments towards in-
+ertial conﬁnement fusion exhibit WDM states transiently
+on the path to ignition [22, 23], simulations of WDM are
+of crucial importance in modern applications.
+Key dynamic properties of the WDM state can be rep-
+resented by the dynamic structure factor (DSF) [24].
+This quantity also connects theory and experiment:
+probabilities for diﬀraction and inelastic scattering are
+directly proportional to the DSF [25–27], allowing test-
+ing of WDM models. Here, we focus on the ion-ion DSF
+that is deﬁned via
+S(k,ω) = 1 2πN ∫ exp(iωt) ⟨ρ(k,t)ρ(−k, 0)⟩dt, (2)
+where N is the total number of ions and ρ(k,t) is the spa-
+tial Fourier transform of the ion density. In the following,
+we assume the WDM system to be isotropic and spatially
+uniform. Accordingly, the structure factor depends only
+on the magnitude of the wavenumber, k = |k|. While the
+main contribution to S(k,ω) is due to direct Coulomb
+interactions between the ions, the modiﬁcations due to
+screening are strongly aﬀected by quantum behavior in
+the electron component.
+Recent work has shown that predictions from standard
+DFT simulations for the ion-ion DSF are problematic due
+to the use of the Born-Oppenheimer approximation [12].
+Employing a Langevin thermostat, it has been found that
+the dynamics of the electron-ion interaction may strongly
+change the mode structure – in particular, the strength
+of the diﬀusive mode. However, this approach requires a
+very simple, uniform frequency dependence for electron-
+ion collisions, which may not prove realistic in practice.
+It also contains an arbitrary parameter, the Langevin
+friction, and is of limited predictive power as a result.
+We demonstrate here that our new method of Bohmian
+dynamics, that retains the dynamics of the electron-ion
+interaction, can overcome the shortcomings of previous
+approaches without introducing free parameters. The
+speciﬁc case we consider is compressed liquid aluminum
+with a density of 5.2 gcm−3 and a temperature of 3.5 eV,
+which allows for direct comparison with previous results.
+Full details of the corresponding simulations and input
+parameters are given in the Supplementary Information.
+The validity and accuracy of our implementation of
+Bohmian dynamics is strongly supported by the excel-
+lent reproduction of static ion-ion correlations from DFT
+simulations. Fig. 2 illustrates the static ion-ion struc-
+ture factor obtained with the Bohmian trajectories tech-
+4
+1 2 3 4
+k  (a  )-1 B
+0.2
+0.6
+1.0
+1.4S(k)  (arb. units)
+DFT-MD
+Present Work
+(OFDFT)
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+1.4
+S(k)(a.u.)
+Present Work
+0.6
+1.0
+1.4
+2 3 4 1 2 3 4
+R=-0.013 R=0.006
+R=-0.005
+3.5 eV, 5.2 g cm
+5 eV, 2.7 g cm 1.5 eV, 2.7 g cm
+(KS-DFT) (KS-DFT)
+0.2 1
+-3
+-3 -3
+FIG. 2. Static ion-ion structure factors for aluminum. The
+large graph compares our results from Bohmian dynamics
+with data obtained by orbital free DFT [12] for a density
+of 5.2 gcm−3 and a temperature of 3.5 eV. The lower pan-
+els compare our results to data from full Kohn-Sham DFT
+simulations at solid density and two diﬀerent temperatures.
+The excellent agreement of the methods is also demonstrated
+by the very small diﬀerences in pressure as quantiﬁed by the
+parameter R: these values give the diﬀerence in ionic pres-
+sure between the methods normalized to the diﬀerence of the
+DFT pressures and the pressure of an ideal electron gas; that
+is R = (PBohm − PDF T )/(PDF T − P0).
+nique described above. The comparisons with orbital
+free DFT and the computationally more intensive Kohn-
+Sham DFT both yield agreement within the statistical
+error of the simulations. As discussed, this match was
+achieved by a single parameter ﬁt deﬁning λee. The
+diﬀerent simulation techniques predict almost the same
+thermodynamics as shown by the small pressure diﬀer-
+ence.
+Fig. 3a shows calculations of the fully frequency-
+dependent DSF. One can clearly notice the appearance
+of side peaks in the DSF that correspond to ion acoustic
+waves. Their dispersion for smaller wavenumbers, and
+the corresponding sound speed, are very sensitive to the
+interactions present in the system. Thus, they reﬂect the
+screening of ions by electrons as well as dynamic electron-
+ion collisions. For larger wavenumbers k, these modes
+cease to exist due to increased damping. The data also
+exhibit a diﬀusive mode around ω = 0 although it is not
+as prominent as predicted in Ref. [12].
+The dispersion relation of the ion acoustic modes is
+displayed in Fig. 3b, which also contains results from
+the Langevin approach. The latter approach requires ad
+hoc friction parameters which were chosen to cover the
+range between the classical and quantum Born limits (see
+Ref. [12]). The strength of the Bohmian approach lies in
+the fact that it does not require a free parameter, thereby
+allowing access to a self-consistent prediction of the sound
+speed. This comparison may also be used to assess the
+quality of the friction parameter applied in the Langevin
+approach. For the case considered, one ﬁnds that neither
+a)
+b)
+k  (a  )-1 B
+ω  (fs  )-1
+ω  (fs  )-1
+FIG. 3. Results for the dynamic ion structure for aluminum at
+3.5 eV and 5.2 gcm−3. The upper panel shows the frequency-
+resolved DSF from the Bohmian dynamics. The lower panel
+provides a comparison of the dispersion relation of the ion
+acoustic modes from our Bohmian approach with the data
+from the Langevin model of Ref. [12].
+the classical nor the weak coupling Born limit are appli-
+cable – a ﬁnding which is typical of the WDM regime.
+The upper results demonstrate the strength of the
+Bohmian approach in modeling quantum systems with
+strong interactions and nonlinear ion dynamics. For
+static and thermodynamic properties, we obtain results
+in very close agreement with DFT simulations. In ad-
+dition, while the standard implementation of DFT in-
+volves the Born-Oppenheimer approximation, our Bohm
+approach can treat electrons and ions non-adiabatically,
+retaining the full coupling of the electron and ion dy-
+namics. As a result, we can investigate the changes of
+the ion modes due to dynamic electron-ion correlations
+which are inaccessible to standard DFT. In contrast to
+a Langevin model, we have no free parameters and can
+thus predict the strength of the electron drag to the ion
+motion. Simulations based on time-dependent DFT [28]
+represent another way to avoid the Born-Oppenheimer
+approximation. However, this method is numerically ex-
+tremely expensive, drastically limiting particle numbers
+and simulations times; at present, this limitation pre-
+cludes results for the ion modes as presented here.
+The principal advantage of our approach is its rela-
+5
+tive numerical speed, which allows for the modeling of
+quantum systems with large numbers of particles. For
+comparison, the recent time-dependent DFT simulation
+of Ref. [11] models a system of 128 electrons for approxi-
+mately 0.001 attoseconds per CPU-core and second. The
+comparative Bohmian dynamics system models 8 times
+as many electrons for approximately 20 attoseconds per
+CPU-core and second. This vast diﬀerence in computa-
+tion time enables our method to access a new class of
+correlated quantum systems. Such calculations are rele-
+vant not just for WDM, but also address core problems
+in time-dependent chemical reactions, biological systems
+(e.g., protein folding), and radiation damage of materials
+[29–31].
+Acknowledgements
+This work has received support from AWE plc., the
+Engineering and Physical Sciences Research Council
+(grant numbers EP/M022331/1 and EP/N014472/1) and
+the Science and Technology Facilities Council of the
+United Kingdom. This material is partially based upon
+work supported by the U.S. Department of Energy, Of-
+ﬁce of Science, Oﬃce of Fusion Energy Science under
+Award Number DE-SC0019268. c©British Crown Copy-
+right 2018/AWE.
+Author contributions
+This project was conceived by G.G.. The linearization
+theory, approximation scheme and numerical implemen-
+tation were developed by B.L. with guidance from G.G.
+and D.O.G.. The paper was written by B.L., D.O.G. and
+G.G.. Supporting calculations and theory were provided
+by S.R., P.M. and T.G.W..
+Data availability
+All data that support the ﬁndings of this study are
+available from the authors upon request.
+Author declaration
+The authors declare no competing ﬁnancial interests.
+[1] Motta, M. et al. Towards the solution of the many-
+electron problem in real materials: equation of state
+of the hydrogen chain with state-of-the-art many-body
+methods. Phys. Rev. X 7, 031059 (2017).
+[2] Hohenberg, P. & Kohn, W. Inhomogeneous electron gas.
+Phys. Rev. 136, B864 (1964).
+[3] Kohn, W. & Sham, L. J. Self-consistent equations in-
+cluding exchange and correlation eﬀects. Physical Review
+140, A1133 (1965).
+[4] White, T. G., Richardson, S., Crowley, B. J. B., Pattison,
+L. K., Harris, J. W. O. & Gregori,G. Orbital-free density-
+functional theory simulations of the dynamic structure
+factor of warm dense aluminum. Phys. Rev. Lett. 111,
+175002 (2013).
+[5] Knudson, M.D., Desjarlais, M.P., Becker, A., Lempke,
+R.W., Cochrane, K.R., Savage, M.E., Bliss, D.E., Matts-
+son, T.R. & Redmer, R. Direct observation of an abrupt
+insulator-to-metal transition in dense liquid deuterium.
+Science 348, 1455 (2015).
+[6] Dharma-Wardana, M. W. C. Static and dynamic
+conductivity of warm dense matter within a density-
+functional approach: application to aluminum and gold.
+Phys. Rev. E 73, 036401 (2006).
+[7] Bauernschmitt, R. & Ahlrichs, R. Treatment of electronic
+excitations within the adiabatic approximation of time
+dependent density functional theory. Chem. Phys. Lett.
+256, 454 (1996).
+[8] Burke, K. Perspective on density functional theory.
+J. Chem. Phys. 136, 150901 (2012).
+[9] Ziegler, T. Approximate density functional theory as
+a practical tool in molecular energetics and dynamics.
+Chem. Rev. 91, 651 (1991).
+[10] Jones, R. O. Density functional theory: its origins, rise to
+prominence, and future. Rev. Mod. Phys. 87, 897 (2015).
+[11] Baczewski, A. D., Shulenburger, L., Desjarlais, M. P.,
+Hansen, S. B. & Magyar, R. J. X-ray Thomson scatter-
+ing in warm dense matter without the Chihara decom-
+position. Phys. Rev. Lett. 116, 115004 (2016).
+[12] Mabey, P., Richardson, S., White, T. G., Fletcher, L. B.,
+Glenzer, S. H. Hartley, N. J., Vorberger, J., Gericke,
+D. O. & Gregori, G. A strong diﬀusive ion mode in
+dense ionized matter predicted by Langevin dynamics.
+Nat. Comm. 8, 14125 (2017).
+[13] Bohm, D. A suggested interpretation of the quantum
+theory in terms of “hidden” variables. I. Phys. Rev. 85,
+166 (1952).
+[14] Bohm, D. A collective description of electron interac-
+tions: III. Coulomb interactions in a degenerate electron
+gas. Phys. Rev. 92, 609 (1953).
+[15] Allen, M. P. & Tildesley, D. J. Computer Simulation of
+Liquids. (Oxford University Press, 2017).
+[16] Manfredi, G. How to model quantum plasmas.
+arXiv:quant-ph/0505004 (2005).
+[17] Lado, F. Eﬀective potential description of the quantum
+ideal gases. J. Chem. Phys. 47, 5369 (1967).
+[18] Dharma-Wardana, M. W. C. The classical-map hyper-
+netted-chain (CHNC) method and associated novel
+density-functional techniques for warm dense matter.
+Int. J. Quantum Chem. 112, 53 (2012).
+[19] Basconi, J. E. & Shirts, M. R. Eﬀects of temperature
+control algorithms on transport properties and kinetics
+in molecular dynamics simulations. J. Chem. Theory and
+Computation 9, 2887 (2013).
+[20] Guillot, T. Interiors of giant planets inside and outside
+the solar system. Science 286, 72 (1999).
+6
+[21] Kerley, G. I. Equation of state and phase diagram of
+dense hydrogen. Phys. Earth and Planetary Interiors 6,
+78 (1972).
+[22] Glenzer, S. H. et al. Symmetric inertial conﬁnement fu-
+sion implosions at ultra-high laser energies. Science 327,
+1228 (2010).
+[23] Hu, S. X., Goncharov, V. N., Boehly, T. R., McCrory,
+R. L., Skupsky, S., Collins, L. A., Kress, J. D. & Militzer,
+B. Impact of ﬁrst-principles properties of deuterium-
+tritium on inertial conﬁnement fusion target designs.
+Phys. Plasmas 22, 056304 (2015).
+[24] Hansen, J.P. & McDonald, I. R. Theory of Simple Liq-
+uids. (Academic Press, 2013).
+[25] Garcia Saiz, E. et al. Probing warm dense lithium by
+inelastic X-ray scattering. Nat. Physics 4, 940 (2008).
+[26] Glenzer, S. H. & Redmer, R. X-ray Thomson scattering
+in high energy density plasmas. Rev. Mod. Phys. 81, 1625
+(2009).
+[27] Fletcher, L. B. et al. Ultrabright X-ray laser scattering
+for dynamic warm dense matter physics. Nat. Photonics
+9, 274 (2015).
+[28] Marques, M.A.L. & Gross, E.K.U. Time-dependent den-
+sity functional theory. Ann. Rev. Phys. Chem. 55, 427
+(2004).
+[29] Dill, K.A. & MacCallum, J.L. The Protein-Folding Prob-
+lem, 50 Years On. Science 338, 1042 (2012).
+[30] Poccia, N., Fratini, M., Ricci, A., Campi, G., Barba, L.,
+Vittorini-Orgeas, A., Bianconi, G., Aeppli, G. & Bian-
+coni, A. Evolution and control of oxygen order in a
+cuprate superconductor. Nat. Materials 10, 733 (2011).
+[31] Suga, M. et al. Light-induced structural changes and the
+site of O=O bond formation in PSII caught by XFEL.
+Nature 543, 131 (2017).
+Fast Non-Adiabatic Dynamics of Many-Body Quantum Systems:
+Supplementary Information
+B. Larder,1 D.O. Gericke,2 S. Richardson,1, 3 P. Mabey,4 T. G. White,5 and G. Gregori1, ∗
+1Department of Physics, University of Oxford, Parks Road, Oxford OX1 3PU, UK
+2Centre for Fusion, Space and Astrophysics, Department of Physics,
+University of Warwick, Coventry CV4 7AL, UK
+3AWE, Aldermaston, Reading, Berkshire RG7 4PR, UK
+4LULI – CNRS, Ecole Polytechnique, CEA, Universit´e Paris-Saclay, F-91128 Palaiseau Cedex, France
+5Department of Physics, University of Nevada, Reno, Nevada 89557, USA
+Bohm theory of quantum mechanics
+For a single particle, the Bohm formalism follows from
+writing the wavefunction ψ as a product of amplitude
+and phase information
+ψ(x,t) = R(x,t)eiφ(x,t)/ℏ, (1)
+where x is the position vector and t the time. Using this
+form for ψ, the Schr¨odinger equation yields
+∂R2
+∂t + ∇·
+(
+R2 ∇φ m ) , (2)
+∂φ
+∂t + Vext + VB + (∇φ)2 2m = 0 , (3)
+where Vext is the external potential, and we have intro-
+duced the Bohm potential VB, given by
+VB(x,t) = − ℏ2 2m ∇2R R . (4)
+Eq. (2) provides a description of probability continuity,
+while Eq. (3) is of the form of a Hamilton-Jacobi equa-
+tion, with the additional quantum potential given by (4).
+Bohm’s method exploits the form of these equations by
+treating the quantum system as an ensemble of classical
+systems.
+We can treat R2 as representing the density of a set of
+classical systems in conﬁguration space. By then allow-
+ing the classical systems to evolve in time according to
+the modiﬁed Hamilton Jacobi equation, Eq. (3), we can
+obtain the time evolution of R2, representing the time
+evolution of the probability density of the quantum sys-
+tem.
+Generalizing this idea to many-body systems, R2 rep-
+resents the probability density of classical N-body points
+in conﬁguration space. These phase space points within
+the ensemble evolve via
+dx
+dt ≡ v = ∇φ(x,t) m , (5)
+∗ Corresponding author: gianluca.gregori@physics.ox.ac.uk
+where x and v label the positions and velocities in
+conﬁguration-space, respectively. This relationship to
+the velocities allows for a quasi-classical description of
+trajectories, or a large ensemble of N-body points to be
+evolved concurrently. The statistical properties of the
+classical trajectories then reproduce the quantum me-
+chanical results.
+Correlation Closure
+We seek a closure approximation to the full correlation
+function g appearing in Eq. (1) in the main paper, in such
+a way that the Bohm potential can be constructed for the
+system. The simplest, non-trivial approximation of this
+kind is a direct product representation in terms of pair
+correlation functions
+g(x1, x2,..., xN) ≃
+∏
+j>i
+g(xi, xj) , (6)
+where the pair correlation g(xi, xj) is the full correlation
+function with all other coordinates integrated out
+g(xi, xj) =
+(∏
+k⁄=i,j
+∫
+dxk
+)
+g(x1, x2,..., xN)
+ΩN−2 , (7)
+. Here, Ω is a normalization volume.
+Combining Eqs. (1) of the main paper and Eq. (6) we
+arrive at an easily calculable expression for the Bohm
+potential
+VB(x|g) ≃− ℏ2 2 ∑ j>i λij(∇2 i mi + ∇2 j mj ) √ g(xi, xj) √ g(xi, xj) . (8)
+For computational eﬃciency, we have retained interac-
+tions up to pair terms only, and have generalized the de-
+pendence on λ to a set of λij to accommodate diﬀerent
+particle species.
+Fermi Statistical Corrections
+At the base level of the linearized Bohmian approach,
+we model the system within the Hartree approximation
+arXiv:1811.08161v1  [cond-mat.stat-mech]  20 Nov 2018
+2
+– eﬀects due to the electron exchange interaction are not
+accounted for. To rectify this, we introduce an additional
+potential term. By inverting the known pair correlations
+of the non-interacting electron gas using inverse Monte
+Carlo (IMC) [1], we ﬁnd pair potentials that reproduce
+the quantum correlations of the free electron gas exactly.
+Now we can introduce these pair potentials as additional
+contributions to the Hamiltonian.
+A similar procedure was pursued originally by Lado
+[2], and subsequently used in the classical-map method of
+Perrot and Dharma-wardana for numerous applications
+[3–5]. This technique has also proven to be successful in
+related semi-classical correlation studies [6–8] and can be
+seen as analogous to correcting for the Pauli pressure in
+quantum hydrodynamics [9].
+By insisting that the total potential is equal to the IMC
+result VIMC, when applied to a non-interacting electron
+gas, we arrive at an expression for the additional Pauli
+potential
+VP (x) = −VB(x|g0) +
+∑
+i,j
+VIMC(xi, xj|g0) . (9)
+Here, g0 is the ideal electron gas pair correlation, and
+VB(x|g0) is the Bohm potential evaluated at g0. The full
+system potential V is now given by
+V = Vext + Vint + VB + VP, (10)
+where Vext is an external potential (which is set to zero
+throughout our calculations), Vint is the contribution
+from direct pair interactions of the simulated particles
+(e.g., the Coulomb potential), VB is the Bohm potential,
+and VP is the Pauli potential of Eq. (9).
+Pseudopotentials
+In the description above, all particles are treated on
+equal footing. However, the core electrons of the ion
+species require an explicitly separate treatment from the
+(eﬀectively free) valence electrons. The pseudopoten-
+tial approximation, commonly used in implementations
+of DFT, provides a simple alternative to modeling the
+core electrons directly. Core electrons are removed from
+the system to be simulated and ion-electron potentials
+are constructed in a way that valence electrons form the
+correct density proﬁle in a reference calculation. For our
+purposes, we use a reference single ion DFT calculation
+to determine an electron density proﬁle and construct the
+pseudopotential.
+We use a variant of the Troullier-Martins approach
+also used for DFT pseudopotentials [10]. We ﬁrst
+perform scalar-relativistic electron density calculations
+within DFT for an isolated ion with both ncore and
+ncore + 1 electrons. The diﬀerence of these densities
+is used as an input valence electron density. We then
+construct the pseudopotential by requiring the following
+properties:
+1. The radially integrated electron density up to
+a cutoﬀ, rc, is the same for both the full ion
+system and pseudosystem. When solving for
+the two-body electron-ion pseudosystem via the
+Schr¨odinger equation, we must have the same total
+electron density within rc as we found with the full
+DFT calculation.
+2. The pseudopotential for r > rc is equal to the
+(screened) Coulomb potential
+3. The pseudopotential is smooth and continuous at
+rc (Ref. [10] discusses the speciﬁcs of the smoothing
+requirement)
+Due to the direct connection to the approach used in
+standard DFT implementations, it should be possible to
+re-purpose existing pseudopotential generation codes for
+the method explained here. This should prove useful
+for materials with complex bound state structures where
+more sophisticated pseudopotential construction schemes
+have been shown to provide greater accuracy.
+Accompanying the application of pseudopotentials is,
+however, the sacriﬁce of correctly treating bound-free
+electron transitions. As the number of valence electrons
+must be known a priori, as in implementations of orbital
+free DFT (OFDFT), we must restrict our method here
+to cases where these numbers are known and reasonably
+well-deﬁned.
+Generalized IMC Parameter Search
+We now set out how the search for the optimal value
+of λ, the parameter in the linear Bohm potential, can be
+performed numerically. Due to the low computational
+demands associated with calculating g for a given λ, we
+note that a brute force search should be adequate in most
+cases. However, a more robust approach, that is also
+applicable to potential forms with arbitrary numbers of
+free parameters, is possible through a generalization of
+IMC. We begin along the original lines of IMC by writing
+the positional Hamiltonian of the system as a sum over
+pair energies:
+H =
+∑
+α
+SαKα. (11)
+Here, Kα represents the potential between two bodies at
+a particular distance with discrete distance bins labelled
+by α, and Sα is the number of pairs of bodies separated
+by that distance in the system, i.e., the number of pairs
+in the αth bin. Our goal is to obtain a set of updates to
+a set of parameters deﬁning the potential, ∆λi, that we
+can eﬀectively adjust the mean bin counts to match our
+desired pair correlations.
+In our case, unlike the original formulation of IMC, the
+potential Kα are functionals of the thermally averaged
+correlations of the system, and are also functions of the
+3
+chosen λ values, via Kα = Kα({⟨Sα⟩},{λi}). Here the
+thermal expectation ⟨X⟩ of an arbitrary function of the
+system coordinates X(q) is deﬁned by
+⟨X⟩ = 1 Z ∫ X(q) exp(−βH)dq, (12)
+where Z is the partition function, β = 1/kBT , and q is
+the set of all positional coordinates of the system. That
+is to say, the potentials of the system depend on both the
+set of λi linearization parameters, and also the thermally
+averaged set of pair correlations between bodies (as per
+Eq. 4).
+Applying Eq. (12) to Sα and diﬀerentiating with re-
+spect to λi, we obtain
+∂⟨Sα⟩
+∂λi
+= −β
+∑
+γ
+Miγ(⟨SαSγ⟩−⟨Sα⟩⟨Sγ⟩) , (13)
+where the matrix Miγ is given by
+Miγ = ∂Kγ ∂λi + ∑ δ ∂Kγ ∂⟨Sδ⟩ ∂⟨Sδ⟩ ∂λi . (14)
+Combining Eqs. (13) and (14), we ﬁnd a separate set of
+linear equations for each λi
+Miγ = ∂Kγ ∂λi −β ∑ ϵ Miϵ ∑ δ ∂Kγ ∂⟨Sδ⟩ (⟨SδSϵ⟩−⟨Sδ⟩⟨Sϵ⟩) .
+(15)
+Using these relationships, we can now perform a directed
+search for the optimal λi values. To leading order, we can
+write an equation for changes in ⟨Sα⟩ in terms of changes
+in λi
+∆ ⟨Sα⟩ =
+∑
+i
+∂⟨Sα⟩
+∂λi
+∆λi. (16)
+If we perform a calculation of g with a given set of λi
+values, we can simultaneously calculate values of ⟨Sα⟩
+and ⟨SαSγ⟩ numerically. We can then solve the linear
+equations (15) and, in turn, have an overdetermined set
+of equations (Eq. 16) for the required changes in the λi
+parameters to match the desired pair correlations. The
+optimal changes in λi can then be determined by least-
+squares inversion of this equation. Deﬁning the matrix
+of values Aαi = ∂⟨Sα⟩/∂λi, the formal solution is
+∆λ =
+(
+ATA )−1 AT ∆ ⟨S⟩ . (17)
+This can be determined directly, or implicitly through
+QR factorization [11] for computational eﬃciency. This
+update procedure can then be applied iteratively to arrive
+at the optimal parameters λi.
+Modiﬁed Thermostats
+Most modern DFT-MD simulations rely on either the
+Nos´e-Hoover or Langevin thermostat to establish an ion
+dynamics at a given temperature [12–14]. In the case
+of the Nos´e-Hoover thermostat, an additional dynamic
+variable, coupled linearly to particle momenta through a
+friction term, is introduced to the equations of motion
+[15]. The parameters for the thermostat can be chosen
+to ensure a balance between temperature stability and
+the equilibration time, but in general the dynamics are
+parameter-insensitive.
+The Langevin thermostat, on the other hand, adds
+both a frictional term and a stochastic noise term to
+the equations of motion [16]. Again, this ensures the
+canonical distribution is sampled. The magnitude of the
+friction and noise are controlled by a free parameter, the
+Langevin friction σ, which must be chosen to be suﬃ-
+ciently small to minimize spurious eﬀects on the particle
+dynamics, while remaining large enough that the correct
+distribution is sampled in a reasonable time-frame. An
+advantage of this approach is that σ can be scaled up
+to a larger value to attempt to mimic electron-ion colli-
+sions, while still maintaining the canonical distribution
+[13]. In principle, the Born-Oppenheimer approximation
+can then be employed while still attempting to include
+the eﬀects of the electron dynamics. However, the accu-
+rate setting of σ for this purpose is a diﬃcult task without
+an obvious solution (Ref. [13] suggests some possible ap-
+proaches, although the most appropriate choice is still
+unknown). Furthermore, this technique implicitly ne-
+glects all frequency dependence of the coupling between
+the electron and ion dynamics as the Langevin coupling
+is being approximated as white noise.
+As our method does not rely on the Born-Oppenheimer
+approximation, we can employ the parameter-insensitive
+Nos´e-Hoover thermostat for the ions. This represents the
+key advantage of our approach: the electron dynamics is
+modeled directly. Therefore, the ion thermostat – and
+accordingly the ion dynamics we wish to calculate – does
+not rely on the unknown free parameter σ to mimic the
+dynamic electrons.
+In dealing directly with dynamic electron trajectories,
+in contrast to Born-Oppenheimer DFT-MD, we must de-
+velop an appropriate thermostat for the electrons as well.
+In the degenerate and semi-degenerate cases, the veloc-
+ity distribution of electrons is, however, known to be far
+from the Boltzmann distribution. While a standard ther-
+mostat allows us to move past the Born-Oppenheimer
+approximation and include dynamic electrons, it cannot
+capture the eﬀect of Fermi-statistics on the electron mo-
+tion. To more accurately capture the eﬀect of the electron
+dynamics on the ions, we desire a thermostat that ensures
+static correlations are maintained, while enforcing a non-
+Boltzmann, that is Fermi, distribution of velocities.
+We highlight here modiﬁcations of standard Langevin
+and Nos´e-Hoover thermostats to achieve this aim.
+4
+Langevin-Style Thermostat
+The equations of motion of a particle in a stochastic
+force ﬁeld can be written quite generally as:
+dX = µdt + σ·dW, (18)
+where
+X = (X1,X2,X3,V1,V2,V3)T , (19)
+µ = (V1,V2,V3,µ1(X),µ2(X),µ3(X))T. (20)
+Here, µi is the ith component of the deterministic part
+of the particle’s acceleration. X is a vector contain-
+ing the particle’s position (X1,X2,X3)T and velocity
+(V1,V2,V3)T , σ represents the stochastic collision fre-
+quency, and W is a multidimensional Wiener process
+[17]. We take the driving noise to be uniform and
+isotropic in velocity space. Hence,
+σ =
+
+
+0 0 0
+0 0 0
+0 0 0
+σ 0 0
+0 σ 0
+0 0 σ
+
+ . (21)
+Deﬁning
+V = (V1,V2,V3)T , (22)
+R = (X1,X2,X3)T, (23)
+η = (µ1(X),µ2(X),µ3(X))T , (24)
+we can then write, for this system, a Fokker-Planck equa-
+tion for the equilibrium particle’s probability density, p,
+in conﬁguration space at long times [17]. We have
+∂
+∂X · (µp) + σ2 2 ( ∂ ∂V )2 p = 0 , (25)
+which reduces to
+−V · ∂p ∂R− ∂ ∂V · (ηp) + σ2 2 ( ∂ ∂V )2 p = 0 . (26)
+We approximate the probability density distribution of
+the particles as decoupled in momentum and position
+space, via
+p≡pL = A 1 1 + eβ(mV 2 /2−µc ) ·e−βU (R), (27)
+where U is the potential energy, A is a normalization
+constant, and µc is the chemical potential. By inserting
+p from eq. (27) into eq. (26) we can solve for η; the
+equations of motion in eq. (18) can then be written as
+dR = Vdt (28)
+0.0 0.5 1.0 1.5
+E(Ha)
+0.00
+0.25
+0.50
+0.75
+1.00
+ρ(E)(a.u.)
+Thermostat Driven
+Fermi Distribution
+Boltzmann Distribution
+FIG. 1. Reproduction of a Fermi kinetic energy distribution
+using our modiﬁed thermostat. The system considered was
+comprised of particles at the same density/temperature as
+valence electrons in twice-compressed-Al at 3.5 eV. A simple
+exponential pair potential V = V0 exp(−κr) with V0 = 1 Ha
+and κ = 1 a−1 B was employed. Distributions are normalized
+to have maxima of one.
+dV = F m(1 + eβE) [ log(1 + eβE) −βE ] dt
+− σ2
+2 mβ
+( eβE
+1 + eβE
+)
+Vdt + σ·dW , (29)
+where m is the particle’s mass, E = mV 2/2 −µc and
+F = −∂U/∂R. The boundary conditions were set to
+ensure that the standard Langevin equation is recovered
+at high energy. These represent the modiﬁed equations
+of motion, solvable with standard methods, which have
+the desired equilibrium distribution function.
+Nos´e-Hoover-Style Thermostat
+By analogy with the Langevin case, we begin with the
+equations for the dynamics
+˙R = V , (30)
+˙V = F m(1 + eβE) [ log(1 + eβE) −βE ]
+−α 2 mβ ( eβE 1 + eβE ) V , (31)
+where α is a new dynamic variable coupling the system to
+the heat bath. In equilibrium, our deterministic system
+must now satisfy the generalized Liouville equation [18]
+∂pNH
+∂R · ˙R + ∂pNH ∂V · ˙V + ∂pNH ∂α ˙α
++ pNH
+( ∂
+∂R· ˙R + ∂ ∂V · ˙V + ∂ ˙α ∂α ) = 0 , (32)
+where the probability distribution pNH is given by
+pNH = pL exp(−βα2/2mα) – in which we force α to
+5
+have a Gaussian distribution, in analogy with the stan-
+dard Nos´e-Hoover scheme – and mα is a thermostat mass.
+Again, asserting that we must recover the standard Nos´e-
+Hoover thermostat in the classical limit, we can solve this
+equation for ˙α. We obtain
+˙α
+mα
+= −m 2 ( eβE 1 + eβE )[ βmV 2 (1 −eβE 1 + eβE ) + 3 ] , (33)
+which, in combination with Eqs. (30) and (31), forms
+a closed dynamical system with the desired equilibrium
+distribution. For multiple particles, ˙α is just a sum over
+terms of this form for each particle. Fig. 1 demonstrates
+the recovery of the desired momentum distribution for a
+sample system.
+Simulation Parameters
+The linearization factors and Bohm potentials were
+constructed according to the theory described in the main
+paper. The information about static correlations needed
+as input, speciﬁcally the radial distribution function of
+the ionic system, was produced with OFDFT calculation
+running the using VASP package [19–22] for short times.
+For this purpose, we used plane wave and augmentation
+energies of 250 eV and 500 eV, respectively, the 3e Al
+pseudopotential provided with VASP, and a simulation
+box containing 256 atoms. A total of 2680 electron bands
+were included, such that the occupations of the highest
+energy bands were less than 10−6. This simulation was
+run for 5000 time steps of 1 fs.
+Electron density proﬁles required to produce pseudo-
+potentials were calculated using the GPAW DFT package
+[23–25] with the PBE functional [26]. The MD simulation
+step was carried out with a standard MD code, inclusive
+of our novel thermostat. As usual, periodic boundary
+conditions were employed. The simulation box contained
+256 aluminum ions and the simulations were run with
+a time step of 0.1 a.u. All properties were extracted by
+averaging over multiple simulation runs each having 107
+time steps.
+[1] A.P. Lyubartsev and A. Laaksonen. Calculation of eﬀec-
+tive interaction potentials from radial distribution func-
+tions: A reverse Monte Carlo approach, Phys. Rev. E 52,
+3730 (1995).
+[2] F. Lado. Eﬀective Potential Description of the Quantum
+Ideal Gases. J. Chem. Phys. 47, 5369 (1967).
+[3] M.W.C. Dharma-Wardana and F. Perrot. Simple Clas-
+sical Mapping of the Spin-Polarized Quantum Electron
+Gas: Distribution Functions and Local-Field Correc-
+tions, Phys. Rev. Lett. 84, 959 (2000).
+[4] M.W.C. Dharma-Wardana and M.S. Murillo. Pair-
+distribution functions of two-temperature two-mass sys-
+tems: Comparison of molecular dynamics, classical-map
+hypernetted chain, quantum Monte Carlo, and Kohn-
+Sham calculations for dense hydrogen. Phys. Rev. E 77,
+026401 (2008).
+[5] M. W. C. Dharma-Wardana. The classical-map hyper-
+netted-chain (CHNC) method and associated novel
+density-functional techniques for warm dense matter. Int.
+J. Quantum Chem. 112, 53 (2012).
+[6] J. Dufty and S. Dutta. Classical representation of a quan-
+tum system at equilibrium: Theory. Phys. Rev. E 87,
+032101 (2013).
+[7] S. Dutta and J. Dufty. Classical representation of a quan-
+tum system at equilibrium: Applications. Phys. Rev. E
+87, 032102 (2013).
+[8] S. Dutta and J. Dufty. Uniform electron gas at warm,
+dense matter conditions. Europhys. Lett. 102 67005,
+(2013).
+[9] G. Manfredi. How to model quantum plasmas. eprint
+arXiv:quant-ph/0505004 (2005).
+[10] N. Troullier and J.L. Martins. Eﬃcient pseudopotentials
+for plane-wave calculations. II. Operators for fast itera-
+tive diagonalization. Phys. Rev. B 43, 8861 (1991).
+[11] G.H. Golub and C. F. Van Loan. Matrix Computation
+(Johns Hopkins University Press, 1996).
+[12] T.G. White, S. Richardson, B.J.B. Crowley, L. K. Patti-
+son, J. W O. Harris, and G. Gregori. Orbital-free density-
+functional theory simulations of the dynamic structure
+factor of warm dense aluminum. Phys. Rev. Lett. 111,
+175002 (2013).
+[13] P. Mabey, S. Richardson, T.G. White, L. B. Fletcher,
+S.H. Glenzer, N. J. Hartley, J. Vorberger, D.O. Gericke,
+and G. Gregori. A strong diﬀusive ion mode in dense
+ionized matter predicted by Langevin dynamics. Nat.
+Comm. 8 14125, (2017).
+[14] B.B.L. Witte, M. Shihab, S.H. Glenzer, and R. Redmer.
+Ab initio simulations of the dynamic ion structure factor
+of warm dense lithium. Phys. Rev. B 95, 144105 (2017).
+[15] S. Nos´e. A molecular dynamics method for simulations
+in the canonical ensemble. Mol. Phys. 52, 255 (1984).
+[16] J.R. Binggeli, N. Chelikowsky. Langevin molecular dy-
+namics with quantum forces: Application to silicon clus-
+ters. Phys. Rev. B 50, 764 (1994).
+[17] G.A. Pavliotis. Stochastic Processes and Applications.
+(Springer, 2014).
+[18] G.J. Martyna and M.L. Klein. Nose-Hoover chains:the
+canonical ensemble via continuous dynamics. Phys. Rev.
+Lett. 97, 2643 (1992).
+[19] G. Kresse and J. Hafner. Ab initio molecular dynamics
+for liquid metals. Phys. Rev. B 47, 558 (1993).
+[20] G. Kresse and J. Hafner. Ab initio molecular-dynamics
+simulation of the liquid-metalamorphous-semiconductor
+transition in germanium. Phys. Rev. B 49, 14251 (1994).
+[21] G. Kresse and J. Furthm¨uller. Eﬃcient iterative schemes
+for ab initio total-energy calculations using a plane-wave
+basis set. Phys. Rev. B 54, 11169 (1996).
+[22] G. Kresse and J. Furthm¨uller. Eﬃciency of ab-initio total
+energy calculations for metals and semiconductors using
+a plane-wave basis set. Comp. Mat. Science 6, 15 (1996).
+[23] J. Enkovaara, C. Rostgaard, J. J. Mortensen, J. Chen,
+M. Du/suppresslak, L. Ferrighi, J. Gavnholt, C. Glinsvad,
+V. Haikola, H. A. Hansen, H.H. Kristoﬀersen,
+M. Kuisma, A. H. Larsen, L. Lehtovaara, M. Ljung-
+6
+berg, O. Lopez-Acevedo, P. G. Moses, J. Ojanen,
+T. Olsen, V. Petzold, N. A. Romero, J. Stausholm-
+Møller, M. Strange, G.A. Tritsaris, M. Vanin, M. Walter,
+B. Hammer, H. H¨akkinen, G. K.H. Madsen, R. M. Niem-
+inen, J. K. Nørskov, M. Puska, T. T. Rantala, J. Schiøtz,
+K. S. Thygesen, and K.W. Jacobsen. Electronic structure
+calculations with GPAW: A real-space implementation of
+the projector augmented-wave method. J. Phys.: Con-
+densed Matter 22, 253202 (2010).
+[24] J. J. Mortensen, L. B. Hansen, and K. W. Jacobsen. Real-
+space grid implementation of the projector augmented
+wave method. Phys. Rev. B 71, 035109 (2005).
+[25] A.H. Larsen, J.J. Mortensen, J. Blomqvist, and K.W.
+Jacobsen. The atomic simulation environment–a Python
+library for working with atoms. J. Phys.: Condensed
+Matter 29, 273002 (2017).
+[26] J.P. Perdew, K. Burke, and M. Ernzerhof. Generalized
+Gradient Approximation Made Simple. Phys. Rev. Lett.
+77, 3865 (1996).

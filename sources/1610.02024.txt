@@ -1,0 +1,455 @@
+ Competing Spin Liquid Phases in the S= 12 Heisenberg Model on the Kagome Lattice
+
+                              Shenghan  Jiang,1  Panjin  Kim,2  Jung  Hoon  Han,2  and  Ying  Ran1
+                                 1Department  of  Physics,  Boston  College,  Chestnut  Hill,  MA  02467
+                              2Department  of  Physics,  Sungkyunkwan  University,  Suwon  16419,  Korea
+                                                          (Dated:  October 25, 2021)
+                  The properties of ground state of spin- 12  kagome antiferromagnetic Heisenberg (KAFH) model
+               have attracted considerable interest in the past few decades, and recent numerical simulations re-
+               ported a spin liquid phase.  The nature of the spin liquid phase remains unclear.  For instance, the
+               interplay  between  symmetries  and Z2  topological  order  leads  to  diﬀerent  types  of Z2  spin  liquid
+               phases.  In this paper,  we develop a numerical simulation method based on symmetric projected
+               entangled-pair states (PEPS), which is generally applicable to strongly correlated model systems
+               in two spatial dimensions.  We then apply this method to study the nature of the ground state of
+               the KAFH model.  Our results are consistent with that the ground state is a U(1) Dirac spin liquid
+               rather than a Z2 spin liquid.
+
+
+  Introduction - Quantum spin liquids (QSL) can be de-                      most variational Monte Carlo simulations.  On the other
+ﬁned  as  zero-temperature  quantum  phases  of  spin  sys-                 hand, in order to perform an unbiased simulation and to
+tems in the absence of symmetry breaking.  In the pres-                     obtain accurate energetics, one hopes that the choice of
+ence  of  translational  symmetry,  and  if  there  are  odd                the  variational  wavefunctions  is  as  general  as  possible.
+number of half-integer spins per unit cell, the Hastings-                   For instance,  DMRG simulations are based on the ma-
+Oshikawa-Lieb-Schultz-Mattis theorem1–3 indicates that                      trix product states (MPS)27,28 — a quite general class of
+a QSL is necessarily a nontrivial quantum phase beyond                      variational wavefunctions.
+the Landau’s paradigm.  It has been pointed out that ge-                       The   problem   is   that   the   two   desired   features   of
+ometric frustration,  strong quantum ﬂuctuation and/or                      the  variational  wavefunctions  usually  do  not  come  to-
+strong  spin-orbit  coupling  may  be  helpful  to  realize  a              gether.  For example, diﬀerent candidate Z2 QSLs in the
+QSL in realistic spin systems4,5.                                           KAFH model are characterized by the diﬀerent symme-
+  The  nearest  neighbour  (NN)  spin- 12  kagome  antifer-                 try fractionalization patterns on the anyon quasiparticle
+romagnetic  Heisenberg  (KAFH)  model  is  a  spin  model                   excitations29–32.   It  is  highly  nontrivial  to  extract  such
+with  a  strong  geometric  frustration.   Despite  the  sim-               analytical  understandings  from  a  MPS33,  although  the
+ple  form  of  the  model  Hamiltonian,  the  nature  of  the               DMRG simulations based on MPS provide very good en-
+ground state of this model has been a long-standing puz-                    ergetics.  At the same time, the variational Monte Carlo
+zle  and  attracted  considerable  interest  in  the  past  few             simulations based on the U(1) Dirac spin liquid state16,
+decades6–19.  In particular, recently, a series of numerical                although having very clear analytical understanding, may
+simulations ﬁnd this ground state to be a QSL. However,                     be questioned about their generality.
+the nature of the QSL is still under debate.  While nu-                        It would be very interesting to develop new variational
+merical simulations based on density matrix renormaliza-                    simulation schemes, hopefully capturing both desired fea-
+tion group (DMRG) techniques20,21 report evidences of a                     tures.  This is indeed one of the motivations of an earlier
+gapped Z2  QSL13–15,  state-of-the-art variational Monte                    piece of work by us, where we particularly pay attention
+Carlo  simulations  ﬁnd  the  ground  state  to  be  a  gap-                to symmetric tensor-network wavefunctions25,34.  In two
+less  U(1)  Dirac  spin  liquid16.   In  addition,  it  is  known           spatial dimensions, we are focusing on the symmetric pro-
+that  there  are  many  diﬀerent  candidate Z2  QSLs  that                  jected entangled pair states (PEPS)35–37, which are natu-
+may  be  realized  in  this  model22–26  due  to  the  inter-               ral generalizations of MPS. It turns out that one can sys-
+play between the symmetry and theZ2 topological order                       tematically classify general PEPS wavefunctions accord-
+—  a  phenomenon  coined  symmetry  enriched  topologi-                     ing to symmetry.  Consequently one can obtain a ﬁnite
+cal(SET) phases.  Consequently it is still unclear which                    number of classes of symmetric PEPS wavefunctions, and
+one of these candidate Z2  QSLs may be realized in this                     perform a variational simulation within each class sepa-
+model.                                                                      rately.  On the one hand, the analytical understanding of
+  The diﬃculty of the problem, to a large extent, is due                    each class of symmetric PEPS wavefunction is available,
+to the lack of suitable theoretical/numerical techniques.                   which is related to, but not limited to, the symmetry frac-
+In order to simulate even moderate system sizes of frus-                    tionalization phenomenon.  On the other hand, because
+trated quantum spin systems like the KAFH model, one                        the classiﬁcation of symmetric PEPS is quite general, af-
+has to work with certain kinds of variational wavefunc-                     ter variationally simulating diﬀerent classes of symmetric
+tions.    The  choice  of  variational  wavefunctions  often                PEPS, one is expected to have rather good energetics and
+brings up the following dilemma:  On the one hand, one                      nearly unbiased understanding of the quantum phase di-
+would like to work with wavefunctions in speciﬁc univer-                    agram.
+sality classes so that the analytical understanding of the                     In  this  work,  we  further  develop  the  numerical  sim-
+simulation  is  available.   This  is  the  philosophy  behind              ulation  scheme  based  on  symmetric  PEPS,  and  apply
+                                                                                                                                                  2
+
+                                                                            physical spin- 12, and four virtual legs, while a bond ten-
+                                                                            sor is formed by two virtual legs.  Every leg is associated
+                                                                            with a speciﬁc local Hilbert space, and a tensor can be
+                                                                            viewed  as  a  quantum  state  in  the  Hilbert  space  of  the
+                                                                            tensor product of all its leg Hilbert spaces.  The physi-
+                                                                            cal wavefunction is obtained by contracting all connected
+                                                                            virtual legs of site tensors and bond tensors.
+                                                                               The classiﬁcation of symmetric spin liquid phases on
+                                                                            the  kagome  PEPS  was  obtained  in  Ref.25.    Here,  we
+                                                                            brieﬂy  review  the  procedure  and  the  result.   The  sym-
+                                                                            metry group of the spin- 12  kagome system can be gener-
+                                                                            ated  by  translation  symmetries T1(2),  six-fold  rotations
+                                                                            about the center of the hexagon C6, mirror reﬂection σ
+                                                                            along the dashed line in Fig.1(a), time-reversal symme-
+FIG. 1.  (Color online) Schematic ﬁgures of the graphical rep-              tryT , and spin rotation symmetry Uθ⃗n.  A global sym-
+resentation  of  (a)  the  tensor  network  state  on  the  kagome          metry transformation g  induces a gauge transformation
+lattice  (b) u, v  and w  comprised  of  four  virtual  legs  and  a        Wg(x,y,s,i) on all internal legs of tensors.  Here (x,y,s)
+physical leg describing Hilbert spaces of four virtual spins and            denotes the site position andi labels the leg, as shown in
+a physical one respectively and bond tensor (blue rectangle)                Fig.1(b).  Diﬀerent  spin liquid phases are  characterized
+connecting neighboring virtual spins                                        by gauge inequivalent symmetry transform rules Wg  on
+                                                                            internal legs of the tensor network.
+                                                                               In  our  case,  physical  legs  are  spin- 12’s,  while  internal
+it  attempting  to  determine  the  nature  of  ground  state               legs support virtual spin representations.  We can label
+of  the  KAFH  model.   The  classiﬁcation  of  symmetric                   a virtual Hilbert space as V =⨁Mk=1(Dk⊗ VSk), where
+PEPS25,34 allows us to construct classes of generic PEPS                    VSk  supports  spin ⃗Sk  and M  denotes  number  of  spin
+wavefunctions for diﬀerent Z2 QSLs.  We particularly fo-                    species,  while  Dk  is  the  ﬂavor  space.    The  dimension
+cus on symmetric PEPS wavefunctions with bond dimen-                        of V  is D  = ∑Mk=1nk(2Sk + 1).   As  shown  in  Ref.25,
+sion D  =  6  and D  =  7,  and  study  the  four Z2  QSLs                  the global 2π spin rotation induces a special pure gauge
+that  can  be  realized  by  these  bond  dimensions.   These               transformation{J}, which leaves every single tensor in-
+four classes of symmetric PEPS correspond to Sachdev’s                      variant  up  to  some  phase  factor.   For  instance,  when
+Q1  = Q2  state, Q1  =−Q2  state  and  two  other π-ﬂux                     V  =  0⊕  12, J  =  diag [1,−1,−1]  on  every  internal  leg.
+states. We perform variational simulations for the KAFH                     {J} together with the identity action form a Z2  invari-
+model for each class separately, and obtain four optimal                    ant gauge group (IGG), which is related to the Z2  toric
+energy densities.  If the ground state is one of the four                   code topological order.
+Z2 QSLs, these optimal energy densities are expected to                        TheZ2 IGG will enter tensor equations for symmetries
+be signiﬁcantly diﬀerent, and the ground state is the Z2                    and enrich the classiﬁcation.  Brieﬂy speaking,Wg, which
+QSL with the lowest energy density.                                         is  the  symmetry  action  on  internal  legs,  satisﬁes  group
+  However, surprisingly, we ﬁnd that the optimal energy                     multiplication rules up to an IGG element (either trivial
+densities for bothQ1 =Q2 state andQ1 =−Q2 state are                         or  nontrivial)  as  well  as  a  phase  factor.   Given  the Z2
+nearly degenerate and comparable with the previously re-                    IGG and global symmetries of the model, one obtains 32
+ported ground energy density of this model, while the two                   inequivalent classes,  which are characterized by ﬁve Z2
+π-ﬂux states have energy densities signiﬁcantly higher. In                  indices: η12,ηC6,ησ  and χσ,χT .  Here η’s label Z2  IGG
+fact, the most natural explanation for such a nearly de-                    elements, which characterize symmetry fractionalizations
+generate energy density between the Q1 =Q2 state and                        of spinone-particles, whileχ’s are phase factor±1, which
+Q1 =−Q2 state, without resorting to ﬁne-tuning, is that                     are related to “weak SPT” indices.  For example, η12 =
+the ground state is actually a U(1) Dirac QSL. This is                      I/J  corresponds  to  zero-ﬂux/π-ﬂux  spin  liquids  in  the
+because  both  the Q1  = Q2  state  and Q1  =−Q2  state                     Schwinger boson language.
+can be viewed as descendent states from the same parent                        As listed in Appendix A, for all classes, we solve the
+U(1) Dirac QSL, and therefore can both be used to ap-                       symmetry  transformation  rules Wg  for  arbitrary D  by
+proximate  the  parent  state.   Consequently  although  we                 ﬁxing gauge.  The fact that tensors are invariant under
+use Z2  QSLs  as  trial  wavefunctions,  our  results  can  be              symmetry actions on both physical legs and internal legs
+viewed as a supporting evidence of the U(1) Dirac QSL.                      imposes constraints on the Hilbert space of local tensors.
+  Spin- 12   symmetric  PEPS  on  kagome  lattice   -  The                  Tensors of diﬀerent classes live in diﬀerent constraint sub-
+kagome PEPS and various notations for sites and bonds                       Hilbert spaces.  Here, we focus on two cases: D = 6 with
+are shown in Fig.  1(a).  To construct a spin- 12  kagome                   virtual  spins  0⊕  12⊕ 1  and D  =  7  with  virtual  spins
+PEPS, we associated every site/bond of the kagome lat-                      0⊕ 0⊕  12⊕ 1.   Only  4  of  the  32  classes  can  be  real-
+tice with a site/bond tensor.  As shown in Fig.  1(b), a                    ized in these two cases, which are fully characterized by
+site tensor is formed by a physical leg which support a                     two indices η12  and ηC6  while other indices are ﬁxed as
+                                                                                                                                                   3
+
+
+
+
+
+
+
+
+
+
+
+FIG.  2.   (Color  online)  (a)  A  double  layer  site  tensor  from
+contraction  of  physical  legs.   (b)  Graphic  representation  of
+⟨ψ|hij|ψ⟩, where hij  acts on the red sites and bond.
+
+
+ησ  = J  and χσ  = χT  =  1.   These  four  classes  happen
+to  contain  four  types  of  NN  RVB  states23,38–41  as  rep-              FIG.  3.   (Color  online)  (a)  Site  tensors  in  a  unit  cell  with
+resentative  wavefunctions.   For D  =  6,  in  the  absence                 environment matrixE are decomposed toA andB.  (b) Insert
+of  any  symmetry,  the  Hilbert  space  of  the  site  tensor               X−1XYY −1 projectors betweenA andB, and replace X·Y
+would be 2· 64 = 2592-dimensional.  After implementing                       with its singular value decomposition UΛV .  (c) Update the
+all  symmetries,  the  constrained  sub-Hilbert  space Vsite                 environment matrix E to be ΛUX−1.
+of a site tensor turns out to be only 19-dimensional for
+all  four  classes,  which  signiﬁcantly  reduces  the  number
+of  variational  parameters.   (For D  =  7,  the  symmetry-                        (X−1)αα′|φα′⟩  form  an  orthonormal  set.   Similar
+constrained sub-Hilbert space Vsite is 43-dimensional for                           analysis onB  leads to an orthonormal set{|fβ⟩}.
+all four classes.)                                                                  As  shown  in  Fig.3(b), |ψ⟩  = ∑αβXαγYγβ|eα⟩⊗
+  Symmetric  iPEPS  algorithm  -  Given  generic  tensor                            |fβ⟩.   We  then  perform  singular  value  decomposi-
+wavefunctions for all classes, our goal is to ﬁnd the op-                           tion: X·Y  =UΛV , where Λ encodes the entangle-
+timal PEPS wavefunction for each class, which minimize                              ment information of|ψ⟩.
+⟨hij⟩  = ⟨Ψ|hij|Ψ⟩,  where hij  is  the  local  Hamiltonian                      3.Update  one  environment  matrix  E  to  be E →
+acting  on  two  neighbouring  sites i,j.    In  NN  KAFH,                          ΛUX−1,  as  shown  in  Fig.3(c),  and  then  use  spa-
+hij = ⃗Si·⃗Sj.                                                                      tial symmetry transformation rules in Appendix A
+  As shown in Fig.2(b),⟨hij⟩ is calculated by contract-                             to  generate  all  environment  matrices  at  diﬀerent
+ing all legs of a double layer PEPS. Notice that we have                            spatial positions.
+already absorbed bond tensors to neighbouring site ten-
+sors for convenience.  The bond dimension of the double                          4.Repeat the above procedure until Λ converges.
+layer PEPS is D2,  and it is generally impossible to get
+the  exact  result  of  tensor  contraction.   The  key  point               Given an arbitrary PEPS wavefunction|Ψ⟩ belonging to
+of the iPEPS algorithm is to ﬁnd a reasonable approxi-                       some spin liquid class,  say,  class A, we are able to eﬃ-
+mation for the environment tensor around site i,j.  The                      ciently measure the approximate“energy density”⟨hij⟩su
+algorithm  is  divided  into  two  parts:   optimization  and                using the converged environment matrixE.  We then im-
+measurement.   In  the  following,  we  will  describe  these                plement standard minimization algorithm,  for instance,
+two parts separately.                                                        the  conjugate  gradient  method,  to  search  for  the  opti-
+  Optimization.   In  this  paper,  we  apply  a  modiﬁed                    mal wavefunction in the constraint sub-Hilbert space of
+simple update algorithm42 to optimize the wavefunction.                      class A, which minimize⟨hij⟩su.  Notice that the major
+As  shown  in  Fig.3,  for  the  simple  update  method,  the                advantages  of  this  simple-update  algorithm  are  its  sta-
+environment tensors of three sites are approximated by                       bility and speed, although the approximation introduced
+the  direct  product  of  matrices E.   Here,  all  sites  share             by  the  direct-product-environment E  is  not  well  under
+the same matrix E due to lattice symmetries.                                 control.   In  order  to  control  the  approximation  in  the
+  The algorithm to obtainE is described in the following:                    environment  tensor,  other  algorithms  like  full-update43
+   1.First, we deﬁne the local wavefunction |ψ⟩ as con-                      need to be used, which we leave as a topic of future stud-
+       tracting  single  layer  site  tensors  in  one  unit  cell           ies.
+       with  initial  environment  matrix E.   As  shown  in                    Measurement.   By  implementing  the  optimization
+       Fig.3(a), we can decompose|ψ⟩ as|ψ⟩ =∑                                algorithm  to  all  four  classes,  we  obtain  optimal  wave-
+                                                             α|φAα⟩⊗         functions  for  these  classes.   We  then  measure  the  en-
+       |φBα⟩, whereα labels virtual states living in the ten-                ergy  density  of  each  optimal  wavefunction  as  accu-
+       sor product space of leg uv and vw.                                   rately  as  we  can.    We  mainly  use  variational  Monte
+   2.Deﬁne  Mαα′  =⟨φAα|φAα′⟩.  Then, M  is a hermitian                      Carlo  combined  with  tensor  entanglement  renormaliza-
+       matrix, and can be decomposed asM = (XT)†·XT.                         tion method (VMC-TERG)44 to measure the energy den-
+       The decomposition can be sped up a lot by imple-                      sity on a 192-site ﬁnite-size sample.  (The energy density
+       menting  spin  rotation  symmetries.   Then,|eα⟩≡                     measurement based on iTEBD algorithm45,46 is also per-
+                                                                                                                                                 4
+
+TABLE  I.  The  optimal  energy  per  site E   for  the  four               ent pairing patterns give diﬀerent Z2 spin liquids.
+promising  classes  with  virtual  bond  dimension D  =  6  and               It  turns  out  that  these  two  zero-ﬂux  classes  are  ex-
+D = 7.  Error bars here are due to ﬁtting errors.                           actly the neighboring phases of the sameU(1) Dirac spin
+                                                                            liquid24,  while  the  two π-ﬂux  states  are  not  neighbor-
+              Classes        E0(D = 6)    E0(D = 7)                         ing phases of theU(1) Dirac spin liquid.52 Consequently,
+              zero-ﬂux I     -0.4354(2)   -0.4366(3)                        any state belonging to the U(1) Dirac spin liquid can be
+              zero-ﬂux II    -0.4351(6)   -0.4365(5)                        approximated by wavefunctions of these two descendant
+              π-ﬂux I        -0.4293(5)   -0.4313(7)                        zero-ﬂuxZ2 spin liquids classes by turning on very small
+              π-ﬂux II       -0.4296(8)   -0.4227(4)                        pairing.  This would naturally lead to the optimal energy
+                                                                            degeneracy obtained by the two zero-ﬂux classes of sym-
+                                                                            metric PEPS, without having to resort to ﬁne-tuning.
+formed as a complementary check.  See Appendix B for                          The  optimal  energy  density  measured  here  on  the
+details.) VMC-TERG is a single-layer algorithm in which                     192-site  sample  is  comparable  to  the  thermodynamic-
+one has to approximate the tensor-contraction by keep-                      limit energy density reported in a recent tensor-network-
+ing  a  ﬁnite  bond-dimension Dcut  during  the  real-space                 based  work  Ref.53,  and  is  slightly  higher  than  the  es-
+tensor renormalization.  Namely, a ﬁnite Dcut  would in-                    timated  thermodynamic-limit  energy  density  obtained
+troduce  approximation  and  a  scaling  analysis  with  re-                from DMRG13.  We expect that the optimal variational
+spect  to Dcut  is  usually  necessary.   However,  we  would               energy  can  be  further  improved  by  implementing  more
+like to emphasize that despite having approximation for                     accurate optimization methods, such as the fast full up-
+the  tensor-contraction,  for  any  given Dcut,  the  energy                date algorithm43.
+measurement by VMC-TERG is variational.  This sharp                           Discussion  and  Conclusion  -  We  demonstrate  a  new
+variational meaning of the VMC-TERG algorithm is one                        variational numerical simulation scheme based on sym-
+of its major advantage comparing with other algorithms.                     metric PEPS wavefunctions.  Although we study the par-
+  Result  - We perform the above algorithm to the four                      ticular KAFH model in this paper, the classiﬁcation and
+promising classes with virtual bond dimensionD = 6 and                      simulation of symmetric PEPS wavefunctions are gener-
+D = 7.  Results measured by VMC-TERG are presented                          ally applicable to other correlated quantum systems. The
+in Fig.4.  Energy densities of optimized wavefunctions are                  main  advantage  of  this  scheme  is  that  two  desired  fea-
+measured in the 8× 8× 3 kagome lattice, and the scaling                     tures of variational simulations are both realized.  First,
+overDcut is applied.  We ﬁt energy densities as power law                   the systematic classiﬁcations and constructions of generic
+functions of Dcut: E(Dcut) = E0 +b·D−αcut, 1≤ α≤ 2,                         PEPS wavefunctions allow one to simulate the quantum
+where ﬁtting parameter α is chosen to have the best ﬁt-                     phase without losing generality and obtain accurate en-
+ting quality47.  Energy densities obtained from extrapo-                    ergetics, which can be comparable with the energetics of
+lation to inﬁnite Dcut (i.e. E0) are presented in Table I,                  other  state-of-the-art  variational  methods.   Second,  de-
+where ﬁtting errors are obtained at 0.5 conﬁdence level.                    spite being general, sharp analytical understandings for
+We  warn  the  readers  that  this  type  of  extrapolation-                each  class  of  symmetric  PEPS  wavefunctions  are  avail-
+schemes is only empirically justiﬁed48.  We test the ro-                    able.
+bustness of this ﬁtting recipes on the two zero-ﬂux states                    In  particular,  we  simulate  four  promising  candidate
+in Appendix C.                                                              spin liquids on the KAFH model.  Two distinct zero-ﬂux
+  As shown in Fig.4 and Table I, energy densities of the                    Z2  QSLs give nearly degenerate optimal energy density
+two zero-ﬂux classes are signiﬁcantly lower than those of                   which is comparable with the ground state energy den-
+the two π-ﬂux classes, which indicates the ground state                     sity  reported  using  other  methods.   The  most  natural
+of NN KAFH should be a zero-ﬂux spin liquid.  However,                      explanation for this degeneracy is that the ground state
+these two zero-ﬂux classes have  degenerate optimal en-                     is actually theU(1) Dirac spin liquid, which is the parent
+ergy density for bothD = 6 andD = 7 within error bar.                       phase of both classes.
+It appears that our method fails to determine the correct                     It is also informative to compare our simulation with
+class of the Z2 spin liquid for the NN KAFH model.                          previous  parton-based  variational  studies  on  the  two
+  In fact, the most natural way to interpret the energy                     zero-ﬂux Z2   QSLs.     Ref.54  reported  the  variational
+degeneracy  is  that  the  ground  state  is  actually  a U(1)              Monte  Carlo  simulations  based  on  Guzwiller-projected
+Dirac spin liquid9,16,49 rather than a gappedZ2 spin liq-                   Schwinger-boson states, and it was found that the Q1 =
+uid.   To  justify  this  statement,  we  note  that  the U(1)              Q2  state has an energy density signiﬁcantly lower than
+Dirac spin liquid is the “parent class” of these two zero-                  that  of  the Q1  =−Q2  state.   Although  the  Guzwiller-
+ﬂux Z2  spin  liquids.   One  way  to  see  this  is  to  go  to            projected Schwinger-boson states are in the same univer-
+the Abrikosov fermion language38,50,51, in which theU(1)                    sality classes as the two symmetric PEPS classes studied
+Dirac spin liquid is described by gapless fermionic spinons                 here, the energetics performance of the PEPS wavefunc-
+coupling to the internalU(1) gauge ﬁeld. By adding pair-                    tions  are  much  better.   This  can  be  intuitively  under-
+ings  of  fermionic  spinons,  the U(1)  gauge  ﬁeld  will  be              stood as follows.  The tunable variational parameters in
+Higgsed  to Z2,  leading  to Z2  spin  liquids.   Patterns  of              parton-based wavefunctions quickly become long-ranged
+pairing are constrained by lattice symmetries, and diﬀer-                   in the real space as one increases the number of param-
+                                                                                                                                                         5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                                                                          ,
+
+FIG. 4.  (Color online) Numerical results on the spin- 12  kagome PEPS for optimal energy densities of four promising classes
+with D = 6 (left) and D = 7 (right) measured by VMC combined with TERG on the 8× 8× 3 kagome lattice.  The zero-ﬂux
+I(II) class is the Q1 =Q2(Q1 =−Q2) class in Ref.22.  Error bars are smaller than size of data points, so are not shown in the
+ﬁgure.  Power law functions E(Dcut) = E0 +b·D−αcut  (1≤ α≤ 2) are used to ﬁt the data.  Exponents α are displayed at the
+bottom, while energy densities is shown in Table I.
+
+
+eters,  which  would  not  improve  energetics  —  a  short-                    for sharing his unpublished results on this model using
+range property of the wavefunctions.  However, the tun-                         DMRG techniques.  The PEPS calculations were based
+able  variational  parameters  in  symmetric  PEPS  wave-                       on the ITensor library, http://itensor.org/.  This study is
+functions  are  directly  enlarging  the  local  Hilbert  space                 supported by the Alfred P. Sloan fellowship and National
+for a local tensor, which can signiﬁcantly improve ener-                        Science  Foundation  under  Grant  No.    DMR-1151440.
+getics.                                                                         We thank Boston College Research Service for providing
+   We  thank  Ling  Wang,   E.  Miles  Stoudenmire  and                         the computing facilities where the numerical simulations
+Patrick  Lee  for  helpful  discussions,  and  Yin-Chen  He                     were performed.
+
+
+
+
+
+
+
+ 1  E. Lieb, T. Schultz,  and D. Mattis, Annals of Physics 16,                  15  H.-C. Jiang, Z. Wang,   and L. Balents, Nature Physics 8,
+   407  (1961).                                                                    902 (2012).
+ 2  M. Oshikawa, Phys. Rev. Lett. 84, 1535 (2000).                              16  Y.  Iqbal,  F.  Becca,  S.  Sorella,   and  D.  Poilblanc,  Phys.
+ 3  M. B. Hastings, EPL (Europhysics Letters) 70, 824 (2005).                      Rev. B 87, 060405 (2013).
+ 4  L. Balents, Nature 464, 199 (2010).                                         17  Y.-C.  He  and  Y.  Chen,  Phys.  Rev.  Lett.  114,  037201
+ 5  W. Witczak-Krempa, G. Chen, Y. B. Kim,  and L. Balents,                        (2015).
+   Annual Review of Condensed Matter Physics 5, 57 (2014).                      18  J.-W.  Mei,  J.-Y.  Chen,  H.  He,    and  X.-G.  Wen,  arXiv
+ 6  V. Elser, Phys. Rev. Lett. 62, 2405 (1989).                                    preprint arXiv:1606.09639  (2016).
+ 7  J. Marston and C. Zeng, Journal of Applied Physics 69,                      19  H.  J.  Liao,  Z.  Y.  Xie,  J.  Chen,  Z.  Y.  Liu,  H.  D.  Xie,
+   5962 (1991).                                                                    R. Z. Huang, B. Normand,   and T. Xiang, arXiv preprint
+ 8  P. Nikolic and T. Senthil, Phys. Rev. B 68, 214415 (2003).                     arXiv:1610.04727  (2016).
+ 9  Y.  Ran,  M.  Hermele,  P.  A.  Lee,   and  X.-G.  Wen,  Phys.              20  S. R. White, Phys. Rev. Lett. 69, 2863 (1992).
+   Rev. Lett. 98, 117205 (2007).                                                21  S. R. White, Phys. Rev. B 48, 10345 (1993).
+10  R. R. P. Singh and D. A. Huse, Phys. Rev. B 76, 180407                      22  S. Sachdev, Phys. Rev. B 45, 12377 (1992).
+   (2007).                                                                      23  F.  Wang  and  A.  Vishwanath,  Phys.  Rev.  B  74,  174423
+11  G.  Evenbly  and  G.  Vidal,  Phys.  Rev.  Lett. 104,  187203                  (2006).
+   (2010).                                                                      24  Y.-M. Lu, Y. Ran,  and P. A. Lee, Phys. Rev. B 83, 224413
+12  H.  C.  Jiang,  Z.  Y.  Weng,   and  D.  N.  Sheng,  Phys.  Rev.               (2011).
+   Lett. 101, 117203 (2008).                                                    25  S. Jiang and Y. Ran, Phys. Rev. B 92, 104414 (2015).
+13  S. Yan, D. A. Huse,   and S. R. White, Science 332, 1173                    26  Y.  Qi  and  M.  Cheng,  arXiv  preprint  arXiv:1606.04544
+   (2011).                                                                         (2016).
+14  S. Depenbrock, I. P. McCulloch,  and U. Schollw¨ock, Phys.                  27  S.  ¨Ostlund  and  S.  Rommer,  Phys.  Rev.  Lett.  75,  3537
+   Rev. Lett. 109, 067201 (2012).                                                  (1995).
+                                                                                                                                                    6
+
+
+28  J.  Dukelsky,  M.  A.  Martn-Delgado,  T.  Nishino,     and              degrees of freedom of site tensors as (x,y,s,i).  The sym-
+   G. Sierra, EPL (Europhysics Letters) 43, 457 (1998).                      metry group of such a two-dimensional kagome lattice is
+29  X.-G. Wen, Phys. Rev. B 65, 165113 (2002).                               generated by the following operations
+30  A. Mesaros and Y. Ran, Phys. Rev. B 87, 155115 (2013).
+31  A.  M.  Essin  and  M.  Hermele,  Phys.  Rev.  B 87,  104406
+   (2013).                                                                          T1 : (x,y,s,i)→ (x + 1,y,s,i),
+
+32  M.  Barkeshli,  P.  Bonderson,  M.  Cheng,    and  Z.  Wang,                    T2 : (x,y,s,i)→ (x,y + 1,s,i),
+   arXiv preprint arXiv:1410.4540  (2014).                                           σ : (x,y,u,i)→ (y,x,u,iσ1),
+33  M. Zaletel, Y.-M. Lu,  and A. Vishwanath, arXiv preprint
+   arXiv:1501.01395  (2015).                                                              (x,y,v,i)→ (y,x,w,iσ2),                              (A1)
+34  M. Mambrini, R. Orus,   and D. Poilblanc, arXiv preprint                              (x,y,w,i)→ (y,x,v,iσ2),
+   arXiv:1608.06003  (2016).                                                        C6 : (x,y,u,i)→ (−y + 1,x +y− 1,v,i),
+35  G. Vidal, Phys. Rev. Lett. 101, 110501 (2008).
+36  F.   Verstraete   and   J.   I.   Cirac,   arXiv   preprint   cond-                   (x,y,v,i)→ (−y,x +y,w,i).
+   mat/0407066  (2004).                                                                   (x,y,w,i)→ (−y + 1,x +y,u,iC6).
+37  J. I. Cirac and F. Verstraete, Journal of Physics A: Math-
+   ematical and Theoretical 42, 504004 (2009).                               together with time reversalT .  Here,
+38  F. Yang and H. Yao, Phys. Rev. Lett. 109, 147209 (2012).
+39  N. Schuch, D. Poilblanc, J. I. Cirac,  and D. Perez-Garcia,
+   Physical Review B 86, 115108 (2012).                                                       {aσ1,bσ1,cσ1,dσ1} ={d,c,b,a}
+
+40  D. Poilblanc, N. Schuch, D. P´erez-Garc´ıa,  and J. I. Cirac,                             {aσ2,bσ2,cσ2,dσ2} ={c,d,a,b}
+   Phys. Rev. B 86, 014404 (2012).                                                           {aC6,bC6,cC6,dC6} ={b,a,d,c}
+41  D.  Poilblanc  and  N.  Schuch,  Phys.  Rev.  B  87,  140407
+   (2013).                                                                      The symmetry group of a kagome lattice is deﬁned by
+42  H. C. Jiang, Z. Y. Weng,  and T. Xiang, Phys. Rev. Lett.
+   101, 090603 (2008).                                                       the following algebraic relations between its generators:
+43  H. N. Phien, J. A. Bengua, H. D. Tuan, P. Corboz,   and
+   R. Or´us, Phys. Rev. B 92, 035142 (2015).                                                         T−12 T−11 T2T1 = e,
+44  L. Wang, I. Piˇzorn,   and F. Verstraete, Phys. Rev. B 83,
+   134421 (2011).                                                                                     σ−1T−11 σT2 = e,
+
+45  J.  Jordan,  R.  Or´us,  G.  Vidal,  F.  Verstraete,    and  J.  I.                               σ−1T−1
+                                                                                                             2 σT1 = e,
+   Cirac, Phys. Rev. Lett. 101, 250602 (2008).
+46  R. Or´us and G. Vidal, Phys. Rev. B 78, 155117 (2008).                                          C−16 T−12 C6T1 = e,
+47  I.e.,  the  minimal  sum  of  square  of  the  vertical  distances                                                                         (A2)
+                                                                                                 C−16 T−12 T1C6T2 = e,
+   from data points to the ﬁtted curve.
+48  L. Wang, Z.-C. Gu, F. Verstraete,   and X.-G. Wen, Phys.                                            σ−1C6σC6 = e,
+   Rev. B 94, 075143 (2016).                                                                       C66 =σ2 =T 2 = e,
+49  M.  Hermele,  Y.  Ran,  P.  A.  Lee,   and  X.-G.  Wen,  Phys.
+   Rev. B 77, 224413 (2008).                                                                 g−1T−1gT  = e,∀g =T1,2,σ,C6
+50  Y.-M. Lu, G. Y. Cho,  and A. Vishwanath, arXiv preprint
+   arXiv:1403.0575  (2014).                                                  where e stands for the identity element in the symmetry
+51  Y. Qi and L. Fu, Phys. Rev. B 91, 100401 (2015).                         group.
+52  The corresponding classes in the fermion language for zero-
+   ﬂux I/II classes are labeled as Z2[0,π]β/Z2[0,π]α respec-                    Further, consider system with spin rotation symmetry
+   tively in Ref.24.                                                         operator Rθ⃗n,  which  means  spin  rotation  about  axis ⃗n
+
+53  Z. Y. Xie, J. Chen, J. F. Yu, X. Kong, B. Normand,  and                  through angle θ.  We mainly consider half-integer spins
+   T. Xiang, Phys. Rev. X 4, 011025 (2014).                                  (SU(2) symmetry) in this paper.  The spin rotation sym-
+
+54  T.  Tay  and  O.  I.  Motrunich,  Phys.  Rev.  B  84,  020404            metry  commutes  with  all  lattice  symmetries  as  well  as
+   (2011).                                                                   time reversal symmetry:
+
+                                                                                          g−1R−1θ⃗ngRθ⃗n = e,∀g =T1,2,σ,C6,T         (A3)
+  Appendix A: Symmetry transformation rules and                                                                                                (A4)
+  constrained sub-Hilbert spaces for the symmetric
+                     kagome PEPS classes
+                                                                              2.    Symmetry transformation rules on internal legs
+           1.    The symmetry group for KAFH
+                                                                                There  are  25  =  32  symmetric  PEPS  classes,  labeled
+   As shown in Fig.(1), we label the three lattice sites in                  by ﬁve Z2 indices:{η12,ηC6,ησ,χσ,χT}, where η =I/J
+each unit cell with sublattice index{s = u,v,w}.  Fur-                       andµ =±1.  We chooseJ to be the direct sum ofID1 for
+ther,  we  specify  the  virtual  index {i  = a,b,c,d}  of  a                the integer spin subspace and−ID2  for the half-integer
+given site.  We choose Bravais unit vector as⃗a1 = ˆx and                    spin subspace by ﬁxing gauge.
+⃗a2 =  12(ˆx+√3ˆy).  Thus, we are able to specify the virtual                   As  shown  in  Ref.25,  symmetry  transformation  rules
+                                                                                                                                         7
+
+Wg on internal legs can be represented as:
+
+       WT1(x,y,s,i) =ηy12,
+       WT2(x,y,s,i) = I,
+       WC6(x,y,u,i) =ηxy+ 112         wC6(u,i),2x(x+1)+x+y
+       WC6(x,y,v,i) =ηxy+ 112         ,2x(x+1)+x+y
+       WC6(x,y,w,i) =ηxy+ 112      ,2x(x+1)
+
+       Wσ(x,y,s,i) =ηx+y+xy12    wσ(s,i),
+       WT (x,y,s,i) =wT (s,i),
+       Wθ⃗n(x,y,s,i) =⨁(Ini⊗ eiθ⃗n·⃗Si).                 (A5)
+                             i                                         FIG. 5.  (Color online) Optimal energy densities of two zero
+                                                                       ﬂux classes measured by the iTEBD method.
+  For the rotation transformation wC6(u,i), we have
+
+              wC6(u,a) =wC6(u,c) = I,                                     For ΘR’s, we have
+              wC6(u,b) =wC6(u,d) =η12ηC6,            (A6)                      ΘT1(x,y,s) =µy
+                                                                                                  12,    ΘT2(x,y,s) = 1,
+For the reﬂection transformation wσ(s,i), we have                              ΘC6(x,y,u) =µxy+ 12x(x+1)+x+y
+                                                                                                  12                      ΘC6(u),
+  wσ(u,a) = I,          wσ(u,b) =χση12ηC6,                                     ΘC6(x,y,v) =µxy+ 112         ,2x(x+1)+x+y
+  wσ(u,c) =χση12ηC6ησ,   wσ(u,d) =ησ;                                          ΘC6(x,y,w) =µxy+ 112      ,2x(x+1)
+  wσ(v,a) =η12,         wσ(v,b) =χση12,                                        Θσ(x,y,s) =µx+y+xy12        Θσ(s),
+  wσ(v,c) =ηC6ησ,       wσ(v,d) =χσηC6ησ;                                      ΘT (x,y,u/w) = 1,    ΘT (x,y,v) =µ12µC6,
+  wσ(w,a) =χσηC6,      wσ(w,b) =ηC6,                                           Θθ⃗n = 1,                                                       (A11)
+  wσ(w,c) =η12ησ,       wσ(w,d) =χση12ησ;   (A7)                       where
+
+
+
+                                                                                                        1
+And for the time reversal transformation wT , we have                            ΘC6(u) = (µ12µC6)2 ;
+
+                                                                                                 1
+  wT (u,a) =wT,         wT (u,b) =η12ηC6wT,                                      Θσ(u) = (µσ)    2 ;
+  wT (u,c) =η12ηC6ησwT,   wT (u,d) =ησwT ;                                       Θσ(v) =µC6ΘC6(u)Θσ(u);
+  wT (v,a) =η12ηC6wT,     wT (v,b) =wT,                                          Θσ(w) =µσµC6(ΘC6(u)Θσ(u))−1.             (A12)
+  wT (v,c) =ησwT,        wT (v,d) =η12ηC6ησwT ;
+  wT (w,a) =wT,         wT (w,b) =η12ηC6wT,                             Appendix B: Optimal energies measured by iTEBD
+  wT (w,c) =η12ηC6ησwT,   wT (w,d) =ησwT ;   (A8)
+
+where                                                                     We  use  the  iTEBD  method45  to  measure  the  energy
+                                                                       densities of optimal wavefunctions belonging to two zero
+             {⨁                                                        ﬂux classes with D = 7.  As shown in Fig.  5, the energy
+      wT  =     ⨁i(Ini⊗ eiπSyi )       if χT  = 1                      densities  are  still  ﬂuctuating  up  to Dcut  =  400,  and  it
+
+                                 i )      if χT  =−1          (A9)
+                   i(Ωni⊗ eiπSy                                        is hard to see the trend for larger Dcut.  However, these
+                                                                       results are in agreement with the VMC-TERG result if
+Here ni is dimension of the extra degeneracy associated                one intuitively treats the ﬂuctuation ranges as error bars.
+with  spin-Si.   Namely,  the  total  degeneracy  for  spin-Si
+living on one virtual leg equals ni× (2Si + 1).  We have
+the virtual bond dimension                                              Appendix C: Robustness analysis for energy ﬁtting
+                                                                                           of two zero-ﬂux states
+                     D =∑      ni(2Si + 1)                    (A10)
+                             i                                            In this part, we perform robustness analysis of the en-
+                                                                       ergetics ﬁt, especially for the two zero-ﬂux phases.
+And, Ωni = iσy⊗Ini/2 is ani dimensional antisymmetric                     In the main text, for optimal states of zero-ﬂux I, we
+matrix.                                                                extrapolate energy densities to the Dcut→∞ limit by
+                                                                                                                                                   8
+
+using  a  quadratic  function  in  1/D2cut48.    The  almost-                the original data.  In the main text,  we ﬁt the data by
+converged  energies  at Dcut  =  32  for  both D  =  6  and                  using function in D−αcut, where the exponent α is chosen
+D = 7 ansatz make sure that the extrapolations are re-                       to have the best ﬁtting quality.  To see the robustness of
+liable.   The  ﬁtting  result  is  summarized  in  Fig.  4  and              this ﬁtting recipe, here we perform another type of ﬁtting
+Table I.                                                                     function, which readsE(Dcut) =E0+a1/Dcut+a2/D2cut.
+                                                                             For D  = 6,  we obtain E0  = 0.437(3),  while for D7,  we
+  In contrast, for zero-ﬂux II state, the naive ﬁtting by                    get E0  =  0.438(2).   These  ﬁtting  results  are  consistent
+the quadratic function in 1/D2cut deviates away a lot from                   with the energies presented in Table I.
