@@ -34,6 +34,8 @@ const REF = {
   lohne: { arxiv: "1009.4833", pr: true, ref: "Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Ab initio computation of the energies of circular quantum dots, Phys. Rev. B 84, 115302 (2011), doi:10.1103/PhysRevB.84.115302, arXiv:1009.4833", journal: "PRB84.115302.txt" },
   yuan: { arxiv: "1707.00229", pr: true, ref: "Yuan, Novario, Parzuchowski, Reimann, Bogner & Hjorth-Jensen, Addition and removal energies of circular quantum dots, J. Chem. Phys. 147, 164109 (2017), doi:10.1063/1.4995615, arXiv:1707.00229", journal: "JCP147.164109.txt" },
   gho: { arxiv: "cond-mat/0702666", txt: "cond-mat-0702666", pr: true, ref: "Ghosal, Güçlü, Umrigar, Ullmo & Baranger, Incipient Wigner localization in circular quantum dots, Phys. Rev. B 76, 085341 (2007), doi:10.1103/PhysRevB.76.085341, arXiv:cond-mat/0702666", journal: "PRB76.085341.txt", glyphs: true },
+  wal: { arxiv: "1004.4081", pr: true, ref: "Waltersson, Wesslén & Lindroth, Performance of the coupled-cluster singles and doubles method applied to two-dimensional quantum dots, Phys. Rev. B 87, 035112 (2013), doi:10.1103/PhysRevB.87.035112, arXiv:1004.4081", journal: "PRB87.035112.txt" },
+  ron: { arxiv: "cond-mat/0508111", pr: true, ref: "Rontani, Cavazzoni, Bellucci & Goldoni, Full configuration interaction approach to the few-electron problem in artificial atoms, J. Chem. Phys. 124, 124102 (2006), doi:10.1063/1.2179418, arXiv:cond-mat/0508111", journal: "JCP124.124102.txt", glyphs: true },
   hog: { handle: "10852/37167", pr: false, venue: "thesis", ref: "Høgberget, Quantum Monte-Carlo Studies of Generalized Many-body Systems, Master's thesis, University of Oslo (2013), hdl:10852/37167", journal: "../thesis/hogberget2013.txt" },
   ped: { arxiv: "cond-mat/9912166", pr: true, ref: "Pederiva, Umrigar & Lipparini, Diffusion Monte Carlo study of circular quantum dots, Phys. Rev. B 62, 8120 (2000), doi:10.1103/PhysRevB.62.8120, arXiv:cond-mat/9912166; Erratum, Phys. Rev. B 68, 089901 (2003), doi:10.1103/PhysRevB.68.089901", journal: "PRB68.089901.txt", tildes: true },
   kyl: { doi: "10.1103/PhysRevB.96.205445", pr: true, ref: "Kylänpää & Räsänen, Path integral Monte Carlo benchmarks for two-dimensional quantum dots, Phys. Rev. B 96, 205445 (2017), doi:10.1103/PhysRevB.96.205445", journal: "PRB96.205445.txt" },
@@ -45,6 +47,8 @@ const VERSION = {
   kyl: `${READ} (Phys. Rev. B 96, 205445); no arXiv version`,
   ped: "Erratum (Phys. Rev. B 68, 089901 (2003)) read 2026-11-29 (publisher PDF); it replaces Tables I and II of the 2000 paper and of its arXiv text",
   gho: `${READ}; Tables I and II print the same digits in the arXiv text (sources/cond-mat-0702666.txt); Table III is in the journal only`,
+  wal: `${READ}; the arXiv text (an earlier version with other tables) is not used`,
+  ron: `${READ}; the arXiv text prints the same values`,
   hog: "thesis PDF read 2026-11-29 (University of Oslo repository, hdl:10852/37167); no arXiv version or DOI",
 };
 const CONV = {
@@ -52,6 +56,8 @@ const CONV = {
   yuan: "Eq. (1): H = sum_i (p_i^2/2m + m ω^2 r_i^2/2) + sum_{i<j} e^2/(4πε |r_i - r_j|), strictly 2D, no field; 'we will use atomic units, chosen such that ħ = m = e = 4πε = 1', 'energies and frequencies are presented in hartrees'; closed shells; total energies, no conversion.",
   ped: "Sec. II: H = sum_i (p_i^2/2m* + m* ω^2 r_i^2/2) + sum_{i<j} e^2/(ε r_ij) in effective atomic units ħ = e^2/ε = m* = 1 (H* = 11.86 meV for GaAs, m* = 0.067, ε = 12.4), strictly 2D, no field; 'ħω = 0.28 H* = 3.32 meV' for every dot of Tables I and II; Table II 'ground state energies (in H*)'; total energies, no conversion.",
   gho: "Eq. (1): H = sum_i [-ħ^2 nabla_i^2/2m* + m* ω^2 r_i^2/2] + sum_{i<j} e^2/(ε |r_i - r_j|), 2D, no field, effective atomic units (H* = m*/ε^2 Hartree); Tables I-III: 'The energy is given in units of ħω'; Table I: 'λ = 1/sqrt(ω) (in atomic units)'. Stored as the printed energy times ω (scale = 1/ω).",
+  wal: "Eqs. (20), (25): N electrons in a strictly 2D harmonic trap u_c = m* ω^2 r^2/2 with 1/r Coulomb repulsion, no field, GaAs (m* = 0.067 m_e, ε_r = 12.4, '1 a.u.* ≈ 11.857 meV'); ħω printed in meV, filed at ω = ħω/11.857 20 meV to the printed digits (at most 6; ruled 2026-11-29); Tables I and II in units of ħω (scale = 1/ω), Tables III and IV in a.u.*.",
+  ron: "Sec. III C: the test case is 'N electrons in a 2D harmonic trap [Eq. (9) with V(z) = 0]', Eq. (9) V(r) = m* ω0^2 (x^2 + y^2)/2, no field; λ = ℓ/a_B* with ℓ = (ħ/m*ω0)^(1/2), so λ = 1/sqrt(ω) in effective atomic units; Table IV 'FCI ground-state energies' in units of ħω0. Stored as the printed energy times ω = 1/λ^2 (scale = λ^2).",
   hog: "Eqs. (5.18)-(5.19), (5.24)-(5.25): H = sum_i (-1/2 nabla_i^2 + 1/2 ω^2 r_i^2) + sum_{i<j} 1/r_ij, 'atomic units ... ħ = e = m_e = 4πε0 = 1', the instance's Hamiltonian; Table 6.5 'Ground state energy results for two-dimensional N-electron quantum dots with frequency ω'; closed shells; total energies, no conversion.",
   kyl: "Sec. II: 2D harmonic dot of GaAs (m* = 0.067, ε = 12.4) with ħω = 3.32, 5.93, 11.86 meV, i.e. 0.28, 0.5, 1.0 E_H^eff; 'Energies are given in effective atomic units with 1-σ statistical error estimate'; N_up = N_dn = N/2; total energies, no conversion.",
 };
@@ -215,6 +221,79 @@ if (PRIV && fs.existsSync(`${PRIV}/PRB68.089901.txt`)) {
   }
 }
 
+// --- Waltersson, Wesslén & Lindroth (journal only) -----------------------------------------------
+// CCSD of the paper's own ('This work') columns. Tables I and II: harmonic-oscillator basis truncated at R
+// major shells, energies in ħω; Table III: B-spline radial basis truncated at R = 2n + |m_l|, a.u.*; Table
+// IV: 'the 2-8 electron ground states' at ħω = 3.32 meV, a.u.* (the paper prints no spin for them; each N
+// is filed in the ground-state sector of the work it compares with, Pederiva et al.'s Erratum Table I).
+// Held: Table I at N = 4, 5, 8 (|2S M_L> states the paper does not call ground states), Table II |30>
+// rows, all quoted columns (Kvaal, Rontani et al., Lohne et al., Pederiva et al.).
+if (PRIV && fs.existsSync(`${PRIV}/${REF.wal.journal}`)) {
+  const L = txt(`${PRIV}/${REF.wal.journal}`);
+  const H = 11.85720; // meV per a.u.*, as Tables I and II print the ħω of ω = 1
+  const omega = mev => { const sig = Math.min(6, mev.replace(/[^\d]/g, "").replace(/^0+/, "").length); return String(+(+mev.replace(/\s/g, "") / H).toPrecision(sig)); };
+  const num = "\\d+\\.\\d+(?: \\d{1,3})*";
+  const SZ = { 2: [1, 1], 3: [2, 1], 4: [3, 1], 5: [3, 2], 6: [3, 3], 7: [4, 3], 8: [5, 3], 12: [6, 6] };
+  // for two electrons CCSD is the full CI in the basis, and the method string says so
+  const two = N => N === 2 ? " (full CI for two electrons)" : "";
+  const HO = (R, N) => `CCSD, harmonic-oscillator basis, R = ${R} major shells${two(N)}`, BS = (R, N) => `CCSD, B-spline radial basis, R = ${R} (R = 2n + |m_l|)${two(N)}`;
+  const block = (a, b) => L.slice(a - 1, b);
+  const find = re => L.findIndex(s => re.test(s)) + 1;
+  // Table I: 'N |2S M_L> ħω(meV) Basis set CCSD(This work) FCI(Kvaal) FCI(Rontani)'.
+  { const a = find(/TABLE I\.\s+Comparison between the coupled/); let N = null, mev = null;
+    block(a, a + 30).forEach((s, i) => {
+      const m = s.match(new RegExp(`^\\s*(?:N = (\\d+)\\s+\\|\\d\\d.\\s+)?(${num})?\\s+R = (\\d+)\\s+(${num})(?=\\s{2,}|\\s*$)`));
+      if (!m) return; if (m[1]) N = +m[1]; if (m[2]) mev = m[2];
+      if (![2, 3, 6].includes(N)) return; // N = 4, 5, 8: states not called ground states (held)
+      const w = omega(mev);
+      add("wal", N, w, m[4], HO(m[3], N), N === 2 ? "variational" : "projected", `Table I, N = ${N}, ħω = ${mev} meV, R = ${m[3]}, column CCSD (This work)`, null,
+        { Nu: SZ[N][0], Nd: SZ[N][1], scale: 1 / +w, privLine: a + i, file: REF.wal.journal, reason: N === 2 ? "for two electrons CCSD is the full configuration interaction in the basis, a variational bound" : null });
+    }); }
+  // Table II: CCSD (difference to full CI) and full CI (quoted); |11> of N = 3 and |00> of N = 6 only.
+  { const a = find(/TABLE II\.\s+The importance of S3/); let N = null, st = null;
+    block(a, a + 30).forEach((s, i) => {
+      // the table shares its lines with the body text of the other column
+      const t = s.match(new RegExp(`(?:^|\\s{2,})(?:N = (\\d+)\\s+)?(?:\\|(\\d\\d).\\s+)?(${num})\\s{2,}(${num})\\s+\\(`));
+      if (!t) return; if (t[1]) N = +t[1]; if (t[2]) st = t[2];
+      if (!((N === 3 && st === "11") || (N === 6 && st === "00"))) return;
+      const w = omega(t[3]), R = N === 3 ? 7 : 5;
+      add("wal", N, w, t[4], HO(R, N), "projected", `Table II, N = ${N}, |${st}>, ħω = ${t[3]} meV, column CCSD`, null,
+        { Nu: SZ[N][0], Nd: SZ[N][1], scale: 1 / +w, privLine: a + i, file: REF.wal.journal });
+    }); }
+  // Table III: '|2S M_L> ħω(meV) Basis set CCSD(This work) CCSD CCSD-Veff DMC (Lohne et al.)', a.u.*.
+  { const a = find(/TABLE III\.\s+Comparison to ground-state/); let N = null, mev = null;
+    block(a, a + 40).forEach((s, i) => {
+      const m = s.match(new RegExp(`^\\s*(?:N = (\\d+)\\s+\\|\\d\\d.\\s+)?(${num})?\\s+R = (\\d+)\\s+(${num})(?=\\s{2,}|\\s*$)`));
+      if (!m) return; if (m[1]) N = +m[1]; if (m[2]) mev = m[2];
+      add("wal", N, omega(mev), m[4], BS(m[3], N), N === 2 ? "variational" : "projected", `Table III, N = ${N}, ħω = ${mev} meV, R = ${m[3]}, column CCSD (This work)`, null,
+        { Nu: SZ[N][0], Nd: SZ[N][1], privLine: a + i, file: REF.wal.journal, reason: N === 2 ? "for two electrons CCSD is the full configuration interaction in the basis, a variational bound" : null });
+    }); }
+  // Table IV: 'R 2e- ... 8e-' at ħω = 3.32 meV, a.u.*; the QMC rows are quoted.
+  { const a = find(/T h e R = 2n\+\|ml\| convergence/); let n = 0;
+    block(a, a + 20).forEach((s, i) => {
+      const m = s.match(/^\s*(\d+)\s{2,}(.*)$/); if (!m) return;
+      const cells = m[2].trim().split(/\s{2,}/); if (cells.length !== 7) return;
+      cells.forEach((v, c) => { const N = c + 2; n++;
+        add("wal", N, omega("3.32"), v, BS(m[1], N), N === 2 ? "variational" : "projected", `Table IV, R = ${m[1]}, column ${N}e-`, null,
+          { Nu: SZ[N][0], Nd: SZ[N][1], privLine: a + i, file: REF.wal.journal, note: N === 2 ? null : `the caption calls the columns 'the 2-8 electron ground states'; the paper prints no spin, and the row is filed at S = ${(SZ[N][0] - SZ[N][1]) / 2}, the ground state of Pederiva et al.'s Erratum Table I, with which the table compares`,
+            reason: N === 2 ? "for two electrons CCSD is the full configuration interaction in the basis, a variational bound" : null }); });
+    });
+    if (n !== 77) throw new Error(`PRB 87 Table IV: ${n} cells`); }
+  // Sec. IV.A and Fig. 3: 'The final extrapolated energy ... is E = 3.000 089 638 a.u.*' (N = 2, ħω = 11.857 20 meV).
+  add("wal", 2, "1", "3.000 089 638", "CCSD, B-spline radial basis, extrapolated |m_l| → ∞ (n ≤ 29)", "extrapolated", "Sec. IV.A, 'The final extrapolated energy ... n = 29 and |m_l| = 30 is E = 3.000 089 638 a.u.*' (N = 2, ħω = 11.857 20 meV)", null,
+    { Nu: 1, Nd: 1, file: REF.wal.journal, privLine: find(/3\.000 089 638/) });
+} else if (!process.env.QMBL_NO_PRIVATE_CHECK) throw new Error("PRB 87, 035112: set QMBL_PRIVATE");
+
+// --- Rontani, Cavazzoni, Bellucci & Goldoni, Table IV at N = 6 (journal) ----------------------------
+// Full CI (the DONRODRIGO code) in the lowest 21 to 36 Fock-Darwin orbitals, by (M, S) sector; the paper
+// names the ground state only for N = 6, 'the S = 0, M = 0 singlet' at 0 ≤ λ ≤ 10, so only those cells are
+// stored (ruled 2026-11-29). Columns read against the page image (PDF p. 11).
+for (const [lam, cells] of [[2, [[21, "28.03"], [36, "27.98"]]], [4, [[21, "40.74"], [28, "40.54"], [36, "40.45"]]], [6, [[28, "51.35"], [36, "51.02"]]],
+  [8, [[26, "61.44"], [28, "61.35"], [36, "60.64"]]], [10, [[36, "69.74"]]]])
+  for (const [dim, v] of cells)
+    add("ron", 6, String(1 / lam ** 2), v, `FCI in the lowest ${dim} Fock-Darwin orbitals`, "variational", `Table IV, N = 6, λ = ${lam}, (M, S) = (0, 0), column ${dim} single-particle orbitals`, null,
+      { scale: lam ** 2, note: "the text names the S = 0, M = 0 singlet the ground state of N = 6 for 0 ≤ λ ≤ 10; λ = 1/sqrt(ω)", reason: "full configuration interaction in a finite one-particle basis, a variational bound" });
+
 // --- Høgberget's thesis, Table 6.5 (thesis text, not committed) ----------------------------------
 // 'N ω EVMC EDMC E(a)ref E(b)ref E(c)ref E(d)ref': the thesis's own VMC and DMC; columns (a)-(d) are
 // quoted (Pederiva/Lohne et al. DMC, Reimann SRG, Hirth CCSD, Olsen FCI) and held. arXiv:2210.00365
@@ -257,7 +336,7 @@ for (const { k, N, w, printed, method, bound, where, line, extra } of R) {
     sigma_per_site: m[3] == null ? null : +(+m[3] * 10 ** -dg).toPrecision(6), var_per_site: null,
     ...(extra.scale && extra.scale !== 1 ? { scale: extra.scale, source_couplings: { omega: +w, energy_unit: "ħω" } } : {}),
     ...(src.arxiv ? { arxiv: src.arxiv } : src.doi ? { doi: src.doi } : { handle: src.handle }), ...(src.venue ? { venue_type: src.venue } : {}),
-    ...(line == null ? { read_method: src.handle ? `the thesis PDF's text layer (not committed), Table 6.5 at line ${extra.privLine}, checked against the page image` : extra.file ? `the erratum's publisher PDF text layer (not committed), line ${extra.privLine}` : "the publisher PDF's text layer (not committed), checked against the page image" } : {}),
+    ...(line == null ? { read_method: src.handle ? `the thesis PDF's text layer (not committed), Table 6.5 at line ${extra.privLine}, checked against the page image` : extra.file ? `the publisher PDF's text layer (${extra.file === REF.wal.journal ? "Phys. Rev. B 87, 035112" : "the Erratum, Phys. Rev. B 68, 089901"}; not committed), line ${extra.privLine}` : "the publisher PDF's text layer (not committed), checked against the page image" } : {}),
     peer_reviewed: src.pr, origin: "own", bound_type: bound, method,
     // each row is its own calculation (another method, R or K), even where it prints the value of another row
     same_value_distinct_method: true,

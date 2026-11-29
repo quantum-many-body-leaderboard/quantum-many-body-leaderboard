@@ -1,0 +1,659 @@
+  Performance of  the coupled  cluster singles  and  doubles  method  on two-dimensional
+                                                              quantum  dots.
+
+                                                    E.  Waltersson1  and  E.  Lindroth1
+                              1Fysikum,  Stockholm  University,  AlbaNova,  S-106  91  Stockholm,  Sweden
+                                                             (Dated:  June 5, 2018)
+                  An implementation of the coupled-cluster single- and double excitations (CCSD) method on two-
+                dimensional quantum dots is presented. Advantages and limitations are studied through comparison
+                with other high accuracy approaches for two to eight conﬁned electrons.  The possibility to eﬀectively
+                use a very large basis set is found to be an important advantage compared to full conﬁguration in-
+                teraction implementations.  For the two to eight electron ground states, with a conﬁnement strength
+                close to what is used in experiments, the error in the energy introduced by truncating triple exci-
+                tations and beyond is shown to be on the same level or less than the diﬀerences in energy given by
+                two diﬀerent Quantum Monte Carlo methods.  Convergence of the iterative solution of the coupled
+                cluster equations is, for some cases, found for surprisingly weak conﬁnement strengths even when
+                starting  from  a  non-interacting  basis.   The  limit  where  the  missing  triple  and  higher  excitations
+                become relevant is investigated through comparison with full Conﬁguration Interaction results.
+
+                PACS numbers:  73.21.La
+
+
+                    I.     INTRODUCTION                                      experiment  and  theory.   Some  studies  in  this  direction
+                                                                             have been performed, e.g.  by Matagne et al.12 who made
+  Ever  since  Tarucha   et   al.1   experimentally  demon-                  quantitative statements about the non-harmonicity of the
+strated  atom-like  properties  in  few  electron  quantum                   conﬁning  potential  from  the  comparison  between  DFT
+dots, in particular the existence of a shell structure, these                calculations  and  experiments.   DFT  has  proven  to  be
+systems have attracted a lot of theoretical interest as new                  able  to  account  for  a  large  part  of  the  electron  corre-
+targets for many-body methods.  In contrast to the sit-                      lation,  but  still it  is not really the best  choice for  such
+uation  for  the  naturally  occurring  many-body  systems,                  investigations since  it  is  hard  to  make an  a  priori esti-
+the  strength of  the overall conﬁnement relative to that                    mate  of  the  obtained  error.   There  are  several  ways to
+of the inter-particle interaction can here be freely varied                  account for  correlation more systematically.  A number
+over a large range, at least in theory, and thus completely                  of studies on quantum dots and related structures have
+new regimes can be explored.  When the aim is to study                       been carried out with Conﬁguration Interaction (CI), see
+the  performance  of  a  speciﬁc  many-body  method,  it  is                 e.g.   Refs.13–22.   Full  CI  is  in  principle  exact  and  ap-
+justiﬁed to use a simple model for the conﬁning poten-                       plicable for all relative interaction strengths.  The term
+tial  and  most  theoretical  studies  restrict  themselves  to              “full  CI”  refers  to  a  calculation  where  all  Slater  deter-
+the two dimensional harmonic oscillator potential.  The                      minants,  obtained  by  exciting  all  possible  electrons  to
+interaction between the dot electrons and the surround-                      all possible  orbitals that  are unoccupied  in  the  studied
+ing  semi-conductor  material  is  further  usually  modeled                 electronic conﬁguration, are included.  It is obvious that
+through the  use of a material speciﬁc  eﬀective electron                    the size of the full CI problem grows extremely fast both
+mass and relative dielectric constant.  This model implies                   with  the  number  of  particles  and  with  the  size  of  the
+thus a two-dimensional truly atom-like device, on which                      basis set (used to represent the unoccupied orbitals).  It
+calculational  methods  developed  for  atoms  can  be  ap-                  is well known that truncated CI, i.e.  keeping e.g.  only
+plied after minor adjustments.  Early calculations proved                    single and  double  excitations from  the  leading conﬁgu-
+the  model  to  be  adequate.   Combined  with  a  reason-                   ration, lacks size-extensivity.  In short this implies that
+able account for the electron-electron interaction through                   the method does not scale properly with the size of the
+methods such as Density Functional Theory (DFT)2–6 or                        studied system, see for example the review by Bartlett23.
+Hartree-Fock7–10, the two-dimensional harmonic oscilla-                      Truncation of the number of excitations is thus not a real
+tor conﬁning potential did indeed give a good qualitative                    option, and instead all but the smallest systems have to
+agreement  with  experiments.   In  particular  the  closed                  be calculated with very small basis sets.  Recently a thor-
+shells forming with two, six and twelve trapped electrons                    ough investigation of the performance of full CI applied
+could  be  explained,  as  shown  in  many  studies,  see  e.g.              to quantum dots with a basis set consisting of harmonic
+the review by Reimann and Manninen11.                                        oscillator  eigenfunctions  was  made  by  Kvaal16  and  the
+  Neither the true form of the dot conﬁnement, nor the                       main conclusion was that  the convergence with respect
+extent  to  which  it  deviates  from  being  purely  two  di-               to the size of the basis set was slow and that additional
+mensional,  is easily extracted from experiments.  If  the                   features such as eﬀective two-body interactions have to
+electron-electron interaction could be suﬃciently well ac-                   be added for meaningful comparisons with experiments.
+counted for, it might be possible to gain further under-                     An  alternative  approach for  high  accuracy calculations
+standing of such properties through comparison between                       are Quantum Monte Carlo (QMC) methods, which suc-
+                                                                                                                                                    2
+
+cessfully have been applied to quantum dots24–32.  Here                      solve the Schr¨odinger equation
+the computational cost grows modestly with the number                                                     HΨ = EΨ,                               (1)
+of electrons, and the method provides a very eﬃcient way
+to calculate the ground state for a speciﬁc symmetry. The                    for an N -fermion system, the Hamiltonian is partitioned
+nodal structure of the trial wave function can be used to                    as
+impose restrictions on the solutions so that also excited
+states can be obtained to some extent, see e.g. the discus-                                              H = H0 + V,                              (2)
+sion in the review by Foulkes et  al.33.  Still, calculations
+on general excited states are not straightforward and ad-                    where the eigenstates of H0 are known and V  is the re-
+ditional methods are needed for realistic calculations on                    mainder, i.e.  it is the perturbation with respect to the
+important parts of the quantum dot spectrum.                                 already solved Hamiltonian H0.  In the present study H0
+  Most of the methods used on atoms and molecules have                       is  usually  the  Hamiltonian  for  the  non-interacting  sys-
+also been applied to quantum dots in several implementa-                     tem,  and thus  V  is the whole electron-electron interac-
+tions.  The least studied method is however many-body                        tion, but also other choices have been examined as will
+perturbation  theory  which  has  been  shown  to  be  very                  be discussed below.  We will further assume that H0 is a
+powerful for the calculation of atomic properties.  Calcu-                   sum of N single-particle Hamiltonians with known eigen-
+lations up to second order in the perturbation expansion                     states:
+have been made by just a few authors34,35, and equally                                                              N∑
+few coupled-cluster calculations have been presented36,37.                                                H0  =         hi,
+For small to medium sized molecules, as well as atoms,
+the  coupled-cluster(CC)  method  is  known  to  success-                                                            i
+fully  combine  feasibility  with  accuracy.   The  coupled-                                          hi | i⟩  =  εi | i⟩.                            (3)
+cluster  theory  was  introduced  in  1960  by  Coester  and                 With the orbitals, | i⟩, we can form a model space suitable
+K¨ummel38  in  nuclear  physics,  and  since  then  contribu-                for the state(s) we are interested in.  In the following we
+tions have been given by many authors.  A rather recent                      will use a one-dimensional model space,  P , spanned by
+review regarding its performance in quantum chemistry                        one Slater determinant
+has  been  made  by  Bartlett  and  Musia/suppressl39.   We  present
+here a thorough investigation of how the coupled-cluster                                             α  =  {abcd . . . N} ,                         (4)
+method with single and double excitations (CCSD) per-                                               P   =  | α⟩⟨α |,                                 (5)
+forms, in comparison with full CI and Quantum Monte
+Carlo-studies, on two-dimensional quantum dots.  In sec-                     where  a, b, c, d . . . , N  denote  the  occupied  orbitals,  and
+tion II we summarize CCSD and brieﬂy discuss its advan-                      the curly brackets denote antisymmetrization.  A multi-
+tages.  In section III our implementation for calculations                   dimensional extended model space is also a possibility40,
+on circular quantum dots is outlined.  In Section IV we                      which though will be left for future investigations.  The
+present results for dots with two to eight electrons and                     model  function  is  the  projection  of  the  exact  solution,
+compare them with those obtained with other methods.                         Eq. (1), onto the model space
+The ﬁrst question is whether the restriction to single and
+double excitations is adequate.  It is known to be a good                                                  Ψ0 = P Ψ.                                (6)
+approximation for atoms, but we expect it to eventually
+fail for suﬃciently weak conﬁnement strengths.  Here, we                     We further assume that the model function, but not the
+try  to  establish  when  this  happens.   The  next  point  is              full wave function, is normalized, a condition usually re-
+the feasibility and we show that results converged with                      ferred  to  as  intermediate  normalization.   It  is  possible
+respect to e.g.  basis size can be obtained for much larger                  to deﬁne a  wave  operator, Ω that transforms the model
+systems than is possible for CI calculations. We show for                    function into the exact state, i.e.  Ψ = ΩΨ0.  To separate
+ℏω  ∼ 3 meV and the  N  = 2 to 8 groundstates that the                       the  part  of  Ω  that  projects  onto  the  model  space  and
+error relative to Diﬀusion Monte Carlo results is on the                     that which brings the solution out of the model space we
+same level or less than the diﬀerence between the energies                   write
+given by the Variational and Diﬀusion Quantum Monte
+Carlo methods.                                                                                            Ω = 1 + χ,                               (7)
+
+                                                                             where  χ is sometimes referred to as the correlation op-
+                                                                             erator.   The  wave  operator  can  be  obtained  from  the
+                          II.     THEORY                                     generalized41  Bloch  equation42, which we will use in the
+                                                                             form40,41;
+  The  formalism  used  in  the  present  study  can  be                                    [Ω, H0] P  = (QV ΩP − χP V ΩP ) ,             (8)
+found  in  more  detail  in  the  textbook  by  Lindgren  and
+Morrison40.  Here we just discuss the aspects important                      where Q is the orthogonal space to P , such that P + Q =
+for the understanding of the present results.  In order to                   1.  Eq. (8) is equivalent to the Schr¨odinger equation, but
+                                                                                                                                                     3
+
+in this form it allows for an iterative solution procedure.                   on.  For a general many-particle system it is necessary to
+Setting  χ  on  the  right  hand  side  initially  to  zero,  one             truncate this series at some point due to both complexity
+can obtain a ﬁrst approximation of χ which then can be                        and computational load.  For this truncation there exists
+inserted on the  right-hand side to get a  better  approx-                    several choices.  χ is the part of the wave operator that
+imation  and so on  until  convergence is  reached.  When                     lies in the Q-space.  It can for example be divided up as
+an order by order expansion is carried through, it can be                                         χ = χ1 + χ2 + χ3 + . . . ,                   (14)
+shown that in each order the so called unlinked diagrams
+from the ﬁrst term in Eq. 8 are canceled by contributions                     where the  subscripts denote  the  number  of  excitations.
+from the second term.  Unlinked contributions are those                       If we truncate this sum after e.g.  χ3, we will reproduce
+that include parts that are surrounded by P -operators, as                    CI  with  single,  double,  and  triple  excitations39.   With
+theχP V ΩP -term in Eq. 8.  This is the so called linked di-                  the coupled-cluster approach the truncation is made in
+agram theorem, see for example Refs.39,40 and references                      an alternative way.  First we start from the linked form
+therein.  It is thus possible to keep only linked contribu-                   of the Bloch equation
+tions in the expansion.  While the exclusion principle is
+obeyed for the sum of linked and unlinked contributions,                                 [Ω, H0] P  = (QV ΩP − χP V ΩP )linked ,       (15)
+the cancellation of the unlinked contributions is achieved
+only  if  the  exclusion  principle  is  lifted,  resulting  in  ex-          where only linked contributions are retained in the itera-
+clusion principle violating diagrams also in the retained                     tive procedure.  As a second step we deﬁne a cluster op-
+linked contributions. It is the linked expansion which will                   erator  S = S1 +S2 +S3 +. . ., where each term represents
+be the basis for the coupled cluster expansion below.                         the connected part of the wave operator for n excitations,
+  When Ω has been obtained it can be used to construct                        Sn = (Ωn)connected. The term connected denotes that the
+the eﬀective Hamiltonian                                                      wave operator cannot be divided up in parts where the
+                     Heﬀ = P H0P + P V ΩP,                     (9)            particles interact independently in smaller clusters, e.g.
+                                                                              two-by-two.  The S operator can be shown43 to satisfy a
+which gives the exact energies when acting on the model                       Bloch type equation
+space40.  The total energy can then be written as                                    [S, H0] P  = (QV ΩP − χP V ΩP )connected .         (16)
+
+           E = ⟨α|Heﬀ|α⟩ = ⟨α|H0 + V  + V χ|α⟩,        (10)                     The wave operator, Ω, can now be written as a sum of
+where P  | α⟩ =| α⟩ has been used.                                            products of  Sn-operators.  All such terms are generated
+  Q is the complementary space to  P  and can formally                        through the exponential ansatz:
+
+be  built  up  from all  Slater  determinants,  β,  that  diﬀer                 Ω = {exp (S)} = 1+S1+S2+ 1
+from α                                                                                                                2!{S1}2+{S1S2}+ 13!{S31}
+
+                          Q = ∑      |β⟩⟨β|.                          (11)                  +  12!{S22} +  12!{S21S2} +  14!{S41} + . . . .    (17)
+                                β⁄=α
+The  space spanned by  Q is in  principle inﬁnite,  but  in                   The curly brackets denote here that it is the normal or-
+practice we use a ﬁnite basis set to represent the eigen-                     dered  products  of  the  operators  that  should  be  used,
+states to h, Eq. (3).  This makes also the Q-space ﬁnite,                     which implies antisymmetrization.  We can now identify
+but still it grows rapidly both with the size of the basis                    all single, double, triple etc excitations accordingly
+
+set and with the number of particles.  We focus now on                        Ω1  =     S1  ,
+the  representation  of  the  Q-space  for  several  particles.                                   {S21}
+For this purpose we can classify the Slater determinants                      Ω2  =     S2 + 1           ,
+belonging to Q with respect to by how many single par-                                         2
+ticles states they diﬀer from P .  For example                                                                 {S31}
+                        αra = {rbcd . . . N} ,                       (12)     Ω3  =  S3 +      {S1S2} +  13!           ,
+
+diﬀers from Eq. (4) only in that a has been replaced by                       Ω4  =  S4 + {S1S3} +          1  {S22} + 1    {S21S2} +  1     {S41}  ,
+r, and it is labeled a single excitation, while                                                             2            2               4!
+                                                                              Ω5  =  . . . .                                                                 (18)
+                       αrsab = {rscd . . . N} ,                       (13)
+                                                                              From  Eq.  18  it  is  clear  that  when  truncating  after  the
+diﬀers from Eq. (4) in that a and b have been replaced by                     S2  cluster, we still include the parts of Ω3  and Ω4  that
+r and s, and it is labeled a double excitation.  A complete                   can be written as combinations of S1  and S2  operators,
+calculation on a two-particle system requires single and                      i.e.  the terms in boxes above.  This is the Couple Cluster
+double  excitations,  while  such  a  calculation  on  a  three               Singles and Doubles method.  How these products of S-
+particle  system  also  requires  triple  excitations,  and  so               operators enter in the expansion will become more clear
+                                                                                                                                                    4
+
+when Eqs. (29-30) are discussed below. See also Ref.44 for                   order  is  10  and  combined  with  the  knot  sequence  this
+more details.  There are two clear advantages of this trun-                  yields 29 radial basis functions, unmlms(r), for each com-
+cation scheme.  First, the probably most important triple                    bination (ml, ms).  The lower energy basis functions are
+and quadruple excitations are now included in a scheme                       physical states, while the higher ones are mainly deter-
+that is much less computationally demanding than calcu-                      mined by the box.  The unphysical higher energy states
+lating full triples and quadruples.  Second, and this is in                  are,  however,  still  essential for  the  completeness  of  the
+contrast to the scheme indicated in Eq.(14), the inclusion                   basis set.
+of the disconnected products makes the coupled-cluster                          Eq. (21-22)  implies that the one-particle Schr¨odinger
+method size extensive also in its truncated version.                         equation, (19), can be written as a matrix equation
+  In the following we will investigate the performance of                                                  hc = ǫBc                              (23)
+the  coupled  cluster  method  when  including  all  S1  and
+S2  terms in Eq.(18) (the expressions in boxes), i.e.  the                   where hij = ⟨Bieimθ|ˆh|Bjeimθ⟩ and Bij = ⟨Bi|Bj⟩51.
+CCSD method.  Although the practical implementation                             Eq. (23) is a generalized eigenvalue problem that can
+is diﬀerent,  the present study includes the  same eﬀects                    be  solved  with  standard  numerical  routines.   The  inte-
+as  the  implementation  for  atoms  by  Salomonson  and¨Oster44,  where  more  details  about  the  method  can  begrals  in  (23)  are  calculated  with  Gaussian  quadrature.
+found.                                                                       B-splines  are piecewise  polynomials,  and  since  also  the
+                                                                             potential is in polynomial form in Eq.  (19),  essentially
+                                                                             no numerical error is produced in the integration.
+                 III.     IMPLEMENTATION
+
+               A.     Single-particle  treatment                                             B.     The  Coulomb interaction
+
+  For a single particle conﬁned in a circularly symmetric                       The perturbation V  in Eq. (2) will include the electron-
+potential the Hamiltonian reads                                              electron interaction not accounted for in  H0.  It can be
+                                                                             the  full  Coulomb  interaction  or  the  diﬀerence  between
+                        ˆh =   ˆp2                                           that and some mean-ﬁeld approximation.  In either case,
+                              2m∗ + ˆuc(r),                        (19)      we need a suitable way of dealing with the Coulomb inter-
+                                                                             action in two dimensions.  As suggested by Cohl et al.46,
+where  the  eﬀective  electron  mass  is  denoted  with  m∗.                 the inverse radial distance can be expanded in cylindrical
+With a pure harmonic conﬁnement we have                                      coordinates (R, φ, z) as
+                                                                                    1                         ∞∑
+                        ˆuc(r) = 12 m∗ω2r2.                        (20)        |r1 − r2| =       1                 Qm− 12 (χ)eim(φ1−φ2),   (24)
+                                                                                               π√R1R2      m=−∞
+This is the conﬁning potential used in all numerical re-                     where
+sults in the present study but any circularly symmetric
+conﬁnement can be used in the developed computer code.
+  The  single  particle  wave  functions  separate  in  polar                                   χ =  R21 + R22 + (z1 − z2)22R1R2             .                 (25)
+coordinates as
+            Ψnmlms(r, φ) = unmlms(r)eimlφ|ms⟩.         (21)                  Assuming a two-dimensional conﬁnement we set z1 = z2
+                                                                             in (25).  The Qm− 1
+                                                                                                    2 (χ)–functions are Legendre functions
+  We expand the radial part of the wave functions in so                      of the second kind and half–integer degree.  We evaluate
+called B-splines labeled Bi with coeﬃcients ci, i.e.                         them  using  a  modiﬁed52  version of  software  DTORH1.f
+                                                                             described in47.
+                    unmlms(r) = ∑        ciBi(r).                   (22)        Using Eqs. (21) and (24),  we can write the electron–
+                                                                             electron interaction matrix element as
+                                     i=1
+B–splines are piecewise polynomials of a chosen order k,                               ⟨ab|  1ˆr12 |cd⟩ =
+deﬁned on a so called knot sequence and they form a com-                                  e2
+plete set for the linear space deﬁned by the knot sequence                                                              2 (χ)
+and the polynomial order45.  Here we have used 40 points                               4πǫrǫ0 ⟨ua(ri)ub(rj)|Qm− 1π√rirj   |uc(ri)ud(rj)⟩
+in the knot sequence, distributed by the use of an arcsin-                                                  ∞∑
+function.  The last knot point, deﬁning the boundary of                            ×  ⟨eimaℓ φieimbℓφj |          eim(φi−φj)|eimcℓφieimdℓ φj ⟩
+the box to which we limit our problem, is scaled with the                                                m=−∞
+potential strength through the harmonic oscillator length                          ×  ⟨mas|mcs⟩⟨mbs|mds⟩.                                          (26)
+unit  √ℏ/(m∗ω).   For  example  with  ℏω  ≈  11.857  meV
+(which corresponds 1 a.u.∗ for GaAs, see Section IV) the                        Note that the angular (φ) integration in (26) yields a
+last knot point is located at r ∼ 70 nm.  The polynomial                     non-zero result only if  m = maℓ  − mcℓ  = mdℓ  − mbℓ.  This
+                                                                                                                                                     5
+
+determines the degree m of the Legendre–function in the                       the  wave  operator  Ω.   We  now  use  the  Coupled  Clus-
+radial  part  of  Eq.  (26).   It  is  also  clear  from  Eq.  (26)           ter  Singles  and  Doubles  truncation  of  the  possible  ex-
+that the electron–electron matrix element equals zero if                      citations,  i.e.   only  the  terms  in  the  boxes  in  Eq.  (18)
+orbital  a  and  c  or  orbitals  b  and  d  have  diﬀerent  spin             are  kept.   We  start  from  Eq.  (16)  and  note  that  for  a
+directions.                                                                   model space built from a single Slater determinant, the
+                                                                              χP V ΩP -term is fully canceled by the unlinked diagrams
+                                                                              from  the  QV ΩP -term.   Only  the  QV ΩP -term  remains
+        C.     Alternative  single  particle  potentials                      thus  on  the  right-hand side  of  Eq.  (16).   Starting  with
+                                                                              Ω(1) = 1 and  χ(1) = 0, we can write the recursion rela-
+  If  V  in  Eq.  (2)  has  to  account  for  the  full  electron-            tion for the the S1-amplitudes as
+electron  interaction,  as  it  does  when  the  single  parti-
+cle  Hamiltonian  just  includes  the  external  conﬁnement                      ⟨αra|S1|α⟩i+1 =      1ǫa − ǫr ⟨αr|V1 + V S1 + V S2
+potential,  Eq. (20),  it  might  be  diﬃcult  to  obtain con-
+vergence  of  the  iterative  solutions  of  Eq.  (8).   At  least                         +  1
+this  is  expected  for  weak  external  conﬁnement  and  for                                 2!V {S21} + V2{S1S2} +  13!V2{S31}|α⟩i    (29)
+many-electron  dots.   A  remedy  is  then  to  start  from  a                and for the S2-amplitudes
+Hamiltonian  H0  that  already  includes  the  bulk  of  the
+electron-electron interaction.  Many choices are possible                        ⟨αrsab|S2|α⟩i+1 =             1
+here and we  have investigated two of  these.   For  a sin-                                           ǫa + ǫb − ǫr − ǫs ⟨αrsab|V2 +V2S1 +V S2
+gle Slater  determinant the  Hartree-Fock approximation                            +  1
+is  known  to  minimize  the  energy.   In  this  approxima-                          2!V2{S21} + V {S1S2} +  13!V2{S31} +  12!V2{S22}
+tion, each electron moves in the average potential from                                               +  1
+the other electrons. The one-particle potential, including                                               2!V2{S21S2} +  14!V2{S41}|α⟩i,    (30)
+the external conﬁnement, is then                                              where  only  connected  contributions  should  be  kept  on
+       uHFji     =  ⟨Bj|ˆuc(r)|Bi⟩                                            the right-hand side.  Here  V  = V1 + V2  is the total per-
+              +   ∑⟨Bja|  1                                                   turbation, V1 is the part of the perturbation that can be
+                               ˆr12 |Bia⟩ − ⟨Bja|  1ˆr12 |aBi⟩.   (27)        written as a one-particle operator and  V2  is the part of
+                   a≤N                                                        the  perturbation  that  can  be  written  as  a  two  particle
+The last term gives the (non-local) exchange interaction.                     operator.  The index  i denotes the iteration number.  It
+One  complication  with  Eq.  (27)  is  that  for  a  situation               is related, but not equal, to the order in the perturbation
+where  not  all  electron  spins  are  paired,  electrons  with               expansion.  The quoted ﬁgures in section IV are always
+the same quantum numbers n and mℓ but with diﬀerent                           self-consistent  with  respect  to  Eqs.(29-30).   Note  that,
+spin  directions  will  experience  diﬀerent  potentials.   As                e.g.  the single excitation cluster,  S1  (29),  is built  from
+a  consequence,  the  total  spin  S2  =  (∑i si)2,  does  not                up single, double and triple excitations.  As an example
+commute with the Hartree-Fock Hamiltonian.  In spite of                       we note that the included triples are those that can be
+the fact that the full Hamiltonian, Eq.(2), still commutes                    be written as disconnected singles connected by a pertur-
+with  S2, this property might lead to complications, see                      bation V2 (the last term on the second line of Eq. (29)),
+Ref.35  for more details,  and it  might be more practical                    as well as combinations of singles and doubles connected
+to use a starting point where the exchange interaction is                     by  V2  (second term on the last line of Eq.(29)).  These
+approximated with a local potential.  We adopt for this                       are so called intermediate triple excitations.  In a similar
+a traditional Local Density Approximation (LDA) with                          way also intermediate triples and quadruples contribute
+a variable amount of exchange                                                 to S2.
+                                                                                 Finally, it is appropriate to comment on the diﬀerence
+       uLDAji       =  ⟨Bj|ˆuc(r)|Bi⟩ +  ∑⟨Bja|  1ˆr12 |Bia⟩                  between the two-dimensional many-body procedure and
+                                         a≤N                                  the more studied three-dimensional case, especially with
+                                √                                             respect to the angular integration.  The angular momen-
+                −  η⟨Bj|4a∗B        2ρ(r)                                     tum algebra is considerably simpliﬁed in two dimensions
+                                      π    |Bi⟩,                      (28)    compared to three dimensions.  In two dimensions an or-
+where ρ(r) is the radial electron density and η is the so                     bital is deﬁned by only three quantum numbers.  With
+called Slaters exchange parameter, which often is set to                      polar coordinates these are the radial quantum number,
+one.  In Section IV we present results with  η = 1.0 and                      n,  the  angular  quantum  number,  mℓ,  and  the  spin  di-
+η = 1.4.                                                                      rection,  ms.   The  radial  functions  unmℓms(r),  Eq.(21),
+                                                                              depend on two of these quantum numbers,  n, mℓ, while
+                                                                              an  additional dependence  on  ms  only  arises in  case an
+                 D.     Many-Body  treatment                                  external  magnetic  ﬁeld  is  applied  to  the  dot.   In  three
+                                                                              dimensions the desired total angular momentum has to
+  Equipped with a ﬁnite representation of the Q space it                      be constructed through a linear combination of the dif-
+is possible to construct the  Sn-operators, and thus also                     ferent magnetic components of the orbitals.  In spite of
+                                                                                                                                                   6
+
+the advanced formalisms (e.g.  Racah algebra) developed                      The  leading  numerical  errors in  the  present  implemen-
+in order to avoid explicit summation over magnetic sub-                      tation are due to the precision in the  Qm−1/2-functions
+states, the angular integration often gets rather cumber-                    produced  by  DTORH1.f  described  in47,  and  their  inte-
+some,  at least for  general open shell conﬁgurations.  In                   gration  in  Eq.(26).   For  more  than  two  electrons  these
+two dimensions there is only place for one particle in each                  numerical errors are much smaller than the errors intro-
+spatial orbital and any state with maximized total spin                      duced  through  truncations,  e.g.   of  basis  sets  or  of  S3
+can be treated as a closed shell conﬁguration is handled                     clusters and beyond, and are of no signiﬁcance.  For the
+in there dimensions.                                                         the remaining part of Table I we restrict the display of
+                                                                             our results to six digits.
+                                                                                Since coupled-cluster is an iterative and perturbative
+                         IV.     RESULTS                                     method, convergence is never guaranteed.  We note that
+                                                                             for  N  =  2  in  Table  I,  convergence is  still  obtained  for
+  In  our  numerical  studies  we  use  m∗  =  0.067me  and                  potential strengths as low as λ = 8 even though the full
+ǫr = 12.4 corresponding to the bulk value in GaAs.                           electron-electron interaction is here taken as the pertur-
+                                                                             bation.  We emphasize that this constitutes a truly non-
+                                                                             perturbative case; the total energy is almost seven times
+                         A.     Validation                                   as large as the strength of the conﬁning potential.
+                                                                                Continuing  to  N  >  2,  we  conclude  that  the  largest
+  Table  I  compares  the  present  results  with  those  ob-                relative error,  calculated as  the  percentage of  the  total
+tained  by  Full  Conﬁguration  Interaction,  Refs.16,17,49,                 energy,  arises  for  N  =  3.   Still  the  deviation  is  never
+for  2-6  and  8  electrons  when  starting  from  the  non-                 larger than ∼ 1.5×10−2 in units of ℏω or ∼ 0.1 percent of
+interacting basis.  The purpose of Table I is ﬁrst to com-                   the total energy.  For 6 and 8 electrons we also increased
+pare  with  calculations  which  include  exactly  the  same                 the  basis set signiﬁcantly beyond what  so far  has been
+physical eﬀects.  Such a comparison can in principle only                    feasible  with  FCI.  It  is  clear,  at  least  for  N  ≥  6  and
+be  done  for  two  electrons  due  to  the  truncation  of  S3-             the potential strengths studied here, that the error made
+clusters  and  beyond  in  the  CCSD  method.   A  second                    by  the  truncation  of  the  Coupled  Cluster  expansion to
+purpose is to compare the accuracy and basis set conver-                     include only the S1 and S2 cluster operators, see Eq.(18),
+gence for  more than  two electrons and  for  conﬁnement                     is far smaller than the error made by truncating the basis
+strengths close to the region of interest.                                   set in the CI-calculations.
+  The key parameter here is the strength of the electron-                       Table  I  shows  only  results  obtained  with  the  whole
+electron interaction relative the conﬁnement provided by                     electron-electron interaction as a perturbation.  The rea-
+the harmonic oscillator potential,  which can be quanti-                     son for this is the wish to be able to compare with CI-
+ﬁed, as in Table I, by the length parameter λ,                               calculations.  These typically use a non-interacting basis
+                                                                             set, which further is severely truncated.  With this start-
+                               m∗e2                 1                        ing point,  convergence of the coupled-cluster expansion
+                λ =     ℏωm∗4πε0εrℏ2  =     ℏωm∗   a∗0 ,              (31)   for weaker conﬁnements than  λ = 2, for  N  > 2 can be
+                                                                             problematic. However, convergence can be obtained for a
+where m∗ is the eﬀective mass, ǫr is the relative dielectric                 much wider range of conﬁnement strengths with a better
+constant, and a∗0  is the eﬀective Bohr radius.  We recall                   starting point:  e.g.  Hartree-Fock or Local density,  but
+             √                                                               fair comparison can then only be made with converged
+here that         ℏ                                                          results.
+                ωm∗  is the harmonic oscillator length unit.
+Larger λ-values correspond to a weaker conﬁnement and                           A strict limitation with the CCSD approach is the ne-
+an increased relative importance of the electron-electron                    glect of true triples,  S3  clusters, and beyond.  For suﬃ-
+interaction.  For Table I we (mainly) choose λ = 2 corre-                    ciently weak conﬁnements this approximation will dom-
+sponding to ℏω ≈ 2.964 meV (for GaAs parameters) since                       inate  the  error.   Table  II  shows  a  comparison  between
+the next available CI-results are either much stronger or                    the CCSD and FCI methods for three and six electrons
+much weaker than this.                                                       and for a large range of conﬁnement strengths.  The pur-
+  For two electrons, N = 2, both the CCSD and the FCI                        pose is here to establish how important the limitation to
+method take all electron-electron eﬀects into account and                    S1 and S2 clusters is.  Conﬁnement strengths as weak as
+the accuracy is thus only limited by the size of the ba-                     possible, but still leading to a converged coupled-cluster
+sis  set  and  the  numerical procedure.   When  comparing                   expansion with a non-interacting basis have been used.
+the  N  = 2 results produced with identical basis sets in                    We  note  that  for  λ  ≤  1  the  CCSD-method  yields  re-
+Table  I,  we note  that  our  values diﬀer  from  those  pro-               sults accurate enough for  most practical purposes.  For
+duced  by  Kvaal16  at  most  in  the  seventh  digit,  while                λ = 2 the error due to the neglected eﬀects in the CCSD-
+those  by  Rontani  et  al.17  diﬀer  in  the  ﬁfth  digit.   The            method is still so small that (keeping table I in mind) the
+computer  code  developed  by  Kvaal16  is  bench-marked                     possibility to use larger basis sets than in a CI calcula-
+to machine precision with exact results and it is reason-                    tion well compensates for the lack of triples and beyond.
+able to believe that its numerical accuracy is the highest.                  For  N  =  3  and  λ  =  4  the  CCSD  did  not  converge for
+                                                                                                                                                                        7
+
+
+TABLE I: Comparison  between the Coupled Cluster  Singles and  Doubles method  starting from  the pure one-electron  basis
+(this work) and Full Conﬁguration  Interaction according to the software  developed by Kvaal16  and according to Rontani  et
+al.17.  For truncation of the basis set the so called shell truncation parameter R = 2n + |ml| is used.  Energies are given in units
+of ℏω and the number of conﬁned electrons is 2-6 and 8.  λ is deﬁned in Eq.(31).
+
+                                                                                                              CCSD                               FCI
+             |2S  ML⟩           Conﬁnement Strength          ℏω(meV )                    Basis set          This work           Kvaal            Rontani et al.
+N=2              |00⟩                     λ = 1.0                     11.85720              R=5              3.013625         3.013626a
+                                                                                            R=6              3.011019         3.011020a
+                                                                                            R=7              3.009234         3.009236a
+
+                                          λ = 2.0                     2.964301              R=5              3.733597         3.733598a                3.7338
+                                                                                            R=6              3.731057         3.731057a                3.7312
+                                                                                            R=7              3.729323         3.729324a                3.7295
+                 |21⟩                     λ = 2.0                                           R=5              4.143592         4.143592a                4.1437
+                                                                                            R=6              4.142946         4.142946a                4.1431
+                                                                                            R=7              4.142581         4.142581a                4.1427
+                 |00⟩                     λ =6.0                    0.3293668               R=5              5.784651                                        5.7850
+                 |00⟩                     λ =8.0                    0.1852688               R=5              6.618102                                        6.6185
+                                                                                            R=6              6.618091                                        6.6185
+                                                                                            R=7              6.618089                                        6.6185
+N=3              |11⟩                     λ =1.0                     11.85720               R=6              6.37600          6.374293b
+                                                                                            R=7              6.37293          6.371059b
+                                                                                            R=8              6.37069          6.368708b
+                                                                                           R=10              6.36773          6.365615b
+                                          λ =2.0                     2.964301               R=5              8.18306          8.175035b                8.1755
+                                                                                            R=6              8.17896          8.169913b
+                                                                                            R=7              8.17635          8.166708b                8.1671
+N=4              |20⟩                     λ =2.0                     2.964301               R=7               13.635                                          13.626
+N=5              |11⟩                     λ =2.0                     2.964301               R=5              20.3697                                          20.36
+                                                                                            R=6              20.3554                                          20.34
+                                                                                            R=7              20.3467                                          20.33
+N=6              |00⟩                     λ =2.0                     2.964301               R=5              28.0161           28.0330c                 28.03
+                                                                                            R=6              27.9912
+                                                                                            R=7              27.9751                                          27.98
+                                                                                           R=10              27.9529
+                                                                                           R=15              27.9390
+N=8              |20⟩                     λ =2.0                     2.964301               R=5              47.13801                                         47.14
+                                                                                           R=10              46.70369
+                                                                                           R=15              46.67960
+
+ aSimen Kvaal16
+ bSimen Kvaal48, obtained with the software in Ref.16
+ cPatrick Merlot49  using the software in Ref.16.
+
+
+the  |2SML1⟩  =  |11⟩  ground  state.   For  this  weak  con-                                 B.     Convergence  of  the  basis  and  the  use  of
+ﬁnement  the  ﬁrst  excited  state  is  still  reproduced  well.                                              diﬀerent starting  points
+Generally  we  see  that  this  ﬁrst  excited  state,  which  is
+not as localized as the ground state, is reproduced better                                 Fig. 1 depicts the basis set convergence for the N = 2
+than the ground state throughout the list of conﬁnements                                ground state using diﬀerent starting points.  The poten-
+strengths in Table II .  Intuitively this makes sense; true                             tial strength ℏω = 3.32 meV, corresponding to λ ≈ 1.89,
+triple excitations (and all many-body eﬀects) should be                                 is chosen to enable comparison with the Quantum Monte
+relatively more important for more localized states.                                    Carlo  results  from  Ref.27,  where  it  is  argued  that  this
+                                                                                        value is close to the actual values in the experiment by
+                                                                                                                                                              8
+
+
+TABLE II: The importance of S3 clusters and beyond.  The present Coupled Cluster Singles and Doubles results are compared
+to Full  Conﬁguration  Interaction16,48,49  results obtained  with  the same  basis  sets.   For  three electrons  the basis  is for  both
+methods truncated at R = 2n + |ml| = 7, and with six electrons it is truncated at R = 5.  These basis sets are not saturated,
+but the comparison unveils the level at which contributions beyond CCSD contribute, as function of the conﬁnement strength.
+The values in parenthesis are the diﬀerences to the corresponding Full CI-value.  Energies are given in units of ℏω.
+
+                     |2S  ML⟩                    λ                        ℏω(meV )               CCSD (present)                      Full CI
+N=3                          |11⟩               0.5                     47.42881               5.28660 (+0.00019)                   5.28640
+                                               0.75                    21.07947                5.85048 (+0.00077)                   5.84971
+                                                1.0                     11.85720               6.37292 (+0.00187)                   6.37106
+                                                1.5                     5.269868               7.32169 (+0.00539)                   7.31630
+                                                2.0                     2.964300               8.17635 (+0.00965)                   8.16670
+                                                4.0                    0.7410752                      diverges                            11.0425
+
+                        |30⟩                    0.5                     47.42881               5.90815 (+5×10−6)                   5.90814
+                                               0.75                    21.07947                6.34019 (+0.00002)                   6.34017
+                                                1.0                     11.85720               6.75908 (+0.00006)                   6.75903
+                                                1.5                     5.269868               7.56147 (+0.00020)                   7.56128
+                                                4.0                    0.7410752               11.0514 ( -0.00120)                   11.0526
+N=6                          |00⟩               0.1                     1185.720               11.1979 (+8×10−7)                   11.1979
+                                                0.5                     47.42881               15.5624 (+0.00062)                   15.5618
+                                                1.0                     11.85720               20.2609 (+0.00371)                   20.2572
+                                                2.0                     2.964301               28.0161 ( -0.01687)                   28.0330
+
+
+Tarucha  et  al.1.  Fig. 1 shows that the basis sets begin                        Hartree-Fock often being the fastest of them all.  For ex-
+to  saturate  around  max(n)  =  10  and  for  the  angular                       ample, with a basis size of (n, |ml|) ≤ (28, 1) and includ-
+quantum  number  they  saturate  to  the  same  extent  at                        ing up to second order corrections to the energy, the pure
+approximately  |ml|  =  4.   The  shell  truncation  param-                       harmonic  oscillator  starting  point  yields  0.9223  a.u.*,
+eter  R  =  2n + |ml|,  used  in  most  of  the  previous  CI-                    while Hartree-Fock gives 1.0449 a.u.* and the fully con-
+calculations, is thus here (N  = 2 and  ℏω  = 3.32 meV)                           verged result is  1.0250 a.u.*  (for  both  starting points).
+clearly overemphasizing the need for high |ml|-values in                          That is, with the Hartree-Fock basis we start much closer
+the  basis set,  on  the  expense  of  n-values.   To put  it  in                 to the fully correlated situation.
+other  words;  it  is  apparent  from  the  ﬁgure  that  a  ba-
+sis cut of (n, |ml|)  ≤ (10, 4) is a better choice than e.g.
+R = 2n + |ml| ≤ 10.  For weaker conﬁnements and more                                       1.    Extrapolation  and convergence  of  the basis
+conﬁned particles the behavior is probably diﬀerent; one
+expects then the high |ml| basis functions to be relatively                          Even though much larger basis sets can be used with
+more important.                                                                   CCSD than with CI, the calculation time still grows with
+   Moreover, Fig. 1 shows that for small  n the diﬀerent                          the number of particles and with the size of the basis set.
+starting points give quite a spread in the energy but for                         Extrapolation of the results to inﬁnitely large basis sets is
+n> 10 the results are virtually independent of the start-                         then often an eﬃcient strategy.  Many elaborate strate-
+ing  point.   Again  this  demonstrates  that  for  the  com-                     gies  can  be  envisaged  here,  e.g.   adjusting  the  size  of
+parison with  CI-results from Refs.16,17,49,  which all are                       the basis set during the iterations.  One can for example
+limited to very few n:s, we are limited to the use of the                         obtain convergence in a limited basis and then systemat-
+non-interacting starting point.  This is unfortunate since                        ically increase it, or one can ﬁlter the contributions and
+the CCSD method can handle much weaker conﬁnement                                 only keep those that are estimated to contribute over a
+strengths with a Hartree-Fock or a Local Density Start-                           certain level.  Here we restrict ourselves to a brief discus-
+ing point.                                                                        sion of the potential gain of extrapolation.
+   It is easy to be mislead by Fig. 1 and draw the con-                              A ﬁrst example is shown in Table III,  where the  full
+clusion  that  there  is  no  need  for  other  starting  points                  radial basis is used to investigate the mℓ expansion.  The
+than the pure harmonic oscillator basis and that Hartree-                         extrapolated values are obtained through a linear regres-
+Fock is the worst of the tested starting points.  However,                        sion ﬁt assuming the relation
+the number of needed iterations in Eq.(29 - 30)(∼ orders                             ln [E(|mℓ| + 1) − E(|mℓ|)] = K ln(|mℓ| + 1) + C,   (32)
+in the perturbation expansion) to obtain self-consistency
+can diﬀer signiﬁcantly between the starting points, with                          where  E(|mℓ|) is the energy with the one particle basis
+                                                                                                                                                            9
+
+
+    1.031                                                                        secutive diﬀerences at a time, which give the list of pre-
+                                         HF + CCSD                               dictions  displayed  in  the  third  column  in  Table  III.   It
+     1.03                                LDA + CCSD
+                                         LDA1.4 + CCSD                           is clear that this procedure can improve the results sub-
+    1.029                                non interacting + CCSD                  stantially,  especially  when  a  rather  low  maximum  |mℓ|
+                                         non interacting + CCSD, |ml|=[1,10]
+    1.028                                                                        is used.  The upper (lower) bound decreases (increases)
+                                                                                 monotonically as |ml| increases and the extrapolated val-
+    1.027                                                                        ues stabilize around 1.02166 a.u.*. This result agrees well
+    1.026                                                                        with those obtained by Pederiva et  al27, 1.02164(1) and
+                                                                                 1.02165(1) a.u.*, through variational and diﬀusion quan-
+    1.025                                                                        tum Monte Carlo methods respectively.
+    1.024                                                                           Table  IV  shows  the  convergence  of  the  ground  state
+                                                                                 energies for two to eight conﬁned electrons as functions
+    1.023                                                                        of R = 2n + |ml|.  This truncation scheme is a common
+
+    1.022                                                                        choice  in  numerical  studies16,17,  and  the  motivation  to
+         0          5          10         15          20         25              study convergence as a function of this parameter is that
+                               max(n) or max(R)                                  the  energy  levels  of  a  non-interacting  two-electron  dot
+                                                                                 are given by  ǫnmℓ  = (2n + |mℓ| + 1)ℏω.  The  conﬁning
+FIG.  1:     The  ﬁgure  shows  the  n-convergence  of  the  two-                potential corresponds to ℏω = 3.32 meV, a strength that
+particle  ground  state  energy  for  a  dot  with  a  conﬁning  po-             previously has been studied with Quantum Monte Carlo
+tential corresponding  to  ℏω  =  3.32meV.  The  n-convergence                   Methods27,  which  are  shown  in  the  Table  for  compar-
+is  studied  for  a  variety  of  starting  points  in  the  CCSD-               ison.   A  comparison with  the  two-electron results  from
+calculation.    The  maximum  n-  value  is  varied  from  1  to                 Table  III  indicates  though  that  the  radial  convergence
+28,  while  |ml|  ≤  1  for  a  Hartree-Fock  starting  point  (red),            is substantially slower than the angular convergence, at
+diﬀerent  Local  Density  starting  points  (black),  and  a  non-               least for this conﬁnement strength.  For more than two
+interacting starting point (blue with solid circles).  The verti-                particles the angular convergence slows down due to the
+cal lines with diamonds for max(n) = 9, 14 and 28 show the                       mutual  repulsion  felt  by  the  electrons  and  the  result-
+|ml|-convergence with max(|ml|) = [1, 10].  For reference we                     ing  spread  of  the  total  wave  function.   This  makes  R
+note that the energy using second order perturbation theory                      a reasonable parameter for  the  truncation of  the  basis.
+on top of Hartree Fock is 1.045 a.u.* when using the basis size                  We emphasize that we have used considerably higher R
+(n, |ml|) ≤ (28, 1).  The (green) curve with hexagram markers                    and/or more conﬁned electrons than used in the available
+shows the R = 2n + |ml|-convergence when starting from the                       CI calculations16,17.  The error relative to the Diﬀusion
+non-interacting basis set.
+                                                                                 Monte Carlo method (expected to be the more accurate
+                                                                                 of the two27) is  ∼ 10−3  and on the same level or below
+TABLE  III:  The  |ml|-convergence  (using  all  n,  in  this  case              as the diﬀerence between the two diﬀerent Monte Carlo
+n ≤ 29) of the two electron ground state energy given in a.u.*.                  methods.   For  most  purposes so  far  this  would,  we  be-
+The extrapolated values are found according to the procedure                     lieve, be a good enough convergence.  We stress that the
+described  in  the  text.   The  extrapolated  values  agree  well               complete  series  of  R  =  [5, 15]  for  N  =  8  still  did  not
+with the values 1.02164(1) and 1.02165(1) by Pederiva et al27                    take  more  than  ∼  24  hours  to  compute  on  a  standard
+obtained through Variation Monte Carlo and Diﬀusion Monte                        desktop  machine,  which  implies  that  further  converged
+Carlo methods respectively. For each extrapolated value three                    results can be obtained if necessary.
+points were used in the linear ﬁt.                                                  However, it seems to be very diﬃcult to improve the
+
+|ml|     E(|ml|)      |ml| → ∞    Upper bound    Lower bound                     R-cut  results  through  extrapolation.   All  our  attempts
+  1       1.024993            -                     -                        -   so far have resulted in quite unreliable predictions.  For
+  2       1.022767            -                     -                        -   example,  the  extrapolated  values  did  not  stabilize,  but
+  3       1.022196     1.021703         1.022196            1.021210             showed a monotonously decreasing behavior.  Instead we
+  4       1.021971     1.021667         1.021971            1.021363             have investigated a third possible truncation scheme.  In
+  5       1.021861     1.021661         1.021861            1.021461             this  scheme  we  have ﬁrst  used  the  Aitken’s  δ2-process,
+                                                                                 see e.g.  Ref.50, to speed up the convergence in n.  After
+  6       1.021799     1.021660         1.021800            1.021520             that we extrapolate to inﬁnity in |ml| as described at the
+  7       1.021762     1.021660         1.021762            1.021558             beginning of this subsection in connection with Table III.
+  8       1.021737     1.021661         1.021738            1.021584             The results for the two-electron dot are displayed in Ta-
+  9       1.021721     1.021661         1.021721            1.021601             ble V, where values for n = 7, 8 and 9 for each |ml|−value
+ 10      1.021709     1.021662         1.021709            1.021614              were used to perform Aitken’s convergence acceleration.
+                                                                                 In contrast to the attempted R-extrapolation, the extrap-
+                                                                                 olated  values  do  now  stabilize,  and  the  obtained  value
+                                                                                 1.0217 a.u.*  is  very close  to  the  result  obtained  in  Ta-
+cut at max(|mℓ|) = |mℓ| and K and C are the constants                            ble III using a much larger basis set.  The usage of this or
+we ﬁnd from the ﬁt.  The ﬁts were made with three con-                           similar extrapolation schemes for more than two conﬁned
+                                                                                                                                                                        10
+
+
+TABLE IV: The  R  = 2n + |ml|-convergence for  the 2 − 8 electron  ground states for  a conﬁning potential  corresponding to
+ℏω = 3.32 meV. The results are given in a.u.*
+
+   R                    2e−                     3e−                    4e−                    5e−                    6e−                     7e−                      8e−
+    5                  1.02544               2.24045              3.72652              5.55317              7.62640               10.0913                12.8065
+    6                  1.02470               2.23924              3.72439              5.54890              7.61942               10.0624                12.7284
+    7                  1.02420               2.23846              3.72210              5.54629              7.61496               10.0541                12.7132
+    8                  1.02383               2.23791              3.72207              5.54454              7.61207               10.0498                12.7067
+    9                  1.02355               2.23750              3.72140              5.54327              7.61000               10.0469                12.7027
+   10                 1.02333               2.23719              3.72089              5.54234              7.60846               10.0448                12.7000
+   11                 1.02315               2.23694              3.72050              5.54161              7.60728               10.0431                12.6979
+   12                 1.02301               2.23674              3.72018              5.54102              7.60633               10.0419                12.6962
+   13                 1.02289               2.23657              3.71991              5.54054              7.60557               10.0408                12.6949
+   14                 1.02278               2.23643              3.71969              5.54014              7.60493               10.0400                12.6939
+   15                 1.02269               2.23631              3.71950              5.53979              7.60438               10.0393                12.6930
+QMCa            1.02165(1)           2.2395(1)           3.7194(1)           5.5448(1)           7.6104(1)           10.0499(1)           12.7087(1)
+QMCb            1.02164(1)           2.2339(1)           3.7145(1)           5.5338(1)           7.6001(1)           10.0342(1)           12.6900(1)
+
+ aVariation Monte Carlo, Pederiva et  al.27
+ bDiﬀusion Monte Carlo, Pederiva et  al.27
+
+
+TABLE V: The ground state energy  of the  ℏω  = 3.32  meV                               (ℏω  ≈  11.857meV  for  GaAs  material  parameters)  the
+two-electron  dot  obtained  with  an  alternative  extrapolation                       results  are  for  practical  purposes  exact  when  compar-
+scheme:  Aitken’s δ2-process is used on the n = 7, 8 and 9 val-                         ing with FCI and for  λ = 2 (ℏω  ≈ 2.964meV for GaAs
+ues for respective |ml| to accelerate the n-convergence.  Sub-                          material parameters) the error is still never larger than
+sequently the |ml| → ∞ extrapolation is done as described in                            ∼ 1.5 × 10−2  in units of  ℏω.  For  N  ≥ 6 the possibility
+the text.  The results are given in a.u.∗.                                              to  use  much  larger  basis  sets  than  in  FCI-calculations
+                                                                                        is shown to be of uttermost importance.  The errors in-
+|ml|      E(|ml|)       |ml| → ∞    Upper bound    Lower bound                          troduced by truncating the basis sets in FCI-calculations
+  1      1.025029a           -                     -                        -           are in many cases much larger than  the error made by
+  2      1.022809a           -                     -                        -           truncating some of the triple and quadruple excitations
+  3      1.022232a           -                     -                        -           as done in CCSD. Moreover, when comparing with a Dif-
+  4      1.022001a     1.021697         1.021731           1.021658                     fusion Monte Carlo study, for a potential strength close
+  5      1.021893a     1.021703         1.021719           1.021687                     to what is estimated from the experiment by Tarucha et
+  6      1.021839a     1.021734         1.021737           1.021697                     al.1, the errors in the two to eight electron ground states
+                                                                                        are shown to be on the same level or less than the dif-
+ aObtained by Aitken’s δ2-process for n = 7 − 9.                                        ferences between Variational and Diﬀusion Monte Carlo
+                                                                                        results.   This  gives promise that  the  method,  in  future
+                                                                                        studies, can be used for the extraction of reliable infor-
+particles is an interesting topic for future studies.                                   mation from experiments.
+
+
+                        V.     CONCLUSIONS
+                                                                                                                    Acknowledgments
+   In  conclusion,  by  comparison  with  results  obtained
+with  Full  Conﬁguration  Interaction  and  two  diﬀerent                                   Financial  support  from  the  Swedish  Research  Coun-
+Quantum Monte Carlo methods the Coupled Cluster Sin-                                    cil(VR)  and  from  the  G¨oran  Gustafsson  Foundation  is
+gles and Doubles approach is shown to be a very power-                                  gratefully acknowledged.  We also want to thank Simen
+ful method for two to eight electrons conﬁned in a two-                                 Kvaal who provided us with many Conﬁguration Inter-
+dimensional  harmonic  oscillator  potential.   For  λ  ≤  1                            action results for reference.
+
+
+
+
+
+
+
+ 1  S. Tarucha, D. Austing, T. Honda, R. van der Hage, and                                2  M.  Koskinen,  M.  Manninen,  and  S.  M.  Reimann,  Phys.
+   L. Kouwenhoven, Phys. Rev. Lett. 77, 3613 (1996).                                        Rev. Lett. 79, 1389 (1997).
+                                                                                                                                                          11
+
+
+ 3  M. Macucci, K. Hess, and G. J. Iafrate, Phys. Rev. B 55,                     29  S. Weiss and R. Egger, Phys. Rev. B 72, 245301 (2005).
+   R4879 (1997).                                                                 30  L. Zeng, W. Geist, W. Y. Ruan, C. J. Umrigar, and M. Y.
+ 4  I. H. Lee, V. Rao, R. M. Martin, and J. P. Leburton, Phys.                       Chou, Phys. Rev. B 79, 235334 (2009).
+   Rev. B 57, 9035 (1998).                                                       31  R. Egger, W. H¨ausler, C. H. Mak, and H. Grabert, Phys.
+ 5  P. Matagne and J.-P. Leburton, Phys. Rev. B 65, 155311                           Rev. Lett. 82, 3320 (1999).
+   (2002).                                                                       32  R. Egger, W. H¨ausler, C. H. Mak, and H. Grabert, Phys.
+ 6  D. V. Melnikov, P. Matagne, J.-P. Leburton, D. G. Aust-                          Rev. Lett. 83, 462 (1999).
+   ing, G. Yu, S. T. cha, J. Fettig, and N. Sobh, Phys. Rev.                     33  W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Rajagopal,
+   B 72, 085331 (2005).                                                              Rev. Mod. Phys. 73, 33 (2001).
+ 7  M. Fujito, A. Natori, and H. Yasunaga, Phys. Rev. B 53,                      34  C.  Slogget  and  O.  Sushkov,  Phys.  Rev.  B  71,  235326
+   9952 (1996).                                                                      (2005).
+ 8  S. Bednarek, B. Szafran, and J. Adamowski, Phys. Rev. B                      35  E. Waltersson and E. Lindroth, Phys. Rev. B  76, 045314
+   59, 13036 (1999).                                                                 (2007).
+ 9  C. Yannouleas and U. Landman, Phys. Rev. Lett. 82, 5325                      36  T. M. Henderson, K. Runge, and R. J. Bartlett, Chemical
+   (1999).                                                                           Physics Letters 337, 138 (2001).
+10  U. D. Giovannini, F. Cavaliere, R. Cenni, M. Sassetti, and                   37  I.  Heidari,  S.  Pal,  B.  S.  Pujari2,  and  D.  G.  Kanhere,  J.
+   B. Kramer, Phys. Rev. B 77, 035325 (2008).                                        Chem. Phys 127, 114708 (2007).
+11  S.  M.  Reimann  and  M.  Manninen,  Rev.  Mod.  Phys  74,                   38  F.  Coester  and  H.  K¨ummel,  Nuclear  Physics  17,  477
+   1283 (2002).                                                                      (1960).
+12  P. Matagne, J. P. Leburton, D. G. Austing, and S. Tarucha,                   39  R.  J.  Bartlett  and  M.  Musia/suppressl,  Rev.  Mod.  Phys.  79,  291
+   Phys. Rev. B 65, 085325 (2002).                                                   (2007).
+13  N.  A. Bruce  and  P.  A. Maksym,  Phys. Rev. B  61,  4718                   40  I. Lindgren and J. Morrison,  Atomic  Many-Body  Theory,
+   (2000).                                                                           Series on Atoms and Plasmas (Springer-Verlag, New York
+14  B. Szafran, S. Bednarek, and J. Adamowski, Phys. Rev. B                          Berlin Heidelberg, 1986), 2nd ed.
+   67, 115323 (2003).                                                            41  I. Lindgren, J. Phys. B: At. Mol. Opt. Phys. 7, 2441 (1974).
+15  S.  M.  Reimann,  M.  Koskinen,  and  M.  Manninen,  Phys.                   42  C. Bloch, Nucl. Phys. 6, 329 (1958).
+   Rev. B 62, 8108 (2000).                                                       43  I. Lindgren, Int. J. Q. Chem. S 12, 33 (1978).
+16  S. Kvaal, Phys. Rev. B 80, 045321 (2009).                                    44  S. Salomonson and P. ¨Oster, Phys. Rev. A 41, 4670 (1990).
+17  D. B. G. G. Massimo Rontani, Carlo Cavazzoni, J. Chem.                       45  C. deBoor, A Practical  Guide to Splines (Springer-Verlag,
+   Phys. 124 (2006).                                                                 New York, 1978).
+18  S. A. Mikhailov, Phys. Rev. B 65, 115312 (2002).                             46  H.  S.  Cohl,  A.  R. P.  Rau,  J.  E.  Tohline,  D.  A.  Browne,
+19  S. A. Mikhailov, Phys. Rev. B 66, 153313 (2002).                                 J.  E.  Cazes,  and  E.  I. Barnes,  Phys.  Rev. A  64,  052509
+20  V.  Popsueva,  R.  Nepstad,  T.  Birkeland,  M.  Førre,  J.  P.                  (2001).
+   Hansen, E. Lindroth, and E. Waltersson, Phys. Rev. B 76,                      47  J. Segura and A. Gil, Comp. Phys. Comm. 124, 104 (1999).
+   035303 (2007).                                                                48  S. Kvaal, Priv. Comm. The results are produced using the
+21  E. Waltersson, E. Lindroth, I. Pilskog, and J. P. Hansen,                        same software as in Ref.16 (2009).
+   Phys. Rev. B 79, 115318 (2009).                                               49  P. Merlot,  Many–body  approaches  to  quantum  dots., Mas-
+22  L. Sælen,  E. Waltersson,  J. P. Hansen,  and E. Lindroth,                       ter   Thesis,    http://folk.uio.no/patrime/src/master.php.
+   Phys. Rev. B 81, 033303 (2010).                                                   CI-results  are  produced  using  the  software  written  by
+23  R. J. Bartlett, Annual Review of Physical Chemistry  32,                         Kvaal16 (2009).
+   359 (1981).                                                                   50  W. H. Press, B. P. Flannery, S. A. Teukolsky, and W. T.
+24  H. Saarikoski and A. Harju, Phys. Rev. Lett.  94, 246803                         Vetterling,   Numerical   Recipes   in   FORTRAN   77,   The
+   (2005).                                                                           Art of Scientiﬁc Computing (Cambridge University Press,
+25  F. Pederiva, C. J. Umrigar, and E. Lipparini, Phys. Rev.                         1993).
+   B 62, 8120 (2000).                                                            51  Note that ⟨Bj|Bi⟩ ⁄= δji in general since B–splines of order
+26  A. J. Williamson, J. C. Grossman, R. Q. Hood, A. Puzder,                         larger than one are non–orthogonal.
+   and G. Galli, Phys. Rev. Lett. 89, 196803 (2002).                             52  It is modiﬁed in the sense that the limit on how close to
+27  F. Pederiva, C. J. Umrigar, and E. Lipparini, Phys. Rev.                         one the argument  χ can be is changed. This was done in
+   B 68, 089901 (2003).                                                              order to get suﬃcient numerical precision.
+28  A. Ghosal and A. D. G¨u¸cl¨u, Nature Physics 2 (2006).

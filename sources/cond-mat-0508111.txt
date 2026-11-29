@@ -1,0 +1,1111 @@
+Full  conﬁguration  interaction approach  to the few-electron  problem  in  artiﬁcial  atoms
+
+                     Massimo  Rontani,1, ∗  Carlo  Cavazzoni,1, 2  Devis  Bellucci,1, 3  and  Guido  Goldoni1, 3
+           1CNR-INFM  National  Research  Center  on  nanoStructures  and  bioSystems  at  Surfaces  (S3),  Modena,  Italy
+                                 2CINECA,  Via  Magnanelli  6/3,  40033  Casalecchio  di  Reno  BO,  Italy
+   3Dipartimento  di  Fisica,  Universit`a  degli  Studi  di  Modena  e Reggio  Emilia, Via Campi  213/A,  41100  Modena  MO, Italy
+                                                               (Dated:  April 5, 2018)
+                   We  present  a  new  high-performance  conﬁguration  interaction  code  optimally  designed  for  the
+                calculation of the lowest energy eigenstates of a few electrons in semiconductor quantum dots (also
+                called  artiﬁcial  atoms)  in  the  strong  interaction  regime.   The  implementation  relies  on  a  single-
+                particle representation, but it is independent of the choice of the single-particle basis and, therefore,
+                of the details of the device and conﬁguration of external ﬁelds.  Assuming no truncation of the Fock
+                space  of  Slater  determinants  generated  from  the  chosen  single-particle  basis,  the  code  may  tackle
+                regimes  where  Coulomb  interaction  very  eﬀectively  mixes  many  determinants.   Typical  strongly
+                correlated  systems lead  to very large diagonalization  problems;  in our implementation,  the secular
+                equation is reduced to its minimal rank by exploiting the symmetry of the eﬀective-mass interacting
+                Hamiltonian,  including  square  total  spin.   The  resulting  Hamiltonian  is  diagonalized  via  parallel
+                implementation of the Lanczos algorithm.  The code gives access to both wave functions and energies
+                of ﬁrst excited states.  Excellent code scalability in a parallel environment is demonstrated; accuracy
+                is  tested  for  the  case  of  up  to  eight  electrons  conﬁned  in  a  two-dimensional  harmonic  trap  as  the
+                density  is  progressively  diluted  up  to  the  Wigner  regime,  where  correlations  become  dominant.
+                Comparison  with  previous Quantum  Monte Carlo  simulations  in  the Wigner  regime  demonstrates
+                power and ﬂexibility of the method.
+                Keywords:  conﬁguration interaction;  correlated electrons; artiﬁcial atoms; Wigner crystal
+
+
+                     I.     INTRODUCTION                                        cations  in  optoelectronics  (single-electron  transistors,18
+                                                                                lasers,19,20  micro-heaters  and  micro-refrigerators  based
+   Semiconductor quantum dots1,2,3,4 (QDs) are nanome-                          on  thermoelectric  eﬀects21),  life  sciences,22,23  as  well  as
+ter sized regions of space where free carriers are conﬁned                      in several quantum information processing schemes in the
+by electrostatic ﬁelds.  Typically, the conﬁning ﬁeld may                       solid-state environment.24,25,26
+be  provided  by  compositional  design  (e.g.,  the  QD  is                       Almost all QD-based applications rely on (or are inﬂu-
+formed  by  a  small  gap  material  embedded  in  a  larger-                   enced by) electronic correlation eﬀects, which are promi-
+gap matrix) or by gating an underlying two-dimensional                          nent  in  these  systems.    The  dominance  of  interaction
+(2D) electron gas.  Diﬀerent techniques lead to nanome-                         in  artiﬁcial  atoms  and  molecules  is  evident  from  the
+ter  size  QDs  with  diﬀerent  shapes  and  strengths  of  the                 multitude of strongly correlated few-electron states mea-
+conﬁnement.    As  the  typical  de  Broglie  wavelength  in                    sured or predicted under diﬀerent regimes:  Fermi liquid,
+semiconductors is of the order of 10 nm, nanometer con-                         Wigner molecule (the precursor of Wigner crystal in 2D
+ﬁnement leads to a discrete energy spectrum, with energy                        bulk), charge and spin density wave, incompressible state
+splittings ranging from fractions to several tens of meV.                       reminescent of fractional quantum Hall eﬀect in 2D (for
+   The  similarity  between  semiconductor  QDs  and  nat-                      reviews see Refs. 14,16).
+ural   atoms,    ensuing   from   the   discreteness   of   the                    It is important to understand where the dominant cor-
+energy   spectrum,   is   often   pointed   out.5,6,7,8,9   Shell               relation  eﬀects  arise  from.   In  QDs  the  “external”  con-
+structure7,8,10   and  correlation  eﬀects9,11,12  are  among                   ﬁnement potential originates either from band mismatch
+the  most  striking  experimental  demonstrations.    More                      or  from  the  self-consistent  ﬁeld  (SCF)  due  to  doping
+recently,  the  interest  in  new  classes  of  devices  has  fu-               charges.  In both cases, the total ﬁeld modulation which
+elled investigations of QDs which are coupled by quantum                        conﬁnes a few free carriers is smooth and can often be ap-
+tunneling.13  In addition to their potential for promising                      proximated by  a  parabolic potential  in  two  dimensions.
+applications,  these  systems  extend  the  analogy between                     Therefore, the single-particle (SP) energy gaps of the free
+natural and artiﬁcial atoms  to  the  molecular  realm (for                     carrier states are uniform in a broad energy range.  This is
+a  review  of  both  theoretical  and  experimental  work  see                  in contrast with  natural atoms, where the  electron con-
+Ref. 14).                                                                       ﬁnement  is  provided  by  the  singular  nuclear  potential.
+   Maybe the most prominent feature of artiﬁcial atoms is                       Furthermore, while the kinetic energy term scales asr−2s   ,
+the possibility of a ﬁne control of a variety of parameters                     rs  being the dimensionless parameter measuring the av-
+in the laboratory.  The nature of ground and excited few-                       erage  distance  between  electrons,  the  Coulomb  energy
+electron  states  has  been  shown  to  vary  with  artiﬁcially                 scales  as r−1s   .   Contrary  to  natural  atoms,  in  semicon-
+tunable  quantities  such  as  conﬁnement  potential,  den-                     ductor  QDs  the Coulomb-to-kinetic-energy ratio can be
+sity, magnetic ﬁeld, inter-dot coupling.1,4,9,14,15,16,17 Such                  rather  large  (even  larger than  one  order  of  magnitude),
+ﬂexibility  allows  for  envisioning  a  vast  range  of  appli-                the smaller the carrier density the larger the ratio.  This
+                                                                                                                                                      2
+
+causes  Coulomb  correlation  to  severely  mix  many  dif-                   simple and may treat a large number of carriers, a com-
+ferent  SP  conﬁgurations,  or  Slater  determinants  (SDs).                  mon situation in many experimental situations.  On the
+Therefore, we expect that any successful robust compu-                        other  hand,  CI  and  QMC  methods  allow  for  the  treat-
+tational  strategy  in  QDs,  if  ﬂexible  enough  to  address                ment  of  Coulomb  correlation  with  arbitrary  numerical
+diﬀerent  correlation  regimes,  must  not  rely  on  trunca-                 precision, and, therefore, represent the natural choice for
+tion of the Fock space of SDs obtained by ﬁlling a given                      studies  interested  in  strongly  correlated (low  density  or
+SP basis with N  electrons.                                                   high magnetic ﬁeld) regimes which are nowadays attain-
+  The theoretical understanding of QD electronic states                       able  in  very  high  quality  samples.   In  addition,  CI  is  a
+in a vaste class of devices is based on the envelope func-                    straightforward approach with respect to QMC, and gives
+tion and eﬀective  mass model.27,28  Here, changes in the                     access  to  both  ground  and  lowest  excited  states  at  the
+Bloch states, the eigenfunctions of the bulk semiconduc-                      same  time  and  with  comparable accuracy,  which  allows
+tor,  brought  about  by  “external”  potentials  other  than                 for the calculation of various response functions to be di-
+the perfect crystal potential, are taken into account by a                    rectly compared with experiments.  The main limitations
+slowly  varying  (envelope)  function  which  multiplies  the                 within  the  CI  approach,  when  applied  to  the  strongly
+fast  oscillating  periodic  part  of  the  Bloch  states.   This             correlated regimes attainable in artiﬁcial atoms, are that
+decoupling  of  fast  and  slow  Fourier  components  of  the                 truncation of the Fock space — one of the standard pro-
+wave  function  is  valid  provided  the  modulation  of  the                 cedures in traditional CI methods of quantum chemistry
+external potential is slow on the scale of the lattice con-                   (the so-called CI with singles, doubles, etc.30,31,32,33,34,35)
+stant.  Then, the theory allows for calculating such enve-                    — generally gives large errors or even qualitatively wrong
+lope  functions  from  an “eﬀective”  Schr¨odinger equation                   results, and that the Fock  space dimension grows expo-
+where only the external potentials appear, while the un-                      nentially with N.
+perturbed  crystalline  potential enters  as  a  renormalized                    Here we present a newly developed CI code36 with per-
+electron  mass,  i.e.  the  “eﬀective”  value m∗  replaces  the               formances comparable to QMC calculations for a broad
+free electron mass.  Therefore, SP states can be calculated                   range of  electron densities,  covering the  transition  from
+in a straightforward way once compositional and geomet-                       liquid  to  solid  electron  phases.   The  implementation  is
+rical parameters are known.  This approach was proved to                      independent of the SP orbital basis and, therefore, of the
+be remarkably accurate by spectroscopy experiments for                        details of the device.  We do not assume any truncation of
+weakly conﬁned QDs;13,16 for strongly conﬁned systems,                        the Fock space of SDs generated from the chosen SP basis
+such  as  certain  classes  of  self-assembled  QDs,  atomistic               [full-CI30,31,32,33,34,35  (FCI)]. The  large eigenvalue prob-
+methods might be necessary.29                                                 lem is reduced to its minimal size by exploiting the sym-
+  Several diﬀerent theoretical approaches have been em-                       metry of the eﬀective-mass interacting Hamiltonian (1),
+ployed in the solution of the few-electron, fully interact-                   including square total spin (S2).37  The resulting Hamil-
+ing eﬀective-mass Hamiltonian of the QD system14,16                           tonian, which represents the Coulomb interaction in the
+
+                      N∑               ∑                                      many-electron basis, is diagonalized via a parallel version
+              H =         H0(i) + 1              e2                           of the Lanczos algorithm.
+                       i             2 i⁄=j κ|ri − rj|,               (1)        The  motivation for developing a new code,  instead of
+with                                                                          using  CI  codes  already  available  in  the  computational
+                              [               ]2  + V (r).            (2)     quantum   chemistry   literature,   was   the   diﬃculty   of
+            H0(i)  =     1      p − e                                         handling  such  codes,  optimized  for  traditional  ab  initio
+                        2m∗          c A(r)                                   applications,  to  treat  eﬀective  or  model  problems  such
+Here, N   is  the  number  of  free  conduction  band  elec-                  as  a  few  electrons  in  artiﬁcial  atoms.    Therefore,  our
+trons  (or  free  valence  band  holes)  localized  in  the  de-              code   has   been   developed   entirely   from   scratch   and
+vice “active” area,e,m∗, andκ are respectively the car-                       speciﬁcally designed for quantum dot applications.  One
+rier  charge,  eﬀective  mass,  and  static  relative  dielectric             peculiar feature  is  that it  builds  the  whole Hamiltonian
+constant of  the  host semiconductor, r  is  the position of                  in  the  many-electron  basis  and  it  stores  it  in  computer
+the electron, p is its canonically conjugated momentum,                       memory  (see  Sec.  II).    This  procedure  presently  con-
+A(r) is the vector potential associated with an external                      stitutes  a  limitation  with  respect  to  state-of-the-art  CI
+magnetic ﬁeld.  The eﬀective potentialV (r) describes the                     algorithms30,31,32,33,34,35,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58
+carrier  conﬁnement  due  to  the  electrostatic  interaction                 of   Quantum   Chemistry   based   on   the   direct   tech-
+with the environment.  We ignore the (usually small) Zee-                     nique,   which   avoids   the   storage   of   the   Hamiltonian
+man  term  coupling  spin  with  magnetic  ﬁeld;  this  small                 (cf.  Sec.  VII).    The  implementation  of  the  direct  CI
+perturbation can always be added a posteriori.                                algorithm is left to future work.
+  The  eigenvalue  problem  associated  to  the  Hamilto-                        In order to demonstrate the eﬀectiveness of our code,
+nian (1) has been tackled mainly via Hartree-Fock (HF)                        we present a benchmark calculation in the strongly corre-
+method,  density  functional  theory,  conﬁguration  inter-                   lated regime par  excellence, namely the crossover region
+action  (CI),  and  quantum  Monte  Carlo  (QMC)  (for  re-                   between Fermi liquid and Wigner crystallization, and we
+views see Refs. 1,4,14,16).  Each method has its own mer-                     compare results with available QMC data.  Since the FCI
+its and drawbacks; mean-ﬁeld methods, for example, are                        code gives access to both wave functions and energies of
+                                                                                                                                                         3
+
+   the ﬁrst excited states, we analize the signatures of crys-                           (but  important)  cases,  the  SP  orbitals  are  eigen-
+   tallization  in  the  excitation  spectrum.   We  also  discuss                       functions  of  a  particularly simple  SP  Hamiltonian
+   the  performance  of  the  algorithm  in  a  parallel  environ-                       H0, and analytic expressions for εab  and Vabcd  can
+   ment.                                                                                 be derived; one example is discussed in Sec. III A.
+      The  paper  is  organized  as  follows:   First  the  general           step 2  The  many-electron  Hilbert  (Fock)  space  is  built
+   code  structure  is  illustrated  (Sec.  II),  then  possible  SP                     up.    The N-electron  wave  function,  |ΨN⟩,  is  ex-
+   bases  and  related  convergence  problems  are  considered                           panded  as  a  linear  combination  of  conﬁgurational
+   (Sec. III).  Section IV analyzes the code performance in a                            state functions34,35,60,61 (CSFs), |ψi⟩, namely prim-
+   parallel environment.  A benchmark physical application                               itive  combinations  of  SDs  which  are  simultane-
+   in demanding correlation regimes is considered in Sec. V,                             ously  eigenvectors  of  the  spatial  symmetry  group
+   where results are compared with QMC and CI data taken                                 of  Hamiltonian  (1),  the  square  total  spin S2,  and
+   from  literature.   Section  VI  discusses  the  peculiar  fea-                       the projection of the spin along the z-axisSz:
+   tures  of  the  excitation  spectrum  in  the  strongly  corre-
+   lated  regime.   Finally,  some  general  considerations  are                                          |ΨN⟩ =∑        ai |ψi⟩.                            (5)
+   addressed (Sec. VII), followed by the concluding section                                                           i
+   VIII.  Appendix A reviews the construction of the many-
+   electron Hilbert space and related issues, while Appendix                             On  such  a  basis  set,  the  matrix  representation  of
+   B provides the explicit expression of the 2D Coulomb ma-                              the Hamiltonian (3) acquires a block diagonal form,
+   trix elements for the so-called Fock-Darwin SP orbitals.                              where  each  block  is  identiﬁed  by  a  diﬀerent  irre-
+                                                                                         ducible representation of the spatial and spin sym-
+                                                                                         metry group (the latter is labeled by S2, Sz).  The
+                     II.     CODE  STRUCTURE                                             algorithm for building the whole set of CSFs start-
+                                                                                         ing  from  the  SP  basis  set  is  described  in  detail
+      The interacting Hamiltonian (1) can be written in sec-                             in  App.  A;  here  we  are  only  concerned  with  the
+   ond quantized form59 on the basis of a complete and or-                               fact that CSFs are linear combination of SDs, |Φj⟩,
+   thonormal set of SP orbitals {φa(r)}:                                                 obtained  by  ﬁlling  in,  in  all  possible  ways  consis-
+                                                                                         tent  with  symmetry  requirements, the  2NSP  spin-
+    H =∑εabc†aσcbσ + 1             ∑    ∑                                                orbitals with N  electrons:
+                                2                        bσ′ccσ′cdσ.  (3)
+           abσ                    abcd  σσ′ Vabcdc†aσc†                                                   |ψi⟩ =∑      bij |Φj⟩,                            (6)
+                                                                                                                    j
+   Herec†aσ  (caσ) creates (destroys) an electron in the spin-                           the bij’s   being   the   Clebsch-Gordan  coeﬃcients.
+   orbitalφa(r)χσ(s),χσ(s) is the spinor eigenvector of the                              These  do  not  depend  on  the  device,  and  can  be
+   spin z-component with eigenvalue σ  (σ = ±1/2), the la-                               calculated once (see App. A) and stored on disk.
+   bela stands for a certain set of orbital quantum numbers,
+   εab andVabcd are the one- and two-body matrix elements,                    step 3  Hamiltonian matrix elements in the CSF represen-
+   respectively,  of  the  Hamiltonian  (1).  The  latter  are  de-                      tation are calculated.  Since several CSFs |ψi⟩ may
+   ﬁned as follows:                                                                      consist of diﬀerent linear combinations of the same
+                            ∫                                                            SDs |Φj⟩, it is convenient to compute and store once
+                   εab   =     d rφ∗a(r)H0(r)φb(r),                (4a)                  and for all the non-null matrix elements of Hamil-
+                            ∫     ∫                                                      tonian  (3)  between  all  possible  SDs,  ⟨Φj| H |Φj′⟩;
+                                        ′φ∗a(r)φ∗b(r′)                                   subsequently,  the  matrix  elements  between  CSFs,
+                Vabcd   =      d r   d r                                                 ⟨ψi| H |ψi′⟩, can be  simply evaluated using the  co-
+
+
+
+                                                    ′)φd(r).          (4b)               eﬃcients bij  previously stored:
+                            ×    e2κ|r − r′|φc(r
+                                                                                              ⟨ψi| H |ψi′⟩ =∑
+      The  adopted  FCI  strategy  to  ﬁnd  the  ground-  and                                                   jj′ b∗ijbi′j′ ⟨Φj| H |Φj′⟩.           (7)
+   excited-state energies and wave functions of N  interact-                             Then, the secular equation
+   ing  electrons,  described  by  the  Hamiltonian  (1)  or  (3),
+   proceeds in three separate steps:                                                                    (H −EN I) |ΨN ⟩ = 0,                         (8)
+
+step 1  A   speciﬁc   set   of NSP   single-particle   orbitals,                         where I is the identity operator, is solved by means
+          {φa(r)}, is chosen. NSP  should be large enough to                             of  the  Lanczos  package  ARPACK,62  designed  to
+          guarantee as much completeness of the SP space as                              handle  the  eigenvalue problem of large size  sparse
+          possible.  The parametersεab andVabcd  for a given                             matrices.  Eventually, eigenenergies EN  and eigen-
+          device  [Eqs.   (4)]  are  computed  numerically  only                         vectors ai  are  found  and  saved,  ready  for  post-
+          once, and then stored on disk.  In case φa(r) is  an                           processing (wave function analysis, computation of
+          eigenfunction of the SP Hamiltonian (2) the matrix                             charge density, pair correlation functions, response
+          εab acquires a diagonal form,εab =εaδab.  In a few                             functions, etc).
+                                                                                                                                                      4
+
+                                                                              sity  weight  (one-particle  Green’s  function),13,64,65   re-
+                                 INPUT                                        laxation   time   of   excited   states   via   acoustic   phonon
+          INPUT                                                               emission.66,67
+    V(r)   φ( )r              Clebsh−Gordon
+               a                  bij
+      κ     m*                                                                             III.     SINGLE  PARTICLE  BASIS
+                                                   INPUT/OUTPUT
+                                                     eigenvalues                 So far, in applications, among all possible SP basis sets
+                                  main                        eigenvectors    {φa(r)}  we  chose the  eigenfunctions  of the  SP  Hamilto-
+      innominato                                                              nianH0(r).  In this section we review the two most com-
+                                                                              mon cases.
+
+                             INPUT/OUTPUT               post−
+                             Vabcd       abε          processing                                  A.     Fock-Darwin  states
+
+                                                                                 Two  common  classes  of  QD  devices  are  the  so-called
+FIG.  1:    Pictorial  synopsis  of  the DONRODRIGO  suite  of  FCI           “planar” and “vertical” QDs.  Planar QDs are obtained
+codes.                                                                        starting from a quantum well semiconductor heterostruc-
+                                                                              ture, where conduction electrons are free to move in the
+                                                                              plane parallel to the interfaces, therefore realizing a two
+  step 1-3  are  implemented  in  the  suite  of  programs                    dimensional electron gas.  The  second step is  to  deposit
+DONRODRIGO,36 named after the characters of Alessandro                        electrodes  on  top  of  the  structure,  which  laterally  de-
+Manzoni’s  literary  masterpiece  I  promessi  sposi.   Each                  plete  the  electron  gas  forming  a  puddle  of  carriers,  i.e.,
+step  corresponds  to  a  diﬀerent  high-level  routine,  pro-                the dot7.  By appropriate engineering the top gates, more
+viding  maximum  code  ﬂexibility.    Speciﬁcally, step 1                     than  one  QD  can  also  be  formed,  coupled  by  quantum
+is  an independent  program on its  own,  the INNOMINATO                      mechanical tunneling.  Vertical QDs are included in cylin-
+code:  The idea is that, to describe diﬀerent QD devices,                     drical mesa  pillars  built  by  laterally etching  a  quantum
+it  is  suﬃcient  to  modify  only  the  form  of  the  conﬁne-               well  or  a  heterojunction.8,13  In  this  case,  devices  with
+ment  potential, V (r),  and  ﬁeld  components  appearing                     two or more tunnel coupled QDs can be  obtained start-
+in the SP Hamiltonian (2).  Indeed, the conﬁnement po-                        ing from coupled quantum wells or heterojunctions.
+tential  and  the  SP  basis  set  only  aﬀect  parameters εab                   In the above devices, the in-plane conﬁnement is much
+and Vabcd.   Such  parameters  are  passed,  as  input  data,                 weaker than the conﬁnement in the underlying quantum
+to step 2-3 (cf.  Fig. 1) which constitute the core of the                    well  or  heterojunction.   It  is  commonly  accepted16  that
+main  program,  and  do  not  depend  on  the  form  of  the                  the conﬁnement potential for the above devices is accu-
+SP Hamiltonian and basis set. step 2-3 are by  far the                        rately described by
+most intensive  computational parts and are  parallelized                                                        (x2 +y2) +V (z),               (9)
+via the MPI interface:  the Hamiltonian matrix elements                                      V (r) =  12m∗ω20
+⟨Φj| H |Φj′⟩  are  distributed  among  all  processors.  Only
+non-null elements are allocated in local memory, and the                      whereω0 is the natural frequency of a 2D harmonic trap
+parallel version of ARPACK routine is used for diagonal-                      and V (z)  describes  the  proﬁle  of  a  single  or  multiple
+ization.  Matrix element computation is optimized by im-                      quantum  well  along  the  growth  axis z.   The  eigenfunc-
+plementing a binary representation for CSFs:  each CSF                        tions  of  the  Hamiltonian  (2),  with  the  potential  given
+corresponds to a couple of 64-bit integers, where each bit                    by (9) and possibly a homogeneous static magnetic ﬁeld
+represent the occupation of a SP orbital (App. A2), and                       applied parallel to z, are of the type
+highly eﬃcient bit-per-bit logical operations are used to                                        φnmi(r) =ϕnm(x,y)χi(z),                   (10)
+determine the sign of the matrix element, depending on
+the anti-commuting behavior of fermionic operators.  An                       namely the motion is decoupled between thex −y plane
+example is given in Sec. A3 of the Appendix.                                  and the z  axis.  Here, the ϕnm’s, known as Fock-Darwin
+  Figure  1  is  the  graphical  synopsis  of  the  interface                 orbitals1  (see  below),  are  eigenfunctions  of  the  in-plane
+between  codes  belonging  to  the  suite DONRODRIGO,  in-                    part of the SP Hamiltonian with eigenvalues
+cluding  post-processing  routines,  which  actually  consi-
+tute  a  rich  collection  of  codes  capable  of  calculating                              εnm = ¯hΩ (2n + |m| + 1) − ¯hωc/2,            (11)
+experimentally  accessible  quantities  and  response  func-
+tions.    Presently,  we  have  already  implemented  wave                    n  and m  being  respectively  the  radial  and  azimuthal
+function analysis, computation of charge density and pair                     quantum  numbers  (n  =  0, 1, 2,... m  =  0, ±1, ±2,...),
+correlation  functions,9,14,15,63  dynamical  form  factor,15                 Ω = (ω20 +ω2c/4)1/2,ωc =eB/m∗c,B being the magnetic
+purely electronic Raman excitation spectrum,12,15 single-                     ﬁeld,  and  the χi(z)’s  (i  =  1, 2, 3,...)  are  eigenfunctions
+electron excitation transport spectrum,13,63 spectral den-                    of  the  conﬁnement  potential  along z.   At  zero  ﬁeld  the
+                                                                                                                                                      5
+
+                                                                              mensional case [Eq. (9)] one can limit the eﬀort of a six
+           degeneracy                                                         dimensional  integral  evalutation  to  only  a  three  dimen-
+                        ...                          ......                   sional  numerical  integration,  two  variables  being  along
+                                                                              the z-axis  and  one  along  the  radial  relative  coordinate,
+                (0,-4) (1,-2)          (1,2)(2,0)       (0,4)                 respectively,  after  transformation  to  cylindrical  coordi-
+          5                                                                   nates  in  the  in-plane  center-of-mass  frame.   Therefore,
+                                                                              the  evalutation  of  the  Coulomb  integrals  (4b)  is  easily
+          4          (0,-3)    (1,-1)    (1,1)     (0,3)                      feasible  —  the  serial version of  the INNOMINATO routine
+                                                                              contributes  a  negligible  part  to  the  total  computation
+          3               (0,-2)    (1,0)     (0,2)                           time  —  and  makes  the  usage  of  Fock-Darwin  orbitals
+                                                                              in the QD context competitive with the implementation,
+          2                    (0,-1)    (0,1)                                e.g., of a gaussian basis.69,70
+
+          1                         (0,0)                                                 B.     Numerical  single  particle  states
+
+FIG. 2:   Shell structure of the SP Fock-Darwin energy spec-                     Exploiting   spatial   symmetry   and   nearly   parabolic
+trum, and associated degeneracies.  Each shell corresponds to                 conﬁnemente   is   not   always   possible.      For   example,
+the energy  ¯hω0(Nshell + 1),  where Nshell  = 2n + |m| is  ﬁxed,             self-assembled  QDs  grown  by  the  Stranski-Krastanov
+and  (n,m)  are  the  radial  and  azimuthal  quantum  numbers,               mechanism  in  strained  materials,  like  in  several  III-V
+respectively.   The  degeneracy  of  each  shell  (not  taking  into          materials71,  grow in  highly  non symmetric  shapes.  An-
+account the spin) is Nshell + 1.                                              other  case  where  symmetry  is  lost  is  by  application  of
+                                                                              a magnetic ﬁeld with arbitrary direction.63,72,73  In both
+Fock-Darwin  energies  (11)  display  a  characteristic  shell                cases, the no analytic solutions are available.  In these un-
+structure, the orbital degeneracy increasing linearly with                    favorable  cases  we  solve  in  a  completely  numerical  way
+the shell number (Fig. 2).                                                    the SP Schr¨odinger equation and obtain Coulomb matrix
+                                                                              elements via Fourier transformation of (4b) in the recip-
+  The explicit expression of Fock Darwin orbitals is                          rocal space (for more details see Ref. 73).  Note that the
+                                  √                                           Coulomb integrals in (4b) become complex as far as the
+ ϕnm(ρ,ϑ)  = ℓ−(|m|+1)/4                   n!                                 ﬁeld is  tilted  with respect to  the z  axis.  In this  general
+                                     π (n + |m|)!ρ|m| e−(ρ/ℓ)2/2              case the algorithm is computationally demanding already
+                              [                                               at the SP level, requiring extensive code parallelization.
+                    ×  L|m|n    (ρ/ℓ)2]  e−imϑ,                        (12)
+
+where (ρ,ϑ) are polar coordinates andL|m|n   (ξ) is a Gener-                            C.     A  test  case  —  Convergence  issues
+alized Laguerre Polynomial.  The typical lateral extension
+is given by the characteristic dot radiusℓ = (¯h/m∗ω0)1/2,                       In order to assess quantitatively both completeness and
+ℓ  being  the  mean  square  root  of ρ  on  the  Fock-Darwin                 convergence rates  for  the  Fock-Darwin SP  basis,  we  set
+ground state ϕ00.                                                             up a test case, which we will systematically refer to in the
+  In  usual  applications  only  the  ﬁrst  one  or  two  con-                remainder  of  the  paper.   We  therefore  consider N  elec-
+ﬁned  states  along z  are  important,  since  the  localiza-                 trons in a 2D harmonic trap [Eq. (9) with V (z) = 0] as
+tion in the growth direction is much stronger than in the                     the  density  is  progressively  reduced,  namely  the  lateral
+plane,9,13,14,15 and it is often possible to assume a mirror                  dimension ℓ increases as N  is  kept ﬁxed.  This test case
+symmetry with respect to the plane crossing the origin,13                     is a signiﬁcant benchmark since:  (i) path integral QMC
+V (z)  = V (−z).    In  the  above  simple  model  the  spa-                  calculations are available,74,75,76  providing “exact” data
+tial symmetry group of the  device, D∞h, is abelian and                       concerning  energies  and  wave  functions  of  the  ground
+therefore SDs (CSFs) transforming according to its irre-                      state; (ii) as far asℓ increases, the dot goes progressively
+ducible representations may be straightforwardly built.68                     into a strong correlation regime, which is more and more
+The presence of a vertical magnetic ﬁeld makes the sys-                       demanding with respect to the size of the many-electron
+tem chiral and reduces the symmetry to C∞h.                                   space needed;  (iii) the  model is  simple and the  parame-
+  The  most  obvious  advantage  for  choosing  as  SP  ba-                   ters of Eqs. (4) may be computed analytically.
+sis orbitals the eigenfunctions of the SP Hamiltonian it-                        We measure the strength of correlation by means of the
+self is that they represent a natural and simple starting                     dimensionless  parameter74 λ = ℓ/a∗B  [a∗B  = ¯h2κ/(m∗e2)
+point with regards to the physics of the problem, allow-                      is the eﬀective Bohr radius of the dot], which is the QD
+ing for both fast convergence in SP space and easy sym-                       analog to the density parameterrs  in extended systems.
+metrization of many-electron wave functions.  Besides, in                     As a rough indication, consider that forλ ≈ 2 or lower the
+the  two  dimensional  case  Coulomb  matrix  elements  are                   electronic ground state is liquid, while well above λ = 8
+known  analytically  (cf.  App.  B),  while  in  the  three  di-              electrons form a “crystallized” phase, reminescent of the
+                                                                                                                                                        6
+
+                                                                                        IV.     CODE  PARALLELIZATION  AND
+                                                                                                       PERFORMANCES
+
+
+      100%                                        N = 2   λ = 2                   Since the main program of DONRODRIGO (here referred
+                                                  N = 5   λ = 2                to as DONRODRIGO itself) is the most computationally in-
+                                                  N = 5   λ = 8                tensive  part  of  the  suite  (cf.  Sec.  II),  it  has  been  par-
+       10%                                                                     allelized  to  take  advantage  of  parallel  architectures.   In
+                                                                               this section the parallelization strategies and the results
+         1%                                                                    of parallel benchmark are discussed.
+                                                                                  As anticipated in Sec. II, the code has been parallelized
+                                                                               using the message passing paradigm based on MPI inter-
+       0.1%                                                                    face.  This choice has been guided both by the possibility
+                                                                               of having a portable code, that could run from small de-
+      0.01%        5             10            15            20            25            30partmental clusters  to  large supercomputers,  and,  most
+                          single-particle basis size                           of all, by the possibility of using the PARPACK library,
+                                                                               namely  the  parallel  version  of  the  ARPACK  library62
+FIG.  3:     Relative  error  of  the  ground  state  energy  for  the         used in the scalar code to solve the eigenproblem, which
+test  case  deﬁned  in  Sec.  III C,  as  a  function  of  the  size  of       in  turn  uses  MPI.  The  package  is  designed  to  compute
+the SP basis,  for  diﬀerent  values  of  the number of  electrons,            a  few  eigenvalues  and  eigenvectors  of  a  general  square
+N,  and  the  dimensionless  interaction  strength, λ,  for  a  two            matrix,  and  it  is  most  appropriate  for  sparse  matrices
+dimensional  harmonic  trap.   The  reference  values  are  taken              (see the ARPACK user guide62).  The algorithm reduces
+from Refs. 75,76.                                                              to  a  Lanczos  process  (the  Implicitly  Restarted  Lanczos
+                                                                               Method) in the present case of a symmetric matrix, and
+                                                                               only  requires  the  action  of  the  matrix  on  a  vector.  For
+                                                                               a  comparative  analysis  of  the  algorithm  and  its  perfor-
+                                                                               mances with regards to other methods see Ref. 77.
+Wigner crystal in the bulk.  In the latter phase electrons                        Speciﬁcally, DONRODRIGO  has  been  parallelized  as  fol-
+are  localized  in  space  and  arrange  themselves  in  a  geo-               lows:  In  the  ﬁrst  part  of  the  code  the  matrix  elements
+metrically  ordered  conﬁguration  such  that  electrostatic                   of  the  Hamiltonian  ⟨ψi| H |ψi′⟩  to  be  computed  are  dis-
+repulsion is minimized.74                                                      tributed to the available processes, which then compute
+                                                                               all the elements in parallel.  Once the distributed Hamil-
+                                                                               tonian matrix has been built, the eigenvalues and eigen-
+   In  Fig.  3  we  study  the  completeness  of  the  SP  basis,              vectors are computed using the PARPACK library.  Note
+plotting the relative error of the ground state energy, as a                   that in the computation of the Hamiltonian no commu-
+function of the basis size, in diﬀerent correlation regimes.                   nication  is  needed  between  processors.  The  PARPACK
+The  “exact”  reference  values  are  taken  to  be  the  QMC                  library manages the communications between processors
+data,75,76 and the calculated values correspond to adding                      by  its  own,  and  the  calling  code DONRODRIGO  has  only
+successive Fock-Darwin orbital shells of increasing energy                     to  handle  the  distribution  of  data  as  required  by  the
+to the SP basis (for a total amount of 3, 6, 10, 15, 21, 28                    PARPACK  itself.   Together  with  the  data  distribution,
+orbitals,  respectively).  We  see  that,  in  the  liquid  phase              PARPACK  requires  that  the  user  writes  a  few  parallel
+(λ = 2), a basis made of 15 orbitals is suﬃcient to guar-                      support subroutines.  Speciﬁcally, the computation of the
+antee a precision of one part over one hundred.  The er-                       product between the Hamiltonian matrix and a vector is
+ror, however, depends  sensitively on N:  the smaller the                      needed.  Within this scheme both data and computations
+electron  number,  the  higher  the  precision.   The  reason                  are distributed among all processes, and then the parallel
+is that, since the conﬁnement potential is soft, electrons                     version ofDONRODRIGO scales as the number of processors,
+tend to move towards the outer QD region asN increases,                        in terms of both wallckock time  and local memory allo-
+and  therefore  higher  energy orbital shells  are  needed  to                 cation.
+build wave functions with larger lateral extension.  A ba-                        To evaluate the performance of the code a benchmark
+sis  made  of  21  orbitals,  however,  is  enough  to  obtain  a              has been run on two parallel machines, with very diﬀerent
+similar  precision for  both  two-  and  ﬁve-electron ground                   architectures:  a Linux cluster (CLX, equipped with IBM
+states  (around  0.1%).   Figure  3  also  shows  that,  as  we                x335,  PIV  3.06  GHz,  dual  processor  nodes  and  Myri-
+move  towards  the  high  correlation regime,  i.e.,  as λ  in-                com  interconnection)  and  an  IBM  AIX  parallel  super-
+creases, the error rapidly increases if the SP basis size is                   computer  (SP4,  equipped  with  p690  nodes,  containing
+kept  ﬁxed.   For  example,  when λ  =  8  the  error  for  the                32  Power4 1.3  GHz  processors  each,  and  IBM  “Federa-
+N  =  5  ground  state  using  21  orbitals  is  about  2%,  an                tion” high performance switch interconnections).
+order-of-magnitude  larger  than  for  the  liquid  regime  at                    The  test  case  chosen  for  the  benchmark  is  the  prob-
+λ = 2.  Therefore, λ turns out to be a crucial parameter                       lem  of N  =  4  and N  =  5  electrons  in  a  2D  harmonic
+for the convergence of the SP basis.                                           trap  (see  Sec.  III C),  with NSP  =  36.   Requirements  of
+                                                                                                                                                          7
+                                                                                         70
+                     S         size         ⟨ψi| H |ψi′⟩subspace      non-null           60             H□(CLX)
+
+                      0         8018          3338976                                                   L  (CLX)
+                                                                                         50             H□(SP4)
+                      1        11461         7090087                                                    L  (SP4)
+                      2         3493           709953                                    40
+
+TABLE I: Subspace dimensions and non-null matrix elements                                30
+for the M  = 0 sector of the N  = 4 problem with NSP = 36.
+                                                                                         20
+
+       1000                                                                              10
+
+                                                       CLX                                 0
+                                                       SP4                                   0      10     20     30     40     50     60     70
+                                                                                                                    CPUs
+        100
+                                                                                FIG. 5:   Speedup vs number of CPUs (ratio of the execution
+                                                                                time when running on one processor to the time when usingx
+                                                                                CPUs) on CLX and SP4, for the computation of the Hamilto-
+                                                                                nian elements (H), including I/O, and for the computation of
+                                                                                eigenvalues  and  eigenvectors  using  PARPACK  libraries  (L),
+         101                                        10                                     100respectively.  Same test case as in Fig. 4.
+
+                                     CPUs
+                                                                                             S     subspace size      non-null ⟨ψi| H |ψi′⟩
+FIG.  4:    Overall execution  time  of DONRODRIGO  on  CLX  and                                 M  = 9 M  = 0  M  = 9    M  = 0
+SP4, as a function of the number of processors, for a test case                             1/2   63077   123418  72197095  1.889862·108
+with N  =  4, NSP  =  36, M  =  0, NSD  =  22972.   The  size                               3/2   46062    91896   46136336  1.118364·108
+and  number  of  non-null  matrix  elements  ⟨ψi| H |ψi′⟩  of  each
+subspace is given in Table I.                                                               5/2    9896     20370    2507738       6212517
+
+                                                                                TABLE  II:  Subspace  dimensions  and  non-null  matrix  ele-
+such test  in terms  of memory  and computations  are far                       ments for theM  = 0 andM  = 9 sectors of theN  = 5 Hilbert
+from  typical  needs  of  our  most  demanding  applications                    space with NSP = 36.
+(see,  e.g.,  Refs.  64,65  and  Sec.  V).    A  ﬁrst  small  test
+calculation has  been chosen where  the eﬀect  of commu-
+nications over the  computations is  maximized.  It is  the                     very small on one processor.
+case of the M  = 0 subspace for N  = 4, where the initial                          In  order  to  evaluate  the  parallel  performance  as  the
+SD  space  with  linear  size NSD  =  22972,  corresponding                     computational load of jobs increases, we consider two ad-
+to Sz  = 0, is rearranged giving three CSF subspaces for                        ditional  test  jobs  for N  =  5,  corresponding,  in  order  of
+S = 0, 1, 2.  The sizes and numbers of non-null matrix el-                      increasing  computational  load,  to M  =  9  and M  =  0,
+ements ⟨ψi| H |ψi′⟩ are given in Table I.  The job is small                     respectively.   In  both  cases DONRODRIGO  rearranges  the
+enough  to  run  on  a  single  processor.   Even  if  commu-                   SD  space  into  three  CSF  subspaces  corresponding  to
+nications  between  processes  dominate,  nevertheless  the                     S  =  1/2, 3/2, 5/2,  respectively.   The  size  of  each  CSF
+execution time (Fig. 4) displays a good scalability up to                       subspace  and  the  number  of  non-null  Hamiltonian  ma-
+64 processors on both machines,  giving the  user a  large                      trix elements is given in Table II.  In Fig. 6 the execution
+ﬂexibility in the choice of the number of processors.                           time  on  eight  SP4  CPUs  for  the  three  jobs  mentioned
+   The  speedup  (see  Fig.  5)  of  the  computation  of  the                  above is displayed as a function of the job size.  The ex-
+Hamiltonian  elements  (H)  scales  almost  linearly  as  ex-                   ecution  time  as  a  function  of  the  linear  size  of  the  SD
+pected, since there are no communications but those used                        space scales roughly as a power law, with exponent close
+to collect the data.  For 64 processors the speedup shown                       to two.  Note that both the computation of the Hamilto-
+in Fig. 5 is sublinear because the data distribution across                     nian matrix (H) and the solution of the eigenproblem (L)
+processors turns  out to  be  unbalanced,  since the  size of                   have similar behavior.  This is possible because the Lanc-
+the job becomes unrealistically small.  The computation                         zos method is applied, which scales with a lower exponent
+of the eigenvalues and eigenvectors (L) for this test case is                   than a direct diagonalization method.  The ratio between
+much less expensive than the computation of the Hamil-                          the eigenproblem part (L) and the Hamiltonian part (H)
+tonian  (roughly  1:10),  and  its  scalability  (especially  on                slowly decreases as the size of the system increases.  This
+CLX)  is  very  small,  since  the  execution  time  is  already                implies that the parallelism becomes progressively more
+                                                                                                                                                                     8
+
+
+                                                                                                   λ    M   S   SP  set  dimension     Ref.  74,75      Ref.  76
+       10000                                                                                                    21      28       36
+                                                                                                   2     0    03.7338  3.7312  3.7295
+                                                                                                       1    24.1437  4.1431  4.1427
+        1000                                                                                       4     0    0               4.8502                  4.893(7)
+                                                                                                       1    2                 5.1203                  5.118(8)
+                                                                                                   6     0    0               5.7850
+          100                                                                                          1    2                 5.9910
+                                                                                                   8     0    06.6185  6.6185  6.6185
+                                                           Total                                       1    26.7873  6.7873  6.7873
+           10                                              H                                      10    0    0                7.3840
+                                                           L                                           1    2                 7.5286
+                                                                                                                        21       36
+            1                                                                                      2     1    1       8.1755  8.1671     8.16(3)
+           10000                                100000                              1000000            0    3         8.3244  8.3224     8.37(1)
+                              SD□space□linear□size                                                 4     1    1       11.046  11.043    11.05(1)      11.055(8)
+                                                                                                       0    3         11.055  11.053    11.05(2)     11.050(10)
+FIG.  6:     Execution  time  on  8  SP4  CPUs  vs  SD  space  lin-                                6     1    1       13.468  13.467
+                                                                                                       0    3         13.439  13.438    13.43(1)
+ear  size  for  selected  jobs  (see  text  and  Table  II).   The  three                          8     1    1       15.641  15.634
+lines  refer  to  the  overall  execution  time  (Total),  the  time                                   0    3         15.597  15.595    15.59(1)
+spent to compute Hamiltonian matrix elements (H), including                                       10    1    1        17.652  17.630
+I/O, and that to compute eigenvalues and eigenvectors using                                            0    3         17.600  17.588    17.60(1)
+PARPACK libraries (L).                                                                                                  21       36
+                                                                                                   2     0    2               13.626    13.78(6)
+                                                                                                       2    0                 13.771
+                                                                                                       0    0                 13.848
+eﬀective  as  the  system  size  increases,  since  part  H  dis-                                      2    4                 14.256    14.30(5)
+plays a better speedup than part L when the number of                                              4     0    2               19.035    19.15(4)      19.104(6)
+                                                                                                       0    0                 19.146
+processors increases (cf. Fig. 5).                                                                     2    0                 19.170
+                                                                                                       2    4                 19.359    19.42(1)       19.34(1)
+                                                                                                   6     0    2       23.641  23.598    23.62(2)
+                                                                                                       0    0         23.691  23.650
+ V.     TWO-DIMENSIONAL  QUANTUM  DOT  IN                                                              2    4         23.870  23.805   23.790(12)
+    VERY  STRONG  CORRELATION  REGIMES                                                                                  32       36
+                                                                                                   8     0    2       27.677  27.675    27.72(1)
+                                                                                                       0    0         27.702  27.699
+   In     this     section     we     demonstrate     the     power                                    2    4                 27.828   27.823(11)
+and     reliability     of  DONRODRIGO     in     treating     the                                10    0    2                31.429    31.48(2)
+                                                                                                       0    0                 31.441
+few-electron    problem    in    QDs    for    our    test    case                                     2    4                 31.553   31.538(12)
+(cf.  Sec.  III C).     There  have  been  many  CI  calcula-                         TABLE III: Comparison between FCI ground-states energies
+tions  for  few-electron  QDs  in  diﬀerent  geometries  and                          (units  of  ¯hω0)  obtained  via DONRODRIGO  and  QMC  results
+conditions.5,9,11,12,13,14,15,63,64,65,69,70,72,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122taken  from  the  literature  for  2  ≤ N  ≤  4  electrons  in  a  2D
+Here we consider N  electrons in a 2D harmonic trap, as                               harmonic trap.  Few-electron states belong to diﬀerent Hilbert
+the  density  is  progressively  diluted,  namely  going  from                        space  sectors  classiﬁed  according  to  their  total  orbital  an-
+a Fermi liquid behavior (small λ) to  a Wigner  molecule                              gular  momentum  ¯hM  (z-component)  and  total  square  spin
+regime (large λ).  Such a  case  is  particularly interesting                         ¯h2S(S + 1)  (units of  1/2).  The  parameter λ  is  the ratio  be-
+since  it  is  the  object  of  a  querelle  between  diﬀerent                        tween  the  characteristic  dot  radius ℓ  and  the  eﬀective  Bohr
+theoretical  methods  (HF,123  QMC,74  CI93)  about  what                             radius (see text).  In the middle column, we report results cor-
+value  of λ  corresponds  to  the  onset  of  “crystallization”                       responding  to  diferent  SP  basis  set,  as  indicated  in  the  cells
+and what the spin polarization of the six-electron ground                             with gray background.
+state is  (see  the  introduction of Ref. 93 for  a discussion
+of the physics behind this problem).
+   A complete analysis of the physics emerging from our                               space95,96  for N  = 3, 4  and  2  ≤ λ ≤  20.  Note  that  the
+results  is  beyond  the  aim  of  this  paper.   In  this  section                   extreme values of density and N  considered here cannot
+we just focus on the convergence and accuracy of ground                               be reached simultaneously, since they are well beyond the
+state energies, for diﬀerent N  and Hilbert space sectors,                            limits of FCI calculations performed until now for QDs.
+in  a  wide  range  of λ.    A  possible  source  of  confusion                       For  example,  the  lower  density  limit  for  the N  =  6  CI
+in  the  above  querelle  is  the  fact  that  diﬀerent  authors                      calculation of Ref. 93 was λ ≈ 3.5, while  Mikhailov95,96
+use  diﬀerent  conventions  to  identify  density  values,  like                      considered a large density range but only up to N  = 4.
+λ74,76,95,96 or rs93,123  or other.124  Therefore, it is not al-                         In  Tables  III  and  IV  we  compare  our  FCI  results  for
+ways clear which energy values, taken from diﬀerent pa-                               ground  state  energies,  for  2  ≤ λ  ≤  10  and  2  ≤ N  ≤  8
+pers, should be compared.  Here we consider path integral                             and diﬀerent values of S  and M, with QMC data taken
+QMC data74,75,76  for 2 ≤N  ≤ 8 and 2 ≤λ ≤ 10 and CI                                  from  Refs.  74,75,76.   The  energies  are  given  in  units  of
+data obtained from a cutoﬀ procedure applied to the SD                                ¯hω0.  Progressively larger sets of SP orbitals are consid-
+                                                                                                                                                                         9
+
+
+                λ    M   S  SP set  dimension     Ref. 74,75   Ref. 76
+                            21      28      36
+                2     1    120.36  20.34   20.33   20.30(8)
+                    2    3 20.64  20.62   20.61    20.71(8)
+                    1    3 20.92  20.90   20.90                                                80%                                            N = 2
+                    0    5 21.15  21.13   21.13    21.29(6)                                                                                   N = 3 singlet
+                4     1    129.01  28.96   28.94   29.09(6)    29.01(2)                                                                       N = 3 triplet
+                    2    3 29.21  29.11   29.10    29.15(6)    29.12(2)                        60%                                            N = 4
+                    0    5 29.44  29.31   29.30    29.22(7)    29.33(2)                                                                       N = 5
+                6     1    1              36.22    36.26(4)
+                    2    3                36.34    36.35(4)
+                    0    5                36.42    36.44(3)                                    40%
+                            28      32      36
+                8     1    142.98  42.80   42.77   42.77(4)
+                    2    3 43.04  42.91   42.86    42.82(2)                                    20%
+                    0    5 43.01  42.93   42.88    42.86(4)
+               10    1    1               48.84    48.76(2)
+                    1    3                48.91    48.78(3)                                     0%
+                    2    3                48.93                                                    2                       4                       6                       8                      10
+                    0    5                48.91    48.79(2)                                                    dimensionless interaction strength λ
+                            21      28      36
+                2     0    028.03                27.98                                  FIG.  7:    Weight  of  the  CSF  with  the  largest  probability  in
+                    1    2 28.36                28.30                                   the linear expansion of the interacting ground state, in a two
+                    0    4 28.54                28.48
+                    0    6 28.98                28.93                                   dimensional harmonic trap, as a function of the dimensionless
+                4     0    040.74  40.54   40.45               40.53(1)                 interaction strength λ, deﬁned in the main text, for diﬀerent
+                    1    2 40.96                               40.62(2)                 values of  the number of  electrons, N.  Note that,  for N  = 3,
+                    0    4 41.06  40.71   40.66                40.69(2)                 since there is a crossing in energy between singlet and triplet
+                    0    6 41.29  40.88   40.85                40.83(4)
+                6     0    0      51.35   51.02                                         lowest-energy  states  in  the range  4 < λ < 6,  both  states  are
+                    0    4        51.38   51.15                                         depicted.
+                    0    6        51.46   51.25
+                            26      28      36
+                8     0    061.44  61.35   60.64
+                    1    2 61.53  61.37   60.71    60.37(2)                             tion takes into account all possible SDs that can be made
+                    0    4 61.43  61.32   60.73                                         from a given SP orbital set, the accuracy of the calcula-
+                    0    6 61.47  61.38   60.80    60.42(2)
+               10    0    0               69.74                                         tion  solely  depends  on  the  size  of  the  SP  basis.  In  this
+                    0    4                69.81                                         regard, we  note  that  a SP  basis  with NSP  = 21  is  large
+                    0    6                69.86                                         enough to achieve full convergence of results, at least for
+                            15      21                                                  N  ≤  4.   For N  =  5,  a  good  compromise  is NSP  =  28
+                4     3    757.02  55.20
+                    0    5 56.53  54.93                        53.93(5)                 (Table  IV).  For N  ≥  6,  the  larger λ,  the  larger the  re-
+                    1    3 56.55  54.78                        53.80(2)                 quired NSP  to achieve convergence.  For N  = 6 we were
+                    0    1 56.60  54.69
+                    2    1        54.68                        53.71(2)                 able to obtain well converged results in the  full λ  range
+                            15      21                                                  only  using NSP  = 36.  The  agreement is  excellent up to
+                2     0    2      47.14             46.5(2)                             λ  ≈  8  (the  slight  discrepancy  between  FCI  and  QMC
+                    0    0        47.26                                                 data  is  ﬁve  parts  per  thousand  for λ  =  8).   For N  ≥  7
+                    0    4        47.58             46.9(3)
+                    0    6        48.19             47.4(3)                             we  were  only  able  to  use NSP  =  21,  and  of  course  the
+                    0    8        48.48             48.3(2)                             FCI-QMC discrepancy gets worse.  However, even in this
+                4     0    273.54  70.48                       68.44(1)                 case,  the  agreement  between  FCI  and  QMC  data  is  at
+                    0    0 73.63  70.57                        68.52(2)
+                    0    4 73.72  70.65             68.3(2)                             least qualitatively correct.  In fact, FCI and QMC agree
+                    0    6 74.17  70.73             68.5(2)                             on the value of S  for the absolute ground state.  Indeed,
+                    0    8 74.15  70.83             69.2(1)
+                    1    0 73.44                                                        a wrong prediction forS would be a typical indication of
+                    1    2 73.44                               68.44(1)                 bad convergence.
+
+TABLE IV: Same comparison  as  in Table  III for  5 ≤N  ≤ 8                                The above discussion shows that:  (i) FCI gives results
+electrons.                                                                              with accuracy comparable to that of QMC (and in addi-
+                                                                                        tion provides the  wave function  of both ground and ex-
+                                                                                        cited states) (ii) FCI calculation becomes more demand-
+ered.    Note  that,  contrary  to  available  QMC  energies,                           ing as λ (and N, of course) increases.
+which  only  refer  to  diﬀerent  values  of S,  here  in  addi-                           To gain a deeper insight into point (ii), we analyzed the
+tion  we  are  able  to  assign  values  of M.   QMC  data  for                         ground state wave function for diﬀerent values of λ and
+a given value of S  are compared with FCI data with M                                   N,  focusing  on  the  CSF  with  the  largest  weight  in  the
+corresponding  to  the  lowest  energy  for  the  same  value                           FCI linear expansion (5) of the interacting wave function.
+of S.   For  2  ≤ N  ≤  5  we  ﬁnd  an  almost  perfect  agree-                         Figure  7  shows  that  the  weight  of  the  dominant  CSF
+ment between FCI and QMC data in the full range ofλ;                                    dramatically  decreases  as  either λ  or N  increase.   For
+in  several  cases  FCI  results  are  slightly  lower  in  energy                      example,  at λ  =  2,  the  dominant  CSF  weight  changes
+than  corresponding  QMC  data.   Since  the  FCI  calcula-                             from ≈ 80% for N  = 2 to ≈ 20% for N  = 5.  The weight
+                                                                                                                                                              10
+
+loss is even more dramatic asλ increases:  e.g., forN  ≥ 4
+the  decrease  is  larger  than  one  order  of  magnitude  as
+λ  goes  from  2  to  10.   This  trend  clearly  illustrates  the
+evolution between two limiting cases:  as λ → 0, the dot                                  100%
+turns into a non-interacting system, and just one CSF is
+the  exact eigenstate of the  ideal Fermi gas, with weight                                 80%                                           N = 2
+equal to 100%.  What CSF is the ground state is dictated                                                                                 N = 3 singlet
+by  the  Aufbau  principle,  according to  which the  lowest-                              60%                                           N = 3 triplet
+                                                                                                                                         N = 4
+energy  SP  orbitals  are  ﬁlled  in  with N  electrons.    As                                                                           N = 5
+λ  →  ∞,  the  system  evolves  into  the  limit  of  complete                             40%
+crystallization:  electrons are perfectly localized in space,
+therefore the SP basis, and consequently the CSF basis,                                    20%
+turn  out  to  be  extremely  ineﬀective  in  representing  the
+Wigner  molecule,  unless  one  uses  a  special  SP  basis  of                             0%
+localized gaussians, or similar kinds of orbitals.                                            2                       4                       6                       8                      10dimensionless interaction strength λ
+   The  loss  of  weight shown  in  Fig.  7  depends  of  course
+on  the  chosen  SP  basis.   Therefore  we  expect  that,  by                     FIG. 8:   Total weight of CSFs whose probability in the linear
+means of a proper unitary transformation of SP orbitals,                           expansion of the ground state is larger than 1% as a function
+like  that  provided  by  a  self-consistent  HF  calculation,                     of the dimensionless interaction strengthλ for diﬀerent values
+weights of dominant CSFs will be in general larger than                            of N.  The system is the same as in Fig. 7.
+those  shown  in  Fig.  7.   However,  except  for  a  shift  of
+weight  values,  the  above  discussion  will  not  be  qualita-
+tively aﬀected.  Note that past experience in HF calcula-                                                   λ    M   SDONRODRIGO   Refs.  95,96
+tions  showed that  convergence of the  HF  self-consistent                                                 2     1    1 8.1633       8.1651
+cycle is not necessarily achieved at low densities.125                                                          0    3   8.3217       8.3221
+   Figure  7  also shows  that  the  triplet  ground state,  for                                            4     1    111.0423      11.0422
+N  = 3, is relatively less aﬀected by interaction than the                                                      0    3  11.0527      11.0527
+singlet ground state (see  also Fig. 8),  namely  less CSFs                                                 6     1    113.4666      13.4658
+are needed for the triplet than for the singlet in the FCI                                                      0    3  13.4380      13.4373
+linear  expansion  (5)  of  the  wave  function.   The  reason                                              8     1    115.6344      15.6334
+is that in the triplet exchange interaction is suﬃcient to                                                      0    3  15.5948      15.5938
+keep  electrons  far  apart  as  Coulomb  repulsion  between                                               10    1    1 17.6293      17.6279
+electrons  increases;  the  same  eﬀect  can  be  obtained  for                                                 0    3  17.5877      17.5863
+                                                                                                           15    1    1 22.1127
+the  singlet  only  in  virtue  of  a  deeper  correlation  hole                                                0    3  22.0754
+around each electron.  Such behavior is obtained by mix-                                                   20    1    1 26.1184
+ing more CSFs, namely the singlet increases its  correla-                                                       0    3  26.0863
+tion with respect to the triplet.                                                                           2     0    213.6195      13.6180
+   Not  only  the  dominant  CSF  loses  weight  as λ  →  ∞,                                                    2    4  14.2544      14.2535
+but  also  more  and  more  CSFs  are  needed  to  build  up                                                4     0    219.0335      19.0323
+the  exact  wave  function.   This  is  illustrated  by  Fig.  8,                                               2    4  19.3578      19.3565
+where we show the sum of weights of “signiﬁcant” CSFs                                                       6     0    223.5975      23.5958
+as  a  function  of λ  and  for  diﬀerent  values  of N.   Here                                                 2    4  23.8041      23.8025
+by “signiﬁcant CSF” we mean a conﬁguration |ψi⟩ whose                                                       8     0    227.6715      27.6696
+                                                                                                                2    4  27.8222      27.8203
+weight  |ai|2  is  larger  than  1%  [cf.  Eq.  (5)].    Figure  8                                         10    0    2 31.4148      31.4120
+clearly demonstrates that, as λ increases, the set of sig-                                                      2    4  31.5352      31.5323
+niﬁcant CSFs is progressively emptied.  From such result                                                   15    0    2 39.8197      39.8163
+we  infer  that,  in  regimes  of  strong  correlation, only  the                                               2    4  39.9054      39.8970
+full  CI approach is a reliable algorithm.  Therefore, cut-                                                20    0    2 47.3443      47.4002
+oﬀ procedures like those of Ref. 93, where the full space                                                       2    4  47.4153      47.4013
+of  SDs  is  ﬁltered  and  truncated  by  considering  the  ki-                    TABLE V: Comparison between diﬀerent CI calculations for
+netic energy per single SD, are potentially dangerous in                           N   =  3, 4.    FCI  ground-state  energies  (units  of  ¯hω0)  from
+strong correlation regimes where they might not be able                            DONRODRIGO were obtained using a SP basis set corresponding
+to warrant convergence.126                                                         to the ﬁrst ten lowest-energy Fock-Darwin shells (55 orbitals)
+   This  is  illustrated  in  Table  V,  where  we  compare  CI                    and no truncation of the many-electron space.  Results taken
+results  obtained  via  two  diﬀerent  algorithms.   The  ﬁrst                     from Refs. 95,96 were obtained considering a larger number of
+column  in  Table  V  shows  ground  state  energies,   for                        SP orbitals but with a cutoﬀ procedure on the kinetic energy
+2 ≤λ ≤ 20 andN  = 3, 4, obtained from FCIDONRODRIGO                                per single SD.S  is given in units of 1/2.
+runs.  Here NSP = 55 was considered, and no cutoﬀ pro-
+                                                                                                                                                       11
+
+cedure  was  implemented.    The  second  column  collects
+data taken from Refs. 95,96.  In those papers NSP > 55
+but  only  certain  SDs  are  retained,  namely  those  whose
+kinetic  energy  per  single  SD  is  smaller  than  a  certain                                 S = 0
+cutoﬀ.   For  example,  in  Ref.  95  the  largest  size  of  the                               S = 1
+                                                                                       62       S = 2
+SD  space  with N  =  4, S  =  1, M  =  0  (S  =  2, M  =  2)                                   S = 3
+considered was 24348 (8721) while in our calculation was
+67225 (15659).  The comparison between the two sets of
+data  gives  excellent  agreement,  since  results  systemati-
+cally have at least four signiﬁcant digits identical (ener-
+gies  in  the  second  column  tend  to  have  a  slightly  lower                      61
+energy  due  to  the  larger NSP  which  could  be  used  for
+such a small number of electrons).  However, there is one
+important exception, namely at very low density (λ = 20,
+N  = 4,S = 1,M  = 0), where our result is 47.34 against                                         0           1          2          3          4          5          6
+47.40.  This can be explained by the loss of angular cor-                                                orbital angular momentum M
+relation once one truncates the SD space as it is done in                       FIG. 9:  Excitation  energies of a six-electron  quantum dot in
+Ref. 95.                                                                        the  Wigner  regime  (λ  =  8)  for  diﬀerent  values  of  the  total
+                                                                                orbital  angular  momentum, M,  and  total  spin, S.   Energies
+                                                                                are in units of ¯hω0.
+     VI.     NORMAL  MODES  OF  THE  WIGNER
+                            MOLECULE
+
+   In  order  to  illustrate  the  wealth  of  information  pro-                the  ground  state.   In  general,  at  the  lowest  energies  for
+vided  by  the  FCI  method  with  respect  to  QMC  tech-                      any givenM, several spin multiplets in Fig. 9 appear as
+niques,  in  this  section  we  give  an  example  of  excita-                  almost degenerate.
+tion spectrum calculation.  In fact, the access to excited                         The overall behavior is well explained by invoking elec-
+states is a diﬃcult task for QMC calculations, which rou-                       tron  crystallization.   In  the  Wigner  limit,  the  Hamilto-
+tinely  focus  on  ground-state  properties.16  Nevertheless,                   nian  of  the  system  turns  into  a  classical quantity,  since
+the  knowledge  of  excited-state  energies  and  wave  func-                   the  kinetic  energy  term in  it  may  be  neglected  with  re-
+tions is of the utmost interest from both the theoretical                       spect to the Coulomb term.  Therefore, only commuting
+and  experimental points  of  view.  Indeed,  several useful                    operators  (the  electron  positions)  appear  in  the  Hamil-
+dynamical response functions can be computed from ex-                           tonian.   In  this  regime  the  spin,  which  has  no  classical
+cited  states.   Moreover,  many  experimental  techniques                      counterpart, becomes irrelevant:109 spin-dependent ener-
+allow nowadays to  access QD excitation spectrum,  such                         gies  show  a  tendency  to  degeneracy.   This  can  also  be
+as single-electron non-linear tunneling experiments,13,122                      understood in the following way:  if electrons sit at some
+far-infrared  spctroscopy,1  inelastic  light  scattering.12  In                lattice  sites  with  unsubstatial  overlap  of  their  localized
+addition, the theoretical analysis of the energy spectrum                       wave  functions,  then  the  total  energy  must  not  depend
+gives a precious insight into QD physics.                                       on the relative orientation of neighboring spins.
+   Figure 9 displays our FCI results for the low-energy re-                        Note also that the proximity of the four possible spin
+gion of the excitation spectrum of a six-electron quantum                       multiplets at the lowest energies occurs for both M  = 0
+dot in the Wigner regime (λ = 8), for diﬀerent values of                        and forM  = 5.  Such a period of ﬁve units on theM  axis
+the total orbital angular momentum and spin multiplic-                          identiﬁes  a  magic  number,5,127  whose  origin  is  brought
+ities.   The  plot  of  the  lowest  energies  as  a  function  of              about by the internal spatial symmetry of the interacting
+the angular momentum is known as yrast line in nuclear                          wave  function.128  In  fact,  when  electrons  form  a  stable
+physics,16  and provides several hints  on the crystallized                     Wigner molecule, they arrange themselves into a ﬁve-fold
+electron phase.                                                                 symmetry  conﬁguration,  where  charges  are  localized  at
+   We  see  from  Fig.  9  that  the  ground state  is  the  non-               the corners of a regular pentagon plus one electron at the
+degenerate  spin  singlet  state  with M   =   0,   which  is                   center.15,129,130
+found  to  be  the  lowest-energy  state  in  the  whole  range
+0 ≤λ ≤ 10.  The absence of any level crossing as the den-                          A second distinctive signature of crystallization is the
+sity is progressively diluted (i.e.λ increases) implies that                    appearance  of  rotational  bands,127  which  we  identify  in
+the crystallization process evolves in a continuos manner,                      Fig.  9  as  those  bunches  of  levels,  separated  by  energy
+consistently with the ﬁnite-size character of the system.                       gaps of about 0.2¯hω0, that increase monotonically as M
+Nevertheless,  several features  of  Fig. 9  demonstrate  the                   increases.   We  are  able  to  distinguish  in  Fig.  9  at  least
+formation of a Wigner molecule in the dot.                                      three  bands,  where  each  band  is  composed  of  diﬀerent
+   First,  the  three  possible  spin  multiplets  other  than                  spin multiplets.  Such bands are called “rotational” since
+S  =  0,  namely S  =  1, 2, 3,  lie  very  close  in  energy  to               they can be identiﬁed with the quantized levelsErot(M)
+                                                                                                                                                    12
+
+of a rigid two-dimensional top, given by the formula                          respect  to  previous  CI  codes, DONRODRIGO  is  powerful
+                                                                              enough to treat demanding correlation regimes with the
+                        Erot(M) =  ¯h2                                        same degree  of  accuracy as  QMC  method.  In  addition,
+                                       2IM 2,                                 the code provides full information about ground and ex-
+where I  is  the  moment  of  inertia  of  the  top.127  These                cited states, its only limitation being the number of elec-
+excitations may be thought of as the “normal modes” of                        trons.   Its  ﬂexible  structure  allows  for  inclusion  of  dif-
+the Wigner molecule rotating as a whole in the xy plane                       ferent  device  geometries  and  external  ﬁelds,  plus  easy
+around the vertical symmetry axis parallel to z.                              post-processing code development.
+                                                                                 DONRODRIGO     is     available,      upon     request     and
+                                                                              on      the      basis      of      scientiﬁc      collaboration,       at
+                      VII.     DISCUSSION                                     http://www.s3.infm.it/donrodrigo.
+
+  In    the    previous   sections    we    demonstrated    that
+DONRODRIGO is a ﬂexible and well performing code, suit-                                          ACKNOWLEDGMENTS
+able to treat strongly-correlated few-electron problems in
+quantum  dots  to  the  same  degree  of  accuracy  as  QMC                      Andrea  Bertoni  and  Filippo  Troiani  contributed  in  a
+calculations.  With respect to the latter, the FCI method                     relevant  way  to  the  implementation  of  the  SP  basis  in
+also provides full access to excited states.                                  an  arbitrary  magnetic  ﬁeld.   We  acknowledge  valuable
+  A  major  achievement  of DONRODRIGO  is  the  indepen-                     discussions with Stefano Corni.  This paper is supported
+dence  of  core  routines  from  both  Hamiltonian  and  SP                   by MIUR-FIRB RBAU01ZEML, miur-coﬁn 2003020984,
+basis.   Diﬀerently  from  other  CI  codes,  the  SP  basis  is              INFM  Supercomputing  Project  2004  and  2005  (Inizia-
+not  optimized  by  a  SCF  calculation,  before  the  actual                 tiva  Trasversale INFM  per  il  Calcolo  Parallelo),  Italian
+FCI calculation.  Of course the FCI results are indepen-                      Ministry of Foreign Aﬀairs (Ministero degli Aﬀari Esteri,
+dent from the SP basis, but the question arises whether                       Direzione Generale per la Promozione e la Cooperazione
+a proper SP basis could improve the eﬃciency of the FCI                       Culturale).
+calculation,  at  the  time  cost  of  a  preliminary  SCF  cal-
+culation.   However,  the  usage  of  non  self-consistent  SP
+orbitals  does  not  seem  to  be  a  serious  drawback,  since
+DONRODRIGO was designed to treat a wide range of diﬀer-                          APPENDIX  A:  CONFIGURATIONAL  STATE
+ent  correlation  regimes,  especially  those  for  which  SCF                                           FUNCTIONS
+calculations  are  not  expected  to  converge.  An  example
+of  the  latter  circumstance  is  the  case  of  very  large  dots              In this Appendix we illustrate how CSFs are built.  The
+(λ large).  Of course in such regime a large SP basis and                     method is straightforward, namely one writes the  ˆS2 op-
+a full CI diagonalization are both necessary requirements                     erator in  a suitable  matrix  form and diagonalizes it  nu-
+(see discussion in Secs. III and V).  Another major advan-                    merically,  storing  the  eigenvectors (the  Clebsch-Gordan
+tage is the code simple and transparent structure, which                      coeﬃcients bij) once and for all.  This approach is men-
+allowed for easy parallelization and straightforward cod-                     tioned for example in Ref. 60, together with other possi-
+ing of post-processing routines.                                              ble  strategies.  However, it  turns  out  that  the  approach
+  Although   very   eﬃcient   also   in   highly   correlated                 is  non  standard  for  actual  CI  code  implementations35,
+regimes and with very good scaling properties in parallel                     and we summarize here the  algorithm for completeness.
+architectures,   our   code   still   lacks   some   smartnesses              By  means  of  simple  examples  we  show  how  it  is  imple-
+of   pre-existing   quantum   chemistry   CI   codes.      One                mented in DONRODRIGO, following Slater.68 In this section
+major  drawback  is  the  requirement  of  large  amounts                     we distinguish operators from eigenvalues by means of the
+of  memory,   since,   for   each  Hilbert  space  sector,   all              “hat” symbol.
+matrix  elements  ⟨Φj| H |Φj′⟩  are  stored  (cf.  Sec.  II).
+An   alternative   strategy   is   given   by   so-called   direct
+methods,30,31,32,33,34,35,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,581.     Building  the  conﬁgurational  state  function  space
+where  required  matrix  elements  are  computed  on  the
+ﬂy   during   each   step   of   recursive   diagonalization   of
+the  many-electron  Hamiltonian.    The  latter  approach                        Let us consider a SP basis made of NSP  orbitals.  The
+constitutes   an   interesting   direction   for   future   work,             corresponding SDs are built occupying such orbitals with
+together with possible interfaces with other CI codes.                        N  electrons in all possible ways, taking the two possible) is the total
+                                                                              spin orientations into account. NSD =(2NSPN
+                                                                              number  of  SDs  so  obtained;  each  SD  is  trivially  asso-
+                    VIII.     CONCLUSION                                      ciated  with  an  eigenvalue  of  ˆSz.   Note  that  many  SDs
+                                                                              may be  associated to the same value of Sz.  The SD set
+  We  presented  a  new  high  performance  full  CI  code                    |Φi⟩ ≡ |i⟩, i = 1, 2,...,NSD  constitutes a basis for both
+speciﬁcally designed for quantum dot applications.  With                      operators  ˆSz  and   ˆH.   Therefore,  the  energy  eigenvalues
+                                                                                                                                                              13
+
+can be obtained by diagonalization of                                              having  one  of  the  original  up  spins  turned  down.   For
+                                                                                   example,
+         ⟨j,Szj|  ˆH |i,Szi⟩   i,j = 1,...,NSD.            (A1)                                     ( ˆSx −i ˆSy) |↑↑↓⟩ = |↓↑↓⟩ + |↑↓↓⟩,             (A6)
+
+If Szi  ⁄= Szj  the  matrix  element  (A1)  is  zero,  i.e.,   ˆH  is              where  |↑↑↓⟩  ≡  ˆc†
+block  diagonal  in  the  diﬀerent Sz  sectors.   Since  both                                              a↑ˆc†b↑ˆc†c↓|0⟩.   Analogously,  the  operator
+operators  ˆSz  and  ˆS2  commute with the Hamiltonian, as                         ( ˆSx +i ˆSy)  is  a  step-up  operator, turning  ↓  spins  into  ↑
+well as with each other, it is also possible to build a Fock                       spins.  The above operators in second quantized form, for
+space whose basis vectors are simultaneously eigenstates                           just one orbital, are:
+of operators  ˆSz  and  ˆS2.  In this new basis,  ˆH has a block                                         ( ˆSx +i ˆSy) ≡  ˆS+ = ˆc†
+diagonal representation, labelled by (Sz,S), with dimen-                                                                              ↑ˆc↓,
+sions of the blocks smaller than in the previous case.  Be-                                              ( ˆSx −i ˆSy) ≡  ˆS− = ˆc†[  ↓ˆc↑,]
+low we  show how one  can ﬁnd  simultaneous eigenstates                                                    ˆSz = 1/2     ˆc†              .
+of both  ˆSz  and  ˆS2.                                                                                                   ↑ˆc↑ − ˆc†↓ˆc↓
+   The search of the eigenstates of  ˆS2 starting from those                       We now consider two electrons on the same orbital.  The
+of  ˆSz  can be traced to that of a unitary transformation                         corresponding  SD,  ˆc†
+                                                                                                                ↑ˆc†↓ |0⟩,  is  an  eigenstate  of  ˆSz  with
+                                |i⟩ →~|i⟩,                                 (A2)    Sz  =  0.   To  see  that  it  is  also  an  eigenstate  of  ˆS2  with
+                                                                                   S = 0 it is suﬃcient to apply (A5) using the deﬁnition of
+where |i⟩ are eigenstates of  ˆSz and~|i⟩ of  ˆSz and  ˆS2 simul-                   ˆS+ and  ˆS−.  One veriﬁes immediately that
+taneously.   It  is  possible  to  represent  the  vectors  of  the                               ˆS+ ˆS−ˆc†
+second basis on those of the ﬁrst through a suitable linear                                                ↑ˆc†↓ |0⟩ = ˆc†↑ˆc↓ˆc†↓ˆc↑ˆc†↑ˆc†↓ |0⟩ = 0.         (A7)
+combination with (Clebsch-Gordan) coeﬃcients bij,                                  In the general case,N  electrons are distributed overNSP
+                                                                                   orbitals, so that N  ≤ 2NSP.  The operator  ˆS is
+                                   NSD∑                                                             ˆS = ˆS(1) + ˆS(2) +... + ˆS(NSP),             (A8)
+                            ~|i⟩ =       bij |j⟩,                           (A3)
+
+                                   j=1                                             where  ˆS(a)  ≡  [ ˆSx(a), ˆSy(a), ˆSz(a)]  acts  on  the a-th  or-
+under the unitariness condition                                                    bital.  Therefore, we can write
+
+                                                                                                            NSP∑
+                            NSD∑                                                                   ˆS2  =          ˆc†
+                                  b∗ijblj =δil.                            (A4)                                     b↑ˆcb↓ˆc†a↓ˆca↑ +  ˆS2z −  ˆSz.           (A9)
+                                                                                                           a,b=1
+                            j=1
+                                                                                   Again, we ask whether a generic SD, which is eigenstate
+The  problem  of  ﬁnding  the  Clebsch-Gordan  coeﬃcients                          of  ˆSz  with some orbitals a doubly occupied or otherwise
+can be  greatly reduced  by  considering  only  the  spins  of                     empty, is also eigenstate of  ˆS2.  The answer is aﬃrmative,
+singly occupied orbitals, which, in general, are much less                         since,  in  the  term  ˆS+ ˆS−  explicited  in  Eq.  (A9),  when
+than the total number of electrons.  This is based on the                          ﬁrst  ˆS−  acts  on  the  SD,  it  destroys  a  spin  ↑  in  the  full
+following  property:   the  SDs  with  only  empty  or  doubly                     a-th  orbital  and  creates  a  spin  ↓  on  the  same  orbital;
+occupied  orbitals  are  eigenstates  of  ˆS2  with S  =  0.   To                  the  total  contribution  of   ˆS+  ˆS−,  however,  is  zero,  since
+see this, consider the identity (¯h = 1)                                           the a-th orbital is already occupied by a spin ↓ electron.
+         ˆS2  =  ( ˆSx +i ˆSy)( ˆSx −i ˆSy) +  ˆS2z −  ˆSz,            (A5)        Therefore,  it  is  proved  that  the  SD  is  eigenstate  of  ˆS2
+                                                                                   with S = 0.
+which  does  not  depend  on N.   Furthermore,  let  |↑⟩  ≡
+ˆc†↑|0⟩  and  |↓⟩  ≡  ˆc†↓|0⟩  denote  the  spinors  related  to  a                                             2.     Examples
+generic orbital.  Then the following relations hold:
+                        ( ˆSx −i ˆSy) |↑⟩ = |↓⟩,                                       Let  us  consider  the  case  of  SDs  having  some  singly
+                                                                                   occupied  orbitals.   For  deﬁniteness,  let  us  focus  on  the
+                        ( ˆSx +i ˆSy) |↓⟩ = |↑⟩,                                   example N  =  4  and NSP  =  4  (a  =  0,..., 3),  with  two
+                          ( ˆSx −i ˆSy) |↓⟩ = 0,                                   electrons in orbital 0, zero in 2, and one in each orbital
+                                                                                   1 and 3, with opposite spin:
+                          ( ˆSx +i ˆSy) |↑⟩ = 0,                                                           |i1⟩ = ˆc†
+                            ˆSz |↑⟩ = 1/2 |↑⟩,                                                                       0↑ˆc†0↓ˆc†1↑ˆc†3↓ |0⟩.                    (A10)
+                           ˆSz |↓⟩ = −1/2 |↓⟩.                                     The operator  ˆSz, explicitly, is
+
+                                                                                                                  3∑  (                     )
+The  operator ( ˆSx −i ˆSy) is a  step-down operator:  when                                           ˆSz =  12         ˆc†a↑ˆca↑ − ˆc†a↓ˆca↓  .             (A11)
+acting  on  a  given  SD,  the  result  is  a  sum  of  SDs  each                                               a=0
+                                                                                                                                                        14
+
+Evidently,   ˆSz |i1⟩  =  0 |i1⟩.   The  goal  is  to  build  linear            and |↓↓⟩ (incidentally, the CSFs withS = ±n are always
+combinations of SDs, including |i1⟩, that are eigenstates                       single  SDs).   Such  CSFs  are  redundant  in  applications
+of  ˆS2.  To this aim one needs to identify all the SDs which                   and are ignored by DONRODRIGO. In general, the subspace
+couple to |i1⟩ through the operator  ˆS2  and represent  ˆS2                    diagonalization  with Sz  =  0  (or Sz  =  1/2  if n  is  odd)
+in this set.  In the present case, it is suﬃcient to consider                   provides all spin eigenvalues allowed by symmetry.  Such
+only SDs withSz = 0.  It is possible to establish a priori                      sectors are the only ones considered by the code.
+what  these  SDs  are  since  they  diﬀer  from  |i1⟩  only  for                   As  another  example,  let  us  consider  the  case  with
+the  spin  orientation of  the  electrons  on  the  same  singly                NSP  = 15 (the  SP orbital index  runs  from 0 to  14) and
+occupied orbitals (1 and 3 in the present example), while                       n = 3 singly occupied orbitals (N can be, of course, much
+the doubly occupied or empty orbitals (0 and 2, respec-                         larger).  Let us now focus on a given SD, e.g.,
+tively) remain unchanged.  This is evident from Eq. (A9),                                            ˆc†
+using similar arguments as above; for a formal proof see,                                             0↑ˆc†0↓ˆc†3↑ˆc†5↑ˆc†7↑ˆc†7↓ˆc†14↓ |0⟩
+e.g.,  Ref.  35.  This  way, starting from |i1⟩,  we  build  the                (N  =  7).   The  above  SD  corresponds  to  a  state  with
+equivalence  class  S  (of  which  |i1⟩  is  the  representative)               two  doubly  occupied  orbitals  (0  and  7),  two  singly  oc-
+of  all SDs  having the  same doubly  occupied  and empty                       cupied  orbitals  with  spin  up  (3  and  the  5),  one  singly
+orbitals, and  diﬀering  only  in  the  spin  conﬁgurations of                  occupied orbital with spin down (14).  In DONRODRIGO a
+same singly occupied orbitals, with the same value ofSz.                        SD is uniquely identiﬁed by a couple of 8-byte integers in
+In our example, the only other SD belonging to S  is                            binary  representation.   The  ﬁrst  (second)  integer  labels
+                      |i2⟩  =  ˆc†                                              the  spin-up  (-down)  orbitals:  each of  the  64  bits  repre-
+                                0↑ˆc†0↓ˆc†1↓ˆc†3↑ |0⟩.                   (A12)  sents  a  SP  orbital;  if  a  bit  is  set  to  1  then  the  orbital
+   The  idea  is  that  we  only  need  to  ﬁnd  the  Clebsch-                  is occupied by one electron.  Therefore, the above SD is
+Gordan  coeﬃcients  of  the  SDs  belonging  to  the  same                      coded as
+equivalence class S.  In this  way we reduce the problem                                          0  1 2 3  4 5 6  7 8 9  1011 12 13 14
+to the vectorial sum ofn angular momenta of value 1/2,                                            1  0 0 1  0 1 0  1 0 0  0  0  0  0 0   .             (A17)
+wheren is the number of unpaired electrons, and usually                                           1  0 0 0  0 0 0  1 0 0  0  0  0  0 1
+n ≪N.  We approach this problem by ﬁrst writing downˆS2  as  a  matrix,  and  then  diagonalizing  it  numerically:
+the eigenvectors are the requested Clebsch-Gordan coef-                         The  corresponding  equivalence  class  S  uniquely  associ-
+ﬁcients.  In the  case considered above, the two elements                       ated to (A17) is coded as
+
+belonging to S  are                                                                               0  1 2 3  4 5 6  7 8 9  1011 12 13 14
+                                                                                                  0  0 0 1  0 1 0  0 0 0  0  0  0  0 1   ,             (A18)
+
+                          1 3              1 3
+                        | ↑ ↓ ⟩,           |↓↑ ⟩,                      (A13)                      1  0 0 0  0 0 0  1 0 0  0  0  0  0 0
+                                                                                where the ﬁrst integer labels the singly occupied orbitals:
+where  according  to  the  above  prescription  we  only  re-                   if  a  bit  is  set  to  1  then  the  orbital  is  occupied  by  one
+fer  to  the  spins  of  singly  occupied  orbitals,  1  and  3,  as            electron.  The second integer represents doubly occupied
+indicated.   On  this  basis,  the  matrix  form  of  ˆS2,  using               orbitals, using the same convention.
+Eq. (A9), is                                                                       Independently from the number of doubly occupied or-
+                               (       )                                        bitals, it will be suﬃcient to solve the equivalent Clebsch-
+                                  1  1    ,                                (A14)Gordan problem for the following three determinants,
+                                  1  1
+                                                                                                     3  5 14      3 5 14      3  5 14
+whose eigenvalues correspond to the singlet (S = 0) and                                            | ↑ ↑  ↓ ⟩   | ↓ ↑ ↑ ⟩   | ↑ ↓  ↑ ⟩,               (A19)
+triplet  (S  =  1)  states.   The  corresponding  eigenvectors                  where the ﬁrst ket, |↑↑↓⟩, represents (A17).  Note that for
+provide  us  the  desired  Clebsch-Gordan  coeﬃcients bij,                      all kets Sz  = 1/2.  Therefore, we need to diagonalize  ˆS2
+i,j  = 1, 2  [cf.  Eq.  (A3)].  Speciﬁcally,  the  eigenstates  of              — a 3 × 3 matrix — as we did with (A14).  One obtains
+ˆS2  obtained  from  the  SDs  belonging  to  the  equivalence                  3 eigenvalues, 1/2, 1/2, 3/2, and the associated Clebsch-
+class S  are:                                                                   Gordan  eigenvectors.   Eventually,  the  equivalence  class
+         ~                                                                      (A18)  is  associated  with  an  additional  index  labelling
+         |i1⟩ =   1√2 |i1⟩ +   1√2 |i2⟩         (S = 1),            (A15)       the  pertinent  Clebsch-Gordan  eigenspace  (in  this  case,
+                                                                                either the quadruplet or one of the two doublets).  These
+                                                                                two entities — the equivalence class (A18) and the latter
+         ~                                                                      multiplet index — identify the CSFs.
+         |i2⟩ =   1√2 |i1⟩ −   1√2 |i2⟩         (S = 0).            (A16)          More generally, aN-electron SD, |i⟩, withn′ electrons
+                                                                                in doubly occupied orbitals and n in singly occupied or-
+Note  that,  for  the  triplet  state S  =  1,  there  are  other               bitals (n+n′ =N), is uniquely associated with an equiv-
+CSFs  degenerate  in  energy  with Sz  =  ±1,  namely  |↑↑⟩                     alence class Si.  The class Si  is the same for all and only
+                                                                                                                                                     15
+
+      M S = 0  S = 1  S = 2 S = 3  NSD          Si                            panding the CSFs on the SD basis |Φj⟩ [Eq. (7)]:
+      0   661300  1131738  568896  97976  2459910  190380
+      1   656476  1123952  564697  97221  2442346  189000                              ⟨ψi|  ˆO |ψi′⟩ =∑
+      2   643242  1100391  552661  95043  2391337  185624                                                 jj′ b∗ijbi′j′ ⟨Φj|  ˆO |Φj′⟩.            (A20)
+      3   621112  1062496  532877  91493  2307978  179728
+      4   591897  1011245  506545  86741  2196428  172093                        The  usage  of  the  binary  representation  of  SDs,  as  in
+      5   555754   949079   474285  80960  2060078  162429                    Eq. (A17), allows for extremely eﬃcient bit-per-bit oper-
+      6   514945   877805   437690  74407  1904847  151662                    ations when evaluating matrix elements.  Consider, e.g.,
+                                                                              the matrix element
+TABLE VI: Partitioning of the SD space into CSF subspaces                                            ⟨Φf |c†
+for selected values of the total orbital angular momentumM.                                                 a↑c†b↓cc↓cd↑ |Φi⟩,                    (A21)
+We  consider N  =  6  and  a  SP  basis  made  of  Fock-Darwin
+orbitals  corresponding  to  the  ﬁrst  8  shells  (NSP  =  36). S  is        which might represent a term in the Coulomb interaction.
+the total spin,NSD is the dimension of the SD space, and Si is                The ket
+the number of equivalence classes from which CSFs are built.
+                                                                                                         c†a↑c†b↓cc↓cd↑ |Φi⟩                         (A22)
+
+those SDs which diﬀer from |i⟩ for the spin orientation of                    will diﬀer from |Φi⟩ at most in the occupancy of one or-
+the n electrons, keeping Sz  constant. DONRODRIGO scans                       bital  with  spin  up  and  one  with  spin  down.  Translated
+the whole SD space {|i⟩}i exhaustively (i = 1,...,NSD),                       into the binary representation, this implies that in either
+rearranging it as a set of diﬀerent equivalence classes Si.                   the spin-up or -down integers identifying  the ket (A22),
+Within  each  class  Si,  the  problem  is  now  equivalent  to               a couple of bits at most will be swapped with respect to
+the vectorial sum ofn spins, the maximum possible value                       |Φi⟩, their values being changed from (01) to (10) or vice
+ofn (S) beingN  (N/2).  For large values ofn, where the                       versa  (or  no  change  at  all).   The  matrix  element  (A21)
+solution  of  matrices  like  (A14)  is  not  possible  by  sim-              will diﬀer from zero only if the ket (A22) is equal to |Φf ⟩,
+ple analytical methods,  ˆS2 is diagonalized by a standard                    but for the sign:  this is eﬃciently checked by performing
+numerical routine.  In  such a  way Clebsch-Gordan coef-                      a  bit-per-bit xor operation between  the  same-spin inte-
+ﬁcients  up  to n  =  15  (corresponding  to  a  6435 × 6435                  gers representing |Φi⟩ and |Φf ⟩, respectively.  Only if the
+matrix)  were  obtained  and  stored.  By  means  of  associ-                 number of resulting bits set to true (after the xor opera-
+ating each class Si with all possible multiplet indices, all                  tion per each spin) is equal to 0 or 2, the matrix element
+CSFs are built.                                                               (A21)  may  be  non  null.   Eventually,  the  sign  of  (A21)
+  As      an      example      taken      from      an      actual            is determined by counting how many bits set to 1 occur
+application,64,65,109   we   consider   the   reduction   of  the             between  those  swapped.   With  those  and  similar  tricks
+many-electron Hilbert space in our test case (Sec. IIIC)                      all types of matrix elements are easily evaluated.
+of  a  2D  harmonic  trap  with N   =  6.    Truncating  the                     The  above  procedure  is  especially  advantageous  for
+SP  basis  to  the  ﬁrst  8  shells  of  Fock-Darwin  orbitals                post-processing,9,12,13,14,15,63,64,65,66,67,109  since  the  eva-
+(NSP   =   36),  we  ﬁrst  reduce  the  SD  space  in  blocks                 lutation of various matrix elements is particularly trans-
+corresponding  to  diﬀerent  values  of  the  total  orbital                  parent and simple once physical operators are expressed
+angular  momentum, M   (see  Table  VI).    Focusing  on                      in their second quantized form.
+M  =  0,  the  dimension  of  the  SD  space  corresponding
+to Sz   =   0  is NSD   =   2459910.    From  such  starting
+point DONRODRIGO  extracts  190380  equivalence  classes,                      APPENDIX  B:  COULOMB  MATRIX  ELEMENTS
+allowing to build a CSF space divided in singlet (S = 0,                            OF  FOCK-DARWIN  STATES FOR  THE  2D
+dimension 661300), triplet  (S  = 1,  dimension 1131738),                                            HARMONIC  TRAP
+quintuplet  (S   =  2,  dimension  568896),  and  septuplet
+(S = 3 dimension 97976) sectors, respectively.  The sum                          We  report,  for  the  sake  of  completeness,  the  explicit
+of  sector  dimensions  is  equal  to NSD.    Table  VI  is  a                expressions  of  the  Coulomb  matrix  elements Vabcd  re-
+larger  list  of  CSF  subspaces  partitioning  the  initial  SD              ferred  to  Fock-Darwin  orbitals  (Sec.  IIIA),  which  have
+space for diﬀerent values ofM.                                                been used in  the calculations of few-electron states in  a
+
+                                                                              2D  harmonic trap  presented in  the  this  paper  (Sec.  V).
+              3.     Computing  matrix  elements                              For a full derivation see Refs. 131,132.
+                                                                                 Since each Fock-Darwin orbital [Eq. (12)] is identiﬁed
+                                                                              by the radial and azimuthal quantum numbersn andm,
+  Since  any  state  may  be  written  as  a  linear  combina-                respectively, the generic Coulomb matrix element is iden-
+tion of CSFs |ψi⟩, any matrix element of the generic op-                      tiﬁed  by  eight  indices: Vn1m1,n2m2,n3m3,n4m4.    Among
+erator  ˆO  is a  linear combination of the matrix  elements                  such indices, only seven are independent, in virtue of to-
+⟨ψi|  ˆO |ψi′⟩.  Such elements in turn are computed by ex-                    tal orbital angular momentum conservation.  The explicit
+                                                                                                                                                           16
+
+expression is:                                                                            has been used.
+
+     Vn1m1,n2m2,n3m3,n4m4 =δm1+m2,m3+m4 e2κℓ
+              [   4∏                ]1/2     n∑                                     (ii)  The γ’s are deﬁned as:
+        ×                 ni!                     (−1)j1+j2+j3+j4
+
+                i=1  (ni + |mi|)!         (4)j=0      j1!j2!j3!j4!                     γ1   = j1 +j4 + (|m1| +m1)/2 + (|m4| −m4)/2,
+
+                  4∏(nl + |ml|)                        γ∑                              γ2   = j2 +j3 + (|m2| +m2)/2 + (|m3| −m3)/2,
+           ×             nl −jl       2−G/2−1/2             δℓ1+ℓ2,ℓ3+ℓ4               γ3   = j2 +j3 + (|m2| −m2)/2 + (|m3| +m3)/2,
+                 l=1                                (4)ℓ=0
+                     4∏(γt)                                                            γ4   = j1 +j4 + (|m1| −m1)/2 + (|m4| +m4)/2.
+              ×            ℓt   (−1)γ2+γ3−ℓ2−ℓ3  Γ(Λ/2 + 1)
+                    t=1
+                 ×    Γ([G − Λ + 1]/2).                             (B1)           (iii) G and Λ are deﬁned as:
+
+Here, Γ(ξ) denotes the Gamma function and we use the
+following conventions:                                                                                 G  = γ1 +γ2 +γ3 +γ4,
+   (i)  The shorthand                                                                                   Λ  = ℓ1 +ℓ2 +ℓ3 +ℓ4.
+
+                       n∑        n1∑   n2∑   n3∑   n4∑
+                             ≡
+                    (4)j=0      j1=0  j2=0j3=0j4=0
+
+
+
+
+
+  ∗  Electronic            address:                      rontani@unimore.it;           Europhys. Lett. 58, 555 (2002).
+    URL:http://www.nanoscience.unimo.it/max_index.html                             16  S.  M.  Reimann  and  M.  Manninen,  Rev.  Mod.  Phys.  74,
+  1  L.  Jacak,   P.  Hawrylak,   and  A.  W´ojs,   Quantum   dots                     1283 (2002).
+    (Springer, Berlin, 1998).                                                      17  G. Goldoni, F. Troiani, M. Rontani, D. Bellucci, E. Moli-
+  2  D. Bimberg, M. Grundmann, and N. N. Ledentsov, Quan-                              nari,  and  U.  Hohenester,  in  Quantum  Dots:  Fundamen-
+    tum  dot heterostructures  (Wiley, Chichester, 1998).                              tals,  Applications,  and  Frontiers,  edited  by  B.  A.  Joyce,
+  3  U. Woggon, Optical properties of semiconductor quantum                            P. Kelires, A. Naumovets, and D. D. Vvedensky (Springer,
+    dots  (Springer, Berlin, 1997).                                                    2005), vol. 190 of NATO Science Series II: Mathematics,
+  4  T.  Chakraborty,  Quantum  dots  -  A  survey  of  the  prop-                     Physics  and Chemistry, p. 269.
+    erties  of  artiﬁcial  atoms   (North-Holland,   Amsterdam,                    18  H.  Grabert  and  M.  H.  Devoret,  Single  charge  tunneling:
+    1999).                                                                             Coulomb blockade phenomena in nanostructures (Plenum,
+  5  P. A. Maksym and T. Chakraborty, Phys. Rev. Lett. 64,                             New York, 1992), vol. 294 of NATO ASI series B: physics.
+    108 (1990).                                                                    19  Y.  Arakawa  and  H.  Sakaki,  Appl.  Phys.  Lett.  40,  939
+  6  M. A. Kastner, Phys. Today 46, 24 (1993).                                         (1982).
+  7  R. Ashoori, Nature (London) 379, 413 (1996).                                  20  N. Kirstaedter, N. N. Ledentsov, M. Grundmann, D. Bim-
+  8  S. Tarucha, D. G. Austing, T. Honda, R. J. van der Hage,                          berg, V. M. Ustinov, S. S. Ruvimov, M. V. Maximov, P. S.
+    and L. P. Kouwenhoven, Phys. Rev. Lett. 77, 3613 (1996).                           Kopev, Z. I. Alferov, U. Richter, et al., Electron. Lett. 30,
+  9  M.  Rontani,  G.  Goldoni,  and  E.  Molinari,  in  New  direc-                   1416 (1994).
+    tions in mesoscopic physics (towards nanoscience), edited                      21  H.  L.  Edwards,   Q.  Niu,  G.  A.  Georgakis,   and  A.  L.
+    by  R.  Fazio,  V.  F.  Gantmakher,  and  Y.  Imry  (Kluwer,                       de Lozanne, Phys. Rev. B 52, 5714 (1995).
+    Dordrecht,  2003),  vol.  125  of  NATO  Science  Series  II:                  22  X.  Michalet,  F.  F.  Pinaud,  L.  A.  Bentolila,  J.  M.  Tsay,
+    Physics and Chemistry, p. 361.                                                     S. Doose, J. J. Li, G. Sundaresan, A. M. Wu, S. S. Gamb-
+ 10  M.   Rontani,   F.   Rossi,   F.   Manghi,   and   E.   Molinari,                 hir, and S. Weiss, Science 307, 538 (2005).
+    Appl. Phys. Lett. 72, 957 (1998).                                              23  R.  E.  Bailey,  A.  M.  Smith,  and  S.  Nie,  Physica  E  25,  1
+ 11  G. W. Bryant, Phys. Rev. Lett. 59, 1140 (1987).                                   (2004).
+ 12  C.  P.  Garc´ıa,   V.  Pellegrini,   A.  Pinczuk,   M.  Rontani,              24  D.  Loss  and  D.  P.  DiVincenzo,  Phys.  Rev.  A  57,  120
+    G. Goldoni, E. Molinari, B. S. Dennis, L. N. Pfeiﬀer, and                          (1998).
+    K. W. West, Phys. Rev. Lett. 95, 266806 (2005).                                25  F. Troiani, U. Hohenester, and E. Molinari, Phys. Rev. B
+ 13  M.  Rontani,  S.  Amaha,  K.  Muraki,  F.  Manghi,  E.  Moli-                     62, RC2263 (2000).
+    nari,  S.  Tarucha,  and  D.  G.  Austing,  Phys.  Rev.  B  69,                26  E.  Biolatti,  R.  C.  Iotti,  P.  Zanardi,  and  F.  Rossi,  Phys.
+    85327 (2004).                                                                      Rev. Lett. 85, 5647 (2000).
+ 14  M. Rontani, F. Troiani,  U. Hohenester,  and E. Molinari,                     27  G.  Bastard,  Wave  mechanics  applied  to  semiconductor
+    Solid  State  Commun.  119,  309  (2001),  special  Issue  on                      heterostructures   (Les   Editions   de   Physique,   Les   Ulis,
+    Spin Eﬀects in Mesoscopic Systems.                                                 France, 1998).
+ 15  M.  Rontani,  G.  Goldoni,  F.  Manghi,  and  E.  Molinari,                   28  P. Y. Yu and M. Cardona, Fundamentals  of semiconduc-
+                                                                                                                                                             17
+
+   tors  (Springer, Berlin, 1996).                                                     http://www.caam.rice.edu/software/ARPACK/.
+29  L.-W.  Wang  and  A.  Zunger,  Phys.  Rev.  B  59,  15806                      63  D.  Bellucci,  M.  Rontani,  F.  Troiani,  G.  Goldoni,  and
+   (1999).                                                                             E. Molinari, Phys. Rev. B 69, RC201308 (2004).
+30  C.  W.  Bauschlicher,  S.  R.  Langhoﬀ,  and  P.  R.  Taylor,                  64  M.  Rontani  and  E.  Molinari,  Phys.  Rev.  B  71,  233106
+   Adv. Chem. Phys. 77, 103 (1990).                                                    (2005).
+31  K. Raghavachari and J. B. Anderson, J. Phys. Chem. 100,                        65  M. Rontani and E. Molinari, Jp. J. Appl. Phys. 45 (2006),
+   12960 (1996).                                                                       available as cond-mat/0507688.
+32  I. Shavitt, Mol. Phys. 94, 3 (1998).                                           66  A.  Bertoni,   M.  Rontani,  G.  Goldoni,   F.  Troiani,   and
+33  C.  D.  Sherril  and  H.  F.  Schaefer,  Advances in  Quantum                      E. Molinari, Appl. Phys. Lett. 85, 4729 (2004).
+   Chemistry 34, 143 (1999).                                                       67  A.  Bertoni,  M.  Rontani,  G.  Goldoni,  and  E.  Molinari,
+34  F. Jensen, Introduction  to  computational  chemistry  (Wi-                        Phys. Rev. Lett. 95, 066806 (2005).
+   ley, Chichester, 1999).                                                         68  J.  C.  Slater,  Quantum  theory  of  molecules  and  solids,
+35  T.   Helgaker,   P.   Jørgensen,   and   J.   Olsen,   Molecular                   Vol. 1  (McGraw-Hill, New York, 1963).
+   electronic-structure  theory  (Wiley, Chichester, 2000).                        69  M.  Brask´en,  M.  Lindberg,  D.  Sundholm,  and  J.  Olsen,
+36 DONRODRIGO       is      available,        upon      request      and               Phys. Rev. B 61, 7652 (2000).
+   on      the      basis      of      scientiﬁc      cooperation,        at       70  S.   Corni,   M.   Brask´en,   M.   Lindberg,   J.   Olsen,   and
+   http://www.s3.infm.it/donrodrigo.                                                   D. Sundholm, Phys. Rev. B 67, 45313 (2003).
+37  The  only  CI  calculation  in  QDs  exploting S2  symmetry                    71  B.  R.  Bennett,  B.  V.  Shanabrook,  P.  M.  Thibado,  L.  J.
+   we are aware of is Ref. 133.                                                        Whitman, and R. Magno, J. Cryst. Growth 175/176, 888
+38  B. Roos, Chem. Phys. Lett. 15, 153 (1972).                                         (1997).
+39  P. E. M. Siegbahn, Chem. Phys. Lett. 109, 417 (1984).                          72  D.  Bellucci,  M.  Rontani,  G.  Goldoni,  F.  Troiani,  and
+40  P. J. Knowles and N. C. Handy, Chem. Phys. Lett. 111,                              E. Molinari, Physica E 22, 482 (2004).
+   315 (1984).                                                                     73  D.  Bellucci,  F.  Troiani,  G.  Goldoni,  and  E.  Molinari,
+41  C. W. Bauschlicher, Theo. Chim. Acta 71, 263 (1987).                               Phys. Rev. B 70, 205332 (2004).
+42  J. Olsen, B. O. Roos, P. Jørgensen,  and H. J. A. Jensen,                      74  R. Egger, W. H¨ausler, C. H. Mak, and H. Grabert, Phys.
+   J. Chem. Phys. 89, 2185 (1988).                                                     Rev. Lett. 82, 3320 (1999).
+43  P. J. Knowles and N. C. Handy, J. Chem. Phys. 91, 2396                         75  R. Egger, W. H¨ausler, C. H. Mak, and H. Grabert, Phys.
+   (1989).                                                                             Rev. Lett. 83, E462 (1999).
+44  R. J. Harrison, J. Chem. Phys. 94, 5021 (1991).                                76  B. Reusch and R. Egger, Europhys. Lett. 64, 84 (2003).
+45  R.  Caballol  and  J.  P.  Malrieu,  Chem.  Phys.  Lett.  188,                 77  R.  B.  Lehoucq  and  J.  A.  Scott  (1996),  preprint  MCS-
+   543 (1992).                                                                         P547-1195,   Argonne  National  Laboratory,   available  at
+46  A.  Povill,   R.  Caballol,   J.  Rubio,   and  J.  P.  Malrieu,                   ftp://info.mcs.anl.gov/pub/tech                reports/reports/P547.ps.Z.
+   Chem. Phys. Lett. 209, 126 (1993).                                              78  U.  Merkt,  J.  Huser,  and  M.  Wagner,  Phys.  Rev.  B  43,
+47  T. Sakai and K. Tanaka, Theo. Chim. Acta 85, 451 (1993).                           7320 (1991).
+48  J.    P.    Daudey,    J.    L.    Heully,    and    J.    P.    Malrieu,      79  D.  Pfannkuche,  V.  Gudmundsson,  and  P.  A.  Maksym,
+   J. Chem. Phys. 99, 1240 (1993).                                                     Phys. Rev. B 47, 2244 (1993).
+49  P. G. Szalay and R. J. Bartlett, J. Chem. Phys. 103, 3600                      80  P. Hawrylak, Phys. Rev. Lett. 71, 3347 (1993).
+   (1995).                                                                         81  A.  H.  MacDonald  and  M.  D.  Johnson,  Phys.  Rev.  Lett.
+50  M. Hanrath and B. Engels, Chem. Phys. 225, 197 (1997).                             70, 3107 (1993).
+51  F.  Stephan  and  W.  Wenzel,  J.  Chem.  Phys.  108,  1015                    82  S.-R.  E.  Yang,  A.  H.  MacDonald,  and  M.  D.  Johnson,
+   (1998).                                                                             Phys. Rev. Lett. 71, 3194 (1993).
+52  N.  Ben  Amor  and  D.  Maynau,  Chem.  Phys.  Lett.  286,                     83  J.  J.  Palacios,  L.  Mart´ın-Moreno,  G.  Chiappe,  E.  Louis,
+   211 (1998).                                                                         and C. Tejedor, Phys. Rev. B 50, 5760 (1993).
+53  P. Stampfuß, W. Wenzel, and H. Keiter, J. Comp. Chem.                          84  D. Pfannkuche and S. E. Ulloa, Phys. Rev. Lett. 74, 1194
+   20, 1559 (1999).                                                                    (1995).
+54  P.     Stampfuß,      K.     Hamacher,      and     W.     Wenzel,             85  A. Wojs and P. Hawrylak, Phys. Rev. B 53, 10841 (1996).
+   J. Mol. Struct. 506, 99 (2000).                                                 86  P. A. Maksym, Phys. Rev. B 53, 10871 (1996).
+55  R.   Ansaloni,   G.   L.   Bendazzoli,   S.   Evangelisti,   and               87  N.  A.  Bruce  and  P.  A.  Maksym,  Phys.  Rev.  B  61,  4718
+   E. Rossi, Comp. Phys. Commun. 128, 496 (2000).                                      (2000).
+56  H. Lischka, R. Shepard, R. M. Pitzer, I. Shavitt, M. Dal-                      88  L. P. Kouwenhoven, T. H. Oosterkamp, M. W. S. Danoe-
+   los,  T.  Muller,  P.  G.  Szalay,  M.  Seth,  G.  S.  Kedziora,                    sastro, M. Eto, D. G. Austing, T. Honda, and S. Tarucha,
+   S.  Yabushita,  et  al.,  Phys.  Chem.  Chem.  Phys.  3,  664                       Science 278, 1788 (1997).
+   (2001).                                                                         89  M. Eto, Jpn. J. Appl. Phys. 36, 3924 (1997).
+57  J. Ivanic, J. Chem. Phys. 119, 9364 (2003).                                    90  T. Ezaki, N. Mori,  and C. Hamaguchi, Phys. Rev. B 56,
+58  P. Stampfuß and W. Wenzel, J. Chem. Phys. 122, 024110                              6428 (1997).
+   (2005).                                                                         91  E.  Goldmann  and  S.  R.  Renn,  Phys.  Rev.  B  60,  16611
+59  L. D. Landau  and E.  M.  Lifshitz,  Quantum  mechanics  –                         (1999).
+   Non relativistic  theory  (Pergamon Press, Oxford, 1958).                       92  C. E. Creﬃeld, W. H¨ausler, J. H. Jeﬀerson, and S. Sarkar,
+60  R.  Pauncz,  Spin  eigenfunctions  –  Construction  and  use                       Phys. Rev. B 59, 10719 (1999).
+   (Plenum Press, New York, 1979).                                                 93  S.  M.  Reimann,  M.  Koskinen,  and  M.  Manninen,  Phys.
+61  R.  McWeeny,  Methods  of  molecular  quantum  mechanics                           Rev. B 62, 8108 (2000).
+   (Academic Press, London, 1992).                                                 94  M. Manninen, M. Koskinen, S. M. Reimann, and B. Mot-
+62  R.   B.   Lehoucq,   K.   Maschhoﬀ,   D.   C.   Sorensen,   and                    telson, Eur. Phys. J. D 16, 381 (2001).
+   C.  Yang,  ARPACK  computer  code  (1997),  available  at                       95  S. A. Mikhailov, Phys. Rev. B 66, 153313 (2002).
+                                                                                                                                                            18
+
+
+ 96  S. A. Mikhailov, Phys. Rev. B 65, 115312 (2002).                             116  Y.  Tokura,  S.  Sasaki,  D.  G.  Austing,  and  S.  Tarucha,
+ 97  S.-R.  E.  Yang  and  A.  H.  MacDonald,  Phys.  Rev.  B  66,                     Physica E 6, 676 (2000).
+    R041304 (2002).                                                               117  L. Mart´ın-Moreno, L. Brey, and C. Tejedor, Phys. Rev. B
+ 98  A.  D.  G¨u¸cl¨u,  Q.  F.  Sun,  H.  Guo,  and  R.  Harris,  Phys.                62, R10633 (2000).
+    Rev. B 66, 195327 (2002).                                                     118  H. Hu and S. Das Sarma, Physical Review A 64, 042312
+ 99  A. D. G¨u¸cl¨u,  J.-S. Wang, and H. Guo,  Phys. Rev. B 68,                        (2001).
+    035304 (2003).                                                                119  A. Harju,  S. Siljam¨aki,  and  R. M.  Nieminen,  Phys. Rev.
+100  M.-C.  Cha  and  S.-R. E.  Yang,  Phys.  Rev. B  67,  205312                      Lett. 88, 226804 (2002).
+    (2003).                                                                       120  D. Jacob,  B. Wunsch, and D. Pfannkuche, Phys. Rev. B
+101  M. B. Tavernier, E. Anisimovas, F. M. Peeters, B. Szafran,                        70, R081314 (2004).
+    J. Adamowski, and S. Bednarek, Phys. Rev. B 68, 205305                        121  B. Wunsch, D. Jacob, and D. Pfannkuche, Physica E 26,
+    (2003).                                                                            464 (2005).
+102  C. Yannouleas and U. Landman, Phys. Rev. B 68, 035326                        122  T.  Ota, M.  Rontani, S. Tarucha, Y. Nakata, H. Z. Song,
+    (2003).                                                                            T.  Miyazawa,  T.  Usuki,  M.  Takatsu,  and  N.  Yokoyama,
+103  M.-H. Chung, Phys. Rev. B 70, 113302 (2004).                                      Phys. Rev. Lett. 95, 236801 (2005).
+104  E.  Anisimovas,  A.  Matulis,  M.  B.  Tavernier,  and  F.  M.               123  C.  Yannouleas  and  U.  Landman,  Phys.  Rev.  Lett.  82,
+    Peeters, Phys. Rev. B 69, 075305 (2004).                                           5325 (1999).
+105  B.    Szafran,     F.    M.    Peeters,     S.    Bednarek,     and          124  F. Pederiva, C. J. Umrigar, and E. Lipparini, Phys. Rev.
+    J. Adamowski, Phys. Rev. B 69, 125344 (2004).                                      B 62, 8120 (2000).
+106  B.  Szafran,  F.  M.  Peeters,  and  S.  Bednarek,  Phys.  Rev.              125  M. Rontani, F. Rossi, F. Manghi, and E. Molinari, Phys.
+    B 70, 205318 (2004).                                                               Rev. B 59, 10165 (1999).
+107  M.   Korkusi´nski,   P.   Hawrylak,   M.   Ciorga,   M.   Pioro-             126  Indeed, authors of Ref. 93 were not able to investigate the
+    Ladri`ere,   and   A.  S.  Sachrajda,   Phys.  Rev.  Lett.  93,                    full λ  range  since  they used  a serial  CI  code  with  strong
+    206806 (2004).                                                                     power and memory limitations.
+108  M. Manninen, S. M. Reimann, M. Koskinen, Y. Yu, and                          127  M.  Koskinen,  M.  Manninen,  B.  Mottelson,  and  S.  M.
+    M. Toreblad, Phys. Rev. Lett. 94, 106405 (2005).                                   Reimann, Phys. Rev. B 63, 205323 (2001).
+109  M.  Rontani,  C.  Cavazzoni,  and  G.  Goldoni,  Computer                    128  W.  Y.  Ruan,  Y.  Y.  Liu,  C.  G.  Bao,  and  Z.  Q.  Zhang,
+    Physics Commun. 169, 430 (2005).                                                   Phys. Rev. B 51, 7942 (1995).
+110  J.  J.  Palacios  and  P.  Hawrylak,  Phys.  Rev.  B  51,  1769              129  F. Bolton and U. R¨ossler, Superlatt. Microstruct. 13, 139
+    (1995).                                                                            (1993).
+111  J. H. Oh, K. J. Chang, G. Ihm, and S. J. Lee, Phys. Rev.                     130  V. M. Bedanov and F. M. Peeters, Phys. Rev. B 49, 2667
+    B 53, R13264 (1996).                                                               (1994).
+112  H. Imamura,  P.  A. Maksym,  and  H.  Aoki,  Phys. Rev. B                    131  E. Anisimovas and A. Matulis, J. Phys.:  Condens. Matter
+    53, 12613 (1996).                                                                  10, 601 (1998).
+113  H. Imamura,  H.  Aoki,  and  P. A. Maksym,  Phys. Rev. B                     132  M. Rontani, Ph.D. thesis, University of Modena and Reg-
+    57, R4257 (1998).                                                                  gio Emilia, Via Campi 213A 41100 Modena Italy (1999),
+114  H. Imamura,  P.  A. Maksym,  and  H.  Aoki,  Phys. Rev. B                         available at http://www.nanoscience.unimo.it.
+    59, 5817 (1999).                                                              133  A.  Wensauer,  M.  Korkusi´nski,  and  P.  Hawrylak,  Solid
+115  Y. Tokura, D. G. Austing, and S. Tarucha, J. Phys.:  Con-                         State Commun. 130, 115 (2004).
+    dens. Matter 11, 6023 (1999).

@@ -1310,6 +1310,11 @@ Object.assign(NAMES, {
 });
 
 export const PATTERNS = [
+  // Waltersson et al. (arXiv:1004.4081) and Rontani et al. (arXiv:cond-mat/0508111), track 5 (2026-11-29).
+  [/^CCSD, (harmonic-oscillator basis, R = \d+ major shells|B-spline radial basis, R = \d+) (?:\(R = 2n \+ \|m_l\|\) )?\(full CI for two electrons\)$/, m => ["FCI", `CCSD = full CI for two electrons, ${m[1]}`, { family: "other" }]],
+  [/^CCSD, (harmonic-oscillator basis, R = \d+ major shells|B-spline radial basis, R = \d+)(?: \(R = 2n \+ \|m_l\|\))?$/, m => ["CCSD", m[1], { family: "FCIQMC / CC" }]],
+  [/^CCSD, B-spline radial basis, extrapolated \|m_l\| → ∞ \(n ≤ 29\)$/, () => ["CCSD", "B-spline radial basis; extrapolated: 1/M → 0 (|m_l| up to 30, n ≤ 29)", { family: "FCIQMC / CC" }]],
+  [/^FCI in the lowest (\d+) Fock-Darwin orbitals$/, m => ["FCI", `${m[1]} Fock-Darwin orbitals`, { family: "other" }]],
   // Track 5 primaries (2026-11-29): Lohne et al. (arXiv:1009.4833) in R oscillator shells, bare or effective
   // interaction; Yuan et al. (arXiv:1707.00229) in K shells of a Hartree-Fock basis and their K → ∞ fits.
   [/^CCSD, bare Coulomb interaction, R = (\d+) oscillator shells \(full CI for two electrons\)$/, m => ["FCI", `CCSD = full CI for two electrons, bare interaction, ${m[1]} oscillator shells`, { family: "other" }]],
