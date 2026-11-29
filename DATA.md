@@ -886,9 +886,12 @@ datasets and private communications are cited; [§8.1](RULES.md#81-venue-type) g
 types.
 
 `venue_type` (optional) says what kind of venue printed the number where it is not a journal
-or an arXiv preprint. It has two values:
+or an arXiv preprint. It has three values:
 - `proceedings`: conference or workshop proceedings, refereed or not.
 - `book_chapter`: a chapter of an edited book or lecture-notes volume (Lect. Notes Phys. 645).
+- `thesis`: a master's or doctoral thesis in a university repository (2026-11-29). A thesis with no
+  arXiv id or DOI is named by its handle: a pass row carries `handle` (`10852/37167`), and the row's
+  reference ends `hdl:10852/37167`.
 
 The validator rejects any other value. A row without it was printed in a journal or on arXiv.
 The site badges a row that is not peer reviewed "proceedings" or "book chapter" by this field,

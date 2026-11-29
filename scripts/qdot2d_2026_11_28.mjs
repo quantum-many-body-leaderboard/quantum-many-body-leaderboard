@@ -15,8 +15,7 @@
 //
 // Not here (SWEEP.md, 2026-11-28): the quoted columns (DMC, CCSD(T), PIMC, CCSD, IM-SRG and Taut's
 // semi-analytical N = 2 values) wait for their primaries; ω = 1/6 waits for an id at a
-// non-terminating ω; two N = 2, ω = 1.0 cells of arXiv:2210.00365 below the 3.0 its table prints wait
-// for the exact row (see below); arXiv:2411.02257's NN-VMC value at N = 30 is printed as 123.9372(1) in Table III
+// non-terminating ω (added 2026-11-29, scripts/qdot2d_2026_11_29.mjs); arXiv:2411.02257's NN-VMC value at N = 30 is printed as 123.9372(1) in Table III
 // and as 123.9469(2) in the text of both versions; the spin-polarized tables of arXiv:2410.01652
 // (Table III, in units of ħω at log10 λ) and arXiv:2603.02346 and the C = 4 dot of arXiv:2601.06939
 // wait for the same id ruling.
@@ -69,10 +68,9 @@ const R = [];
     if (!cells || cells.length < 4) throw new Error(`2210.00365 line ${k}: ${cells?.length} cells`);
     COLS.forEach(([col, name], c) => {
       n++;
-      // Held: at N = 2, ω = 1.0 the RBM+PJ 2.999587(5) and Slater-Jastrow 2.99936(1) cells lie below the
-      // semi-analytical 3.0 the same table prints (Ref. [23]); they wait for the exact row, so the build
-      // flags them (RULES.md 6.2) rather than reading one as the instance's best variational energy.
-      if (N === 2 && m[2] === "1.0" && (col === "RBM+PJ" || col === "Slater-Jastrow")) return;
+      // At N = 2, ω = 1.0 the RBM+PJ 2.999587(5) and Slater-Jastrow 2.99936(1) cells lie below the exact 3
+      // the same table prints (Ref. [23]); held until the exact row landed, they carry a below-exact defect
+      // (scripts/defects.mjs, ruled 2026-11-29).
       const H = m[2] === "1.0" ? 12 : 6, rbm = /^RBM/.test(name);
       R.push(["2210.00365", N, m[2], k, cells[c], rbm ? `${name}, H = ${H} hidden nodes` : name === "reference ansatz" ? "Slater determinant (reference ansatz, α = 1)" : "Slater-Jastrow (Padé-Jastrow)",
         `Table I, row N = ${N}, ω = ${m[2]}, column ${col}`, {}]);

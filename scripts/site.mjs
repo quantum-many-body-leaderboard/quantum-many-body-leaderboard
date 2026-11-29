@@ -354,7 +354,7 @@ const isBelow = (inst, r) => classBest(inst).below.includes(r);
 // The venue of a row that is not peer reviewed (RULES.md 8.1, DATA.md `venue_type`): conference
 // or workshop proceedings, a book chapter, or else a preprint. QMBL's own runs and checks (a
 // `computed_by` row, or a reference to checks/) were published nowhere and get no venue badge.
-const VENUE_BADGE = { proceedings: "proceedings", book_chapter: "book chapter" };
+const VENUE_BADGE = { proceedings: "proceedings", book_chapter: "book chapter", thesis: "thesis" };
 const isQmblRow = r => r.computed_by === "qmbl" || /^QMBL, checks\//.test(r.reference || "");
 const venueBadge = r => isQmblRow(r) ? "" : `<span class="badge">${VENUE_BADGE[r.venue_type] ?? "preprint"}</span>`;
 function bestTag(inst, r) {

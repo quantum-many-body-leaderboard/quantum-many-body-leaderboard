@@ -64,8 +64,9 @@ for (const [id, rows] of Object.entries(byInst)) {
     // A source without an arXiv version is named by its DOI (doi:...), and a pass row may say how
     // it was read (read_method) where that was not the arXiv text (Tanatar & Ceperley 1989: the
     // publisher PDF's text layer, checked against the page image).
-    const src = r.arxiv ? `arXiv:${r.arxiv}` : `doi:${r.doi}`, srcKey = r.arxiv ?? r.doi;
-    if (!srcKey) throw new Error(`${id}: pass row without arxiv or doi`);
+    // A thesis with neither is named by its handle (hdl:..., DATA.md `venue_type`, 2026-11-29).
+    const src = r.arxiv ? `arXiv:${r.arxiv}` : r.doi ? `doi:${r.doi}` : `hdl:${r.handle}`, srcKey = r.arxiv ?? r.doi ?? r.handle;
+    if (!srcKey) throw new Error(`${id}: pass row without arxiv, doi or handle`);
     // A quoted exact value rounded to its error bar is the exact row already carried; any other
     // quoted value repeats a stored row only to its printed digits (Kochkov et al.'s -0.5022(4)
     // is not the 2048-state DMRG row 3e-4 away). A row flagged same_value_distinct_method is a second

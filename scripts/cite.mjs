@@ -180,7 +180,9 @@ export function citeRef(row, cache = sources()) {
   const old = ref.match(/arXiv:\s?([a-z-]+(?:\.[A-Z]{2})?\/\d{7})/i)?.[1];
   const url = old ? `https://arxiv.org/abs/${old}` : null;
   const ay = authorYear(ref);
-  if (ay) return { text: ay.text, url, ...qn };
+  // A thesis named by its handle (DATA.md `venue_type`) links the repository record.
+  const hdl = ref.match(/\bhdl:(\d+(?:\.\d+)*\/\d+)/)?.[1];
+  if (ay) return { text: ay.text, url: url ?? (hdl ? `https://hdl.handle.net/${hdl}` : null), ...qn };
   const plain = ref.replace(QUOTING, "").trim();
   const cut = plain.length <= 40 ? plain : plain.slice(0, 40).replace(/[\s,;:.]+\S*$/, "") + "…";
   return { text: cut || "n/a", url, ...qn };

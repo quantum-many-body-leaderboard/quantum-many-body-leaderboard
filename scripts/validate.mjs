@@ -163,8 +163,8 @@ for (const m of fs.readdirSync("data")) {
         const leak = leaksIn(JSON.stringify(r));
         if (leak.length) issues.push(`RUN ${at}: names the cluster (${leak.join(", ")}); public text names the hardware only`);
       }
-      // `venue_type` (optional, RULES.md 8.1) is one of two values.
-      if (r.venue_type != null && !["proceedings", "book_chapter"].includes(r.venue_type))
+      // `venue_type` (optional, RULES.md 8.1) is one of three values.
+      if (r.venue_type != null && !["proceedings", "book_chapter", "thesis"].includes(r.venue_type))
         issues.push(`VENUE ${at}: venue_type ${r.venue_type}`);
       // `quote_shown` (optional, DATA.md) is "cell", and only on a row quoted from another paper.
       if (r.quote_shown != null && (r.quote_shown !== "cell" || !(r.verified?.secondary_of || r.provenance === "secondary")))

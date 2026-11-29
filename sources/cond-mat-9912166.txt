@@ -1,0 +1,497 @@
+                            Diﬀusion  Monte  Carlo  study  of circular  quantum  dots
+
+                                                               Francesco Pederiva
+                         Dipartimento  di Fisica and INFM, Universit`a di Trento,  I-38050 Povo,Trento,  Italy
+
+                                                                   C. J. Umrigar
+                                      Cornell  Theory Center,  Cornell University,  Ithaca,  NY  14853
+
+                                                                    E. Lipparini
+                         Dipartimento  di Fisica and INFM, Universit`a di Trento,  I-38050 Povo,Trento,  Italy
+                                                                (October 16, 2018)
+                    We  present  ground  and  excited  state  energies  obtained  from  Diﬀusion  Monte  Carlo  (DMC)
+                calculations,  using  accurate  multiconﬁguration  wave  functions,  for  N  electrons  (N  ≤ 13)  conﬁned
+                to  a  circular  quantum  dot.   We  compare  the  density  and  correlation  energies  to  the  predictions
+                of  local  spin  density  approximation  theory  (LSDA),  and  Hartree-Fock  theory  (HF),  and  analyze
+                the  electron-electron  pair-correlation  functions.    The  DMC  estimated  change  in  electrochemical
+                potential  as  a function  of  the number of  electrons  in  the dot  is  compared  to that  from  LSDA and
+                HF calculations.  Hund’s ﬁrst rule is found to be satisﬁed for all dots except N  = 4 for which there
+                is a near degeneracy.
+
+                85.30.Vw,73.61.-r
+
+
+                      I.  INTRODUCTION                                         and  diﬀusion  Monte  Carlo  (DMC))  because  they  yield
+                                                                               very accurate energies at a computational cost that grows
+  Modern microfabrication technology is capable of mak-                        relatively  modestly  with  the  number  of  electrons.   The
+ing   quantum   dots1,2   that   are   suﬃciently   small   that               statistical error of these calculations can be made small,
+they  contain  only  a  small  number  of  mobile  electrons.                  even for dots with several tens of electrons, within a rea-
+There  has  been  much  interest  in  studying  the  atomic-                   sonable amount of computer time on a modern worksta-
+like  properties  of  these  dots  with  tunnel  conductance3                  tion.   In  addition  to  the  statistical  error  there  is  a  sys-
+and  capacitance4  experiments.    The  ground  states  of                     tematic error due to using the ﬁxed-node approximation.
+clean  circular  dots  exhibit  shell  structure  and  believed                This error can be reduced by optimizing the  trial wave-
+to  obey  Hund’s  ﬁrst  rule5,6.  The  shell  structure  is  par-              functions.  For the trial wavefunctions used in the present
+ticularly evident in measurements of the change in elec-                       work, the ﬁxed-node errors are small compared to the er-
+trochemical  potential  due  to  the  addition  of  one  extra                 rors of other approximate methods.  This is demonstrated
+electron ∆N  = µ(N + 1) − µ(N) where N  is the number                          by performing internal checks within the method and by
+of electrons in the dot, and µ(N) = E(N) − E(N − 1) is                         comparing  to  the  few  energies,  available  from  exact  di-
+the electrochemical potential of the system.  Theoretical                      agonalization studies7,8 for small dots, that are accurate
+predictions  of  ∆N  and  the  excitation  energy  spectrum                    enough  to  make  a  meaningful  comparison.   Hence  our
+require  accurate  calculations  ground-state  and  excited-                   results can be regarded as a benchmark to assess the ac-
+state energies.  Exact diagonalization studies7,8 are accu-                    curacy of  other  approximate methods.  In  particular  we
+rate for a very small number of electrons, but the num-                        ﬁnd  that,  in  contrast  to  the  situation  with  atoms,  the
+ber of basis functions needed to obtain a given accuracy                       energies  obtained  from  the  LSDA  method  are  consider-
+and the computational cost grow very rapidly with elec-                        ably more accurate than those from the HF method.  The
+tron  number.   In  practice  they  have  been  used  for  up                  same  is  true  for  the  spin-densities  in  those  cases  where
+to 8 electrons7,8, but the accuracy is very limited for all                    the LSDA wavefunctions are eigenstates of the total spin
+except  N  ≤  3.   Hartree9,  restricted  Hartree-Fock  (HF),                  operator  ˆS2.
+spin-and/or-space unrestricted Hartree-Fock10–12 (UHF)                            Earlier  QMC  calculations  on  quantum  dots  include
+and local spin-density (LSDA) and current density func-                        VMC  calculations  for  circular  dots17  and  DMC  calcu-
+tional methods13–15, give results that are satisfactory for                    lations for  3-dimensional dots18.  Fixed-phase DMC  has
+a  qualitative  understanding  of  some  systematic  proper-                   been applied to dots19 with N  ≤ 4.  Path integral Monte
+ties.  However, comparisons with exact results show dis-                       Carlo  calculations  have  been  performed20  for  dots  with
+crepancies  in  the  energies  that  are  substantial  on  the                 N  ≤  8  but  the  results  of  these  calculations  bear  no  re-
+scale of energy diﬀerences.  An advantage of the approx-                       semblance to either our results or those from exact diag-
+imate  approaches  is  that  no  serious  size  and  geometry                  onalization7,8.
+constraints are imposed.
+  In  this  paper  we  employ  the  Quantum  Monte  Carlo
+(QMC)  method  (both  variational  Monte  Carlo  (VMC)
+
+                                                                           1
+            II.  COMPUTATIONAL METHOD                                         same  nodal  surface.    In  the  limit  that  the  trial  wave-
+                                                                              function  has  the  correct  nodes,  ﬁxed–node  DMC  yields
+                         A.  Hamiltonian                                      the  exact  energy  with  only  a  statistical  error  that  can
+                                                                              be  made  arbitrarily  small  by  increasing  the  number  of
+  The  usual model2  for a disk-shaped vertical quantum                       Monte Carlo steps.  A detailed description of our imple-
+dot  is  a  2-dimensional system of  N  electrons  moving in                  mentation can be found in Ref. 21.  The ﬁxed-node error
+the z = 0 plane, conﬁned by a parabolic lateral conﬁning                      is usually small compared to the errors from other meth-
+potential Vcon(r).  The Hamiltonian is                                        ods but it is unknown except in those cases where exact
+                                                                              results are available.
+         N∑                                      N∑       1
+ H =        (−  ¯h22m∗ ∇2i  + Vcon(ri)) + e2ǫ         |ri − rj|   .   (1)
+        i=1                                      i<j                                               C.  Trial  Wavefunctions
+
+In  Eq.   (1),  m∗  is  the  electron  eﬀective  mass,  and  ǫ  is               The errors of VMC and ﬁxed-node DMC calculations
+the  dielectric constant of the semiconductor.  In the fol-                   depend  on  the  quality  of  the  trial  wavefunctions.   The
+lowing  (if  not explicitly  speciﬁed  otherwise) we  will  use               trial wavefunctions we use have the form
+eﬀective atomic units, deﬁned by ¯h = e2/ǫ = m∗ = 1.  In
+this system of units, the length unit is the Bohr radius a0                                                        Nconf∑
+times ǫme/m∗, and the energy unit is the Hartree times                                 Ψ(R)L,S = exp[φ(R)]                αiΞL,S
+m∗/(meǫ2).  For the GaAs dots we consider here, ǫ = 12.4                                                                       i    (R)   ,            (2)
+                                                                                                                    i=1
+and m∗ = 0.067me, and the eﬀective Bohr radius a∗0 and
+eﬀective Hartree H∗  are ≃ 97.93˚A and ≃ 11.86 meV re-                        where R = {r1 · · · rN } are the coordinates of the N  elec-
+spectively.  In this ﬁrst application of the method, we will                  trons in the dot,  and the  αi  are variational parameters.
+consider circular dots with N  ≤ 13, and a parabolic po-                      The  conﬁguration-state-functions,  ΞL,S,  are  eigenstates
+tential, Vcon(r) = m∗ω2r2/2 (¯hω=0.28 H∗ = 3.32 meV),                         of the total angular momentum  ˆL ≡  ˆLz  with eigenvalue
+which should approximate the experimental situation in                        L and of the total spin  ˆS2 with eigenvalue S(S + 1), and
+Ref.  5.   Extensions  of  the  calculation  to  N  >  13,  mag-              have the following form:
+netic ﬁeld B ⁄= 0 and a non-parabolic conﬁning potential
+are in progress.                                                                                             mi∑
+  Comparison of energies and other quantities with those                                          ΞL,Si     =    βjD↑j D↓j   ,                            (3)
+in the literature are complicated by the fact that various                                                   j=1
+authors use diﬀerent  values  for  the  parameters, m∗, ǫ, ω                  where  the  Dχ
+in  the  Hamiltonian.   Note  however,  that  two  Hamilto-                                    j   are  Slater  determinants  of  spin-up  and
+nians,  H1  and  H2,  characterized  by  m∗1, ω1  and  ǫ1  and                spin-down  electrons,  using  orbitals  from  a  local  density
+m∗2, ω2  and  ǫ2,  respectively,  must  have  the  same  energy               approximation (LDA)  calculation with the  same conﬁn-
+spectrum  aside  from  a  multiplicative  scale  factor,  i.e.,               ing  potential  and  the  same  number  of  electrons.   The
+E1i/E2i   =  m∗2/m∗1   =  ω1/ω2   =  ǫ2/ǫ1,  where  i  labels                 mi  are the number  of  determinants in  the  i–th conﬁgu-
+the  energy  states  of  a  given  Hamiltonian.   An  interest-               ration.   In  general  the  D↑j D↓j  are  not  eigenstates  of  ˆS2.
+ing aspect of quantum dots is that it is possible to tune,                    The  coeﬃcients  β  in  the  linear  combination  of  Eq.   (3)
+λ,  the  dimensionless  ratio  of  the  Coulomb  interaction                  are  ﬁxed  by  diagonalizing  ˆS2  in  that  determinantal  ba-
+strength  to  the  conﬁning  potential  λ  =  [e2/(ǫl0)]/¯hω,                 sis.   For  N  ≤  13,  the  number  of  conﬁgurations,  Nconf
+where  l0  =  √¯h/(m∗ω),  thereby  allowing  one  to  study                   and Slater determinants Ndet = ∑Nconfi=1    mi, appearing in
+both  weakly  interacting  and  strongly  interacting  cases.                 Eqs.  2 and 3 are shown in Table I and were determined
+Our present calculations are for λ = 1.89.                                    by limiting the basis space to spin-up and spin-down or-
+                                                                              bitals with |n, l⟩ = |0, 0⟩ for N  ≤ 2 dots, |n, l⟩ = |0, 0⟩ and
+                                                                              |0, ±1⟩, for 3 ≤ N  ≤ 6 dots, |n, l⟩ = |0, 0⟩, |0, ±1⟩, |0, ±2⟩,
+            B.  Quantum  Monte  Carlo  Methods                                and  |1, 0⟩,  for  7  ≤  N  ≤  12  dots,  and.   |n, l⟩  =  |0, 0⟩,
+                                                                              |0, ±1⟩, |0, ±2⟩, |1, 0⟩, |0, ±3⟩, and |1, ±1⟩ for the N  = 13
+  One advantage of the QMC methods is that no restric-                        dot.  The noninteracting single-particle energy levels are
+tion  is  placed  on the  form of  the  trial wavefunction.  In               ǫn,l = (2n+|l|+1)ω22.  Basis states are then built by con-
+the VMC method, Monte Carlo integration is used to cal-                       sidering all possible occupations of open-shell levels.  For
+culate the many-dimensional integrals, and the parame-                        example, in the case of the N  = 9 dot, the ﬁrst 6 electrons
+ters in the trial wavefunction can be varied to minimize                      ﬁll the |0, 0⟩ and |0, ±1⟩ orbitals and are considered to be
+the energy or the ﬂuctuations of the local energy.  More                      core electrons in a closed shell.  Then, the wave function
+accurate results can be obtained from the ﬁxed-node dif-                      for  the  state  |L  =  0, S  =  1/2⟩  of  the  N  =  9  dot  has  3
+fusion Monte Carlo method which projects, from an an-                         open-shell  electrons,  and  includes  two  (Nconf  =  2)  con-
+tisymmetric trial wave function, the lowest energy state,                     ﬁguration state functions which are linear combinations
+consistent with the boundary condition of preserving the                      of m1 = 2 and m2 = 3 Slater determinants respectively.
+
+                                                                           2
+  The function exp[φ] in Eq.  (2) is a generalized Jastrow                    is  indistinguishable  from  the  exact  energy  to  the  num-
+factor of the form used in Ref. 23,                                           ber of digits quoted.  We attempted also to estimate the
+                        [   6∑       (kπri    )]                              ﬁxed-node  error by  varying  the  orbitals  in  the  determi-
+                    N∑                                                        nants  and  by  varying  the  number  of  determinants.   For
+         φ(R) =                γkJ0      Rc       +                           N  = 7, QMC calculations using local density approxima-
+                 (     aijriji=1k=1                  )               (4)      tion (LDA) and local spin-density approximation (LSDA)
+          N∑  1
+                                                         ,                    orbitals were performed.  The LSDA orbitals yielded bet-
+         i<j  2    1 + b(ri)rij  +       aijrij1 + b(rj)rij                   ter VMC results (the energy was lowered by 57 mH∗, and
+                                                                              the  ﬂuctuations  of  the  local  energy  by  7  mH∗)  but  the
+where                                                                         DMC  energies  were  unchanged  within  statistical  uncer-
+                                                                              tainty.  We checked the dependence of the energy on the
+         b(r) = bij0  + bij1  tan−1[(r − Rc)2/2Rc∆].            (5)           number  of  conﬁguration state  functions  for  the  ﬁrst  ex-
+                                                                              cited state of the N  = 9 dot.  Somewhat to our surprise,
+It explicitly includes one- and two-body correlations and                     energies of the one-conﬁguration (three-determinant) and
+eﬀective multi-body correlations through the spatial de-                      the  two-conﬁguration  (ﬁve-determinant)  wavefunctions
+pendence  of  b(r).    The  quantity  Rc  represents  an  “ef-                agreed to within 1 mH∗, not only within DMC but also
+fective”  radius  of  the  dot,  and  has  been  assumed  to  be              within VMC.
+equal to 1.93√N.  The b0 and b1 parameters depend only
+on  the  relative  spin  conﬁguration  of  the  pair  ij.    The
+parameters aij  are ﬁxed in order to satisfy the cusp con-                                       A.  Ground-state  energies
+ditions,  that  is,  the  condition  of  ﬁniteness  of  the  local
+energy   ˆHΨ/Ψ  for  rij  →  0.   For  a  two  dimensional  sys-                 The  ground  state  energies  are  listed  in  Table  II  and
+tem, aij  = 1 if the electron pair ij  has antiparallel spin,                 compared with results of HF, and LSDA calculations us-
+and aij  = 1/3 otherwise.  The  dependence  of aij  on the                    ing the Tanatar-Ceperley parametrization for the  corre-
+relative  spin  orientation  of  the  electron  pair  introduces              lation  energy25.   The  HF  energies  are  0.12  to  0.97  H∗
+spin-contamination into the wavefunction.  However, the                       higher  than  the  DMC  energies  whereas  the  LSDA  en-
+magnitude of the spin contamination and its eﬀect on the                      ergies  are  only  0.021  to  0.042  mH∗  (0.25  to  0.50  meV)
+energy has been shown to be totally negligible in the case                    higher.  In contrast, in atoms and molecules the Hartree-
+of well optimized atomic wavefunctions24 and we expect                        Fock total energy is considerably better than the LSDA
+that to be true here as well.                                                 total energy.  There are two likely reasons for this diﬀer-
+  The  coeﬃcients  γk  in  the  one–body  term,  the  coeﬃ-                   ence.  First,  Hartree-Fock treats  exchange exactly  while
+cients ∆, b0, and b1  in the two–body term and the coef-                      completely  ignoring  correlation,  whereas  in  LSDA  both
+ﬁcients  αi  multiplying  the  conﬁguration state  functions                  exchange  and  correlation  are  approximated.   In  atoms
+are optimized by minimizing the variance of the local en-                     and molecules,  the  exchange  energy,  Ex,  is  much  larger
+ergy16.  The resulting wavefunctions had rms ﬂuctuations                      than  the  correlation  energy,  Ec,  but  for  the  dots  it  is
+of the local energy that range from 0.021 H∗ for N=2 to                       not,  e.g.  Ex/Ec  ≈  30  for  a  Neon  atom  but  Ex/Ec  ≈  4
+0.255 H∗  for N=13.                                                           for a N  = 10 dot.  The second reason is that the dots are
+                                                                              more homogeneous than  atoms  or  molecules  and  so  the
+                          III.  RESULTS                                       local-density approximations to Ex  and Ec  work better.
+                                                                              Note also that the HF errors increase monotonically with
+  Using  these  optimized  wave  functions  for  importance                   electron  number  but  the  LSDA  errors do  not  show  any
+sampling,  we  perform ﬁxed–node  diﬀusion Monte  Carlo                       obvious trend.
+calculations.   We  attempt  to  establish  the  accuracy  of
+the ﬁxed–node energies obtained with our trial wavefunc-                                         B.  Excited-state  energies
+tions  by  comparing  them  to  energies  from  exact  diago-
+nalization studies and also by performing internal checks
+within  our  calculations.   Unfortunately,  although  there                     In Table I we list the low-lying excitation energies for
+exist  several  papers  on  exact  diagonalization7,8,  the  re-              the  N  =  4 . . . 11  dots.   Koskinen  et  al.   (Ref.  13)  ﬁnd
+sults are usually presented in plots, rather than in tables.                  that  the  lowest  excitation  energies  from  LSDA  calcula-
+The  only  number  we  know  of  is  in  Ref.  17,  who  give                 tions  are  11.5  mH∗  and  2.31  mH∗  for  N  =  8, 10  dots
+an  energy  of  26.82  meV  for  N  =  3,  that  they  credit  to             respectively,  whereas  our  DMC  calculations  show  that
+Hawrylak and Pfannkuche8.  Starting from a single Slater                      the corresponding lowest excitation energies are 22 mH∗
+determinant of LDA orbitals (constructed from the spin-                       and 2 mH∗.  They claim that these lowest excited states
+up  and  spin-down  |n, l⟩  =  |0, 0⟩  states  and  the  spin-up              have a spin density wave even though S = 0, but in fact
+|0, 1⟩  spin  up)  state,  we  obtain  a  ﬁxed-node  DMC  en-                 this is just an artifact due to these LSDA wavefunctions
+ergy  of  26.8214(36) meV,  using  their  model  parameters                   not being eigenstates of  ˆS2, as pointed out by Hirose and
+(m∗  =  0.067me, ǫ  =  12.4  and  ¯hω  =  3.37  eV),  which                   Wingreen14.  For both the  N  = 8 and the N  = 10 dots,
+
+                                                                           3
+the ﬁrst excited state LSDA wavefunctions are in fact lin-                                            E.  Hund’s  ﬁrst  rule
+ear combinations of (L, S) = (2, 1) and the (L, S) = (2, 0)
+wavefunctions.  In general, the single-determinant LSDA                          From Table I we see that Hund’s  ﬁrst rule, according
+wavefunctions are eigenstates of  ˆSz, but  they are eigen-                   to which the total spin of the ground state takes the max-
+states of  ˆS2 only when | ˆSz| has the maximum value con-                    imum value  consistent with  electrons being  in the  same
+sistent with ﬁlling the lowest N/2 orbitals and the exclu-                    shell  and  the  exclusion  principle,  is  satisﬁed  for  all  val-
+sion principle.  In other cases it is necessary to have more                  ues  of  N  studied  in  this  work,  except  for  N  =  4.   For
+than  one  determinant  in  order  to  have  the  correct  spin               N  = 4  the |L, S⟩ = |0, 0⟩ state is  just 2.2 mH∗  or 0.026
+symmetry.  Single-particle levels in a parabolic potential                    meV  lower  than  the  |0, 1⟩  state,  so  a  small  change  in
+with the same value of 2n + |l| + 1 are degenerate.  How-                     the Hamiltonian, e.g., an increase in the spring-constant
+ever, the self-consistent LSDA potential is not parabolic                     of the conﬁning potential, ω, could alter the ordering of
+and consequently of two levels with the same 2n + |l| + 1,                    these  two  states.   Our  result  for  the  N  =  4  dot  is  in
+the LSDA orbital with the larger value of |l| is lower than                   qualitative agreement with the QMC results of Bolton19
+the other.  This serves to explain the ordering of levels for                 but they ﬁnd that the the singlet state is lower than the
+the dots where N  diﬀers from a closed shell by one.  For                     triplet  by  a  larger  amount  (1.5  meV)  than  we  do,  for
+example,  the  (L, S)  =  (2, 1/2) state  lies  lower  than  the              Hamiltonian parameters that are close to, but not equal
+(L, S) = (0, 1/2) state in the N  = 7 dot but the order is                    to,  the  the  ones  we  use.   However,  our  result  disagrees
+reversed in  the  n = 11 dot because  the  (n, l) = (0, ±2),                  with  our  LSDA  calculations  which  ﬁnd  no  violations  of
+LSDA  single-particle  level  lies  below  the  (n, l)  =  (1, 1)             Hund’s rule for N  ≤ 13 as well as the earlier LSDA calcu-
+level.                                                                        lations13 which found that, for dots with even N, Hund’s
+                                                                              rule is satisﬁed for N  ≤ 22, but violated for N  = 24.  On
+                                                                              the other hand spin-and-space unrestricted Hartree Fock
+         C.  Change  in  electrochemical  potential                           (sS-UHF) calculations12  predict that Hund’s rule is vio-
+                                                                              lated not only for N  = 4 but also for N  = 8 and N  = 9.
+                                                                              It should be noted that the sS-UHF were performed for a
+  The  DMC  estimates  for  the  change  in  electrochemi-                    smaller value, λ = 1.48, of the dimensionless ratio of the
+cal  potential  ∆N  (in  meV)  as  a  function  of  N  are  re-               Coulomb interaction strength to the conﬁning potential,
+ported in Fig. 1 together with those from LSDA and HF                         deﬁned in Section II A, than our calculations which were
+calculations.    We  see  structures  and  peaks  at  electron                for  λ  =  1.89.   Since,  according  to  Ref.  12,  Hund’s  rule
+numbers  2,4,6,9  and  12  in  agreement  with  the  experi-                  violations are less likely for smaller values of λ, it is clear
+ments of Ref. 5.  In the independent-particle model with                      that the diﬀerence is not due to the diﬀerent value of λ.
+a  parabolic  potential,  ∆N  has  peaks  of  magnitude  ω  at                Experimental evidence indicates that Hund’s rule is sat-
+N  =  2, 6, 12...,  corresponding  of  closed  shells,  and  is  0            isﬁed for N  = 4 circular dots5,6 but that a small elliptical
+elsewhere.   Additional  features  are  due  to  the  electron–               deformation is suﬃcient for the singlet and triplet ener-
+electron  interaction.   It  is  diﬃcult  to  make  a  more  de-              gies to cross6, thereby conﬁrming our ﬁnding that the two
+tailed  comparison  between  experiments  and  theory  be-                    states are very close in energy.  Given the uncertainty in
+cause of uncertainties in the Hamiltonian.  In particular,                    the  experimental  Hamiltonian  and  the  near  degeneracy
+the external potential may not be strictly parabolic and                      of  the  two  states,  it  is  not  surprising  that  we  ﬁnd  that
+our assumption that ω  is independent of N  may not be                        the  the singlet  state is  lowest whereas the  experimental
+an accurate description of the experimental situation.                        ﬁnding  is  that  the  triplet  is  lowest  for  the  circular  dot.
+                                                                              The results of two exact diagonalization studies are also
+                                                                              relevant  in  this  context:  Eto7  found  that  a  small  mag-
+                                                                              netic  ﬁeld  is  suﬃcient  to  switch  the  order  of  the  states
+                    D.  Correlation  energies                                 whereas Hirose and Wingreen14 ﬁnd that a small quartic
+                                                                              term in the Hamiltonian has the same eﬀect.
+
+  In  Fig.  2  we  plot  the  DMC  correlation  energy  calcu-
+lated as the diﬀerence between the DMC energy and the                                                  F.  Spin  densities
+HF  energy26  as  a  function  of  the  electron  number  N.
+The  dashed line  indicates  the  LSDA  correlation energy.                      In Fig. 3 we compare the spin densities, ρ↑ and ρ↓, and
+From  the  ﬁgure  one  sees  that  LSDA  overestimates  the                   the  magnetization, m(r) = ρ↑(r) − ρ↓(r)  for  the  N  = 9
+correlation energy by 10%-15% almost independently of                         ground state obtained from DMC and LSDA. In this case
+N.  The LSDA overestimate of the  correlation energy is                       the LSDA wavefunction is an eigenstate of  ˆS2.  The agree-
+smaller than in atoms and jellium spheres, where it is as                     ment of the curves is impressive and extends to the whole
+much as 100% (Ref. 27) and 30% (Ref. 23), respectively.                       region of r, including the edge, where the density gradi-
+
+                                                                              ents are large.  The same kind of agreement with LSDA
+                                                                              was also obtained in the case of variational Monte Carlo
+
+                                                                           4
+densitites23 of jellium spheres.  In general, it appears that                  to  0.042 H∗.  However, even  the  LSDA  energies  are  not
+LSDA gives accurate spin densities in those cases that the                     suﬃciently  accurate  to  give  reliable  excitation  energies
+Kohn-Sham wavefunction has the correct spin symmetry.                          or  changes in  the  electrochemical potential.  The  LSDA
+In contrast the HF spin densities show much larger oscil-                      correlation energies diﬀer from the DMC ones by≃ 10%-
+lations than the DMC spin densities.  The same behavior                        15%.  Hund’s ﬁrst rule is found to be satisﬁed for all dots
+has  previously  been  noticed  for  atoms,  but  to  a  much                  up to N  ≤ 13, for the Hamiltonian parameter values em-
+lesser degree28.                                                               ployed,  except  for  N  =  4  which  has  a  near  degeneracy.
+  Yannouleas and Landman plot in Fig.  2 of Ref. 12 the                        The LSDA spin densities are in remarkably good agree-
+charge density of a closed-shell N  = 6 dot obtained from                      ment  with  DMC  for  those  cases  where  the  Kohn-Sham
+a spin-and-space unrestricted Hartree Fock (sS-UHF) cal-                       wave function is an eigenstate of  ˆS2 but the HF densities
+culation.    They  ﬁnd  that  the  charge  density  of  a  dot                 have  oscillations  that  are  too  large.   Finally,  the  pair-
+with  a  dimensionless  interaction  strength  of  λ  =  1.48                  correlation  functions  may  be  of  utility  in  constructing
+has  a  non  circular  charge  density  that  they  refer  to  as              more accurate energy density functionals than the LSDA
+a  Wigner  crystallized  state,  although  the  usual  deﬁni-                  for 2-dimensional systems.
+tion of Wigner crystallization refers to the occurrence of
+long-range order in the 2-body density rather than short-
+range order in the 1-body density.  Since the ground state                                    V.  ACKNOWLEDGEMENTS
+of the N  = 6 dot is of  1S  symmetry, it is apparent that
+the  density  must  be  circularly  symmetric  and  their  re-
+sult is an artifact of their computational method.  In this                       We thank Ll.  Serra for providing us with the HF code,
+context it should be noted that for very large values of λ                     and  M.  Barranco  for  useful  conversations.    This  work
+one cannot immediately rule out the possibility that the                       was  partially  supported by  INFM,  MURST  and  Sandia
+single-particle picture  breaks down completely  and that                      National Laboratory.  The  calculations  were carried out
+the ground state is not of 1S symmetry.  Also, in the pres-                    on  the  IBM-SP2  at  Cornell  Theory  Center,  and  on  the
+ence  of  a  strong  magnetic  ﬁeld  the  single-particle  levels              Cray-T3E at CINECA with an ICP-INFM grant.
+will reorder and the ground state need not have  1S sym-
+metry.  Finally,  it  should  be  noted  that  other  authors29
+have  considered  models  for  dots  in  which  the  conﬁning
+potential itself can deform and therefore not be circularly
+symmetric.  In this case, of course, the ground state den-
+sity  of the  N  = 6  dot need  not be  circularly symmetric
+either.                                                                         1 M.A.  Kastner,  Rev.  Mod.  Phys.  64,  849  (1992);  Physics
+                                                                                  Today, 46, 24 (1993).
+                                                                                2 R.C.  Ashoori,  Nature  379,  413  (1996);   L.  P.  Kouwen-
+                G.  Pair  correlation  functions                                  hoven, T. H. Oosterkamp, M. W. Danoesastro, M. Eto, D.
+                                                                                  G.  Austing,  T.  Honda and  S. Tarucha,  Science  278,  1788
+                                                                                  (1997).
+  In Fig. 4 we show the spherical average of the electron-                      3 U. Meirav, M.A. Kastner, and S.J. Wind, Phys. Rev. Lett.
+electron  pair  correlation  functions  gσ1,σ2(r1, r2)  in  the                   65, 771 (1990).
+N  = 9 case.  The diﬀerent behavior for pairs with parallel                     4 R.C. Ashoori, H.L. Stormer, J.S. Weiner, L.N. Pfeiﬀer, S.J.
+and  antiparallel  spin  is  due  to  the  fact  that  the  wave-                 Pearton, K.W. Baldwin, and K.W. West, Phys. Rev. Lett.
+function  vanishes  when  parallel-spin  electrons  coalesce                      68, 3088 (1992).
+but  not  when  antiparallel-spin  electrons  coalesce.    For                  5 S.  Tarucha,  D.G.  Austing,  T.  Honda,  R.J.  van  der  Hage,
+N  = 9,  it follows from Hund’s  rule  that  there are  twice                     and L.P. Kouwenhoven, Phys. Rev. Lett. 77, 3613 (1996);
+as  many  up-spin electrons  as down-spin electrons.  This                        Jpn. J. Appl. Phys. 36, 3917 (1997); S. Sasaki, D.G. Aust-
+is reﬂected in the shape of the g↑↑ and g↓↓  curves.                              ing, and S. Tarucha, Physica B 256, 157 (1998).
+                                                                                6 D.G. Austing et. al., Phys. Rev. B60, 11514 (1999).
+                                                                                7 M. Eto, Jpn. J. Appl. Phys. 36, 3924 (1997).
+                                                                                8 P.A.  Maksym  and  T.  Chakraborty,  Phys.  Rev.  Lett.  65,
+                      IV.  CONCLUSIONS                                            108  (1990);  D.  Pfannkuche,  V.  Gudmundsson,  and  P.A.
+
+                                                                                  Maksym, Phys. Rev. B 47,  2244  (1993);  P. Hawrylak and
+  In  conclusion,  we  have  calculated  QMC  ground-state                        D. Pfannkuche, Phys. Rev. Lett. 70, 485 (1993); J.J. Pala-
+energies, excitation energies, correlation energies, change                       cios,  L.  Moreno,  G.  Chiappe,  E.  Louis,  and  C.  Tejedor,
+in  electrochemical  potential  due  to  adding  an  electron,                    Phys. Rev.  B  50,  5760  (1994);  T.  Ezaki,  N.  Mori,  and  C.
+spin  densities  and  pair-correlation functions  for  circular                   Hamaguchi, Phys. Rev. B 56, 6428 (1997).
+quantum dots with N  ≤ 13 electrons and compared them                           9 A. Kumar, S.E. Laux and F. Stern, Phys. Rev. B 42, 5166
+to  the  corresponding  quantities  obtained  from  HF  and                       (1990).
+LSDA calculations.  We  ﬁnd that HF energies are in er-                        10 M. Fujito,  A. Natori,  and  H. Yasunaga,  Phys. Rev. B 53,
+ror by 0.12 to 0.97 H∗  but LSDA energies by only 0.021                           9952 (1996).
+
+
+                                                                           5
+11 H.  M.  Muller  and  S.  Koonin,  Phys.  Rev.  B  54,  14532
+   (1996).                                                                                                TABLE I.  Ground state energies (in H∗) and low-lying ex-
+12 Constantine  Yannouleas  and  Uzi  Landman,  Phys.  Rev.                                           citation  energies (in mH∗) for N  ≤ 13 dots.  Also shown are
+   Lett. 82, 5325  (1999). In this paper sS-UHF predicts that                                         the quantum numbers of the states and the number of conﬁg-
+   Hund’s  rule  is  satisﬁed  for  N  =  4  but  it  was  conveyed  to                               uration state functions Nconf and the number of determinants
+   us in personal communication that this is a typographical                                          Ndet used in constructing them.  The numbers in parentheses
+   error.                                                                                             are the statistical uncertainties in the last digit.
+13 M. Koskinen, M. Manninen, and S.M. Reimann, Phys. Rev.
+   Lett. 79, 1389 (1997).                                                                              N          L           S           Nconf          Ndet         E(H∗), ∆E(mH∗)
+
+14 K.  Hirose  and  N.  S.  Wingreen,  Phys.  Rev.  B  59,  4604                                       2          0           0               1                1                          1.02162(7)
+   (1999).                                                                                             3          1         1/2             1                1                            2.2339(3)
+15 M. Ferconi and G. Vignale, Phys. Rev. B 50, 14722 (1994);                                           4          0           0               1                2                            3.7135(4)
+   E.  Lipparini,  N.  Barberan,  M.  Barranco,  M.  Pi,  and  Ll.                                                0           1               1                1                                  2.2(6)
+   Serra, Phys. Rev. B 56, 12375 (1997); M. Pi, M. Barranco,                                                      2           0               1                1                                   41(1)
+   A.  Emperador,  E.  Lipparini,  and  Ll.  Serra,  Phys.  Rev.  B                                    5          1         1/2             1                1                            5.5336(3)
+   57,  14783  (1998);  O.  Steﬀens,  U.  Rossler,and  M.  Suhrke,                                     6          0           0               1                1                            7.5996(8)
+   Europhys. Lett. 42, 529 (1998); O. Steﬀens, M. Suhrke and                                           7          2         1/2             1                1                          10.0361(8)
+   U. Rossler, Europhys. Lett. 44, 222 (1998).                                                                    0         1/2             1                1                                   24(1)
+
+16 C. J. Umrigar, K.G. Wilson and J.W. Wilkins, in Computer                                            8          0           1               1                1                          12.6903(7)
+   Simulation  Studies  in  Condensed  Matter  Physics:   Recent                                                  2           1               1                2                                   22(1)
+   Developments,  edited  by  D.P.  Landau  and  H.B.  Sch¨uttler                                                 2           0               1                2                                   24(1)
+   (Springer-Verlag, Berlin,  1988);  Phys. Rev. Lett. 60, 1719                                                   4           0               1                1                                   32(1)
+   (1988).                                                                                                        0           0               2                3                                   54(1)
+
+17 A. Harju, V.A. Sverdlov, R.M. Nieminen, and V. Halonen,                                             9          0         3/2             1                1                          15.5784(7)
+   Phys. Rev. B 59, 5622 (1999).                                                                                  0         1/2             2                5                                   43(1)
+18 J.  Shumway,  L.  R.  C.  Fonseca,  J.  P.  Leburton,  R.  M.                                                  2         1/2             2                2                                   52(1)
+   Martin and D. M. Ceperley, http://xxx.lanl.gov/abs/cond-                                                       4         1/2             1                1                                   67(1)
+   mat/cond-mat/9912166.                                                                              10         2           1               1                2                          18.7244(5)
+19 F. Bolton, Phys. Rev. B 54, 4780 (1996).                                                                       2           0               1                2                                     2(1)
+20 C. H. Mak, R. Egger, and H. Weber-Gottschick, Phys. Rev.                                                       0           1               1                1                                   22(1)
+   Lett. 81, 4533 (1998); R. Egger, W. Husler, C. H. Mak, and                                                     0           0               2                3                                   26(1)
+   H. Grabert, Phys. Rev. Lett. 82, 3320 (1999).                                                                  4           0               1                1                                   45(1)
+21 C. J. Umrigar, Nightingale and K.J. Runge, J. Chem. Phys.                                          11         0         1/2             1                1                          22.0750(4)
+   99, 2865 (1993).                                                                                               2         1/2             1                1                                   14(1)
+22 V.  Fock,  Z.  Phys.  47,  446  (1928);  C.  G.  Darwin,  Proc.                                    12         0           0               1                1                          25.6548(7)
+   Cambridge Philos. Soc. 27, 86 (1930).                                                              13         3         1/2             1                1                          29.4942(7)
+23 P. Ballone, C. J. Umrigar and P. Delaly, Phys. Rev. B 45,                                                      1         1/2             1                1                                   40(1)
+   6293 (1992).
+24 C.J. Huang, C. Filippi, and C.J. Umrigar, J. Chem. Phys.
+   108, 8838 (1998).
+25 B.  Tanatar  and  D.  M.  Ceperley,  Phys.  Rev.  B  39,  5005
+   (1989).
+26 We  are  neglecting  here  the  small  diﬀerence  between  the
+   density  functional  and  the  quantum  chemistry  deﬁnitions
+   of the correlation energy.
+27 J.P. Perdew and A. Zunger, Phys. Rev. 23, 5048 (1981).
+28 Claudia  Filippi,  Xavier  Gonze  and  C.  J.  Umrigar,  in  Re-
+   cent Developments and Applications of Density Functional
+   Theory, ed. J. M. Seminario, (Elsevier, Amsterdam, 1996).
+29 S.  M.  Reimann,  M.  Koskinen,  J.  Helgesson,  P.E.  Lindelof
+   and M. Manninen, Phys. Rev. B 58, 8111 (1999).
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                              6
+   TABLE II.  Comparison  of  ground  state  energies  (in  H∗)                                0.00
+for  the  dots  with  2  ≤  N  ≤  13  computed  by  Hartree–Fock,
+LSDA,  VMC  and  DMC.  Also  shown  are  the  LSDA  errors                                                                                        DMC
+in  the  energy,  ∆ELSDA  =  ELSDA − EDMC,  which  are  much                                 −0.25                                                LSDA
+smaller  than  the  HF  errors  EHF − EDMC.   The  numbers  in
+parentheses are the statistical uncertainties in the last digit.
+N          EHF      ELSDA              EVMC            EDMC        ∆ELSDA                    −0.50
+
+ 2      1.1420    1.04685      1.02205(7)    1.02162(7)    0.02523(7)
+ 3      2.4048      2.2631        2.5022(3)      2.2339(3)      0.0292(3)                    −0.75
+ 4      3.9033      3.6864        3.7252(4)      3.7135(5)      0.0276(7)
+ 5      5.8700      5.5735        5.5473(5)      5.5336(3)      0.0263(7)
+ 6      8.0359      7.6349        7.6214(3)      7.5996(8)      0.0353(8)                    −1.00
+ 7    10.5085    10.0718      10.0587(9)    10.0361(8)      0.0357(8)
+ 8    13.1887    12.7276      12.7119(7)    12.6903(7)      0.0373(7)
+ 9    16.1544    15.6190      15.6039(9)    15.5784(7)      0.0406(7)                        −1.25       2       4        6        8       10     12     14
+10    19.4243    18.7636      18.7568(9)    18.7244(5)      0.0392(5)                                                            N
+11    22.8733    22.1114      22.1128(9)    22.0750(4)      0.0364(4)
+12    26.5490    25.6756    25.6792(11)    25.6548(7)      0.0208(7)                   FIG. 2.  Correlation energies Ec for circular dots computed
+13    30.4648    29.5363    29.5430(14)    29.4942(7)      0.0421(7)                with DMC (ﬁlled squares) and LSDA (open circles).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         7                                                                                         0.1
+
+                1                                       QMC                                      0.08           ρ ↑ (r)                            LSDA
+         6            0                                                                                                                            HF
+                                                        LSDA                                                                                       DMC
+                                                        HF                                       0.06
+
+         5                  0 (2)
+                                         0                                                       0.04             ρ ↓ (r)
+         4           11         1
+                           1         1             2    3              0                         0.02
+
+                                               1                                                     0
+         3                                                   2     1                                                      m (r)
+
+         2                                                                                      −0.020           2           4           6           8          10
+           0       2       4       6       8      10     12                                                                         r
+                                           N
+   FIG. 1.  Change in electrochemical potential ∆N  as a func-                           FIG.  3.    Spin  densities,   ρ↑(r), ρ↓(r)   and   magnetization
+tion of the number of electrons, N, in the dot.  The numbers                          m(r) = ρ↑(r) − ρ↓(r) as a function of distance from the cen-
+in the plot are the DMC spin polarizations  2Sz=N  ↑ −N  ↓.                           ter for the ground state of the N  = 9 dot.  Solid lines, DMC;
+The  LSDA  and  HF  spin  polarization  for  the  N  =  4  dot  is                    dotted-dashed lines, LSDA, dashed line, HF. The LSDA spin
+given in parentheses; for all other N  they are the same as for                       densities  for this  state agree  well  with  the DMC spin  densi-
+DMC.                                                                                  ties but the HF spin densities have considerably larger oscil-
+                                                                                      lations.
+
+
+                                                                               7
+          1.2
+
+          1.0
+
+          0.8
+
+          0.6
+
+          0.4                                                   g↑↓
+
+          0.2                                                   g↑↑
+                                                                g↓↓
+          0.00         1        2        3        4        5        6
+                                            r/a0*
+
+
+   FIG.  4.   Electron  pair  correlation  functions,  from  varia-
+tional  MC,  of  the ground  state  of  the  N  = 9  dot.  The  ﬁrst
+electron  is  at  the  center  of  the  dot.   Empty  circles:   g(r)↑↓;
+ﬁlled squares:  g(r)↑↑; crosses:  g(r)↓↓.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                  8

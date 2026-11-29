@@ -406,6 +406,42 @@ export const DEFECTS = [
     "finding": "VarBench's DMRG row -21.2122722 (its script programs/dmrg_itensors_hubbard/square_16_P_5_2.1544.jl sets U = 2.1544) lies 3.64e-5 below VarBench's exact diagonalization row -21.21223577699911 on the same instance (vendor/varbench/Hubbard/square_16_P_5_2.1544.md; its script scripts/Hubbard/square_16_P_5_2.1544/ed_lattice_symmetries.sh sets --U 2.1544). A variational energy cannot lie below the exact energy of the same Hamiltonian, so the U or the digits of one of the two VarBench files differ from what its script states. The paper prints the exact digits of the ED row (-21.2122357(7), arXiv:2111.10420 Table III, sources/2111.10420.txt) at its label U = 2.15. Both rows stay as VarBench prints them (ruled 2026-11-26: each row stays on the U its own source prints).",
     "source_entry": "retro-qmbl-evidence-2026-11-26 hubbard-u"
   },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w0.5",
+      "method": "RBM+PJ, H = 6 hidden nodes",
+      "energy": 1.659637
+    },
+    "flag": "below-exact",
+    "finding": "1.659637(6) (RBM+PJ, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 1.35e-4 (22 sigma) below the exact two-electron energy 1.659772 (Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I, CCSD with the effective interaction, exact by construction); the same row of the source prints DMC 1.65977(1). A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w0.5",
+      "method": "Slater-Jastrow (Padé-Jastrow)",
+      "energy": 1.65974
+    },
+    "flag": "below-exact",
+    "finding": "1.65974(1) (Slater-Jastrow, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 3.2e-5 (3.2 sigma) below the exact two-electron energy 1.659772 (Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I); the same row of the source prints DMC 1.65977(1). A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "RBM+PJ, H = 12 hidden nodes",
+      "energy": 2.999587
+    },
+    "flag": "below-exact",
+    "finding": "2.999587(5) (RBM+PJ, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 4.1e-4 (83 sigma) below the exact two-electron energy 3, which the same row of the source prints as its semi-analytical reference (Taut, J. Phys. A 27, 1045 (1994)) and Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I print as 3.000 000. A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "Slater-Jastrow (Padé-Jastrow)",
+      "energy": 2.99936
+    },
+    "flag": "below-exact",
+    "finding": "2.99936(1) (Slater-Jastrow, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 6.4e-4 (64 sigma) below the exact two-electron energy 3, which the same row of the source prints as its semi-analytical reference (Taut, J. Phys. A 27, 1045 (1994)) and Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I print as 3.000 000. A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+  }
 ];
 
 export const SHARED = {

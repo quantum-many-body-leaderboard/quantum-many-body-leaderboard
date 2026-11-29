@@ -33,6 +33,9 @@ const PRIV = process.env.QMBL_PRIVATE;
 const REF = {
   lohne: { arxiv: "1009.4833", pr: true, ref: "Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Ab initio computation of the energies of circular quantum dots, Phys. Rev. B 84, 115302 (2011), doi:10.1103/PhysRevB.84.115302, arXiv:1009.4833", journal: "PRB84.115302.txt" },
   yuan: { arxiv: "1707.00229", pr: true, ref: "Yuan, Novario, Parzuchowski, Reimann, Bogner & Hjorth-Jensen, Addition and removal energies of circular quantum dots, J. Chem. Phys. 147, 164109 (2017), doi:10.1063/1.4995615, arXiv:1707.00229", journal: "JCP147.164109.txt" },
+  gho: { arxiv: "cond-mat/0702666", txt: "cond-mat-0702666", pr: true, ref: "Ghosal, Güçlü, Umrigar, Ullmo & Baranger, Incipient Wigner localization in circular quantum dots, Phys. Rev. B 76, 085341 (2007), doi:10.1103/PhysRevB.76.085341, arXiv:cond-mat/0702666", journal: "PRB76.085341.txt", glyphs: true },
+  hog: { handle: "10852/37167", pr: false, venue: "thesis", ref: "Høgberget, Quantum Monte-Carlo Studies of Generalized Many-body Systems, Master's thesis, University of Oslo (2013), hdl:10852/37167", journal: "../thesis/hogberget2013.txt" },
+  ped: { arxiv: "cond-mat/9912166", pr: true, ref: "Pederiva, Umrigar & Lipparini, Diffusion Monte Carlo study of circular quantum dots, Phys. Rev. B 62, 8120 (2000), doi:10.1103/PhysRevB.62.8120, arXiv:cond-mat/9912166; Erratum, Phys. Rev. B 68, 089901 (2003), doi:10.1103/PhysRevB.68.089901", journal: "PRB68.089901.txt", tildes: true },
   kyl: { doi: "10.1103/PhysRevB.96.205445", pr: true, ref: "Kylänpää & Räsänen, Path integral Monte Carlo benchmarks for two-dimensional quantum dots, Phys. Rev. B 96, 205445 (2017), doi:10.1103/PhysRevB.96.205445", journal: "PRB96.205445.txt" },
 };
 const READ = "journal version read 2026-11-29 (publisher PDF)";
@@ -40,18 +43,28 @@ const VERSION = {
   lohne: `${READ}; Tables III-V print the same digits in the arXiv text (sources/1009.4833.txt, where the Hartree-Fock column is headed E0); Tables I and II differ from the arXiv text, which has another R grid, and the journal's are stored`,
   yuan: `${READ}; Tables I and V print the same digits in the arXiv text (sources/1707.00229.txt); Table II stored as the journal prints it`,
   kyl: `${READ} (Phys. Rev. B 96, 205445); no arXiv version`,
+  ped: "Erratum (Phys. Rev. B 68, 089901 (2003)) read 2026-11-29 (publisher PDF); it replaces Tables I and II of the 2000 paper and of its arXiv text",
+  gho: `${READ}; Tables I and II print the same digits in the arXiv text (sources/cond-mat-0702666.txt); Table III is in the journal only`,
+  hog: "thesis PDF read 2026-11-29 (University of Oslo repository, hdl:10852/37167); no arXiv version or DOI",
 };
 const CONV = {
   lohne: "Sec. II: H = sum_i (p_i^2/2m* + m* ω^2 r_i^2/2) + sum_{i<j} e^2/(ε r_ij) in units ħ = e^2/ε = m* = 1 (effective atomic units), strictly 2D, no field; 'All energies are in atomic units'; closed shells with L = 0, S = 0; total energies, no conversion.",
   yuan: "Eq. (1): H = sum_i (p_i^2/2m + m ω^2 r_i^2/2) + sum_{i<j} e^2/(4πε |r_i - r_j|), strictly 2D, no field; 'we will use atomic units, chosen such that ħ = m = e = 4πε = 1', 'energies and frequencies are presented in hartrees'; closed shells; total energies, no conversion.",
+  ped: "Sec. II: H = sum_i (p_i^2/2m* + m* ω^2 r_i^2/2) + sum_{i<j} e^2/(ε r_ij) in effective atomic units ħ = e^2/ε = m* = 1 (H* = 11.86 meV for GaAs, m* = 0.067, ε = 12.4), strictly 2D, no field; 'ħω = 0.28 H* = 3.32 meV' for every dot of Tables I and II; Table II 'ground state energies (in H*)'; total energies, no conversion.",
+  gho: "Eq. (1): H = sum_i [-ħ^2 nabla_i^2/2m* + m* ω^2 r_i^2/2] + sum_{i<j} e^2/(ε |r_i - r_j|), 2D, no field, effective atomic units (H* = m*/ε^2 Hartree); Tables I-III: 'The energy is given in units of ħω'; Table I: 'λ = 1/sqrt(ω) (in atomic units)'. Stored as the printed energy times ω (scale = 1/ω).",
+  hog: "Eqs. (5.18)-(5.19), (5.24)-(5.25): H = sum_i (-1/2 nabla_i^2 + 1/2 ω^2 r_i^2) + sum_{i<j} 1/r_ij, 'atomic units ... ħ = e = m_e = 4πε0 = 1', the instance's Hamiltonian; Table 6.5 'Ground state energy results for two-dimensional N-electron quantum dots with frequency ω'; closed shells; total energies, no conversion.",
   kyl: "Sec. II: 2D harmonic dot of GaAs (m* = 0.067, ε = 12.4) with ħω = 3.32, 5.93, 11.86 meV, i.e. 0.28, 0.5, 1.0 E_H^eff; 'Energies are given in effective atomic units with 1-σ statistical error estimate'; N_up = N_dn = N/2; total energies, no conversion.",
 };
 
 const fmt = w => String(+(+w).toPrecision(6));
-const inst = (N, w) => ({ id: `QDot2D/harmonic_${N}_O_${N / 2}_${N / 2}_w${fmt(w)}`, model: "QDot2D", lattice: "harmonic", n_sites: N, boundary: "O", params: { omega: +w, N_up: N / 2, N_dn: N / 2 } });
+const inst = (N, w, Nu = N / 2, Nd = N / 2) => ({ id: `QDot2D/harmonic_${N}_O_${Nu}_${Nd}_w${fmt(w)}`, model: "QDot2D", lattice: "harmonic", n_sites: N, boundary: "O", params: { omega: +w, N_up: Nu, N_dn: Nd } });
 const clean = s => s.replace(/[−–]/g, "-").replace(/[\s  ]+/g, "");
 const txt = f => fs.readFileSync(f, "utf8").split("\n");
-const priv = k => PRIV && fs.existsSync(`${PRIV}/${REF[k].journal}`) ? txt(`${PRIV}/${REF[k].journal}`).map(clean).join("\n") : null;
+// The PRB 68 erratum's text layer prints an error bar's parentheses as '~' and '!' ('1.02164~1!'), the PRB 76
+// one as glyph codes ('46.6787/H208493/H20850').
+const priv = k => PRIV && fs.existsSync(`${PRIV}/${REF[k].journal}`)
+  ? txt(`${PRIV}/${REF[k].journal}`).map(s => clean(REF[k].tildes ? s.replace(/~/g, "(").replace(/!/g, ")")
+    : REF[k].glyphs ? s.replace(/\/H20849/g, "(").replace(/\/H20850/g, ")") : s)).join("\n") : null;
 
 // [key, N, ω, as printed, method, bound, where, txt line or null, extra]
 const R = [];
@@ -66,9 +79,9 @@ const add = (k, N, w, printed, method, bound, where, line, extra = {}) => R.push
   for (const w of ["0.5", "1.0"]) {
     T1[w].forEach((v, i) => add("lohne", 2, w, v, `CCSD, bare Coulomb interaction, R = ${2 * i + 2} oscillator shells (full CI for two electrons)`, "variational",
       `Table I, ω = ${w}, R = ${2 * i + 2}, column CCSD-V`, null, { reason: "for two electrons CCSD is the full configuration interaction in the R-shell basis, a variational bound" }));
-    // Held at ω = 0.5 (2026-11-29): the exact 1.659 772 lies above two variational rows of arXiv:2210.00365
-    // (RBM+PJ 1.659637(6), Slater-Jastrow 1.65974(1)), which need a ruling on how they are marked first.
-    if (w === "1.0") add("lohne", 2, w, VEFF[w], "CCSD with the two-body effective interaction (exact two-electron eigenvalue by construction)", "exact", `Table I, ω = ${w}, column CCSD-Veff (the same value at every R = 2 to 20)`, null,
+    // At ω = 0.5 the exact 1.659 772 lies above two variational rows of arXiv:2210.00365, which carry a
+    // below-exact defect (scripts/defects.mjs, ruled 2026-11-29).
+    add("lohne", 2, w, VEFF[w], "CCSD with the two-body effective interaction (exact two-electron eigenvalue by construction)", "exact", `Table I, ω = ${w}, column CCSD-Veff (the same value at every R = 2 to 20)`, null,
       { note: "Sec. III: the effective interaction 'irrespective of size of model space ... always gives the exact lowest-lying eigenvalues by construction (a similarity transformation preserves always the eigenvalues)'", exact: true });
     add("lohne", 2, w, DMC1[w], "DMC (fixed node)", "projected", `Table I, ω = ${w}, column DMC`, null);
   }
@@ -153,6 +166,75 @@ for (const [N, w, v] of [[6, "0.28", "7.5927(2)"], [6, "0.50", "11.7659(4)"], [6
   add("kyl", N, w, v, "PIMC (restricted paths, free-particle nodes), extrapolated to T = 0 and time step → 0", "extrapolated", `Table IV, N = ${N}, ħω = ${w}, column PIMC`, null,
     { note: N === 60 ? "the T → 0 correction at N = 60 comes from a fit of the corrections at N ≤ 40 (Sec. II), not from a simulation at N = 60" : "T → 0 from simulations at T/T_F = 0.0125 to 0.1 (Sec. II); the caption calls the values an upper-bound estimate" });
 
+// --- Pederiva, Umrigar & Lipparini, Table II as corrected in the Erratum (journal only) ----------------
+// The Erratum, Phys. Rev. B 68, 089901 (2003), replaces Tables I and II of PRB 62, 8120 (2000): 'All quantum
+// Monte Carlo results have been recomputed with an improved Jastrow factor. All LSDA values in Table II have
+// also been recalculated', and N = 4 has ground state L = 0, S = 1. Its Table II ('N E_HF E_LSDA E_VMC E_DMC
+// ΔE_LSDA', ħω = 0.28 H*) is stored; a row is filed at N_up - N_dn = 2S of its Table I ground state. The
+// Hartree-Fock state at N = 4 has another spin polarisation than DMC's (2000 paper, Fig. 1 caption), so the
+// N = 4 Hartree-Fock and LSDA cells are held. Lohne et al. and Waltersson et al. quote this Table II.
+if (PRIV && fs.existsSync(`${PRIV}/PRB68.089901.txt`)) {
+  const L = txt(`${PRIV}/PRB68.089901.txt`).map(s => s.replace(/~/g, "(").replace(/!/g, ")"));
+  const S = { 2: 0, 3: 0.5, 4: 1, 5: 0.5, 6: 0, 7: 0.5, 8: 1, 9: 1.5, 10: 1, 11: 0.5, 12: 0, 13: 0.5 };
+  let n = 0;
+  L.forEach((s, i) => {
+    const m = s.match(/(?:^|\s{2,})(\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+\(\d+\))\s+(\d+\.\d+\(\d+\))\s+\d+\.\d+\(\d+\)\s*$/);
+    if (!m) return;
+    const N = +m[1], Nu = N / 2 + S[N], Nd = N / 2 - S[N], where = col => `Erratum Table II, N = ${N}, column ${col} (ground state from Erratum Table I: S = ${S[N]})`;
+    n++;
+    const ex = { Nu, Nd, privLine: i + 1, file: "PRB68.089901.txt" };
+    if (N !== 4) {
+      add("ped", N, "0.28", m[2], "HF", "variational", where("E_HF"), null, ex);
+      add("ped", N, "0.28", m[3], "LSDA", "approximate", where("E_LSDA"), null, ex);
+    }
+    add("ped", N, "0.28", m[4], "VMC (Jastrow × configuration-state functions of LDA orbitals)", "variational", where("E_VMC"), null, ex);
+    add("ped", N, "0.28", m[5], "FN-DMC (Jastrow × configuration-state functions of LDA orbitals)", "projected", where("E_DMC"), null, ex);
+  });
+  if (n !== 12) throw new Error(`PRB 68, 089901 Table II: ${n} lines`);
+} else if (!process.env.QMBL_NO_PRIVATE_CHECK) throw new Error("PRB 68, 089901: set QMBL_PRIVATE");
+
+// --- Ghosal, Güçlü, Umrigar, Ullmo & Baranger: the states the paper names as ground states ----------
+// Each row is a fixed (L, S) state (filed at N_up - N_dn = 2S); a row is stored only where the paper says
+// that state is the ground state (ruled 2026-11-29): N = 9, (L, S) = (0, 3/2) 'is the ground state for all
+// three values of rs' (Table II); N = 8 at λ = 2, 'the ground state is (0, 1)' (Table I); the N = 9 state of
+// the Appendix's Table III. Held: the other (L, S) rows; Table III at N = 6, ω = 0.07, whose printed values
+// (3.018 'in units of ħω') lie below the noninteracting 10 ħω, so the unit the caption states cannot hold.
+{
+  const L = txt("sources/cond-mat-0702666.txt");
+  const at = v => { const i = L.findIndex(s => s.includes(v)); if (i < 0) throw new Error(`cond-mat/0702666: ${v}`); return i + 1; };
+  const DMC = "FN-DMC (Slater-Jastrow trial state)";
+  add("gho", 8, "0.25", "46.6787(3)", DMC, "projected", "Table I, N = 8, λ = 2, (L, S) = (0, 1), column DMC", at("46.6787(3)"), { Nu: 5, Nd: 3, scale: 4,
+    note: "the text names (0, 1) the ground state at λ = 2; ω = 1/λ^2 = 0.25" });
+  for (const [w, v] of [["3", "32.3365(1)"], ["0.04", "96.2531(4)"], ["0.01", "146.4651(8)"]])
+    add("gho", 9, w, v, DMC, "projected", `Table II, N = 9, ω = ${w}, (L, S) = (0, 3/2)`, at(v), { Nu: 6, Nd: 3, scale: 1 / +w,
+      note: w === "0.01" ? "'(0, 3/2) is the ground state for all three values of rs'; at ω = 0.01 the (0, 7/2) state prints 146.4651(7), degenerate within the error bars" : "'(0, 3/2) is the ground state for all three values of rs'" });
+  for (const [orb, vmc, dmc] of [["LDA", "146.759(1)", "146.4726(6)"], ["H", "146.764(1)", "146.4755(6)"], ["FD", "146.728(1)", "146.4761(6)"]]) {
+    const ex = { Nu: 6, Nd: 3, scale: 100, note: "Appendix: 'the ground state of N = 9 at rs ~ 16'; Table II prints 146.4651(8) for the same state" };
+    add("gho", 9, "0.01", vmc, `VMC (Slater-Jastrow, ${orb} orbitals)`, "variational", `Table III, N = 9, ω = 0.01, (L, S) = (0, 3/2), orbitals ${orb}, column VMC`, null, ex);
+    add("gho", 9, "0.01", dmc, `FN-DMC (Slater-Jastrow trial state, ${orb} orbitals)`, "projected", `Table III, N = 9, ω = 0.01, (L, S) = (0, 3/2), orbitals ${orb}, column DMC`, null, ex);
+  }
+}
+
+// --- Høgberget's thesis, Table 6.5 (thesis text, not committed) ----------------------------------
+// 'N ω EVMC EDMC E(a)ref E(b)ref E(c)ref E(d)ref': the thesis's own VMC and DMC; columns (a)-(d) are
+// quoted (Pederiva/Lohne et al. DMC, Reimann SRG, Hirth CCSD, Olsen FCI) and held. arXiv:2210.00365
+// quotes the EDMC column as its DMC reference.
+if (PRIV && fs.existsSync(`${PRIV}/${REF.hog.journal}`)) {
+  const L = txt(`${PRIV}/${REF.hog.journal}`);
+  const cap = L.findIndex(s => /^Table 6\.5:/.test(s.trim()));
+  let N = null, n = 0;
+  for (let k = cap - 60; k < cap; k++) {
+    const m = L[k].match(/^\s*(?:(\d+)\s+)?(0\.01|0\.1|0\.28|0\.5|1\.0|1)\s+(\d+\.\d+\(\d+\))\s+(\d+\.\d+\(\d+\))\s/);
+    if (!m) continue;
+    if (m[1]) N = +m[1];
+    const w = m[2] === "1" ? "1.0" : m[2];
+    add("hog", N, w, m[3], "Slater-Jastrow (Padé-Jastrow)", "variational", `Table 6.5, N = ${N}, ω = ${m[2]}, column EVMC`, null, { privLine: k + 1 });
+    add("hog", N, w, m[4], "FN-DMC (Slater-Jastrow trial state)", "projected", `Table 6.5, N = ${N}, ω = ${m[2]}, column EDMC`, null, { privLine: k + 1 });
+    n++;
+  }
+  if (n !== 29) throw new Error(`thesis Table 6.5: ${n} lines, expected 29`);
+} else if (!process.env.QMBL_NO_PRIVATE_CHECK) throw new Error("thesis text: set QMBL_PRIVATE");
+
 // --- conversion --------------------------------------------------------------------------
 const lines = {};
 const out = [];
@@ -160,7 +242,7 @@ for (const { k, N, w, printed, method, bound, where, line, extra } of R) {
   const want = clean(printed);
   let at = null;
   if (line != null) {
-    const a = REF[k].arxiv, L = (lines[a] ??= txt(`sources/${a}.txt`));
+    const a = REF[k].txt ?? REF[k].arxiv, L = (lines[a] ??= txt(`sources/${a}.txt`));
     if (!clean(L[line - 1] ?? "").includes(want)) throw new Error(`${a}: '${printed}' not on line ${line}`);
     at = `sources/${a}.txt line ${line}`;
   }
@@ -169,24 +251,25 @@ for (const { k, N, w, printed, method, bound, where, line, extra } of R) {
   if (line == null && J == null && !process.env.QMBL_NO_PRIVATE_CHECK) throw new Error(`${k}: '${printed}' is journal-only; set QMBL_PRIVATE`);
   const m = want.match(/^(\d+(?:\.(\d+))?)(?:\((\d+)\))?$/), dg = m?.[2]?.length ?? 0; // '174(1)': no decimals
   if (!m) throw new Error(`cannot parse ${printed}`);
-  const def = inst(N, w), src = REF[k];
+  const def = inst(N, w, extra.Nu, extra.Nd), src = REF[k];
   out.push({
     instance_id: def.id, eps: +m[1], tol: +(0.5 * 10 ** -dg).toPrecision(3),
     sigma_per_site: m[3] == null ? null : +(+m[3] * 10 ** -dg).toPrecision(6), var_per_site: null,
-    ...(src.arxiv ? { arxiv: src.arxiv } : { doi: src.doi }),
-    ...(line == null ? { read_method: "the publisher PDF's text layer (not committed), checked against the page image" } : {}),
+    ...(extra.scale && extra.scale !== 1 ? { scale: extra.scale, source_couplings: { omega: +w, energy_unit: "ħω" } } : {}),
+    ...(src.arxiv ? { arxiv: src.arxiv } : src.doi ? { doi: src.doi } : { handle: src.handle }), ...(src.venue ? { venue_type: src.venue } : {}),
+    ...(line == null ? { read_method: src.handle ? `the thesis PDF's text layer (not committed), Table 6.5 at line ${extra.privLine}, checked against the page image` : extra.file ? `the erratum's publisher PDF text layer (not committed), line ${extra.privLine}` : "the publisher PDF's text layer (not committed), checked against the page image" } : {}),
     peer_reviewed: src.pr, origin: "own", bound_type: bound, method,
     // each row is its own calculation (another method, R or K), even where it prints the value of another row
     same_value_distinct_method: true,
     ...(extra.reason ? { bound_type_reason: extra.reason } : {}),
     ...(extra.exact ? { precision_per_site: +(10 ** -dg).toPrecision(3), independent_exact: true } : {}),
     reference: src.ref,
-    evidence: [`${where}${at ? `; ${at}` : ""}`, extra.note, m[3] == null && bound !== "exact" ? "no error bar printed" : null, VERSION[k]].filter(Boolean).join("; "),
+    evidence: [`${where}${at ? `; ${at}` : ""}`, extra.note, extra.scale && extra.scale !== 1 ? `printed ${printed} in units of ħω, times ω = ${w}` : null, m[3] == null && bound !== "exact" ? "no error bar printed" : null, VERSION[k]].filter(Boolean).join("; "),
     convention_check: CONV[k], reported_as: printed, confidence: "high",
     verified_by: "single reading (2026-11-29), checked against an independent reader's list", variance_as_reported: null, defect: null, sampled: /DMC|PIMC/.test(method),
     create: { model: def.model, lattice: def.lattice, n_sites: def.n_sites, boundary: def.boundary, params: def.params },
   });
 }
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + "\n");
-const by = {}; for (const r of out) by[r.arxiv ?? r.doi] = (by[r.arxiv ?? r.doi] ?? 0) + 1;
+const by = {}; for (const r of out) { const k = r.arxiv ?? r.doi ?? r.handle; by[k] = (by[k] ?? 0) + 1; }
 console.log(`${out.length} rows on ${new Set(out.map(r => r.instance_id)).size} instances -> ${OUT}`, by);

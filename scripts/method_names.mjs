@@ -1294,6 +1294,16 @@ Object.assign(NAMES, {
   "CCSD with the two-body effective interaction (exact two-electron eigenvalue by construction)": ["Exact solution", "CCSD with the Lee-Suzuki effective interaction, exact for two electrons by construction"],
   "DMC (fixed node)": ["Fixed-node DMC", "", { family: "DMC" }],
   "PIMC (restricted paths, free-particle nodes), extrapolated to T = 0 and time step → 0": ["PIMC", "restricted paths, free-particle nodes; extrapolated: T → 0 (with the time step → 0 first)", { family: "other" }],
+  // Pederiva, Umrigar & Lipparini (arXiv:cond-mat/9912166, Erratum PRB 68, 089901) Table II; Ghosal et al.
+  // (arXiv:cond-mat/0702666) Table III by orbital type (2026-11-29).
+  "LSDA": ["LSDA", "local spin-density approximation", { family: "other" }],
+  "VMC (Jastrow × configuration-state functions of LDA orbitals)": ["Slater-Jastrow", "configuration-state functions of LDA orbitals, generalised Jastrow factor"],
+  "FN-DMC (Jastrow × configuration-state functions of LDA orbitals)": ["Fixed-node DMC", "trial state: Slater-Jastrow, configuration-state functions of LDA orbitals", { family: "DMC" }],
+  ...Object.fromEntries(["LDA", "H", "FD"].flatMap(o => {
+    const name = { LDA: "LDA", H: "Hartree", FD: "Fock-Darwin" }[o];
+    return [[`VMC (Slater-Jastrow, ${o} orbitals)`, ["Slater-Jastrow", `${name} orbitals`]],
+      [`FN-DMC (Slater-Jastrow trial state, ${o} orbitals)`, ["Fixed-node DMC", `trial state: Slater-Jastrow, ${name} orbitals`, { family: "DMC" }]]];
+  })),
   // arXiv:2601.06939 Table I: two Psiformer minima from independent random initialisations.
   "Psiformer (1,586,182 parameters), independent training 1 of 2": ["Psiformer", "1,586,182 parameters, training 1 of 2", { family: "transformer / ViT" }],
   "Psiformer (1,586,182 parameters), independent training 2 of 2": ["Psiformer", "1,586,182 parameters, training 2 of 2", { family: "transformer / ViT" }],
@@ -1438,7 +1448,7 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   "FCI", "CASCI", "CCSD(T)", "RCCSD", "RCCSD(T)", "UCCSD", "UCCSD(T)", "MkMRCCSD", "MkMRCCSD(T)", "MRCI", "MRCI+Q",
   "MRCI-F12+Q", "PC-NEVPT2", "SC-NEVPT2", "GF2", "GW", "DMET", "SEET", "LDMRG", "SBDMRG", "QFlow", "DUCC-QFlow",
   // Track 5 (2026-11-29): basis-set many-body methods and path-integral Monte Carlo carry no variational ansatz.
-  "IM-SRG(2)", "Λ-CCSD(T)", "PIMC"]);
+  "IM-SRG(2)", "Λ-CCSD(T)", "PIMC", "LSDA"]);
 // Projector algorithms by their short names.
 const PROJECTOR = { "Fixed-node DMC": "FN-DMC", "Fixed-node GFMC": "FN-GFMC", "Fixed-phase DMC": "FP-DMC", "LR-DMC": "LR-DMC" };
 // Short ansatz names; a name not listed is its own short name.
