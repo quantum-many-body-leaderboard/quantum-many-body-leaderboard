@@ -534,7 +534,7 @@ function hamiltonian(inst) {
     case "QDot2D":
       // Track 5 (RULES.md 16.2): a strictly 2D harmonic trap with the bare Coulomb interaction, no field.
       return { formula: `H = ${sum("i")} (&minus;&frac12; &nabla;<sub>i</sub><sup>2</sup> + &frac12; &omega;<sup>2</sup> r<sub>i</sub><sup>2</sup>) + ${sum("i&lt;j")} 1/|r<sub>i</sub> &minus; r<sub>j</sub>|`,
-        note: `Two-dimensional quantum dot: N<sub>&uarr;</sub> = ${p.N_up}, N<sub>&darr;</sub> = ${p.N_dn} electrons in an isotropic harmonic trap of frequency &omega; = ${p.omega}, no magnetic field, in effective atomic units (&hbar; = m* = e<sup>2</sup>/&epsilon; = 1). The energy is the lowest at these electron numbers over all angular momenta. Sources that print energies in units of &hbar;&omega;, or set the interaction strength &lambda; = 1/&radic;&omega;, are converted by the loader.` };
+        note: `Two-dimensional quantum dot: N<sub>&uarr;</sub> = ${p.N_up}, N<sub>&darr;</sub> = ${p.N_dn} electrons in an isotropic harmonic trap of frequency &omega; = ${+(+p.omega).toPrecision(6)}, no magnetic field, in effective atomic units (&hbar; = m* = e<sup>2</sup>/&epsilon; = 1). The energy is the lowest at these electron numbers over all angular momenta. Sources that print energies in units of &hbar;&omega;, or set the interaction strength &lambda; = 1/&radic;&omega;, are converted by the loader.` };
     default:
       return { formula: null,
         note: `An impurity model from VarBench (<code>${esc(inst.lattice)}</code>). VarBench defines its Hamiltonian, so it is not restated here. It has no meaningful per-site energy.` };
@@ -1188,7 +1188,7 @@ function searchIndex(inst, name) {
     add(`w=${p.w} ω=${p.w} omega=${p.w} g=${p.g} ${p.spinless ? "spinless" : "spinful"} electrons=${ne} ${ne === 1 ? "polaron" : ne === 2 ? "bipolaron" : ""}`);
     if (ne === n && !p.spinless) add("half-filling half-filled");
   }
-  if (inst.model === "QDot2D") add(`electrons=${n} ω=${p.omega} omega=${p.omega} w=${p.omega} ${p.N_up === p.N_dn ? "unpolarized closed-shell" : p.N_dn === 0 ? "polarized" : ""}`);
+  if (inst.model === "QDot2D") add(`electrons=${n} ω=${+(+p.omega).toPrecision(6)} omega=${+(+p.omega).toPrecision(6)} w=${+(+p.omega).toPrecision(6)} ${p.N_up === p.N_dn ? "unpolarized closed-shell" : p.N_dn === 0 ? "polarized" : ""}`);
   if (inst.model === "BoseHubbard") {
     add(`bosons=${p.N_b} n=${+(p.N_b / n).toPrecision(6)} u/j=${p.U}`);
     if (p.N_b === n) add("unit-filling unit-density");
@@ -1585,7 +1585,7 @@ function instancePage(inst) {
       : hol && k === "N"
       ? `<div><dt>particles</dt><dd class="num">${esc(v)}</dd></div>`
       : hol && k in HOL_DT
-      ? `<div><dt class="sym">${HOL_DT[k]}</dt><dd class="num">${esc(v)}</dd></div>`
+      ? `<div><dt class="sym">${HOL_DT[k]}</dt><dd class="num">${esc(inst.model === "QDot2D" && k === "omega" ? +(+v).toPrecision(6) : v)}</dd></div>`
       : k === "geometry" && Array.isArray(v)
       ? `<div class="long"><dt>${esc(k)}</dt><dd>${nuclei(v)}</dd></div>`
       : typeof v === "string" && v.length > 40

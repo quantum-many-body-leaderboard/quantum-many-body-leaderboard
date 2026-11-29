@@ -169,7 +169,7 @@ export function instanceLabel(inst) {
   const p = inst.params ?? {};
   // Track 5 (RULES.md 16.1): the electron numbers and the trap frequency.
   if (inst.model === "QDot2D")
-    return [`${inst.n_sites} electron${inst.n_sites === 1 ? "" : "s"}`, p.N_dn === 0 || p.N_up === 0 ? "polarized" : p.N_up === p.N_dn ? "unpolarized" : `N↑ = ${p.N_up}, N↓ = ${p.N_dn}`, `ω = ${p.omega}`].join(", ");
+    return [`${inst.n_sites} electron${inst.n_sites === 1 ? "" : "s"}`, p.N_dn === 0 || p.N_up === 0 ? "polarized" : p.N_up === p.N_dn ? "unpolarized" : `N↑ = ${p.N_up}, N↓ = ${p.N_dn}`, `ω = ${+(+p.omega).toPrecision(6)}`].join(", ");
   if (/^HEG/.test(inst.model))
     return [geometry(inst), `rs = ${p.rs}`, p.N_dn === 0 || p.N_up === 0 ? "polarized" : p.N_up === p.N_dn ? "unpolarized" : `N↑ = ${p.N_up}, N↓ = ${p.N_dn}`,
       ...(p.twist && p.twist !== "Gamma" ? [`twist ${p.twist}`] : [])].join(", ");

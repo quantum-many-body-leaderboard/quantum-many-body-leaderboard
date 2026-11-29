@@ -258,7 +258,7 @@ ${choosing.length || fixed.length ? `<div class="pk-filters">${choosing.map(chip
       const y = (lanes[0].b + lanes[1].t) / 2;
       for (const x of [mg.l, W - mg.r]) s += `<path class="pk-brk" d="M${x - 6} ${(y + 1).toFixed(1)}l12 -6M${x - 6} ${(y + 6).toFixed(1)}l12 -6"/>`;
     }
-    if (byR || !state.data.xLabel) for (const v of xticks) s += `<text class="pk-tk" x="${X(v).toFixed(1)}" y="${H - mg.b + 18}" text-anchor="middle">${v}</text>`;
+    if (byR || !state.data.xLabel) for (const v of xticks) s += `<text class="pk-tk" x="${X(v).toFixed(1)}" y="${H - mg.b + 18}" text-anchor="middle">${logX ? +v.toPrecision(3) : v}</text>`;
     s += `<text class="pk-axl" x="${(W + mg.l) / 2}" y="${H - 8}" text-anchor="middle">${byR ? esc(state.data.xName || "bond length R (bohr)") : esc(state.data.xLabel || state.data.nName || "sites N")}</text>`;
     // flagged outlines last, over what they coincide with; exact dots over the bounds
     pts.sort((a, b) => b.solved - a.solved || a.flagged - b.flagged || a.filled - b.filled || (a.kind === 3) - (b.kind === 3));

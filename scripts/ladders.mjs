@@ -96,7 +96,7 @@ export function pickerFacets(instances) {
       const p = i.params, spin = p.N_up === p.N_dn ? "unpolarized" : p.N_dn === 0 || p.N_up === 0 ? "polarized" : `N↑ − N↓ = ${p.N_up - p.N_dn}`;
       return [
         { inst: i, tab: "against ω", x: p.omega, dims: [["electrons", `${i.n_sites}, ${spin}`, i.n_sites + (p.N_up === p.N_dn ? 0 : 0.5)]] },
-        { inst: i, tab: "against N", dims: [["ω", String(p.omega), p.omega], ["spin", spin, Math.abs(p.N_up - p.N_dn)]] },
+        { inst: i, tab: "against N", dims: [["ω", String(+(+p.omega).toPrecision(6)), p.omega], ["spin", spin, Math.abs(p.N_up - p.N_dn)]] },
       ];
     }
     // Atoms and molecules (RULES.md 13.5): one column of dots per species, geometry, sector, basis and

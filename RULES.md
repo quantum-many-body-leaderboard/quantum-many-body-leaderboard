@@ -1213,8 +1213,10 @@ An instance is fixed by the electron numbers N_up and N_dn and the trap frequenc
   yet (§1).
 - The instance's energy is the lowest at its N_up and N_dn, over all angular momenta L. A source that
   fixes L gives a row only where that L holds the ground state (§6).
-- Id: `QDot2D/harmonic_<N>_O_<N_up>_<N_dn>_w<ω>`, ω in effective Hartree without trailing zeros,
-  for example `QDot2D/harmonic_6_O_3_3_w0.28`.
+- Id: `QDot2D/harmonic_<N>_O_<N_up>_<N_dn>_w<ω>`, ω in effective Hartree to 6 significant digits
+  without trailing zeros, for example `QDot2D/harmonic_6_O_3_3_w0.28`; an ω without a finite decimal
+  (1/6, 1/λ² at λ = 3) is rounded in the id and stored exactly in `params.omega`:
+  `QDot2D/harmonic_2_O_1_1_w0.166667` (2026-11-29). A spin-polarized dot has N_up = N, N_dn = 0.
 
 ### 16.2 Hamiltonian, units and storage
 

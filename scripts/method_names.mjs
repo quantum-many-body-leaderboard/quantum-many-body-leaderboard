@@ -1284,6 +1284,15 @@ Object.assign(NAMES, {
   // arXiv:2411.02257 Tables II and III.
   "NN-VMC (FermiNet-type, KFAC)": ["FermiNet", "KFAC optimisation", { family: "other NQS" }],
   "Slater determinant of harmonic-oscillator orbitals (variational frequency)": ["Slater determinant", "harmonic-oscillator orbitals, frequency optimised"],
+  // arXiv:2603.02346 Tables I and II, Fig. S2: Fermi Sets, one system at a time or one network conditioned on N and λ.
+  "Fermi Sets (single task)": ["Fermi Sets", "single-system optimisation", { family: "other NQS" }],
+  "Fermi Sets (LEM foundation model, trained on λ ∈ {0, 1, 2, 5, 8, 10} and N ∈ {6, 8, 10})": ["Fermi Sets", "Large Electron Model: one network for all N and λ, trained on λ ∈ {0, 1, 2, 5, 8, 10}, N ∈ {6, 8, 10}", { family: "other NQS" }],
+  "NN Slater-Jastrow backflow (single system)": ["NN Slater-Jastrow backflow", "", { family: "backflow / Pfaffian" }],
+  "NN Slater-Jastrow (single system)": ["NN Slater-Jastrow", "", { family: "other NQS" }],
+  "Hartree-Fock (single system)": ["Hartree-Fock", ""],
+  // arXiv:2601.06939 Table I: two Psiformer minima from independent random initialisations.
+  "Psiformer (1,586,182 parameters), independent training 1 of 2": ["Psiformer", "1,586,182 parameters, training 1 of 2", { family: "transformer / ViT" }],
+  "Psiformer (1,586,182 parameters), independent training 2 of 2": ["Psiformer", "1,586,182 parameters, training 2 of 2", { family: "transformer / ViT" }],
 });
 
 export const PATTERNS = [

@@ -422,7 +422,8 @@ if (fs.existsSync(path.join("data", "QDot2D"))) for (const f of fs.readdirSync(p
   if (!k) { issues.push(`QDID ${id}: id does not parse (RULES.md 16.1)`); continue; }
   const [, n, up, dn, w] = k;
   if (inst.lattice !== "harmonic" || inst.n_sites !== +n || inst.boundary !== "O" || +up + +dn !== +n) issues.push(`QDID ${id}: lattice, n_sites, boundary ${inst.lattice} ${inst.n_sites} ${inst.boundary}`);
-  if (p.N_up !== +up || p.N_dn !== +dn || Math.abs(p.omega - +w) > 5e-7 * Math.max(1, p.omega)) issues.push(`QDID ${id}: params ${JSON.stringify(p)}`);
+  // ω in the id: 6 significant digits, trailing zeros dropped (RULES.md 16.1, 2026-11-29).
+  if (p.N_up !== +up || p.N_dn !== +dn || w !== String(+(+p.omega).toPrecision(6))) issues.push(`QDID ${id}: params ${JSON.stringify(p)}`);
   const closed = p.N_up === 1 && p.N_dn === 1 ? QDOT_CLOSED.find(([om]) => Math.abs(p.omega - om) < 1e-12)?.[1] : null;
   for (const r of inst.rows) if (closed != null && r.bound_type === "exact" && Math.abs(r.energy - closed) > Math.max(r.sigma ?? 0, 5e-6 * closed))
     issues.push(`QDOT2 ${id}: exact row ${r.energy} is not the closed-form ${closed} ("${r.method}")`);
