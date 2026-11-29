@@ -1175,4 +1175,31 @@ export const REMOVALS = [
     "ruled": "2026-11-28 (qmbl-verify 2026-11-28 of the 2026-11-26 citation-screen rows)",
     "reason": "Added a second time by the 2026-11-26 pass with a spurious factor 4 (spin-model convention applied to an electron-gas row); the row read from the same paper on 2026-10-16 is carried."
   },
+  {
+    "match": {
+      "instance": "Heisenberg/pyrochlore-4x4x4_256_P",
+      "method": "generalized RVB ansatz, unrestricted optimisation, finite-depth BFGS, L=4",
+      "energy": -497.152
+    },
+    "ruled": "2026-11-29 (qmbl-verify 2026-11-28 of the 2026-11-26 citation-screen rows)",
+    "reason": "The same result as the carried row of arXiv:2509.13746 (authors' measurement -497.238062785): this row stores the printed rounding, -0.4855 J/site x 1024."
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "fermionic RVB (Gutzwiller-projected) variational state, SR optimisation",
+      "energy": -740.600064
+    },
+    "ruled": "2026-11-29 (qmbl-verify 2026-11-28 of the 2026-11-26 citation-screen rows)",
+    "reason": "Not an own calculation of arXiv:2309.04363: the value is 432 x the U(1) Dirac energy -0.4286 per site that the paper quotes from Refs. [13,17], with no method, sample count or boundary condition given for it. The 432-site row of Ref. [13] (cond-mat/0611414) is carried."
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "PWO, complex patch-autoregressive transformer (2x2 patches, depth 8, width 96), zero-magnetization sampling, no symmetries",
+      "energy": -195.6
+    },
+    "ruled": "2026-11-29 (qmbl-verify 2026-11-28 of the 2026-11-26 citation-screen rows)",
+    "reason": "A point on a running training curve, not a final estimate: 'reaches -195.6 after 24 hours, and keeps decreasing' (arXiv:2607.02292v1, App. D.6); no evaluation sample count, error bar or variance is given."
+  },
 ];

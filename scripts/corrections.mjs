@@ -42735,22 +42735,6 @@ export const CORRECTIONS = [
   },
   {
     "match": {
-      "instance": "J1J2/square_100_P_0.5",
-      "method": "PWO, complex patch-autoregressive transformer (2x2 patches, depth 8, width 96), zero-magnetization sampling, no symmetries",
-      "energy": -195.6
-    },
-    "field": "peer_reviewed",
-    "to": false,
-    "reported_as": "arXiv:2607.02292v1, no journal_ref",
-    "location": "arXiv API (export.arxiv.org) and OpenAlex search, 2026-11-28",
-    "version_read": "arXiv:2607.02292v1",
-    "conversion": null,
-    "checked_on": "2026-11-28",
-    "reason": "arXiv preprint only; the reference string itself says arXiv.",
-    "source_entry": "RP5-heisenberg-j1j2-tfising-hubbard-heg3d#53 (qmbl-verify 2026-11-28)"
-  },
-  {
-    "match": {
       "instance": "J1J2/square_36_P_0.1",
       "method": "ED",
       "energy": -91.88568
