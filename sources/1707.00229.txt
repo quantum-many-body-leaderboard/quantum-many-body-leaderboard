@@ -1,0 +1,1909 @@
+Addition and removal energies of circular quantum dots
+
+        Fei Yuan,1, a)  Samuel J. Novario,1  Nathan M. Parzuchowski,1, 2  Sarah Reimann,3  S. K.
+        Bogner,1 and Morten Hjorth-Jensen1, 4
+
+        1)National  Superconducting  Cyclotron  Laboratory  and  Department  of  Physics
+
+        and  Astronomy,  Michigan  State  University,  East  Lansing,  MI  48824,
+        USA
+
+        2)The Ohio State University, Columbus, OH 43210, USA
+
+        3)Department of Chemistry,  Hylleraas Centre for Quantum Molecular Sciences,
+
+        University of Oslo, N-0316 Oslo, Norway
+
+        4)Department  of  Physics,  University  of  Oslo,  N-0316  Oslo,
+
+        Norway
+
+        We present and compare several many-body methods as applied to two-dimensional
+        quantum dots with circular symmetry.  We calculate the approximate ground state
+        energy using a harmonic oscillator basis optimized by Hartree–Fock (HF) theory and
+        further improve the ground state energy using two post-HF methods: in-medium sim-
+        ilarity renormalization group (IM-SRG) and coupled cluster with singles and doubles
+        (CCSD).  With  the  application  of  quasidegenerate  perturbation  theory  (QDPT)  or
+        the equations-of-motion (EOM) method to the results of the previous two methods,
+        we obtain addition and removal energies as well. Our results are benchmarked against
+        full conﬁguration interaction (FCI) and diﬀusion Monte Carlo (DMC) where avail-
+        able.  We examine the rate of convergence and perform extrapolations to the inﬁnite
+        basis limit using a power-law model.
+
+        PACS numbers:  02.70.Ss, 31.15.A-, 31.15.bw, 71.15.-m, 73.21.La
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+a)Electronic mail:  yuan@nscl.msu.edu; https://people.nscl.msu.edu/˜yuan
+
+
+                                                     1
+I.    INTRODUCTION
+
+
+   The behavior of strongly conﬁned electrons is a major problem for many-body theory.
+The prototypical system is that of quantum dots, also known as “artiﬁcial atoms”, in which
+electrons are conﬁned within artiﬁcially constructed semiconducting heterostructures.  Such
+nanoscale systems are highly relevant as both theoretical models and experimental obser-
+vations can readily probe quantum phenomena such as tunneling, entanglement, magneti-
+zation, and symmetry breaking1–3.  Moreover, unlike many physical systems, quantum dots
+enjoy the beneﬁt of being highly tunable through changes in the external ﬁeld or the struc-
+ture of the conﬁning material.  This allows experiments to quantify the impact of quantum
+eﬀects at diﬀerent levels of correlation.
+   The ground states of quantum dots exhibit shell structures and magic numbers similar to
+those of atoms and nuclei4. Thus, they provide a rare opportunity to study electronic systems
+without the inﬂuence of atomic nuclei.  They also provide a testbed for the development of
+many-body  methods  for  other  systems  with  similar  geometry,  such  as  nuclei  or  neutron
+drops5.
+   Beyond their theoretical relevance, there are numerous potential applications of quantum
+dots.  The electrical and optical properties of quantum dots are particularly useful for solar
+cells6,7  and laser technology8,9.  They have potential medical applications in diagnosis and
+treatment10.  And of course,  quantum dots are also promising candidates for the physical
+realization of quantum computing11.
+   In  general,  quantum  dot  systems  are  not  analytically  solvable,  with  the  exception  of
+two-electron systems or systems with speciﬁc strengths of the external ﬁeld12,13.  Hence, in
+practical applications one can only hope for a numerical solution through some many-body
+method  or a combination thereof.
+   One of the most accurate techniques for solving many-body systems is that of exact diag-
+onalization, also known as the full conﬁguration interaction method.  Unlike most methods,
+it is assured to converge to the exact answer as the size of the ﬁnite basis is increased to
+inﬁnity (the so-called inﬁnite-basis limit).  Despite this signiﬁcant advantage, it is often not
+possible to perform exact diagonalization due to its factorially increasing cost with respect to
+the basis size and the number of particles.  This led to the development of more cost-eﬀective
+methods that trade varying amounts of accuracy for varying amounts of speed.
+
+                                                      2
+   In this paper, we analyze the application of several methods to the quantum dot systems,
+including the Hartree–Fock (HF) method14,15, Møller–Plesset (MP) perturbation theory16,
+the in-medium similarity renormalization group (IM-SRG) method17, coupled cluster (CC)
+theory18–20,  quasidegenerate  perturbation  theory  (QDPT)21,22,  and  equations-of-motion
+(EOM)  methods23–25.   We  compare  them  against  variational  and  diﬀusion  Monte  Carlo
+(VMC and DMC)20,26–28 and full conﬁguration interaction (FCI) theory29–33 results, where
+available, from existing literature.
+   Of these methods, IM-SRG is a recently developed technique that has shown signiﬁcant
+promises.   Similarity  renormalization  group  (SRG)  methods34,35  are  a  family  of  methods
+that transform the Hamiltonian into a band- or block-diagonal form through a continuous
+sequence  of  unitary  transformations.   The  goal  of  such  a  transformation  is  to  reduce  the
+coupling between a subspace of interest – such as the ground state or a set of low-lying states
+– and the remaining Hilbert space.  It has successfully been applied to systems with various
+underlying  potentials  to  calculate  their  binding  energy  and  other  observables,  especially
+in nuclear theory36–38.  The in-medium  SRG (IM-SRG) method adapts the SRG approach
+to evolve Hamiltonians in a truncated Fock space that is centered around an approximate
+reference state rather than the physical vacuum, which substantially reduces the importance
+of the computationally costly higher-body operators.
+   This  article  is  organized  as  follows:  Section  II  introduces  ﬁrst  (II A)  the  Hamiltonian
+and basis we use to model circular quantum dots, and gives afterwards an overview of the
+ab initio many-body methods used in this paper:  HF, IM-SRG, CCSD, QDPT, EOM. Our
+results are presented in Section III. We analyze and compare the diﬀerences between the
+various methods and also between diﬀerent quantum dot systems.  We examine the utility
+of extrapolation techniques in improving the precision of our results.  Section IV concludes
+our work and gives perspectives for future work.
+
+
+
+II.    FORMALISM
+
+
+A.    The model Hamiltonian
+
+
+   We  shall  model  the  circular  quantum  dot  system  as  a  collection  of N  nonrelativistic
+electrons of mass m in two-dimensional space, trapped by an external harmonic-oscillator
+
+                                                      3
+potential of the formmω2r2/2, whereω is its angular frequency andr is the radial distance
+from  the  center.   The  electrons  interact  with  each  other  through  the  standard  Coulomb
+interaction e2/(4πϵR), where e is the electron charge, ϵ is the permittivity of the medium,
+and R is the distance between the two interacting electrons.
+   For  simplicity,  we  will  use  atomic  units,  choosen  such  that ℏ≡ m≡ e≡  4πϵ≡  1,
+reducing the parameters of the system from (N,m,ω,e,ϵ) to just (N,ω).  Hence, all energies
+and frequencies are presented in hartrees and hartrees per ℏ respectively.
+   In these units, the many-body problem is described by the Hamiltonian
+
+                                                     N∑                           N∑  α−1∑     1
+              ˆH≡  ˆH1 +  ˆH2                  ˆH1≡      ˆhα                  ˆH2≡         ˆrα− ˆrβ,            (1)
+
+                                                    α=1                          α=1  β=1
+
+where  ˆH1 and  ˆH2 are its one- and two-body parts respectively and, for the α-th particle,  ˆrα
+is its position operator and ˆhα is its single-particle harmonic-oscillator Hamiltonian,
+
+                                            ˆh≡−12 ˆ∇2 + 12ω2 ˆr2.
+
+
+   The noninteracting Hamiltonian  ˆH1 can be solved asN independent single-particle prob-
+lems involving ˆh with easy analytic solutions in Cartesian form.  However, to exploit circu-
+lar symmetry, we use instead the Fock–Darwin states Fnm𝓁, which favor polar coordinates
+r = (ρ,ϕ) and conserve orbital angular momentum  ˆLz≡−i ∂∂ϕ.  They are deﬁned as39
+
+                              Fnm𝓁(ρ,ϕ)≡√ωRn|m𝓁|(√ωρ)×    1√2π eim𝓁ϕ,                                  (2)
+                                               √
+                                  Rnm(ϱ)≡           2×n!
+                                                   (n +m)!e−ϱ2/2ϱmL(m)n   (ϱ2),
+
+where L(α)n   denotes the generalized Laguerre polynomial40 of degree n and parameter α,
+
+                                    L(α)n  (u)≡  1n!u−αeu  dndun (e−uuα+n).
+
+The states are distinguished by two quantum numbers:  the principal quantum number n, a
+nonnegative integer related to the degree of the Laguerre polynomial, and the orbital angular
+momentum projection m𝓁, the integer eigenvalue of  ˆLz.
+   Single-particle states of spin- 12  electrons also contain a spin component,
+
+                                    ⟨ρϕm′s|nm𝓁ms⟩≡Fnm𝓁(ρ,ϕ)δmsm′s,                                        (3)
+
+
+                                                       4
+FIG. 1.  (Color online) The 42 lowest single-particle states (the ﬁrst 5 shells) in the 2D harmonic
+
+oscillator basis.  Each box represents a single-particle state arranged by m𝓁, ms, and energy, and
+the up/down arrows indicate the spin of the states.  Within each column, the principal quantum
+
+number n increases as one traverses upward.
+
+where ms =± 12  is the spin projection quantum number and δ is the Kronecker delta.
+   The energy of each single-particle state|nm𝓁ms⟩ is given by
+
+                                         εnm𝓁ms≡ (2n +|m𝓁| + 1)ω.                                              (4)
+
+They are degenerate with respect to both spin projection ms and shell index k,
+
+                                                 k≡ 2n +|m𝓁|,                                                        (5)
+
+which labels each shell from zero.  The shell structure is illustrated in Fig. 1.
+   Fermionic N-particle eigenstates of the one-body Hamiltonian  ˆH1 can be explicitly con-
+structed  as  Slater  determinants|p1...pN⟩  of  the  single-particle  states|p1⟩,...,|pN⟩  from
+Eq. (3), where|p⟩ is an abbreviation of|nm𝓁ms⟩.  The Slater determinant|p1...pN⟩ is said
+to occupy  the single-particle states|p1⟩,...,|pN⟩.
+   When the number of particles N  satisﬁesN =KF(KF + 1) for some nonnegative integer
+KF, there would be just enough particles to form a closed-shell Slater determinant, leading
+to a nondegenerate,  well-isolated ground state.  The values of N  at which this occurs are
+often termed magic numbers, and KF is the number of ﬁlled shells  (or more abstractly the
+“Fermi level”).  A single-particle state is occupied in the ground state Slater determinant if
+and only if k<KF, where k is its shell index as deﬁned in Eq. (5).
+   In  this  paper,  we  use  the  letters p,q,r,s,...  to  label  arbitrary  single-particle  states  in
+the basis.  In the discussion of many-body methods that rely a single, distinguished Slater
+
+                                                        5
+determinant Φ, known as the reference state, we use the i,j,k,l,... as placeholders for the
+occupied states of Φ, and a,b,c,d,... for the unoccupied states.  A summation such as∑p
+is understood as a summation over every single-particle basis state p.  In contrast,∑i only
+sums over occupied states and∑a over unoccupied ones.
+   It is generally more convenient to describe many-body methods within the formalism of
+second quantization; see for example Ref.41  for details.  For fermions, this involves annihi-
+lation  operators  ˆap  and  creation  operators  ˆa†p  that,  by  construction,  satisfy  the  canonical
+anticommutation relations.  The one- and two-body Hamiltonian operators  ˆH1 and  ˆH2 are
+rewritten as
+                 ˆH1 =∑                                                ∑
+                            ⟨p| ˆH1|q⟩ˆa†pˆaq,                     ˆH2 = 14⟨pq| ˆH2|rs⟩ˆa†pˆa†qˆasˆar,               (6)
+                         pq                                            pqrs
+where the quantities⟨p| ˆH1|q⟩ and⟨pq| ˆH2|rs⟩ are referred to as  matrix  elements  and fully
+characterize  the  two  operators  in  the  basis.   Speciﬁcally,⟨pq| ˆH2|rs⟩  are  antisymmetrized
+matrix elements, which should not to be confused with the (non-antisymmetric) interaction
+integral,                             ∫
+
+                        vp1p2p3p4≡       ⟨p1|r⟩⟨p2|r′⟩V (r, r′)⟨r|p3⟩⟨r′|p4⟩ dr dr′.                          (7)
+
+where for the standard Coulomb interaction we would have V (r, r′) = 1/|r− r′|.  In prac-
+tice,  antisymmetrized  matrix  elements  are  often  computed  from  interaction  integrals  by
+antisymmetrization,⟨pq| ˆH2|rs⟩ =vpqrs−vpqsr.
+   We now discuss the various techniques we use to solve the interacting many-body problem.
+The principal diﬃculty stems from the fact that,  due to the presence of interactions,  the
+exact  solution  is  in  general  not  a  single  Slater  determinant  built  from  the  single-particle
+states.  However, for closed-shell systems, if we assume the interaction alters the behavior
+of the system only mildly, we can use a Slater determinant of the noninteracting system as
+a starting point and apply various methods to improve the accuracy of the solution.  The
+single-particle states of  ˆH1 serve as the single-particle basis of the many-body methods that
+we shall describe.
+
+
+B.    Hartree–Fock method
+
+
+   One  of  the  simplest  corrections  is  that  of  the  Hartree–Fock  (HF)  method,  also  known
+as the self-consistent ﬁeld (SCF) method.  Using the variational principle, one can obtain
+
+                                                        6
+an approximate ground state of a closed-shell system by minimizing the energy expectation
+value EΦ with respect to some Slater determinant|Φ⟩ in an unknown single-particle basis.
+We  shall  denote  each  state|p′⟩  in  this  unknown  basis  by  a  primed  label p′.   We  assume
+each unknown state|p′⟩ is built from a linear combination of known basis states|p⟩ with an
+unknown unitary matrix of coeﬃcients Cpp′.
+   The goal is to ﬁnd the coeﬃcients Cpp′  that minimize the Hartree–Fock energy EΦ,
+                                  EΦ =∑                        ∑
+
+                                           i′ ⟨i′| ˆH1|i′⟩ + 12 i′j′⟨i′j′| ˆH2|i′j′⟩,                                     (8)
+
+where
+
+                                 ⟨p′| ˆH1|q′⟩ =∑      C∗pp′⟨p| ˆH1|q⟩Cqq′,                                               (9)
+                                                  pq
+                             ⟨p′q′| ˆH2|r′s′⟩ =∑      C∗pp′C∗qq′⟨pq| ˆH2|rs⟩Crr′Css′,                             (10)
+                                                 pqrs
+Using the method of Lagrange multipliers, the minimization problem reduces to a nonlinear
+equation – the self-consistent Hartree–Fock equations:
+                                             ∑    FpqCqp′ =Cpp′εp′,                                                 (11)
+
+
+                                               q
+where the Fock matrix Fpq is deﬁned as
+
+                                 Fpq≡⟨p| ˆH1|q⟩ +∑
+                                                        rsi′ C∗ri′⟨pr| ˆH2|qs⟩Csi′,                                  (12)
+and εp′  is  a  vector  of  Lagrange  multipliers.   The  Coulomb  and  exchange  terms  are  both
+contained in the second term of Eq. (12) due to the use of antisymmetrized matrix elements.
+   Besides trivial cases, the HF equation is generally solved numerically using an iterative
+algorithm that alternates between the use of Eq. (12) and Eq. (11) to successively reﬁne an
+initial guess for Cpp′  until a ﬁxed point (self-consistency) is reached.  For our calculations,
+we use the identity matrix as the initial guess.  When convergence is too slow, methods such
+as DIIS42,43, Broyden’s method44, or even ad hoc linear mixing can improve and accelerate
+convergence greatly.  For our quantum dot cases, linear mixing was more than adequate.
+   HF does not provide an exact solution to problems where multi-particle correlations are
+present even if the single-particle basis is not truncated (inﬁnite in size).  The discrepancy
+between the HF energy and the exact ground state energy is often referred to as the corre-
+lation energy.  The focus of post-HF methods such as IM-SRG or CC is to add corrections
+that recover parts of the correlation energy.
+
+                                                        7
+   To make use of the HF solution as the reference state for post-HF calculations, we trans-
+form  the  matrix  elements  via  Eqs.  (9)  and  (10).   In  eﬀect,  this  means  we  are  no  longer
+operating  within  the  harmonic  oscillator  single-particle  basis,  but  rather  a  HF-optimized
+single-particle basis.  However, we will omit the prime symbols as the post-HF methods are
+generally basis-agnostic.
+
+
+C.    The IM-SRG method
+
+1.    Similarity renormalization group in free space
+
+   The central theme of similarity renormalization group (SRG) methods is the application
+of a continuous sequence of unitary transformations on the Hamiltonian to evolve it into a
+band- or block-diagonal form.  This allows the decoupling of a small, designated model space
+from its larger complementary space.  The problem can thus be truncated to the small model
+space while preserving a large amount of information about the system.  See for examples
+Refs.17,45,46 for derivations and calculational details.
+   The sequence of transformations is parameterized by a continuous variable s known as
+the ﬂow parameter.  Without loss of generality, we can deﬁne s = 0 to be the beginning of
+this sequence, thus  ˆH(0) is simply the original Hamiltonian.  At any value ofs, the evolving
+Hamiltonian  ˆH(s) is related to the original Hamiltonian by
+
+                                           ˆH(s)≡  ˆU(s) ˆH(0) ˆU†(s),
+
+
+whereU(s) is a unitary operator that describes the product of all such transformations since
+s = 0.  Taking the derivative with respect to s, we obtain:
+
+                            d
+                           ds ˆH(s) = d ˆU(s)ds    ˆH(0) ˆU†(s) + ˆU(s) ˆH(0)d ˆU†(s)ds  .
+
+If we deﬁne an operator ˆη(s) as
+
+
+                                             ˆη(s)≡ d ˆU(s)ds    ˆU†(s),                                                  (13)
+
+we ﬁnd that it is antihermitian as a result of the unitarity of  ˆU(s):
+                                                          ( ˆU(s) ˆU†(s))
+                                   ˆη(s) + ˆη†(s) =   dds                  = 0,
+
+
+                                                        8
+From this property we can derive a diﬀerential equation known as the SRG ﬂow equation:
+
+                                             d ˆH(s)
+                                               ds    = [ˆη(s),  ˆH(s)].                                                (14)
+
+This  equation  allows  ˆH(s)  to  be  evaluated  without  explicitly  constructing  the  full  trans-
+formation  ˆU(s).   The  focus  is  instead  shifted  to  the  operator  ˆη(s),  the  generator  of  the
+transformation.  When ˆη(s) is multiplicatively  integrated (product integral), the full unitary
+transformation  ˆU(s) is recovered:
+
+                                                             n∏
+                                           ˆU(s′) =  lim        eˆη(si)∆s,                                              (15)
+                                                     ∆s→0   i=1
+
+where si≡ i∆s, n≡⌊s′/∆s⌋, and⌊x⌋ denotes the ﬂoor  of x.  This is the formal solution
+to the linear diﬀerential equation Eq. (13).  The product integral in Eq. (15) may also be
+reinterpreted as s-ordering47 in analogy to time-ordering from quantum ﬁeld theory.
+   The power of SRG methods lies in the ﬂexibility of the generator ˆη, which is usually chosen
+in ans-dependent manner.  In particular, it is often dependent on the evolving Hamiltonian
+ˆH(s).   The  operator  ˆη  determines  which  parts  of  the  Hamiltonian  matrix  would  become
+
+suppressed  by  the  evolution,  which  are  usually  considered  “oﬀ-diagonal”  in  an  abstract
+sense.  The “oﬀ-diagonal” parts could be elements far away from the matrix diagonal,  in
+which  case  the  evolution  drives  the  matrix  towards  a  band-diagonal  form.   Or,  the  “oﬀ-
+diagonal” parts could be elements that couple the ground state from the excited state, in
+which case the evolution drives the matrix towards a block-diagonal form that isolates the
+ground state.  Or, the “oﬀ-diagonal” could be literally the elements that do not lie on the
+diagonal, in which case the evolution would simply diagonalize the Hamiltonian.  Through
+diﬀerent choices of ˆη, the SRG evolution can be controlled and adapted to the features of a
+particular problem.
+
+
+2.    Evolving the ﬂow equation in medium
+
+   The  SRG  ﬂow  equation  Eq.  (14)  can  be  solved  in  the  second  quantization  formalism
+described in Section II A, where creation and annihilation operators are deﬁned with respect
+to  the  physical  vacuum  state.   However,  since  the  basis  of  a  many-body  problem  grows
+factorially with the number of particles and the size of the model space, the applicability
+of the naive (free-space) SRG method is restricted to comparatively small systems.  A more
+
+                                                        9
+practical  approach  is  to  perform  the  evolution  in  medium,  i.e.  using  a  many-body  Slater
+determinant as a reference45.  This gives rise to the IM-SRG method17,46,48.
+   The Hamiltonian representation in Eq. (6) is said to be normal-ordered 41 with respect to
+the (true) vacuum, meaning that for anyk-body operator, its matrix elements vanish unless
+the  bra  and  ket  states  have  at  least k  particles.   It  is  also  possible  to  normal  order  with
+respect to a diﬀerent state, in which case matrix elements ofk-body operators vanish unless
+the bra and ket states have at leastk quasiparticles, as deﬁned with respect to the reference
+state.  In single-reference IM-SRG, we assume the reference state to be an N-particle Slater
+determinant|Φ⟩≡|i1i2...iN⟩.  We may then rewrite the Hamiltonian  ˆH in a representation
+normal-ordered with respect to the reference state (“Fermi vacuum”)|Φ⟩:
+                            ˆH =H∅ +∑                           ∑
+                                              Hpq:ˆa†pˆaq: + 14      Hpqrs:ˆa†pˆa†qˆasˆar:,                           (16)
+                                          pq                    pqrs
+where
+                                    H∅≡∑⟨i| ˆH1|i⟩ + 1          ∑⟨ij| ˆH2|ij⟩,
+
+                                              i               2   ij
+
+                                    Hpq≡⟨p| ˆH1|q⟩ +∑⟨pi| ˆH2|qi⟩,
+                                                            i
+                                  Hpqrs≡⟨pq| ˆH2|rs⟩.
+
+The  colons  in  :ˆa†pˆaq:  and  :ˆa†pˆa†qˆasˆar:  denote  strings  of  creation  and  annihilation  operators
+normal-ordered with respect to|Φ⟩.
+   If  Φ  is  a  state  optimized  by  the  HF  method,  then H∅  is  simply  the  HF  energy EΦ
+in  Eq.  (8)  and Hpq  is  the  Fock  matrix Fpq  in  Eq.  (12).   The  operator   ˆH  in  Eq.  (16)  is
+completely equivalent to  ˆH in Eq. (6).  The only diﬀerence is that the meaning of a “k-body”
+operator has been redeﬁned with respect to|Φ⟩ rather than the vacuum state|⟩,  causing
+matrix elements to be reshuﬄed among the the k-body components.  This makes a critical
+diﬀerence when operator expressions are truncated, i.e. higher-body operators discarded from
+the computation for eﬃciency reasons.  By normal-ordering with respect to an approximate
+state|Φ⟩,  we  reshuﬄe  higher-body  contributions  into  the  lower-body  terms,  signiﬁcantly
+reducing the importance of the higher-body operators.
+   Higher-body operators arise from integrating the ﬂow equations of Eq. (14), which is one
+of the major challenges of the SRG method.  With each evaluation of the commutator, the
+Hamiltonian gains terms of higher order, and these induced contributions will in subsequent
+
+                                                       10
+integration steps feed back into terms of lower order.  Thus, the higher-body contributions
+are  not  irrelevant  to  the  ﬁnal  solution  even  if  only  the  ground  state  energy  (zero-body
+component) is of interest.
+   Computationally,  higher-body terms rapidly become unfeasible to handle:  the amount
+of memory required to store a k-body operator grows exponentially with k.  Moreover, the
+ﬂow  equations  are  capable  of  generating  an  inﬁnite  number  of  higher-body  terms  as  the
+Hamiltonian  evolves.   Thus,  to  make  the  method  tractable,  the  IM-SRG  ﬂow  equations
+must be closed by truncating the equations to a ﬁnite order.
+   In this paper, we truncate both  ˆH  and  ˆη at the two-body level, leading to an approach
+known as IM-SRG(2).  This normal-ordered two-body approximation appears to be suﬃcient
+in  many  cases  and  has  yielded  excellent  results  for  several  nuclei17,49,50.   The  IM-SRG(2)
+ground state energy is third-order exact, with the most prominent error terms corresponding
+to  fourth  order  energy  diagrams  with  intermediate  triples,  and  asymmetric  intermediate
+quadruples.  For a wide variety of systems across nuclear physics and quantum chemistry,
+reincorporation of the triples adds attraction to the system, while that of the asymmetric
+quadruples adds repulsion.  Because of this cancellation of errors, the IM-SRG(2) tends to
+track with higher-order methods such as CCSD(T).
+   Despite the fortuitous result, the cancellation is nonetheless accidental. A more controlled
+restoration of the missing error terms can be performed perturbatively.  In Ref.51, the diﬀer-
+ence between IM-SRG(2) and perturbative approximations to IM-SRG(3) was investigated
+in nuclei, the homogeneous electron gas, and several molecules.  In nuclei, diﬀerences in bind-
+ing energies were typically on the order of hundreds of keV, whereas the binding energies
+themselves are on the order of 8 MeV per nucleon.  This is within the tolerances prescribed
+by  the  accuracy  of  contemporary  inter-nucleon  interactions.   For  electronic  systems,  the
+diﬀerences were typically less than a few millihartrees.
+   Note that the loss of three- and higher-body terms (operator truncation) is only one out
+of  the  two  sources  of  error  in  this  method.   The  other  source  of  error  is  due  to  the  basis
+truncation, a concern for any approach that relies on a ﬁnite single-particle basis, including
+HF, IM-SRG, CC, and many others. This second source of error can be reduced by increasing
+the size of the basis at the expense of greater computational eﬀort, albeit the cost increases
+much less rapidly in this direction.  The CPU cost of IM-SRG methods is polynomial with
+respect toNb, the number of states in the single-particle basis.  For IM-SRG(2) in particular,
+
+                                                      11
+                  the CPU cost scales roughly asO(N 6b).
+                     With the operator truncation, the generator ˆη can be written as a generic 2-body operator:
+                                                                              ∑
+                                                   ˆη =∑     ηpq:ˆa†pˆaq: + 14     ηpqrs:ˆa†pˆa†qˆasˆar:,
+                                                         pq                   pqrs
+
+                  where ηpq and ηpqrs respectively are its one- and two-body matrix elements normal ordered
+                  with respect to Φ, subject to the antihermittivity constraint.
+                     By expanding the commutator in Eq. (14) and discarding the three-body term, we obtain
+                  the matrix-element form of the IM-SRG(2) ﬂow equation:
+
+                                                                   dH
+                                                                   ds  =C(η,H),                                                     (17)
+
+                  where
+
+                                                         C(A,B)≡ 2
+                                                                         ABD(A,B),                                                  (18)
+                                                                         (f(x,y)−f(y,x)),                                       (19)
+
+                                                       xy f(x,y)≡ 12
+
+
+                                                                    ∑
+                                D∅(A,B)≡∑            AiaBai + 14         AijabBabij,                                                      (20)
+                                                  ia                ijab
+                                Dpq(A,B)≡∑           AprBrq− 1      ∑    AijaqBapij + 1     ∑    AipabBabiq
+
+                                                  r               2  ija                  2  iab
+
+                                               +∑      (AiaBapiq +AipaqBai),                                                         (21)
+                                                    ia
+                              Dpqrs(A,B)≡ 4               ∑    AiparBaqis + 1     ∑    AijrsBpqij + 1    ∑    ApqabBabrs
+
+                                                   pq  rs   ia                  2  ij                  2  ab
+                                                         (                                  )
+                                               + 2∑                                           .                                          (22)
+                                                      t     pq AqtBptrs +     rs ApqrtBts
+
+                     The equations can be derived directly from the anticommutation relations of the creation
+                  and annihilation operators, but it is more convenient to use Wick’s theorem53 or, even more
+                  eﬃciently,  diagrammatic techniques41  to arrive at the results.  In particular,  Fig. 2 shows
+                  the diagrammatic form of Eq. (20), Eq. (21), and Eq. (22).
+                     The commutator in the ﬂow equations Eq. (14) ensures that the evolved state  ˆU(s)|Φ⟩
+                  consists of linked diagrams only41.  This indicates that IM-SRG is a size-extensive54 method
+                  by construction, even if the operators are truncated.
+
+                                                                         12
+AAAAAA
+FIG. 2.  (Color online) Diagrammatic representation of D(◦,•) of Eq. (20), Eq. (21), and Eq. (22),
+
+where open circles represent A and ﬁlled circles represent B.  The two-body vertices are implic-
+
+itly antisymmetric (i.e.  Hugenholtz  diagrams52,  as described in41§4.4.3).  Internal directed lines
+(bound/dummy indices) that point upward denote summations over unoccupied states,  whereas
+
+lines  that  point  downward  denote  summations  over  occupied  states.   External  undirected  lines
+
+denote unconstrained free indices.  In IM-SRG(2), the three-body diagrams are not included.
+
+
+   An  accurate  and  robust  ODE  solver  is  required  to  solve  Eq.  (14).   In  particular,  the
+solver  must  be  capable  of  handling  the  stiﬀness  that  often  arises  in  such  problems.   For
+our numerical experiments, we used a high-order ODE solver algorithm by L. F. Shampine
+and M. K. Gordon55, which is a multistep method based on the implicit Adams predictor-
+corrector formulas.  Its source code is freely available56.
+   With an appropriate choice of the generator  ˆη, the evolved state  ˆU(s)|Φ⟩ will gradually
+approach a more “diagonal” form.  If the “diagonal” form decouples the ground state from
+the excited states, then  ˆU(∞)|Φ⟩ would yield the exact ground state solution of the problem
+if  no  operator  or  basis  truncations  are  made.   In  particular, H∅(∞)  would  be  the  exact
+ground state energy.
+   The original choice of generator suggested by Wegner57 reads
+
+
+                                       ˆηWg = [ ˆHd,  ˆH−  ˆHd] = [ ˆHd,  ˆH],
+
+
+                                                        13
+where  ˆHd  denotes the “diagonal” part of the Hamiltonian and  ˆH−  ˆHd  denotes the “oﬀ-
+diagonal” part.  This is in the abstract sense described at the end of Section II C 1.
+
+   Since  ˆηWg  is a commutator between two Hermitian operators, it is antihermitian as re-
+quired for a generator.  Additionally, it can be shown that the commutator has the property
+of suppressing oﬀ-diagonal matrix elements as the state evolves via the ﬂow equation45, as
+we would like.  Matrix elements “far” from the diagonal – i.e. where the Hamiltonian couples
+states with large energy diﬀerences – are suppressed much faster than those “close” to the
+diagonal.
+
+   There  exist  several  other  generators  in  literature.   One  choice,  proposed  by  White58,
+makes numerical approaches much more eﬃcient.  The problem with the Wegner generator
+is the widely varying decaying speeds of the Hamiltonian matrix elements.  Terms with large
+energy  separations  from  the  ground  state  are  suppressed  initially,  followed  by  those  with
+smaller energy separations.  This leads to stiﬀness in the ﬂow equation, which in turn causes
+numerical diﬃculties when solving the set of coupled diﬀerential equations.
+
+   The  White  generator  takes  an  alternative  approach,  which  is  well  suited  for  problems
+where one is mainly interested in the ground state of a system.  Firstly, instead of driving all
+oﬀ-diagonal elements of the Hamiltonian to zero, the generator focuses exclusively on those
+that are coupled to the reference state Φ so as to decouple the reference state from the re-
+maining Hamiltonian.  This reduces the amount of change done to the Hamiltonian, reducing
+the accuracy lost from the operator truncation.  Secondly, the rate of decay in Hamiltonian
+matrix elements are approximately normalized by dividing the generator matrix elements
+by an appropriate factor.  This ensures that the aﬀected elements decay at approximately
+the same rate, reducing the stiﬀness of the ﬂow equations.
+
+   The White generator is explicitly constructed in the following way49,58.  Let
+
+
+                                                ˆηWh≡ ˆη′− ˆη′†,
+
+
+where
+
+
+                            η′ai≡ Hai˜∆ai,               η′abij≡ Habij˜∆abij,
+
+
+                                                      14
+and the Epstein–Nesbet energy denominators  ˜∆41 are deﬁned as
+
+
+                                           ˜∆ai≡ ∆ai−Haiai,
+                                         ˜∆abij≡ ∆abij +wabij,
+
+                                                    k∑
+                                ∆p1...pkq1...qk≡       (Hpipi−Hqiqi),                                             (23)
+                                                   i=1
+                                         wabij≡Habab−Haiai−Hbibi
+
+                                                     +Hijij−Hajaj−Hbjbj.
+
+
+It  is  also  possible17  to  use  ∆  (also  deﬁned  above),  the  same  energy  denominators  from
+Møller–Plesset perturbation theory, which leads to a slightly diﬀerent variant of the White
+generator.  For our calculations, we use exclusively Epstein–Nesbet denominators.
+
+   Compared  to  the  Wegner  generator,  where  the  derivatives  of  the  ﬁnal  ﬂow  equations
+contain cubes of the Hamiltonian matrix elements (i.e. each term contains a product of 3
+one-body and/or two-body matrix elements), the elements in White generators contribute
+only linearly.  This reduces the stiﬀness in the diﬀerential equation, providing a net increase
+in computational eﬃciency as stiﬀ ODE solvers tend to be slower and consume more memory.
+
+   Lastly,  we  note  that  from  the  above  discussion  it  is  clear  that  the  IM-SRG  is  closely
+related  to  several  other  well-known  methods  of  quantum  chemistry  such  as  coupled  clus-
+ter theory41, canonical transformation theory58,59, the irreducible (or anti-Hermitian) con-
+tracted Schr¨odinger equation approach60,61, and the driven similarity renormalization group
+method62.  We refer the reader to Ref.63 for a discussion of similarities with and diﬀerences
+from these approaches.
+
+
+
+
+D.    Coupled cluster theory
+
+
+   Coupled cluster (CC) theory is based on expressing the N-particle correlated wave func-
+tion|Ψ⟩ using the exponential ansatz,
+
+
+                                                 |Ψ⟩ = e ˆT|Φ⟩,
+
+
+                                                      15
+where|Φ⟩ is the reference state as before.  The cluster operator  ˆT≡  ˆT1 +  ˆT2 +··· +  ˆTN, is
+composed of k-particle k-hole excitation operators,  ˆTk,
+                                    ( 1  )2 ∑
+                             ˆTk≡                   ta1...aki1...ik:ˆa†a1... ˆa†akˆaik... ˆai1:,                           (24)
+                                      k!     a1...aki1...ik
+
+
+where the unknown matrix elements, ta1...aki1...ik, are known as cluster amplitudes41.
+   Using the CC ansatz, the Schr¨odinger equation,
+
+                                                ˆH e ˆT|Φ⟩ =E e ˆT|Φ⟩,                                                 (25)
+
+
+can be rewritten by left-multiplying by⟨Φ| e−T  as,
+
+                                                  ⟨Φ| ¯HCC|Φ⟩ =E,
+
+where we deﬁne a coupled cluster eﬀective Hamiltonian,
+
+                                                  ¯HCC≡ e− ˆT  ˆH e ˆT,                                                    (26)
+
+
+in which the wave operator,  e ˆT ,  acts as a similarity transform on the Hamiltonian in the
+same  way  that  ˆU(s)  acts  to  transform  the  Hamiltonian  in  SRG  methods.   An  important
+diﬀerence, however, is that the wave operator in CC, which contains no de-excitations, is
+not unitary, and thus  ¯H is not Hermitian.
+   The eﬀective Hamiltonian in Eq. (26) can be rewritten with commutators according to
+the Baker–Campbell–Hausdorﬀ expansion as,
+
+          ¯HCC =  ˆH + [ ˆH, ˆT ] +  12![[ ˆH, ˆT ], ˆT ] +  13![[[ ˆH, ˆT ], ˆT ], ˆT ] +  14![[[[ ˆH, ˆT ], ˆT ], ˆT ], ˆT ],
+
+
+which terminates at four-nested commutators due to the two-body nature of the interac-
+tion.  Like with IM-SRG, this commutator expression ensures that CC is size-extensive and
+contains only connected terms.  In addition, because  ˆT  is an excitation operator, terms of
+the form  ˆT ˆH  are disconnected and thus vanish41.  Therefore the CC eﬀective Hamiltonian
+can be further reduced to
+
+                                                   ¯HCC ={ ˆH e ˆT}c,                                                    (27)
+
+
+where the subscript “c” indicates that only connected terms are used.
+
+                                                          16
+FIG. 3.  (Color online) Diagrammatic representation of  ¯H of Eq. (27), excluding terms involving the
+
+one-body interaction  ˆH1 and ﬁrst-order terms involving only the bare Hamiltonian.  Open circles
+
+represent  the  excitation  cluster  operators   ˆT1  and  ˆT2,  and  ﬁlled  circles  represent  the  two-body
+interaction  ˆH2.  As before,  the diagrams are implicitly antisymmetrized (Hugenholtz diagrams).
+
+Lines connected to  ˆT  are always directed upward because they represent an excitation operator
+
+while the directions of external lines connected to  ˆH2 are unconstrained.
+
+
+   In practice, the cluster operator  ˆT  must be truncated for calculations to be computation-
+ally feasible.  In this work, we use only single and double excitations,
+
+
+                                                    ˆT  =  ˆT1 +  ˆT2.
+
+
+
+This  is  known  as  coupled  cluster  with  singles  and  doubles  (CCSD),  with  an  asymptotic
+computational cost that scales like IM-SRG(2).  This truncation has been successfully ap-
+plied  to  many  problems  in  quantum  chemistry64  and  nuclear  physics65.   In  addition,  we
+also truncate the three-body eﬀective Hamiltonian terms that are induced by the similarity
+transformation.  Fig. 3 shows the diagrammatic representation of Eq. (27) in CCSD.
+
+   The unknown cluster amplitudes in CCSD,tai andtabij, are calculated by left-multiplying
+
+                                                         17
+Eq. (25) by⟨Φ|:ˆa†iˆaa: e− ˆT  and⟨Φ|:ˆa†iˆa†jˆabˆaa: e− ˆT , respectively,
+
+
+                                                 ⟨Φ|:ˆa†iˆaa: ¯HCC|Φ⟩ = 0,                                             (28)
+
+                                            ⟨Φ|:ˆa†iˆa†jˆabˆaa: ¯HCC|Φ⟩ = 0.
+
+
+After the Fock matrix has been diagonalized, the diagonal components of Eq. (28) can be
+separated  and,  after  expanding  the  exponent  in  Eq.  (27),  the  non-vanishing  terms  of  the
+CCSD amplitude equations become,
+
+
+                      ⟨Φ|:ˆa†iˆaa: ˆH2{ ˆT1 +  ˆT2 +  ˆT1 ˆT2 +  12! ˆT 21 +  13! ˆT 31}c|Φ⟩ = ∆iatai                     (29)
+      ⟨Φ|:ˆa†                                                                                              }
+             iˆa†jˆabˆaa: ˆH2{1 +  ˆT1 +  ˆT2 + 12 ˆT 21 +  ˆT1 ˆT2 +  12! ˆT 22 +  13! ˆT 31 +  12! ˆT 21 ˆT2 +  14! ˆT 41c|Φ⟩
+
+                                                     = ∆ijabtabij
+
+
+where  ∆  are  the  Møller–Plesset  denominators  from  Eq.  (23).   As  usual,  these  non-linear
+equations are solved using an iterative procedure where the cluster amplitudes on the right-
+hand  side  of  Eq.  (29)  are  updated  by  calculating  the  terms  on  the  left-hand  side  until  a
+ﬁxed point is reached.  Like the HF iterative procedure, employing convergence acceleration
+techniques can reduce the number of CC iterations required.
+
+
+
+E.    Quasigenerate perturbation theory
+
+
+   The IM-SRG method provides a means to calculate the ground state energy of any system
+that is reasonably approximated by a single Slater determinant.  This works well for closed-
+shell  systems,  but  it  does  not  provide  a  direct  means  to  obtain  the  ground  state  energy
+of  open-shell  systems.   While  there  exist  more  complicated  multi-reference  approaches  to
+IM-SRG that seek to tackle the general problem17, we opted to use a perturbative approach,
+which is simple, inexpensive, and as we shall see from the results, quite eﬀective for many
+problems.
+   Quasidegenerate perturbation theory (QDPT) is an extension to the traditional pertur-
+bation  theory  framework  that  incorporates  multiple  reference  states.   It  provides  us  with
+a simple means to extract ground state energies of open-shell systems that are only a few
+particles away from a closed-shell system.  In particular, it allows us to calculate  addition
+
+                                                         18
+energies εa and removal energies εi of such systems, which we deﬁne as:
+
+                                                  εa≡EΦa−EΦ,                                                     (30)
+
+                                                   εi≡EΦ−EΦi,                                                      (31)
+
+wherei is restricted to labels of occupied states,a is restricted to labels of unoccupied states,
+|Φi⟩≡ ˆai|Φ⟩, and|Φa⟩≡ ˆa†a|Φ⟩.
+   In QDPT, solutions of an approximate one-body Hamiltonian  ˆH1 form the basis of the
+model space.  One begins by assuming the existence of an operator  ˆΩ, known as the wave
+operator, that maps some set of states  ˜Ψou within the model space to the exact ground state
+Ψu:
+
+                                                     Ψu = ˆΩ ˜Ψou.                                                         (32)
+
+The states ˜Ψou consist of some mixture of the eigenstates Ψou′ of the approximate Hamiltonian
+ˆH1.
+
+   There  is  some  freedom  in  the  choice  of  the  wave  operator  ˆΩ.   We  assume  it  has  the
+following form:
+
+                                                   ˆΩ =  ˆP +  ˆQˆΩ ˆP,                                                     (33)
+
+
+where  ˆP  projects  any  state  into  the  model  space  and   ˆQ  is  the  complement  of  ˆP .   This
+entails that the exact states Ψu  are no longer normalized but instead satisfy the so-called
+intermediate normalization:⟨Ψu| ˜Ψou⟩ = 1.
+   Making  use  of  the  assumptions  in  Eq.  (32)  and  Eq.  (33),  one  can  derive  from  the
+Schr¨odinger equation the generalized Bloch equation, the principal equation of QDPT:
+
+                                              [ˆΩ,  ˆH1] = (1− ˆΩ) ˆV Ω,
+
+where  ˆV ≡  ˆH−  ˆH1  is the perturbation.  The commutator on the left may be “inverted”
+using the resolvent approach (41, p. 50), resulting in:
+
+                                            ˆQΩ ˆPu =  ˆRu(1− ˆΩ) ˆV Ω ˆPu,
+
+
+where  ˆRu ≡   ˆQ(Eu−  ˆQ ˆH1 ˆQ)−1 ˆQ  deﬁnes  the  resolvent  and  ˆPu  is  the  projection  operator
+that projects any state onto Ψou.  As is standard in perturbation theory, we now assume  ˆΩ
+
+                                                          19
+can be expanded as a series of terms of increasing order, as quantiﬁed by the power of the
+perturbation  ˆV :
+
+                                       ˆΩ =  ˆP +  ˆQ(ˆΩ(1) + ˆΩ(2) +···) ˆP.
+
+This leads to a recursion relation of  ˆΩ that enables  ˆΩ to be calculated up to any order, at
+least in principle.  Up to third order, we have:
+
+                              ˆΩ(1) ˆPu =  ˆRu ˆV  ˆPu,
+                                              (                         )
+                              ˆΩ(2) ˆPu =  ˆRu  ˆV  ˆRu−∑      ˆRv ˆV  ˆPv ˆV  ˆPu,
+                                              (            v          ∑
+                              ˆΩ(3) ˆPu =  ˆRu  ˆV  ˆRu ˆV  ˆRu− ˆV  ˆRu    ˆRv ˆV  ˆPv
+
+                                                                        v
+                                          −∑       ˆRv ˆV  ˆPv ˆV  ˆRu−∑   ˆRv ˆV  ˆRv ˆV  ˆPv
+
+                                               v                       v   )
+                                                   ˆRv∑     ˆRw ˆV  ˆPw ˆV  ˆPvˆV  ˆPu.
+                                          +∑
+                                               v        w
+   To  make  the  equations  more  concrete,  we  further  assume  that  each  reference  state
+|Ψou⟩≡|Φu⟩, i.e. each reference state is simply a Slater determinant constructed by adding
+or removing a single particleu to a closed-shell reference state Φ, which itself may have been
+obtained earlier from HF and/or IM-SRG. Thus, the number of reference states for QDPT
+is equal to the number of particles in either the lowest unﬁlled shell or the highest ﬁlled shell
+of|Φ⟩, depending on whether we are considering addition or removal energies.
+   We  can  then  express  the  perturbation  expansion  in  terms  of  summations  over  matrix
+elements  as  we  did  for  the  IM-SRG  ﬂow  equation,  again  with  the  aid  of  Wick’s  theorem
+or  diagrammatic  techniques.   This  leads  to  the  following  expression  for  the  second-order
+correction:
+                                      ε(2)p   =∑   |Hpiab|2           |Hijpa|2
+
+                                               iab  2∆piab −∑ija       2∆ijpa ,
+
+where the Møller–Plesset denominators ∆ are deﬁned in Eq. (23).  The above expression is
+depicted in Fig. 4.  Since there are numerous terms in the third-order correctionε(3)p  , they are
+listed in diagrammatic form in Fig. 4.  We will refer to QDPT to third order as “QDPT3”.
+   Taking  into  account  the perturbation corrections,  one can  extract  reasonably accurate
+addition and removal energies for single-particle states near the Fermi level via:
+
+                                             εp =Hpp +ε(2)p   +ε(3)p .
+
+
+                                                        20
+FIG. 4.  (Color online) Diagrammatic form of the second- and third-order QDPT corrections.  The
+
+diagrams are implicitly antisymmetrized (Hugenholtz diagrams),  but also have implicit denomi-
+nators as with many-body perturbation theory.  When QDPT is performed on IM-SRG-evolved
+
+Hamiltonians, many of the diagrams vanish.  The remaining nonvanishing diagrams for addition
+
+energy are highlighted in blue and for removal energy are highlighted in red.
+
+
+   There is some degree of synergy between IM-SRG and QDPT: a generator that decouples
+the ground state energy will necessarily drive certain classes of matrix elements to zero.  This
+means certain kinds of vertices in the diagrams become forbidden, reducing the number of
+nonzero diagrams at third order from 18 to only four.
+
+
+
+F.    Equations-of-motion methods
+
+
+   Particle attached and particle removed equations-of-motion (EOM) methods can be cou-
+pled with either IM-SRG or CC calculations.  The principal idea is that one may construct
+a ladder operator  ˆX  that promotes the N-particle ground state to any state in the N + 1
+or N− 1 spectrum,
+
+                                         |Ψ(N±1)u  ⟩ =  ˆX(N±1)u  |Ψ(N)0 ⟩,                                             (34)
+
+                                                      21
+where  ˆX is in principle a linear combination of excitation (+) and de-excitation (−) operators
+that change particle number by one,
+                            ˆX(N+1)u        =∑                   ∑
+                                              x(u,+)a     :ˆa†a: + 12 x(u,+)abi   :ˆa†aˆa†bˆai: +··· ,                         (35)
+                                          a                      abi
+                            ˆX(N−1)u        =∑                  ∑
+                                              x(u,−)i      :ˆai: + 12x(u,−)aij   :ˆa†aˆajˆai: +··· .                          (36)
+                                           i                     ija
+
+Here,x(u,±)p      andx(u,±)pqr    are the normal-ordered matrix elements of  ˆX(N±1)u       , deﬁned analogously
+to Eq. (16).
+   Substitution of Eq. (34) into the energy eigenvalue problem
+
+                                           ˆH|Ψ(N±1)u  ⟩ =E(N±1)u  |Ψ(N±1)u  ⟩,
+
+
+gives
+                                  [ ˆH,  ˆX(N±1)u       ]|Ψ(N)0 ⟩ =±ε(±)u    ˆX(N±1)u  |Ψ(N)0 ⟩,                                  (37)
+
+which constitutes a generalized eigenvalue problem for the amplitudes x, whereε(±)u    are the
+single-particle addition (+) and removal (−) energies. The quality of this calculation depends
+on  the  ansatz  for  the N-particle  ground  state,  as  well  as  the  systematically  improvable
+truncation on the ladder operators.  In this work we include 1p and 2p1h excitations in the
+N + 1 ladder operator and likewise 1h and 2h1p operators for the N− 1 ladder operators.
+
+
+Equations-of-motion IM-SRG
+
+   After  a  single-reference  ground  state  IM-SRG  calculation,  the  Hamiltonian  has  been
+rotated such that the reference state is an eigenfunction with corresponding eigenvalueE(N)0   ,
+which is the correlated N-particle ground state energy.  The EOM equation is therefore
+
+                                  [ ¯H,  ¯X(N±1)u       ]|Φ(N)0 ⟩ =±ε(±)u    ¯X(N±1)u  |Φ(N)0 ⟩,                                  (38)
+
+where bars denote rotated operators.  Now the reference state is used in place of the bare
+correlated  ground  state.   The  ground  state  IM-SRG  procedure  has  implicitly  re-summed
+contributions from higher order excitations (3-particle-2-hole,  2-particle-3-hole,  2-particle-
+3-hole,  4-particle-3-hole,  . . . )  into the lower order amplitudes of the ladder operators (1-
+particle-0-hole, 0-particle-1-hole, 2-particle-1-hole, 1-particle-2-hole).
+
+                                                           22
+   Despite these gains, the EOM calculation is still a partial diagonalization method, limited
+by the truncation to 2-particle-1-hole and 1-particle-2-hole operators.  We expect N + 1 (or
+N− 1)  states  to  be  described  appropriately  by  EOM-IM-SRG  if  their  wavefunctions  are
+dominated by 1-particle-0-hole (or 0-particle-1-hole) contributions in the rotated frame.  We
+use partial norms of the EOM ladder operators to estimate these contributions:
+                                                           √∑
+                                            n1-particle =           |¯x(+)a |2,                                              (39)
+                                                                a
+                                                           √∑
+                                                n1-hole =           |¯x(−)i |2.                                              (40)
+                                                                i
+
+Large single particle partial norms indicate that the EOM truncation is reasonable for the
+relevant state.  States with lower single particle norms should be treated with a higher EOM
+approximation, which can be accomplished directly or perturbatively66.
+
+
+Equations-of-motion coupled cluster theory
+
+
+   Like EOM-IM-SRG, the equations-of-motion technique can be applied after a CC ground-
+state calculation, by using the CC eﬀective Hamiltonian.  Here, the non-Hermitian nature of
+¯HCC becomes apparent.  In this case, in addition to constructing excitation ladder operators
+
+Eq. (35) and Eq. (36) that correspond to the right-eigenvectors of the generalized eigenvalue
+problem Eq. (38), there exist analogous de-excitation ladder operators,  ˆL(N+1) and  ˆL(N−1),
+that correspond to the left-eigenvectors,
+
+                            ˆL(N+1)u       =∑l(u,+)a     :ˆaa: + 1∑ l(u,+)
+                                                            2        iab   :ˆa†iˆabˆaa: +··· ,
+                                          a                     iab
+                            ˆL(N−1)u       =∑l(u,−)            ∑    l(u,−)
+                                              i      :ˆa†i: + 12     ija   :ˆa†iˆa†jˆaa: +··· ,
+                                          i                    ija
+
+where l(u,±)p       and l(u,±)pqr    are  likewise  the  normal-ordered  matrix  elements  of  ˆL(N±1)u      .   These
+left-eigenvectors satisfy the left-eigenvalue problem, with left-eigenvalues ε(±)u   , analogous to
+Eq. (38),
+
+                                   ⟨Φ(N)0 |[ ¯H, ¯L(N±1)u      ] =±ε(±)u ⟨Φ(N)0 |¯L(N±1)u
+
+and form a bi-orthogonal set with the right-eigenvectors,⟨¯L(N±1)u  | ¯X(N±1)v  ⟩ =δuv.
+
+                                                         23
+FIG. 5.  (Color online) A schematic view of the various ways in which many-body methods in this
+
+paper could be combined to calculate ground state, addition, and removal energies.
+
+
+   In this paper, because the eﬀective Hamiltonian is real, the corresponding left- and right-
+eigenvalues are equal.  In addition, while the the left- and right-eigenvectors are generally
+not equivalent, the diﬀerences in their single-particle Eq. (39) or single-hole Eq. (40) natures
+are, in practice, not signiﬁcant.  Therefore, only the right-eigenvectors are used in this paper.
+
+
+
+III.    RESULTS
+
+
+A.    Methodology
+
+
+   There is signiﬁcant ﬂexibility in the application of many-body methods.  The approaches
+we use are shown in Fig. 5.  Applying the methods in this order maximizes the beneﬁts of
+each method:  HF acts as an initial, crude procedure to “soften” the Hamiltonian, followed
+by IM-SRG or CC to reﬁne the ground state energy,  and then ﬁnally QDPT or EOM to
+reﬁne the addition and removal energies.  We expect single-reference IM-SRG and CC to
+recover a substantial part of the dynamical correlations, while QDPT and EOM help account
+for static correlations.
+   The  general  process  begins  with  the  input  matrix  elements  Eq.  (7),  computed  exactly
+using the OpenFCI software library32.  Internally, OpenFCI calculates the interaction integrals
+in the center-of-mass frame using Gauss–Hermite quadrature and transforms them back into
+the laboratory frame to produce matrix elements suitable for use in our many-body methods.
+
+                                                      24
+In principle, one could also compute Eq. (7) analytically67, but the computational cost of the
+analytic expression grows much more rapidly than OpenFCI’s quadrature-based approach.
+   Afterward, there are several paths through which one can traverse Fig. 5 to obtain output
+observables.  We shall primarily focus on the three combinations:  (a) HF + IM-SRG(2) +
+QDPT3, (b) HF + IM-SRG(2) + EOM2, and (c) HF + CCSD + EOM2.
+   It  is  possible  to  omit  some  steps  of  the  process.   For  example,  one  can  omit  HF,  but
+continue with the remaining two steps.  While this is doable, from our experience HF signif-
+icantly improves the results of the later post-HF methods at very low cost compared to the
+post-HF methods.  Therefore, in practice there is little reason to omit HF. We will however
+investigate the eﬀects of removing one or more of the post-HF methods.
+   Since every calculation in this paper begins with the HF stage, we will not explicitly state
+“HF” unless there is no post-HF method used at all, in which case we write “HF only”.
+   All  calculations  of  ground  state  energy EN  in  this  paper  are  restricted  to  cases  where
+the number of particles N  is a magic number, i.e. a  closed  shell  system (see Fig. 1 for an
+illustration  of  the  shell  structure).   This  is  a  limitation  of  the  many-body  methods  used
+in this paper and while there are ways to overcome this limit they are beyond the scope
+of this paper (see Section IV for some ideas).  Addition/removal energies ε(±) are similarly
+restricted in that we only calculate the energy diﬀerence betweenEN of a closed shell system
+and EN±1 of the same system but with one particle added/removed:
+
+                                            ε(+)≡E(N+1)−EN,
+
+                                            ε(−)≡EN−E(N−1).
+
+   Ideally, ground state energies should be characterized entirely by the two system param-
+eters  (N,ω),  where N  is  number  of  particles  and ω  is  the  oscillator  frequency.   However,
+the methods that we study are limited to a ﬁnite  (truncated) basis and the results depend
+on  the  level  of  truncation.   This  is  characterized  by K,  the  total  number  of  shells  in  the
+single-particle basis.  Thus, results are generally presented as a graph plotted against K.  In
+Section III D we discuss how to estimate results as K→∞ (inﬁnite-basis limit) through
+extrapolations.
+   The addition and removal energies are similar, but they require an additional parameter:
+the total orbital angular momentumM𝓁, deﬁned as the sum of them𝓁 of each particle.  This
+is due to the presence of multiple states with near-degenerate energies.  For this paper, we
+
+                                                      25
+will consider exclusively the addition/removal energies with the lowest|M𝓁| subject to the
+constraint that the particle added/removed lies within the next/last shell.  This means the
+N + 1 states of interest are those with|M𝓁| =KF mod 2 (where  mod  stands for the modulo
+operation) whereKF is the number of occupied shells, while theN− 1 states of interest are
+those with|M𝓁| = 1− (KF mod 2).
+   Not all cases are solvable with our selection many-body methods.  Low frequency systems
+are  particularly  strenuous  for  these  many-body  methods  due  to  their  strong  correlations,
+leading  to  equations  that  are  diﬃcult  and  expensive  to  solve  numerically.   In  the  tables,
+“n.c.”  marks the cases where IM-SRG(2) or CCSD either diverged or converged extremely
+slowly.  This also aﬀects the extrapolation results in Section III D, as for consistency reasons
+we chose to extrapolate only when all ﬁve points were available.
+   Numerical calculations in this paper are performed with a relative precision of about 10−5
+or lower.  This does not necessarily mean the results are as precise as 10−5, since numerical
+errors tend to accumulate over the multiple steps of the calculation, thus the precision of
+the ﬁnal results is expected to be roughly 10−4.
+
+
+
+B.    Comparison between methods
+
+
+1.    Ground state energy
+
+
+   Fig.  6  and  Table  I  display  a  selection  of  ground  state  energies  calculated  using  HF  +
+IM-SRG(2) and HF + CCSD as described in Section III A. We include results from Møller–
+Plesset perturbation theory to second order (MP2),  DMC68,  and FCI29  (see Table II) for
+comparison where available.
+   We  do  not  include  results  from  “HF  only”  to  avoid  overshadowing  the  comparatively
+smaller diﬀerences between the non-HF results in the plots.  Some HF results can be found
+in Fig. 9 instead.  Generally, the HF ground state energies diﬀer from the non-HF ones by a
+few to several percent, whereas non-HF energies tend to diﬀer from each other by less than
+a percent.
+   With respect to the number of shells,  both IM-SRG(2) and CCSD appear to converge
+slightly faster than second order perturbation theory (MP2), mainly due to the presence of
+higher order corrections in IM-SRG(2) and CCSD.
+
+                                                     26
+TABLE I. Ground state energy of quantum dots with N  particles and an oscillator frequency of
+
+ω.  For every row, the calculations are performed in a harmonic oscillator basis with K shells.  The
+abbreviation “n.c.”  stands for “no convergence”: these are cases where IM-SRG(2) or CCSD either
+
+diverged or converged extremely slowly.
+
+                          N  ω  K       HF           MP2      IM-SRG(2)    CCSD
+
+                            6   0.1   14     3.8524       3.5449        3.4950        3.5831
+
+                            6   0.28 14     8.0196       7.6082        7.5731        7.6341
+
+                            6   1.0   14   20.7192      20.1939      20.1681      20.2000
+
+                          12   0.1   16   12.9247      12.2460      12.2215      12.3583
+                          12   0.28 16   26.5500      25.6433      25.6259      25.7345
+
+                          12   1.0   16   66.9113      65.7627      65.7475      65.8097
+
+                          20   0.1   16   31.1460      29.9674      29.9526      30.1610
+
+                          20   0.28 16   63.5388      61.9640      61.9585      62.1312
+                          20   1.0   16 158.0043    156.0239     156.0233     156.1243
+
+                          30   0.1   16   62.6104      60.8265      60.6517      61.0261
+
+                          30   0.28 16 126.5257    124.1279     124.1041     124.3630
+
+                          30   1.0   16 311.8603    308.8611     308.8830     309.0300
+
+                          42   0.1   20 110.7797    108.1350     108.0604     108.5150
+                          42   0.28 20 223.5045    219.9270     220.0227     220.3683
+
+                          42   1.0   20 547.6832    543.2139     543.3399     543.5423
+
+                          56   0.1   20 182.6203    179.2370          n.c.       179.6938
+
+                          56   0.28 20 363.8784    359.1916     359.1997     359.6744
+
+                          56   1.0   20 885.8539    879.9325     880.1163     880.3781
+
+
+
+
+
+    There are a few cases where the IM-SRG over-corrects the result, leading to an energy
+lower  than  the  quasi-exact  DMC  results.   This  is  not  unexpected  given  that,  unlike  the
+HF results, the IM-SRG method is non-variational in the presence of operator truncations,
+which in turn results in small unitarity violations.  This over-correction tends to occur when
+the frequency is low (high correlation), or when few  particles are involved.
+
+                                                            27
+FIG.  6.   (Color  online)  Plots  of  ground  state  energy  of  quantum  dots  with N  particles  and  an
+
+oscillatory  frequency  of ω  against  the  number  of  shells K.   Since  DMC  does  not  utilize  a  ﬁnite
+basis, the horizontal axis is irrelevant and DMC results are plotted as horizontal lines.
+
+
+2.    Addition and removal energies
+
+
+   The  results  of  our  addition  and  removal  energy  calculations  are  summarized  in  Fig.  7
+and Fig. 8 respectively.  The ﬁgures show the the addition/removal energies for using the
+approaches mentioned in Section III A. Where available, results from diﬀusion Monte Carlo
+(DMC)20 are shown as a dashed line.
+   As before, we do not include results from “HF only” in these plots as they are signiﬁcantly
+further from the rest.  Analogously, we also exclude results from pure IM-SRG (i.e. without
+QDPT nor EOM) or pure CCSD, as QDPT or EOM both add signiﬁcant contributions to
+addition and removal energies.  Some HF only and pure IM-SRG results can be seen in Fig.
+9.
+   There is strong agreement between IM-SRG(2) + QDPT3 and IM-SRG(2) + EOM2 in
+many cases, and slightly weaker agreement between the IM-SRG and CCSD families.  This
+suggests that the EOM2 corrections are largely accounted for by the inexpensive QDPT3
+method.  However, in some cases, most notably with few particles and high correlations (low
+frequency), the IM-SRG(2) + QDPT3 result diﬀers signiﬁcantly from both IM-SRG(2) +
+EOM2 and CCSD + EOM2.
+
+                                                     28
+TABLE  II.  Similar  to  Table  I,  this  table  compares  the  ground  state  energies  of  quantum  dots
+
+calculated using IM-SRG(2), CCSD, and FCI29.
+
+                                    N  ω  K  IM-SRG(2)    CCSD         FCI
+
+                                      2   0.1     5       n.c.           0.4416       0.4416
+
+                                      2   0.28   5      0.9990        1.0266       1.0266
+
+                                      2   1.0     5      3.0068        3.0176       3.0176
+                                      2   0.1   10       n.c.           0.4411       0.4411
+
+                                      2   0.28 10      0.9973        1.0236       1.0236
+
+                                      2   1.0   10      2.9961        3.0069       3.0069
+
+                                      6   0.1     8      3.4906        3.5853       3.5552
+
+                                      6   0.28   8      7.5802        7.6446       7.6155
+                                      6   1.0     8    20.2020      20.2338      20.2164
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG. 7.  (Color online) Addition energies for a selection of quantum dot parameters.  See Fig. 6 for
+
+details.
+
+
+
+
+
+
+
+                                                                29
+             TABLE III. Addition energy of quantum dot systems.  See Table I for details.
+
+                           N  ω  K       HF       IM-SRG(2) IMSRG(2)    CCSD
+
+                                            +QDPT3   +QDPT3     +EOM      +EOM
+
+                             6   0.1   14     1.2272        1.2014         1.1809        1.1860
+
+                             6   0.28 14     2.5208        2.5003         2.4916        2.4833
+                             6   1.0   14     6.4804        6.4546         6.4532        6.4453
+
+                           12   0.1   16     1.9716        1.9248         1.9094        1.9014
+
+                           12   0.28 16     3.9901        3.9394         3.9354        3.9205
+
+                           12   1.0   16     9.9742        9.9256         9.9274        9.9136
+
+                           20   0.1   16     2.8000        2.7143         2.7149        2.7040
+                           20   0.28 16     5.6193        5.5400         5.5409        5.5226
+
+                           20   1.0   16   13.8468      13.7799       13.7844      13.7667
+
+                           30   0.1   16     3.7880        3.6467         3.6536        3.6454
+
+                           30   0.28 16     7.3971        7.2719         7.2810        7.2615
+                           30   1.0   16   17.9948      17.9022       17.9088      17.8875
+
+                           42   0.1   20     4.7647        4.5751         4.5867        4.5750
+
+                           42   0.28 20     9.2798        9.1072         9.1188        9.0963
+
+                           42   1.0   20   22.4142      22.2941       22.3012      22.2766
+
+                           56   0.1   20     6.0029          n.c.             n.c.          5.7661
+
+                           56   0.28 20   11.3932      11.1683       11.1813      11.1518
+                           56   1.0   20   27.0513      26.9033       26.9118      26.8842
+
+
+C.    Rate of convergence
+
+    To  analyze  the  rate  of  convergence  more  quantitatively,  we  deﬁne ρK  as  the  relative
+backward diﬀerence of the energy (relative slope):
+
+                                                    ρK = εK−ε(K−1)εK   .
+
+The denominator allows the quantity to be meaningfully compared between diﬀerent sys-
+tems.  We expect this  quantity  to become increasingly  small as the  calculations  converge
+towards the complete basis set limit.
+
+                                                              30
+            TABLE IV. Removal energy of quantum dot systems.  See Table III for details.
+
+                           N  ω  K       HF       IM-SRG(2) IMSRG(2)    CCSD
+
+                                           +QDPT3   +QDPT3     +EOM      +EOM
+
+                            6   0.1   14     1.0480        0.9500         0.9555        1.0054
+
+                            6   0.28 14     2.1171        2.0346         2.0398        2.0782
+                            6   1.0   14     5.2513        5.1950         5.1970        5.2220
+
+                           12   0.1   16     1.8003        1.6961         1.7017        1.7503
+
+                           12   0.28 16     3.6258        3.5334         3.5366        3.5779
+
+                           12   1.0   16     8.8790        8.8104         8.8102        8.8409
+
+                           20   0.1   16     2.6223        2.5133         2.5184        2.5670
+                           20   0.28 16     5.2652        5.1639         5.1660        5.2105
+
+                           20   1.0   16   12.7991      12.7201       12.7185      12.7546
+
+                           30   0.1   16     3.5755        3.4445         3.4485        3.5113
+
+                           30   0.28 16     7.0306        6.9282         6.9289        6.9785
+                           30   1.0   16   17.0045      16.9243       16.9215      16.9613
+
+                           42   0.1   20     4.5209        4.3868         4.3902        4.4451
+
+                           42   0.28 20     8.8831        8.7765         8.7766        8.8263
+
+                           42   1.0   20   21.4334      21.3453       21.3421      21.3848
+
+                           56   0.1   20     5.6904          n.c.             n.c.          5.6341
+
+                           56   0.28 20   10.9602      10.8471       10.8454      10.8957
+                           56   1.0   20   26.0952      26.0094       26.0056      26.0507
+
+
+    In  Fig.  10,  we  plot  the ρ15  for  IM-SRG(2)  +  QDPT3.   The  many-body  methods  were
+tested against a modiﬁed  Coulomb-like interaction, parametrized by two lengths σA andσB
+that characterize the range of the interaction:
+                                                              (
+                           VσA,σB(r)≡ (1 +c)1−1/cc              1− e−r2/(2σ2A))      e−r2/(2σ2B) 1r,                        (41)
+
+wherec≡√σB/σA.  The coeﬃcient is chosen to ensure the peak of the envelope remains at
+unity.  With (σA,σB) = (0,∞) one recovers the original Coulomb interaction.  By increasing
+σA one can truncate the short-range part of the interaction, and analogously by increasing
+σB one can truncate the long-range part of the interaction.  For our numerical experiments
+
+                                                             31
+FIG. 8.  (Color online) Removal energies for a selection of quantum dot parameters.  See Fig. 7 for
+
+details.
+
+we considered the following four combinations of (σA,σB):  (0,∞), ( 12,∞), (0, 4), ( 12, 4).
+   Reducing the short-range part of the interaction appears improves the rate of convergence
+substantially.  Many of the cases have reached the precision of the ODE solver (10−5 to 10−6).
+In contrast,  eliminating the long-range part of the interaction had very little eﬀect.  This
+suggests  that  the  main  cause  of  the  slow  convergence  lies  in  the  highly  repulsive,  short-
+ranged part of the interaction, which leads to the presence of nondiﬀerentiable cusps (the
+so-called Coulomb cusps) in the exact wave functions that are diﬃcult to reproduce exactly
+using linear combinations of the smooth harmonic oscillator wave functions.
+   The convergence is negatively impacted at lower frequencies and, to a lesser extent, by the
+increased number of particles.  Both are expected:  lower frequencies increase the correlation
+in the system, while higher number of particles naturally require more shells to converge.
+   In general, there does not appear to be any diﬀerence between the convergence behavior
+of addition energies as compared to that of removal energies.
+
+
+
+D.    Extrapolation
+
+
+   To  reduce  errors  from  the  basis  set  truncation,  one  can  either  use  explicitly  corre-
+lated R12/F12 methods that account for the correct cusp behavior in many-electron wave
+
+                                                       32
+FIG. 9.  (Color online) The behavior of ground state, addition, and removal energies as a function
+
+of  the  oscillator  frequency ω,  with K  =  10  shells  in  the  basis.   The  energy  is  normalized  with
+respect to the HF values to magnify the diﬀerences.  Lower frequency leads to stronger correlations
+
+and thereby a more diﬃcult problem.
+
+functions69–71, or one can use basis extrapolation techniques.  In the present work, we focus
+on the latter.  As derived by Kvaal72,73, the asymptotic convergence of quantum dot observ-
+ables in a ﬁnite harmonic oscillator basis can be approximately described by a power law
+model:
+
+                                                   ∆E∝K−β,
+
+where ∆E is the diﬀerence between the ﬁnite-basis result and the inﬁnite-basis result, K is
+the number of shells in the single-particle basis, and β is some positive real exponent.  The
+smoothness  of  the  exact  wave  function  determines  the  rate  of  the  convergence:  the  more
+times the exact wave function can be diﬀerentiated, the higher the exponent β.
+   We  note  that  this  model  was  derived  under  the  assumption  that  all  correlations  are
+included in the calculation (i.e. FCI), thus we are making an assumption that our selection
+of methods approximately obey the same behavior.  The validity of this assumption will be
+
+                                                       33
+FIG.  10.   (Color  online)  The  impact  of  the  interaction  on  convergence  of  addition  and  removal
+
+energies using IM-SRG(2) + QDPT3.  For clarity, the plot does not distinguish between addition
+and removal energies.  The horizontal axis shows the system parameters, whereN is the number of
+
+particles and ω is the oscillator frequency.  The vertical axis shows|ρ15| (“relative slope”), which
+
+estimates the rate of convergence at 15 total shells.  The lower the value of|ρ15|,  the faster the
+convergence.   The  data  points  are  categorized  by  the  interactions.   The  trends  suggest  that  the
+
+singular short-range part of the interaction has a much stronger impact on the convergence than
+
+the long-range tail.
+
+assessed at the end of this section.
+   In general, the exponent β cannot be determined a priori, thus we will empirically com-
+pute β by ﬁtting the following model through our data:
+
+                                                 E =αK−β +γ.                                                     (42)
+
+As a nonlinear curve ﬁt, it can be quite sensitive to the initial parameters.  Therefore, good
+guesses of the parameters are necessary to obtain a sensible result.  For this, we ﬁrst ﬁt a
+linear model of log|∂E/∂K| against logK:
+                                       ⏐⏐⏐⏐∂E ⏐⏐⏐⏐ =−(β + 1) logK + log|αβ|.
+                                   log   ∂K
+
+This is useful because linear ﬁts are very robust and will often converge even if the initial
+parameters are far from their ﬁnal values.  It also provides a means to visually assess the
+
+                                                         34
+TABLE V. Extrapolated ground state energies for quantum dots with ﬁt uncertainties, computed
+
+from the approximate Hessian in the Levenberg–Marquardt ﬁtting algorithm.  These uncertainties
+also determine the number of signiﬁcant ﬁgures presented.  Extrapolations are done using 5-point
+
+ﬁts where the number of shellsK ranges betweenKstop−4 andKstop (inclusive).  The abbreviation
+
+“n.c.”  stands for “no convergence”:  these are extrapolations where, out of the 5 points, at least
+one of them was unavailable because IM-SRG(2) or CCSD either diverged or converged extremely
+
+slowly.
+
+                          N  ω  Kstop         MP2           IM-SRG(2)         CCSD
+
+                           6   0.1      14         3.5108(4)         3.4963(5)         3.581 83(2)
+
+                           6   0.28    14         7.5608(3)         7.569 71(2)      7.628 12(7)
+
+                           6   1.0      14       20.129 98(5)     20.1481(3)       20.1791(3)
+
+                          12   0.1      16       12.198(7)         12.2217(2)       12.3575(4)
+                          12   0.28    16       25.548(1)         25.6146(1)       25.7190(2)
+
+                          12   1.0      16       65.627(2)         65.6970(7)       65.7579(8)
+
+                          20   0.1      16       29.87(5)           29.950(1)         30.13(2)
+
+                          20   0.28    16       61.88(1)           61.946(3)         62.114(5)
+                          20   1.0      16      155.758(3)       155.912(4)       156.010(3)
+
+                          30   0.1      16       59.8(2)                 n.c.             60.3(2)
+
+                          30   0.28    16      123.95(8)         124.00(4)         124.26(5)
+
+                          30   1.0      16      308.80(5)         308.85(3)         309.00(3)
+
+                          42   0.1      20      106.3(4)           107.0(1)           107.1(4)
+                          42   0.28    20      219.6(2)           219.89(8)         220.2(1)
+
+                          42   1.0      20      542.686(9)       543.074(3)       543.276(4)
+
+                          56   0.1      20      172.9(6)                 n.c.           174(1)
+
+                          56   0.28    20      357.3(6)                 n.c.           358.1(5)
+
+                          56   1.0      20      879.86(8)         880.07(7)         880.33(7)
+
+
+quality of the ﬁt.  The derivative is approximated using the central diﬀerence:
+                                         ∂E           (           )         (           )
+                                         ∂K≈E           K + 12       −E       K− 12        .
+
+The process of numerically calculating the derivative can amplify the noise in the data and
+
+                                                               35
+TABLE VI. Extrapolated addition energies for quantum dots with ﬁt uncertainties.  The abbrevi-
+
+ation “n.c.”  has the same meaning as in Table V. The abbreviation“n.f.”  stands for “no ﬁt”:  this
+particular extrapolation resulted in unphysical parameters (β≤ 0).  See Table V for other details.
+
+                          N  ω  Kstop    IM-SRG(2)      IMSRG(2)          CCSD
+
+                                                  +QDPT3          +EOM            +EOM
+
+                            6   0.1      14       1.206(2)           1.180 95(5)      1.185 81(2)
+                            6   0.28    14       2.63(8)            2.490 39(2)      2.482 13(4)
+
+                            6   1.0      14       6.4536(1)         6.4491(7)         6.440 747(1)
+
+                          12   0.1      16            n.f.             1.909 274(1)     1.901 39(2)
+
+                          12   0.28    16       3.925(5)           3.9339(3)         3.918 520(9)
+
+                          12   1.0      16       9.9235(2)         9.9235(5)         9.9070(1)
+
+                          20   0.1      16       2.708(4)           2.705(3)           2.682(2)
+                          20   0.28    16       5.539 15(1)      5.5405(3)         5.521 80(7)
+
+                          20   1.0      16      13.7759(8)       13.779(1)         13.760(2)
+
+                          30   0.1      16            n.c.                  n.c.             3.40(2)
+
+                          30   0.28    16       7.18(3)            7.18(5)            7.16(4)
+                          30   1.0      16      17.897(4)         17.902(6)         17.880(6)
+
+                          42   0.1      20       4.19(6)            4.28(4)            4.33(2)
+
+                          42   0.28    20       9.068(6)           9.08(1)            9.05(1)
+
+                          42   1.0      20      22.2943(7)       22.301 47(1)     22.2768(9)
+
+                          56   0.1      20            n.c.                  n.c.             3(3)
+                          56   0.28    20            n.c.                  n.c.           10.7(3)
+
+                          56   1.0      20      26.86(4)           26.87(4)           26.84(4)
+
+
+
+distorts the weights of the data points.  Moreover, it does not provide a means to compute
+γ, the extrapolated energy.  Thus a second accurate nonlinear curve ﬁt is necessary.
+
+    The parametersα andβ are extracted from the linear ﬁt and used as inputs for a power-
+law ﬁt of E against K.  It is necessary to estimate the inﬁnite-basis energy γ as well, which
+is  done  by  ﬁtting  Eq.  (42) while  the  parameters α  and β  are  ﬁxed to  the  initial  guesses.
+The ﬁxing ensures that the ﬁt is still linear in nature and thus highly likely to converge.
+
+                                                               36
+TABLE VII. Extrapolated removal energies for quantum dots with ﬁt uncertainties.  See Table VI
+
+for details.
+                          N  ω  Kstop    IM-SRG(2)      IMSRG(2)          CCSD
+                                                  +QDPT3          +EOM            +EOM
+
+                           6   0.1      14       0.9509(2)         0.9561(4)         1.004 943(8)
+
+                           6   0.28    14       2.033 96(1)      2.0387(2)         2.076 20(2)
+
+                           6   1.0      14       5.188 89(8)      5.186(3)           5.2154(1)
+
+                          12   0.1      16       1.696 24(8)      1.701 81(6)      1.750 31(7)
+                          12   0.28    16       3.532 236(5)     3.535 12(9)      3.575 27(1)
+
+                          12   1.0      16       8.8039(4)         8.803 90(1)      8.8331(2)
+
+                          20   0.1      16       2.5112(6)         2.5163(8)         2.55(1)
+
+                          20   0.28    16       5.163(1)           5.165(1)           5.208(3)
+
+                          20   1.0      16      12.7122(4)       12.7101(5)       12.7442(2)
+
+                          30   0.1      16            n.c.                  n.c.             3.35(6)
+                          30   0.28    16       6.88(2)            6.88(2)            6.94(3)
+
+                          30   1.0      16      16.925(2)         16.923(2)         16.963(2)
+
+                          42   0.1      20       4.04(8)            4.06(7)            4.1(2)
+
+                          42   0.28    20       8.73(3)            8.73(3)            8.76(6)
+                          42   1.0      20      21.338(1)         21.335(1)         21.378(2)
+
+                          56   0.1      20            n.c.                  n.c.             5.3(1)
+
+                          56   0.28    20            n.c.                  n.c.           10.75(9)
+
+                          56   1.0      20      26.008(9)         26.004(8)         26.050(9)
+
+
+Afterward, we do a ﬁnal ﬁt with all three parameters free to vary.  All ﬁts are done using
+the traditional Levenberg–Marquardt (LM) optimization algorithm74,75  as implemented in
+Minpack76,77, with equal weighting of all data points.
+    There is still one additional tuning knob for this model that is not explicitly part of Eq.
+(42): the range of data points taken into consideration (ﬁt range).  Since the model describes
+the asymptotic behavior, we do not expect the ﬁt to produce good results when the energy
+is still very far from convergence.  To account for this, we only ﬁt the last few data points
+within some chosen range.  If the range is too large, then the non-asymptotic behavior would
+
+                                                               37
+FIG. 11.  (Color online) A ﬁve-point ﬁt of the addition energies of the (N,ω) = (6, 1.0) system
+with Kstop = 15.  The grey shaded region contains the masked data points, which are ignored by
+
+the ﬁtting procedure.  The left ﬁgure plots the central diﬀerence of the addition energies ε(+) with
+
+respect to the number of shellsK.  On such a plot, the power law model should appear as a straight
+line.  The ﬁts are optimized using the procedure described in Section III D. Note that the lines do
+
+not evenly pass through the points in the left plot as the ﬁtting weights are tuned for the energy
+
+on a linear scale, not the energy diﬀerences on a logarithmic scale.
+
+
+perturb the result too much, whereas if the range is too small, there would be more noise
+and less conﬁdence in whether the trend is legitimate rather than accidental.  Empirically,
+we chose to ﬁt the last 5 points of our available data.  The results are shown in Tables V,
+VI, and VII. A speciﬁc example of the ﬁt is shown in Fig. 11
+   The  LM  ﬁtting  procedure  also  computes  uncertainties  for  the  parameters  from  an  ap-
+proximate Hessian of the model function.  It is therefore tempting to use the uncertainty
+of the ﬁt to quantify the uncertainty of the extrapolated energy.  We certainly would not
+expect this to account for the error due to the operator truncation, but how accurately does
+it quantify the discrepancy of our extrapolated result from the true inﬁnite-basis energy?
+   We investigated this idea by performing a ﬁt over all possible 5-point ﬁt ranges [Kstop−
+4,Kstop].  By comparing the extrapolated results at varying values of Kstop with the extrap-
+olated result at the highest possibleKstop and treating the latter as the “true” inﬁnite-basis
+result,  we can statistically assess whether the ﬁt uncertainties are a good measure of the
+discrepancy from the true inﬁnite-basis result.  Our results show a somewhat bimodal distri-
+bution:  when the relative ﬁt uncertainty is higher than 10−3.5, the ﬁt uncertainty quantiﬁes
+
+                                                       38
+the  discrepancy  well;  otherwise,  the  ﬁt  uncertainty  underestimates  the  discrepancy  by  a
+factor of 10 or less.
+   Unlike the other methods, HF energies are somewhat unusual in that they generally do
+not conform to the power-law model.  In fact, the plots indicate an exponential  convergence
+with respect to the number of shells, which has also been observed in molecular systems.78
+We surmise that HF is insensitive to the Coulomb cusp.
+   Nonetheless,  despite  the  poor  ﬁts  that  often  arise,  the  extrapolated  energies  are  often
+quite good for HF. This is likely due to its rapid convergence, which leaves very little degree
+of freedom even for a poorly chosen model.  Moreover, we found that the ﬁt uncertainties of
+the energy are fairly good measures of the true discrepancy.
+   Not all ﬁts yield a positive value of β for addition and removal energies, which suggests
+that the data points do not converge, or require a very high number of shells to converge.
+This aﬀects exclusively IM-SRG(2) + QDPT3 for systems with few particles and low fre-
+quencies, indicating that perturbation theory is inadequate for such systems.
+
+
+
+IV.    CONCLUSIONS
+
+
+   We  have  demonstrated  calculations  of  ground  state,  addition,  and  removal  energies  of
+two-dimensional  circular  quantum  dots  using  a  variety  of  many-body  methods:   ranging
+from  the  basic  HF  method,  to  more  sophisticated  combinations  of  IM-SRG,  CC,  QDPT
+and/or EOM. Many closed-shell quantum dot systems have been explored, ranging from 2
+to 56 particles and frequencies between 0.1 and 1.0.  All such results show good agreement
+with one another.
+   We note that the HF + IM-SRG + QDPT combination provides a reasonable moderate-
+cost  approach  to  the  calculation  of  addition  and  removal  energies  for  many  systems  in
+comparison to the somewhat more expensive and complicated EOM calculations.  Both IM-
+SRG  and  CC  are  reasonably  accurate  compared  to  the  near-exact  but  factorial-cost  FCI
+method,  allowing  exploration  of  much  higher  number  of  particles  than  would  otherwise
+be  possible.   EOM-IM-SRG  does  have  more  ﬂexibility  over  perturbative  approaches:   in
+particular, it could be more readily used to construct excited states66, which is more diﬃcult
+for methods such as DMC.
+   There are several directions in which the calculations may be improved.  One can attempt
+
+                                                      39
+to improve the IM-SRG approximation by incorporating some of the missing higher-body
+terms in the commutator.  This would also provide some insight into the rate of convergence
+with respect to the operator truncation, providing a sense of how large the truncation error
+is.   While  a  full  3-body  treatment  of  IM-SRG  would  be  extremely  costly,  it  is  possible
+implicitly track for a portion of the induced 3-body forces by computing certain diagrams
+that are either lower cost or could be approximated at lower cost17.
+   The application of IM-SRG eliminates a large number of the QDPT diagrams of Fig. 4,
+which is beneﬁcial as it increases the eﬃciency of the QDPT calculations.  Thus it may be
+more feasible to perform higher orders of QDPT on IM-SRG evolved Hamiltonians.  More-
+over, the remaining diagrams at third order can be eliminated through inﬁnite resummation
+techniques, which would incorporate higher order terms and therefore further increase the
+accuracy of the result.
+   We note that this calculation was done entirely using the traditional approach of using
+a high-order ODE solver to solve the ﬂow equation.  A new technique developed by Morris
+et al.79 uses an alternative approach based on the Magnus expansion that obviates the need
+for a high-order ODE solver, leading to much more eﬃcient computations and also allowing
+operators  of  other  observables  to  be  evolved  at  lower  cost,  which  presents  a  signiﬁcant
+advantage  over  CC  methods.   Implementing  this  approach  would  allows  us  to  study  the
+accuracy and convergence of other possibly more sensitive observables.
+   The  IM-SRG  method  can  be  extended  to  support  multiple  reference  states  (multi-
+reference  IM-SRG  or  simply  MR-IM-SRG)80,81  through  the  generalized  normal  ordering
+formalisms82, which opens the possibility of calculating quantum systems that are far from
+the magic numbers (open-shell systems).  This is a territory that few many-body methods
+can tackle and is one of the major strengths of the IM-SRG approach.
+   By transforming of the operator-SRG rather than the wave function,  IM-SRG is more
+amenable to the construction of softened eﬀective interactions than CC17.  Such interactions
+can be used to lower the cost of other methods such as full conﬁguration interaction theory.
+   Implementation-wise, our current code constructs the two-particle states as simple Slater
+determinants of their one-particle states.  This approach is often referred to as m-scheme in
+nuclear physics.  It is straightforward to implement and works well for general systems, but
+it fails to exploit all the symmetries in the quantum dot system:  not only is spin projection
+ˆSz  conserved,  the  Casimir  operator  ˆS2  is  as  well.   A  more  eﬃcient  approach  is  to  couple
+
+                                                      40
+the spins of the single-particle states to form two-particle states with good  ˆS2, an approach
+analogous to  j-scheme  in nuclear physics.  A combination of this with the Wigner–Eckart
+theorem could reduce the computational cost signiﬁcantly,  albeit at the cost of increased
+implementation complexity.
+   We hope to apply these theoretical and technical enhancements not only to the study of
+quantum dots,  but to studies of nuclear and atomic systems,  opening up an even greater
+range of applications.
+
+
+
+ACKNOWLEDGMENTS
+
+
+   This work was supported by the National Science Foundation Grant No. PHY-1404159
+(Michigan State University).  Discussions with Simen Kvaal are highly appreciated.
+
+
+
+REFERENCES
+
+
+1S. M. Reimann and M. Manninen, Rev. Mod. Phys. 74, 1238 (2002).
+
+2H.-A. Engel, V. N. Golovach, D. Loss, L. M. K. Vandersypen, J. M. Elzerman, R. Hanson,
+
+  and L. P. Kouwenhoven, Phys. Rev. Lett. 93, 106804 (2004).
+
+3J. Birman, R. Nazmitdinov,  and V. Yukalov, Phys. Rep. 526, 1  (2013), eﬀects of symmetry
+
+  breaking in ﬁnite quantum systems.
+
+4S. Tarucha, D. G. Austing, T. Honda, R. J. van der Hage,  and L. P. Kouwenhoven, Phys.
+
+  Rev. Lett. 77, 3613 (1996).
+
+5S. K. Bogner,  R. J. Furnstahl,  H. Hergert,  M. Kortelainen,  P. Maris,  M. Stoitsov,   and
+
+  J. P. Vary, Phys. Rev. C 84, 044306 (2011).
+
+6S. Jenks and R. Gilmore, J. Renew. Sustain. Ener. 2, 013111 (2010).
+
+7A. J. Nozik,  M. C. Beard,  J. M. Luther,  M. Law,  R. J. Ellingson,   and J. C. Johnson,
+
+  Chem. Rev. 110, 6873 (2010).
+
+8S. Strauf, K. Hennessy, M. Rakher, Y.-S. Choi, A. Badolato, L. C. Andreani, E. L. Hu,
+
+  P. Petroﬀ,  and D. Bouwmeester, Phys. Rev. Lett. 96, 127404 (2006).
+
+9Z. Mi, J. Yang, P. Bhattacharya, G. Qin,  and Z. Ma, Proc. IEEE 97, 1239 (2009).
+
+10E. T. Ben-Ari, J. Natl. Cancer Inst. 95, 502 (2003).
+
+11D. Loss and D. P. DiVincenzo, Phys. Rev. A 57, 120 (1998).
+
+                                                    41
+12M. Taut, Phys. Rev. A 48, 3561 (1993).
+
+13M. Taut, J. Phys. A Math. Gen. 27, 1045 (1994).
+
+14D. R. Hartree, Math. Proc. Cambridge 24, 89 (1928).
+
+15V. Fock, Z. Phys. 61, 126 (1930).
+
+16C. Møller and M. S. Plesset, Phys. Rev. 46, 618 (1934).
+
+17H. Hergert, S. Bogner, T. Morris, A. Schwenk,   and K. Tsukiyama, Phys. Rep. 621, 165
+
+  (2016).
+
+18T. M. Henderson, K. Runge,  and R. J. Bartlett, Phys. Rev. B 67, 045320 (2003).
+
+19I. Heidari, S. Pal, B. S. Pujari,  and D. G. Kanhere, J. Chem. Phys. 127, 114708 (2007).
+
+20M. Pedersen Lohne, G. Hagen, M. Hjorth-Jensen, S. Kvaal,  and F. Pederiva, Phys. Rev.
+
+  B 84, 115302 (2011).
+
+21I. Lindgren, J. Phys. Pt. B Atom. M. P. 7, 2441 (1974).
+
+22V. Kvasniˇcka, Czech. J. Phys. Sect. B 24, 605 (1974).
+
+23D. J. Rowe, Rev. Mod. Phys. 40, 153 (1968).
+
+24J. F. Stanton and R. J. Bartlett, J. Chem. Phys. 98, 7029 (1993).
+
+25K. Emrich, Nucl. Phys. A 351, 379  (1981).
+
+26A. D. G¨u¸cl¨u, J.-S. Wang,  and H. Guo, Phys. Rev. B 68, 035304 (2003).
+
+27F. Pederiva, C. J. Umrigar,  and E. Lipparini, Phys. Rev. B 62, 8120 (2000).
+
+28F. Bolton, Phys. Rev. B 54, 4780 (1996).
+
+29V.  K.  B.  Olsen,  Full  Conﬁguration  Interaction  Simulation  of  Quantum  Dots,  Master’s
+
+  thesis, University of Oslo (2013).
+
+30M. Eto, Jpn. J. Appl. Phys. 36, 3924 (1997).
+
+31T. Ezaki, N. Mori,  and C. Hamaguchi, Phys. Rev. B 56, 6428 (1997).
+
+32S. Kvaal, ArXiv e-prints  (2008), arXiv:0810.2644.
+
+33M.  Rontani,  C.  Cavazzoni,  D.  Bellucci,   and  G.  Goldoni,  J.  Chem.  Phys. 124,  124102
+
+  (2006).
+
+34S. D. G lazek and K. G. Wilson, Phys. Rev. D 48, 5863 (1993).
+
+35S. D. Glazek and K. G. Wilson, Phys. Rev. D 49, 4214 (1994).
+
+36E. R. Anderson, S. K. Bogner, R. J. Furnstahl,  and R. J. Perry, Phys. Rev. C 82, 054001
+
+  (2010).
+
+37S. K. Bogner, R. J. Furnstahl,  and R. J. Perry, Phys. Rev. C 75, 061001 (2007).
+
+38O. ˚Akerlund, E. Lindgren, J. Bergsten, B. Grevholm, P. Lerner, R. Linscott, C. Forssen,
+
+
+                                                     42
+  and L. Platter, Eur. Phys. J. A 47, 122 (2011).
+
+39M. P. Lohne, Coupled-cluster studies of quantum dots, Master’s thesis, University of Oslo
+
+  (2010).
+
+40DLMF, “NIST Digital Library of Mathematical Functions,” http://dlmf.nist.gov/, Release
+
+  1.0.14  of  2016-12-21  (2016),  f.  W.  J.  Olver,  A.  B.  Olde  Daalhuis,  D.  W.  Lozier,  B.  I.
+  Schneider, R. F. Boisvert, C. W. Clark, B. R. Miller and B. V. Saunders, eds.
+
+41I.  Shavitt  and  R.  J.  Bartlett,  Many-Body  Methods  in  Chemistry  and  Physics:   MBPT
+
+  and Coupled-Cluster Theory, Cambridge Molecular Science (Cambridge University Press,
+  2009).
+
+42P. Pulay, Chem. Phys. Lett. 73, 393  (1980).
+
+43P. Pulay, J. Comput. Chem. 3, 556 (1982).
+
+44C. G. Broyden, Math. Comput. 19, 577 (1965).
+
+45S.  Kehrein,  The  Flow  Equation  Approach  to  Many-Particle  Systems,  Springer  Tracts  in
+
+  Modern Physics (Springer, 2006).
+
+46M. Hjorth-Jensen, M. P. Lombardo,   and U. van Kolck, An Advanced Course in Compu-
+
+  tational  Nuclear  Physics:  Bridging  the  Scales  from  Quarks  to  Neutron  Stars,  edited  by
+  M. Hjorth-Jensen, M. P. Lombardo,  and U. van Kolck, Lecture Notes in Physics, Vol. 936
+  (Springer International Publishing, Cham, 2017).
+
+47S. Reimann, Quantum-mechanical systems in traps and Similarity Renormalization Group
+
+  theory, Master’s thesis, University of Oslo (2013).
+
+48K. Tsukiyama, S. K. Bogner,  and A. Schwenk, Phys. Rev. C 85, 061304 (2012).
+
+49K. Tsukiyama, S. K. Bogner,  and A. Schwenk, Phys. Rev. Lett. 106, 222502 (2011).
+
+50R. Roth, S. Binder, K. Vobig, A. Calci, J. Langhammer,  and P. Navr´atil, Phys. Rev. Lett.
+
+  109, 052501 (2012).
+
+51T. D. Morris, Systematic improvements of ab-initio in-medium similarity renormalization
+
+  group calculations, Ph.D. thesis, Michigan State University (2016).
+
+52N. Hugenholtz, Physica 23, 481  (1957).
+
+53G. C. Wick, Phys. Rev. 80, 268 (1950).
+
+54R. J. Bartlett, Annu. Rev. Phys. Chem. 32, 359 (1981).
+
+55L. Shampine and M. Gordon, Computer Solution of Ordinary Diﬀerential Equations:  The
+
+  Initial Value Problem (Freeman, 1975).
+
+56L. Shampine, M. Gordon,  and J. Burkardt, “ODE: Shampine and Gordon ODE Solver,”
+
+
+                                                     43
+  http://people.sc.fsu.edu/~jburkardt/c_src/ode/ode.html (2012).
+
+57F. J. Wegner, Phys. Rep. 348, 77  (2001).
+
+58S. R. White, J. Chem. Phys. 117, 7472 (2002).
+
+59E. Neuscamman, T. Yanai,   and G. K.-L. Chan, Int. Rev. Phys. Chem. 29, 231 (2010),
+
+  https://doi.org/10.1080/01442351003620540.
+
+60D. A. Mazziotti, Phys. Rev. A 75, 022505 (2007).
+
+61D.  A.  Mazziotti,  “Anti-hermitian  formulation  of  the  contracted  schr¨odinger  theory,”
+
+  in  Reduced-Density-Matrix  Mechanics:   With  Application  to  Many-Electron  Atoms  and
+  Molecules  (John Wiley& Sons, Inc., 2007) pp. 331–342.
+
+62F. A. Evangelista, J. Chem. Phys. 141, 054109 (2014).
+
+63H. Hergert, Phys. Scr. 92, 023002 (2017).
+
+64R. J. Bartlett and M. Musia l, Rev. Mod. Phys. 79, 291 (2007).
+
+65G. Hagen, T. Papenbrock, M. Hjorth-Jensen,   and D. J. Dean, Rep. Prog. in Phys. 77,
+
+  096302 (2014), arXiv:1312.7872 [nucl-th].
+
+66N. M. Parzuchowski, T. D. Morris,   and S. K. Bogner, Phys. Rev. C 95, 044304 (2017),
+
+  arXiv:1611.00661.
+
+67E. Anisimovas and A. Matulis, J. Phys. Condens. Mat. 10, 601 (1998).
+
+68J. Høgberget, Quantum Monte-Carlo Studies of Generalized Many-body Systems, Master’s
+
+  thesis, University of Oslo (2013).
+
+69W. Kutzelnigg, Theor. chim. acta 68, 445 (1985).
+
+70W. Klopper and W. Kutzelnigg, Chem. Phys. Lett. 134, 17  (1987).
+
+71L. Kong, F. A. Bischoﬀ,  and E. F. Valeev, Chem. Rev. 112, 75 (2012), pMID: 22176553.
+
+72S. Kvaal, Phys. Rev. B 80, 045321 (2009).
+
+73S. Kvaal, M. Hjorth-Jensen,  and H. Møll Nilsen, Phys. Rev. B 76, 085421 (2007).
+
+74K. Levenberg, Q. Appl. Math. 2, 164 (1944).
+
+75D. W. Marquardt, J. Soc. Ind. Appl. Math. 11, 431 (1963).
+
+76J. J. Mor´e, “The levenberg-marquardt algorithm:  Implementation and theory,” in Numer-
+
+  ical  Analysis:  Proceedings  of  the  Biennial  Conference  Held  at  Dundee,  June  28–July  1,
+  1977 , edited by G. A. Watson (Springer Berlin Heidelberg, Berlin, Heidelberg, 1978) pp.
+  105–116.
+
+77J. J. Mor´e, B. S. Garbow,  and K. E. Hillstrom, “User guide for MINPACK-1,” Tech. Rep.
+
+  ANL-80-74 (Argonne Nat. Lab., Argonne, IL, 1980).
+
+                                                    44
+78A. Halkier, T. Helgaker, P. Jørgensen, W. Klopper,  and J. Olsen, Chem. Phys. Lett. 302,
+
+  437  (1999).
+
+79T. D. Morris, N. M. Parzuchowski,  and S. K. Bogner, Phys. Rev. C 92, 034331 (2015).
+
+80H.  Hergert,  S.  Binder,  A.  Calci,  J.  Langhammer,   and  R.  Roth,  Phys.  Rev.  Lett. 110,
+
+  242501 (2013), arXiv:1302.7294.
+
+81H. Hergert, S. K. Bogner, T. D. Morris, S. Binder, A. Calci, J. Langhammer,  and R. Roth,
+
+  Phys. Rev. C 90, 041302 (2014), arXiv:1408.6555.
+
+82W. Kutzelnigg and D. Mukherjee, J. Chem. Phys. 107, 432 (1997).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     45

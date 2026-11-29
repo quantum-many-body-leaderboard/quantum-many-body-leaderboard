@@ -1,0 +1,977 @@
+                                  Ab initio computation  of circular  quantum  dots
+
+                     M. Pedersen Lohne,1  G. Hagen,2  M.  Hjorth-Jensen,3  S.  Kvaal,4  and F.  Pederiva5
+                                  1Department  of  Physics,  University  of  Oslo,  N-0316  Oslo,  Norway
+                          2Physics  Division,  Oak  Ridge  National  Laboratory,  Oak  Ridge,  TN  37831,  USA
+        3Department  of  Physics  and  Center  of  Mathematics  for  Applications,  University  of  Oslo,  N-0316  Oslo,  Norway
+                        4Center  of  Mathematics  for  Applications,  University  of  Oslo,  N-0316  Oslo,  Norway
+                                     5Dipartimento  di  Fisica,  Universit`a  di  Trento,  and  I.N.F.N.,
+                                        Gruppo  Collegato  di  Trento,  I-38123  Povo,  Trento,  Italy
+                   We  perform  coupled-cluster  and  diﬀusion  Monte  Carlo  calculations  of  the  energies  of  circular
+                quantum dots up to 20 electrons.  The coupled-cluster calculations include triples corrections and a
+                renormalized Coulomb interaction deﬁned for a given number of low-lying oscillator  shells.  Using
+                such a renormalized Coulomb interaction brings the coupled-cluster calculations with triples correla-
+                tions in excellent agreement with the diﬀusion Monte Carlo calculations.  This opens up perspectives
+                for doing ab initio calculations for much larger systems of electrons.
+
+                PACS numbers:  73.21.La, 71.15.-m, 31.15.bw, 02.70.Ss
+
+
+                    I.     INTRODUCTION                                       coupling,  correlation  energies,  ground  state  energies  of
+                                                                              quantum  dots,  the  role  of  spin-orbit  interactions  and
+  Strongly conﬁned electrons oﬀer a wide variety of com-                      other  properties  of  quantum  dots  as  well,  requires  the
+plex and subtle phenomena which pose severe challenges                        development of appropriate and reliable theoretical few-
+to existing many-body methods.  Quantum dots in par-                          and  many-body  methods.    Furthermore,  for  quantum
+ticular, that is, electrons conﬁned in semiconducting het-                    dots with more than two electrons and/or speciﬁc values
+erostructures,  exhibit,  due  to  their  small  size,  discrete              of the external ﬁelds, this implies the development of few-
+quantum  levels.    The  ground  states  of,  for  example,                   and  many-body  methods  where  uncertainty  quantiﬁca-
+circular  dots  show  similar  shell  structures  and  magic                  tions are provided. For most methods, this means provid-
+numbers  as  seen  for  atoms  and  nuclei.    These  struc-                  ing an estimate of the error due to the truncation made
+tures  are  particularly  evident  in  measurements  of  the                  in  the  single-particle  basis  and  the  truncation  made  in
+change in electrochemical potential due to the addition                       limiting the number of possible excitations.  For systems
+of  one  extra  electron,  ∆N  =  µ(N  + 1) − µ(N).   Here                    with more than three or four electrons,  ab  initio meth-
+N  is the  number  of  electrons in  the  quantum  dot,  and                  ods that have been employed in studies of quantum dots
+µ(N) = E(N) − E(N − 1) is the electrochemical poten-                          are variational and diﬀusion Monte Carlo8,10,11, path in-
+tial of the system.  Theoretical predictions of ∆N and the                    tegral approaches12, large-scale diagonalization (full con-
+excitation energy spectrum require accurate calculations                      ﬁguration interaction)13–15,17, and to a very limited ex-
+of ground-state and of excited-state energies.                                tent  coupled-cluster  theory18–20.   Exact diagonalization
+  The above-mentioned quantum mechanical levels can,                          studies are accurate for a very small number of electrons,
+in  turn,  be  tuned  by  means of,  for  example,  the  appli-               but  the  number  of  basis  functions  needed  to  obtain  a
+cation of various external ﬁelds.  The spins of the elec-                     given  accuracy  and  the  computational  cost  grow  very
+trons in quantum dots provide a natural basis for repre-                      rapidly with electron number.  In practice they have been
+senting so-called qubits1.  The capability to manipulate                      used  for  up  to  eight  electrons13,14,17,  but  the  accuracy
+and study such states is evidenced by several recent ex-                      is  very limited  for  all  except  N  ≤  3  (see,  for  example,
+periments (see,  for example,  Refs. 2,3).  Coupled quan-                     Refs.  15,21).   Monte  Carlo  methods  have  been  applied
+tum dots are particularly interesting since so-called two-                    up to N = 24 electrons10,11.  Diﬀusion Monte Carlo, with
+qubit quantum gates can be realized by manipulating the                       statistical and systematic errors, provide, in principle, ex-
+exchange  coupling  which  originates  from  the  repulsive                   act benchmark solutions to various properties of quantum
+Coulumb interaction and the underlying Pauli principle.                       dots.  However, the computations start becoming rather
+For such states, the exchange coupling splits singlet and                     time-consuming for larger systems.  Hartree24, restricted
+triplet  states,  and  depending  on  the  shape  of  the  con-               Hartree-Fock,  spin-  and/or  space-unrestricted  Hartree-
+ﬁning potential and the applied magnetic ﬁeld, one can                        Fock25–27  and  local  spin-density,  and  current  density
+allow for electrical or magnetic control of the exchange                      functional methods28–31 give results that are satisfactory
+coupling.  In particular, several recent experiments and                      for a qualitative understanding of some systematic prop-
+theoretical investigations have analyzed the role of eﬀec-                    erties.   However,  comparisons  with  exact  results  show
+tive spin-orbit interactions in quantum dots4–7 and their                     discrepancies in the energies that are substantial on the
+inﬂuence on the exchange coupling.                                            scale of energy diﬀerences.
+  A  proper  theoretical  understanding  of  the  exchange                       Another many-body method with the potential of pro-
+                                                                                                                                                    2
+
+viding  reliable  error  estimates  and  accurate  results  is               Coulomb interaction, then (iii) a brief review of coupled-
+coupled-cluster theory, with its various levels of trunca-                   cluster theory and the Λ-CCSD(T) approach, and ﬁnally
+tions.  Coupled-cluster theory is the method of choice in                    (iv) the corresponding details behind the diﬀusion Monte
+quantum  chemistry,  atomic  and  molecular  physics18,32,                   Carlo calculations.  In Section III, we present our results,
+and has recently been applied with great success in nu-                      whereas  Section  IV  is  devoted  to  our  conclusions  and
+clear physics as well (see, for example, Refs. 38–41).  In                   perspectives for future work.
+nuclear  physics,  with  our  spherical  basis  codes,  we  ex-
+pect now to be able to perform ab  initio calculations of
+nuclei  up  to   132Sn  with  more  than  20  major  oscillator                    II.     COUPLED-CLUSTER  THEORY  AND
+shells.  The latter implies dimensionalities of more than                                   DIFFUSION  MONTE  CARLO
+10100  basis  Slater  determinants,  well  beyond  the  reach
+of the full conﬁguration interaction approach.  Coupled-                        In  this  section  we  present  ﬁrst  our  Hamiltonian  in
+cluster theory oﬀers a many-body formalism which allows                      Subsection  II A;  thereafter  we  discuss  how  to  obtain  a
+for systematic expansions and error estimates in terms of                    renormalized two-body interaction in an eﬀective Hilbert
+truncations in the basis of single-particle states42.  The                   space.  In Subsection II C we present our coupled-cluster
+cost of the calculations scale gently with the number of                     approach, and ﬁnally in Subsection II D we brieﬂy review
+particles and single-particle states, and we expect to be                    our diﬀusion Monte Carlo approach.
+able to study quantum dots up to 50 electrons without a
+spherical symmetry.  The main advantage of the coupled-
+cluster  method  over,  say,  full  conﬁguration  approaches                      A.     Physical  systems  and  model  Hamiltonian
+relies on the fact that it oﬀers an attractive truncation
+scheme at a much lower computational cost.  It preserves,                       We will assume that our problem can be described en-
+at the same time, important features such as size exten-                     tirely by a non-relativistic many-electron Hamiltonian  ˆH,
+sivity.                                                                      resulting in the Schr¨odinger equation
+  The aim of this work is to apply coupled-cluster the-                                                  ˆH|Ψ⟩ = E|Ψ⟩,                             (1)
+ory with the inclusion of triples excitations through the
+highly  accurate and  eﬃcient  Λ-CCSD(T)  approach35,36                      with |Ψ⟩ being the eigenstate and E the eigenvalue.  The
+for circular quantum dots up to  N  = 20 electrons, em-                      many-electron Hamiltonian is normally written in terms
+ploying diﬀerent strengths of the applied magnetic ﬁeld.                     of a non-interacting part  ˆH0 and and interacting part  ˆV ,
+The results from these calculations are compared in turn                     namely
+with,  in  principle,  exact diﬀusion  Monte Carlo calcula-
+tions.  Moreover, this work introduces a technique widely                                                         N∑         N∑
+applied in the nuclear many-body problem, namely that                                         ˆH =  ˆH0 + ˆV  =       ˆhi +      ˆvij,
+of  a  renormalized  two-body  Coulomb  interaction.   In-                                                        i=1        i<j
+stead  of  using  the  free  Coulomb  interaction  in  an  os-
+cillator  basis,  we  diagonalize  the  two-electron  problem                where   ˆH0  is  the  (one-body)  Hamiltonian  of  the  non-
+exactly  using  a  tailor-made  basis  in  the  centre-of-mass               interacting   system,   and   ˆV    denotes   the   (two-body)
+frame.15  The obtained eigenvectors and eigenvalues are                      Coulomb interaction.  In general, the Schr¨odinger equa-
+used, in turn, to obtain, via a similarity transformation,                   tion (1) cannot be solved exactly.
+an eﬀective interaction deﬁned for the lowest 10 − 20 os-                       We deﬁne the reference Slater determinant |Φ0⟩ as the
+cillator  shells.   These  shells  deﬁne  our  eﬀective  Hilbert             ground state of the non-interacting system by ﬁlling all
+space  where  the  coupled-cluster  calculations  are  per-                  the lowest-lying single-particle orbits.  Since we will limit
+formed.  This technique has been used with great success                     ourselves to systems with ﬁlled shells, this may be a good
+in  the  nuclear  many-body  problem,  in  particular  since                 approximation, in particular if the single-particle ﬁeld is
+the  strong  repulsion  at  short  interparticle  distances  of              the  dominating  contribution  to  the  total  energy.   The
+the nuclear interactions requires a renormalization of the                   non-interacting Schr¨odinger equation reads
+short-range part43,44.  With this renormalized Coulomb
+interaction and coupled-cluster calculations with triples                                               ˆH0|Φ⟩ = e0|Φ0⟩,                           (2)
+excitations included through the Λ-CCSD(T) approach,
+we  obtain  results  in  close  agreement with  the  diﬀusion                where
+Monte Carlo calculations.  This opens up many interest-                                              N∑         N∑  [ˆti + ˆvcon(ri)] .
+ing avenues for ab initio studies of quantum dots, in par-                                   ˆH0 =      ˆhi =
+ticular for systems beyond the simple circular quantum                                              i=1        i=1
+dots.
+  This  article  is  organized  as  follows.    Section  II  in-             The terms ˆti  and  ˆvcon(ri) are the kinetic-energy opera-
+troduces  (i)  the  Hamiltonian  and  interaction  for  circu-               tor and the conﬁning potential (from an external applied
+lar  quantum  dots,  (ii)  the  basic  ingredients  for  obtain-             potential ﬁeld) of electron i, respectively.  The vector ri
+ing an eﬀective interaction using a similarity-transformed                   represents the position in  two dimensions of electron  i.
+                                                                                                                                                      3
+
+Due  to  the  identical  and  fermionic  nature  of  electrons,               this system of units, the length unit is the Bohr radius a0
+the eigenstates of Eq. (2) are Slater determinants, with                      times  ǫ/m∗, and the energy has units of Hartrees times
+the general form                                                              m∗/ǫ2.  As an example, for the GaAs quantum dots, typ-
+                                                                              ical values are  ǫ = 12.4 and  m∗  = 0.067.  The eﬀective
+              |Φ⟩ = |ijk . . . m⟩ = ˆa†i a†jˆa†k..ˆa†m|0⟩,                    Bohr radius  a∗0  and eﬀective Hartree H∗  are  ≃ 97.93 ˚A
+with ˆa† being standard fermion creation operators (and ˆa                    and ≃ 11.86 meV, respectively.  In this work we will con-
+being annihilation operators).  The single-particle eigen-                    sider  circular  dots  only  with  N  =  2,  N  =  6,  N  =  12,
+                                                                              and N  = 20 electrons conﬁned by a parabolic potential
+states |i⟩ = ˆa†i |0⟩ and eigenenergies εi are given by the so-               Vcon(r)  =  mem∗ω2r2/2.  The  numbers  N  = 2,  N  = 6,
+lutions of the one-particle Schr¨odinger equation governed                    N  = 12, and  N  = 20 are so-called magic numbers cor-
+by  the  operator  ˆhi.   Since  the  total  energy of  the  non-             responding  to  systems  with  closed  harmonic  oscillator
+interacting system is given by the sum of single-particle                     shells,  and  hopefully  a  single-reference  Slater  determi-
+energies ǫi, we have                                                          nant yields a good starting point for our calculations.
+                                                                                 The one-body part of our Hamiltonian becomes
+                                    N∑
+                             e0 =       εi,                                                              N∑(                     )
+                                    i=1                                                          ˆH0 =         −1                   ,
+                                                                                                        i=1      2∇2i + ω22  r2i
+the  reference  determinant  |Φ0⟩  is  obviously  the  Slater
+determinant constructed from those orbitals with single-                      whereas the interacting part is
+particle energies that yield the lowest total energy. In the
+particle-hole  formalism,  orbitals  in  the  occupied  space                                                 N∑       1
+are referred to as hole states, while orbitals in the virtual                                          ˆV  =       |ri − rj|.
+space are denoted particle states.  In principle, any com-                                                    i<j
+plete  and  orthogonal  single-particle  basis  can  be  used.                The  unperturbed  part  of  the  Hamiltonian  yields  the
+However, since our coupled-cluster approach involves so-                      single-particle energies
+lution of a set of non-linear equations, it is preferable to
+start  from  a  basis  that  produces  a  mean-ﬁeld  solution                                       ǫi = ω (2n + |m| + 1) ,                      (3)
+not  too far  away from  the  “exact” and fully  correlated
+many-body solution.  Therefore our main results will be                       where  n = 0, 1, 2, 3, .. and  m = 0, ±1, ±2, ...  The index
+obtained using the Hartree-Fock basis as a starting point                     i runs from 0, 1, 2, . . . .  The shell-structure is clearly de-
+for  our  coupled-cluster  calculations.   The  Hartree-Fock                  duced  from  this  expression.   We  deﬁne  R  as  the  shell
+basis is obtained from a linear expansion of harmonic os-                     index.  We will denote the shell with the lowest energy as
+cillator basis functions, such that the expectation value                     R = 1, the shell with the second lowest energy as R = 2,
+of the Hamiltonian is minimized.                                              and so forth.  Hence,
+  For  the  diﬀusion  Monte  Carlo calculations,  it  is  also
+necessary to start from a model wavefunction that is used                                     Ri ≡  ǫi−1ω             (i = 1, 2, 3, ...).               (4)
+as importance function in the sampling, as we will dis-
+cuss later.  The Slater determinant part, in this case, is                    In the calculations, we limit ourselves to values of  ω  =
+built starting from the self-consistent orbitals generated                    0.28 a.u. (atomic units),  ω = 0.5 a.u., and ω = 1.0 a.u.
+in a Local Density Approximation calculation,  in order                       For higher values of the oscillator frequency, the contri-
+to  include  as much  information as  possible  about  both                   bution to the energy from the single-particle part dom-
+exchange  and  correlation  eﬀects  at  the  one-body  level.                 inates  over  the  correlation part.   The  value  ω  =  1.0  is
+Explicit  two-body  correlations  are  then  included  as  an                 an  intermediate  case  which  also  allows  for  comparison
+elaborate Jastrow factor; see Subsection II D for further                     with Taut’s exact solution for N  = 2, see Ref. 46, while
+details.                                                                      ω = 0.5 and 0.28 represent cases where correlations are
+  Our model Hamiltonian45  for a quantum dot consists                         stronger, due to the lower average electron density in the
+of  a  two-dimensional  system  of  N  electrons  moving  in                  dot.
+the z = 0 plane, conﬁned by a parabolic lateral conﬁning
+potential Vcon(r).  The Hamiltonian is
+          N∑                                          N∑                                         B.     Eﬀective  interaction
+   ˆH =      (−     ℏ2                                         1
+         i=1     2mem∗ ∇2i + Vcon(ri)) + e2ǫ         i<j  |ri − rj|.             Whenever  a  single-particle  basis  is  introduced  in  or-
+                                                                              der  to  carry  out  a  many-body  calculation,  it  must  be
+In  the  above  equation,  m∗  is  a  parameter  relating  the                truncated.  The harmonic oscillator basis is the de  facto
+bare electron mass to an eﬀective mass, and ǫ is the di-                      standard for quantum dots and nuclear structure calcula-
+electric constant of the semiconductor.  In the following                     tions.  In nuclei, the intrinsic Hamiltonian is most easily
+(if  not  explicitly  speciﬁed otherwise),  we will  use  eﬀec-               treated using this basis, and for quantum dots the con-
+tive atomic units, deﬁned by ℏ = e2/ǫ = mem∗ = 1.  In                         ﬁning potential is to a good approximation harmonic.
+                                                                                                                                                    4
+
+  However, the discrete Hilbert space  H obtained from                       prelimary  studies  in  Refs.  15,21,50,  which  demonstrate
+such a truncation grows exponentially with the number of                     a  signiﬁcant  improvement  of  the  eigenvalues.   Further-
+particles.  For example, allowing  n single-particle states                  more, we expect that the potential of this method is of
+and N  particles,                                                            even  greater  interest  when  linked  up  with  an  eﬃcient
+                                      ( n)                                   many-body method like the coupled-cluster approach.
+                         dim(H) =             .                                 The recipe for obtaining such an eﬀective interaction
+                                        N                                    is detailed in several works (see,  for example,  Refs. 15,
+As  an  example,  if  we  distribute  N   =  6  electrons  in                48,56).  Here we give only a brief overview.
+the  total number  of single-particle states deﬁned by 10                       The Hilbert space H is divided into two parts P H and
+major  oscillator  shells,  we  have  n  =  110,  resulting  in              QH,  where  P  and is the  orthogonal projector onto the
+dim(H) ≈ 2.3 × 1013 Slater determinants.  This number                        smaller, eﬀective model space, and Q = 1−P . Note here,
+is already beyond the limit of present full conﬁguration                     that P H will be the space in which we do our many-body
+interaction  approaches.   In  our  coupled-cluster  calcula-                computations, and H is, in principle, the  whole  untrun-
+                                                                             cated Hilbert space.  The interaction operator  ˆV  is con-
+tions  we  perform  studies  up  to  some  20  major  shells.                sidered  a  perturbation,  and  we  introduce  a  convenient
+For  20 shells,  the  total number  of  single-particle states               complex parameter z  and study  ˆH(z) =  ˆH0 + z ˆV .  Set-
+is n = 420, for which dim(H) ≈ 1.3 × 1018, well beyond                       ting z = 1 recovers the original Hamiltonian.
+reach of standard diagonalization methods in the foresee-                       Consider  a  similarity transformation of  ˆH(z)  deﬁned
+able future.  For 20 electrons in 20 shells, the number of                   by
+Slater determinants is much larger, 7.6 × 1033 in total.                                          ˜H(z) ≡ e−X(z) ˆH(z)eX(z)                    (6)
+  But even if we could run large conﬁguration interaction
+calculations, the convergence of the computed energies as                    where the operator X(z) is such that the property
+a function of the chosen single-particle basis is slow for
+a harmonic oscillator basis, mainly due to the fact that                                                 Q ˜H(z)P = 0                              (7)
+this basis does not properly take into account the cusp
+condition at |ri − rj| = 0 of the Coulomb interaction.  In                   holds.  Equation (6) must not be confused with equations
+fact, the error ∆E in the energy for a quantum dot prob-                     from coupled-cluster theory. The idea is that X(z) should
+lem,  when  increasing the  dimensionality  to  one  further                 be determined from perturbation theory, which gives an
+shell with a harmonic oscillator basis, behaves like                         analytic operator function with X(0) = 0.
+                       ∆E ∼ O(R−k+δ−1                                           The most important consequences of  these equations
+                                     ho        ).                        (5) are that (i)  ˜H have identical eigenvalues with  ˆH, (ii) that
+Here,  k  is  the  number  of  times  a  given  wave  function               there  are  D  =  dim(P H)  eigenvalues whose  eigenvetors
+Ψ may be diﬀerentiated weakly,  δ  ∈ [0, 1) is a constant                    are  entirely  in  the  model  space  P H.  Thus, the eﬀective
+and Rho is the last oscillator shell.  The derivation of the                 Hamiltonian deﬁned by
+latter relation is detailed in Ref. 21, together with exten-                                          ˆHeﬀ(z) ≡ P ˜H(z)P                          (8)
+sive discussions of the convergence properties of quantum
+dot  systems.   For  the  ground  state  of  the  two-electron               is a model-space operator with D exact eigenvalues.  At
+quantum dot, we have precisely  k = 1, while for higher                      z = 0 these are the unperturbed eigenvalues, and these
+electron numbers one observes  k  =  O(1).  This kind of                     are continued analytically as z approaces z = 1.
+estimate tells us that an approximation using only a few                        Equations (6) and (7) are not suﬃcient to determine
+HO eigenfunctions necessarily will give an error depend-                     X(z)  uniquely.   The  order-by  order-expansion  of  X(z)
+ing directly on the smoothness k.                                            must be supplied with side conditions.  One of the most
+  Although  the  coupled-cluster  method  allows  for  the                   popular  conditions  is  that  X(z)†  =  −X(z)  such  that
+inclusion of much larger single-particle spaces, the slow                     ˜H(z)  is  Hermitian,  and  additionally  that  the  eﬀective
+convergence of the energy seen in full conﬁguration inter-                   eigenvectors are  as  close  as  possible  to  the  exact  eigen-
+action calculations applies to this method as well as it ap-                 vectors, i.e., that the quantity ∆ deﬁned by
+proximates  the  conﬁguration-interaction  solution  using
+the same set of single-particle functions.  For an overview                                             D∑
+of coupled cluster error analysis, see Refs. 42,55.                                             ∆ ≡         ‖|Ψk⟩ − |Ψeﬀ,k⟩‖2                   (9)
+  One way to circumvent the dimensionality problem is                                                  k=1
+to introduce a renormalized Coulomb interaction  ˆVeﬀ de-                    is minimized, where |Ψeﬀ,k⟩ are the eigenvectors of  ˆHeﬀ,
+ﬁned for a limited number of low-lying oscillator shells.                    see Ref. 15.  One can obtain a formula for  X(z) in this
+Such techniques have been widely used in nuclear many-                       case, namely
+body  problems  (see,  for  example,  Refs.  15,47,48).   For
+quantum  dots,  this  was ﬁrst applied  to  a conﬁguration                                          X = artanh(ω − ω†),
+interaction calculation by  Navratil  et  al.49,  albeit  for  a
+diﬀerent quantum dot model.  But the potential of this                       where ω = QωP is the operator such that exp(ω)P |Ψk⟩ =
+method  has  not  been  explored  fully,  except  for  recent                |Ψk⟩.
+                                                                                                                                                       5
+
+  Order-by-order expansion of  ˜H(z) reveals that it con-                      the last equation are determined from the solution of the
+tains  m-body  terms  for  all  m   ≤   N,  even  though   ˆV                  coupled-cluster  equations  discussed  below.   For  a  trun-
+only contains two-body interactions. However, the many-                        cated T  operator, we will use the notation T (M), where
+body terms can be shown to be of lower order56 in z.  By                       M  refers to highest possible particle-hole excitations.
+truncating  ˜H(z) at terms at the two-body level we obtain                        As   an   example,   we   list   here   the   expressions  for
+the  so-called  sub-cluster  approximation  to  the  eﬀective                  one-particle-one-hole,  two-particle-two-hole,  and  three-
+Hamiltonian.  This can be computed by exact diagonal-                          particle-three-hole operators, labeled T1, T2, and T3, re-
+ization  of  the  two-body problem;  a  simple  task for  the                  spectively,
+quantum dot problem16.                                                                                             ∑
+  The one-body part of  ˜H  is always H0, so it is natural                                            T1 =  ∑            tai ˆa†aˆai                      (12)
+to deﬁne the eﬀective interaction by                                                                         i<εf  a>εf
+
+                         Heﬀ = H0 + Veﬀ.                         (10)          and
+                                                                                                          ∑       ∑
+  The reader should, however, keep in mind that the sub-                                        T2 = 14                tabij ˆa†aˆa†bˆajˆai,              (13)
+cluster  approximation  always  produces  missing  many-                                                 ij<εf  ab>εf
+body correlations when inserted in a many-body context.                        and ﬁnally
+The size of this source of error can only be quantiﬁed a
+posteriori, either by comparison with experiment and/or                                                ∑       ∑
+exact calculations (see,  for example,  Ref.  53) for  a dis-                             T3 =  136                   tabcijk ˆa†aˆa†bˆa†cˆakˆajˆai.        (14)
+cussion  on  missing  many-body  physics  and  the  nuclear                                           ijk<εf  abc>εf
+many-body problem.
+                                                                               We will in this work limit ourselves to a single reference
+                                                                               Slater determinant Φ0.
+                C.     Coupled-cluster  method                                    The  cluster  amplitudes   ta1...ani1...in    are  determined  by
+                                                                               solving   a   coupled   system   of   nonlinear   and   energy-
+  The single-reference coupled-cluster theory is based on                      independent algebraic equations of the form
+the exponential ansatz for the ground-state wave function                        ⟨Φa1...an
+of the N-electron system,                                                            i1...in  | ¯H|Φ0⟩ = 0,     i1 < · · · < in,   a1 < · · · < an,(15)
+
+                           |Ψ0⟩ = eT |Φ0⟩,                                     where n = 1, . . . , M.  Here,
+where T is the cluster operator (an N-particle-N-hole ex-                                    ¯H = e−T (M) ˆH eT (M) = ( ˆH eT (M))C,          (16)
+citation operator) and |Φ0⟩ is the corresponding reference                     is the similarity-transformed Hamiltonian of the coupled-
+determinant (deﬁning our chosen closed-shell system or                         cluster  theory  truncated  at  M-particle-M-hole  excita-
+vacuum) obtained by performing some mean-ﬁeld calcu-                           tions and the subscript C  denotes the connected part of
+lation  or  by  simply  ﬁlling  the  N  lowest-energy  single-                 the corresponding operator expression, and  |Φa1...an
+electron states in two dimensions.                                             aa1 · · · aanain · · · ai1|Φ⟩  are  the  n-particle-n-hole  or  n-i1...in  ⟩  ≡
+  The operator T  is a simple many-body excitation op-                         tuply  excited  determinants  relative  to  reference  deter-
+erator, which in all standard coupled-cluster approxima-                       minant  |Φ0⟩.   The  Hamiltonians   ¯H  and   ˆH  are  normal
+tions is truncated at a given (usually low) M-particle-M-                      ordered.
+hole excitation level M  < N, with N  being the number                            If we limit ourselves to include only one-particle-one-
+of electrons.  If all excitations are included up to the N-                    hole and two-particle-two-hole excitations, what is known
+particle-N-hole set of Slater determinants, one ends up                        as  coupled  cluster  of  singles  and  doubles  (CCSD),  the
+with solving the full problem.  The general form of the                        method corresponds to M = 2, and the cluster operator
+truncated  cluster  operator,  deﬁning  a  standard  single-                   T (N) is approximated by
+reference coupled-cluster approximation characterized by
+the chosen excitation level M, is                                                                  T (M) = T (2) = T1 + T2,                  (17)
+
+                 T  = T1 + T2 + T3 + · · · + TM,               (11)            given by the operators of Eqs. (12) and (13).
+where                                                                             The standard CCSD equations for the singly and dou-
+                                                                               bly excited cluster amplitudes tia and tijab, deﬁning T1 and
+   Tk =    1           ∑           ta1...ak                                    T2, respectively, can be written as
+          (k!)2                     i1...ik  ˆa†a1 . . . ˆa†akˆaik . . . ˆai1  .
+                 i1,...,ik;a1,...,ak                                                                ⟨Φai | ¯H(CCSD)|Φ0⟩ = 0,                   (18)
+
+Here and in the following, the indices i, j, k, . . . label oc-                and
+cupied single-particle orbitals while a, b, c, . . . label unoc-
+cupied orbitals.  The unknown amplitudes  tai ,  tabij  etc in                             ⟨Φabij | ¯H(CCSD)|Φ⟩ = 0,    i < j,  a < b,        (19)
+                                                                                                                                                     6
+
+where                                                                         In other words, we only need T1 and T2 clusters to calcu-
+     ¯H(CCSD) =  ¯H = e−T (2) ˆHeT (2) = ( ˆHeT (2))C      (20)               late the ground-state energy E0 of the N-body (N  ≥ 2)
+                                                                              system even if we solve for other cluster components Tn
+is the similarity-transformed Hamiltonian of the CCSD                         with  n  >  2.   As  long  as  the  Hamiltonian  contains  up
+approach and the subscript C  stands for connected dia-                       to two-body interactions, the above energy expression is
+grams only.                                                                   correct even in  the  exact case,  when the  cluster  opera-
+  The  system  of  coupled-cluster  equations  is  obtained                   tor T  is not truncated (see, for example, Refs. 18,32 for
+in the following way.  We ﬁrst insert the coupled-cluster                     proof).
+wave function  |Ψ0⟩  into  the  N-body  Schr¨odinger equa-                       The  nonlinear  character  of  the  system  of  coupled-
+tion,                                                                         cluster equations of the form of Eq. (15) does not mean
+                                                                              that the resulting equations contain very high powers of
+                        ˆH|Ψ0⟩ = ∆E0|Ψ0⟩,                       (21)          TM.  For example, if the Hamiltonian  ˆH does not contain
+                                                                              higher–than–pairwise interactions, the CCSD equations
+where                                                                         for the T1  and T2 clusters, or for the amplitudes  tia and
+                                                                              tijab that represent these clusters, become
+                     ∆E0 = E0 − ⟨Φ0| ˆH|Φ0⟩
+is the corresponding energy relative to the reference en-                      ⟨Φai |[ ˆH(1+ T1 + T2 + 12T 21 + T1T2 + 16 T 31 )]C|Φ⟩ = 0,  (26)
+ergy  ⟨Φ0| ˆH|Φ0⟩,  and premultiply both sides on the left
+by  e−T (N )  to  obtain  the  connected-cluster  form  of  the                       ⟨Φabij |[ ˆH(1 + T1 + T2 + 1
+Schr¨odinger equation                                                                                               2 T 21 + T1T2 + 16T 31
+                          ¯H|Φ⟩ = ∆E0|Φ⟩,                         (22)                          +12T 22 + 12 T 21 T2 +  124T 41 )]C|Φ⟩ = 0.    (27)
+
+where                                                                            The  explicitly  connected  form  of  the  coupled-cluster
+                ¯H = e−T (2) ˆH eT (2) = (H eT (2))C             (23)         equations, such as Eqs. (15) or (26) and (27), guarantees
+                                                                              that the process of solving these equations leads to con-
+is the similarity-transformed Hamiltonian.                                    nected terms in cluster components of T  and connected
+  Next,  we project Eq. (22), in which  T  is replaced by                     terms  in  the  energy  E0,  independent  of  the  truncation
+its approximate form  T (M), Eq. (11),  onto the excited                      scheme  M  used  to  deﬁne  TM.   The  absence  of  discon-
+determinants |Φa1...an                                                        nected  terms  in  TM  and  E0  is  essential  to  obtain  the
+                    i1...in  ⟩, corresponding to the M-particle-              rigorously size-extensive  results18.   It  is  easy  to  extend
+M-hole excitations included in TM.  The excited determi-                      the above equations for the cluster amplitudes to include
+nants |Φa1...ani1...in  ⟩ are orthogonal to the reference determi-            triples excitations, leading to the so-called CCSDT33 hi-
+nant |Φ0⟩, so that we end up with nonlinear and energy-                       erachy of equations.  Deﬁning
+independent algebraic equations of the form of Eq. (15).
+  Once the system of equations, Eq.  (15), is solved for                                              f = ∑fpq{a+p aq}
+TM  or  ti1...ina1...an  (or  Eqs.  (18)  and  (19)  are  solved  for  T1
+                                                                                                             pq
+and  T2  or  tia  and  tijab),  the ground-state coupled-cluster
+energy is calculated using the equation                                       with fpq the Fock matrix elements and
+
+               E0  =  ⟨Φ0| ˆH|Φ0⟩ + ∆E0                                                       W  = 1    ∑⟨pq||rs⟩{a+p a+q aras}
+                     =  ⟨Φ0| ˆH|Φ0⟩ + ⟨Φ0| ¯H|Φ0⟩.             (24)                                   4 pqrs
+
+  It can easily be shown that if  H  contains only up to                      where ⟨pq||rs⟩ are anti-symmetrized two-body matrix el-
+two-body interactions and 2 ≤ M  ≤ N, we can write                            ements, the extension to triples gives the following equa-
+                                                                              tions for the amplitudes with one-particle-one-hole exci-
+  E0 = ⟨Φ0| ˆH|Φ0⟩ + ⟨Φ0|[ ˆH(T1 + T2 + 12 T 21 )]C|Φ0⟩. (25)                 tations
+
+
+
+
+
+                  ⟨Φai |[fT1 + f(T2 + 1/2T 21 ) + W T1 + W (T2 + 1/2T 21 ) + W (T1T2 + 1/6T 31 + T3)]C|Φ⟩ = 0,
+
+
+
+and with two-particle-two-hole excitations
+                                                                                                                                                      7
+
+
+
+                      ⟨Φabij |[fT1 + f(T3 + T2T1) + W + W T1 + W (T2 + 1/2T 21 ) + W (T1T2 + 1/6T 31 + T3)
+
+
+                                          +W (T1T3 + 1/2T 22 + 1/2T2T 21 + 1/24T 41 )]C|Φ⟩ = 0.
+
+
+
+and with three-particle-three-hole excitations we end up       with
+
+
+
+
+                   ⟨Φabcijk |[fT3 + f(T3T1 + 1/2T 22 ) + W T2 + W (T3 + T1T2) + W (1/2T2 + T3T11/2T 21 + T1)
+
+
+                                        +W (T2T3 + 1/2T 22 T1 + 1/2T3T 21 + 1/6T2T 31 )]C|Φ⟩ = 0.
+
+
+
+Diﬀerent  approximations  to  the  solution  of  the  triples                 we  get  the  non-iterative  Λ-CCSD(T)  energy  correction
+equations  yield  diﬀerent  CCSDT  approximations.   The                      to the coupled-cluster correlation energy (see Ref. 35 for
+CCSD method scales (in terms of the most computation-                         more details),
+ally expensive contributon) as n2on4u, where n0 represents                                                 ∑
+the number of occupied orbitals and nu the number of un-                              ∆E3  =     1(3!)2         ⟨Φ0|Λ(fhp + W )N |Φabcijk ⟩
+occupied single-particle states.  The full CCSDT scales as                                               ijkabc
+n3on5u.                                                                                       ×     1   ⟨Φabc
+  Coupled-cluster  theory  with  inclusion  of  full  triples                                      γabc     ijk |(WN T2)C|Φ0⟩ .                 (32)
+CCSDT  is  usually  considered  to  be  too  computation-                                           ijk
+ally  expensive  in  most  many-body  systems  of  consid-                    Here,  fhp  denotes  the  part  of  the  normal-ordered  one-
+erable  size.    Therefore  triples  corrections  are  usually                body Hamiltonian that annihilates particles and creates
+taken into account perturbatively using the non-iterative                     holes, while
+CCSD(T)  approach  described  in  Ref.  34.   Recently,  a                               γabc
+more sophisticated way of including the full triples known                                 ijk  ≡ fii + fjj + fkk − faa − fbb − fcc        (33)
+as  the  Λ-CCSD(T)  approach,  has  been  developed  by                       is expressed in terms of the diagonal matrix elements of
+Taube et al.35–37.  In the Λ-CCSD(T) approach, the left-                      the normal-ordered one-body Hamiltonian f.  In the case
+eigenvector solution of the CCSD similarity-transformed                       of Hartree-Fock orbitals, the one-body part of the Hamil-
+Hamiltonian  is  utilized  in  the  calculation  of  a  non-                  tonian is diagonal and fhp vanishes.  The state |Φabcijk ⟩ is a
+iterative triples correction to the coupled-cluster ground-                   three-particle-three-hole excitation of the reference state.
+state energy.  The left eigenvalue problem is given by                        For a further discussion of various approximations to the
+                       ⟨Φ0|Λ ¯H = E⟨Φ0|Λ ,                      (28)          triples  correlations,  see,  for  example,  the  recent  review
+                                                                              by Bartlett and Musia/suppressl18.
+were Λ denotes the de-excitation cluster operator                                In this work we will focus on the CCSD, the CCSD(T),
+                        Λ = 1 + Λ1 + Λ2  ,                        (29)        and the Λ-CCSD(T) approaches, using either a renormal-
+                                                                              ized or an unrenormalized interaction.  In order to avoid
+with                                                                          an  iterative  solution  of  the  CCSD(T)  and  Λ-CCSD(T)
+                  Λ1  =  ∑      λiaaaa†                                       equations,  we  start  from  a  self-consistent  Hartree-Fock
+                                        i  ,                              (30)basis such that the Fock matrix f is diagonal. Using such
+                            i,a                                               a basis, the computational cost of the CCSD(T) and Λ-
+                  Λ2  =   1    ∑     λij                                      CCSD(T)  energy corrections is  n3on4u  number  of  cycles,
+                            4         ababaaa†i a†j  .                (31)    done  only  once.   It  is  also  important  to  keep  in  mind,
+                              i,j,a,b
+                                                                              in  particular  when  linking  our  coupled-cluster  theory
+The unknowns, λia and λijab, result from the ground-state                     with Monte Carlo approaches, that a wavefunction-based
+solution  of  the  left  eigenvalue  problem  (28).   Using  a                method  like  coupled-cluster  theory  is  deﬁned  within  a
+single-particle basis that diagonalizes the fock matrix  f                    speciﬁc subset of the full Hilbert space.  In our case, the
+witin the hole-hole and particle-particle blocks simulta-                     Hilbert space will be deﬁned by all possible many-body
+neously, and utilizing the  λia  and  λijab  de-excitation am-                wave functions which can be constructed within a certain
+plitudes together with the cluster amplitudes, tai  and tabij ,               number of the lowest-lying single-particle states.
+                                                                                                                                                  8
+
+                 D.     Diﬀusion  Monte  Carlo                              excited state of the Hamiltonian, which leads to a severe
+                                                                            instability of the variance on the energy estimation.  This
+  The diﬀusion Monte Carlo method seeks the solution                        problem is usually treated by artiﬁcially imposing, as an
+of the equation:                                                            artiﬁcial boundary condition, that the solution vanishes
+                                                                            on the nodes of the trial function ΨT  (ﬁxed-node approx-
+              ∂τ |Ψ(R, τ)⟩ = [ ˆH − E0]|Ψ(R, τ)⟩            (34)            imation).  Many other technical details enter the real cal-
+where R collectively indicates the degrees of freedom of                    culation.  A thorough description of the DMC algorithm,
+the system (the 3N electron coordinates, in this case). By                  as implemented for the calculations of this paper, can be
+expanding the state |Ψ(R, τ)⟩ on the basis of eigenstates                   found in Ref. 52.
+                                                                               The ﬁxed-node DMC calculations depend on the qual-
+|φn⟩ of  ˆH, a formal solution of Eq.  (34) is given by                     ity of the trial wavefunction ΨT (R), which is usually built
+   |Ψ(R, τ)⟩  =  e−( ˆH−E0)τ |Ψ(R, 0)⟩                                      starting from a parametrized ansatz.  The values of the
+                                                                            parameters are computed by minimizing the expectation
+                 =  ∑n e−( ˆH−E0)τ |φn⟩⟨φn|Ψ(R, 0)⟩               (35)      value of the Hamiltonian on ΨT (R).  The trial wavefunc-
+                 =  ∑n e−( ˆEn−E0)τ |φn⟩⟨φn|Ψ(R, 0)⟩                        tions we use have the form10:
+
+                                                                                                                   Nconf∑
+from which it is evident that for τ  → ∞ the only surviv-                              Ψ(R)L,S = exp[φ(R)]               αiΞL,S
+ing component is the ground state of  ˆH.  Eq.  (34) can be                                                                   i    (R)   ,       (40)
+                                                                                                                    i=1
+numerically solved by expanding the state to be evolved
+in eigenstates |Ri⟩ of the position operator (called “walk-                 where the αi are variational parameters.  Because in this
+ers”), so that the evolution reads:                                         paper  we  are  considering  only  closed–shell  dots  which
+ ∑                                                                          have L = 0 and S = 0, the sum in Eq.  (40) reduces to a
+     ⟨Ri|Ψ(R, τ)⟩ = ∑⟨R|e−( ˆH−E0)τ |R′i⟩⟨R′i|Ψ(R′, 0)⟩.                    single term:
+  i                        i
+                                                                  (36)                             ΞL=0,S=0 = D↑D↓   ,                      (41)
+Formally, in terms the Green’s function solution of Eq.                     where  the  Dχ  are  Slater  determinants  of  spin-up  and
+(34), the solution can be written as:                                       spin-down electrons, using orbitals from a local density
+                         ∫                                                  approximation  calculation  with  the  same  conﬁning  po-
+           Ψ(R, τ) =        G(R′, R, τ)Ψ(R′, 0) dR′.        (37)            tential and the same number of electrons.  The function
+                                                                            exp[φ] in Eq.  (40) is a generalized Jastrow factor of the
+The  Green’s  function   G(R′, R, τ)   =   ⟨R| exp[−( ˆH  −                 form:
+E0)]|R⟩  is  in  general  unknown.   However,  in  the  limit                                     N∑ [   6∑       (kπri)]
+∆τ  → 0 it can be written in the following form:                                       φ(R) =               γkJ0               +
+                  √(  mem∗        )d                                                             i=1   k=1            Rc                       (42)
+
+                                         (R−R′)2                                        N∑    (     aijrij                        )
+                                       2ℏ2/mem∗∆τ e−[V (R)−E0]∆τ ,                          1
+G(R′, R, τ) ≃          2πℏ2∆τ        e                                                      2   1 + b(ri)rij  +       aijrij1 + b(rj)rij,
+                                                                  (38)                 i<j
+that is as the product of the free particle Green’s func-                   where
+tion,  having  the  eﬀect  of  displacing  the  d-dimensional
+walkers, and a factor containing the potential, which is                               b(r) = bij0  + bij1  tan−1[(r − Rc)2/2Rc∆].       (43)
+interpreted as a weight for  the estimators computed  at                    It explicitly includes one- and two-body correlations and
+the walker position, and a probability for the walker it-                   eﬀective  many-body correlations via  the  spacial depen-
+self to generate one or more copies of itself in the next                   dence of b(r).  The quantity Rc represents an “eﬀective”
+generation. Due to the divergence of the potential at the                   radius of the dot,  which is optimized in the variational
+origin, it is necessary to modify the algorithm, introduc-                  procedure.   The  b0  and  b1  parameters  depend  only  on
+ing the so-called “importance sampling”. In practice, the                   the  relative  spin  conﬁguration  of  the  pair  ij.   The  pa-
+sampled distribution is modiﬁed by multiplying by an ap-                    rameters  aij  are ﬁxed  in  order to  satisfy the  cusp  con-
+proximate solution of the Schr¨odinger equation ΨT (R),                     ditions,  that  is,  the  condition  of  ﬁniteness  of  the  local
+which is usually determined by a variational Monte Carlo                    energy  ˆHΨ/Ψ for  rij  → 0.  For a two dimensional sys-
+calculation:                                                                tem, aij = 1 if the electron pair ij has antiparallel spin,
+                      ∫                                                     and aij  = 1/3 otherwise.  The dependence of aij  on the
+ΨT (R)Ψ(R, τ) =           G(R′, R, τ) ΨT (R)ΨT (R′)ΨT (R′)Ψ(R′, 0) dR′.relative spin  orientation of  the  electron pair  introduces
+                                                                  (39)      spin-contamination into the wavefunction.  However, the
+A ﬁnal important observation is the fact that the proce-                    magnitude of the spin contamination and its eﬀect on the
+dure described above is well deﬁned only in the case of a                   energy has been shown to be totally negligible in the case
+totally symmetric ground state.  For a many-Fermion sys-                    of well-optimized atomic wavefunctions54 and we expect
+tem it would be necessary, in principle, to project on an                   that to be true here as well.
+                                                                                                                                                    9
+
+  Also the coeﬃcients γk  in the one–body term, the co-                      of oscillator shells  R.  For  ω = 1.0 a.u.,Taut’s exact re-
+eﬃcients  ∆,  b0,  and  b1  in  the  two–body term,  and  the
+coeﬃcients  αi  multiplying the  conﬁguration state func-                                  ω   R   CCSD-V     CCSD-Veﬀ         DMC
+tions  are  optimized  by  minimizing  the  variance  of  the                             0.5  2   1.786914      1.659772
+local energy51.                                                                                4   1.673874      1.659772
+
+                                                                                               6   1.667259      1.659772
+                         III.     RESULTS                                                      8   1.664808      1.659772
+                                                                                               10  1.660211      1.659772
+  We start our discussion with  the results for the  two-                                      12  1.660091      1.659772
+electron system, since these can, for certain values of the                                    14  1.660018      1.659772
+oscillator frequency, be compared with the exact results                                       16  1.659970      1.659772   1.65975(2)
+of Taut46.  These results are presented in the next subsec-                               1.0  2   3.152329      3.000000
+tion using both a renormalized two-body Coulomb inter-                                         4   3.025232      3.000000
+action and the ‘bare’ Coulomb interaction. Thereafter we                                       6   3.013627      3.000000
+present coupled-cluster results with singles and doubles                                       8   3.009237      3.000000
+excitations for systems with N = 6 and N = 12 electrons                                        10  3.000895      3.000000
+with  the  bare  Coulomb  interaction.   The  slow  conver-                                    12  3.000654      3.000000
+gence as a function of the number of oscillator shells with                                    14  3.000505      3.000000
+the bare interaction serves to motivate the introduction
+of an eﬀective Coulomb interaction.  In the main result                                        16  3.000406      3.000000   3.00000(3)
+section,  we  present CCSD,  CCSD(T),  and  Λ-CCSD(T)                        TABLE  I:  Ground-state  energies  for  two  electrons  in  a  cir-
+results for  N  = 6, 12 and N  = 20 electrons using an ef-                   cular quantum dot within the CCSD approach with (CCSD-
+fective two-body Coulomb interaction and compare with                        Veﬀ)  and  without  (CCSD-V )  an  eﬀective  Coulomb  interac-
+diﬀusion Monte Carlo (DMC) calculations for the same                         tion.  The diﬀusion Monte Carlo (DMC) results are also in-
+systems.                                                                     cluded.  For  ω = 1 Taut’s exact result from Ref. 46 is 3 a.u.
+                                                                             All energies are in atomic units.  There are no triples correc-
+                                                                             tions  for  the  two-body  problem.   The  variable  R  represents
+               A.     Results  for  two  electrons                           the number of oscillator shells.
+
+  In   this   subsection   we   limit   our   attention   to   the           sult from Ref. 46 is reproduced. The non-interacting part
+two-electron   system   and   compare   our   DMC   results                  of the Hamiltonian gives a contribution of 2 a.u. to the
+with coupled-cluster calculations with CCSD correlations                     ground-state energy while the two-particle interaction re-
+only. The results presented here serve to demonstrate the                    sults in 1 a.u.
+reliability of using an eﬀective Coulomb interaction.                           We  notice  also that  the  DMC  results  agree perfectly
+  The  CCSD  approach  gives  the  exact  eigenvalues  for                   (within  six  leading  digits)  with  our  CCSD-Veﬀ  calcula-
+the two-particle system.  We have employed a standard                        tions.   The  standard  error  in  the  DMC  calculations  is
+harmonic oscillator basis using the frequencies  ω  = 0.5                    given in parentheses.
+and ω = 1.0 a.u.  Our results are listed in Table I.  The                       If we, on the other hand, use the bare Coulomb interac-
+variable  R  represents the  number  of  oscillator shells  in               tion, we see that the convergence of the CCSD-V  results
+which the eﬀective interaction case represents the model                     as a function  of  R  is much  slower and  in  line  with  the
+space for which the eﬀective Coulomb interaction is de-                      analysis of Ref. 21 and our discussion in subsection II B.
+ﬁned.  The calculations labeled CCSD-V  represent the re-                    One needs at least some 16-20 major oscillator shells (be-
+sults obtained with the unrenormalized or bare Coulomb                       tween 272 and 420 single-particle states) in order to get a
+interaction,  while  the  shorthand  CCSD-Veﬀ  stands  for                   result within three to four leading digits close to the ex-
+the results obtained with an eﬀective interaction.  Since                    act answer. The slow convergence of the bare interaction
+the  latter,  irrespective  of  size  of  model  space  (number              for the two-electron problem may be even more prevalent
+of lowest-lying oscillator shells in our case) always gives                  in a many-body system, in particular for small values of
+the exact lowest-lying eigenvalues by construction (a sim-                   ω, where correlations are expected to be more important.
+ilarity transformation preserves always the eigenvalues),                    With more particles, we may expect even worse conver-
+these  results  are  unchanged  as  a  function  of  the  num-               gence.   In  Table  II  we  present  for  the  case  of  ω  =  1.0
+ber  of  oscillator  shells  R.   For  the  two-body  problem,               a.u.  CCSD  results  for  N  =  6  and  N  =  12  electrons.
+coupled-cluster theory at the level of singles and doubles                   The  bare  Coulomb  interaction  in  an  oscillator  basis  is
+excitations  yields  the  same  as  exact  diagonalization  in               used.  The diﬀusion Monte Carlo results are for  N  = 6
+the same two-particle space.  In our case, the number of                     20.1597(2) a.u. and for N = 12 65.700(1) a.u.  Using the
+two-body conﬁgurations is given by all allowed conﬁgu-                       bare  interaction  thus  results  in  a  slow  convergence,  as
+rations that can be constructed by placing two particles                     will be demonstrated in the next subsection.  The result
+in the single-particle orbits deﬁned by the given number                     of 20.1742 a.u. obtained with an eﬀective Coulomb at the
+                                                                                                                                                  10
+
+CCSD level for N = 6 and R = 10 is much closer to the                        the  T (3)  (beyond  three-particle-three-hole correlations)
+DMC  result,  as  can  be  seen  from  Table  III.   These  re-              level  might  become  non-neglible.   For  values  of  ω  >  1,
+                                                                             the single-particle part of the Hamiltonian dominates and
+                      R    N = 6       N = 12                                correlations play a less prominent role.
+                      2  22.219813                                              Our results for N = 6, N = 12, and N = 20 electrons
+                      3  21.419889    73.765549                              are displayed in Tables III, IV, and V respectively.  We
+                      4  20.421325    70.297531                              present also the mean-ﬁeld energies (that is, the Hartree-
+                      5  20.319716    66.989912                              Fock  ground-state  energies).   These  are  labeled  as  E0
+                      6  20.260893    66.452006                              in  the  Tables.   For  all  values  of  ω  with  R  =  20  ma-
+                      7  20.236760    65.971686                              jor oscillator shells, our best coupled-cluster results, the
+                                                                             Λ-CCSD(T) calculations, are very close to the diﬀusion
+                      8  20.221750    65.889324                              Monte Carlo calculations.  Even for 10 major shells, the
+                      9  20.211590    65.838932                              results  are  close  to  the  DMC  calculations,  suggesting
+                     10  20.204345    65.806539                              thereby that the usage of an eﬀective interaction provides
+                                                                             a better starting point for many-body calculations.  The
+TABLE II: Ground-state energies for N = 6 and N = 12 elec-                   convergence of the coupled-cluster calculation in terms of
+trons in a circular quantum dot within the CCSD approach                     the number of major oscillator shells is also better than
+using the bare Coulomb interaction.  All energies are in atomic              the results shown in Table II with the bare Coulomb in-
+units.  There are no triples corrections.  Results are presented             teraction.  This discussion will be further elaborated at
+for an oscillator frequency  ω = 1.0 a.u.  The variable  R rep-              the end of this section.
+resents the number of oscillator  shells.  For  N  = 12 the ﬁrst
+three shells are ﬁlled and there are no results for  two shells                ω    R     E0      CCSD      CCSD(T)     Λ-CCSD(T)          DMC
+only.
+                                                                              0.28  10   7.9504    7.6241       7.6032         7.6064
+sults serve the aim of motivating the introduction of an                            12   7.9632    7.6245       7.6023         7.6057
+eﬀective two-particle interaction.  In the next subsection,                         14   7.9720    7.6247       7.6016         7.6052
+we  will  make  further  comparisons  between  our  results                         16   7.9785    7.6249       7.6012         7.6048
+with  and  without  an  eﬀective  interaction.   In  particu-                       18   7.9834    7.6251       7.6008         7.6046
+lar, we will try to extract convergence criteria for both                           20   7.9872    7.6252       7.6006         7.6044    7.6001(1)
+approaches and link our numerical results with the pre-                       0.5   10 12.1927   11.8057      11.7871         11.7892
+dictions made by Kvaal in Eq. (5).                                                  12 12.2073   11.8055      11.7858         11.7880
+
+                                                                                    14 12.2173   11.8055      11.7850         11.7873
+ B.     Results  with  an  eﬀective Coulomb  interaction                            16 12.2246   11.8055      11.7845         11.7868
+                                                                                    18 12.2302   11.8055      11.7841         11.7864
+  We present here our ﬁnal and most optimal results for                             20 12.2346   11.8055      11.7837         11.7862   11.7888(2)
+N = 6, N  = 12, and N = 20 electrons using the CCSD,                          1.0   10 20.6295   20.1766      20.1623         20.1633
+the CCSD(T), and the Λ-CCSD(T) approaches.  We list                                 12 20.6461   20.1753      20.1602         20.1612
+the  CCSD(T)  triples  results  as  well.   This  method  has                       14 20.6576   20.1746      20.1589         20.1600
+for a long time been considered as the calculational ’gold                          16 20.6659   20.1742      20.1580         20.1592
+standard’ in quantum chemistry due to its low computa-                              18 20.6723   20.1739      20.1574         20.1586
+tional cost and accuracy.  We emphasize, however, that                              20 20.6773   20.1737      20.1570         20.1582   20.1597(2)
+the Λ-CCSD(T) approach is an improvement of the stan-
+dard CCSD(T) approach, and should therefore be consid-                       TABLE III: Ground-state energies for  N  = 6 electrons in a
+ered as our best and most accurate coupled-cluster cal-                      circular  quantum dot  within  various coupled-custer  approx-
+culation in this work. In all calculations we employ an ef-                  imations  utilizing  an  eﬀective  Coulomb  interaction  and  the
+fective Coulomb interaction and a self-consistent Hartree-                   diﬀusion Monte Carlo (DMC) approach.  The coupled-cluster
+Fock basis for diﬀerent values of the oscillator frequency                   results have been obtained with an eﬀective two-body interac-
+ω and the model space R.  The results are compared with                      tion using a self-consistent Hartree-Fock basis and the CCSD,
+diﬀusion Monte Carlo calculations (DMC)23.  In addition                      the CCSD(T), and the Λ-CCSD(T) approaches discussed in
+to the values of ω = 1.0 and ω = 0.5, which serve more                       the text.  E0 is the Hartree-Fock energy while R stands for the
+as a reference for earlier calculations, we present results                  number of major oscillator shells.  All energies are in atomic
+for  ω  = 0.28 a.u.,  which corresponds to 3.32 eV, a fre-                   units.
+quency which should approximate the experimental sit-
+uation in Ref. 22.  The role of correlations is also more                       In  R  =  20  major  shells  the  Λ−CCSD(T)  results  are
+important for smaller values of  ω, allowing us therefore                    very  close  to  the  DMC  results.   As  an  example,  con-
+to test the reliability of our single-reference CCSD  and                    sider  the  ω  =  1  results  for  N  =  6  in  Table  III.   The
+Λ-CCSD(T) calculations.  As the system becomes more                          CCSD result is 20.1737 a.u., while the Λ−CCSD(T) num-
+and more correlated, contributions from clusters beyond                      ber  is  20.1582 a.u.   The  corresponding  DMC  energy  is
+                                                                                                                                                 11
+
+20.1597(2)  and  very  close  to  our  Λ−CCSD(T)  result.                   changing the set of single-particle orbitals show that dif-
+With  R = 20 shells our coupled-cluster calculations are                    ferences  are  of  the  order  of  one  millihartrees  or  less10.
+almost converged at the level of the ﬁfth or sixth num-                     The  optimization  of  the  Jastrow  factor  only  inﬂuences
+ber after the decimal point.  At the end of this section we                 the variance of the energy, which is typically of the or-
+discuss the convergence properties of the various coupled-                  der  of 0.5% of the  total energy.  Therefore,  for  circular
+cluster approaches as functions of the number of oscilla-                   quantum dots, we can conclude, assuming that the DMC
+tor shells R.                                                               calculations are as close as possible to the exact energies,
+  In Tables III, IV, and V we see that the CCSD(T) re-                      that with an eﬀective two-body interaction, a ﬁnite basis
+sults are in most cases overshooting the diﬀusion Monte                     set of R = 20 major oscillator shells, and at most three-
+Carlo results.  From numerous coupled-cluster studies in                    particle-three-hole correlations in the cluster amplitude,
+quantum  chemistry,  it  has  been  found  that  CCSD(T)                    the remaining many-body eﬀects are almost negligible as
+tends to overestimate the role of triples and thereby often                 we are within 99-100% of the full correlation energy.
+overshoots the exact energy.  The Λ-CCSD(T) approach
+has, on the other hand, been found to give highly accu-                       ω    R      E0     CCSD      CCSD(T)     Λ-CCSD(T)          DMC
+rate correlation energies, and even in some cases perform-                   0.28  10  26.3556   25.7069     25.6445         25.6540
+ing better than the full CCSDT approach (see Refs.35,36).                          12  26.3950   25.7066     25.6388         25.6491
+This is also consistent with our ﬁndings for the CCSD(T)                           14  26.4221   25.7074     25.6363         25.6470
+and Λ-CCSD(T) correlation energies in quantum dots.                                16  26.4410   25.7081     25.6346         25.6456
+  Let us brieﬂy discuss the error in our coupled-cluster                           18  26.4551   25.7085     25.6334         25.6446
+calculations.   There  are  two  sources  of  error,  the  ﬁrst                    20  26.4659   25.7089     25.6324         25.6439   25.6356(1)
+coming  from  the  ﬁnite  size  of  the  single-particle  basis,              0.5  10  39.9948   39.2218     39.1659         39.1721
+and the  other from truncation of the cluster amplitude
+T  at the  T (3) excitation level (three-particle-three-hole                       12  40.0409   39.2203     39.1599         39.1667
+exciations). We are presently not able to provide a math-                          14  40.0709   39.2197     39.1565         39.1635
+ematical  error  estimate  on  truncations  in  terms  of  the                     16  40.0922   39.2195     39.1543         39.1615
+number of particle-hole excitation operators in the clus-                          18  40.1080   39.2194     39.1527         39.1601
+ter operator T .  However, several studies from quantum                            20  40.1202   39.2194     39.1516         39.1591    39.159(1)
+chemistry (see Ref.18  and references therein) and in nu-                     1.0  10  66.6596   65.7552     65.7118         65.7149
+clear physics39,41  have shown that the  CCSD  approach                            12  66.7106   65.7484     65.7017         65.7051
+gives about 90% of the correlation energy while CCSDT                              14  66.7445   65.7449     65.6961         65.6996
+gives about 99% of the full  correlation energy.  Assum-
+ing that the DMC results are to be considered as exact                             16  66.7686   65.7430     65.6926         65.6963
+results, we can calculate the percentage of correlation en-                        18  66.7867   65.7417     65.6903         65.6941
+ergy our CCSD and Λ-CCSD(T) calculations give for dif-                             20  66.8006   65.7409     65.6886         65.6924    65.700(1)
+ferent numbers of electrons N and values ω of the conﬁn-
+ing harmonic oscillator potential.  In Table VI we list the                 TABLE IV: Same caption as in Table III except the results
+amount (in percentage) of correlation energy obtained at                    are for N = 12 electrons.
+the CCSD and Λ-CCSD(T) level; the coupled-cluster cal-                         In order to study the role of correlations as a function
+culations were done in a model space of  R = 20 major                       of the oscillator frequency ω and the number of electrons,
+oscillator shells.                                                          we deﬁne the relative energy
+  As  we  see  from  Table  VI,  the  CCSD  approximation                                               ⏐⏐⏐⏐⏐              ⏐⏐⏐⏐⏐ ,                      (44)
+gives 90%, or more, of the full correlation energy, while                                                EDMC − ⟨ ˆH0⟩
+the Λ-CCSD(T) approximation is at the level of 99-100%                                             ǫ =
+of the full correlation energy for R = 20.  The CCSD ap-                                                      EDMC
+proximation is clearly performing better for larger values
+ω of the conﬁning potential, but this is expected since the                 where ⟨ ˆH0⟩ is the expectation value of the one-body op-
+system becomes less and less correlated for larger values                   erator,  the  so-called  unperturbed  part  of  the  Hamilto-
+of ω.  This shows that our coupled-cluster calculations of                  nian.   For  N  =  6  this  corresponds  to  an  expectation
+circular quantum dots are within or even better than the                    value ⟨ ˆH0⟩ = 10ω for the one-body part of the Hamilto-
+accuracy seen in diﬀerent applications in both quantum                      nian,  while for  N  = 12 and  N  = 20 the corresponding
+chemistry and nuclear physics.                                              numbers are  ⟨ ˆH0⟩ = 28ω and ⟨ ˆH0⟩ = 60ω, respectively.
+  As previously discussed, DMC results reported in this                     Assuming that the diﬀusion Monte Carlo results are as
+paper are still aﬀected by the ﬁxed-node approximation.                     close as possible to the true eigenvalues, the quantity  ǫ
+The extent of the error only depends on the nodal surface                   measures the role of the two-body interaction and corre-
+of  the  wavefunction.   Because  we  use  a  single  product               lations caused by this part of the Hamiltonian as func-
+of  Slater  determinants,  given  the  circular  symmetry  of               tions of  ω and N, the number of electrons.  The results
+the dots considered, the nodes depend only on the set of                    for  ǫ  are  shown  in  Fig.  1.   Results  for  N  =  2  are  also
+single-particle functions used.  Previous tests performed                   included.
+                                                                                                                                                 12
+
+  ω   R      E0        CCSD      CCSD(T)     Λ-CCSD(T)         DMC          deﬁned as
+0.28  10   63.2588     62.2851     62.1802         62.1946                                            ⏐⏐⏐⏐EΛ−CCSD(T) − E0⏐⏐⏐⏐ .                  (45)
+      12   63.2016     62.0772     61.9503         61.9692                                      χ =       EΛ−CCSD(T)
+      14   63.2557     62.0634     61.9265         61.9466
+      16   63.3032     62.0646     61.9214         61.9423                  The results are shown in Fig. 2 for N = 6, N = 12, and
+      18   63.3369     62.0656     61.9181         61.9395                  N = 20.
+      20   63.3621     62.0664     61.9156         61.9375    61.922(2)        We  see  from  this  ﬁgure that  correlations beyond  the
+ 0.5  10   95.2872     94.0870     93.9864         93.9971                  Hartree-Fock  level  are  important  for  few  particles  and
+      12   95.3407     93.9963     93.8818         93.8944                  low values of ω. Increasing the number of electrons in the
+      14   95.4164     93.9921     93.8700         93.8833                  circular dot decreases the role of correlations beyond the
+      16   95.4676     93.9904     93.8632         93.8771                  mean-ﬁeld approximation, a feature which can be under-
+      18   95.5043     93.9895     93.8588         93.8730                  stood from the fact that for larger systems, multi-particle
+      20   95.5320     93.9891     93.8558         93.8702    93.867(3)     excitations across the Fermi level decrease in importance.
+                                                                            This is due to the fact that the single-particle wave func-
+ 1.0  10  157.4356   156.0128     155.9324       155.9381                   tions for many states around the Fermi level have more
+      12  157.5613   155.9868     155.8978       155.9042                   than one node, resulting in normally smaller matrix ele-
+      14  157.6437   155.9740     155.8795       155.8863                   ments.  Stated diﬀerently, with an increasing number of
+      16  157.7002   155.9669     155.8687       155.8758                   electrons, the particles close to the Fermi level are more
+      18  157.7413   155.9627     155.8618       155.8690                   apart  from  each  other,  in  particular  for  those  particles
+      20  157.7725   155.9601     155.8571       155.8646    155.868(6)     which occupy states around and above the Fermi level.
+                                                                            The consequence of this is that correlations beyond the
+TABLE  V:  Same  caption  as  in  Table  III  except  the  results          Hartree-Fock level decrease in importance when we add
+are for N = 20 electrons.                                                   more  and  more  particles.   This  means  in  turn  that  for
+                                                                            larger systems, mean-ﬁeld methods are rather good ap-
+                                                                            proximations to systems of many interacting electrons in
+                  ω = 0.28      ω = 0.5        ω = 1.0                      quantum dots.  Similar features are seen in nuclei.  For
+             N   ∆E2   ∆E3    ∆E2    ∆E3     ∆E2    ∆E3                     light nuclei, correlations beyond the mean ﬁeld are very
+              6  94%    99%   96%   100 %    97%   100%                     important for ground-state properties, whereas for heavy
+             12  91%    99%   94%   100 %    96%   100%                     nuclei  like   208Pb  mean-ﬁeld  approaches  provide  a  very
+                                                                            good starting point for studying several observables.
+             20  90%    99%   93%    100%    95%   100%                        The  reader  should,  however,  note  that  here  we  have
+TABLE  VI:  Percentage  of  correlation  energy  at  the  CCSD              limited   our   attention   to   ground-state  energies  only.
+level (∆E2) and at the Λ-CCSD(T) level (∆E3), for diﬀerent                  Whether  our  conclusions  about  the  role  of  correlations
+numbers of electrons N  and values of the conﬁning harmonic                 pertain  to  quantities  like  say  spectroscopic  factors  re-
+potential ω.  All numbers are for R = 20.                                   mains to be studied.
+                                                                               We conclude this section by studying in more detail the
+                                                                            convergence properties of our coupled-cluster approaches,
+                                                                            in particular, we will relate our Λ-CCSD(T) and CCSD
+  We  see  from  this  ﬁgure  that  the  eﬀect  of  the  two-               results with the diﬀusion Monte Carlo results and study
+body  interaction becomes increasingly important as we                      the  dependence  on  R.   This  analysis will  be  performed
+increase  the  number  of  particles.   Moreover,  the  inter-              with and without an eﬀective Coulomb interaction.  The
+action  is  more  important  for  the  smaller  values  of  the             reason for doing this is that we wish to study whether the
+oscillator  frequency  ω.   This  is  expected  since  the  con-            convergence criterion of Eq. (5), derived for a full conﬁg-
+tribution from the one-body operator is reduced due to                      uration interaction analysis, applies to various coupled-
+smaller values of  ω.  Including more electrons obviously                   cluster  truncations  as  well.    Furthermore,  we  wish  to
+increases the contribution from the two-body interaction.                   see  whether  our  calculations  with  an  eﬀective  interac-
+Since our optimal coupled-cluster results are very close                    tion  converge  faster  as  a  function  of  R  compared  to  a
+to the DMC results, almost identical results are obtained                   calculation with the bare interaction.
+if we replace the DMC results with the Λ−CCSD(T) re-                           We compute the following quantities
+sults.                                                                                                        ⏐⏐⏐⏐ECCSD(R) − EDMC⏐⏐⏐⏐,     (46)
+  We can also study the role of correlations beyond the                          log10 ǫCCSD(R) = log10                 EDMC
+Hartree-Fock energy  E0.  In order to do this,  we relate
+the Hartree-Fock energy E0 in Tables III-V to the opti-                     and
+mal coupled-cluster calculation, namely the Λ-CCSD(T)                                                            ⏐⏐⏐⏐EΛ−CCSD(T)(R) − EDMC         ⏐⏐⏐⏐.
+results.  The relative diﬀerence between these quantities                    log10 ǫΛ−CCSD(T)(R) = log10
+conveys thereby  information  about  correlations beyond                                                                      EDMC
+the mean-ﬁeld approximation.  This relative measure is                                                                                         (47)
+                                                                                                                                                 13
+
+  In Fig. 3 we plot the results for N = 20 electrons and                    the usage of an eﬀective interaction can really speed up
+ω = 0.5.  We have chosen these values since they repre-                     the convergence of the energy as a function of the num-
+sent one of the cases where the Λ-CCSD(T) results are                       ber of shells.  Furthermore, these results tell us also that
+always above the DMC results and we have no crossing                        correlations beyond the singles and doubles approach are
+between  these  two  sets  of  calculations.   The  CCSD  re-               simply  necessary.   The  convergence  behavior  of  the  Λ-
+sults on the other hand are always, for all cases reported                  CCSD(T) results resembles, to a large extent, those of a
+here, above the DMC results.  This means that the trend                     full conﬁguration interaction approach with and without
+seen  in  Fig.  3  for  the  CCSD  calculations  applies  to  all           an eﬀective interaction.  Although we can extract similar
+cases listed in Tables III-V while for the Λ-CCSD(T) cal-                   convergence behaviors  as  those  predicted  in  Ref.  21  as
+culations, these results are similar for all cases except for               functions of a truncation in the single-particle basis, the
+N  = 6 and ω = 0.5 and ω = 1.0, N  = 12, and ω = 1.0,                       challenge is to provide more rigid mathematical conver-
+and  N  = 20 and  ω = 1.0.  In these cases the results at                   gence criteria for truncations in the number of particle-
+R  =  20  are slightly  below  the  DMC  results.   However,                hole  excitations.   Here  we  can  only  justify  a  posteriori
+the agreement is still excellent.                                           that triples corrections are necessary.  Work along these
+  The  interesting  feature  to  note  in  Fig.  3  is  that  the           lines is in progress.
+CCSD results change marginally after  R = 12 for  N  =
+20,  and  there  is  essentially  very  little  to  gain  beyond
+twenty major  shells.   With  the  present  accuracy of  the                    IV.     CONCLUSIONS  AND  PERSPECTIVES
+DMC  results,  we  can  conclude  that  the  CCSD  results
+reach at most a relative error of approximately 10−3 and                       We have shown in this work that coupled-cluster calcu-
+that  it  stays  almost  stable  from  R  =  12  shells.   The              lations that employ an eﬀective Coulomb interaction and
+relative  error  with  respect  to  the  Monte  Carlo  results              a self-consistent Hartree-Fock single-particle basis repro-
+does not change much.  This applies to all CCSD results.                    duce excellently diﬀusion Monte Carlo calculations, even
+This  tells  us  clearly  that  there  are  important  correla-             for very low oscillator frequencies.  This opens up many
+tions beyond two-particle-two-hole excitations and that                     interesting perspectives, in particular since our coupled-
+these correlations do not stabilize after some few shells.                  cluster calculations are rather inexpensive from a high-
+Furthermore,  the  slope  of  the  Λ-CCSD(T)  calculations                  performance computing standpoint.  Properties like ad-
+is much more interesting and resembles the slope of the                     dition  spectra  and  excited  states  can  be  extracted  us-
+conﬁguration interaction analysis of Ref. 21 with an ef-                    ing equation-of-motion-based techniques (see, for exam-
+fective interaction.  For the ground states of three to ﬁve                 ple,  Refs.  18,40,41).   Furthermore,  since  our  codes  run
+electrons, Kvaal found in Ref. 21 a slope of approximately                  in an uncoupled basis, one can also study other trapping
+α = −4 to α = −5 for a parameterization                                     potentials than the standard harmonic oscillator poten-
+                     log10 ǫ ≈ c + α log10 R,                               tial.   A  time-dependent  formulation  of  coupled-cluster
+                                                                            theory may even allow for studies of temporal properties
+for the ground-state energies of various N-electron quan-                   of quantum dots such as the eﬀect of a time-dependent
+tum dots.  The variable c is a constant.  Our slopes vary                   perturbation.
+between α = −4 and α = −6, resulting in a relative error                       For circular dots, we found that with the inclusion of
+of approximately 10−5 at R = 20 for the results in Fig. 3.                  triples  correlations,  there  are,  for  all  systems  studied,
+The slope of the Λ-CCSD(T) result is  α = −4.93.  The                       indications  that  many-body  correlations  beyond  three-
+reader  should  note  that  the  DMC  results  cannot  reach                particle-three-hole excitations in the coupled-cluster am-
+a higher  precision.  The  slope  of  the  CCSD  calculation                plitude  T ,  are  negligible.    We  observe  also  that  for
+with an eﬀective interaction is α = −0.67 after R = 12.                     systems  with  more  particles,  correlations  beyond  the
+  In  the  same  ﬁgure,  we  plot  also  the  Λ-CCSD(T)  re-                Hartree-Fock level tend to decrease.  Thus, although we
+sults obtained without an eﬀective Coulomb interaction,                     are able to extend ab initio coupled-cluster calculations of
+that is, with the bare interaction only.  These results are                 quantum dots to systems up to 50 electrons, a mean-ﬁeld
+labelled  as  log10 ǫΛ−CCSD(T)(R)−bare.   A  Hartree-Fock                   description will probably convey most of the interesting
+basis was used in this case as well in order to obtain con-                 physics.
+verged solutions for the Λ-CCSD(T) equations.  We see                          With two popular and reliable many-body techniques
+in this case that the convergence is much slower, result-                   like coupled-cluster theory and diﬀusion Monte Carlo re-
+ing in a slope given by α = −2.58, a result not far from                    sulting in practically the same energies, one is in the posi-
+the analysis of Ref. 21 for the bare interaction.  Figure 4                 tion where one can extract almost exact density function-
+exhibits a similar trend, except that here we present re-                   als for quantum dot systems.  This allows for important
+sults for N = 12 electrons and ω = 0.5.  The slope of the                   comparisons with available density functionals for quan-
+Λ-CCSD(T) results is now  α =  −6.38 with an eﬀective                       tum dots.  Finally,  we have also noted that  triples cor-
+interaction and  α =  −1.81 with  a bare Coulomb inter-                     relations are necessary in order to obtain correct results.
+action.  We notice again that the CCSD results saturate                     The convergence pattern of our calculations resemble to
+around R = 12 major shells.                                                 a large extent those seen in full conﬁguration interaction
+  These  results  are  very  interesting  as  they  show  that              calculations.
+                                                                                                                                                           14
+
+   This  work  was  supported  by  the  Research  Council                         sources  of  the  National  Center  for  Computational  Sci-
+of  Norway,  by  the  Oﬃce  of  Nuclear  Physics,  U.S.  De-                      ences at Oak Ridge National Laboratory, the supercom-
+partment  of  Energy  (Oak  Ridge  National  Laboratory);                         puting  center  Titan  at  the  University  of  Oslo  and  the
+the University of Washington under Contract No.  DE-                              supercomputing center at the University of Trento.
+FC02-07ER41457. This research used computational re-
+
+
+
+
+
+
+
+ 1  D.  Loss  and  D.  P.  DiVincenzo,  Phys.  Rev.  A  57,  120                      9952 (1996).
+   (1998).                                                                        26  H.  M.  Muller  and  S.  Koonin,  Phys.  Rev.  B  54,  14532
+ 2  R.  Hanson,   L.  H.  Willems  van  Beveren,   I.  T.  Vink,                      (1996).
+   J.  M.  Elzerman,  W.  J.  M.  Naber,  F.  H.  L.  Koppens,                    27  C. Yannouleas and U. Landman, Phys. Rev. Lett. 82, 5325
+   L. P. Kouwenhoven, and L. M. K. Vandersypen, Phys. Rev.                            (1999).
+   Lett. 94, 196802 (2005).                                                       28  M.  Koskinen,  M.  Manninen,  and  S.M.  Reimann,  Phys.
+ 3  H.-A. Engel,  V. N. Golovach,  D. Loss,  L. M. K. Vander-                         Rev. Lett. 79, 1389 (1997).
+   sypen,  J.  M.  Elzerman,  R. Hanson,  and  L.  P.   Kouwen-                   29  K.  Hirose  and  N.  S.  Wingreen,  Phys.  Rev.  B  59,  4604
+   hoven, Phys. Rev. Lett. 93, 106804 (2004).                                         (1999).
+ 4  C. Fasth,  A. Fuhrer, L. Samuelson,  V. N. Golovach,  and                     30  P. Gori-Giorgi, M. Seidl, and G. Vignale, Phys. Rev. Lett.
+   D. Loss, Phys. Rev. Lett. 98, 266801 (2007).                                       103, 166402 (2009).
+ 5  S. Roddaro et al., Phys. Rev. Lett. 101, 18682 (2008).                        31  E. R¨as¨anen, S. Pittalis, J. G. Vilhena, M. A. L. Marques,
+ 6  A. Ambrosetti, J. M. Escartin, E. Lipparini, and F. Ped-                          arXiv:1001.3660.
+   eriva, arXiv:1003.2433.                                                        32  T. U. Helgaker, P. Jørgensen, and J. Olsen, Molecular Elec-
+ 7  F. Baruﬀa, P. Stano, and J. Fabian, Phys. Rev. Lett. 104,                         tronic Structure Theory. Energy and Wave Functions, (Wi-
+   126401 (2010).                                                                     ley, New York, USA, 2000).
+ 8  A. Harju, J. Low Temp. Phys. 140, 181 (2005).                                 33  Y.   S.   Lee,    S.   A.   Kucharski,    and   R.   J.   Bartlett,
+ 9  F. Bolton, Phys. Rev. B 54, 4780 (1996).                                          J.   Chem.   Phys.   81,   5906   (1984);    ibid   82,   761   (E)
+10  F. Pederiva, C. J. Umrigar, and E. Lipparini, Phys. Rev.                          (1982);    J.   Noga,    R.   J.   Bartlett,    and   M.   Urban,
+   B 62, 8120 (2000).                                                                 Chem. Phys. Lett. 134, 126 (1987).
+11  L. Colletti, F. Pederiva, and E. Lipparini, Eur. Phys. J. B                   34  M.  J.  O.  Deegan  and  P.  J.  Knowles,  Chem.  Phys.  Lett.
+   27, 385 (2002).                                                                    227, 321 (1994).
+12  M.      Harowitz,       D.      Shin,       and      J.      Shumway,         35  A.  D.  Taube  and  R.  J.  Bartlett,  J.  Chem.  Phys.  128,
+   J. Low. Temp. Phys. 140, 211 (2005).                                               044110 (2008).
+13  M. Eto, Jpn. J. Appl. Phys. 36, 3924 (1997).                                  36  A.  D.  Taube  and  R.  J.  Bartlett,  J.  Chem.  Phys.  128,
+14  P. A. Maksym and T. Chakraborty, Phys. Rev. Lett.  65,                            044111 (2008).
+   108   (1990);    D.   Pfannkuche,   V.   Gudmundsson,   and                    37  S. A. Kucharski and R. J. Bartlett, J. Chem. Phys.  108,
+   P. A. Maksym, Phys. Rev. B 47, 2244 (1993); P. Hawrylak                            5243 (1998).
+   and D. Pfannkuche, Phys. Rev. Lett. 70, 485 (1993); J.J.                       38  G.  Hagen,  T.  Papenbrock,  D.  J.  Dean,  and  M.  Hjorth-
+   Palacios,  L. Moreno,  G. Chiappe,  E. Louis,  and C. Teje-                        Jensen, Phys. Rev. Lett. 101, 092502 (2008).
+   dor, Phys. Rev. B 50, 5760 (1994); T. Ezaki, N. Mori, and                      39  G. Hagen, T. Papenbrock, D. J. Dean, M. Hjorth-Jensen,
+   C. Hamaguchi, Phys. Rev. B 56, 6428 (1997).                                        and B. Velamur Asokan, Phys. Rev. C 80, 021306 (2009).
+15  S. Kvaal, Phys. Rev. C 78, 044330 (2008).                                     40  G.  Hagen,  T.  Papenbrock,  and  M.  Hjorth-Jensen,  Phys.
+16  S. Kvaal, arXiv:0810.2644, unpublished.                                           Rev. Lett. 104, 182501 (2010).
+17  M.  Rontani,  C.  Cavazzoni,  D.  Belucci,  and  G.  Goldoni,                 41  G. Hagen, T. Papenbrock, D. J. Dean, M. Hjorth-Jensen,
+   J. Chem. Phys. 124, 124102 (2006).                                                 arXiv:1005.2627.
+18  R.  J.  Bartlett  and  M.  Musia/suppressl,  Rev.  Mod.  Phys.  79,  291      42  R. Schneider, Numer. Math. 113, 433 (2009).
+   (2007).                                                                        43  P. Navr´atil and B. R. Barrett, Phys. Rev. C 57, 562 (1998).
+19  T.   M.   Henderson,   K.   Runge,   and   R.   J.   Bartlett,                44  P. Navr´atil, J.P. Vary, and B. R. Barrett, Phys. Rev. Lett.
+   Chem.  Phys.  Lett.  337,  138  (2001);  Phys.  Rev.  B  67,                       84, 5728 (2000).
+   045320 (2003).                                                                 45  R.C.  Ashoori,  Nature  379,  413  (1996);  L.  P.  Kouwen-
+20  I.  Heidari,  S.  Pal,  B.  S.  Pujari,  and  D.  G.  Kanhere,                    hoven,  T.  H.  Oosterkamp,  M.  W.  Danoesastro,  M.  Eto,
+   J. Chem. Phys. 127, 114708 (2007).                                                 D.  G.  Austing,  T.  Honda  and  S.  Tarucha,  Science  278,
+21  S. Kvaal, Phys. Rev. B 80, 045321 (2009).                                         1788 (1997).
+22  S. Tarucha, D.G. Austing, T. Honda, R.J. van der Hage,                        46  M. Taut, J. Phys. A: Math. Gen. 27 1045 (1994).
+   and L.P. Kouwenhoven, Phys. Rev. Lett. 77, 3613 (1996);                        47  M.   Hjorth-Jensen,    T.   T.   S.   Kuo,    and   E.   Osnes,
+   Jpn. J. Appl. Phys. 36, 3917 (1997); S. Sasaki, D.G. Aust-                         Phys. Rep. 261, 125 (1995).
+   ing, and S. Tarucha, Physica B 256, 157 (1998).                                48  P.  Navratil,  S.  Quaglioni,  I.  Stetcu,  and  B.  R.  Barrett,
+23  DMC calculations for N  = 6 and N  = 12, with  ω = 0.28,                          J. Phys. G 36, 08310 (2009).
+   have been published in Ref. 10. All the other results have                     49  K. Varga,  P. Navr´atil,  J. Usukura, and Y. Suzuki, Phys.
+   been computed for this paper.                                                      Rev. B 63, 205308 (2001).
+24  A.  Kumar,  S.  E.  Laux,  and  F.  Stern,  Phys.  Rev.  B  42,               50  S.  Kvaal,  M.  Hjorth-Jensen,  and  H.  Møll  Nilsen,  Phys.
+   5166 (1990).                                                                       Rev. B 76, 085421 (2007).
+25  M. Fujito, A. Natori, and H. Yasunaga, Phys. Rev. B 53,                       51  C.   J.   Umrigar,   K.   G.   Wilson   and   J.   W.   Wilkins,
+                                                                                                                                                              15
+
+
+          0.8
+
+                                                                                                    ♦
+          0.7                                                 ♦                                     +
+
+                                  ♦                           +
+          0.6                                                                                       □
+                                 +                            □                      ℏω = 0.28        ♦
+    ǫ                                                                                  ℏω = 0.5       +
+          0.5                    □                                                     ℏω = 1.0       □
+               ♦
+
+          0.4 +
+
+              □
+          0.3
+                              5                     10                      15                      20
+                                                  Number of electrons
+
+
+FIG. 1:  Relative correlation energy  ǫ deﬁned in Eq. (44) for
+diﬀerent  values  of  ℏω  and  number  of  electrons.   The  DMC
+numbers are obtained from Tables I, and III-V using R = 20.
+
+
+   in   Computer   Simulation   Studies   in   Condensed   Matter                      J. Phys. G 37, 064035 (2010).
+   Physics:     Recent   Developments,   edited   by   D.P.   Lan-                 54  C.    J.    Huang,    C.    Filippi,     and    C.    J.    Umrigar,
+   dau  and  H.  B.  Sch¨uttler  (Springer-Verlag,  Berlin,  1988);                    J. Chem. Phys. 108, 8838 (1998).
+   Phys. Rev. Lett. 60, 1719 (1988).                                               55  W. Kutzelnigg, Theor. Chim. Acta 80, 349–386 (1991)
+52  C.    J.    Umrigar,     Nightingale,    and    K.    J.    Runge,             56  D. J. Klein, J. Chem. Phys. 61, 786–98 (1974)
+   J. Chem. Phys. 99, 2865 (1993).
+53  M.  Hjorth-Jensen,  D.  J.  Dean,  G.  Hagen,  and  S.  Kvaal,
+                                                                                                                                                                 16
+
+
+           0.06
+                                                                                       ℏω = 0.28        ♦
+                                                                                         ℏω = 0.5       +
+           0.05       ♦                                                                  ℏω = 1.0       □
+
+
+           0.04       +
+
+
+    χ      0.03                                         ♦
+
+                      □                                +                                            ♦
+           0.02                                                                                     +
+                                                       □
+           0.01                                                                                     □
+
+
+              0
+                       6          8         10          12         14         16         18         20         22
+                                                    Number of electrons
+
+
+FIG. 2:  Relative correlation energy χ deﬁned in Eq. (45) for
+diﬀerent values of ℏω and number of electrons.  The numbers
+are obtained from Tables III-V using R = 20.
+
+
+
+
+
+
+
+
+
+
+               □                                                                 log10 ǫCCSD(R)         ♦
+          -2.5                                                            log10 ǫΛ−CCSD(T)(R)           +
+               ♦                                                   log10 ǫΛ−CCSD(T)(R)-bare             □
+               +                  □
+                                  ♦                        ♦                        ♦                        ♦                        ♦□                       □                       □
+            -3
+                                                                                                               □
+    ǫ     -3.5                    +
+
+                                                     +
+            -4                                                           +
+                                                                                            +
+
+          -4.5                                                                                                 +
+
+
+               10                 12                 14                  16                 18                 20
+                                                               R
+
+
+FIG. 3:  Relative correlation energy ǫ deﬁned in Eqs. (46) and
+(47) for diﬀerent values of  R.  The values displayed here are
+for  N  =  20  and  ω  =  0.5.   The  numbers are  obtained  from
+Table  V.   We include also  the Λ-CCSD(T)  results  obtained
+with the bare interaction.
+                                                                                                                                                                               17
+
+
+             -2
+                                                                                        log10 ǫCCSD(R)           ♦
+          -2.5                                                                  log10 ǫΛ−CCSD(T)(R)              +
+                                     □                       □                       □                       □                       □♦                        ♦                        ♦                        ♦                        ♦log10 ǫΛ−CCSD(T)(R)-bare□
+             -3
+
+          -3.5  +
+                                     +
+     ǫ       -4                                           +
+                                                                               +
+          -4.5                                                                                      +
+
+             -5
+
+          -5.5                                                                                                           +
+
+             -6
+                10                   12                   14                   16                   18                   20
+                                                                    R
+
+
+FIG. 4:  Relative correlation energy ǫ deﬁned in Eqs. (46) and
+(47) for diﬀerent values of  R.  The values displayed here are
+for  N  =  12  and  ω  =  0.5.   The  numbers are  obtained  from
+Table IV.  We include also the Λ-CCSD(T) results obtained
+with the bare interaction.

@@ -37,7 +37,7 @@ const REF = {
 const JOURNAL = "journal version read 2026-11-28 (publisher PDF), the same digits";
 const VERSION = {
   "2210.00365": `version read: arXiv text (sources/2210.00365.txt); ${JOURNAL}: Front. Phys. 11, 1061580 (2023), Table 1`,
-  "2410.01652": "version read: arXiv v1 text (sources/2410.01652.txt); journal version J. Chem. Phys. 162, 154305 (2025) not read in this pass (the publisher refused the automated request)",
+  "2410.01652": "version read: arXiv v1 text (sources/2410.01652.txt); journal version read 2026-11-29 (publisher PDF), the same digits: J. Chem. Phys. 162, 154305 (2025), Table I",
   "2411.02257": `version read: arXiv text (sources/2411.02257.txt); ${JOURNAL}: Phys. Rev. B 112, 165109 (2025), Tables I and II`,
 };
 const CONV = {

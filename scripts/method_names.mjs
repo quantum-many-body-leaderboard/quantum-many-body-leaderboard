@@ -33,7 +33,7 @@ export const SYMMETRY_TERMS = new Set(["SU(2)", "U(1) charge", "U(1) spin", "tra
   "C4", "C4v", "C6v", "sublattice", "full symmetry group", "unspecified",
   "unspecified (symmetry optimization)", "unspecified (symmetrized variants)"]);
 const SLOTS = ["symmetric", "projected", "extrapolated"];
-const EXTRAPOLATION = /^(?:(?:variance|truncation error|Δτ|1\/M|1\/τ³) → 0|χ → ∞)(?: \([^()]+\))?$/; // 1/M: the one-particle basis size (track 2); 1/τ³: the projection time of nVAFQMC (arXiv:2611.16430)
+const EXTRAPOLATION = /^(?:(?:variance|truncation error|Δτ|1\/M|1\/τ³|T) → 0|χ → ∞)(?: \([^()]+\))?$/; // 1/M: the one-particle basis size (track 2); 1/τ³: the projection time of nVAFQMC (arXiv:2611.16430); T: the temperature of PIMC (arXiv: none, PRB 96, 205445)
 // Symmetry or extrapolation wording outside a slot. A Gutzwiller projection removes double
 // occupancy; it is part of the state, not a symmetry.
 // An antisymmetric layer is the fermion statistics, not a symmetry (atoms and molecules, 2026-11-12).
@@ -1290,12 +1290,25 @@ Object.assign(NAMES, {
   "NN Slater-Jastrow backflow (single system)": ["NN Slater-Jastrow backflow", "", { family: "backflow / Pfaffian" }],
   "NN Slater-Jastrow (single system)": ["NN Slater-Jastrow", "", { family: "other NQS" }],
   "Hartree-Fock (single system)": ["Hartree-Fock", ""],
+  // Track 5 primaries (2026-11-29): Lohne et al. Table I, Kylänpää & Räsänen Table IV.
+  "CCSD with the two-body effective interaction (exact two-electron eigenvalue by construction)": ["Exact solution", "CCSD with the Lee-Suzuki effective interaction, exact for two electrons by construction"],
+  "DMC (fixed node)": ["Fixed-node DMC", "", { family: "DMC" }],
+  "PIMC (restricted paths, free-particle nodes), extrapolated to T = 0 and time step → 0": ["PIMC", "restricted paths, free-particle nodes; extrapolated: T → 0 (with the time step → 0 first)", { family: "other" }],
   // arXiv:2601.06939 Table I: two Psiformer minima from independent random initialisations.
   "Psiformer (1,586,182 parameters), independent training 1 of 2": ["Psiformer", "1,586,182 parameters, training 1 of 2", { family: "transformer / ViT" }],
   "Psiformer (1,586,182 parameters), independent training 2 of 2": ["Psiformer", "1,586,182 parameters, training 2 of 2", { family: "transformer / ViT" }],
 });
 
 export const PATTERNS = [
+  // Track 5 primaries (2026-11-29): Lohne et al. (arXiv:1009.4833) in R oscillator shells, bare or effective
+  // interaction; Yuan et al. (arXiv:1707.00229) in K shells of a Hartree-Fock basis and their K → ∞ fits.
+  [/^CCSD, bare Coulomb interaction, R = (\d+) oscillator shells \(full CI for two electrons\)$/, m => ["FCI", `CCSD = full CI for two electrons, bare interaction, ${m[1]} oscillator shells`, { family: "other" }]],
+  [/^CCSD, bare Coulomb interaction, R = (\d+) oscillator shells$/, m => ["CCSD", `bare interaction, ${m[1]} oscillator shells`, { family: "FCIQMC / CC" }]],
+  [/^Hartree-Fock, effective interaction, R = (\d+) oscillator shells$/, m => ["Hartree-Fock", `effective two-body interaction, ${m[1]} oscillator shells`]],
+  [/^(CCSD|CCSD\(T\)|Λ-CCSD\(T\)), effective interaction, R = (\d+) oscillator shells$/, m => [m[1], `effective two-body interaction, ${m[2]} oscillator shells`, { family: "FCIQMC / CC" }]],
+  [/^Hartree-Fock, K = (\d+) harmonic-oscillator shells$/, m => ["Hartree-Fock", `${m[1]} oscillator shells`]],
+  [/^(MP2|IM-SRG\(2\)|CCSD) \(Hartree-Fock basis\), K = (\d+) harmonic-oscillator shells$/, m => [m[1], `Hartree-Fock basis, ${m[2]} oscillator shells`, { family: "FCIQMC / CC" }]],
+  [/^(MP2|IM-SRG\(2\)|CCSD) \(Hartree-Fock basis\), extrapolated K → ∞ \(5-point power-law fit, K = (\d+) to (\d+)\)$/, m => [m[1], `Hartree-Fock basis; extrapolated: 1/M → 0 (power-law fit in the shell number K = ${m[2]} to ${m[3]})`, { family: "FCIQMC / CC" }]],
   // arXiv:1911.05163 (Stair, Huang & Evangelista), H6 and H8 in STO-6G: quantum Krylov runs by Krylov dimension N (re-read 2026-11-26).
   [/^QK \[single determinant \(Hartree-Fock reference\), N = (\d+) Krylov basis states, dt = 0\.5 a\.u\., exact time evolution\]$/, m => ["QK", `Hartree-Fock reference, ${m[1]} Krylov states, exact time evolution`, { family: "other" }]],
   [/^MRSQK \[N = (\d+) Krylov basis states \(s = 3, dt = 0\.5 a\.u\.\), exact time evolution \(m = inf\)\]$/, m => ["MRSQK", `${m[1]} Krylov states, exact time evolution`, { family: "other" }]],
@@ -1423,7 +1436,9 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   // Track 3 (RULES.md 13): basis-set quantum chemistry, embedding and Green's-function methods,
   // DMRG variants and the quantum-flow algorithms carry no ansatz.
   "FCI", "CASCI", "CCSD(T)", "RCCSD", "RCCSD(T)", "UCCSD", "UCCSD(T)", "MkMRCCSD", "MkMRCCSD(T)", "MRCI", "MRCI+Q",
-  "MRCI-F12+Q", "PC-NEVPT2", "SC-NEVPT2", "GF2", "GW", "DMET", "SEET", "LDMRG", "SBDMRG", "QFlow", "DUCC-QFlow"]);
+  "MRCI-F12+Q", "PC-NEVPT2", "SC-NEVPT2", "GF2", "GW", "DMET", "SEET", "LDMRG", "SBDMRG", "QFlow", "DUCC-QFlow",
+  // Track 5 (2026-11-29): basis-set many-body methods and path-integral Monte Carlo carry no variational ansatz.
+  "IM-SRG(2)", "Λ-CCSD(T)", "PIMC"]);
 // Projector algorithms by their short names.
 const PROJECTOR = { "Fixed-node DMC": "FN-DMC", "Fixed-node GFMC": "FN-GFMC", "Fixed-phase DMC": "FP-DMC", "LR-DMC": "LR-DMC" };
 // Short ansatz names; a name not listed is its own short name.
