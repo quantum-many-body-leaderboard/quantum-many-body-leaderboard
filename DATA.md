@@ -791,7 +791,9 @@ The models added on 2026-11-11 carry these `params` (RULES.md §2.1, §13, §15,
   gauss: 0 }.
 - `Atom`, `Molecule`, `Solid`: { charge, N_up, N_dn, basis, variant (`fc`, a pseudopotential, or
   none), geometry: [{ element, Z, xyz (bohr) }], geometry_source }; `Solid` adds the cell vectors
-  (bohr) and the twist. `dof` is the electron count.
+  (bohr) and the twist. `dof` is the electron count. A `Solid` instance stores { formula, structure,
+  supercell, rs, N_up, N_dn, basis, twist, cell: three vectors (bohr), geometry: [{ el, r (bohr) }],
+  geometry_source } (2026-11-29).
 - `FQH`: { geometry (`sphere` or the torus shape), N_e, 2Q or N_phi, LL, interaction, pseudopotentials
   for a model Hamiltonian, N_up, N_dn (spinful only), thickness model and w, kappa }.
 - `QDot2D`: { N_up, N_dn, w }.

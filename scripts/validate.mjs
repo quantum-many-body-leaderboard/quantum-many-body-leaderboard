@@ -370,6 +370,43 @@ for (const m of ["Atom", "Molecule"]) {
 }
 console.log(`atoms and molecules checked: ${checkedM}`);
 
+// Solids (RULES.md 13.1, 2026-11-29): the id against the params; the cubic cell's volume against
+// N (4π/3) rs³; every nucleus's nearest neighbours under the periodic images against the named
+// structure (count and distance), so the stored positions are the structure the id names.
+const SHELL = { sc: [6, 1], bcc: [8, Math.sqrt(3) / 2], fcc: [12, Math.SQRT1_2], diamond: [4, Math.sqrt(3) / 4] };
+const PER_CELL = { sc: 1, bcc: 2, fcc: 4, diamond: 8 };
+const SHIFTS = [-1, 0, 1].flatMap(x => [-1, 0, 1].flatMap(y => [-1, 0, 1].map(z => [x, y, z])));
+let checkedSolid = 0;
+if (fs.existsSync(path.join("data", "Solid"))) for (const f of fs.readdirSync(path.join("data", "Solid"))) {
+  const inst = JSON.parse(fs.readFileSync(path.join("data", "Solid", f), "utf8")), p = inst.params, id = inst.instance_id;
+  checkedSolid++;
+  const k = id.match(/^Solid\/([A-Za-z0-9]+)-([a-z0-9]+)-(\d+)x(\d+)x(\d+)_(\d+)_P_rs([\d.]+)_([a-z0-9]+)((?:_[a-z0-9]+)*)$/);
+  if (!k) { issues.push(`SOLIDID ${id}: id does not parse (RULES.md 13.1)`); continue; }
+  const [, formula, structure, k1, k2, k3, n, rs, basis, rest] = k;
+  if (formula !== "H" || !SHELL[structure]) { issues.push(`SOLIDID ${id}: only hydrogen in sc, bcc, fcc or diamond is checked so far`); continue; }
+  if (p.formula !== formula || p.structure !== structure || inst.lattice !== structure || p.supercell !== `${k1}x${k2}x${k3}` || String(p.rs) !== rs || p.basis !== basis
+    || inst.n_sites !== +n || inst.boundary !== "P" || (rest && rest !== `_tw${p.twist}`) || (!rest && p.twist !== "Gamma"))
+    issues.push(`SOLIDID ${id}: params ${JSON.stringify({ ...p, geometry: undefined, cell: undefined })}`);
+  if (+k1 * +k2 * +k3 * PER_CELL[structure] !== +n || p.geometry.length !== +n) issues.push(`SOLIDID ${id}: ${k1}x${k2}x${k3} ${structure} cells hold ${+k1 * +k2 * +k3 * PER_CELL[structure]} atoms, ${p.geometry.length} stored`);
+  if (inst.n_electrons !== +n || p.N_up + p.N_dn !== +n) issues.push(`SOLIDID ${id}: ${inst.n_electrons} electrons, N_up + N_dn = ${p.N_up + p.N_dn}, ${n} protons`);
+  const [A, B, C] = p.cell, L = A[0];
+  if (!(k1 === k2 && k2 === k3) || A[1] || A[2] || B[0] || B[2] || C[0] || C[1] || B[1] !== L || C[2] !== L) { issues.push(`SOLIDID ${id}: only cubic cells are checked so far`); continue; }
+  const want = Math.cbrt(4 * Math.PI * +n / 3) * +rs;
+  if (Math.abs(L - want) > 1e-9 * want) issues.push(`SOLIDID ${id}: cell side ${L}, N (4π/3) rs³ gives ${want}`);
+  const [count, frac] = SHELL[structure], d0 = frac * L / +k1, bad = [];
+  for (const [i, a] of p.geometry.entries()) {
+    let m = 0, min = Infinity;
+    // Every image within one cell of the box, so a neighbour that is its own image (2 x 2 x 2 sc) counts twice.
+    for (const b of p.geometry) for (const s of SHIFTS) {
+      const d = Math.hypot(...[0, 1, 2].map(x => { const t = (a.r[x] - b.r[x]) / L; return (t - Math.round(t) + s[x]) * L; }));
+      if (d > 1e-9) { if (d < min - 1e-9) { min = d; m = 1; } else if (Math.abs(d - min) <= 1e-9) m++; }
+    }
+    if (a.el !== "H" || m !== count || Math.abs(min - d0) > 1e-6) bad.push(`${i} (${m} at ${min})`);
+  }
+  if (bad.length) issues.push(`SOLIDID ${id}: nuclei without ${count} nearest neighbours at ${d0}: ${bad.slice(0, 3).join(", ")}`);
+}
+console.log(`solids checked: ${checkedSolid}`);
+
 // Holstein and Hubbard-Holstein (RULES.md 2.1, 2026-11-16): the id against the params, and every
 // `converted` row names what it was converted from (DATA.md).
 let checkedH = 0;

@@ -1,0 +1,965 @@
+                 Backﬂow Correlations  for the  Electron Gas  and  Metallic  Hydrogen
+
+                              M.  Holzmann,1, 2  D.  M.  Ceperley,2, 3  C.  Pierleoni,3, 4  and  K.  Esler2
+                                             1Laboratoire  de  Physique  Th´eorique  des  Liquides,
+                                             UMR  7600  of  CNRS,  Universit´e  P.  et  M.  Curie,
+                                            boite  121,  4  Place  Jussieu,  F-75252  Paris,  France
+                                2University  of  Illinois  at  Urbana-Champaign,  Urbana,  IL  61801,  USA
+                                         3CECAM,  ENS,46  allee  d’Italie,  F-69364  Lyon,  France
+                 4INFM  and  Department  of  Physics,  University  of  L’Aquila,  Via  Vetoio,  I-67010  L’Aquila,  Italy
+
+                   We  justify  and  evaluate  backﬂow-threebody  wavefunctions  for  a  two  component  system  of  elec-
+                trons  and  protons.    Based  on  the  generalized  Feynman-Kacs  formula,  many-body  perturbation
+                theory, and band structure calculations, we analyze the use and the analytical form of the backﬂow
+                function  from  diﬀerent  points  of  view.   The  resulting  wavefunctions  are  used  in  Variational  and
+                Diﬀusion Monte Carlo calculations of the electron gas and of solid and liquid metallic hydrogen.  For
+                the electron gas, the purely analytic backﬂow and three-body form gives lower energies than those
+                of previous calculations.  For bcc hydrogen, analytical and optimized backﬂow-threebody wavefunc-
+                tions  lead  to  energies  nearly  as  low  as  those  from  using  LDA  orbitals  in  the  trial  wavefunction.
+                However, compared to wavefunctions constructed from density functional solutions, backﬂow wave-
+                functions have the advantage  of  only  few  parameters  to estimate,  the ability  to  include easily  and
+                accurately electron-electron correlations, and that they can be directly generalized from the crystal
+                to a disordered liquid of protons.
+
+
+                     I.     INTRODUCTION                                       the transition between molecular and metallic hydrogen
+                                                                               (rs  =  1.31).   Hence,  more  accurate  orbitals,  computed
+  This paper concerns the form of the ground state wave-                       from  either  density  functional  (LDA)  or  Hartree-Fock
+function of metallic hydrogen at high enough density so                        (HF)  calculations,  are  required.   Because  these  orbitals
+that  all the  hydrogen molecules  are  dissociated and the                    are  calculated  assuming  ﬁxed  ionic  positions,  inclusion
+electrons  are  delocalized.   Neglecting  possible  quantum                   of ionic motions, such as those  from the  zero point  mo-
+eﬀects on the protonic motion, the many-body wavefunc-                         tion of the ions in the crystal, is diﬃcult.
+tion  can be  regarded as  the  ground state  of an electron                      Recently, there have been new attempts5,6 to calculate
+gas under the inﬂuence of an external potential due to the                     properties of disordered systems such as liquid hydrogen
+actual  positions  of  the  protons.  Quantum  Monte  Carlo                    within QMC. In the Coupled Electron Ion Monte  Carlo
+(QMC) techniques are currently one of the most power-                          (CEIMC) method5  the  protons are moved based on the
+ful methods to calculate accurately the properties of such                     results  of  a  QMC  calculation  of  the  electronic  energy.
+a many-body  quantum system1.  However, since ground                           This approach requires accurate trial functions that can
+state  QMC  is  based  on  trial  wavefunctions,  QMC  typi-                   be  obtained  quickly  as  the  ionic  positions  are  changed;
+cally demands compact and accurate descriptions of the                         methods  involving  the  solution  of  mean  ﬁeld  equations
+ground state wavefunction.  In this paper we review dif-                       such as LDA and HF, or even optimizing a parameterized
+ferent approaches to obtain and improve trial wavefunc-                        trial function,  can greatly slow down the  overall perfor-
+tions, compare the  qualities of the  resulting many-body                      mance  of  the  CEIMC  simulation5.   Further,  combining
+wavefunctions  with  previous  QMC  calculations  for  the                     the  orbitals  obtained  from  LDA  or  HF  with  a  pair  cor-
+electron  gas  and  metallic  crystal hydrogen,  and  present                  relation (Jastrow) factor to improve the accuracy is not
+ﬁrst results using these wavefunctions for liquid metallic                     straightforward; substantial modiﬁcation  of  the  orbitals
+hydrogen.                                                                      might be necessary requiring a reoptimization of the or-
+  Most of the work within QMC has been done using a                            bitals  and  correlation  factor,  in  principle,  at  each  ionic
+pair  product  (PP)  (or  Slater-Jastrow)  wavefunction:   a                   position7.   This  optimization  step  creates  a  bottleneck
+Slater determinant of single electron spin orbits times a                      to coupling the QMC calculations with the  ionic Monte
+product of pair electron (Jastrow) factors.  Notwithstand-                     Carlo.
+ing certain deﬁciencies such as a lack of direct spin cou-                        One  could  consider  obtaining  the  trial  wavefunction
+pling, this wavefunction has proven to be quite accurate,                      from other variational approaches like Fermi-hypernetted
+in  particular  within  ﬁxed-node  Diﬀusion  Monte  Carlo1                     (FHNC)   chain   or   correlated   basis   functions   (CBF)
+(DMC).  The  ﬁrst  calculation  on  many-body  hydrogen2                       methods8  which  would  not  have  the  problems  of  opti-
+used an even simpler form of this wavefunction; the sin-                       mization.  However, in these approaches based on explicit
+gle  electron  orbits  were  taken  to  be  free  electron  plane              integration,  one  is  in  general limited  in  the  form  of  the
+waves.    We  refer  to  this  as  the  SJ-PW  trial  function.                trial function by the ease performing the integration, and
+Later, Natoli3,4  found that determinants using these or-                      these are typically much more time-consuming than LDA
+bitals  are  inaccurate  by  0.05eV/atom  within  the  ﬁxed-                   calculations.
+node  DMC  calculations at the  density  corresponding to                         One  of  the  biggest  advantages  of  the  QMC  approach
+                                                                                                                                                    2
+
+is  that  one  can  use  an  arbitrary  wavefunction  without                these diﬀerent approaches for the electron gas and for liq-
+changing  the  algorithm  in  an  essential  way.   Fast  algo-              uid and crystal hydrogen at the  level of variational and
+rithms  will  result  if  one  can  ﬁnd  concise  and  accurate              diﬀusion Monte Carlo.
+forms.  In this  paper, instead of using one-body orbitals                      In the following we consider the non-relativistic Hamil-
+from mean ﬁeld theory or integral equations, we propose                      tonian of N  protons andN  electrons:
+to use trial functions which depend explicitly and contin-                                       ˆH = −∑λi∇2i  +∑            eiej
+uously on the ionic variables.  Such wavefunctions do not                                                                     rij                       (1)
+have  to  be  reoptimized  for  movements  of  the  ions,  are                                             i             i<j
+easy to implement, and accurate for disordered systems.                      where λi   =  ¯h2/(2mi), i  =  1,..., 2N  and mi  and ei
+Calculation of ionic forces is  simpliﬁed since the deriva-                  are the  electron or proton mass and charge.  The  Fermi
+tive of the trial function with respect to ionic conﬁgura-                   wavevector is kF .  Numerical results are given in atomic
+tions  is  a  straightforward  application  of  the  chain  rule.            units  where λe   =  1/2  and λp   =  0  for  classical  pro-
+These  trial  functions  are  a  generalization  of  the  back-              tons,  |ei|  = mi  =  1.   The  electron  density n  = N/V
+ﬂow  three-body  wavefunctions  used  very  successfully  in                 is  quoted  in  terms rs  = a/a0,  where a  =  (4πn/3)−1/3
+highly  correlated  homogeneous  quantum  liquids:  liquid                   and a0  =  ¯h2/mee2  is  the  Bohr  radius.   Energies  of  the
+3He and the electron gas.  There, backﬂow trial functions
+show  much  improvement  over  the  pair  product  getting                   QMC calculations are given in Rydbergs per electron.
+approximately 75% of the energy missing at the PP level
+and even more when done with the ﬁxed-node method.                               II.     THE  FEYNMAN-KACS APPROACH  TO
+  Backﬂow  wavefunctions  were  developed  by  Feynman                                IMPROVING  THE  WAVEFUNCTION
+and Cohen9 for a single  3He impurity in liquid  4He when
+it was recognized that without backﬂow, the mass of the                         The Feynman-Kacs formula expresses the exact wave-
+impurity was equal to the bare mass.  Pandharipande and                      function  in  terms  of  average over  Brownian  paths.   We
+Itoh10 showed that the backﬂow arises from the momen-                        now  review  how  it  can  be  generalized  to  random  walks
+tum dependence of the correlation between the impurity                       with “drift”.
+and the liquid.  The backﬂow wavefunction was then ex-                          We deﬁne the “importance-sampled” Green’s function
+tended to bulk liquid  3He11,12 using an integral equation                   as  ˆGt =ψ exp(−t ˆH)ψ−1 in operator notation whereψ is
+method  to evaluate  expectation values.  The  ﬁrst use of                   an unsymmetrical trial function.   ˆGt acting on a function
+backﬂow in QMC was by Lee et al.13 and others14,15 with                      has the eﬀect of enhancing the component of lower energy
+calculations  on  liquid  3He.   Moroni  et  al.16  further  op-             states.  Then  the  lowest energy  (exact)  fermi  wavefunc-
+timized  the  trial  function  within  liquid   3He.   Kwon  et              tionφF (R) is given by:
+al.17,18  used  backﬂow  functions  for  the  electron  gas  in                                                      ∫
+both  2D  and  3D,  obtaining  signiﬁcantly  lower  energies                             φF (R) ∝  ˆAψ(R)  lim          dR′⟨R′| ˆGt|R⟩           (2)
+and  improved  excitation  energies.   Vitiello  et  al.19  dis-                                               t→∞
+cuss an equivalence of backﬂow and spin-dependent cor-                       assuming only that the trial function has a non-zero over-
+relations,  an  aspect  we  will  not  further  consider  in  this           lap with φF  and that φF  is non-degenerate.  Here   ˆA is a
+paper.                                                                       projection operator for fermion symmetry deﬁned as
+  Using  diﬀerent  approaches,  we  generalize  the  back-                                                      ∑
+ﬂow  three-body  wavefunction  to  a  two  component  sys-                                     ˆAf(R) =   1         (−1)Pf(PR)                  (3)
+tem  of  electrons  and  protons  and  derive  approximate                                                 N!    P
+expressions  for  the  correlated  trial  function.    We  ﬁrst
+present an argument based on the generalized Feynman-                        and R  =  {r1, r2,...}  is  a  point  in  conﬁguration  space.
+Kacs formula which shows that backﬂow is the next order                      The electron spin is  treated by restricting the  permuta-
+improvement  beyond  the  pair  product  (PP)  wave  func-                   tion  in  Eq.  (3)  to  be  exclusively  within  spin  up  or  spin
+tion.   Using  perturbation  theory,  we  then  discuss  gen-                down electrons.
+eral  features  of  the  backﬂow  functions  and  obtain  ex-                   Following  the  derivation  in  Diﬀusion  Monte  Carlo21,
+plicit  expressions for  the  homogeneous electron gas  and                  the Green’s function can be split into diﬀusion, drift and
+for  the  electron-proton  plasma.   A  similar  analysis  us-               branching processes.  To show this, the  master equation
+ing the Bohm-Pines method has been recently performed                        for the Green’s function is written:
+by Gaudoin et al.20, however, without going beyond the
+Slater-Jastrow  wavefunction.   Studying  the  problem  of                   −d ˆGdt  =ψ ˆHψ−1 ˆG = [−∑         λi∇i(∇i+2∇i lnψ)+E(R)] ˆG.
+a  single  electron  in  the  potential  generated by  a  simple                                             i
+cubic lattice of protons, we show that the exact one elec-                                                                                        (4)
+tron  wavefunction can  be  approximately  rewritten  by  a                  The  local  energy E,  deﬁned  as E(R)  = ψ−1 ˆHψ,  is  the
+backﬂow function.  Finally, we optimize numerically sim-                     residual  error  of  the  trial  function,  and  becomes  a  con-
+ple  functional  forms  for  the  backﬂow  functions  in  the                stant function asψ approaches an exact eigenvalue.  Trot-
+full many-body problem by variational Monte Carlo.  We                       ter’s formula applies to the above master equation, allow-
+compare the quality of the wavefunctions stemming from                       ing  us  to  split  up  the  evolution into  the  ﬁrst  two terms
+                                                                                                                                                      3
+
+describing a stochastic process, and the ﬁnal term which                      than that of an antisymmetric trial function.  Note that
+is a branching or “weighting” process.  Thus we have the                      in Eq.  (5) both the antisymmetrization and the averag-
+generalized Feynman-Kacs formula :                                            ing are linear operators and so can be interchanged.
+                              ⟨      [   ∫   ∞              ]⟩                   After the ﬁrst iteration, the wavefunction will have the
+        φF (R) ∝ Aψ(R)          exp   −                              (5)      form:
+
+                                           0  dtE(R(t))
+                                                                                                  U (1) = ⟨⟨V (R)⟩⟩0 ≡U(R)                    (10)
+where the brackets imply averaging over all drifting ran-
+dom walksR(t) beginning at a pointR.  The above rela-                                                      S(1) =S(0).                                (11)
+tion is exact for any real trial function.  For trial functions
+having an imaginary component of ∇ lnψ, the formalism                         In  the  above  equation  and  the  following  discussion  we
+goes through, however, the Green’s function is no longer                      drop, without mention, constant normalization terms.  If
+real  and  positive  and  therefore  cannot  be  treated  as  a               V (R)  = ∑
+probability.   Other  methods  are  more  appropriate.   For                  transform vk,  the  averaging can  be  carried  out  analyti-i<jv(rij)  is  a  pair  potential,  with  a  Fourier
+the moment we will ignore this case.                                          cally  with  a  result  that U (1)  will  also  be  a  pair  poten-
+  To make further analytical progress, we take the aver-                      tial and will have a Fourier transform given byvk/(λk2)
+age  into  the  exponent.   For  any  stochastic  process,  one               where λ  = λi +λj.   For  a  Coulomb  potential  the  real-
+can write the average of the exponent as the exponential                      space  correlation  (Jastrow)  function  will  then  have  the
+of the  cumulant expansion, the  ﬁrst two terms of which                      form: uC(r) = −e2r/2λ.
+are:                                                                             Hence,   the  form  of  the  ﬁrst  order  wavefunction  is
+   φF (R) ∝ Aψ(R) exp(−⟨⟨E⟩⟩ + (1/2)⟨⟨δE2⟩⟩...].     (6)                      of  the  SJ-PW  or  Slater-Jastrow  form,  with  free  parti-
+                                                                              cle  orbitals.   The  pair  term  will  be  denoted  by U  with
+The    double    brackets    are    deﬁned    as    ⟨⟨E⟩⟩      =              U   = ∑i<ju(rij).    Typically  the  form  of u  is  derived
+⟨∫ ∞0 dtE(R(t))⟩ with walksR(t) generated from the drift                      from  a  variational  principle,  chosen  so  such  that  either
+and  diﬀusion  starting  at  a  point R.    We  truncate  the                 the  total  energy  or  variance  is  minimized.   This  will,  of
+cumulant  expansion  after  the  ﬁrst  term.   We  then  have                 course, give a  lower energy than  the  cumulant form de-
+an approximate method of improving the trial function.                        rived above.  The above derivation does give the correct
+                                                                              cusp condition (the limit ofu at largek or smallr).  How-
+                    ψ(n+1) =ψ(n)e−⟨⟨E(n)⟩⟩n                       (7)         ever, it does not give the long wavelength limit correctly
+                                                                              because of the neglect of the higher cumulants.  Gaskell22
+with  the  subscript  indicating  that  the  drift  is  given  by             proposed an analytic form based on the  Random Phase
+∇ lnψ(n).  If we split the log of the trial function into its                 Approximation  (RPA)  without  any  parameters.   It  was
+real and imaginary partsψ(n) = exp(−U (n) +iS(n)) with                        found23  for the homogeneous electron gas that the RPA
+U  andS  real, we are led to the following equations for a                    form  does,  as  well  as,  or  better  than  simple  assumed
+single iteration:                                                             forms  with  parameters.   Figure  1  shows  a  comparison
+                                                                              of these correlation functions.
+U (n+1)   = U (n)                                                                Note  that  the  cumulant  approximation  will  not  exist
+    +⟨⟨ V   +∑        λi[∇2iU (n) − (∇iU (n))2 + (∇iS(n))2⟩⟩n                 if  the  Fourier  transform  of  the  potential  does  not  ex-
+                   i                                                          ist.  Two examples of such potentials are the hard sphere
+                                                                     (8)      and Lennard-Jones interactions.  However, for the  short
+                                                                              range part of a soft potential which does have a Fourier
+                                                                              transform  such  as  the  Yukawa  potential,  the  cumulant
+ S(n+1) =S(n) + ⟨⟨∑           λi[∇2iS(n) − 2∇iU (n)∇iS(n)]⟩⟩n.                approximation works quite well (see remarks concerning
+                          i                                                   the situation at ﬁnite temperature in Ref.24).
+                                                                     (9)         We  now perform the  next iteration of this  procedure.
+Here V (R) is the total potential energy.                                     To minimize the ﬂuctuations in the local energy so that
+  Specializing to the case of a fermi liquid, we take as an                   the  cumulant  approximation  will  be  more  accurate,  we
+initial  wavefunction U (0)  = 0  and S(0)  =∑i ki · ri,  i.e.                assume that ﬁrst order wavefunction has been optimized
+singly occupied free particle states.  (The usual spin func-                  but  it  still  has  a  pair  product  form.    Using  Eq.    (9),
+tions are assumed but not explicitly written.)  Note that                     neglecting constants and combining pair terms together,
+this  function  is  an  unsymmetrical  trial  function,  with                 we get in second order a function of the form:
+a  non-zero  overlap  with  a  fermion  state  as  long  as  all                            U (2) =  ˜U (1) − ⟨⟨∑λi(∇iU (1))2⟩⟩1            (12)
+the ki’s are distinct.  When the wavefunction is antisym-
+metrized,  one  gets  a  determinant  of  plane  waves.  How-                                                      i
+ever, the antisymmetrization will be done only once, after                    and
+the  trial function  has  gone through several iterations of
+Eq.  (7).  This way simplify the procedure, since the local                                  S(2) = ⟨⟨∑      ki · (ri − 2λi∇iU)⟩⟩1.            (13)
+energy of the unsymmetric trial function is much simpler                                                  i
+                                                                                                                                                        4
+
+                                                                               tion term W .  The backﬂow potential is
+
+                                                                                                          Y  =∑      yij(rij)                            (16)
+                                                                                                                i<j
+                                                                               where y(r)  is  a  spherically  symmetric  function  and  the
+                                                                               sum  extends  over  all  pairs  of  particles,  including  both
+                                                                               electrons and protons.  The backﬂow displacement is de-
+                                                                               ﬁned  as  the  gradient  of  the  backﬂow  potential  with  re-
+                                                                               spect to a particle coordinate:
+
+                                                                                              ∆ri = −∇iY  =∑            η(rij)(ri − rj)            (17)
+                                                                                                                   j⁄=i
+                                                                               where
+                                                                                                         η(r) = − 1     dy(r)
+                                                                                                                     r   dr                               (18)
+                                                                               corresponds to the deﬁnition in previous work for homo-
+                                                                               geneous systems17,18.
+                                                                                  With this ansatz, the antisymmetized trial function is
+                                                                               a determinant composed of “quasi-particle” coordinates:
+
+                                                                                    ψ(2)F    = det [expikj(ri + ∆ri)]e−U(R)+(∇W )2.       (19)
+                                                                               Recall  that  in  the  ﬁxed-node  or  ﬁxed-phase  diﬀusion
+                                                                               Monte Carlo method, one obtains the exact energy sub-
+FIG.   1:     The   electron-proton   Jastrow   factor   uep                   ject to the imposed constraint1,25.  The assumed node or
+                                                              G    versus      phase  limits  the  ultimate  accuracy for  fermion  systems.
+(a0G)−2  from  band  calculations  of  solid  cubic  hydrogen  at              Since the correction to the real part, the three-body term,
+rs   =  1.31  (squares),  Eq.    (53).    The  rightmost  square  is           is already symmetric, it is the backﬂow which is respon-
+the ﬁrst reciprocal  lattice vector.  This is compared  with  the              sible for the change of node or phase of the trial function
+RPA (Gaskell)  form (solid line) Eq.  (59) and cumulant form                   and  is,  in  that  sense,  more important  than  the  Jastrow
+(dotted line)  1/G4  and the improved analytic form  (Eq.  71)                 and polarization part.
+(dashed line).
+                                                                                  In the  above derivation we  have neglected any eﬀects
+                                                                               of a complex drift velocity.  However, as already shown in
+Here  ˜U (1)  includes additional pair terms.                                  Ortiz and Ceperley26,  a  complex  drift velocity does  not
+   At second order, we cannot perform the averaging an-                        aﬀect  the  corrections  to  the  wavefunction  to  the  order
+alytically, since it involves drift under the inﬂuence of the                  we have considered; the Eqs (9) are valid to improve the
+ﬁrst order wavefunction: U (1).  We make the assumption                        wavefunction.
+that the averaging will not change the functional form of                         Now we consider the long range properties of the pair
+the  quantity  being  averaged but  only  smoothes  out  the                   functions appearing.  In periodic boundaries (or “super-
+individual functions.  That is, our ansatz for the iterated                    cells”)  we  need  to  perform  Ewald  summations  of  the
+wavefunction is:                                                               functions V,U,W,Y .  This is most convenient in Fourier
+                                                                               space.  We deﬁne the Fourier transform of a radial func-
+                   U (2) =U(R) −∑(∇iW )2                   (14)                tion as:                      ∫
+
+                                         i                                                            ˜yk =      dr3e−ikry(r).                        (20)
+
+and                                                                            Using the Poisson sum formula, the “potential” of theith
+                    S(2) =∑ki · (ri − ∇iY )                    (15)            particle in periodic boundary conditions is:
+
+                               i                                                                               ∑
+                                                                                                     yi =  1V       ˜ykeik(ri−rj)                      (21)
+where  U, W   and Y   are  three  diﬀerent  pair  “poten-                                                       k,j
+tials” to be optimized.  In the following, we have adopted                     where V  is the volume of the supercell.  For example, to
+the  convention  that  pair  functions  have  the  same  sign                  ﬁnd the backﬂow displacement, Eq.(17), we simply take
+as vij(r),  so  that,  for  example,  a  repulsive v  leads  to  a             the gradient of the pair function:
+repulsive w andy.                                                                                               ∑
+   The two new functions appearing at second order are                                           ∆ri = − 1V          ik˜ykeik(ri−rj)                 (22)
+the backﬂow function Y  and the three-body or polariza-                                                          k,j
+                                                                                                                                                    5
+
+where k ranges over the reciprocal lattice vectors of the
+supercell.
+  The three-body potential,W  is deﬁned analogously in
+terms of a pair polarizationw(r).  This function is related
+to that used in previous QMC work15,16,17,18  by:
+
+                      √|λT |ξ(r) =  1    dw(r)
+                                       r   dr .                       (23)
+
+The  overall sign  of w  is  not  important  because  only  its
+square appears in the trial function, but the relative sign
+of the electron-electron to the electron-proton interaction
+is signiﬁcant.
+  One  of  the  simple  ways  of  deriving  conditions  on  the
+backﬂow function is to look at the action of the Hamilto-
+nian on the wavefunction, the local energy, and to mini-
+mize the ﬂuctuations of the local energy.  Here we focus
+on the imaginary part of the local energy and consider a
+single electron with phase S  = q · (r − ∇Y ).  Setting  to
+zero the imaginary part of the local energy we obtain:
+                                                                             FIG.  2:    The  uep(r)  using  the  RPA  (Gaskell)  form  (dotted
+      ∇∇2y(r) + 2∇u(r) − 2∇u(r)∇∇y(r) = 0.         (24)                      line)  and  η(r)  (solid  line)  from  smoothing  it  with  k−2  for
+                                                                             the e-p correlation at rs=1.31, both computed for an inﬁnite
+                                                                             system.   Note  that  in  this  approximation  they  both  tend  to
+Neglecting  the  last  term,  since  it  is  higher  order  in  the          the same limit at large r.
+interaction, we obtain:  ∇2y(r) = −2u(r). This has a so-
+lution in Fourier space: yk = 2uk/k2.  (Because we want a
+solution which is smoother thanu(r) atr = 0, we neglect
+a term proportional tor−1.)  We get the same smoothing
+(k−2) that we observed at ﬁrst order for the pair function.                     III.     PERTURBATION  THEORY/ANALYTIC
+Shown in ﬁgure 2 are the u(r) andη(r) function coming                                                    METHODS
+from  this  approach.   Note  that  this  approach  is  based
+on  a  single  electron  description  and  therefore  does  not
+correctly describe the long wavelength (large r) behavior
+where the collective motion dominates.                                          In  this  section we  follow another  approach to  obtain-
+  To obtain a simple form for the three-body potential,                      ing improved estimates of the many-body wavefunction.
+we note that the averages used in the deﬁnition ofY  are                     Many-body  perturbation  theory  is  a  well  studied  ap-
+similar to those forW , see Eq.(12-15).  Hence an estimate                   proach to understanding the  eﬀects of weak correlation.
+of the polarization potential is                                             Encouraged by  the use of the  RPA22  which gave an ex-
+                                                                             cellent  analytic  two-body  correlation  function,  we  will
+                          W  = −√λkFY                              (25)      extend this wavefunction by perturbative expressions for
+                                                                             the  Jastrow,  backﬂow  and  threebody  potentials  for  the
+                                                                             electron gas and for metallic hydrogen.  Rather than per-
+where we have approximated ⟨⟨(∇iU)2⟩⟩ ≈ (⟨∇iU⟩)2/τ,                          forming a systematic low or high density expansion to de-
+averaged over a “typical” timeτ  ≈ (λk2F )−1.  This relates                  rive  analytical expressions for  the  variational wavefunc-
+the three-body contribution to the backﬂow potential.                        tion of the electron gas or metallic hydrogen, we concen-
+  The GFK approach is good for suggesting corrections,                       trate on improving this correlation factor.  The collective
+but there are serious problems in using it to ﬁnd a good                     coordinate formulation of Bohm and Pines20,27 allows us
+backﬂow function since the averaging is diﬃcult to carry                     to use Slater-Jastrow wavefunctions as zeroth-order start-
+out,  the  linear  cumulant  approximation  may  be  inade-                  ing point.  We obtain improved potentials for the homoge-
+quate,  and  the  long-time  eﬀects  of  the  imaginary  drift               neous electron gas and metallic hydrogen, which compare
+are being ignored.  If one cannot analytically perform the                   very well with numerically optimized forms.
+averaging, one does not know what time to multiply the
+local  energy  by  to  get  a  wavefunction,  nor  the  relative                Even if  perturbation theory assumes  a weak  coupling
+corrections at large versus small distances.  We now dis-                    (or high density) expansion, we expect the derived prop-
+cuss several other approaches which allow us to directly                     erties to be qualitatively valid as long as the correspond-
+evaluate the  Jastrow, threebody and backﬂow functions                       ing  perturbation  expansion remains  regular, e.  g.  until
+and give more insight into their form.                                       there is a phase transition to an insulating phase.
+                                                                                                                                                      6
+
+         A.     Single  particle  perturbation  theory                           To ﬁnd an approximate form for the three-body func-
+                                                                              tionW (r) we must go to higher order in the interaction,
+  Consider a single electron interacting with an arbitrary                    but  only  at  k  =  0.   Using  Eqs.  (27-28),  we  can  write
+external potential v(r)  with Fourier transform  ˜v(k).  To                   down the second order corrections in  ˜v to the wavefunc-
+avoid the problems arising from the long-range behavior                       tion,φ(2)k    atk = 0:
+of the Coulomb interaction, we restrict the analysis to a
+potential with a Fourier transform which is ﬁnite at the                                            ∫  d3q       d3p    ˜v(q)eiq·r ˜v(p)eip·r
+origin,  |˜v(0)| <  ∞,  e.g.   a  screened  Coulomb  potential.∑                  φ(2)
+We use the continuum notation in this section ( 1                                   k=0(r) =   1λ2      (2π)3   (2π)3  (q + p)2        p2           (32)
+∫     d3k                                                     V     k ↔
+
+  (2π)3 ).  The solution of the Schr¨odinger equationφk(r)
+of a particle with wavevector k,
+                               ∫
+            φk(r) =     1          d3pck(p) exp[ip · r]          (26)                 ∫  d3q       d3p   ˜v(q)eiq·r  (              ) ˜v(p)eip·r
+                       (2π)3                                                       ≈                                   1 − 2q · p
+can be written as                                                                         (2π)3   (2π)3     λq2                q2          λp2  .
+                                                                                                                                                  (33)
+                                                                              This is almost in the form of the three-body correlation
+            ck(p) = (2π)3δ(k − p) +   4πf(k, p)k2 −p2 +iδ          (27)       obtained with the FK approach:  (∇w)2.  Note, however,
+                                                                              that Eq.  (33) is  unsymmetrical in q  and p  so that  in r-
+where  the  oﬀ-shell  scattering  amplitudes, f(k, p),  are                   space it will be written as:  (∇wu) · (∇wy) with wu(r) ≃
+given by the integral equation                                                u(r) and wy(r) ≃ y(r).  Therefore the polarization term
+                             ∫  d3k′                                          is  not  a  square  but  a  product  of  the  gradients  of  two
+           4πλf(k, p) =                                                       diﬀerent functions.  (In second order one will also ﬁnd a
+                                 (2π)3 ˜v(p − k′)ck(k′).         (28)         contribution ∝ [u(r)]2  to the pair term.)
+Using  the  Born  approximation  we  can  write  down  the                       The  perturbative expressions (30) and (31)  are based
+wavefunction to ﬁrst order in ˜v                                              on  the  Born  approximation  for  scattering  between  free
+                                                                              states.  However, an attractive potential as the electron-
+    φk(r)  ≃ φ(0)k   (r) +φ(1)k   (r)∫  d3p                       )           proton  (eﬀective)  interaction  might  also  lead  to  bound
+                                                                              states.   To  include  the  eﬀects  of  a  possible  bound  state
+             = eik·r(1 −  1λ         (2π)3eip·r       ˜v(p)p · (p + 2k)(29)   we can use the non-perturbative expression (28) for the
+                                                                              scattering amplitudes:  given an approximate expression
+If we expand the solution around k = 0 and assume the                         for  the  bound  state  wavefunction of  energy ǫk  = −λk2,
+change  in  the  wavefunction  is  small,  we  can  write  it  in             we  can  calculate  the  scattering  amplitudes  and  obtain
+the pair-product and backﬂow form, Eq.(19).  We obtain                        corrections  from  the  bound  state  to  the  pair  and  back-
+for the pair potential                                                        ﬂow  potential  in  the  same  way  as  shown  above  for  the
+                             ∫  d3p                                           scattering  states  within  the  Born  approximation.   In  a
+                   u(r) ≃                                                     similar way one should proceed to obtain approximations
+                                 (2π)3eip·r ˜v(p)λp2,                    (30) for  the  pair  and  backﬂow  potentials  for  systems  where
+                                                                              the  interatomic  potentials  cannot be  treated within  the
+and for the backﬂow potential                                                 Born-approximation,  for  example  potentials  dominated
+                              ∫  d3p                                          by a hard core.
+                   y(r) ≃ 2       (2π)3eip·r ˜v(p)λp4.                   (31)    Of course, in the case of a single electron in an external
+                                                                              potential we can solve the Schr¨odinger equation by other
+Note that the small p part of the integral is usually cut                     means  and  obtain  the  “best”  pair  and  backﬂow  poten-
+oﬀ  by  the  ﬁnite  size  of  the  box.   In  addition,  it  is η(r),         tials  from  the  exact  (numerical)  solution.   This  is  done
+the derivative of y(r) (see Eq.  (18)) which enters in the                    below for a perfect crystal using a band structure calcu-
+trial function.                                                               lation.  However, the simple perturbative approach above
+  Although the ﬁrst order approximation is only reliable                      provides  an  easy  way  to  get  some  intuition  for  the  pair
+in the case of a weak potential, it becomes correct in the                    and  backﬂow  potential,  and  is  already  good  enough  to
+high momentum region and hence, gives the correct cusp                        determine their asymptotic properties.  These properties
+conditions.  The derived form is identical to that obtained                   are expected to hold in the  many-body  case:  the  short-
+from the Feynman-Kacs formula in the previous section.                        range  properties  are  typically  determined  by  two-body
+For an arbitrary weak potential, we further get the long                      collisions and the inﬂuence of the remaining particles on
+range  behavior, u  ∝  ˜v(0)/r  and η  ∝  1/r3  for r  →  ∞,                  the  long-range  properties  are  usually  well  described  by
+provided the  potential has a  ﬁnite  range (˜v(q) − ˜v(0) ∝                  an eﬀective single particle potential.  Many-body pertur-
+q2  for q  →  0)  and  there  is  no  other  singularity  in  the             bation  theory,  which  we  discuss  next,  leads  to  similar
+integrand.                                                                    expressions.
+                                                                                                                                                      7
+
+           B.     Many-body  perturbation  theory                                function           r → 0            r → ∞       k → 0      k → ∞
+                                                                                      v              e2/r           √e2/r       4πe2/k2    4πe2/k2
+                                                                                                                         e2  1  √    vk        vk
+  We  now  make  an  expansion  of  the  exact N  particle                           u             u0 −  e2r4λ         8πnλ  r     2nλk2      2λk2
+wavefunction  |φ⟩  of  the  interacting  system  around  the                          y      y0 − y2r2 +    e2         c(rs)      c(rs)        vk
+non-interacting  (ground)  state  |φ0⟩;   the  ground  state                                                48λ r3     4πnr        nk2        2λk4
+                                                                                      η          2y2 −    e2           c(rs)
+without  both  the  electron-electron  and  electron-proton                                              16λ r        4πnr3
+interaction.   Let ak  (a†k)  be  the  annihilation  (creation)               TABLE I:  Asymptotic properties of the Jastrow and backﬂow
+operator for  an electron of wavevector k.  Expanding in                      functions for the 3D electron gas.  λ = ¯h2/2m, n is the electron
+particle-hole excitations, we have:                                           density, y2 ≈ 0.055rs, and c(rs) ≈ 1 + 0.075√rs/(1 + 0.8√rs).
+
+  |φ⟩ ∝(1 + ∑           αk1,k2,qa†k2−qak2a†k1+qak1 +...)|φ0⟩.
+                q,k1,k2                                                          Neglecting  for  the  moment  any  contributions  from
+                                                                    (34)      plasmon   excitations   coming   from   the   poles   where
+The  problem  is  reduced  to  determining  the  coeﬃcients                   ǫ(kp,ωp(kp)) = 0, we get
+αk1,k2,q.  Just as in the single particle case, a further ex-
+pansions  of αk1,k2,q  around k1  =  0  or k2  =  0  together                 αk1,k2,q   =  (1 −nk1−q)nk1(1 −nk2+q)nk2                   (38)
+with an exponentiation brings the wavefunction into the
+desired functional form, thereby determining the pair and                                 ×   ˜vRP A(q,εk1 −εk1−q) + ˜vRP A(q,εk2 −εk2+q)2(εk1 +εk2 −εk1−q −εk2+q)
+backﬂow potentials.  To avoid over counting, we assume
+that  the  summation  in  Eq.(34)  goes  only  over  distinct                 where nk  are the occupation numbers of state k  in low-
+states so that it is suﬃcient to antisymmetrize the wave-                     est  order.   Expanding  around k1  = k2  =  0,  we  get  the
+function  at  the  very  end,  once  we  have  calculated  the                Jastrow and the backﬂow potential.  Including  the  plas-
+perturbative corrections.  We have limited the expansion                      mon  excitations  will  give  an  important  long-range  con-
+in Eq.(34) to the leading order corrections, particle-hole                    tribution.  However, in the  simplest approximation, this
+excitations; the generalization to include higher order ex-                   contribution describes only the long wavelength limit cor-
+citations  is  straightforward, but  not  necessary to  calcu-                rectly, and destroys the correct short distance behavior.
+late the pair and backﬂow terms in the wavefunction.                          We will circumvent this problem in the next section using
+  In   order   to   determine   the   coeﬃcients,   we   write                the formalism of collective coordinates.
+|Φk1,k2,q⟩   = a†k2−qak2a†k1+qak1|φ0⟩  and  multiply  these                      As already shown in the previous section, we expect a
+states by a constant phase                                                    more general form for the three-body potential,
+
+      αk1,k2,q = ⟨Φk1,k2,q|φ⟩ ∝  ⟨φ|φ0⟩⟨Φeek1,k2,q|φ⟩                                      φ ∝ det [expikj(ri + ∆ri)]e−U(R)+W          (39)
+                                          ⟨φ|φ0⟩⟨φ0|φ⟩             (35)       with W=
+Note  that with  this  phase factor, the  right hand side of                      ∑
+Eq.  (35)  is  given  by  the  expectation  value  of  an  oper-                       (∇jWu)(∇jWy) − 2∑[∇jwu(rij)][∇jwy(rij)],
+ator  over the  true  ground state and  the  coeﬃcients  can                        j                            i<j
+therefore be identiﬁed as aN-particle Green’s function28.                                                                                         (40)
+By considering only particle-hole excitations in Eq.(34),                     where
+the N-particle  Green’s  function  reduces  to  a  connected                                    wu(r) ≃u(r)  wy(r) ≃y(r).                 (41)
+two-particle Green’s function and the lowest order mod-
+iﬁcations  to  the  ideal  gas  ground  state  of  the  homoge-                  For  the  interactions  of  the  electrons  with  static  pro-
+neous electron gas are therefore related to the two parti-                    tons,  we  can  use  the  static  dielectric  function ǫ(k, 0)  to
+cle Green’s functionG(2) at equal times28 or equivalently                     obtain the  eﬀective  electron-proton interaction, and use
+                                                                              directly the results of the single particle perturbation the-
+              αk1,k2,q ≃  ⟨φ|a†k2−qak2a†k1+qak1|φ⟩                            ory of the previous section with this screened potential.
+                                        ⟨φ|φ⟩                             (36)   The  disadvantage  of  perturbation  theory  is  that  one
+Summing up particle-hole bubble diagrams (correspond-                         gets correct behavior at long and short distances, but it
+ing  to  the  RPA  approximation)  results  in  an  eﬀective                  does  not  provide  an  unique  way  to  interpolate  between
+interaction, ˜vRP A(p,ω),                                                     these  limits.   In  Table  I  we  summarize  the  asymptotic
+                                                                              properties of the pair and backﬂow potentials for the 3D
+  ˜vRP A(p,ω) =    ˜v(p)                                                      electron gas.
+                    ǫ(k,ω),  ǫ(k,ω) = 1 − ˜v(p)D(p,ω)   (37)
+where D(p,ω)  is  the  Lindhard  function.    Perturbation                     C.     The  Bohm-Pines  collective  coordinate  approach
+theory  can  now  be  arranged  to  be  regular29.   We  note
+that  Eq.   (37)  already  contains  the  correct  short-  and                   Instead  of  replacing  the  established form  for  the  Jas-
+long-range limit of the eﬀective interaction.                                 trow part proposed by Gaskell22 by the direct use of Eq.
+                                                                                                                                                   8
+
+(38),  we  prefer  to  improve  the  RPA  form  of  Gaskell  by              Transforming  back  and  applying  the  subsidiary  condi-
+extending  it  using  perturbative  formulas.   This  is  most               tions replaces the ﬁeld operator Πk byMkρek +Pkρpk and
+easily done within the  framework of the collective coor-                    the  zeroth  order  wavefunction  is  in  the  Slater-Jastrow
+dinate  description  of  Bohm  and  Pines  using  additional                 form
+ﬁeld  variables27.   In  this  approach,  the  original  Hamil-
+tonian of electrons interacting with each other and with                         φ0old   = det[exp[iki · rj]][                                ]
+static  protons  is  extended  by  an  additional  boson  ﬁeld                                          ∑     M 2kρe−kρek + 2MkPkρe−kρp
+with generalized momentum variables Πk coupling to the                                      exp    − 1                                       k (50)
+electron and proton density ﬂuctuations                                                              V    k                2¯hVk
+                                ∑                                            up   to   a   constant   factor.      Instead   of   using Mk    =
+      H   = ∑      λp2i  +   12V     ˜vk(ρe−kρek −N)                         (˜vk)1/2θ(kc −k)  for  the  long  wavelength  part  up  to kc,
+                i                k
+                    ∑                                                        and  optimizing  the  cut-oﬀ kc,  as  done  in  the  original
+              − 1V       ˜vkρe−kρpk                                          work of Bohm and Pines, we can use ˜ueek   and  ˜uepk   for the
+                     k   (                                     )             electron-electron and electron-proton Jastrow part taken
+                    ∑      Π†                                                in the RPA approximation2 and relate these functions to
+              + 1             kΠk                                 (42)       Mk  andPk.  The resulting residual electron-electron and
+                 V            2     +MkΠ†kρek +PkΠ†kρpk
+                     k                                                       electron-proton  interaction  is  screened,  since M 2k  →  ˜vk
+where ρek  (ρp                                                               andMkPk → ˜vk  in the long wavelength limit k → 0.
+               k)  is  the  Fourier  transform  of  the  electron               A second unitary transformation using
+(proton)  density, ρk  = ∑ie−ik·ri,  and Mk  and Pk  are
+variational  parameters.    By  imposing  the  extra  condi-                     S =  1    ∑   Mk              k · pj
+tions  ΠkΨ  =  0  on  the  wavefunction,  the  ground  state                           V            mωp(k)(¯hωp(0) +ǫk)Π†ke−ik·rj       (51)
+wavefunction  of  the  new  extended  Hamiltonian  will  be                                k,j
+identical  to  the  original one.  For  a  detailed  description             eliminatesHint to ﬁrst order.  Here,ωp(k) is the plasmon
+of this approach we refer to the original literature27; we                   frequency at wavevectork.  Note that this transformation
+will only describe the main steps.                                           brings the wavefunction into the backﬂow form.  Further-
+  Carrying out the following canonical transformation                        more,  we  treat  the  remaining  terms  of  the  Hamiltonian
+φold = exp[iS/¯h]φnew,  S =  1           ∑    (Mkρek +Pkρp                   perturbatively as shown in the previous subsection.
+                                      V                        k)Qk,            The detailed functions we used for the electron gas and
+                                           k                                 for metallic hydrogen are given in the appendix and the
+                                                                  (43)       numerical tests are given in Section V.
+whereQk represents the ﬁeld coordinate conjugate to Πk,
+we obtain an equivalent Hamiltonian
+                            ∑    (                                )                 IV.     COMPARISON  WITH  THE  BAND
+  H   = ∑      λep2i  +  1         Π†kΠk                                                 STRUCTURE  WAVEFUNCTION
+                         V            2     +λenk2M 2kQ†kQk
+            i                k
+          +Heesr +Hint +Hrw +Hepsr                              (44)            In  this  section,  we  consider  another  approach of  gen-
+where                                                                        erating  backﬂow  functions.   As  in  the  discussion  of  the
+                      ∑                                                      single  particle  perturbation  theory  in  the  last  section,
+      Heesr   =    1       (˜vk −M 2k)(ρe−kρek −N)            (45)           we consider a perfect lattice of protons in which a single
+                 2V                                                          electron moves.  It is straightforward to expand the wave-
+                       k  (k · pj            )                               function  in  plane  waves  and  obtain  a  precise  numerical
+                     ∑                                                       solution of the one electron problem by diagonalization of
+     Hint   = i 1V             m    + ¯hk22m   MkQke−ik·rj    (46)           the Hamiltonian matrix.  We study to what extent we can
+                      k,j
+                       ∑                                                     recast the “band structure” wavefunction into a backﬂow
+      Hrw   =  λV 2          Q†kQk′MkMk′k · k′ei(k−k′)·rj (47)               form.  The advantage of this approach is that we are eval-
+                      k⁄=k′,j                                                uating the entire non-linear eﬀect of a lattice of protons
+                       ∑                                                     on the electron wavefunction, or orbital, which for a per-
+      Hepsr   =  − 1V      (˜vk −MkPk)ρe−kρpk                    (48)        fect lattice is a Bloch wave.  However, eﬀects of electron
+                        k                                                    correlation or screening are absent for this model.
+Now  the  ground  state  of  the  additional  ﬁeld  in  the                     As was done in Eq.  (26), the exact one-electron wave
+zeroth  order  Hamiltonian,  Eq.(44),  is  simply  given  by                 function is expanded in plane waves:
+harmonic  oscillator  ground  states  of  frequencies Vk   =                                     φk(r) =∑       ck,Gei(G+k)·r                    (52)
+(nk2M 2k/m)1/2,
+                                        [                   ]                                                G
+                                               ∑    Π†kΠk                    where  G  is  a  reciprocal  vector  of  the  lattice  and  k  the
+    φ0new =det[exp[iki · rj]] exp        − 1V        2¯hVk        (49)       crystal momentum.  We then obtain numerical values for
+                                                 k
+                                                                                                                                                         9
+
+ck,G  by conventional diagonalization of the Hamiltonian
+in this basis.
+   First, we study the wavefunction at k = 0 to determine
+the  pair  part  of  the  wavefunction, U.    Neglecting  the
+three-body term we have:
+                  ∑    u(|r − zi|) = − ln(φ0(r))                 (53)
+
+
+                    i
+where zi are the proton positions.  Then by fourier trans-
+forming and assuming a Bravais lattice :
+                            ∫
+                 uG = −
+                             V d3re−iGr ln(φ0(r)).                (54)
+This is shown in Fig.  1 and compared to the RPA form
+(solid  line)  and  cumulant  form.   Note  that  we  only  ob-
+tain information aboutuk at values of k on the reciprocal
+lattice.  It is seen that except for the ﬁrst few reciprocal
+lattice  vectors,  the  pair  wavefunction  is  determined  by
+the cusp behavior.  The non-cusp behavior is due to the
+neglect of higher order terms in the cumulant expansion.
+Some eﬀects are picked up by the three-body term of the
+wavefunction.  We  note  that  even  for  the  largest lattice
+vector,  the  values  seem  to  follow  a  smooth  curve,  inde-
+pendent of the lattice directions.  The k = 0 component,
+though  important,  will  not  aﬀect  the  many-body  nodal                     FIG. 3:   The backﬂow function yq versus the wavevector q  in
+structure or the correlation eﬀects near the fermi surface.                     atomic units for solid cubic hydrogen lattice at rs = 1.31.  The
+   Now,  let  us  use  the  same  procedure  to  estimate  the                  solid  symbols  are  computed  using  diﬀerent  values  of  k  and
+backﬂow function.  First, we divide out the wavefunction                        qin the range of 0.01 to 0.1 using band theory and Eq.  (56).
+at k = 0 to deﬁne the backﬂow functions :                                       The solid line is the cumulant approximation:  yq = −16π/q6.
+                                                                                The  dashed  line  is  the  backﬂow  function  optimized  for  an
+                k · ∇Yk(r) = k · r +i ln[φk/φo].               (55)             interacting N  body hydrogen with  a Gaussian  form.  Dotted
+                                                                                line is from Eq.  (69).
+Assuming Yk(r)  is  the  sum  of  contributions  of  proton-
+electron terms on a Bravais lattice we get:
+                                    ∑                                           the  behavior yq  ≃  8πe2/λq6  shown  as  the  solid  line  as
+              k · ∇Yk(r) =  1V          iG · kykGeiG·r.            (56)         expected from the results of Section II and III.
+                                     G                                             In ﬁgure 4 is shown the error in the band energies with
+Setting   these   two   expressions   equal   and   taking   the                a  backﬂow  wavefunction  (BF)  and  the  results  for  hav-
+Fourier transform we arrive at:                                                 ing  no  backﬂow  eﬀects.   For  the  comparison  we  used  a
+                           ∫                                                    BF function yq =y0 exp(−bq) ﬁtted to the low q  behav-
+            ykq  =   −i       dre−iqr ln[φk(r)/φo(r)].          (57)            ior.   Since yq  drops  oﬀ  rapidly  w.r.t q,  it  is  primarily
+                    k · q                                                       the  eﬀects  at  small k  that  are  important  to  describe30.
+                                                                                By deﬁnition the energies are identical at k = 0 and the
+   In general, the function ykq  depends on both k and q.                       curvature  around  k  =  0  is  exactly  put  in  by  the  back-
+For small values ofk, the ratio approaches a limit, inde-                       ﬂow  ansatz,  at  least  assuming  cubic  symmetry.   We  see
+pendent  of  both  the  magnitude  and  direction  of  k.   As                  that  the  errors  in  the  band  energy  go  as k4  instead  of
+with  the  pair  term,  we  can  only  determine yk  at  recip-                 k2  for  the  non-backﬂow  trial  function.    However,  near
+rocal  lattice  vectors,  q  and  for  k  in  the  ﬁrst  Brillouin              the band edge there are serious problems because our as-
+zone.   Shown  in  Fig.   (3)  is  the  ratio  for  several  values             sumed form does not have mixing of the bands required
+of  k  evaluated  for  a  simple  cubic  lattice  plotted  versus               by  lattice  periodicity.   We  expect  such  an  eﬀect  to  be
+q.  The dispersion of the values from a smooth curve is a                       much reduced for a disordered system since such degen-
+test of the extent to which the band structure orbital can                      eracies will not occur.
+be  cast into  the  form of a backﬂow function.  Note  that                        This  achieves  our  goal or  showing  that  the  dominant
+only for the smallest values of q is the backﬂow function                       band structure eﬀects can be interpreted as backﬂow cor-
+appreciable.  At  intermediate  values  of q  one  does  seem                   rections,  particularly  at  small  k.   This  implies  that  the
+some eﬀect of ”non-backﬂow” behavior, however it is not                         changes in the nodal surfaces due to an external potential
+clear how important these eﬀects are.  At large q, we see                       of protons are well approximated by backﬂow functions.
+                                                                                                                                                    10
+
+                                                                              terms.
+                                                                                 The  problems  concerning  degeneracies  of  the  unper-
+                                                                              turbed plane wave functions near the edge of the Brillouin
+                                                                              zone are common to all analytical approaches considered
+                                                                              up  to  now.   Without  a  separate  treatment  of  (nearly)
+                                                                              degenerate zeroth order (plane wave) states, neither the
+                                                                              cumulant  method  (Section  II)  nor  perturbation  theory
+                                                                              (Section  III)  are  able  to  produce  the  resulting  energy
+                                                                              splitting  at the  band edge.  A  degenerate case will have
+                                                                              to be treated by including all of the degenerate states in
+                                                                              the unperturbed basis.
+
+
+
+                                                                                V.     QUANTUM  MONTE  CARLO  TESTING  OF
+                                                                                              TRIAL  FUNCTION  FORMS
+
+                                                                                 There  are  two  principal  simulation  methods  used  to
+                                                                              calculate  the  ground  state  energies  of  quantum  many-
+                                                                              body systems:  Variational Monte Carlo (VMC) and Dif-
+                                                                              fusion  Monte  Carlo  (DMC).  In  VMC,  one  samples  the
+                                                                              square  of  the  wavefunction,  and,  in  DMC,  one  uses  a
+                                                                              trial  wavefunction  and  the  imaginary-time  evolution  to
+                                                                              project onto the ground state.  VMC is potentially very
+                                                                              powerful because one can use any wavefunction, as long
+                                                                              as  one can easily  compute  its  values.  One  can add  cor-
+FIG. 4:   The error in the band energy of a single electron in                relation  directly  to  the  wavefunction,  leading  to  a  very
+a  bcc  proton  lattice  for  rs  =  1.31  as  a  function  of  k  (in  the   compact accurate wavefunction.  The  resulting  integrals
+100 direction) using plane waves (dashed line) and using a BF                 are similar to that of the classical partition function and
+function (solid line).  Both approximations are exact at the Γ                therefore  demand  a  simulation  algorithm  to  evaluate.
+point  since  a  trial  function  exact  at  k  was  used,  but  for  the     The disadvantage of the variational approach is that one
+BF trial function, the error ∝ k4  while in the PW case (zero                 needs  to  use  the  right  functional  space  in  order  to  get
+backﬂow) the error is ∝ k2                                                    satisfactory  properties.   Though  DMC  is  much  less  de-
+                                                                              pendent on details of the trial wavefunction than VMC,
+                                                                              however, lacking an exact fermion algorithm, the results
+  The  backﬂow  form  is  a  much  more  succinct  descrip-                   still depend to some extent on the positions of the node
+tion of the single body wavefunction than the expansion                       (or phase) of the trial wavefunction.
+in plane waves.  In the introduction, we emphasized that                         The  most  straightforward,  and  rigorous  approach  to
+this improves performance because we no longer have to                        determine  the  trial function  is  to  propose a  deﬁnite  an-
+perform the  band structure calculation.  However, there                      alytic  form,  containing  some  parameters, a.   One  then
+is  also  an  improvement  in  speed  of  calculation  of  the                uses VMC to  evaluate the  variational energy EV (a),  an
+orbitals  using  backﬂow.   The  expansion  in  plane  waves                  upper bound to the exact energy as a function ofa.  One
+can  be  quite  slow,  since  the  accuracy  versus  number  of               can  use  various  techniques  to  optimize  the  parameters
+terms decreases quite slowly.  In previous work on metal-                     to obtain the lowest energy, the lowest variance or some
+lic  hydrogen3,  we  divided  the  band  structure  orbital by                combination of the two.  Variational optimization17,18 has
+an  electron-proton  Jastrow  factor  as  an  approximation                   determined good backﬂow and three-body trial functions
+to φ0(r), and then re-expanded in plane waves.  The re-                       for the electron gas in both 2 and 3 D . The disadvantage
+sulting expansion is much more quickly convergent in the                      of optimization is that beyond general trends, it is hard
+number of plane waves since the cusp atrep = 0 is in the                      to extract analytic behavior because of the noisy behav-
+Jastrow factor.  It takes the sum of many plane waves to                      ior  of  the  optimization  method  and  the  restriction  to  a
+recover this  non-analytic behavior at ri  = zj.  Backﬂow                     limited functional form.
+takes this even further by using the fact that near k = 0                        Here  we  compare several diﬀerent  trial wavefunctions
+the  wavefunction can be  expanded in  pair terms  with  a                    on  two  systems:   the  3D  electron  gas  and  metallic  hy-
+higher-order cusp.  These pair terms can be conveniently                      drogen.   We  employ  three  estimators  of  the  quality  of
+and rapidly computed, since much of the computational                         the  wavefunction:  the  variational  energy Ev  =  ⟨ψ ˆHψ⟩,
+eﬀort  is  to  map  each  pair  of  particles  (ee  or  ep)  onto  a          the variational varianceσ2 = ⟨ψ ˆH2ψ⟩−E2v and the DMC
+grid  value  for  a  table  look-up.   The  distances  and  grid              (ﬁxed-node) energy.  The ﬁrst two properties are sensitive
+values  are  then  used  for  all  of  the  pair  terms:   the  po-           to all aspects of a wavefunction; the variance is particu-
+tential,  the  Jastrow,  the  backﬂow  and  the  polarization                 larly  sensitive  to  short-range structure  since  the  energy
+                                                                                                                                                   11
+
+   rs wavefunction     Ev              σ2              EDMC                  sians for both the backﬂow and polarization terms:
+   1  SJ               1.0669 (6)      1.15 (2)        1.0619 (4)
+      BF3-O            1.0613 (4)      0.028 (1)       1.0601 (2)                              η(r) =λ exp(−(r −r0)2/w2).                 (58)
+      BF-A             1.0611 (2)      0.029 (1)       1.0597 (1)
+      BF3-A            1.0603 (2)      0.022 (1)                             Even though the optimal functions may have a long range
+   5  SJ               -0.15558 (7)    0.0023(1)       -0.15734 (3)          tail,  as  shown  earlier,  the  additional  energy  gained  is
+      BF3-O            -0.15735 (5)    0.00057 (1)     -0.15798 (4)          small and we neglect the long-range terms in setting up
+      BF-A             -0.15762 (1)    0.00061 (1)     -0.15810 (1)          the  parameterized  trial  functions.   An  additional  Gaus-
+      BF3-A            -0.15773 (1)    0.00050 (1)                           sian (withr0 = 0 so as not to change the cusp value) was
+  10  SJ               -0.10745 (2)    0.00039 (.5)    -0.10849 (2)          added to the pair term.  We did not include ee backﬂow or
+      BF3-O            -0.10835 (2)    0.00014 (.5)    -0.10882(2)           polarization terms in the wavefunction.  The resulting 10-
+      BF-A             -0.10843 (2)    0.00017 (1)     -0.10888 (1)          parameter wavefunction was then optimized to minimize
+      BF3-A            -0.10846 (2)    0.00016 (1)                           a  linear combination of its  energy  and variance.  Shown
+  20  SJ               -0.06333 (1)    0.000064  (1)   -0.06388 (1)          in Fig. 3 are the optimized backﬂow functions compared
+      BF3-O            -0.06378 (2)    0.000027  (7)   -0.06403 (1)
+      BF-A             -0.06372 (2)    0.000045  (2)   -0.06408 (1)          with the cumulant value, with the analytic form and with
+      BF3-A            -0.06358 (1)    0.000056  (1)                         the  band  structure  determination.   The  magnitude  and
+                                                                             shape are similar, though diﬀerences are apparent.
+TABLE  II:   Energies  and  variances  for  the  3D  electron  gas              We  compare  the  results  with  three  other  wavefunc-
+with N  = 54 unpolarized electrons in Rydbergs/electron.  SJ                 tions.   The  simplest  is  the  SJ-PW  functions2,  which  do
+means  a  Slater  determinant  of  plane  waves  times  an  opti-            not contain backﬂow, three-body terms and the orbitals
+mized Jastrow factor.  BF3-O are the result of the numerical                 are simple plane  waves.  We  also used optimized Slater-
+backﬂow-3body  optimization18.   BF-A  are  the  results  using              Jastrow functions with orbitals from a LDA calculation3.
+the RPA Jastrow, Eq.(59) together with the analytical back-                  Finally shown are various analytic backﬂow calculations:
+ﬂow formula, Eq.(69), BF3-A with the additional asymmetric                   one  contains  only  ep  backﬂow  (and  3body),  the  others
+3-body wavefunction of Eq.(40-41).
+                                                                             have alse ee backﬂow (3body) included.
+                                                                                Shown  in  Table  III  are  both  VMC  and  DMC  calcu-
+ﬂuctuations are larger.  However, the DMC energy is de-                      lations  of  various  wavefunctions  for  metallic  bcc  hydro-
+termined only by the positions of the trial function node,                   gen at rs  = 1.31, a  density  very close  to  the  molecular-
+not  by  the  “bosonic”  part  of  the  trial  function.    The              metallic  transition.   While  the  detailed  results  depend
+VMC/DMC  calculations  we  performed  were  standard                         on  the  number  of  particles,   in  general  we  ﬁnd  that
+ones1.   All  calculations  are  done  with  Periodic  Bound-                the  SJ-PW  function  is  in  error  within  VMC  by  about
+ary  Conditions  (PBC),  equivalent  to  the  Γ  point  for  a               15mH/atom while the BF is in error by about 4 mH/atom
+band structure calculation in a cubic unit cell.  Hence all                  and the LDA trial function by about 2 mH/atom.  Within
+trial functions were real.  Though twist-averaged bound-                     DMC the SJ-PW is in error by 6mH/atom and the BF is
+ary  conditions  (TABC)32  are  useful  in  reducing  size  ef-              as accurate at the LDA trialfunction within the statistical
+fects,  tests  showed the  relative accuracy of  various trial               error.  This analysis of errors is done with the assumption
+functions  can  be  determined  with  PBC  using  real  trial                that the LDA-DMC energy is exact.  As another indica-
+functions.                                                                   tion  of  the  quality,  the  VMC  wavefunction  variance  is
+  First, we discuss the results using backﬂow and three-                     roughly a  factor of  3  smaller  with  the  BF wavefunction
+body  wavefunctions on the  3D electron gas as shown in                      than with the SJ-PW wavefunction.
+Table  II.  The  results  using  analytic  trial  functions  give               We  see  that  for N  =  16  the  DMC  backﬂow  results
+results  comparable  to  the  numerically  optimized  back-                  are  even  lower  than  the  LDA  function.   One  reason  for
+ﬂow  results  of  Kwon  et  al18.   We  ﬁnd  that  for rs <  20              this could be thatN  = 16 has a degenerate ground state
+the analytic wavefunction have a lower VMC energy than                       for a single Slater determinant; many-body eﬀects break
+                                                                             the degeneracy.  It may be that the current simulations,
+the numerically optimized wavefunction.  This is mainly                      though similar  to  those  of  Natoli,  broke the  degeneracy
+due  to  the  inclusion of the  long range part of the  back-                in  a  more  favorable  way  and  thus  have  a  lower  energy.
+ﬂow potential.  For all values ofrs the analytic wavefunc-                   The N  = 54  system  has  a  non-degenerate ground state
+tions have a lower DMC energy, implying a more accurate                      at the mean ﬁeld level, a closed shell, so the results may
+nodal surface  than  obtained by  numerical optimization.                    be more typical.  Finally degeneracy eﬀects are probably
+For rs  =  20  the  numerically  optimized  VMC  energy  is                  less important at N  = 128 since N  is larger.
+lower than that of the analytic wavefunction, indicating                        We  have  tested  the  relative  importance  of  including
+that at least the 3-body part of the wavefunction becomes                    ee  backﬂow  in  the  case  of  metallic  hydrogen.   Using  ep
+inaccurate at strong correlations.                                           backﬂow-3body  only,  the  analytical  wavefunctions  give
+  Now we consider the use of these same trial functions                      considerably higher energies compared to the numerically
+for a system composed of electrons and protons.  To de-                      optimized  ones.  Including  ee  backﬂow in  the  analytical
+termine  the  properties  using  the  optimization  method,                  forms,  they  become  comparable.   One  should  note  that
+we used the RPA form for both the electron-electron (ee)                     the  analytical  approaches  derive  ee  and  ep  backﬂow  at
+and electron-proton (ep)u(r).  We used optimized Gaus-                       the same order of approximation; dropping one of them
+                                                                                                                                                     12
+
+   N     wavefunction      Ev              σ2             EDMC                               wavefunction            Ev            σ2
+  16        SJ-PW          -0.4754 (2)     0.0773(25)     -0.4857 (1)                            SJ-PW           -0.4225(8)    0.0812(4)
+              LDA          -0.4870 (10)                   -0.4890 (5)                        BF3-O-bcc ep        -0.4418(5)    0.0447(7)
+           BF3-O ep        -0.4857(1)      0.0317 (5)     -0.4900 (1)                        BF3-O-liq ep        -0.4433(8)   0.0710(10)
+           BF3-A ep        -0.4798 (1)     0.0513 (2)                                      BF3-O-liq ee+ep       -0.4462(8)    0.0482(8)
+         BF-A ee+ep        -0.4850 (1)     0.0232 (1)     -0.4905 (1)                        BF3-A ee+ep         -0.4430(4)    0.0548(2)
+        BF3-A ee+ep        -0.4850 (1)     0.0227 (1)                                      BF3-A ee+ep+b         -0.4464(6)     0.052(2)
+       BF-A ee+ep+b        -0.4878 (1)     0.0181 (4)
+  54        SJ-PW          -0.5241(3)      0.0642 (9)     -0.5329(1)          TABLE IV:  Energy and variance of liquid metallic hydrogen
+              LDA          -0.5365 (5)                    -0.5390 (5)         at rs=1.31, and N  = 16.  The notation of the trial function is
+           BF3-O ep        -0.5331 (6)     0.033 (1)      -0.5381 (1)         described in Table II. The entries marked (bcc) are performed
+           BF3-A ep        -0.5261(1)      0.0516 (3)                         with the value of the parameters optimized on the perfect bcc
+         BF-A ee+ep        -0.5323 (1)     0.0222 (2)     -0.5382(1)          lattice.   The  other  entries  are  optimized  over  1000  indepen-
+        BF3-A ee+ep        -0.5325(1)      0.0214 (1)                         dent protonic conﬁgurations taken at thermal equilibrium at
+       BF-A ee+ep+b        -0.5353 (2)     0.0178 (2)                         5000K. All results are using VMC.
+  128       SJ-PW          -0.4818 (2)     0.0656 (23)    -0.4900 (2)
+              LDA          -0.4962 (2)                    -0.4978 (2)
+           BF3-O ep        -0.4934 (2)     0.035 (2)      -0.4958 (3)         minimizing  local  energy  and  variance  for  1000  diﬀerent
+           BF3-A ep        -0.4846 (3)     0.059 (1)                          equilibrium  conﬁgurations.   We  compared  to  the  other
+         BF-A ee+ep        -0.4928(2)      0.030 (1)      -0.4978 (4)         ways  of  determining  the  backﬂow  functions,  either  the
+        BF3-A ee+ep        -0.4926(2)      0.029 (1)                          analytic  formulas  (see  the  Appendix)  or  optimized  on
+       BF-A ee+ep+b        -0.4947(2)      0.023(1)                           the  lattice.   While  the  optimized  BF3  functions  have  a
+
+TABLE  III:   Energies  for  bcc  hydrogen  at  rs=1.31.   SJ-PW              slightly  lower  energy  in  some  cases,  this  does  not  com-
+means a Slater determinant of plane waves times an optimized                  pensate  for  the  diﬃcultly  and  reliability  of  performing
+Jastrow factor.  LDA means LDA orbitals times an optimized                    the  optimization.   We  ﬁnd  that  the  BF3  wavefunctions
+1  body  factor  and  Jastrow  factor3,  BF3-O  ep  means  opti-              are about 20mH/atom lower in energy that from the SJ-
+mized  e-p  backﬂow,  e-p  polarization  and  Jastrow.   Energies             PW at the VMC level, and have a lower variance.  This
+are given in hartrees per atom.  Periodic boundary conditions                 comparison shows that disorder weakly aﬀects the deter-
+(Γ  point)  and  Ewald  sums  were  used.   σ  is  the  variance  per         mined  functions  at  least  in  this  experiment.   This  sup-
+electron.  BF3-A ep are the analytical wavefunctions using ep                 ports our belief that the BF3 wavefunction is “transfer-
+backﬂow-3body only, wheras BF-A ee+ep are results with ee                     able” to a variety of protonic conﬁgurations.  In addition,
+and ep backﬂow; BF3-A ee+ep include also ee and ep 3body                      we expect the backﬂow wavefunction to be more eﬀective
+and backﬂow, BF-A ee+ep+b uses the same wavefunctions of                      in  the  disordered  system,  since  the  energy  degeneracies
+BF-A ee+ep but the electron-proton Jastrow and backﬂow is
+improved by taking into account the eﬀects of a bound state.                  caused  by  crystal symmetry  of  a  perfect  lattice  are  not
+                                                                              present.  Comparisons using optimized LDA functions to
+                                                                              support this hypothesis will be reported in a future pub-
+alone is not justiﬁed and might explain the importance of                     lication.
+including ee and ep backﬂow in the analytical functions.
+The inclusion of 3-body terms does not noticeably aﬀect
+the energies.  This is similar to the results for the electron                                      VI.     CONCLUSION
+gas at comparable densities18.  Since the density is close
+to  the  transition  from  metallic  to  molecular  hydrogen                     What we have shown in this paper is  that ideas from
+we tried to improve our wavefunction by considering the                       perturbation theory can be  used to  generate an explicit
+eﬀects of a simple electron-proton bound state on Jastrow                     trial  wavefunction  beyond  the  pair  level.   This  gives  us
+and  backﬂow  in  our  analytical  formulas  (see  appendix)                  both an insight into the form of the many-body wavefunc-
+and found signiﬁcantly lower energies within VMC.                             tion and a  more eﬃcient  quantum Monte  Carlo simula-
+  Note  that  when  ee  backﬂow  is  included,  it  becomes                   tion for disordered systems.  This approach has also given
+necessary to move all electrons together, and for reason-                     intuition  on  the  eﬀect  of  an  external  potential  on  the
+able  acceptance  ratios  one  must  choose  an  increasingly                 wavefunction, even for a single electron.  We have shown
+smaller time step as the system size increases.  However,                     that  one  can  approximate  the  band  wavefunction (a  3d
+the more accurate nodal surface gives both a quantitative                     table  of  numbers  for  each  Bloch  wave),  with  three  1D
+improvement  in  properties  and  a  qualitative  changes  in                 functions (u,w, and y) valid for all Bloch waves achiev-
+some properties such as Fermi liquid parameters31.                            ing  reasonable  accuracy.   It  should  be  recalled  that  for
+  We  also used  the  CEIMC5  method  to  generate a  col-                    the  electron-proton  system,  there  will  be  these  3  func-
+lection  of  proton  positions  appropriate  to  liquid  metal-               tions  for  the  ee  interaction  and  3  functions  for  the  ep
+lic  hydrogen  at  5000K,  far  above  the  melting  tempera-                 interaction.  We have found analytical representations of
+ture of the  lattice.  Using these conﬁgurations we tested                    these  functions  accurate  throughout  most  of  the  phase
+the accuracy of the same trial functions described above.                     diagram  of  the  electron  gas  and  promising  for  metallic
+See  Table  IV.  The  values  marked  BF3-O  are  obtained                    hydrogen.
+                                                                                                                                                      13
+
+   An  important  consideration  in  Monte  Carlo  is  com-                    or  pseudopotentials  in  that  region.   We  hope  that  with
+putational eﬃciency.  For electron-electron backﬂow, the                       some modiﬁcation the procedures we have discussed will
+code runs slower due to having to move all the particles                       be useful in the core region as well.
+together.   For  electron-proton  backﬂow  that  is  not  the                     The   hospitality   of   M.   Mareschal   and   CECAM   is
+case.  You can still move electrons one at a time since all                    gratefully  acknowledged.   This  research  was  funded  by
+the changes in the Slater matrix are conﬁned to a single                       NSF  DMR01-04399,  NASA,  DOE  (CSAR)  the  CNRS-
+column; each such matrix value is given by a term of the                       University  of  Illinois  exchange  agreement,  the  CNRS,
+same form  as  a  classical force,  allowing it  to  be  quickly               ENS-Lyon  and  the  Dept.   of  Physics  at  the  University
+computed once the ep distance have been computed.  Ex-                         of  Illinois.   We  acknowledge  useful  discussions  with  K.
+pansions of single body orbitals in a plane wave basis can                     Schmidt,  S.-W.  Zhang,  R.  M.  Martin,  R.  Needs  and  G.
+be  quite  time-consuming,  especially  when  pseudopoten-                     Bachelet.  Computational resources were provided by CE-
+tials are not used.                                                            CAM,  NCSA  and  CINECA  (Italy)  through  the  INFN
+   But  the  most  important  advantage  of  the  backﬂow                      Parallel Computing Initiative.
+wavefunctions  is  that  the  form  can  be  easily  extended
+to  put  in  eﬀects  of  electron-electron  correlation  on  the
+nodes.    The  outstanding  problem  in  the  simulation  of                          Appendix:  Analytic  expressions  of  the  trial
+quantum  systems  is  the  “fermion sign  problem.”  If  the                                               wavefunction
+nodal  surfaces  are  accurately  approximated,  then  the
+“ﬁxed-node”  method  will  give  accurate  results.     The                       In  this  section  we  summarize  the  analytic  two-body,
+present work, establishes  new analytic  properties  of the                    backﬂow  and  polarization  functions  which  describe  the
+backﬂow functions and thus leads to important progress                         trial functions.  We  start from the  pair-product (Slater-
+in  understanding  nodal  surfaces.   In  particular,  the  ef-                Jastrow) wavefunction based on the RPA approximation,
+fect of long-range interactions resulting in perturbations                     using
+to  the  nodal  surfaces  is  important  to  establish.   Strong                                                   (              )1/2
+short-range eﬀects can be captured either by energy min-                                        2n˜ueeq   = −1 +      1 + 2n˜vq                     (59)
+imization  or  by  the  nodal  release  algorithm,  which  can                                                               εq
+solve for the exact wavefunction for relatively short pro-                     and
+jection times or for small numbers of fermions.33.  Fixing
+the  relationship  between  the  long-wavelength  collective                                    2n˜uepq   = −             2n˜vq
+coordinates  and  the  nodal  surfaces  could  be  crucial  in                                                εq (1 + 2n˜vq/εq)1/2,                (60)
+obtaining accurate simulations for fermion systems.
+   In  the  above,  we  have  discussed  the  use  of  backﬂow                 whereεq = ¯h2q2/2m ≡λq2.  Herem is the electron mass
+functions  for  simple  metals,  using  plane  waves  as  the                  andn is the electronic density.  Using a trial function with
+reference  state.   It  is  straightforward  to  apply  the  ap-               ee  and  ep  Jastrow  factors  corresponds  to  the  following
+proaches  explored  here  to  an  insulating  state.   In  that                extended Hamiltonian, Eq.(44), with:
+case, the reference state will be a determinant of Wannier
+functions, in the simplest case, Gaussians.  The backﬂow                                                 M 2q  = (˜ueeq  )22nεq                           (61)
+ideas  are applicable  for  suggesting improvements to  the                                          MqPq = ˜uepq  ˜ueeq  2nεq                           (62)
+resulting Slater-Jastrow function.  This will be considered
+in future work.  A related problem is how to treat bound                       Applying  the  unitary  transformation  (51)  to  the  wave-
+states in metallic liquid hydrogen in a more accurate way.                     function, it generates the backﬂow potentials,
+   Backﬂow  ideas  are  also  useful  at  ﬁnite  temperature.
+In   that   case   we   need   to   know   how   density   matri-                                 yee,int
+ces   will   evolve  going   from   high   temperature   to   low                                  q         =             2λM 2qωp(q)(ωp(0) +εq)                  (63)
+temperature34.   One  knows  how  to  put  in  backﬂow  at
+high temperature.  The challenge is to smoothly interpo-                                          yep,intq         =           2λMqPqωp(q)(ωp(0) +εq)                  (64)
+late  to  zero  temperature  since  it  is  clear  that  the  back-
+ﬂow potential must be a smooth function of temperature.                        where we used ω2p(q) = 8πλe2n + 2.4k2Fλεq +ε2q  for the
+In  the  variational  density  matrix  method35  one  uses  a                  plasma  frequencies  and kF   is  the  Fermi  vector.    The
+Hartree-Fock  approach  with  a  Gaussian  basis  to  deter-                   screened interaction between electrons, Eq.(45), and be-
+mined  the  evolution  of  the  nodal  surface  of  the  many                  tween electrons and protons, Eq.(48), can be treated by
+body  density  matrix.   The  various  approaches  we  have                    perturbation theory.  Summing up the particle-hole (bub-
+described here in particular the Bohm-Pines method, will                       ble)  diagrams,  using  only  the  zeroth  order  plane  waves,
+be useful in understanding the temperature dependence.                         leads to coeﬃcientsαk1,k2,q  for the electron gas, as given
+   Another   important   problem   is   to   generalize   these                by Eq.(38), but with an eﬀective interaction and dielec-
+methods to treat electrons with core states.  The formal-                      tric constant:
+ism  should  generate  good  trial  functions  in  the  valence
+region and can be used with either all-electron methods,                         ˜veeeﬀ(q) = ˜vq −M 2q,  ǫeﬀ(q,ω) = 1 − ˜veeeﬀ(q)D(q,ω)  (65)
+                                                                                                                                                        14
+
+where andD(q,ω) is the real part of the Lindhard func-                          where  ri  is  the  position  of  the ith  proton  and  the  sum
+tion.  As the pair product form already accounts for plas-                      extends   over  all N   protons.     As   single   particle   or-
+mons, we do not consider any additional plasmon contri-                         bital  we  will  take  the  hydrogen  ground  state, ϕb   =
+butions to Eq. (38).  Expanding Eq. (38) around ki = 0,                         (πa3b)−1/2 exp(−r/ab), with energy eb  = 1/2ma2b; A ≤ 1
+we obtain:                                                                      is a normalization taking into account the non-zero over-
+                                           ˜veeeﬀ(q)                            lap between orbitals on diﬀerent sites.  Using Eq. (28) we
+                   yee,srq       =  [S(q)]22q2εqǫeﬀ(q,εq)                   (66)obtain for the scattering amplitude
+
+to  obtain  this  formula  we  have  further  approximated                                                  Ae−ip·ri             4πe2
+the  sum over occupied (unoccupied) states  by  [S(q)]2/4                            f(eb, p) = −∑          √Nπa30      p2 + (a−1
+where S(q) is the ideal gas structure factor,                                                           i                        0    +kT F )2        (75)
+                    [          (    q )3]
+                    1    3q                    :  q< 2kF
+      S(q) =       2   2kF  −     2kF                               (67)       where  we  have  taken  a  screened  Coulomb  interaction
+                    1                                  :  q ≥ 2kF.              v(r) = −e2e−kT F r/r with the Thomas-Fermi wavevector
+The  screened electron-proton interaction gives a  similar                      k2T F  = 2kFe2/πλ, and we have neglected overlap eﬀects
+term                                                                            from diﬀerent sites.  From Eq. (27) we can ﬁnally derive
+                                                                                the corrections to the pair potential,
+                      yep,sr              ˜vepeﬀ(q)
+                        q       =    2εqq2ǫeﬀ(q, 0)                       (68)
+                                                                                            uep,bq       =  −       A√nπa3b(1 + (q/2kT F )2)
+with  the  screened electron proton interaction  ˜vepeff (k) =
+−(˜vk −MkPk).                                                                                           ×                     4πe2
+   Adding these two contributions, the total backﬂow is:                                                  [q2 + (a−1
+                                                                                                                     b    +kT F )2][eb +eq]        (76)
+                       yeeq   =yee,intq        +yee,srq  ,                        (69)
+                                                                                and
+                       yepq   =yep,intq        +yep,srq  .                        (70)
+   We  also  performed calculations  with  an additional  ee                             yep,b          √
+Jastrow function ∼ ˜vep                                                                    q       =  −               8πe2Anπa3b(1 + (q/2kT F )2)
+                           eﬀ(q)/(εqǫeﬀ(q, 0)) but this form did                                        (                        1
+not  lower  the  energy.   Assuming  this  form  disturbs  the
+already correct limiting behavior of the Jastrow partueeq                                            ×     [q2 + (a−1
+and uepq   for q → 0 andq → ∞, we took only the portion                                                              b    +kT F )2]2[eb +eq])
+around the  logarithmic singularity at 2kF ,  by using  the                                          +         λ                                      (77)
+following additional Jastrow factor:                                                                    [q2 + (a−1b    +kT F )2][eb +eq]2
+                                 {       1                      }
+  ˜uee,addq         =  [S(q)]24εq    ˜veeeﬀ(q)ǫeﬀ(q,εq) −       1ǫeﬀ(0, 0)(71)  for  the  backﬂow  potential.   We  have  cut-oﬀ  the  short-
+
+                               {       1                    }                   range  part  of  the  corrections  by  multiplying  with  [1 +
+      ˜uep,add                                                       (72)       (q/2kT F )2]−1 in order not to destroy the cusp conditions.
+       q         =  1εq ˜vepeﬀ(q) ǫeﬀ(q, 0) −        1ǫeﬀ(0, 0)                 Since  we  expect  a  higher  energy  for  the  ground  state
+                                                                                of  the  screened  Coulomb  interaction  than  for  the  pure
+We  used  ˜uepq   + ˜uep,addq         for the  total electron-proton Jas-       Coulomb potential,  we used ab  ≈ 2a0  and A ≈ 1  in the
+trow  potential,  but  only  ˜ueeq  ,  since  the  additional  term             numerical calculations.
+˜uee,addq          did  not  improve  the  variational  energies  of  the          All  potentials  were  split  into  a  short  range  and  long
+electron gas.  We used the unsymmetrical form of the po-                        range part36  in such a way as optimize the accuracy for
+larization with diﬀerent left and right components given                        a given r-space and k-space cutoﬀ.  The short range func-
+by Eq. (40) and Eq. (41):                                                       tion  is  evaluated  in  real  space  and  the  long  range  part
+            wepu  (r) =uep,add(r)  wepy  (r) =yep(r).         (73)              is then calculated by summing over Fourier components.
+                                                                                Figure 5 shows numerical values of η(r) for the 3D elec-
+Analogous forms were used for the electron-electron part.                       tron  gas.   Comparing  with  the  same  ﬁgure  of  Kwon  et
+   For  the  case  of  metallic  hydrogen  we  tried  to  take                  al.   where  these  functions  were  numerically  optimized,
+into account the eﬀects of a possible bound state on the                        we  see  that  the  short  ranged  functions  are  very  similar
+electron-proton  pair  and  backﬂow  potential.    The  sin-                    for rs <  10  but  diﬀerent  at  larger rs.   Figure  6  shows
+gle electron wavefunctionφb considering only one bound                          the  three-body  contribution of ith  wavefunction.  It is  a
+state can be approximately written by                                           rapidly  increasing  function  of rs  and  is  somewhat  nar-
+                                  ∑                                             rower  and  more  structured  than  the  numerically  opti-
+                    φb ≃ A√N           ϕb(|r − ri|)                    (74)     mized form.
+                                    i
+                                                                                                                                                               15
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FIG.  5:     The  change  in  the  quasiparticle  coordinate  rη(r)
+(analytic  backﬂow)  caused  by  an  electron  a  distance  r  away
+in the 3D electron gas.  Graphed is only the short range part
+of  η  with  N  =  54.   The  four  ﬁgures  are  for  rs  =  1, 5, 10, 20
+from  the  bottom  to  the  top  of  the  ﬁgure.   Compare  to  the
+optimized forms in Fig. (2) in Kwon et al.18
+
+
+
+
+
+
+
+
+ 1  W. M. Foulkes, L. Mitas, R. J. Needs, G. Rajagopal, Rev.                           2504 (1979).
+   Mod. Phys. 73, 33 (2001).                                                        12  E.  Manousakis,  S. Fantoni,  V. R. Pandharipande, and  Q.
+ 2  D.M. Ceperley, and B.J. Alder, Physica 108B, 875 (1981);                           N. Usmani, Phys. Rev. B 28, 3770 (1983).
+   Phys. Rev. B36, 2092 (1987).                                                     13  M. A. Lee, K. E. Schmidt, M. H. Kalos, and G. V. Chester,
+ 3  V. Natoli,  R. M. Martin,  and D. M. Ceperley, Phys. Rev.                          Phys. Rev. Lett. 46, 728 (1981).
+   Lett.  70,  1952  (1993)  and  unpublished  data  in  Natoli’s                   14  K.  E.  Schmidt,  M.  A.  Lee  and  M.  H.  Kalos,  Phys.  Rev.
+   thesis.                                                                             Lett. 47, 807 (1981).
+ 4  V. Natoli, R. M. Martin and D. Ceperley, Phys. Rev. Lett.                       15  R.  M.  Panoﬀ  and  J.  Carlson,  Phys.  Rev.  Lett.  62,  1130
+   74, 1601 (1995).                                                                    (1989).
+ 5  M.  Dewing  and  D.  M.  Ceperley,  in  Recent  Advances  in                    16  S. Moroni, S. Fantoni, and G. Senatore, Phys. Rev. B 52,
+   Quantum   Monte   Carlo   Methods,   II,   ed.   S.   Rothstein,                    13547 (1995).
+   World Scientiﬁc (2002)                                                           17  Y.  Kwon,  D.  M.  Ceperley  and  R.  M.  Martin,  Phys.  Rev.
+ 6  D.  M.  Ceperley,   M.  Dewing  and  C.  Pierleoni.  Lecture                       B 48, 12037 (1993).
+   Notes  in  Physics  “Bridging  Time  Scales”,  Vol  605,  pg.                    18  Y.  Kwon,  D.  M.  Ceperley  and  R.  M.  Martin,  Phys.  Rev.
+   473-499.   ed.  P.  Nielaba  et  al.,   Springer-Verlag  (2003).                    B 58   6800 (1998).
+   (physics/0207006).                                                               19  S. A. Vitiello,  K. E.  Schmidt, and  S. Fantoni,  Phys. Rev.
+ 7  D. Prendergast, D. Bevan, and S. Fahy, Phys. Rev. B 66,                            B 55, 5647 (1997).
+   155104 (2002).                                                                   20  R. Gaudoin,  M. Nekovee, W. M. C.  Foulkes, R. J. Needs,
+ 8  E. Krotscheck and M. Saarela, Phys. Rep. 232, 1 (1993).                            and G. Rajagopal, Phys. Rev. B 63, 115115 (2001)
+ 9  R.  P.  Feynman  and  M.  Cohen,   Phys.  Rev.  102,   1189                     21  P.J.  Reynolds,   D.  M.  Ceperley,   B.J.  Alder,   and  W.A.
+   (1956).                                                                             Lester Jr., J. Chem. Phys. 77, 5593 (1982).
+10  V.  R.  Pandharipande  and  N.  Itoh,  Phys.  Rev.  A  8,  2564                 22  T. Gaskell, Proc. Phys. Soc. London 77, 1182 (1961).
+   (1973).                                                                          23  D. Ceperley, Phys. Rev. B  18, 3126 (1978).
+11  K. E. Schmidt and V. R. Pandharipande, Phys. Rev. B 19,                         24  D. M. Ceperley, Rev. Mod. Phys. 67, 279 (1995).
+                                                                                                                                                                16
+
+
+                                                                                    25  G.  Ortiz,  D.  M.  Ceperley  and  R.  M.  Martin,  Phys.  Rev.
+                                                                                        Lett. 71, 2777 (1993).
+                                                                                    26  G.  Ortiz  and  D.  M.  Ceperley,  Phys.  Rev.  Lett.  75,  4642
+                                                                                        (1995).
+                                                                                    27  D.  Bohm  and  D.  Pines,  Phys.  Rev.  92,  609-625  (1953);
+                                                                                        D. Pines, Elementary Excitations in Solids, Perseus Books
+                                                                                        Publishing, L.L.C. (1966) and references therein.
+                                                                                    28  A.  A.  Abrikosov,  L.P.  Gorkov,  and  I.E.  Dzyaloshinski,
+                                                                                        Methods   of   quantum   ﬁeld   theory   in   statistical   physics,
+                                                                                        Prentice Hall (1963);  L.P. Kadanoﬀ  and G. Baym, Quan-
+                                                                                        tum  statistical  mechanics,  Benjamin  (1962);  A.L.  Fetter
+                                                                                        and  J.D.  Walecka,  Quantum  theory  of  many-particle  sys-
+                                                                                        tems, McGraw-Hill (1971).
+                                                                                    29  M.  Gell-Mann  and  K.  Brueckner,  Phys.  Rev.  106,  364
+                                                                                        (1957).
+                                                                                    30  In  principle,  a  parameterized  backﬂow  function  could  be
+                                                                                        used  within  conventional  band  theory  to  avoid  having  to
+                                                                                        rediagonalize the Hamiltonian away from the band center.
+                                                                                        For example one  could  solve only  for  k=0 and use an  an-
+                                                                                        alytic  BF  form  to  compute  the  band  structure  at  other
+                                                                                        values of k.
+                                                                                    31  Y. Kwon,  D.  M. Ceperley,  and  R. M.  Martin,  Phys.  Rev.
+                                                                                        B 50, 1684 (1994).
+                                                                                    32  C. Lin, F. H. Zong, and D. M. Ceperley, Phys. Rev. E 64,
+                                                                                        016702 (2002).
+                                                                                    33  D. M.  Ceperley  and  B.J.  Alder,  Phys.  Rev. Lett. 45,  566
+                                                                                        (1980).
+                                                                                    34  D. M.Ceperley, in Monte Carlo and Molecular Dynamics of
+FIG. 6:   The three-body contribution to the logarithm of the                           Condensed Matter Systems, Ed. K. Binder and G. Ciccotti,
+wavefunction  due  to  three  electrons  in  the  3D  electron  gas.                    Editrice Compositori,  Bologna, Italy, 1996.
+This  is  just  the  short  range  parts  of  w(r)  for  N  =  54.   The            35  B. Militzer and E. L. Pollock, Phys. Rev. E 61, 3470-3482
+solid line, for rs = 1, is close to zero (maximum magnitude of                          (2000).
+3×10−4).  The dotted line and dashed lines are for rs = 5, 10.                      36  V.  Natoli  and  D.  Ceperley,  J.  Comput.  Phys.  117,  171
+Compare to the optimized forms in Fig.  (1) in Kwon et al.18                            (1995).

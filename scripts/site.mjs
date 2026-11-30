@@ -506,6 +506,11 @@ function hamiltonian(inst) {
       return { formula: `H = &minus;&frac12; ${sum("i")} &nabla;<sub>i</sub><sup>2</sup> &minus; ${sum("i,I")} 1/|r<sub>i</sub> &minus; R<sub>I</sub>| + ${sum("i&lt;j")} 1/|r<sub>i</sub> &minus; r<sub>j</sub>| + ${sum("I&lt;J")} 1/|R<sub>I</sub> &minus; R<sub>J</sub>|`,
         note: `Hydrogen ${inst.model === "Hchain" ? "chain" : "sheet"}: ${where}, spacing R = ${+(+p.R).toPrecision(6)} bohr, ${inst.boundary === "O" ? "open (a finite molecule)" : `periodic, ${p.twist && p.twist !== "Gamma" ? `twist ${esc(String(p.twist))}` : "&Gamma; point"}`}; N<sub>&uarr;</sub> = ${p.N_up}, N<sub>&darr;</sub> = ${p.N_dn}. ${p.basis === "none" ? "Basis-free: the continuum Born&ndash;Oppenheimer Hamiltonian with point protons." : `Projected onto the ${esc(p.basis)} basis set; full CI in it is this instance's exact energy.`} Hartree atomic units, nuclear repulsion included; the energy per atom is E/N.` };
     }
+    case "Solid": {
+      // Track 3 (RULES.md 13.1, 13.2): fixed protons in a periodic cell, every Coulomb term Ewald-summed over the images.
+      return { formula: `H = &minus;&frac12; ${sum("i")} &nabla;<sub>i</sub><sup>2</sup> &minus; ${sum("i,I")} 1/|r<sub>i</sub> &minus; R<sub>I</sub>| + ${sum("i&lt;j")} 1/|r<sub>i</sub> &minus; r<sub>j</sub>| + ${sum("I&lt;J")} 1/|R<sub>I</sub> &minus; R<sub>J</sub>|`,
+        note: `Solid hydrogen: ${inst.n_sites} protons fixed on a ${esc(p.structure)} lattice, ${esc(p.supercell)} conventional cubic cells, at r<sub>s</sub> = ${p.rs} bohr (cell volume N &middot; 4&pi;r<sub>s</sub><sup>3</sup>/3), periodic, ${p.twist && p.twist !== "Gamma" ? `twist ${esc(String(p.twist))}` : "&Gamma; point"}; N<sub>&uarr;</sub> = ${p.N_up}, N<sub>&darr;</sub> = ${p.N_dn}. Every Coulomb sum runs over all periodic images (Ewald), each particle's interaction with its own images included. ${p.basis === "none" ? "Basis-free: the continuum Born&ndash;Oppenheimer Hamiltonian with point protons." : `Projected onto the ${esc(p.basis)} basis set.`} Hartree atomic units, proton repulsion included; the energy per atom is E/N.` };
+    }
     case "tV":
       return { formula: `H = &minus;t ${sum(nn)} (c<sup>&dagger;</sup><sub>i</sub>c<sub>j</sub> + h.c.) + V ${sum(nn)} n<sub>i</sub>n<sub>j</sub>`,
         note: `Spinless fermions, t = 1, V = ${p.V}, ${p.Nf} particles on ${inst.n_sites} sites.` };
@@ -960,7 +965,7 @@ const picker = () => pickerCache ??= MODELS.filter(([m]) => PICKS.has(m)).map(([
   const slug = pickerSlug(model);
   return {
     file: { model, name, unit: perSiteLabel(picks[0].inst), ...(MOL_MODELS.has(model) ? { xLabel: "results at the setting chosen above, highest energy first" } : {}),
-      ...(model === "QDot2D" ? { xName: "trap frequency ω (Ha*)", xLog: true, nName: "electrons N" } : {}), tabs: tabs.map(x => ({ ...x, glyph: latticeGlyph(model, x.label) })), dims, inst, cards },
+      ...(model === "QDot2D" ? { xName: "trap frequency ω (Ha*)", xLog: true, nName: "electrons N" } : model === "Solid" ? { nName: "atoms N" } : {}), tabs: tabs.map(x => ({ ...x, glyph: latticeGlyph(model, x.label) })), dims, inst, cards },
     info: { model, slug, name, about: about(model), formula: formula(model), formulaBlock: formula(model, true), glyph: modelGlyph(model), glyphBig: modelGlyph(model, "pk-glyph pk-big"),
       energies: once.reduce((a, i) => a + i.rows.length, 0), drawn,
       open: once.filter(isOpen).length, tabs: tabs.map(x => ({ ...x, glyph: latticeGlyph(model, x.label) })) },
@@ -1104,6 +1109,7 @@ const MODEL_WORDS = {
   HEG2D: "jellium electron-gas heg continuum 2d",
   Hchain: "hydrogen h-chain molecule quantum-chemistry 1d",
   Hsheet: "hydrogen h-sheet molecule quantum-chemistry 2d",
+  Solid: "hydrogen solid crystal metallic-hydrogen periodic continuum 3d",
   QDot2D: "quantum-dot qdot artificial-atom harmonic-trap electrons continuum 2d",
 };
 const SHAPE_WORDS = { chain: "1d one-dimensional", square: "2d", rectangular: "2d rectangle", triangular: "2d triangle",
@@ -1182,7 +1188,8 @@ function searchIndex(inst, name) {
   if (p.h != null) add(`h=${p.h} h/j=${p.h} γ=${p.h} gamma=${p.h}`);
   if (p.U != null) add(`u=${p.U} u/t=${p.U} ${p.U < 0 ? "attractive" : p.U > 0 ? "repulsive" : ""}`);
   if (p.V != null) add(`v=${p.V} v/t=${p.V}`);
-  if (H_MODELS.has(inst.model)) add(`h${n} r=${p.R} ${p.basis === "none" ? "basis-free continuum cbs" : `${p.basis} ${p.basis.toLowerCase().replace(/[^a-z0-9]/g, "")}`}`);
+  if (inst.model === "Solid") add(`h${n} ${p.structure} ${p.supercell} rs=${p.rs} r_s=${p.rs} ${p.basis === "none" ? "basis-free continuum" : p.basis}`);
+  else if (H_MODELS.has(inst.model)) add(`h${n} r=${p.R} ${p.basis === "none" ? "basis-free continuum cbs" : `${p.basis} ${p.basis.toLowerCase().replace(/[^a-z0-9]/g, "")}`}`);
   if (inst.model === "Holstein" || inst.model === "HubbardHolstein") {
     const ne = p.N ?? p.N_up + p.N_dn;
     add(`w=${p.w} ω=${p.w} omega=${p.w} g=${p.g} ${p.spinless ? "spinless" : "spinful"} electrons=${ne} ${ne === 1 ? "polaron" : ne === 2 ? "bipolaron" : ""}`);
@@ -1579,13 +1586,16 @@ function instancePage(inst) {
   // spin flag reads as spinless or spin-1/2, and the electron count is not confused with the site count.
   const hol = /Holstein$/.test(inst.model) || inst.model === "BoseHubbard" || inst.model === "QDot2D"; // their symbols keep their case
   const HOL_DT = { t: "t", w: "ω", g: "g", U: "U", N_up: "N↑", N_dn: "N↓", N_b: "N<sub>b</sub>", omega: "ω" };
-  const params = Object.entries(inst.params ?? {})
+  // A solid's structure is already the first fact (inst.lattice).
+  const params = Object.entries(inst.params ?? {}).filter(([k]) => !(inst.model === "Solid" && k === "structure"))
     .map(([k, v]) => hol && k === "spinless"
       ? `<div><dt>spin</dt><dd>${v ? "spinless" : "spin-1/2"}</dd></div>`
       : hol && k === "N"
       ? `<div><dt>particles</dt><dd class="num">${esc(v)}</dd></div>`
       : hol && k in HOL_DT
       ? `<div><dt class="sym">${HOL_DT[k]}</dt><dd class="num">${esc(inst.model === "QDot2D" && k === "omega" ? +(+v).toPrecision(6) : v)}</dd></div>`
+      : k === "cell" && Array.isArray(v)
+      ? `<div class="long"><dt>cell</dt><dd><details><summary>3 cell vectors, bohr</summary><pre class="nuclei">${v.map(r => r.map(x => x.toFixed(6).padStart(13)).join("")).join("\n")}</pre></details></dd></div>`
       : k === "geometry" && Array.isArray(v)
       ? `<div class="long"><dt>${esc(k)}</dt><dd>${nuclei(v)}</dd></div>`
       : typeof v === "string" && v.length > 40
@@ -1606,7 +1616,7 @@ ${bestBox}
   ${variant ? `<p>${variant}</p>` : ""}
   ${relabel ? `<p>${relabel}</p>` : ""}
   <dl class="facts">
-    <div><dt>${/^HEG/.test(inst.model) ? "cell" : H_MODELS.has(inst.model) ? "geometry" : inst.model === "QDot2D" ? "trap" : "lattice"}</dt><dd>${esc(inst.lattice)}</dd></div>
+    <div><dt>${/^HEG/.test(inst.model) ? "cell" : inst.model === "Solid" ? "structure" : H_MODELS.has(inst.model) ? "geometry" : inst.model === "QDot2D" ? "trap" : "lattice"}</dt><dd>${esc(inst.lattice)}</dd></div>
     <div><dt>${/^HEG/.test(inst.model) || inst.model === "QDot2D" ? "electrons" : H_MODELS.has(inst.model) || MOL_MODELS.has(inst.model) ? "atoms" : "sites"}</dt><dd class="num">${inst.n_sites}</dd></div>
     ${inst.model === "QDot2D" ? "" : `<div><dt>boundary</dt><dd>${inst.boundary ? esc(boundaryLabel(inst) ?? "periodic") : "&mdash;"}</dd></div>`}
     ${params}
@@ -1667,10 +1677,10 @@ const MODEL_PHRASE = {
   ShastrySutherland: "the Shastry-Sutherland model", Hubbard: "the Hubbard model", tV: "the spinless t-V model", tJ: "the t-J model",
   Holstein: "the Holstein model", HubbardHolstein: "the Hubbard-Holstein model", BoseHubbard: "the Bose-Hubbard model",
   TFIsing: "the transverse-field Ising model", Impurity: "the impurity model", HEG3D: "the 3D homogeneous electron gas",
-  HEG2D: "the 2D homogeneous electron gas", Hchain: "the hydrogen chain", Hsheet: "the hydrogen sheet", QDot2D: "the two-dimensional quantum dot",
+  HEG2D: "the 2D homogeneous electron gas", Hchain: "the hydrogen chain", Hsheet: "the hydrogen sheet", Solid: "solid hydrogen", QDot2D: "the two-dimensional quantum dot",
 };
 function ledeText(inst, shown) {
-  const lattice = !/^HEG|^H(chain|sheet)$|^Impurity$|^QDot2D$/.test(inst.model);
+  const lattice = !/^HEG|^H(chain|sheet)$|^Solid$|^Impurity$|^QDot2D$/.test(inst.model);
   const where = esc(instanceLabel(inst)) + (lattice && !BOUNDARY[inst.boundary] ? ", periodic boundaries" : "");
   const n = inst.rows.length;
   const said = ([tag, r]) => {

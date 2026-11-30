@@ -9,9 +9,10 @@
 export const SPIN_MODELS = new Set(["Heisenberg", "J1J2", "TFIsing", "Kitaev", "ShastrySutherland"]);
 // Track 2 (RULES.md 12): the homogeneous electron gas, stored as totals in Hartree; n_sites holds N.
 export const HEG_MODELS = new Set(["HEG2D", "HEG3D"]);
-// Track 3 (RULES.md 13): hydrogen chains and square sheets, stored as totals in Hartree with the
-// nuclear repulsion; n_sites holds the number of atoms N, and E/N is the energy per atom.
-export const H_MODELS = new Set(["Hchain", "Hsheet"]);
+// Track 3 (RULES.md 13): hydrogen chains, square sheets and solids (nuclei in a periodic cell), stored
+// as totals in Hartree with the nuclear repulsion; n_sites holds the number of atoms N, and E/N is the
+// energy per atom.
+export const H_MODELS = new Set(["Hchain", "Hsheet", "Solid"]);
 // Track 3 atoms and molecules (RULES.md 13.2): stored and shown as totals, dof = the number of electrons.
 export const MOL_MODELS = new Set(["Atom", "Molecule"]);
 

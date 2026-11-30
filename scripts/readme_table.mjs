@@ -86,6 +86,7 @@ export const MODELS = [
   ["Hsheet", "Hydrogen sheet"],
   ["Atom", "Atom"],
   ["Molecule", "Molecule"],
+  ["Solid", "Hydrogen solid"],
   ["QDot2D", "Quantum dot, 2D"],
 ];
 
@@ -151,6 +152,8 @@ export function geometry(inst) {
   // Track 3 (RULES.md 13.1): N atoms on a line or a square grid.
   if (inst.model === "Hchain") return `H${n} chain`;
   if (inst.model === "Hsheet") return `H${n} sheet (${Math.sqrt(n)}x${Math.sqrt(n)})`;
+  // Solids (RULES.md 13.1): the structure and its conventional cells.
+  if (inst.model === "Solid") return `H${n} ${inst.params.structure} ${inst.params.supercell}`;
   if (inst.model === "Atom") return molParts(inst)?.species ?? inst.instance_id.split("/")[1];
   if (inst.model === "Molecule") { const m = molParts(inst); return m ? speciesLabel(m.species) : inst.instance_id.split("/")[1]; }
   const cells = inst.lattice.match(/^([a-z]+)-(\d+(?:x\d+)+)$/);
@@ -174,6 +177,8 @@ export function instanceLabel(inst) {
     return [geometry(inst), `rs = ${p.rs}`, p.N_dn === 0 || p.N_up === 0 ? "polarized" : p.N_up === p.N_dn ? "unpolarized" : `N↑ = ${p.N_up}, N↓ = ${p.N_dn}`,
       ...(p.twist && p.twist !== "Gamma" ? [`twist ${p.twist}`] : [])].join(", ");
   // Track 3: the bond length R in bohr and the basis set ("basis-free" for basis = none).
+  if (inst.model === "Solid")
+    return [geometry(inst), `rs = ${p.rs}`, p.basis === "none" ? "basis-free" : p.basis, ...(p.twist && p.twist !== "Gamma" ? [`twist ${p.twist}`] : [])].join(", ");
   if (inst.model === "Hchain" || inst.model === "Hsheet")
     return [geometry(inst), BOUNDARY[inst.boundary] ?? "periodic", `R = ${+(+p.R).toPrecision(6)}`, p.basis === "none" ? "basis-free" : p.basis,
       ...(p.twist && p.twist !== "Gamma" ? [`twist ${p.twist}`] : [])].join(", ");

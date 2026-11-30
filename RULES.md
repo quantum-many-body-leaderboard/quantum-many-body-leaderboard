@@ -951,7 +951,11 @@ Each model:
   `Solid/LiH-rocksalt-2x2x2_64_P_a7.6_none`. A cell that no named structure and single parameter
   fix (a dimerised hydrogen chain, a relaxed cell) is `Solid/<formula>-g<hash>_<N>_P_<basis>`, the
   hash taken as for `Molecule` over the cell vectors and every nucleus. The twist is as in §12.1.
-  The instance stores the cell vectors and every nucleus.
+  The instance stores the cell vectors and every nucleus. A source that puts N atoms of a cubic
+  structure (sc, bcc, fcc, diamond) in a cubic box fixes the supercell: the box holds them only as
+  k × k × k conventional cells. The spin sector is N_up = N_dn = N/2 unless the source states another,
+  as for the chains and sheets (2026-11-29). The validator checks the cell volume, N (4π/3) rs³, and
+  every nucleus's nearest neighbours against the structure.
 
 ### 13.2 Hamiltonian, units and storage
 

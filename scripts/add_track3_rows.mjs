@@ -1,8 +1,9 @@
 // Track 3 (RULES.md 13, open since 2026-10-25): rows from passes/track3/sweep-rows-YYYY-MM-DD-hydrogen.json,
 // written by scripts/track3/ (SWEEP.md, track 3), and from passes/track3/sweep-rows-YYYY-MM-DD-molecules.json
-// (atoms and molecules, 2026-11-12). A hydrogen pass row is a per-atom reading in Hartree with the
+// (atoms and molecules, 2026-11-12) and from passes/track3/sweep-rows-YYYY-MM-DD-solids.json (nuclei in a periodic
+// cell, 2026-11-29). A hydrogen or solid pass row is a per-atom reading in Hartree with the
 // nuclear repulsion included; this script stores it as a total (x N) on its instance, creating the instance
-// from the row's `create` header (data/Hchain/, data/Hsheet/). An Atom or Molecule pass row carries the total
+// from the row's `create` header (data/Hchain/, data/Hsheet/, data/Solid/: a solid's header carries its cell and nuclei). An Atom or Molecule pass row carries the total
 // energy and its error bar (`energy`, `sigma`) and its header the electron count and the nuclei; the instance
 // gets n_sites = the number of nuclei, boundary O, and dof = the number of electrons (RULES.md 13.2). The generator has already applied the verify
 // file of the pass (removals, corrections, notes, verifications) and the code links; they are carried over:
@@ -19,7 +20,7 @@ import { isSampled, MOL_MODELS } from "./units.mjs";
 import { track3Published } from "./method_names.mjs";
 
 const DIR = "passes/track3";
-const PASSES = fs.readdirSync(DIR).filter(f => /^sweep-rows-\d{4}-\d{2}-\d{2}-(hydrogen|molecules)\.json$/.test(f)).sort();
+const PASSES = fs.readdirSync(DIR).filter(f => /^sweep-rows-\d{4}-\d{2}-\d{2}-(hydrogen|molecules|solids)\.json$/.test(f)).sort();
 // RULES.md 13.4, by bound type
 const REASON = {
   exact: "full CI or exact diagonalization in the instance's basis (RULES.md 13.4; assigned during source reading)",
@@ -56,13 +57,14 @@ for (const file of PASSES) {
       : c);
     const row = {
       ...(mol ? { energy: r.energy, sigma: r.sigma ?? null } : { energy: total(r.eps, n, 12), sigma: total(r.sigma_per_site, n, 6) }),
-      energy_variance: null, dof: mol ? inst.n_electrons : n, einf: null, v_score: null,
+      // A printed variance per atom (σ²/N, the local-energy variance over N) is stored as Var(H): x N.
+      energy_variance: mol || r.var_per_site == null ? null : +(r.var_per_site * n).toPrecision(8), dof: mol ? inst.n_electrons : n, einf: null, v_score: null,
       method, bound_type: r.bound_type, bound_type_reason: r.bound_type_reason ?? REASON[r.bound_type] ?? null,
       reference: r.reference, peer_reviewed: r.peer_reviewed,
       source: `track3-${date}`, provenance: r.origin === "own" ? "primary" : "secondary",
       verified: {
         checked_on: date,
-        method: `${r.dataset ? `dataset ${r.dataset}; ` : ""}source text of ${src} read locally (pypdf layout text; the generator finds every value again on its line), no LLM transcription of numbers; ${r.verified_by}`,
+        method: `${r.dataset ? `dataset ${r.dataset}; ` : ""}source text of ${src} read locally (${r.text_read ?? "pypdf layout text"}; the generator finds every value again on its line), no LLM transcription of numbers; ${r.verified_by}`,
         reported_as: r.reported_as,
         note: [r.evidence, r.convention_check, r.note, r.confidence && r.confidence !== "high" ? `reader confidence ${r.confidence}` : ""].filter(Boolean).join(" | "),
         secondary_of: r.origin === "quoted" ? src : null,

@@ -99,6 +99,13 @@ export function pickerFacets(instances) {
         { inst: i, tab: "against N", dims: [["ω", String(+(+p.omega).toPrecision(6)), p.omega], ["spin", spin, Math.abs(p.N_up - p.N_dn)]] },
       ];
     }
+    // Solids (RULES.md 13.5): one tab per structure, the energy per atom against the cell size N (the
+    // picker's default axis) at fixed rs, basis and twist.
+    if (i.model === "Solid") {
+      const p = i.params;
+      return { inst: i, tab: p.structure, dims: [["rs", String(p.rs), p.rs], ["basis", p.basis === "none" ? "basis-free" : p.basis, p.basis === "none" ? "" : p.basis],
+        ["twist", p.twist === "Gamma" ? "Γ point" : String(p.twist), p.twist === "Gamma" ? "" : p.twist]] };
+    }
     // Atoms and molecules (RULES.md 13.5): one column of dots per species, geometry, sector, basis and
     // core; a diatomic's bond lengths are the horizontal axis instead (site.mjs, the picker's x).
     if (i.model === "Atom" || i.model === "Molecule") {

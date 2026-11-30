@@ -1384,6 +1384,12 @@ const TRACK3 = {
   "CMO (NQS optimized using the SC iteration scheme)": () => ["RBM", "canonical orbitals, selected-configuration (SC) iteration", { family: "RBM" }],
   "LMO (NQS optimized using the SC iteration scheme)": () => ["RBM", "localized orbitals, selected-configuration (SC) iteration", { family: "RBM" }],
   "DeepWF": () => ["DeepWF", "real-space neural-network wave function", { family: "other NQS" }],
+  // Solids (RULES.md 13, 2026-11-29): backflow VMC of arXiv:cond-mat/0304165, the message-passing backflow network of
+  // arXiv:2504.07062 and Fermi Sets (arXiv:2601.02508).
+  "VMC (backflow)": d => ["Slater-Jastrow-backflow", d, { family: "backflow / Pfaffian" }],
+  "FN-DMC (trial state)": d => ["Fixed-node DMC", d, { family: "DMC" }],
+  "NQS (message-passing backflow)": d => ["MPNN backflow", d, { family: "other NQS" }],
+  "Fermi Sets": d => ["Fermi Sets", d.replace(/^Fermi Sets VMC, /, ""), { family: "other NQS" }],
   "FCI": d => ["FCI", d, { family: "other" }],
   "ED": d => ["ED", d, { family: "other" }],
   "exact ground-state energy": () => ["ED", "the source calls it the exact ground-state energy in the basis and does not name the method", { family: "other" }],

@@ -56,7 +56,7 @@ const FORMULA = {
   // Bose-Hubbard (RULES.md 2.1, 2026-11-11): t = 1, on-site (U/2) n(n - 1).
   BoseHubbard: [I("H"), O("="), O("−"), I("t"), SUM(nn), hc(ss(I("b"), I("i"), O("†")), sb(I("b"), I("j"))), O("+"), FR(I("U"), N(2)), SUM(I("i")), sb(I("n"), I("i")),
     R(O("("), sb(I("n"), I("i")), O("−"), N(1), O(")"))],
-  Hchain: molecular, Hsheet: molecular, Atom: molecular, Molecule: molecular, HEG2D: jellium, HEG3D: jellium,
+  Hchain: molecular, Hsheet: molecular, Atom: molecular, Molecule: molecular, Solid: molecular, HEG2D: jellium, HEG3D: jellium,
   // Track 5 (RULES.md 16.2): the harmonic trap ½ω²r² in place of the nuclei.
   QDot2D: [I("H"), O("="), kin, O("+"), FR(sp(I("ω"), N(2)), N(2)), SUM(I("i")), ss(I("r"), I("i"), N(2)), O("+"), ee],
 };
@@ -82,6 +82,7 @@ const ABOUT = {
   Atom: "Single atoms and ions: all electrons or a pseudopotential core, basis-free or in a basis set (atomic units).",
   QDot2D: "Electrons in a two-dimensional harmonic trap of frequency ω, without a magnetic field (effective atomic units).",
   Molecule: "Molecules with fixed nuclei: total energies, basis-free or in a basis set (atomic units).",
+  Solid: "Hydrogen crystals with fixed protons in a periodic cell (atomic units).",
 };
 export const about = model => ABOUT[model] ?? "";
 
@@ -123,6 +124,8 @@ const G = {
   // An atom: the nucleus inside three orbits. A molecule: three nuclei and their bonds.
   Atom: () => [30, 90, 150].map(a => `<ellipse class="g-l" cx="30" cy="30" rx="22" ry="8" fill="none" transform="rotate(${a} 30 30)"/>`).join("") + `<circle class="g-h" cx="30" cy="30" r="4.5"/>` + D(30, 30, 1.4) + D(41, 49, 2) + D(8, 30, 2) + D(41, 11, 2),
   Molecule: () => L(30, 24, 14, 42) + L(30, 24, 46, 42) + `<circle class="g-h" cx="30" cy="24" r="7"/><circle class="g-h" cx="14" cy="42" r="4.5"/><circle class="g-h" cx="46" cy="42" r="4.5"/>` + D(30, 24, 1.6) + D(14, 42, 1.2) + D(46, 42, 1.2),
+  // A body-centred cubic cell: eight corner protons and one at the centre.
+  Solid: () => `<path class="g-l" fill="none" d="M12 22 H38 V48 H12 Z M12 22 L22 12 H48 V38 L38 48 M38 22 L48 12"/>` + [[12, 22], [38, 22], [12, 48], [38, 48], [22, 12], [48, 12], [48, 38]].map(([x, y]) => `<circle class="g-h" cx="${x}" cy="${y}" r="3.2"/>` + D(x, y, 1)).join("") + `<circle class="g-h" cx="30" cy="30" r="3.6"/>` + D(30, 30, 1.1),
   Hsheet: () => [14, 25, 36, 47].flatMap(y => [14, 25, 36, 47].map(x => `<circle class="g-h" cx="${x}" cy="${y}" r="3.6"/>` + D(x, y, 1))).join(""),
   HEG2D: () => { const r = rng(7); let s = `<rect class="g-l" x="9" y="9" width="42" height="42"/>`; for (let i = 0; i < 16; i++) s += D(+(12 + r() * 36).toFixed(1), +(12 + r() * 36).toFixed(1), 1.8); return s; },
   HEG3D: () => { const r = rng(11); let s = `<path class="g-l" d="M10 20 H40 V50 H10 Z M10 20 L20 10 H50 V40 L40 50 M40 20 L50 10"/>`; for (let i = 0; i < 16; i++) { const z = r(); s += D(+(12 + r() * 26 + z * 10).toFixed(1), +(22 - z * 10 + r() * 26).toFixed(1), +(1.3 + z * 0.8).toFixed(2)); } return s; },
