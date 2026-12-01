@@ -2487,7 +2487,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | Al, N↑ − N↓ = 1, basis-free, Stuttgart (STU) | best variational | -1.93931 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
 | Ar, N↑ − N↓ = 0, basis-free | best variational | -527.54407(5) | VMC (LAVA) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
 | B, N↑ − N↓ = 1, basis-free | best variational | -24.65383(1) | VMC (FermiNet) [Pfau et al. (2024)](https://doi.org/10.1126/science.adn0137) |  |
-|  | best projected | -24.65384(9) | VMC (FN-DMC) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
+|  | best projected | -24.65384(9) | FN-DMC (FermiNet*) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 |  | best extrapolated | -24.53316 &#9675; | HF [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 |  | best approximate | -24.65373 &#9675; | UCCSD(T) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | B, N↑ − N↓ = 1, basis-free, BFD | best variational | -2.62016 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
@@ -2498,7 +2498,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | B, N↑ − N↓ = 1, STO-3G | best variational | -24.14899 &#9675; | HF [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 | Be, N↑ − N↓ = 0, aug-cc-pCV5Z | best variational | -14.57301 &#9675; | HF [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | Be, N↑ − N↓ = 0, basis-free | best variational | -14.66736(7) | VMC (PauliNet) [Entwistle et al. (2023)](https://doi.org/10.1038/s41467-022-35534-5) |  |
-|  | best projected | -14.66734(2) | VMC (FN-DMC) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
+|  | best projected | -14.66734(2) | FN-DMC (FermiNet*) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 |  | best approximate | -14.66737 &#9675; | UCCSD(T) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | Be, N↑ − N↓ = 0, basis-free, BFD | best variational | -1.00969 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
 | Be, N↑ − N↓ = 0, basis-free, ccECP | best variational | -1.01011 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
@@ -2508,7 +2508,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | Be, N↑ − N↓ = 0, STO-3G | best variational | -14.35188 &#9675; | HF [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 | C, N↑ − N↓ = 0, basis-free | best variational | -37.84478(2) | VMC (FermiNet) [Pfau et al. (2024)](https://doi.org/10.1126/science.adn0137) |  |
 | C, N↑ − N↓ = 2, basis-free | best variational | -37.844811 &#9675; | VMC (LapNet) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
-|  | best projected | -37.84472(7) | VMC (FN-DMC) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
+|  | best projected | -37.84472(7) | FN-DMC (FermiNet*) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 |  | best extrapolated | -37.8449 &#9675; | VMC (LAVA) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
 |  | best approximate | -37.8448 &#9675; | UCCSD(T) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | C, N↑ − N↓ = 2, basis-free, BFD | best variational | -5.43423 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
@@ -2518,7 +2518,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | C, N↑ − N↓ = 2, basis-free, Stuttgart (STU) | best variational | -5.43345 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
 | C, N↑ − N↓ = 2, STO-3G | best variational | -37.08959 &#9675; | HF [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 | C, charge +1, N↑ − N↓ = 1, basis-free | best variational | -37.43061(1) | VMC (FermiNet) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
-|  | best projected | -37.43086(6) | VMC (FN-DMC) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
+|  | best projected | -37.43086(6) | FN-DMC (FermiNet*) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 | C, charge +1, N↑ − N↓ = 1, STO-3G | best variational | -36.87037 &#9675; | HF [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 | Cl, N↑ − N↓ = 1, basis-free | best variational | -460.15045(4) | VMC (LAVA) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
 | Cl, N↑ − N↓ = 1, basis-free, BFD | best variational | -14.97868 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
@@ -2530,7 +2530,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | Cr, N↑ − N↓ = 6, basis-free, ccECP | best variational | -86.6349(1) | VMC (FermiNet) [Li et al. (2022)](https://doi.org/10.1103/physrevresearch.4.013021) |  |
 | Cu, N↑ − N↓ = 1, basis-free, ccECP | best variational | -196.3873(1) | VMC (FermiNet) [Li et al. (2022)](https://doi.org/10.1103/physrevresearch.4.013021) |  |
 | F, N↑ − N↓ = 1, basis-free | best variational | -99.733559 &#9675; | VMC (LapNet) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
-|  | best projected | -99.7332(5) | VMC (FN-DMC) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
+|  | best projected | -99.7332(5) | FN-DMC (FermiNet*) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 |  | best extrapolated | -99.7339 &#9675; | VMC (LAVA) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
 |  | best approximate | -99.7348 &#9675; | UCCSD(T) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | F, N↑ − N↓ = 1, basis-free, BFD | best variational | -24.20082 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
@@ -2562,7 +2562,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | Mn, N↑ − N↓ = 5, basis-free, ccECP | best variational | -103.883(1) | VMC (FermiNet) [Li et al. (2022)](https://doi.org/10.1103/physrevresearch.4.013021) |  |
 | N, N↑ − N↓ = 1, basis-free | best variational | -54.58890(2) | VMC (FermiNet) [Pfau et al. (2024)](https://doi.org/10.1126/science.adn0137) |  |
 | N, N↑ − N↓ = 3, basis-free | best variational | -54.589029 &#9675; | VMC (LapNet) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
-|  | best projected | -54.5891(5) | VMC (FN-DMC) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
+|  | best projected | -54.5891(5) | FN-DMC (FermiNet*) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 |  | best extrapolated | -54.5891 &#9675; | VMC (LAVA) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
 |  | best approximate | -54.5894 &#9675; | UCCSD(T) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | N, N↑ − N↓ = 3, basis-free, BFD | best variational | -9.80235 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
@@ -2576,7 +2576,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | Na, N↑ − N↓ = 1, basis-free, ccECP | best variational | -0.18618 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
 | Na, N↑ − N↓ = 1, basis-free, Stuttgart (STU) | best variational | -0.1821 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
 | Ne, N↑ − N↓ = 0, basis-free | best variational | -128.937943(7) | VMC (LAVA) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
-|  | best projected | -128.9370(3) | VMC (FN-DMC) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
+|  | best projected | -128.9370(3) | FN-DMC (FermiNet*) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 |  | best extrapolated | -128.5479 &#9675; | HF [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 |  | best approximate | -128.9394 &#9675; | UCCSD(T) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | Ne, N↑ − N↓ = 0, basis-free, BFD | best variational | -35.0384 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |
@@ -2588,7 +2588,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | Ni, charge +1, N↑ − N↓ = 1, basis-free | best variational | -1508.0117(2) | VMC (LapNet) [Li et al. (2024)](https://doi.org/10.1038/s42256-024-00794-x) |  |
 | O, N↑ − N↓ = 0, basis-free | best variational | -75.066849(9) | VMC (Psiformer) [Pfau et al. (2024)](https://doi.org/10.1126/science.adn0137) |  |
 | O, N↑ − N↓ = 2, basis-free | best variational | -75.066989 &#9675; | VMC (LapNet) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
-|  | best projected | -75.0667(3) | VMC (FN-DMC) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
+|  | best projected | -75.0667(3) | FN-DMC (FermiNet*) [Wilson et al. (2021)](https://doi.org/10.48550/arxiv.2103.12570) |  |
 |  | best extrapolated | -75.0672 &#9675; | VMC (LAVA) [Jiang et al. (2025)](https://doi.org/10.48550/arxiv.2508.02570) |  |
 |  | best approximate | -75.0678 &#9675; | UCCSD(T) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | O, N↑ − N↓ = 2, basis-free, BFD | best variational | -15.90669 &#9675; | VMC (FermiNet) [Wang et al. (2024)](https://doi.org/10.1063/5.0207853) |  |

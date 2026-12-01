@@ -1419,7 +1419,10 @@ const TRACK3 = {
     ["NucleoNet", "NucleoNet", "other NQS"], ["DeepQMC (transferable)", "DeepQMC", "other NQS"], ["NNAGP", "NNAGP", "other NQS"],
     ["Excited Pfaffian", "Excited Pfaffian", "other NQS"],
   ].map(([m, name, family]) => [m, d => [name, d.replace(/^VMC(, |; |$)/, ""), { family }]])),
-  "FN-DMC": d => ["FN-DMC", d.replace(/^fixed-node DMC (from )?/, "trial state: "), { family: "DMC" }],
+  // The projector's name, so splitName makes FN-DMC the method and the trial state its ansatz (2026-12-01; the
+  // name "FN-DMC" had filed these rows as VMC with ansatz FN-DMC).
+  "FN-DMC": d => ["Fixed-node DMC", d.replace(/^fixed-node DMC from the authors' (\S+) trial state \(([^)]*)\)/, (_, name, when) => `trial state: ${name}, the authors' trial state ${when}`)
+    .replace(/^fixed-node DMC (from )?/, "trial state: "), { family: "DMC" }],
   ...Object.fromEntries(["CCSD", "CCSD(T)", "CCSDT", "CCSDTQ", "RCCSD", "RCCSD(T)", "UCCSD", "UCCSD(T)", "MkMRCCSD", "MkMRCCSD(T)", "MP2",
     "MRCI", "MRCI+Q", "MRCI-F12+Q", "PC-NEVPT2", "SC-NEVPT2"].map(m => [m, d => [m, d, CC]])),
 };
