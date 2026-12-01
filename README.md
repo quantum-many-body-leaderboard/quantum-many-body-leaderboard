@@ -130,7 +130,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | rectangular 6x12, periodic/open | exact (stochastic) | -0.6570101(4) | SSE QMC [Sandvik (2026)](https://doi.org/10.48550/arxiv.2601.20189) |  |
 | rectangular 6x8 | exact | -0.6759867 | ED [Wietek & Läuchli (2018)](https://doi.org/10.1103/physreve.98.033309) |  |
 | rectangular 8x16, periodic/open | exact (stochastic) | -0.6583592(4) | SSE QMC [Sandvik (2026)](https://doi.org/10.48550/arxiv.2601.20189) |  |
-| shuriken, 24 sites | exact | -0.448329 | ED [Astrakhantsev et al. (2021)](https://doi.org/10.1103/physrevb.104.l220408) |  |
+| shuriken, 24 sites | exact | -0.44833 | ED [J. Richter, J. Schulenburg, P. Tomczak…](https://arxiv.org/abs/cond-mat/0411673) |  |
 |  | best variational | -0.1429167 &#9675; (+3.1e-1) | SOCP rounding (Algorithm 1) [Huber et al. (2024)](https://doi.org/10.48550/arxiv.2411.04120) |  |
 | shuriken, 96 sites | best variational | -0.43826(1) | VMC (PP) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
 | shuriken, 216 sites | best variational | -0.4376(1) | VMC (PP) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
