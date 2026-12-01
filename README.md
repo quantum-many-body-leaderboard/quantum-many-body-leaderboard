@@ -752,7 +752,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 6x6, open, U = 8, n &asymp; 0.9444 | best variational | -0.5599001 &#9675; | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 |  | best extrapolated | -0.55997(2) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 | square 6x6, U = 4, n &asymp; 0.6667 | best variational | -1.1834(1) | VAFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
-|  | best projected | -1.18625(3) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
+|  | best projected | -1.18525(4) | CP-AFQMC [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 6x6, U = 2, n = 1 | exact (stochastic) | -1.1516(1) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.1506 &#9675; (+9.8e-4) | VMC (HB) [Zhou et al. (2026)](https://doi.org/10.48550/arxiv.2606.00924) |  |
 | square 6x6, U = 4, n = 1 | exact (stochastic) | -0.8574(3) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
@@ -760,7 +760,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 6x6, U = 6, n = 1 | exact (stochastic) | -0.6594(3) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 | square 6x6, U = 8, n = 1 | exact (stochastic) | -0.5278(6) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -0.5268 &#9675; (+9.8e-4) | Deep BF (multi-determinant neural network... [Huang et al. (2026)](https://doi.org/10.48550/arxiv.2609.26544) |  |
-| square 6x6, U = 4, n &asymp; 1.3333 | best projected | 0.14709(3) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
+| square 6x6, U = 4, n &asymp; 1.3333 | best projected | 0.14809(4) | CP-AFQMC [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 6x6, periodic/antiperiodic, U = 2, n = 1 | exact (stochastic) | -1.20831(6) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.2079(1) (+4.1e-4) | VMC (HFDS) [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) | *uses [NetKet](https://www.netket.org/)* |
 | square 6x6, periodic/antiperiodic, U = 4, n = 1 | exact (stochastic) | -0.8731(6) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
@@ -774,9 +774,9 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best extrapolated | -0.704(1) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 | square 8x8, open, U = 8, n &asymp; 0.9688 | best variational | -0.5322603 &#9675; | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 |  | best extrapolated | -0.5335(3) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
-| square 8x8, U = 4, n = 0.4375 | best projected | -1.07239(1) | CP/SYM (footnote a: B2 symmetry also used in... [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
+| square 8x8, U = 4, n = 0.4375 | best projected | -1.07180(2) | CP-AFQMC [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 8x8, U = 4, n = 0.6875 | best variational | -1.1846 &#9675; | VMC (tensor BF) [Liang (2025)](https://doi.org/10.48550/arXiv.2507.01856) |  |
-|  | best projected | -1.18673(2) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
+|  | best projected | -1.1858(2) | CP-AFQMC [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 8x8, U = -8, n &asymp; 0.7813 | exact (stochastic) | -3.6258(1) | AFQMC [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run scripts](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_25_-8/AFQMC/) |
 | square 8x8, U = -4, n &asymp; 0.7813 | exact (stochastic) | -2.39630(9) | AFQMC [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run scripts](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_25_-4/AFQMC/) |
 | square 8x8, U = 4, n &asymp; 0.7813 | best variational | -1.13048(8) | VAFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
@@ -823,7 +823,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best variational | -0.49944(4) (+1.0e-3) | VAFQMC [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) |  |
 |  | best extrapolated | -0.5000(3) (+4.1e-4) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/square_64_PO_32_8.jl) |
 | square 10x10, U = 4, n = 0.8 | best variational | -1.11097(6) | VAFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
-|  | best projected | -1.11468(2) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
+|  | best projected | -1.11378(3) | CP/UHF [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 10x10, U = 2, n = 1 | exact (stochastic) | -1.16908(4) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.1677 &#9675; (+1.4e-3) | VMC (HB) [Zhou et al. (2026)](https://doi.org/10.48550/arxiv.2606.00924) |  |
 | square 10x10, U = 4, n = 1 | exact (stochastic) | -0.8612(4) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
@@ -838,7 +838,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 10x10, periodic/antiperiodic, U = 6, n = 1 | exact (stochastic) | -0.6576(2) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 | square 10x10, periodic/antiperiodic, U = 8, n = 1 | exact (stochastic) | -0.5249(2) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 | square 12x12, U = 4, n &asymp; 0.8056 | best variational | -1.1061 &#9675; | VMC (tensor BF) [Liang (2025)](https://doi.org/10.48550/arXiv.2507.01856) |  |
-|  | best projected | -1.11015(3) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
+|  | best projected | -1.10912(3) | CP/UHF [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 12x12, U = 2, n &asymp; 0.8333 | best variational | -1.29500(3) | VMC (HFPS) [Roth et al. (2025)](https://doi.org/10.48550/arxiv.2511.07566) | *uses [Quantax](https://github.com/ChenAo-Phys/quantax)* |
 | square 12x12, U = 4, n &asymp; 0.8333 | best variational | -1.0751(1) | VMC (HFPS) [Roth et al. (2025)](https://doi.org/10.48550/arxiv.2511.07566) | *uses [Quantax](https://github.com/ChenAo-Phys/quantax)* |
 | square 12x12, U = 6, n &asymp; 0.8333 | best variational | -0.92516(5) | VMC (HFPS) [Roth et al. (2025)](https://doi.org/10.48550/arxiv.2511.07566) | *uses [Quantax](https://github.com/ChenAo-Phys/quantax)* |

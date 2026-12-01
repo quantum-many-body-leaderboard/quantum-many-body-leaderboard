@@ -471,7 +471,67 @@ export const DEFECTS = [
     "flag": "exact-rows-disagree",
     "finding": "Table IV E(QMC) L=18 -0.646335(2) differs from Sandvik's SSE exact row on the same instance, -0.6463451 +- 3.8e-7 per site (stored -837.6632496 +- 0.00049, SSE QMC), by 1.01e-5 per site = 5.0 combined sigma (above). The same column agrees with Sandvik within 1.5 sigma at L = 16, 20, 22, 24, 28, 32 and is off by 5.4, 5.3 and 5.0 sigma at L = 10, 14, 18 in both directions, so the printed bars are understated or these cells are misprinted; a temperature bias (beta up to 120) can only raise an SSE energy and does not explain L = 10. RULES.md 6: two exact rows that disagree beyond their stated precision are a defect. By analogy with the 2026-09-18 ruling (an exact row that a recomputation places above the ground state beyond its printed precision comes out; there the recomputation was ED, here it is a second, 5-16x more precise SSE run), this row is above Sandvik's by 5.0 sigma, so removal is the ruling to consider. Version read: PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four.",
     "source_entry": "RP1-arxiv-1908-09359#43 (qmbl-verify 2026-11-29)"
-  }
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_100_P_40_4",
+      "method": "CP/SYM",
+      "energy": -111.468
+    },
+    "flag": "source-says-biased",
+    "finding": "The source places this CP/SYM energy 0.00118 per site (5.9 combined sigma) below its own RC/SYM -1.1135(2), which it calls 'essentially exact ground-state energies', and says CP/UHF is 'even closer to the exact answer than the CP/SYM'. RULES.md 6.2 withholds a projected row more than 2 sigma below an exact row, but here the reference value is itself classed projected, so no automatic flag fires. Ruled 2026-12-01: listed, not a best of its class.",
+    "source_entry": "RP1-arxiv-1307-2147#4 (qmbl-verify 2026-11-30)"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_144_P_58_4",
+      "method": "CP/SYM",
+      "energy": -159.8616
+    },
+    "flag": "source-says-biased",
+    "finding": "The source places this CP/SYM energy 0.00125 per site (6.2 combined sigma) below its own RC/SYM -1.1089(2), which it calls 'essentially exact ground-state energies', and says CP/UHF is 'even closer to the exact answer than the CP/SYM'. RULES.md 6.2 withholds a projected row more than 2 sigma below an exact row, but here the reference value is itself classed projected, so no automatic flag fires. Ruled 2026-12-01: listed, not a best of its class.",
+    "source_entry": "RP1-arxiv-1307-2147#12 (qmbl-verify 2026-11-30)"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_12_4",
+      "method": "CP/SYM",
+      "energy": -42.705
+    },
+    "flag": "source-says-biased",
+    "finding": "The source places this CP/SYM energy 0.00100 per site (20.0 combined sigma) below its own RC/SYM -1.18525(4), which it calls 'essentially exact ground-state energies', and says CP/UHF is 'even closer to the exact answer than the CP/SYM'. RULES.md 6.2 withholds a projected row more than 2 sigma below an exact row, but here the reference value is itself classed projected, so no automatic flag fires. Ruled 2026-12-01: listed, not a best of its class.",
+    "source_entry": "RP1-arxiv-1307-2147#58 (qmbl-verify 2026-11-30)"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_24_4",
+      "method": "CP/SYM",
+      "energy": 5.29524
+    },
+    "flag": "source-says-biased",
+    "finding": "The source places this CP/SYM energy 0.00100 per site (20.0 combined sigma) below its own RC/SYM 0.14809(4), which it calls 'essentially exact ground-state energies', and says CP/UHF is 'even closer to the exact answer than the CP/SYM'. RULES.md 6.2 withholds a projected row more than 2 sigma below an exact row, but here the reference value is itself classed projected, so no automatic flag fires. Ruled 2026-12-01: listed, not a best of its class.",
+    "source_entry": "RP1-arxiv-1307-2147#66 (qmbl-verify 2026-11-30)"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_14_4",
+      "method": "CP/SYM (footnote a: B2 symmetry also used in trial)",
+      "energy": -68.63296
+    },
+    "flag": "source-says-biased",
+    "finding": "The source places this CP/SYM energy 0.00059 per site (26.4 combined sigma) below its own RC/SYM -1.07180(2), which it calls 'essentially exact ground-state energies', and says CP/UHF is 'even closer to the exact answer than the CP/SYM'. RULES.md 6.2 withholds a projected row more than 2 sigma below an exact row, but here the reference value is itself classed projected, so no automatic flag fires. Ruled 2026-12-01: listed, not a best of its class.",
+    "source_entry": "RP1-arxiv-1307-2147#74 (qmbl-verify 2026-11-30)"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_22_4",
+      "method": "CP/SYM",
+      "energy": -75.95072
+    },
+    "flag": "source-says-biased",
+    "finding": "The source places this CP/SYM energy 0.00093 per site (4.6 combined sigma) below its own RC/SYM -1.1858(2), which it calls 'essentially exact ground-state energies', and says CP/UHF is 'even closer to the exact answer than the CP/SYM'. RULES.md 6.2 withholds a projected row more than 2 sigma below an exact row, but here the reference value is itself classed projected, so no automatic flag fires. Ruled 2026-12-01: listed, not a best of its class.",
+    "source_entry": "RP1-arxiv-1307-2147#82 (qmbl-verify 2026-11-30)"
+  },
 ];
 
 export const SHARED = {

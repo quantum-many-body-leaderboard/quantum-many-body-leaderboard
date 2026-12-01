@@ -1481,4 +1481,49 @@ export const REMOVALS = [
     "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
     "reason": "Added a second time: Duplicate of the CCD row already on HEG3D/sc_54_P_27_27_2 from the same paper and the same printed cell (energy -0.62748, method CCD, extrapolated, reference K. Liao et al., Phys. Rev. Research 3, 033072 (2021), arXiv:2103.03176, source sweep-allresults-2026-10-17, reported_as -0.01162). This pass stored it at 4x the printed value (eps -0.04648 = 4 x -0.01162, the spin-model factor applied to an e"
   },
+  {
+    "match": {
+      "instance": "Hubbard/square_100_P_40_4",
+      "method": "RC/SYM",
+      "energy": -111.35
+    },
+    "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
+    "reason": "Added a second time: undefined"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_144_P_58_4",
+      "method": "RC/SYM",
+      "energy": -159.6816
+    },
+    "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
+    "reason": "Added a second time: undefined"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_12_4",
+      "method": "RC/SYM",
+      "energy": -42.669
+    },
+    "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
+    "reason": "Added a second time: undefined"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_24_4",
+      "method": "RC/SYM",
+      "energy": 5.33124
+    },
+    "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
+    "reason": "Added a second time: undefined"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_14_4",
+      "method": "RC/SYM",
+      "energy": -68.5952
+    },
+    "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
+    "reason": "Added a second time: undefined"
+  },
 ];

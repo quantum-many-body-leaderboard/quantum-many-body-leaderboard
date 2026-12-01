@@ -47970,4 +47970,1764 @@ export const CORRECTIONS = [
     "source_entry": "RP4-heisenberg-j1j2-heg2d#62-63 (qmbl-verify 2026-11-29; skeptic refuted the arXiv value)",
     "reason": "Published as Phys. Rev. Lett. 101, 117203 (2008)."
   },
+  {
+    "match": {
+      "instance": "Hubbard/square_100_P_40_4",
+      "method": "CP/UHF",
+      "energy": -111.378
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.11378(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 10 x 10 (40, 40), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.11378 x 100 = -111.378; sigma 0.00003 x 100 = 0.003",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.11378(3) per site (E/L, t = 1) in all four versions; -1.11378 x 100 = -111.378; sigma 0.00003 x 100 = 0.003; stored energy -111.378, sigma 0.003. 10 x 10, N_up = N_dn = 40, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#0"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_100_P_40_4",
+      "method": "CP/UHF",
+      "energy": -111.378
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.11378(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 10 x 10 (40, 40), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.11378 x 100 = -111.378; sigma 0.00003 x 100 = 0.003",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#1"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_100_P_40_4",
+      "method": "CP/SYM",
+      "energy": -111.468
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.11468(2)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 10 x 10 (40, 40), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.11468 x 100 = -111.468; sigma 0.00002 x 100 = 0.002",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.11468(2) per site (E/L, t = 1) in all four versions; -1.11468 x 100 = -111.468; sigma 0.00002 x 100 = 0.002; stored energy -111.468, sigma 0.002. 10 x 10, N_up = N_dn = 40, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#2"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_100_P_40_4",
+      "method": "CP/SYM",
+      "energy": -111.468
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.11468(2)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 10 x 10 (40, 40), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.11468 x 100 = -111.468; sigma 0.00002 x 100 = 0.002",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#3"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_144_P_58_4",
+      "method": "CP/UHF",
+      "energy": -159.71328
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.10912(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 12 x 12 (58, 58), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.10912 x 144 = -159.71328; sigma 0.00003 x 144 = 0.00432",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.10912(3) per site (E/L, t = 1) in all four versions; -1.10912 x 144 = -159.71328; sigma 0.00003 x 144 = 0.00432; stored energy -159.71328, sigma 0.00432. 12 x 12, N_up = N_dn = 58, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#8"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_144_P_58_4",
+      "method": "CP/UHF",
+      "energy": -159.71328
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.10912(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 12 x 12 (58, 58), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.10912 x 144 = -159.71328; sigma 0.00003 x 144 = 0.00432",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#9"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_144_P_58_4",
+      "method": "CP/SYM",
+      "energy": -159.8616
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.11015(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 12 x 12 (58, 58), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.11015 x 144 = -159.8616; sigma 0.00003 x 144 = 0.00432",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.11015(3) per site (E/L, t = 1) in all four versions; -1.11015 x 144 = -159.8616; sigma 0.00003 x 144 = 0.00432; stored energy -159.8616, sigma 0.00432. 12 x 12, N_up = N_dn = 58, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#10"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_144_P_58_4",
+      "method": "CP/SYM",
+      "energy": -159.8616
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.11015(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 12 x 12 (58, 58), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.11015 x 144 = -159.8616; sigma 0.00003 x 144 = 0.00432",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#11"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_4",
+      "method": "CP/FE",
+      "energy": -17.51072
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.09442(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 4), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.09442 x 16 = -17.51072; sigma 0.00002 x 16 = 0.00032",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.09442(2) per site (E/L, t = 1) in all four versions; -1.09442 x 16 = -17.51072; sigma 0.00002 x 16 = 0.00032; stored energy -17.51072, sigma 0.00032. 4 x 4 torus, N_up = N_dn = 4, U = 4, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.09593) equals QMBL's stored torus ED -1.09593111229 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 1.51e-3 per site from the stored ED (75.6 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#16"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_4",
+      "method": "CP/FE",
+      "energy": -17.51072
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.09442(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 4), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.09442 x 16 = -17.51072; sigma 0.00002 x 16 = 0.00032",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#17"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_4",
+      "method": "CP/SYM",
+      "energy": -17.55088
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.09693(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 4), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.09693 x 16 = -17.55088; sigma 0.00002 x 16 = 0.00032",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.09693(2) per site (E/L, t = 1) in all four versions; -1.09693 x 16 = -17.55088; sigma 0.00002 x 16 = 0.00032; stored energy -17.55088, sigma 0.00032. 4 x 4 torus, N_up = N_dn = 4, U = 4, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.09593) equals QMBL's stored torus ED -1.09593111229 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits -9.99e-4 per site from the stored ED (-49.9 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#18"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_4",
+      "method": "CP/SYM",
+      "energy": -17.55088
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.09693(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 4), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.09693 x 16 = -17.55088; sigma 0.00002 x 16 = 0.00032",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#19"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_4",
+      "method": "RC/SYM",
+      "energy": -17.53552
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.09597(6)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 4), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.09597 x 16 = -17.53552; sigma 0.00006 x 16 = 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.09597(6) per site (E/L, t = 1) in all four versions; -1.09597 x 16 = -17.53552; sigma 0.00006 x 16 = 0.00096; stored energy -17.53552, sigma 0.00096. 4 x 4 torus, N_up = N_dn = 4, U = 4, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.09593) equals QMBL's stored torus ED -1.09593111229 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits -3.89e-5 per site from the stored ED (-0.6 sigma). Bound type projected: release-constraint (RC) from a CP population, mixed estimator Eq. 17, 'The RC energy will asymptotically converge to the exact ground-state energy. However, it can converge from below or above' (Sec. II C); RULES.md 4 lists constraint-release schemes as projected. Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#20"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_4",
+      "method": "RC/SYM",
+      "energy": -17.53552
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.09597(6)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 4), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.09597 x 16 = -17.53552; sigma 0.00006 x 16 = 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#21"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_8",
+      "method": "CP/FE",
+      "energy": -16.424
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.0265(1)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 8), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0265 x 16 = -16.424; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.0265(1) per site (E/L, t = 1) in all four versions; -1.0265 x 16 = -16.424; sigma 0.0001 x 16 = 0.0016; stored energy -16.424, sigma 0.0016. 4 x 4 torus, N_up = N_dn = 4, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.0288) equals QMBL's stored torus ED -1.02878917211 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 2.29e-3 per site from the stored ED (22.9 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#22"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_8",
+      "method": "CP/FE",
+      "energy": -16.424
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.0265(1)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 8), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0265 x 16 = -16.424; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#23"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_8",
+      "method": "CP/SYM",
+      "energy": -16.4912
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.0307(1)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 8), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0307 x 16 = -16.4912; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.0307(1) per site (E/L, t = 1) in all four versions; -1.0307 x 16 = -16.4912; sigma 0.0001 x 16 = 0.0016; stored energy -16.4912, sigma 0.0016. 4 x 4 torus, N_up = N_dn = 4, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.0288) equals QMBL's stored torus ED -1.02878917211 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits -1.91e-3 per site from the stored ED (-19.1 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#24"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_8",
+      "method": "CP/SYM",
+      "energy": -16.4912
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.0307(1)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 8), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0307 x 16 = -16.4912; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#25"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_8",
+      "method": "RC/SYM",
+      "energy": -16.4512
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.0282(5)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 8), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0282 x 16 = -16.4512; sigma 0.0005 x 16 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.0282(5) per site (E/L, t = 1) in all four versions; -1.0282 x 16 = -16.4512; sigma 0.0005 x 16 = 0.008; stored energy -16.4512, sigma 0.008. 4 x 4 torus, N_up = N_dn = 4, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.0288) equals QMBL's stored torus ED -1.02878917211 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 5.89e-4 per site from the stored ED (1.2 sigma). Bound type projected: release-constraint (RC) from a CP population, mixed estimator Eq. 17, 'The RC energy will asymptotically converge to the exact ground-state energy. However, it can converge from below or above' (Sec. II C); RULES.md 4 lists constraint-release schemes as projected. Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#26"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_4_8",
+      "method": "RC/SYM",
+      "energy": -16.4512
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.0282(5)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (4, 4, 8), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0282 x 16 = -16.4512; sigma 0.0005 x 16 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#27"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_5_4",
+      "method": "CP/FE",
+      "energy": -19.57888
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.22368(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (5, 5, 4), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.22368 x 16 = -19.57888; sigma 0.00002 x 16 = 0.00032",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.22368(2) per site (E/L, t = 1) in all four versions; -1.22368 x 16 = -19.57888; sigma 0.00002 x 16 = 0.00032; stored energy -19.57888, sigma 0.00032. 4 x 4 torus, N_up = N_dn = 5, U = 4, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.22381) equals QMBL's stored torus ED -1.22380859534 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 1.29e-4 per site from the stored ED (6.4 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#28"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_5_4",
+      "method": "CP/FE",
+      "energy": -19.57888
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.22368(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (5, 5, 4), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.22368 x 16 = -19.57888; sigma 0.00002 x 16 = 0.00032",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#29"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_5_4",
+      "method": "RC/SYM",
+      "energy": -19.5808
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.22380(4)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (5, 5, 4), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.2238 x 16 = -19.5808; sigma 0.00004 x 16 = 0.00064",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.22380(4) per site (E/L, t = 1) in all four versions; -1.2238 x 16 = -19.5808; sigma 0.00004 x 16 = 0.00064; stored energy -19.5808, sigma 0.00064. 4 x 4 torus, N_up = N_dn = 5, U = 4, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.22381) equals QMBL's stored torus ED -1.22380859534 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 8.60e-6 per site from the stored ED (0.2 sigma). Bound type projected: release-constraint (RC) from a CP population, mixed estimator Eq. 17, 'The RC energy will asymptotically converge to the exact ground-state energy. However, it can converge from below or above' (Sec. II C); RULES.md 4 lists constraint-release schemes as projected. Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#30"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_5_4",
+      "method": "RC/SYM",
+      "energy": -19.5808
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.22380(4)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (5, 5, 4), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.2238 x 16 = -19.5808; sigma 0.00004 x 16 = 0.00064",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#31"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_5_8",
+      "method": "CP/FE",
+      "energy": -17.5168
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.0948(1)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (5, 5, 8), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0948 x 16 = -17.5168; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.0948(1) per site (E/L, t = 1) in all four versions; -1.0948 x 16 = -17.5168; sigma 0.0001 x 16 = 0.0016; stored energy -17.5168, sigma 0.0016. 4 x 4 torus, N_up = N_dn = 5, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.0944) equals QMBL's stored torus ED -1.09439791843 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits -4.02e-4 per site from the stored ED (-4.0 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#32"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_5_8",
+      "method": "CP/FE",
+      "energy": -17.5168
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.0948(1)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (5, 5, 8), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0948 x 16 = -17.5168; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#33"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_5_8",
+      "method": "RC/SYM",
+      "energy": -17.5072
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.0942(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (5, 5, 8), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0942 x 16 = -17.5072; sigma 0.0002 x 16 = 0.0032",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.0942(2) per site (E/L, t = 1) in all four versions; -1.0942 x 16 = -17.5072; sigma 0.0002 x 16 = 0.0032; stored energy -17.5072, sigma 0.0032. 4 x 4 torus, N_up = N_dn = 5, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-1.0944) equals QMBL's stored torus ED -1.09439791843 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 1.98e-4 per site from the stored ED (1.0 sigma). Bound type projected: release-constraint (RC) from a CP population, mixed estimator Eq. 17, 'The RC energy will asymptotically converge to the exact ground-state energy. However, it can converge from below or above' (Sec. II C); RULES.md 4 lists constraint-release schemes as projected. Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#34"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_5_8",
+      "method": "RC/SYM",
+      "energy": -17.5072
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.0942(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (5, 5, 8), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.0942 x 16 = -17.5072; sigma 0.0002 x 16 = 0.0032",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#35"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_7_8",
+      "method": "CP/FE",
+      "energy": -11.7776
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.7361(1)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (7, 7, 8), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.7361 x 16 = -11.7776; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.7361(1) per site (E/L, t = 1) in all four versions; -0.7361 x 16 = -11.7776; sigma 0.0001 x 16 = 0.0016; stored energy -11.7776, sigma 0.0016. 4 x 4 torus, N_up = N_dn = 7, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-0.7418) equals QMBL's stored torus ED -0.7418022231 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 5.70e-3 per site from the stored ED (57.0 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#36"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_7_8",
+      "method": "CP/FE",
+      "energy": -11.7776
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.7361(1)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (7, 7, 8), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.7361 x 16 = -11.7776; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#37"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_7_8",
+      "method": "CP/SYM (footnote a: B1 symmetry also used in trial)",
+      "energy": -11.9376
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.7461(1)a",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (7, 7, 8), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.7461 x 16 = -11.9376; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.7461(1)a per site (E/L, t = 1) in all four versions; -0.7461 x 16 = -11.9376; sigma 0.0001 x 16 = 0.0016; stored energy -11.9376, sigma 0.0016. 4 x 4 torus, N_up = N_dn = 7, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-0.7418) equals QMBL's stored torus ED -0.7418022231 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits -4.30e-3 per site from the stored ED (-43.0 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header and its footnote (Table I footnote a: B1 symmetry is also used in |psi_T>). Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#38"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_7_8",
+      "method": "CP/SYM (footnote a: B1 symmetry also used in trial)",
+      "energy": -11.9376
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.7461(1)a",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (7, 7, 8), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.7461 x 16 = -11.9376; sigma 0.0001 x 16 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#39"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_7_8",
+      "method": "RC/SYM",
+      "energy": -11.8672
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.7417(8)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (7, 7, 8), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.7417 x 16 = -11.8672; sigma 0.0008 x 16 = 0.0128",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.7417(8) per site (E/L, t = 1) in all four versions; -0.7417 x 16 = -11.8672; sigma 0.0008 x 16 = 0.0128; stored energy -11.8672, sigma 0.0128. 4 x 4 torus, N_up = N_dn = 7, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-0.7418) equals QMBL's stored torus ED -0.7418022231 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 1.02e-4 per site from the stored ED (0.1 sigma). Bound type projected: release-constraint (RC) from a CP population, mixed estimator Eq. 17, 'The RC energy will asymptotically converge to the exact ground-state energy. However, it can converge from below or above' (Sec. II C); RULES.md 4 lists constraint-release schemes as projected. Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#40"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_7_8",
+      "method": "RC/SYM",
+      "energy": -11.8672
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.7417(8)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (7, 7, 8), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.7417 x 16 = -11.8672; sigma 0.0008 x 16 = 0.0128",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#41"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_4",
+      "method": "CP/FE",
+      "energy": -13.476
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.84225(6)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 4), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.84225 x 16 = -13.476; sigma 0.00006 x 16 = 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.84225(6) per site (E/L, t = 1) in all four versions; -0.84225 x 16 = -13.476; sigma 0.00006 x 16 = 0.00096; stored energy -13.476, sigma 0.00096. 4 x 4 torus, N_up = N_dn = 8, U = 4, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-0.85137) equals QMBL's stored torus ED -0.851365926325 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 9.12e-3 per site from the stored ED (151.9 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#42"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_4",
+      "method": "CP/FE",
+      "energy": -13.476
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.84225(6)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 4), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.84225 x 16 = -13.476; sigma 0.00006 x 16 = 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#43"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_4",
+      "method": "CP/SYM",
+      "energy": -13.6224
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.85140(6)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 4), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.8514 x 16 = -13.6224; sigma 0.00006 x 16 = 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.85140(6) per site (E/L, t = 1) in all four versions; -0.8514 x 16 = -13.6224; sigma 0.00006 x 16 = 0.00096; stored energy -13.6224, sigma 0.00096. 4 x 4 torus, N_up = N_dn = 8, U = 4, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-0.85137) equals QMBL's stored torus ED -0.851365926325 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits -3.41e-5 per site from the stored ED (-0.6 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#44"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_4",
+      "method": "CP/SYM",
+      "energy": -13.6224
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.85140(6)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 4), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.8514 x 16 = -13.6224; sigma 0.00006 x 16 = 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#45"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_4",
+      "method": "RC/SYM",
+      "energy": -13.62128
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.85133(6)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 4), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.85133 x 16 = -13.62128; sigma 0.00006 x 16 = 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.85133(6) per site (E/L, t = 1) in all four versions; -0.85133 x 16 = -13.62128; sigma 0.00006 x 16 = 0.00096; stored energy -13.62128, sigma 0.00096. 4 x 4 torus, N_up = N_dn = 8, U = 4, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (-0.85137) equals QMBL's stored torus ED -0.851365926325 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 3.59e-5 per site from the stored ED (0.6 sigma). Bound type projected: release-constraint (RC) from a CP population, mixed estimator Eq. 17, 'The RC energy will asymptotically converge to the exact ground-state energy. However, it can converge from below or above' (Sec. II C); RULES.md 4 lists constraint-release schemes as projected. Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#46"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_4",
+      "method": "RC/SYM",
+      "energy": -13.62128
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.85133(6)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 4), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.85133 x 16 = -13.62128; sigma 0.00006 x 16 = 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#47"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_8",
+      "method": "CP/FE",
+      "energy": -8.2624
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.5164(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 8), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.5164 x 16 = -8.2624; sigma 0.0002 x 16 = 0.0032",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.5164(2) per site (E/L, t = 1) in all four versions; -0.5164 x 16 = -8.2624; sigma 0.0002 x 16 = 0.0032; stored energy -8.2624, sigma 0.0032. 4 x 4 torus, N_up = N_dn = 8, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (0.5293 (sign missing in print)) equals QMBL's stored torus ED -0.529304688387 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 1.29e-2 per site from the stored ED (64.5 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#48"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_8",
+      "method": "CP/FE",
+      "energy": -8.2624
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.5164(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 8), column CP/FE",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.5164 x 16 = -8.2624; sigma 0.0002 x 16 = 0.0032",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#49"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_8",
+      "method": "CP/SYM",
+      "energy": -8.4688
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.5293(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 8), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.5293 x 16 = -8.4688; sigma 0.0002 x 16 = 0.0032",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.5293(2) per site (E/L, t = 1) in all four versions; -0.5293 x 16 = -8.4688; sigma 0.0002 x 16 = 0.0032; stored energy -8.4688, sigma 0.0032. 4 x 4 torus, N_up = N_dn = 8, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (0.5293 (sign missing in print)) equals QMBL's stored torus ED -0.529304688387 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 4.69e-6 per site from the stored ED (0.0 sigma). Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#50"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_8",
+      "method": "CP/SYM",
+      "energy": -8.4688
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.5293(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 8), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.5293 x 16 = -8.4688; sigma 0.0002 x 16 = 0.0032",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#51"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_8",
+      "method": "RC/SYM",
+      "energy": -8.4656
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.5291(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 8), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.5291 x 16 = -8.4656; sigma 0.0002 x 16 = 0.0032",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -0.5291(2) per site (E/L, t = 1) in all four versions; -0.5291 x 16 = -8.4656; sigma 0.0002 x 16 = 0.0032; stored energy -8.4656, sigma 0.0032. 4 x 4 torus, N_up = N_dn = 8, U = 8, t = 1, H = -t sum c+c + U sum n_up n_dn (Eq. 1): the paper's own ED column (0.5293 (sign missing in print)) equals QMBL's stored torus ED -0.529304688387 per site to its printed digits, which settles boundary, filling and the absence of a constant shift for this row. Row sits 2.05e-4 per site from the stored ED (1.0 sigma). Bound type projected: release-constraint (RC) from a CP population, mixed estimator Eq. 17, 'The RC energy will asymptotically converge to the exact ground-state energy. However, it can converge from below or above' (Sec. II C); RULES.md 4 lists constraint-release schemes as projected. Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#52"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_8",
+      "method": "RC/SYM",
+      "energy": -8.4656
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-0.5291(2)",
+    "location": "Table I (journal p. 125132-9; arXiv v3 p. 11), row 4 x 4 (8, 8, 8), column RC/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-0.5291 x 16 = -8.4656; sigma 0.0002 x 16 = 0.0032",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#53"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_12_4",
+      "method": "CP/UHF",
+      "energy": -42.63984
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.18444(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 6 x 6 (12, 12), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.18444 x 36 = -42.63984; sigma 0.00003 x 36 = 0.00108",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.18444(3) per site (E/L, t = 1) in all four versions; -1.18444 x 36 = -42.63984; sigma 0.00003 x 36 = 0.00108; stored energy -42.63984, sigma 0.00108. 6 x 6, N_up = N_dn = 12, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#54"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_12_4",
+      "method": "CP/UHF",
+      "energy": -42.63984
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.18444(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 6 x 6 (12, 12), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.18444 x 36 = -42.63984; sigma 0.00003 x 36 = 0.00108",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#55"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_12_4",
+      "method": "CP/SYM",
+      "energy": -42.705
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.18625(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 6 x 6 (12, 12), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.18625 x 36 = -42.705; sigma 0.00003 x 36 = 0.00108",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.18625(3) per site (E/L, t = 1) in all four versions; -1.18625 x 36 = -42.705; sigma 0.00003 x 36 = 0.00108; stored energy -42.705, sigma 0.00108. 6 x 6, N_up = N_dn = 12, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#56"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_12_4",
+      "method": "CP/SYM",
+      "energy": -42.705
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.18625(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 6 x 6 (12, 12), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.18625 x 36 = -42.705; sigma 0.00003 x 36 = 0.00108",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#57"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_24_4",
+      "method": "CP/UHF",
+      "energy": 5.36004
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "0.14889(2)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 6 x 6 (24, 24), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "0.14889 x 36 = 5.36004; sigma 0.00002 x 36 = 0.00072",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed 0.14889(2) per site (E/L, t = 1) in all four versions; 0.14889 x 36 = 5.36004; sigma 0.00002 x 36 = 0.00072; stored energy 5.36004, sigma 0.00072. 6 x 6, N_up = N_dn = 24, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. The 6 x 6 (24, 24) cells are the particle-hole partners of (12, 12): E(48 e) / N = E(24 e) / N + U (N - 24) / N = E + 4/3 under Eq. 1, which reproduces CP/UHF exactly (0.148893) and CP/SYM and RC/SYM to 1 in the last digit, confirming U n_up n_dn with no shift. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#62"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_24_4",
+      "method": "CP/UHF",
+      "energy": 5.36004
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "0.14889(2)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 6 x 6 (24, 24), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "0.14889 x 36 = 5.36004; sigma 0.00002 x 36 = 0.00072",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#63"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_24_4",
+      "method": "CP/SYM",
+      "energy": 5.29524
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "0.14709(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 6 x 6 (24, 24), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "0.14709 x 36 = 5.29524; sigma 0.00003 x 36 = 0.00108",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed 0.14709(3) per site (E/L, t = 1) in all four versions; 0.14709 x 36 = 5.29524; sigma 0.00003 x 36 = 0.00108; stored energy 5.29524, sigma 0.00108. 6 x 6, N_up = N_dn = 24, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. The 6 x 6 (24, 24) cells are the particle-hole partners of (12, 12): E(48 e) / N = E(24 e) / N + U (N - 24) / N = E + 4/3 under Eq. 1, which reproduces CP/UHF exactly (0.148893) and CP/SYM and RC/SYM to 1 in the last digit, confirming U n_up n_dn with no shift. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#64"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_36_P_24_4",
+      "method": "CP/SYM",
+      "energy": 5.29524
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "0.14709(3)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 6 x 6 (24, 24), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "0.14709 x 36 = 5.29524; sigma 0.00003 x 36 = 0.00108",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#65"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_14_4",
+      "method": "CP/UHF",
+      "energy": -68.59072
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.07173(1)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 8 x 8 (14, 14), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.07173 x 64 = -68.59072; sigma 0.00001 x 64 = 0.00064",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.07173(1) per site (E/L, t = 1) in all four versions; -1.07173 x 64 = -68.59072; sigma 0.00001 x 64 = 0.00064; stored energy -68.59072, sigma 0.00064. 8 x 8, N_up = N_dn = 14, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#70"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_14_4",
+      "method": "CP/UHF",
+      "energy": -68.59072
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.07173(1)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 8 x 8 (14, 14), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.07173 x 64 = -68.59072; sigma 0.00001 x 64 = 0.00064",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#71"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_14_4",
+      "method": "CP/SYM (footnote a: B2 symmetry also used in trial)",
+      "energy": -68.63296
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.07239(1)a",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 8 x 8 (14, 14), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.07239 x 64 = -68.63296; sigma 0.00001 x 64 = 0.00064",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.07239(1)a per site (E/L, t = 1) in all four versions; -1.07239 x 64 = -68.63296; sigma 0.00001 x 64 = 0.00064; stored energy -68.63296, sigma 0.00064. 8 x 8, N_up = N_dn = 14, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header and its footnote (Table II footnote a: B2 symmetry is also used in |psi_T>). Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#72"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_14_4",
+      "method": "CP/SYM (footnote a: B2 symmetry also used in trial)",
+      "energy": -68.63296
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.07239(1)a",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 8 x 8 (14, 14), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.07239 x 64 = -68.63296; sigma 0.00001 x 64 = 0.00064",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#73"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_22_4",
+      "method": "CP/UHF",
+      "energy": -75.8912
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.18580(2)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 8 x 8 (22, 22), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.1858 x 64 = -75.8912; sigma 0.00002 x 64 = 0.00128",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.18580(2) per site (E/L, t = 1) in all four versions; -1.1858 x 64 = -75.8912; sigma 0.00002 x 64 = 0.00128; stored energy -75.8912, sigma 0.00128. 8 x 8, N_up = N_dn = 22, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#78"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_22_4",
+      "method": "CP/UHF",
+      "energy": -75.8912
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.18580(2)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 8 x 8 (22, 22), column CP/UHF",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.1858 x 64 = -75.8912; sigma 0.00002 x 64 = 0.00128",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#79"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_22_4",
+      "method": "CP/SYM",
+      "energy": -75.95072
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.18673(2)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 8 x 8 (22, 22), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.18673 x 64 = -75.95072; sigma 0.00002 x 64 = 0.00128",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 88, 125132 (2013), DOI 10.1103/PhysRevB.88.125132 (arXiv abs page journal-ref 'Phys. Rev. B 88, 125132 (2013)'; Crossref title 'Symmetry in auxiliary-field quantum Monte Carlo calculations', authors Hao Shi, Shiwei Zhang, issued 2013-09-23). The publisher PDF was read. Value check passed: printed -1.18673(2) per site (E/L, t = 1) in all four versions; -1.18673 x 64 = -75.95072; sigma 0.00002 x 64 = 0.00128; stored energy -75.95072, sigma 0.00128. 8 x 8, N_up = N_dn = 22, U = 4, t = 1, Eq. 1 without constant shift; boundary periodic as implied (ground-state label Kx = Ky = 0 needs a translation-invariant cluster; the paper's other 8 x 8 runs are 'the periodic 8 x 8 supercell', Fig. 4 caption and Sec. III A); no twist stated for Table II. Bound type projected: constrained-path AFQMC, mixed estimate Eq. 16, 'the mixed estimate in Eq. (16) is not variational' (Sec. II B). Method string matches the column header. Own computation.",
+    "source_entry": "RP1-arxiv-1307-2147#80"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_22_4",
+      "method": "CP/SYM",
+      "energy": -75.95072
+    },
+    "field": "reference",
+    "to": "Shi & Zhang, Symmetry in auxiliary-field quantum Monte Carlo calculations, Phys. Rev. B 88, 125132 (2013), arXiv:1307.2147",
+    "reported_as": "-1.18673(2)",
+    "location": "Table II (journal p. 125132-10; arXiv v3 p. 12), row 8 x 8 (22, 22), column CP/SYM",
+    "version_read": "Phys. Rev. B 88, 125132 (2013) publisher PDF (journals.aps.org, fetched 2026-12-01) and arXiv:1307.2147v1, v2, v3 PDFs, all pypdf layout + plain mode; Tables I and II identical in all four (v2 and v3 text identical)",
+    "conversion": "-1.18673 x 64 = -75.95072; sigma 0.00002 x 64 = 0.00128",
+    "checked_on": "2026-12-01",
+    "reason": "The bare arXiv id omits the journal version; format as the 2026-11-29 journal-reference corrections (authors, title, journal, arXiv id). Title, authors and venue from Crossref 10.1103/PhysRevB.88.125132 (2026-12-01). The instances' VarBench rows already cite the same paper by its APS link.",
+    "source_entry": "RP1-arxiv-1307-2147#81"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=2, simple update (SU)",
+      "energy": -245.124
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.61281(1) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=2 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.61281 x 4 x 100 = -245.124; sigma 1e-5 x 400 = 0.004",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows). The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#0"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=2, simple update (SU)",
+      "energy": -245.124
+    },
+    "field": "reference",
+    "to": "Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467",
+    "reported_as": "-0.61281(1) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=2 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.61281 x 4 x 100 = -245.124; sigma 1e-5 x 400 = 0.004",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#1"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=2, simple update (SU)",
+      "energy": -245.124
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.61281(1) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=2 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.61281 x 4 x 100 = -245.124; sigma 1e-5 x 400 = 0.004",
+    "checked_on": "2026-12-01",
+    "reason": "The finite PEPS energy is a Monte Carlo average: 'The energy is evaluated through MC sampling according to the configuration weight W2(S)' (Sec. II, Eq. (2)); the SU entries of Table I carry MC error bars. Ruling 2 (2026-09-30) marked the SU D=10 row of the same table (-250.444) sampled true with this evidence; these eight rows lack it.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#2"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=3, simple update (SU)",
+      "energy": -247.384
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.61846(3) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=3 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.61846 x 4 x 100 = -247.384; sigma 3e-5 x 400 = 0.012",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows). The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#3"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=3, simple update (SU)",
+      "energy": -247.384
+    },
+    "field": "reference",
+    "to": "Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467",
+    "reported_as": "-0.61846(3) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=3 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.61846 x 4 x 100 = -247.384; sigma 3e-5 x 400 = 0.012",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#4"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=3, simple update (SU)",
+      "energy": -247.384
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.61846(3) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=3 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.61846 x 4 x 100 = -247.384; sigma 3e-5 x 400 = 0.012",
+    "checked_on": "2026-12-01",
+    "reason": "The finite PEPS energy is a Monte Carlo average: 'The energy is evaluated through MC sampling according to the configuration weight W2(S)' (Sec. II, Eq. (2)); the SU entries of Table I carry MC error bars. Ruling 2 (2026-09-30) marked the SU D=10 row of the same table (-250.444) sampled true with this evidence; these eight rows lack it.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#5"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=4, simple update (SU)",
+      "energy": -249.648
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.62412(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=4 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62412 x 4 x 100 = -249.648; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows). The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#6"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=4, simple update (SU)",
+      "energy": -249.648
+    },
+    "field": "reference",
+    "to": "Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467",
+    "reported_as": "-0.62412(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=4 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62412 x 4 x 100 = -249.648; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#7"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=4, simple update (SU)",
+      "energy": -249.648
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.62412(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=4 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62412 x 4 x 100 = -249.648; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "The finite PEPS energy is a Monte Carlo average: 'The energy is evaluated through MC sampling according to the configuration weight W2(S)' (Sec. II, Eq. (2)); the SU entries of Table I carry MC error bars. Ruling 2 (2026-09-30) marked the SU D=10 row of the same table (-250.444) sampled true with this evidence; these eight rows lack it.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#8"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=5, simple update (SU)",
+      "energy": -250.056
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.62514(1) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=5 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62514 x 4 x 100 = -250.056; sigma 1e-5 x 400 = 0.004",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows). The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#9"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=5, simple update (SU)",
+      "energy": -250.056
+    },
+    "field": "reference",
+    "to": "Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467",
+    "reported_as": "-0.62514(1) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=5 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62514 x 4 x 100 = -250.056; sigma 1e-5 x 400 = 0.004",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#10"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=5, simple update (SU)",
+      "energy": -250.056
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.62514(1) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=5 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62514 x 4 x 100 = -250.056; sigma 1e-5 x 400 = 0.004",
+    "checked_on": "2026-12-01",
+    "reason": "The finite PEPS energy is a Monte Carlo average: 'The energy is evaluated through MC sampling according to the configuration weight W2(S)' (Sec. II, Eq. (2)); the SU entries of Table I carry MC error bars. Ruling 2 (2026-09-30) marked the SU D=10 row of the same table (-250.444) sampled true with this evidence; these eight rows lack it.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#11"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=6, simple update (SU)",
+      "energy": -250.164
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.62541(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=6 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62541 x 4 x 100 = -250.164; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows). The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#12"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=6, simple update (SU)",
+      "energy": -250.164
+    },
+    "field": "reference",
+    "to": "Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467",
+    "reported_as": "-0.62541(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=6 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62541 x 4 x 100 = -250.164; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#13"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=6, simple update (SU)",
+      "energy": -250.164
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.62541(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=6 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62541 x 4 x 100 = -250.164; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "The finite PEPS energy is a Monte Carlo average: 'The energy is evaluated through MC sampling according to the configuration weight W2(S)' (Sec. II, Eq. (2)); the SU entries of Table I carry MC error bars. Ruling 2 (2026-09-30) marked the SU D=10 row of the same table (-250.444) sampled true with this evidence; these eight rows lack it.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#14"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=7, simple update (SU)",
+      "energy": -250.172
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.62543(5) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=7 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62543 x 4 x 100 = -250.172; sigma 5e-5 x 400 = 0.020",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows). The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#15"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=7, simple update (SU)",
+      "energy": -250.172
+    },
+    "field": "reference",
+    "to": "Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467",
+    "reported_as": "-0.62543(5) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=7 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62543 x 4 x 100 = -250.172; sigma 5e-5 x 400 = 0.020",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#16"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=7, simple update (SU)",
+      "energy": -250.172
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.62543(5) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=7 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62543 x 4 x 100 = -250.172; sigma 5e-5 x 400 = 0.020",
+    "checked_on": "2026-12-01",
+    "reason": "The finite PEPS energy is a Monte Carlo average: 'The energy is evaluated through MC sampling according to the configuration weight W2(S)' (Sec. II, Eq. (2)); the SU entries of Table I carry MC error bars. Ruling 2 (2026-09-30) marked the SU D=10 row of the same table (-250.444) sampled true with this evidence; these eight rows lack it.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#17"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=8, simple update (SU)",
+      "energy": -250.264
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.62566(6) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=8 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62566 x 4 x 100 = -250.264; sigma 6e-5 x 400 = 0.024",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows). The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#18"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=8, simple update (SU)",
+      "energy": -250.264
+    },
+    "field": "reference",
+    "to": "Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467",
+    "reported_as": "-0.62566(6) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=8 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62566 x 4 x 100 = -250.264; sigma 6e-5 x 400 = 0.024",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#19"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=8, simple update (SU)",
+      "energy": -250.264
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.62566(6) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=8 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.62566 x 4 x 100 = -250.264; sigma 6e-5 x 400 = 0.024",
+    "checked_on": "2026-12-01",
+    "reason": "The finite PEPS energy is a Monte Carlo average: 'The energy is evaluated through MC sampling according to the configuration weight W2(S)' (Sec. II, Eq. (2)); the SU entries of Table I carry MC error bars. Ruling 2 (2026-09-30) marked the SU D=10 row of the same table (-250.444) sampled true with this evidence; these eight rows lack it.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#20"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=9, simple update (SU)",
+      "energy": -250.28
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.62570(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=9 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.6257 x 4 x 100 = -250.280; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows). The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#21"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=9, simple update (SU)",
+      "energy": -250.28
+    },
+    "field": "reference",
+    "to": "Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467",
+    "reported_as": "-0.62570(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=9 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.6257 x 4 x 100 = -250.280; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: OBC 10x10, J2 = 0, per site (Table I GO column = Table II per-site values; Exact -0.628656(2) = stored QMC row / 400), variational SU PEPS evaluated by MC; no other row on the instance carries this value (the instance holds only SU D=10 -250.444 and the GO rows).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#22"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=9, simple update (SU)",
+      "energy": -250.28
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.62570(2) per site, S.S units, J1 = 1",
+    "location": "Table I, column '10 x 10 J2/J1 = 0.0', SU sub-column, row D=9 (p. 5; PRB p. 6)",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and Phys. Rev. B 95, 195154 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.6257 x 4 x 100 = -250.280; sigma 2e-5 x 400 = 0.008",
+    "checked_on": "2026-12-01",
+    "reason": "The finite PEPS energy is a Monte Carlo average: 'The energy is evaluated through MC sampling according to the configuration weight W2(S)' (Sec. II, Eq. (2)); the SU entries of Table I carry MC error bars. Ruling 2 (2026-09-30) marked the SU D=10 row of the same table (-250.444) sampled true with this evidence; these eight rows lack it.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#23"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "pi-hexagon state",
+      "energy": -740.72448
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42866(2) (column (i,j) in NN)",
+    "location": "Table I, row 'pi-hexagon state', column '(i,j) in NN' (p. 3; PRL Table I)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout + plain) and Phys. Rev. Lett. 101, 027204 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.42866 x 4 x 432 = -740.72448; sigma 2e-5 x 1728 = 0.03456",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. Lett. 101, 027204 (2008) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: Per site implied (bound and J2-crossing arguments in the convention card); 432-site 12x12 kagome torus, J2 = 0; the three 2026-11-29 rows of this paper on the instance are the other three Table I/text states, not duplicates; Ran-Hermele-Lee-Wen's -740.67264 (-0.42863) is a different paper and value. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#24"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "pi-hexagon state",
+      "energy": -740.72448
+    },
+    "field": "reference",
+    "to": "O. Ma & J. B. Marston, Weak Ferromagnetic Exchange and Anomalous Specific Heat in ZnCu3(OH)6Cl2, Phys. Rev. Lett. 101, 027204 (2008), arXiv:0801.2138",
+    "reported_as": "-0.42866(2) (column (i,j) in NN)",
+    "location": "Table I, row 'pi-hexagon state', column '(i,j) in NN' (p. 3; PRL Table I)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout + plain) and Phys. Rev. Lett. 101, 027204 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.42866 x 4 x 432 = -740.72448; sigma 2e-5 x 1728 = 0.03456",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: Per site implied (bound and J2-crossing arguments in the convention card); 432-site 12x12 kagome torus, J2 = 0; the three 2026-11-29 rows of this paper on the instance are the other three Table I/text states, not duplicates; Ran-Hermele-Lee-Wen's -740.67264 (-0.42863) is a different paper and value.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#25"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "pi-hexagon state with dimer order",
+      "energy": -740.55168
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42856(3) (column (i,j) in NN)",
+    "location": "Table I, row 'dimer order (under pi-hexagon state)', column '(i,j) in NN' (p. 3; PRL Table I)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout + plain) and Phys. Rev. Lett. 101, 027204 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.42856 x 4 x 432 = -740.55168; sigma 3e-5 x 1728 = 0.05184",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. Lett. 101, 027204 (2008) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: Per site implied (bound and J2-crossing arguments in the convention card); 432-site 12x12 kagome torus, J2 = 0; the three 2026-11-29 rows of this paper on the instance are the other three Table I/text states, not duplicates; Ran-Hermele-Lee-Wen's -740.67264 (-0.42863) is a different paper and value. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#26"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "pi-hexagon state with dimer order",
+      "energy": -740.55168
+    },
+    "field": "reference",
+    "to": "O. Ma & J. B. Marston, Weak Ferromagnetic Exchange and Anomalous Specific Heat in ZnCu3(OH)6Cl2, Phys. Rev. Lett. 101, 027204 (2008), arXiv:0801.2138",
+    "reported_as": "-0.42856(3) (column (i,j) in NN)",
+    "location": "Table I, row 'dimer order (under pi-hexagon state)', column '(i,j) in NN' (p. 3; PRL Table I)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout + plain) and Phys. Rev. Lett. 101, 027204 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.42856 x 4 x 432 = -740.55168; sigma 3e-5 x 1728 = 0.05184",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: Per site implied (bound and J2-crossing arguments in the convention card); 432-site 12x12 kagome torus, J2 = 0; the three 2026-11-29 rows of this paper on the instance are the other three Table I/text states, not duplicates; Ran-Hermele-Lee-Wen's -740.67264 (-0.42863) is a different paper and value.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#27"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "pi-hexagon state with plaquette order",
+      "energy": -740.29248
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42841(4) (column (i,j) in NN)",
+    "location": "Table I, row 'plaquette order (under pi-hexagon state)', column '(i,j) in NN' (p. 3; PRL Table I)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout + plain) and Phys. Rev. Lett. 101, 027204 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.42841 x 4 x 432 = -740.29248; sigma 4e-5 x 1728 = 0.06912",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. Lett. 101, 027204 (2008) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: Per site implied (bound and J2-crossing arguments in the convention card); 432-site 12x12 kagome torus, J2 = 0; the three 2026-11-29 rows of this paper on the instance are the other three Table I/text states, not duplicates; Ran-Hermele-Lee-Wen's -740.67264 (-0.42863) is a different paper and value. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#28"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "pi-hexagon state with plaquette order",
+      "energy": -740.29248
+    },
+    "field": "reference",
+    "to": "O. Ma & J. B. Marston, Weak Ferromagnetic Exchange and Anomalous Specific Heat in ZnCu3(OH)6Cl2, Phys. Rev. Lett. 101, 027204 (2008), arXiv:0801.2138",
+    "reported_as": "-0.42841(4) (column (i,j) in NN)",
+    "location": "Table I, row 'plaquette order (under pi-hexagon state)', column '(i,j) in NN' (p. 3; PRL Table I)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout + plain) and Phys. Rev. Lett. 101, 027204 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.42841 x 4 x 432 = -740.29248; sigma 4e-5 x 1728 = 0.06912",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: Per site implied (bound and J2-crossing arguments in the convention card); 432-site 12x12 kagome torus, J2 = 0; the three 2026-11-29 rows of this paper on the instance are the other three Table I/text states, not duplicates; Ran-Hermele-Lee-Wen's -740.67264 (-0.42863) is a different paper and value.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#29"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "uniform state",
+      "energy": -712.1952
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.41215(2) (column (i,j) in NN)",
+    "location": "Table I, row 'uniform state', column '(i,j) in NN' (p. 3; PRL Table I)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout + plain) and Phys. Rev. Lett. 101, 027204 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.41215 x 4 x 432 = -712.19520; sigma 2e-5 x 1728 = 0.03456",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. Lett. 101, 027204 (2008) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: Per site implied (bound and J2-crossing arguments in the convention card); 432-site 12x12 kagome torus, J2 = 0; the three 2026-11-29 rows of this paper on the instance are the other three Table I/text states, not duplicates; Ran-Hermele-Lee-Wen's -740.67264 (-0.42863) is a different paper and value. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#30"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "uniform state",
+      "energy": -712.1952
+    },
+    "field": "reference",
+    "to": "O. Ma & J. B. Marston, Weak Ferromagnetic Exchange and Anomalous Specific Heat in ZnCu3(OH)6Cl2, Phys. Rev. Lett. 101, 027204 (2008), arXiv:0801.2138",
+    "reported_as": "-0.41215(2) (column (i,j) in NN)",
+    "location": "Table I, row 'uniform state', column '(i,j) in NN' (p. 3; PRL Table I)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout + plain) and Phys. Rev. Lett. 101, 027204 publisher PDF (APS, plain mode): identical digits",
+    "conversion": "-0.41215 x 4 x 432 = -712.19520; sigma 2e-5 x 1728 = 0.03456",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: Per site implied (bound and J2-crossing arguments in the convention card); 432-site 12x12 kagome torus, J2 = 0; the three 2026-11-29 rows of this paper on the instance are the other three Table I/text states, not duplicates; Ran-Hermele-Lee-Wen's -740.67264 (-0.42863) is a different paper and value.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#31"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_P",
+      "method": "cMF 4x4 tiles",
+      "energy": -999.04
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.624400 (J2/J1 = 0.0, Neel order block, column cMF - 4 x 4)",
+    "location": "Supporting Information Table 2 (p. 18), row J2/J1 = 0.0, column 'cMF - 4 x 4'",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout + plain), Supporting Information Table 2 (p. 18); journal PDF not reached (pubs.acs.org HTTP 403), Crossref record read",
+    "conversion": "-0.6244 x 4 x 400 = -999.04",
+    "checked_on": "2026-12-01",
+    "reason": "Published: J. Chem. Theory Comput. 18, 4293 (2022) (arXiv abs journal-ref/DOI; Crossref). The pass marked the row false. Value check: 5 x 5 clusters of 4 x 4 sites = 20 x 20 periodic (implied), S.S per site; cMF is deterministic and its uniform solution is size-independent for L >= 8. Journal text itself not read (see version_read); the arXiv value is the one checked. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#32"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_P",
+      "method": "cMF 4x4 tiles",
+      "energy": -999.04
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.624400 (J2/J1 = 0.0, Neel order block, column cMF - 4 x 4)",
+    "location": "Supporting Information Table 2 (p. 18), row J2/J1 = 0.0, column 'cMF - 4 x 4'",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout + plain), Supporting Information Table 2 (p. 18); journal PDF not reached (pubs.acs.org HTTP 403), Crossref record read",
+    "conversion": "-0.6244 x 4 x 400 = -999.04",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: 5 x 5 clusters of 4 x 4 sites = 20 x 20 periodic (implied), S.S per site; cMF is deterministic and its uniform solution is size-independent for L >= 8.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#33"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_P",
+      "method": "cMF 4x4 tiles",
+      "energy": -999.04
+    },
+    "field": "sampled",
+    "to": false,
+    "reported_as": "-0.624400 (J2/J1 = 0.0, Neel order block, column cMF - 4 x 4)",
+    "location": "Supporting Information Table 2 (p. 18), row J2/J1 = 0.0, column 'cMF - 4 x 4'",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout + plain), Supporting Information Table 2 (p. 18); journal PDF not reached (pubs.acs.org HTTP 403), Crossref record read",
+    "conversion": "-0.6244 x 4 x 400 = -999.04",
+    "checked_on": "2026-12-01",
+    "reason": "cMF is a deterministic product of cluster states: 'it is optimized by a self-consistent diagonalization of the appropriate cluster Hamiltonian' (Sec. 4.1); no Monte Carlo anywhere in the method. The 2026-11-29 cMF 2x2 rows on the 10x10 instances have the same gap.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#34"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_400_P_0.5",
+      "method": "cMF 4x4 tiles",
+      "energy": -750.5552
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.469097 (J2/J1 = 0.5, Paramagnetic order block, column cMF - 4 x 4)",
+    "location": "Supporting Information Table 2 (p. 18), row J2/J1 = 0.5, column 'cMF - 4 x 4'",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout + plain), Supporting Information Table 2 (p. 18); journal PDF not reached (pubs.acs.org HTTP 403), Crossref record read",
+    "conversion": "-0.469097 x 1600 = -750.5552",
+    "checked_on": "2026-12-01",
+    "reason": "Published: J. Chem. Theory Comput. 18, 4293 (2022) (arXiv abs journal-ref/DOI; Crossref). The pass marked the row false. Value check: 5 x 5 clusters of 4 x 4 sites = 20 x 20 periodic (implied), S.S per site; cMF is deterministic and its uniform solution is size-independent for L >= 8. Journal text itself not read (see version_read); the arXiv value is the one checked. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#35"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_400_P_0.5",
+      "method": "cMF 4x4 tiles",
+      "energy": -750.5552
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.469097 (J2/J1 = 0.5, Paramagnetic order block, column cMF - 4 x 4)",
+    "location": "Supporting Information Table 2 (p. 18), row J2/J1 = 0.5, column 'cMF - 4 x 4'",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout + plain), Supporting Information Table 2 (p. 18); journal PDF not reached (pubs.acs.org HTTP 403), Crossref record read",
+    "conversion": "-0.469097 x 1600 = -750.5552",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: 5 x 5 clusters of 4 x 4 sites = 20 x 20 periodic (implied), S.S per site; cMF is deterministic and its uniform solution is size-independent for L >= 8.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#36"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_400_P_0.5",
+      "method": "cMF 4x4 tiles",
+      "energy": -750.5552
+    },
+    "field": "sampled",
+    "to": false,
+    "reported_as": "-0.469097 (J2/J1 = 0.5, Paramagnetic order block, column cMF - 4 x 4)",
+    "location": "Supporting Information Table 2 (p. 18), row J2/J1 = 0.5, column 'cMF - 4 x 4'",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout + plain), Supporting Information Table 2 (p. 18); journal PDF not reached (pubs.acs.org HTTP 403), Crossref record read",
+    "conversion": "-0.469097 x 1600 = -750.5552",
+    "checked_on": "2026-12-01",
+    "reason": "cMF is a deterministic product of cluster states: 'it is optimized by a self-consistent diagonalization of the appropriate cluster Hamiltonian' (Sec. 4.1); no Monte Carlo anywhere in the method. The 2026-11-29 cMF 2x2 rows on the 10x10 instances have the same gap.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#37"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_26_P_13_13_1",
+      "method": "phaseless AFQMC, plane-wave basis up to M=300",
+      "energy": -4.9946
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.1921(1) EHa per particle (column eps0N (AF))",
+    "location": "Table I (p. 8), row N = 26, rs = 1.0, column eps0N (AF)",
+    "version_read": "arXiv:1509.01219v1 PDF (only version; pypdf layout + plain); journal PDF not reached (pubs.aip.org HTTP 403), Crossref record doi:10.1063/1.4934666 read",
+    "conversion": "-0.1921 x 26 = -4.9946; sigma 1e-4 x 26 = 0.0026",
+    "checked_on": "2026-12-01",
+    "reason": "Published: J. Chem. Phys. 143, 164108 (2015) (arXiv abs journal-ref/DOI; Crossref). The pass marked the row false. Value check: Hartree, Madelung term included (HF check in card C1), square PBC cell, Gamma, 13+13; between RPA -0.1847 and FN-DMC -0.1961 of the same row; projected (phaseless AFQMC, finite basis up to M = 300). Journal text itself not read (see version_read); the arXiv value is the one checked. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#38"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_26_P_13_13_1",
+      "method": "phaseless AFQMC, plane-wave basis up to M=300",
+      "energy": -4.9946
+    },
+    "field": "reference",
+    "to": "Motta, Galli, Moroni & Vitali, Imaginary time density-density correlations for two-dimensional electron gases at high density, J. Chem. Phys. 143, 164108 (2015), doi:10.1063/1.4934666, arXiv:1509.01219",
+    "reported_as": "-0.1921(1) EHa per particle (column eps0N (AF))",
+    "location": "Table I (p. 8), row N = 26, rs = 1.0, column eps0N (AF)",
+    "version_read": "arXiv:1509.01219v1 PDF (only version; pypdf layout + plain); journal PDF not reached (pubs.aip.org HTTP 403), Crossref record doi:10.1063/1.4934666 read",
+    "conversion": "-0.1921 x 26 = -4.9946; sigma 1e-4 x 26 = 0.0026",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: Hartree, Madelung term included (HF check in card C1), square PBC cell, Gamma, 13+13; between RPA -0.1847 and FN-DMC -0.1961 of the same row; projected (phaseless AFQMC, finite basis up to M = 300).",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#39"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-16x16_768_P",
+      "method": "projected FP (Gutzwiller-projected Dirac spin liquid), 16x16 unit cells, Delta N = 0",
+      "energy": -1316.8128
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42865(2) per site, units of J",
+    "location": "Table I, Delta N = 0 column, rows E_FP^Prj and E_LL^Prj (p. 3; PRL Table I)",
+    "version_read": "arXiv:0710.4574v3 and v1 PDFs (pypdf layout + plain) and Phys. Rev. Lett. 102, 047205 publisher PDF (APS, plain mode): -0.42865(2) in all three",
+    "conversion": "-0.42865 x 4 x 768 = -1316.8128; sigma 2e-5 x 3072 = 0.06144",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. Lett. 102, 047205 (2009) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: 16x16 unit cells = 768 sites, J = 1, Delta N = 0; matches Iqbal et al.'s -0.42871 on the same instance within 3e-5 per site, so S.S with no -1/4 shift. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#40"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-16x16_768_P",
+      "method": "projected FP (Gutzwiller-projected Dirac spin liquid), 16x16 unit cells, Delta N = 0",
+      "energy": -1316.8128
+    },
+    "field": "reference",
+    "to": "Ran, Ko, Lee & Wen, Spontaneous Spin Ordering of a Dirac Spin Liquid in a Magnetic Field, Phys. Rev. Lett. 102, 047205 (2009), arXiv:0710.4574",
+    "reported_as": "-0.42865(2) per site, units of J",
+    "location": "Table I, Delta N = 0 column, rows E_FP^Prj and E_LL^Prj (p. 3; PRL Table I)",
+    "version_read": "arXiv:0710.4574v3 and v1 PDFs (pypdf layout + plain) and Phys. Rev. Lett. 102, 047205 publisher PDF (APS, plain mode): -0.42865(2) in all three",
+    "conversion": "-0.42865 x 4 x 768 = -1316.8128; sigma 2e-5 x 3072 = 0.06144",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; QMBL rows of published papers cite authors, title and venue. Value check: 16x16 unit cells = 768 sites, J = 1, Delta N = 0; matches Iqbal et al.'s -0.42871 on the same instance within 3e-5 per site, so S.S with no -1/4 shift.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#41"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "LCN (Lattice Convolutional Network)",
+      "energy": -184.7232
+    },
+    "field": "reference",
+    "to": "Fu, Zhang, Zhang, Ling, Xu & Ji, Lattice Convolutional Networks for Learning Ground States of Quantum Many-Body Systems, Proc. 2024 SIAM Int. Conf. on Data Mining (SDM), pp. 490-498 (2024), doi:10.1137/1.9781611978032.57, arXiv:2206.07370",
+    "reported_as": "-0.4276(3) per site",
+    "location": "Table 1 (p. 8), row Kagome 108, J2 = 0, column 'LCN (ours)'",
+    "version_read": "arXiv:2206.07370v1 PDF (only version; pypdf plain); SDM 2024 text not reached (epubs.siam.org HTTP 403), Crossref record read",
+    "conversion": "-0.4276 x 4 x 108 = -184.7232; sigma 3e-4 x 432 = 0.1296",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; the other QMBL rows of this paper cite authors, title and venue. Value check: 6x6 kagome torus (Kochkov geometry), J1 = 1, S.S per site; 200,000-sample final estimate with binned error.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#42"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "LCN (Lattice Convolutional Network)",
+      "energy": -184.7232
+    },
+    "field": "venue_type",
+    "to": "proceedings",
+    "reported_as": "-0.4276(3) per site",
+    "location": "Table 1 (p. 8), row Kagome 108, J2 = 0, column 'LCN (ours)'",
+    "version_read": "arXiv:2206.07370v1 PDF (only version; pypdf plain); SDM 2024 text not reached (epubs.siam.org HTTP 403), Crossref record read",
+    "conversion": "-0.4276 x 4 x 108 = -184.7232; sigma 3e-4 x 432 = 0.1296",
+    "checked_on": "2026-12-01",
+    "reason": "The number is printed in the Proceedings of the 2024 SIAM International Conference on Data Mining (Crossref: book chapter in doi:10.1137/1.9781611978032, pp. 490-498); DATA.md venue_type: proceedings. Same correction as the RP4 2026-11-29 LCN rows (corrections.mjs, triangular_36_P_0.125 etc.). peer_reviewed true stays.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#43"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "GCNN (4 layers, 4 features, SR)",
+      "energy": -198.250124386
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "Output: -0.49562531096409457 (mean of last 20 logged energies / 400)",
+    "location": "Sec. 7.2 code listing, lines 27-28 (v2 p. 44; v1 identical)",
+    "version_read": "arXiv:2112.10526v2 and v1 PDFs (pypdf plain): identical listing output; journal page behind a bot check (scipost.org Anubis), not read",
+    "conversion": "-0.49562531096409457 x 400 = -198.25012438563783 (stored -198.250124386)",
+    "checked_on": "2026-12-01",
+    "reason": "Published: SciPost Phys. Codebases 7 (2022) (arXiv abs journal-ref/DOI; Crossref). The pass marked the row false. Value check: 10x10 torus, Pauli H, J2 = 0.5; value is a training-trace tail average. Journal text itself not read (see version_read); the arXiv value is the one checked. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#44"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "GCNN (4 layers, 4 features, SR)",
+      "energy": -198.250124386
+    },
+    "field": "reference",
+    "to": "Vicentini, Hofmann, Szabó, Wu, Roth, Giuliani, Pescia, Nys, Vargas-Calderón, Astrakhantsev & Carleo, NetKet 3: Machine Learning Toolbox for Many-Body Quantum Systems, SciPost Phys. Codebases 7 (2022), doi:10.21468/SciPostPhysCodeb.7, arXiv:2112.10526",
+    "reported_as": "Output: -0.49562531096409457 (mean of last 20 logged energies / 400)",
+    "location": "Sec. 7.2 code listing, lines 27-28 (v2 p. 44; v1 identical)",
+    "version_read": "arXiv:2112.10526v2 and v1 PDFs (pypdf plain): identical listing output; journal page behind a bot check (scipost.org Anubis), not read",
+    "conversion": "-0.49562531096409457 x 400 = -198.25012438563783 (stored -198.250124386)",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; QMBL rows of published papers cite authors, title and venue. Value check: 10x10 torus, Pauli H, J2 = 0.5; value is a training-trace tail average.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#45"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_O_0.5",
+      "method": "MPBS (matrix product backflow state), chi=12, C4-symmetrised",
+      "energy": -123.3472
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "<H>/N = -1.9273(9) (Pauli units)",
+    "location": "PRB p. 4, paragraph 'Two-dimensional J1-J2 model'; Fig. 4; arXiv v1 p. 4",
+    "version_read": "arXiv:2201.00810v1 PDF (only version; pypdf layout + plain) and Phys. Rev. B 106, L081111 publisher PDF (APS, plain mode): identical value",
+    "conversion": "-1.9273 x 64 = -123.3472; sigma 9e-4 x 64 = 0.0576 (S.S per site -0.481825(225))",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 106, L081111 (2022) (arXiv abs journal-ref/DOI). The pass marked the row false. Value check: 8x8 OBC, Pauli sigma.sigma, J1 = 1, J2 = 0.5, zero-magnetisation sector, C4-symmetrised, chi = 12. The other rows of this paper already carry peer_reviewed true where they exist.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#47"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_O_0.5",
+      "method": "MPBS (matrix product backflow state), chi=12, C4-symmetrised",
+      "energy": -123.3472
+    },
+    "field": "reference",
+    "to": "Lami, Carleo & Collura, Matrix product states with backflow correlations, Phys. Rev. B 106, L081111 (2022), doi:10.1103/PhysRevB.106.L081111, arXiv:2201.00810",
+    "reported_as": "<H>/N = -1.9273(9) (Pauli units)",
+    "location": "PRB p. 4, paragraph 'Two-dimensional J1-J2 model'; Fig. 4; arXiv v1 p. 4",
+    "version_read": "arXiv:2201.00810v1 PDF (only version; pypdf layout + plain) and Phys. Rev. B 106, L081111 publisher PDF (APS, plain mode): identical value",
+    "conversion": "-1.9273 x 64 = -123.3472; sigma 9e-4 x 64 = 0.0576 (S.S per site -0.481825(225))",
+    "checked_on": "2026-12-01",
+    "reason": "Bare arXiv id (or publisher series name) for a published paper; QMBL rows of published papers cite authors, title and venue. Value check: 8x8 OBC, Pauli sigma.sigma, J1 = 1, J2 = 0.5, zero-magnetisation sector, C4-symmetrised, chi = 12.",
+    "source_entry": "RP2-heisenberg-j1j2-heg2d#48"
+  },
 ];
