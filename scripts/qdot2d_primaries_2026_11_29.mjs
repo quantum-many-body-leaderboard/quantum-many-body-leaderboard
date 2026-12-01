@@ -152,8 +152,9 @@ const add = (k, N, w, printed, method, bound, where, line, extra = {}) => R.push
     const [, N, w, Ks] = m;
     [["MP2", "MP2"], ["IM-SRG(2)", "IM-SRG(2)"], ["CCSD", "CCSD"]].forEach(([col, meth], c) => {
       n++; if (cells[c] === "n.c.") return;
-      add("yuan", +N, w, cells[c], `${meth} (Hartree-Fock basis), extrapolated K → ∞ (5-point power-law fit, K = ${Ks - 4} to ${Ks})`, "extrapolated", `Table V, N = ${N}, ω = ${w}, Kstop = ${Ks}, column ${col}`, k,
-        { note: "the parenthesis is the fit uncertainty from the approximate Hessian of the Levenberg-Marquardt fit" });
+      // MP2 is an approximation, and its extrapolation in K stays one (RULES.md 16.4, ruled 2026-12-01)
+      add("yuan", +N, w, cells[c], `${meth} (Hartree-Fock basis), extrapolated K → ∞ (5-point power-law fit, K = ${Ks - 4} to ${Ks})`, meth === "MP2" ? "approximate" : "extrapolated", `Table V, N = ${N}, ω = ${w}, Kstop = ${Ks}, column ${col}`, k,
+        { note: "the parenthesis is the fit uncertainty from the approximate Hessian of the Levenberg-Marquardt fit", reason: meth === "MP2" ? "second-order perturbation theory, an approximation whose basis-set limit is not a bound on the instance's energy" : null });
     });
   }
   if (n !== 54) throw new Error(`1707.00229 Table V: ${n} cells`);
@@ -161,7 +162,9 @@ const add = (k, N, w, printed, method, bound, where, line, extra = {}) => R.push
   for (const [N, w, K, im, cc] of [[2, "0.1", 5, null, "0.4416"], [2, "0.28", 5, "0.9990", "1.0266"], [2, "1.0", 5, "3.0068", "3.0176"], [2, "0.1", 10, null, "0.4411"],
     [2, "0.28", 10, "0.9973", "1.0236"], [2, "1.0", 10, "2.9961", "3.0069"], [6, "0.1", 8, "3.4906", "3.5853"], [6, "0.28", 8, "7.5802", "7.6446"], [6, "1.0", 8, "20.2020", "20.2338"]]) {
     if (im) add("yuan", N, w, im, `IM-SRG(2) (Hartree-Fock basis), K = ${K} harmonic-oscillator shells`, "projected", `Table II, N = ${N}, ω = ${w}, K = ${K}, column IM-SRG(2)`, null);
-    add("yuan", N, w, cc, `CCSD (Hartree-Fock basis), K = ${K} harmonic-oscillator shells`, "projected", `Table II, N = ${N}, ω = ${w}, K = ${K}, column CCSD`, null);
+    // for two electrons CCSD is the full CI in the basis; the table's FCI column prints the same digits (ruled 2026-12-01)
+    add("yuan", N, w, cc, `CCSD (Hartree-Fock basis), K = ${K} harmonic-oscillator shells${N === 2 ? " (full CI for two electrons)" : ""}`, N === 2 ? "variational" : "projected", `Table II, N = ${N}, ω = ${w}, K = ${K}, column CCSD`, null,
+      N === 2 ? { reason: "for two electrons CCSD is the full configuration interaction in the K-shell basis, a variational bound" } : {});
   }
 }
 
@@ -231,7 +234,14 @@ if (PRIV && fs.existsSync(`${PRIV}/PRB68.089901.txt`)) {
 if (PRIV && fs.existsSync(`${PRIV}/${REF.wal.journal}`)) {
   const L = txt(`${PRIV}/${REF.wal.journal}`);
   const H = 11.85720; // meV per a.u.*, as Tables I and II print the ħω of ω = 1
-  const omega = mev => { const sig = Math.min(6, mev.replace(/[^\d]/g, "").replace(/^0+/, "").length); return String(+(+mev.replace(/\s/g, "") / H).toPrecision(sig)); };
+  // Sec. IV.A: 'The confinement strengths chosen for N = 2 in Table I correspond to λ = 1 (ħω = 11.8572 meV),
+  // λ = 2, 6 and, finally, λ = 8', so those dots are ω = 1/λ² exactly; Secs. IV.A and IV.C call the 11.857 meV
+  // rows of Table III the same ω = 1 dot (ruled 2026-12-01). Any other ħω is filed at its printed digits, and an
+  // energy printed in units of ħω is converted with the unrounded ratio ħω/11.857 20 meV (ruled 2026-12-01).
+  const LAMBDA = { "11.857 20": 1, "11.857": 1, "2.964 301": 2, "0.329 366 8": 6, "0.185 268 8": 8 };
+  const ratio = mev => LAMBDA[mev] ? 1 / LAMBDA[mev] ** 2 : +mev.replace(/\s/g, "") / H;
+  const conv = mev => LAMBDA[mev] ? `ω = 1/λ² with λ = ${LAMBDA[mev]} (Sec. IV.A)` : `ħω/11.857 20 meV = ${+ratio(mev).toPrecision(9)}`;
+  const omega = mev => { if (LAMBDA[mev]) return String(1 / LAMBDA[mev] ** 2); const sig = Math.min(6, mev.replace(/[^\d]/g, "").replace(/^0+/, "").length); return String(+(+mev.replace(/\s/g, "") / H).toPrecision(sig)); };
   const num = "\\d+\\.\\d+(?: \\d{1,3})*";
   const SZ = { 2: [1, 1], 3: [2, 1], 4: [3, 1], 5: [3, 2], 6: [3, 3], 7: [4, 3], 8: [5, 3], 12: [6, 6] };
   // for two electrons CCSD is the full CI in the basis, and the method string says so
@@ -247,7 +257,7 @@ if (PRIV && fs.existsSync(`${PRIV}/${REF.wal.journal}`)) {
       if (![2, 3, 6].includes(N)) return; // N = 4, 5, 8: states not called ground states (held)
       const w = omega(mev);
       add("wal", N, w, m[4], HO(m[3], N), N === 2 ? "variational" : "projected", `Table I, N = ${N}, ħω = ${mev} meV, R = ${m[3]}, column CCSD (This work)`, null,
-        { Nu: SZ[N][0], Nd: SZ[N][1], scale: 1 / +w, privLine: a + i, file: REF.wal.journal, reason: N === 2 ? "for two electrons CCSD is the full configuration interaction in the basis, a variational bound" : null });
+        { Nu: SZ[N][0], Nd: SZ[N][1], scale: 1 / ratio(mev), conv: conv(mev), privLine: a + i, file: REF.wal.journal, reason: N === 2 ? "for two electrons CCSD is the full configuration interaction in the basis, a variational bound" : null });
     }); }
   // Table II: CCSD (difference to full CI) and full CI (quoted); |11> of N = 3 and |00> of N = 6 only.
   { const a = find(/TABLE II\.\s+The importance of S3/); let N = null, st = null;
@@ -258,7 +268,7 @@ if (PRIV && fs.existsSync(`${PRIV}/${REF.wal.journal}`)) {
       if (!((N === 3 && st === "11") || (N === 6 && st === "00"))) return;
       const w = omega(t[3]), R = N === 3 ? 7 : 5;
       add("wal", N, w, t[4], HO(R, N), "projected", `Table II, N = ${N}, |${st}>, ħω = ${t[3]} meV, column CCSD`, null,
-        { Nu: SZ[N][0], Nd: SZ[N][1], scale: 1 / +w, privLine: a + i, file: REF.wal.journal });
+        { Nu: SZ[N][0], Nd: SZ[N][1], scale: 1 / ratio(t[3]), conv: conv(t[3]), privLine: a + i, file: REF.wal.journal });
     }); }
   // Table III: '|2S M_L> ħω(meV) Basis set CCSD(This work) CCSD CCSD-Veff DMC (Lohne et al.)', a.u.*.
   { const a = find(/TABLE III\.\s+Comparison to ground-state/); let N = null, mev = null;
@@ -266,14 +276,18 @@ if (PRIV && fs.existsSync(`${PRIV}/${REF.wal.journal}`)) {
       const m = s.match(new RegExp(`^\\s*(?:N = (\\d+)\\s+\\|\\d\\d.\\s+)?(${num})?\\s+R = (\\d+)\\s+(${num})(?=\\s{2,}|\\s*$)`));
       if (!m) return; if (m[1]) N = +m[1]; if (m[2]) mev = m[2];
       add("wal", N, omega(mev), m[4], BS(m[3], N), N === 2 ? "variational" : "projected", `Table III, N = ${N}, ħω = ${mev} meV, R = ${m[3]}, column CCSD (This work)`, null,
-        { Nu: SZ[N][0], Nd: SZ[N][1], privLine: a + i, file: REF.wal.journal, reason: N === 2 ? "for two electrons CCSD is the full configuration interaction in the basis, a variational bound" : null });
+        { Nu: SZ[N][0], Nd: SZ[N][1], privLine: a + i, file: REF.wal.journal, note: mev === "11.857" ? "Secs. IV.A and IV.C call the 11.857 meV rows the 11.857 20 meV dot of Table I, ω = 1" : null,
+          reason: N === 2 ? "for two electrons CCSD is the full configuration interaction in the basis, a variational bound" : null });
     }); }
-  // Table IV: 'R 2e- ... 8e-' at ħω = 3.32 meV, a.u.*; the QMC rows are quoted.
+  // Table IV: 'R 2e- ... 8e-' at ħω = 3.32 meV, a.u.*; the QMC rows are quoted. Its 6e- cells at R = 9 and 13
+  // print the Table III calculation (N = 6, 3.320 0 meV, R = 9 and 13) to fewer digits and are not filed twice
+  // (ruled 2026-12-01).
   { const a = find(/T h e R = 2n\+\|ml\| convergence/); let n = 0;
     block(a, a + 20).forEach((s, i) => {
       const m = s.match(/^\s*(\d+)\s{2,}(.*)$/); if (!m) return;
       const cells = m[2].trim().split(/\s{2,}/); if (cells.length !== 7) return;
       cells.forEach((v, c) => { const N = c + 2; n++;
+        if (N === 6 && ["9", "13"].includes(m[1])) return;
         add("wal", N, omega("3.32"), v, BS(m[1], N), N === 2 ? "variational" : "projected", `Table IV, R = ${m[1]}, column ${N}e-`, null,
           { Nu: SZ[N][0], Nd: SZ[N][1], privLine: a + i, file: REF.wal.journal, note: N === 2 ? null : `the caption calls the columns 'the 2-8 electron ground states'; the paper prints no spin, and the row is filed at S = ${(SZ[N][0] - SZ[N][1]) / 2}, the ground state of Pederiva et al.'s Erratum Table I, with which the table compares`,
             reason: N === 2 ? "for two electrons CCSD is the full configuration interaction in the basis, a variational bound" : null }); });
@@ -343,7 +357,7 @@ for (const { k, N, w, printed, method, bound, where, line, extra } of R) {
     ...(extra.reason ? { bound_type_reason: extra.reason } : {}),
     ...(extra.exact ? { precision_per_site: +(10 ** -dg).toPrecision(3), independent_exact: true } : {}),
     reference: src.ref,
-    evidence: [`${where}${at ? `; ${at}` : ""}`, extra.note, extra.scale && extra.scale !== 1 ? `printed ${printed} in units of ħω, times ω = ${w}` : null, m[3] == null && bound !== "exact" ? "no error bar printed" : null, VERSION[k]].filter(Boolean).join("; "),
+    evidence: [`${where}${at ? `; ${at}` : ""}`, extra.note, extra.scale && extra.scale !== 1 ? `printed ${printed} in units of ħω, times ${extra.conv ?? `ω = ${w}`}` : null, m[3] == null && bound !== "exact" ? "no error bar printed" : null, VERSION[k]].filter(Boolean).join("; "),
     convention_check: CONV[k], reported_as: printed, confidence: "high",
     verified_by: "single reading (2026-11-29), checked against an independent reader's list", variance_as_reported: null, defect: null, sampled: /DMC|PIMC/.test(method),
     create: { model: def.model, lattice: def.lattice, n_sites: def.n_sites, boundary: def.boundary, params: def.params },

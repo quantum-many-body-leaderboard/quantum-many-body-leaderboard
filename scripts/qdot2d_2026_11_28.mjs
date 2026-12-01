@@ -35,7 +35,7 @@ const REF = {
 };
 const JOURNAL = "journal version read 2026-11-28 (publisher PDF), the same digits";
 const VERSION = {
-  "2210.00365": `version read: arXiv text (sources/2210.00365.txt); ${JOURNAL}: Front. Phys. 11, 1061580 (2023), Table 1`,
+  "2210.00365": `version read: arXiv text (sources/2210.00365.txt); ${JOURNAL}: Front. Phys. 11, 1061580 (2023), Table 2`,
   "2410.01652": "version read: arXiv v1 text (sources/2410.01652.txt); journal version read 2026-11-29 (publisher PDF), the same digits: J. Chem. Phys. 162, 154305 (2025), Table I",
   "2411.02257": `version read: arXiv text (sources/2411.02257.txt); ${JOURNAL}: Phys. Rev. B 112, 165109 (2025), Tables I and II`,
 };
@@ -70,9 +70,11 @@ const R = [];
       n++;
       // At N = 2, ω = 1.0 the RBM+PJ 2.999587(5) and Slater-Jastrow 2.99936(1) cells lie below the exact 3
       // the same table prints (Ref. [23]); held until the exact row landed, they carry a below-exact defect
-      // (scripts/defects.mjs, ruled 2026-11-29).
+      // (scripts/defects.mjs, ruled 2026-11-29). The reference ansatz is Eq. (6), one variational width α
+      // (α = 1 is the RBM's initial state, Sec. IV); at N = 2 its five cells lie below the ansatz's own
+      // minimum and carry a below-ansatz-minimum defect (ruled 2026-12-01).
       const H = m[2] === "1.0" ? 12 : 6, rbm = /^RBM/.test(name);
-      R.push(["2210.00365", N, m[2], k, cells[c], rbm ? `${name}, H = ${H} hidden nodes` : name === "reference ansatz" ? "Slater determinant (reference ansatz, α = 1)" : "Slater-Jastrow (Padé-Jastrow)",
+      R.push(["2210.00365", N, m[2], k, cells[c], rbm ? `${name}, H = ${H} hidden nodes` : name === "reference ansatz" ? "Slater determinant (reference ansatz, variational Gaussian width α)" : "Slater-Jastrow (Padé-Jastrow)",
         `Table I, row N = ${N}, ω = ${m[2]}, column ${col}`, {}]);
     });
   }

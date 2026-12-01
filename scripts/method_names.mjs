@@ -1270,7 +1270,7 @@ for (const D of [0, 2, 4, 6, 8])
   NAMES[`NBFJ, D = ${D}`] = ["NBFJ", D === 0 ? "bare two-body Jastrow (backflow depth 0)" : `ResNet backflow of depth ${D}`, BF];
 // Pass sweep-rows-2026-11-28-qdot2d (track 5, two-dimensional quantum dots). arXiv:2210.00365 Table I:
 // a Gaussian-binary RBM times a Slater determinant, with a Padé-Jastrow factor (PJ), H hidden nodes;
-// the reference ansatz is the determinant alone at the non-interacting width α = 1.
+// the reference ansatz is the determinant alone with one variational Gaussian width α (Eq. 6).
 for (const H of [6, 12]) {
   NAMES[`RBM, H = ${H} hidden nodes`] = ["RBM", `Gaussian-binary RBM × Slater determinant, ${H} hidden nodes`];
   NAMES[`RBM+PJ, H = ${H} hidden nodes`] = ["RBM", `Gaussian-binary RBM × Padé-Jastrow × Slater determinant, ${H} hidden nodes`];
@@ -1278,7 +1278,7 @@ for (const H of [6, 12]) {
 Object.assign(NAMES, {
   "RBM+PJ, H = 6 hidden nodes, sorted inputs": ["RBM", "Gaussian-binary RBM × Padé-Jastrow × Slater determinant, 6 hidden nodes, sorted network inputs"],
   "Slater-Jastrow (Padé-Jastrow)": ["Slater-Jastrow", "Padé-Jastrow factor"],
-  "Slater determinant (reference ansatz, α = 1)": ["Slater determinant", "harmonic-oscillator orbitals at α = 1, no correlation factor"],
+  "Slater determinant (reference ansatz, variational Gaussian width α)": ["Slater determinant", "harmonic-oscillator orbitals with a variational width α, no correlation factor"],
   // arXiv:2410.01652 Table I: FermiNet with Gaussian envelopes (Eqs. 9-12).
   "FermiNet": ["FermiNet", "Gaussian envelopes", { family: "other NQS" }],
   // arXiv:2411.02257 Tables II and III.
@@ -1321,6 +1321,7 @@ export const PATTERNS = [
   [/^CCSD, bare Coulomb interaction, R = (\d+) oscillator shells$/, m => ["CCSD", `bare interaction, ${m[1]} oscillator shells`, { family: "FCIQMC / CC" }]],
   [/^Hartree-Fock, effective interaction, R = (\d+) oscillator shells$/, m => ["Hartree-Fock", `effective two-body interaction, ${m[1]} oscillator shells`]],
   [/^(CCSD|CCSD\(T\)|Λ-CCSD\(T\)), effective interaction, R = (\d+) oscillator shells$/, m => [m[1], `effective two-body interaction, ${m[2]} oscillator shells`, { family: "FCIQMC / CC" }]],
+  [/^CCSD \(Hartree-Fock basis\), K = (\d+) harmonic-oscillator shells \(full CI for two electrons\)$/, m => ["FCI", `CCSD = full CI for two electrons, Hartree-Fock basis, ${m[1]} oscillator shells`, { family: "other" }]],
   [/^Hartree-Fock, K = (\d+) harmonic-oscillator shells$/, m => ["Hartree-Fock", `${m[1]} oscillator shells`]],
   [/^(MP2|IM-SRG\(2\)|CCSD) \(Hartree-Fock basis\), K = (\d+) harmonic-oscillator shells$/, m => [m[1], `Hartree-Fock basis, ${m[2]} oscillator shells`, { family: "FCIQMC / CC" }]],
   [/^(MP2|IM-SRG\(2\)|CCSD) \(Hartree-Fock basis\), extrapolated K → ∞ \(5-point power-law fit, K = (\d+) to (\d+)\)$/, m => [m[1], `Hartree-Fock basis; extrapolated: 1/M → 0 (power-law fit in the shell number K = ${m[2]} to ${m[3]})`, { family: "FCIQMC / CC" }]],

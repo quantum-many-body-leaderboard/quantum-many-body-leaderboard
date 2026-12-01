@@ -33,8 +33,7 @@
 // 13.3); the BF-PBE RMC values of Table 1 of arXiv:2504.07062, which its acknowledgments say C. Pierleoni
 // provided, a private communication; the three displaced geometries of arXiv:2601.02508, whose Table S3 does
 // not say which corner site each displaced proton sits on; arXiv:2512.17703, whose Table 1 treats the protons
-// as quantum particles; the σ² column of arXiv:cond-mat/0304165 Table III ('σ is the variance per electron',
-// with no unit, while Sec. I says the energies are in Rydbergs per electron).
+// as quantum particles.
 //
 // Numbers are read from the committed texts (sources/cond-mat-0304165.txt, pypdf layout text;
 // sources/2504.07062.html, tags stripped; sources/2601.02508.txt) as printed; the script stops unless it finds
@@ -75,7 +74,7 @@ const PR = { "cond-mat/0304165": true, "2504.07062": true, "2601.02508": false }
 const READ = {
   "cond-mat/0304165": "arXiv text (sources/cond-mat-0304165.txt); journal version read 2026-11-29 (publisher PDF, page images), the same digits: Phys. Rev. E 68, 046707 (2003), Table III",
   "2504.07062": "arXiv v3 HTML (sources/2504.07062.html); journal version read 2026-11-29 (publisher PDF, page images), the same digits: Phys. Rev. Research 8, L022007 (2026)",
-  "2601.02508": "arXiv text (sources/2601.02508.txt), no journal version found",
+  "2601.02508": "arXiv v2 text (sources/2601.02508.txt; v1 has no hydrogen benchmark), no journal version found",
 };
 const TEXT_READ = { "cond-mat/0304165": "pypdf layout text", "2504.07062": "arXiv HTML, tags stripped", "2601.02508": "pypdf layout text" };
 const CONV = {
@@ -99,15 +98,18 @@ function row(src, structure, N, rs, printed, method, detail, bound, where, evide
     instance_id: id, eps: num(printed), tol: +(0.5 * 10 ** -digits).toPrecision(3), sigma_per_site: sigmaFromParen(printed),
     var_per_site: extra.var ? num(extra.var) : null, arxiv: src, peer_reviewed: PR[src], origin: "own", bound_type: bound,
     method, method_detail: detail, reference: REF[src],
-    evidence: `${where} (${evidence}); version read: ${READ[src]}`,
+    evidence: `${where} (${evidence})${extra.note ? `; ${extra.note}` : ""}; version read: ${READ[src]}`,
     convention_check: CONV[src],
-    reported_as: `${printed}${extra.var ? `, σ²/N = ${extra.var}` : ""} (hartree per atom)`,
+    reported_as: `${printed}${extra.var ? `, ${extra.varLabel ?? "σ²/N"} = ${extra.var}` : ""} (hartree per atom)`,
     confidence: "high", verified_by: "reader 2026-11-29 and a journal-version reading from the page images 2026-11-29",
     variance_as_reported: extra.var ?? null, defect: null, sampled: true, text_read: TEXT_READ[src], create: header,
   });
 }
 
 // arXiv:cond-mat/0304165 Table III (sources/cond-mat-0304165.txt lines 674-694): N, trial function, E_v, σ², E_DMC.
+// The σ² column is stored as Var(H)/N in hartree² per atom: the caption calls σ 'the variance per electron'
+// with no unit, and Linteau et al. (arXiv:2504.07062, Table 1) reprint these numbers as σ²/N beside their own
+// hartree values (ruled 2026-12-01).
 const TRIAL = {
   "SJ-PW": ["Slater-Jastrow", "plane-wave orbitals, optimized Jastrow factor (SJ-PW)"],
   "LDA": ["Slater-Jastrow", "LDA orbitals, optimized 1-body factor and Jastrow factor (LDA)"],
@@ -118,20 +120,25 @@ const TRIAL = {
   "BF-A ee+ep+b": ["Slater-Jastrow-backflow", "analytical ee and ep backflow, e-p Jastrow and backflow with the bound state (BF-A ee+ep+b)"],
 };
 const T3 = [
-  [16, 674, "SJ-PW", "-0.4754(2)", "-0.4857(1)"], [16, 675, "LDA", "-0.4870(10)", "-0.4890(5)"], [16, 676, "BF3-O ep", "-0.4857(1)", "-0.4900(1)"],
-  [16, 677, "BF3-A ep", "-0.4798(1)", null], [16, 678, "BF-A ee+ep", "-0.4850(1)", "-0.4905(1)"], [16, 679, "BF3-A ee+ep", "-0.4850(1)", null],
-  [16, 680, "BF-A ee+ep+b", "-0.4878(1)", null],
-  [54, 681, "SJ-PW", "-0.5241(3)", "-0.5329(1)"], [54, 682, "LDA", "-0.5365(5)", "-0.5390(5)"], [54, 683, "BF3-O ep", "-0.5331(6)", "-0.5381(1)"],
-  [54, 684, "BF3-A ep", "-0.5261(1)", null], [54, 685, "BF-A ee+ep", "-0.5323(1)", "-0.5382(1)"], [54, 686, "BF3-A ee+ep", "-0.5325(1)", null],
-  [54, 687, "BF-A ee+ep+b", "-0.5353(2)", null],
-  [128, 688, "SJ-PW", "-0.4818(2)", "-0.4900(2)"], [128, 689, "LDA", "-0.4962(2)", "-0.4978(2)"], [128, 690, "BF3-O ep", "-0.4934(2)", "-0.4958(3)"],
-  [128, 691, "BF3-A ep", "-0.4846(3)", null], [128, 692, "BF-A ee+ep", "-0.4928(2)", "-0.4978(4)"], [128, 693, "BF3-A ee+ep", "-0.4926(2)", null],
-  [128, 694, "BF-A ee+ep+b", "-0.4947(2)", null],
+  [16, 674, "SJ-PW", "-0.4754(2)", "-0.4857(1)", "0.0773(25)"], [16, 675, "LDA", "-0.4870(10)", "-0.4890(5)", null], [16, 676, "BF3-O ep", "-0.4857(1)", "-0.4900(1)", "0.0317(5)"],
+  [16, 677, "BF3-A ep", "-0.4798(1)", null, "0.0513(2)"], [16, 678, "BF-A ee+ep", "-0.4850(1)", "-0.4905(1)", "0.0232(1)"], [16, 679, "BF3-A ee+ep", "-0.4850(1)", null, "0.0227(1)"],
+  [16, 680, "BF-A ee+ep+b", "-0.4878(1)", null, "0.0181(4)"],
+  [54, 681, "SJ-PW", "-0.5241(3)", "-0.5329(1)", "0.0642(9)"], [54, 682, "LDA", "-0.5365(5)", "-0.5390(5)", null], [54, 683, "BF3-O ep", "-0.5331(6)", "-0.5381(1)", "0.033(1)"],
+  [54, 684, "BF3-A ep", "-0.5261(1)", null, "0.0516(3)"], [54, 685, "BF-A ee+ep", "-0.5323(1)", "-0.5382(1)", "0.0222(2)"], [54, 686, "BF3-A ee+ep", "-0.5325(1)", null, "0.0214(1)"],
+  [54, 687, "BF-A ee+ep+b", "-0.5353(2)", null, "0.0178(2)"],
+  [128, 688, "SJ-PW", "-0.4818(2)", "-0.4900(2)", "0.0656(23)"], [128, 689, "LDA", "-0.4962(2)", "-0.4978(2)", null], [128, 690, "BF3-O ep", "-0.4934(2)", "-0.4958(3)", "0.035(2)"],
+  [128, 691, "BF3-A ep", "-0.4846(3)", null, "0.059(1)"], [128, 692, "BF-A ee+ep", "-0.4928(2)", "-0.4978(4)", "0.030(1)"], [128, 693, "BF3-A ee+ep", "-0.4926(2)", null, "0.029(1)"],
+  [128, 694, "BF-A ee+ep+b", "-0.4947(2)", null, "0.023(1)"],
 ];
-for (const [N, line, wf, ev, edmc] of T3) {
+// Linteau et al.'s Table 1 prints the N = 16 BF-A ee+ep row's σ² 0.0232(1) in its σ²/N column.
+inTable("BF-PW (DMC) -0.4905(1)", "0.0232(1)");
+const SIGMA2 = "the σ² column, stored as Var(H)/N in hartree² per atom: the caption says 'σ is the variance per electron' with no unit, and Linteau et al., Phys. Rev. Research 8, L022007 (2026), Table 1, reprint these numbers as σ²/N in hartree units (ruled 2026-12-01)";
+for (const [N, line, wf, ev, edmc, s2] of T3) {
   const at = onLine(holz, line, `${wf}`), [ansatz, d] = TRIAL[wf], m = ansatz === "Slater-Jastrow" ? "VMC" : "VMC (backflow)";
   onLine(holz, line, ev);
-  row("cond-mat/0304165", "bcc", N, 1.31, ev.replace("-", "−"), m, d, "variational", `Table III, N = ${N}, ${wf}, column E_v`, `sources/cond-mat-0304165.txt line ${at}`);
+  if (s2) onLine(holz, line, s2);
+  row("cond-mat/0304165", "bcc", N, 1.31, ev.replace("-", "−"), m, d, "variational", `Table III, N = ${N}, ${wf}, column E_v`, `sources/cond-mat-0304165.txt line ${at}`,
+    s2 ? { var: s2, varLabel: "σ²", note: SIGMA2 } : {});
   if (edmc) {
     onLine(holz, line, edmc);
     row("cond-mat/0304165", "bcc", N, 1.31, edmc.replace("-", "−"), "FN-DMC (trial state)", `trial state: ${ansatz}, ${d}`, "projected", `Table III, N = ${N}, ${wf}, column E_DMC`, `sources/cond-mat-0304165.txt line ${at}`);
@@ -139,7 +146,9 @@ for (const [N, line, wf, ev, edmc] of T3) {
 }
 
 // arXiv:2504.07062 Table 1 (bcc, rs = 1.31, PBC) and Table 3 (PBC rows, rs = 1 and 1.4): its own NQS (VMC).
+// The parameter count is printed for Table 1 only (ruled 2026-12-01).
 const NQS = ["NQS (message-passing backflow)", "neural-network backflow with a message-passing network (MPNN), 2889 parameters, Γ point"];
+const NQS3 = [NQS[0], "neural-network backflow with a message-passing network (MPNN), Γ point"];
 for (const [N, anchor, e, v] of [[16, "BF-PW (DMC) -0.4905(1) 0.0232(1)", "-0.49154(1)", "0.0062(1)"],
   [54, "SJ-LDA (DMC) -0.5390(5) - BF-PBE (RMC) -0.54009(2) 0.00565(1)", "-0.54009(2)", "0.0046"],
   [128, "SJ-LDA (DMC) -0.4978(2) - BF-PBE (RMC) -0.49922(2) 0.00666(2)", "-0.49962(2)", "0.00721(2)"]]) {
@@ -154,8 +163,8 @@ for (const [N, lat, structure, e1, v1, e14, v14] of [
   [8, "DIAM", "diamond", "-0.10057(7)", "0.00821(3)", null, null],
   [8, "SC", "sc", "-0.25179(3)", "0.01051(8)", null, null]]) {
   inTable(`${N} ${lat} PBC NQS (VMC)`, `${e1} ${v1}${e14 ? ` ${e14} ${v14}` : " - -"}`);
-  row("2504.07062", structure, N, 1, e1.replace("-", "−"), ...NQS, "variational", `Table 3, N = ${N}, ${lat}, PBC, NQS (VMC), rs = 1`, "the printed E/N and σ²/N cells", { var: v1 });
-  if (e14) row("2504.07062", structure, N, 1.4, e14.replace("-", "−"), ...NQS, "variational", `Table 3, N = ${N}, ${lat}, PBC, NQS (VMC), rs = 1.4`, "the printed E/N and σ²/N cells", { var: v14 });
+  row("2504.07062", structure, N, 1, e1.replace("-", "−"), ...NQS3, "variational", `Table 3, N = ${N}, ${lat}, PBC, NQS (VMC), rs = 1`, "the printed E/N and σ²/N cells", { var: v1 });
+  if (e14) row("2504.07062", structure, N, 1.4, e14.replace("-", "−"), ...NQS3, "variational", `Table 3, N = ${N}, ${lat}, PBC, NQS (VMC), rs = 1.4`, "the printed E/N and σ²/N cells", { var: v14 });
 }
 
 // arXiv:2601.02508 Table S1, equilibrium bcc (sources/2601.02508.txt line 397).
@@ -163,7 +172,8 @@ for (const [N, lat, structure, e1, v1, e14, v14] of [
   const at = onLine(fu, 397, "Equilibrium");
   onLine(fu, 397, "-0.49062(1)");
   row("2601.02508", "bcc", 16, 1.31, "−0.49062(1)", "Fermi Sets", "Fermi Sets VMC, K = 8 Slater determinants, 238,024 parameters, one model trained on four geometries", "variational",
-    "Table S1, Equilibrium BCC", `sources/2601.02508.txt line ${at}; also Table S2 and the main text`);
+    "Table S1, Equilibrium BCC", `sources/2601.02508.txt line ${at}; also Table S2 and the main text`,
+    { note: "the error bar is the table's (1); the text after Table S1 says 'statistical errors of ±0.1 mHa/atom' (ruled 2026-12-01: the table's value is stored)" });
 }
 
 fs.writeFileSync(OUT, JSON.stringify(rows, null, 1) + "\n");
@@ -182,7 +192,5 @@ hold("2601.02508", fu.join("\n"), ["−0.48958(1)", "−0.48979(1)", "−0.49012
   "Table S3 prints each proton's displacement from its bcc site and puts atoms 0-7 on corner sites and 8-15 on body-centred sites, but not which site each atom is on: the geometry is not given (RULES.md 13.3).");
 hold("2512.17703", hb, ["-0.529674(5)", "-0.52854(9)", "-0.52610(7)"], "Table 1, N = 54 bcc, rs = 1.31",
   "The protons are quantum particles ('treated in full quantum manner', Eq. 1 with the proton kinetic energy): not a fixed-nuclei energy (RULES.md 13.1).");
-hold("cond-mat/0304165", holz.join("\n"), ["0.0773(25)", "0.0232 (1)"], "Table III, column σ²",
-  "Not stored as a variance: the caption says 'σ is the variance per electron' with no unit, and Sec. I gives QMC energies in Rydbergs per electron.");
 fs.writeFileSync(HELD, JSON.stringify(held, null, 1) + "\n");
 console.log(`${rows.length} rows on ${new Set(rows.map(r => r.instance_id)).size} instances -> ${OUT}`);

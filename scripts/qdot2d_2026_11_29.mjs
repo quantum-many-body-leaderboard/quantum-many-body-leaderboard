@@ -36,7 +36,7 @@ const REF = {
   "2601.06939": { pr: false, ref: "Dai & Soljačić, Essentially No Energy Barrier Between Independent Fermionic Neural Quantum State Minima, arXiv:2601.06939" },
 };
 const VERSION = {
-  "2210.00365": "version read: arXiv text (sources/2210.00365.txt); journal version read 2026-11-28 (publisher PDF), the same digits: Front. Phys. 11, 1061580 (2023), Table 1",
+  "2210.00365": "version read: arXiv text (sources/2210.00365.txt); journal version read 2026-11-28 (publisher PDF), the same digits: Front. Phys. 11, 1061580 (2023), Table 2",
   "2603.02346": "version read: arXiv v2 text (sources/2603.02346.txt); no journal version (arXiv listing, 2026-11-29)",
   "2601.06939": "version read: arXiv v1 text (sources/2601.06939.txt); no journal version (arXiv listing, 2026-11-29)",
 };
@@ -64,7 +64,7 @@ const R = [];
   R.push(["2210.00365", 1, 1, 1 / 6, 1, null, k, cells[0], "RBM, H = 6 hidden nodes", where("RBM"), {}]);
   // Held: RBM+PJ cells[1] = 0.666665(1) lies below the semi-analytical 2/3 of the same row.
   R.push(["2210.00365", 1, 1, 1 / 6, 1, null, k, cells[2], "Slater-Jastrow (Padé-Jastrow)", where("Slater-Jastrow"), {}]);
-  R.push(["2210.00365", 1, 1, 1 / 6, 1, null, k, cells[3], "Slater determinant (reference ansatz, α = 1)", where("Ref."), {}]);
+  R.push(["2210.00365", 1, 1, 1 / 6, 1, null, k, cells[3], "Slater determinant (reference ansatz, variational Gaussian width α)", where("Ref."), {}]);
 }
 
 // arXiv:2603.02346. Table I (lines 185-188): 'λ N Fermi Sets (Single Task) Fermi Sets (LEM) DMC [28]

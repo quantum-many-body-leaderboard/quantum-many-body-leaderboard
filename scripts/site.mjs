@@ -343,6 +343,8 @@ const FLAGS = {
   "exact-above-variational-bound": ["above a variational bound", "This exact (stochastic) energy sits above a variational upper bound by more than its error bar explains, so the bar is understated and the row is not shown as the exact energy."],
   "cluster-not-printed": ["cluster not printed", "The source does not print the cluster this energy belongs to, and other sources on this instance may use another one, so the row is not ranked."],
   "convention-not-printed": ["convention not printed", "The source does not print a convention this energy depends on, and other sources on this instance may differ in it, so the row is not ranked."],
+  "source-tabulation-error": ["table cell disputed", "A later paper says this cell of the source's table comes from a different calculation, so the row is not ranked until the authors confirm it."],
+  "below-ansatz-minimum": ["below its ansatz's minimum", "The energy lies below the lowest energy its own stated ansatz can reach, which no variational result can."],
 };
 const flagLabel = r => FLAGS[r.defect.flag]?.[0] ?? r.defect.flag;
 

@@ -413,7 +413,7 @@ export const DEFECTS = [
       "energy": 1.659637
     },
     "flag": "below-exact",
-    "finding": "1.659637(6) (RBM+PJ, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 1.35e-4 (22 sigma) below the exact two-electron energy 1.659772 (Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I, CCSD with the effective interaction, exact by construction); the same row of the source prints DMC 1.65977(1). A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+    "finding": "1.659637(6) (RBM+PJ, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies 1.35e-4 (22 sigma) below the exact two-electron energy 1.659772 (Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I, CCSD with the effective interaction, exact by construction); the same row of the source prints DMC 1.65977(1). A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
   },
   {
     "match": {
@@ -422,7 +422,7 @@ export const DEFECTS = [
       "energy": 1.65974
     },
     "flag": "below-exact",
-    "finding": "1.65974(1) (Slater-Jastrow, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 3.2e-5 (3.2 sigma) below the exact two-electron energy 1.659772 (Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I); the same row of the source prints DMC 1.65977(1). A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+    "finding": "1.65974(1) (Slater-Jastrow, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies 3.2e-5 (3.2 sigma) below the exact two-electron energy 1.659772 (Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I); the same row of the source prints DMC 1.65977(1). A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
   },
   {
     "match": {
@@ -431,7 +431,7 @@ export const DEFECTS = [
       "energy": 2.999587
     },
     "flag": "below-exact",
-    "finding": "2.999587(5) (RBM+PJ, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 4.1e-4 (83 sigma) below the exact two-electron energy 3, which the same row of the source prints as its semi-analytical reference (Taut, J. Phys. A 27, 1045 (1994)) and Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I print as 3.000 000. A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+    "finding": "2.999587(5) (RBM+PJ, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies 4.1e-4 (83 sigma) below the exact two-electron energy 3, which the same row of the source prints as its semi-analytical reference (Taut, J. Phys. A 27, 1045 (1994)) and Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I print as 3.000 000. A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
   },
   {
     "match": {
@@ -440,7 +440,7 @@ export const DEFECTS = [
       "energy": 2.99936
     },
     "flag": "below-exact",
-    "finding": "2.99936(1) (Slater-Jastrow, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 6.4e-4 (64 sigma) below the exact two-electron energy 3, which the same row of the source prints as its semi-analytical reference (Taut, J. Phys. A 27, 1045 (1994)) and Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I print as 3.000 000. A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+    "finding": "2.99936(1) (Slater-Jastrow, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies 6.4e-4 (64 sigma) below the exact two-electron energy 3, which the same row of the source prints as its semi-analytical reference (Taut, J. Phys. A 27, 1045 (1994)) and Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I print as 3.000 000. A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
   },
   {
     "match": {
@@ -622,6 +622,236 @@ export const DEFECTS = [
     "flag": "convention-not-printed",
     "finding": "arXiv:2607.08616 prints its Hamiltonian (1) without a background term and says only 'Ewald summation' (line 154); it defers the DMC details to its Ref. [27], and no passage states that the Madelung term is in the energies (read 2026-12-01). Only QMBL's own Hartree-Fock comparison supported it, which is no evidence for a convention (RULES.md 5). The instance carries rows of another source, so the row is not ranked.",
     "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 10 oscillator shells (full CI for two electrons)",
+      "energy": 3.000895
+    },
+    "flag": "source-tabulation-error",
+    "finding": "3.000 895 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table I, ω = 1.0, R = 10) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). Yuan et al., J. Chem. Phys. 147, 164109 (2017), Table II, print the two-electron full CI 3.0069 at K = 10 shells, where this table prints 3.000 895 at R = 10. Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 12 oscillator shells (full CI for two electrons)",
+      "energy": 3.000654
+    },
+    "flag": "source-tabulation-error",
+    "finding": "3.000 654 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table I, ω = 1.0, R = 12) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). Yuan et al., J. Chem. Phys. 147, 164109 (2017), Table II, print the two-electron full CI 3.0069 at K = 10 shells, where this table prints 3.000 895 at R = 10. Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 14 oscillator shells (full CI for two electrons)",
+      "energy": 3.000505
+    },
+    "flag": "source-tabulation-error",
+    "finding": "3.000 505 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table I, ω = 1.0, R = 14) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). Yuan et al., J. Chem. Phys. 147, 164109 (2017), Table II, print the two-electron full CI 3.0069 at K = 10 shells, where this table prints 3.000 895 at R = 10. Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 16 oscillator shells (full CI for two electrons)",
+      "energy": 3.000406
+    },
+    "flag": "source-tabulation-error",
+    "finding": "3.000 406 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table I, ω = 1.0, R = 16) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). Yuan et al., J. Chem. Phys. 147, 164109 (2017), Table II, print the two-electron full CI 3.0069 at K = 10 shells, where this table prints 3.000 895 at R = 10. Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 18 oscillator shells (full CI for two electrons)",
+      "energy": 3.000335
+    },
+    "flag": "source-tabulation-error",
+    "finding": "3.000 335 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table I, ω = 1.0, R = 18) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). Yuan et al., J. Chem. Phys. 147, 164109 (2017), Table II, print the two-electron full CI 3.0069 at K = 10 shells, where this table prints 3.000 895 at R = 10. Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 20 oscillator shells (full CI for two electrons)",
+      "energy": 3.000282
+    },
+    "flag": "source-tabulation-error",
+    "finding": "3.000 282 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table I, ω = 1.0, R = 20) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). Yuan et al., J. Chem. Phys. 147, 164109 (2017), Table II, print the two-electron full CI 3.0069 at K = 10 shells, where this table prints 3.000 895 at R = 10. Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_6_O_3_3_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 10 oscillator shells",
+      "energy": 20.216128
+    },
+    "flag": "source-tabulation-error",
+    "finding": "20.216 128 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 6, R = 10) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 20.204345 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 20.203 97); the journal's 20.216 128 does not. Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_12_O_6_6_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 10 oscillator shells",
+      "energy": 65.887965
+    },
+    "flag": "source-tabulation-error",
+    "finding": "65.887 965 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 12, R = 10) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 65.806539 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 65.803 25); the journal's 65.887 965 does not. Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_6_O_3_3_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 12 oscillator shells",
+      "energy": 20.206257
+    },
+    "flag": "source-tabulation-error",
+    "finding": "20.206 257 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 6, R = 12) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 20.204345 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 20.203 97); the journal's 20.206 257 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_12_O_6_6_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 12 oscillator shells",
+      "energy": 65.848353
+    },
+    "flag": "source-tabulation-error",
+    "finding": "65.848 353 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 12, R = 12) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 65.806539 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 65.803 25); the journal's 65.848 353 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_6_O_3_3_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 14 oscillator shells",
+      "energy": 20.199986
+    },
+    "flag": "source-tabulation-error",
+    "finding": "20.199 986 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 6, R = 14) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 20.204345 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 20.203 97); the journal's 20.199 986 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_12_O_6_6_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 14 oscillator shells",
+      "energy": 65.825018
+    },
+    "flag": "source-tabulation-error",
+    "finding": "65.825 018 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 12, R = 14) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 65.806539 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 65.803 25); the journal's 65.825 018 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_6_O_3_3_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 16 oscillator shells",
+      "energy": 20.195658
+    },
+    "flag": "source-tabulation-error",
+    "finding": "20.195 658 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 6, R = 16) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 20.204345 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 20.203 97); the journal's 20.195 658 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_12_O_6_6_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 16 oscillator shells",
+      "energy": 65.80971
+    },
+    "flag": "source-tabulation-error",
+    "finding": "65.809 710 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 12, R = 16) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 65.806539 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 65.803 25); the journal's 65.809 710 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_6_O_3_3_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 18 oscillator shells",
+      "energy": 20.192497
+    },
+    "flag": "source-tabulation-error",
+    "finding": "20.192 497 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 6, R = 18) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 20.204345 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 20.203 97); the journal's 20.192 497 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_12_O_6_6_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 18 oscillator shells",
+      "energy": 65.798902
+    },
+    "flag": "source-tabulation-error",
+    "finding": "65.798 902 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 12, R = 18) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 65.806539 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 65.803 25); the journal's 65.798 902 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_6_O_3_3_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 20 oscillator shells",
+      "energy": 20.1899
+    },
+    "flag": "source-tabulation-error",
+    "finding": "20.189 900 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 6, R = 20) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 20.204345 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 20.203 97); the journal's 20.189 900 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_12_O_6_6_w1",
+      "method": "CCSD, bare Coulomb interaction, R = 20 oscillator shells",
+      "energy": 65.78946
+    },
+    "flag": "source-tabulation-error",
+    "finding": "65.789 460 (Lohne, Hagen, Hjorth-Jensen, Kvaal & Pederiva, Phys. Rev. B 84, 115302 (2011), Table II, column N = 12, R = 20) is stored as printed. Waltersson, Wesslén & Lindroth, Phys. Rev. B 87, 035112 (2013), Sec. III B, say of this table: 'there might be a mistake in the tabulation in Ref. 38, and that the energies for R = 9 and above are misplaced from a different calculation. For R < 9, there is perfect agreement', and 'Also the results for six and twelve electrons seem to be incorrect for the truncations of R ≥ 9'. Their R counts shells from 0 (R = 2n + |m_l|), so their R ≥ 9 is R ≥ 10 here, at ħω = 11.857 meV (ω = 1). The arXiv version (arXiv:1009.4833v1, Table II) prints 65.806539 at R = 10, which agrees with Waltersson et al.'s own CCSD at the same truncation (Table III, 65.803 25); the journal's 65.789 460 does not (the arXiv grid stops at R = 10). Withheld from best values until the authors confirm the cell or a recomputation in the oscillator basis exists. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP1 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w0.1",
+      "method": "Slater determinant (reference ansatz, variational Gaussian width α)",
+      "energy": 0.5279
+    },
+    "flag": "below-ansatz-minimum",
+    "finding": "0.5279(1) (reference ansatz, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies below the lowest energy its own ansatz can reach. For N = 2 the determinant of Eq. (6) is a constant, so the reference state is a product of two Gaussians with one variational width α, whose energy is ω(α + 1/α) + sqrt(πωα/2) (kinetic and trap energy plus the Coulomb term), minimised at α = 0.5158: 0.53010. The printed value lies 0.0022 (22 sigma) below it. A variational energy cannot lie below the minimum of its own ansatz; the cause is not established. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP2 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w0.28",
+      "method": "Slater determinant (reference ansatz, variational Gaussian width α)",
+      "energy": 1.1388
+    },
+    "flag": "below-ansatz-minimum",
+    "finding": "1.1388(1) (reference ansatz, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies below the lowest energy its own ansatz can reach. For N = 2 the determinant of Eq. (6) is a constant, so the reference state is a product of two Gaussians with one variational width α, whose energy is ω(α + 1/α) + sqrt(πωα/2) (kinetic and trap energy plus the Coulomb term), minimised at α = 0.6341: 1.14722. The printed value lies 0.0084 (84 sigma) below it. A variational energy cannot lie below the minimum of its own ansatz; the cause is not established. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP2 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w0.5",
+      "method": "Slater determinant (reference ansatz, variational Gaussian width α)",
+      "energy": 1.7983
+    },
+    "flag": "below-ansatz-minimum",
+    "finding": "1.7983(3) (reference ansatz, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies below the lowest energy its own ansatz can reach. For N = 2 the determinant of Eq. (6) is a constant, so the reference state is a product of two Gaussians with one variational width α, whose energy is ω(α + 1/α) + sqrt(πωα/2) (kinetic and trap energy plus the Coulomb term), minimised at α = 0.6964: 1.80574. The printed value lies 0.0074 (25 sigma) below it. A variational energy cannot lie below the minimum of its own ansatz; the cause is not established. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP2 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w1",
+      "method": "Slater determinant (reference ansatz, variational Gaussian width α)",
+      "energy": 3.1484
+    },
+    "flag": "below-ansatz-minimum",
+    "finding": "3.1484(3) (reference ansatz, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies below the lowest energy its own ansatz can reach. For N = 2 the determinant of Eq. (6) is a constant, so the reference state is a product of two Gaussians with one variational width α, whose energy is ω(α + 1/α) + sqrt(πωα/2) (kinetic and trap energy plus the Coulomb term), minimised at α = 0.7631: 3.16838. The printed value lies 0.0200 (67 sigma) below it. A variational energy cannot lie below the minimum of its own ansatz; the cause is not established. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP2 (ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "QDot2D/harmonic_2_O_1_1_w0.166667",
+      "method": "Slater determinant (reference ansatz, variational Gaussian width α)",
+      "energy": 0.7693
+    },
+    "flag": "below-ansatz-minimum",
+    "finding": "0.7693(1) (reference ansatz, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 2, the same digits)) lies below the lowest energy its own ansatz can reach. For N = 2 the determinant of Eq. (6) is a constant, so the reference state is a product of two Gaussians with one variational width α, whose energy is ω(α + 1/α) + sqrt(πωα/2) (kinetic and trap energy plus the Coulomb term), minimised at α = 0.575: 0.77368. The printed value lies 0.0044 (44 sigma) below it. A variational energy cannot lie below the minimum of its own ansatz; the cause is not established. Ruled 2026-12-01.",
+    "source_entry": "qmbl-verify-2026-12-01 RP2 (ruled 2026-12-01)"
   },
 ];
 
