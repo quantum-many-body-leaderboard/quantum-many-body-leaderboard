@@ -1202,4 +1202,283 @@ export const REMOVALS = [
     "ruled": "2026-11-29 (qmbl-verify 2026-11-28 of the 2026-11-26 citation-screen rows)",
     "reason": "A point on a running training curve, not a final estimate: 'reaches -195.6 after 24 hours, and keeps decreasing' (arXiv:2607.02292v1, App. D.6); no evaluation sample count, error bar or variance is given."
   },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "Gutzwiller-projected U(1) Dirac SL [0,pi], VMC",
+      "energy": -740.67264
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row 'U(1) Dirac SL (NN)' -740.67264 (sigma 0.03456) on Heisenberg/kagome-12x12_432_P (source sweep-allresults-2026-11-12, Ran, Hermele, Lee & Wen, PRL 98, 117205 (2007), cond-mat/0611414, Table I SL-[0, pi], 12x12x3 column). New J. Phys. 14, 115031 (2012) Sec. 3 (publisher PDF line 463-465; arXiv:1203.3421v2 txt line 503-505) prints 'On a 432-site cluster its energy per site is E/J1"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-2r3x2r3-4x4_576_P",
+      "method": "Gutzwiller-projected U(1) Dirac SL [0,pi], VMC",
+      "energy": -987.63264
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row 'U(1) Dirac state [0, π] (n.n.)' -987.63264 (sigma 0.02304) on Heisenberg/kagome-2r3x2r3-4x4_576_P (source sweep-allresults-2026-11-12, Iqbal, Becca & Poilblanc, PRB 83, 100404(R) (2011), arXiv:1011.3954, page 2 'Its energy per site is E/J1 = −0.42866(1)'). New J. Phys. 14, 115031 (2012) Sec. 3 (publisher PDF line 465-466; arXiv:1203.3421v2 txt line 505-506) prints 'For the 576-"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=10, GO",
+      "energy": -251.4404
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Same number from the same paper is already on the instance: Heisenberg/square_100_O row 15: 'VMC' -251.4404 (sigma 0.0008), reference 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)', source sweep-tables-2026-09-14 (read via arXiv:2605.13807 Table 2, second-read against arXiv:1611.09467v3). The new row (-0.628601(2) per sit"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "PEPS D=10, GO",
+      "energy": -658.832384
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Same number from the same paper is already on the instance: Heisenberg/square_256_O row 2: 'VMC' -658.832384 (sigma 0.003072), reference 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)', source sweep-tables-2026-09-14. The new row (-0.643391(3) per site, Table II, row D = 10, column L = 16) repeats it; the loader's duplicat"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_1",
+      "method": "FN-DMC, plane-wave nodes, N=58",
+      "energy": -11.6754
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_1",
+      "method": "FN-DMC, backflow nodes, N=58",
+      "energy": -11.81576
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_10",
+      "method": "FN-DMC, plane-wave nodes, N=58",
+      "energy": -4.9456948
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_10",
+      "method": "FN-DMC, backflow nodes, N=58",
+      "energy": -4.954766
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_20",
+      "method": "FN-DMC, plane-wave nodes, N=58",
+      "energy": -2.681978
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_20",
+      "method": "FN-DMC, backflow nodes, N=58",
+      "energy": -2.684414
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_30",
+      "method": "FN-DMC, plane-wave nodes, N=58",
+      "energy": -1.851534
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_30",
+      "method": "FN-DMC, backflow nodes, N=58",
+      "energy": -1.852578
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_5",
+      "method": "FN-DMC, plane-wave nodes, N=58",
+      "energy": -8.649772
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_58_P_29_29_5",
+      "method": "FN-DMC, backflow nodes, N=58",
+      "energy": -8.672044
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Another Hamiltonian than the instance's: The finite-N energy is for a different Hamiltonian than the instance's Ewald one (RULES.md 12.2). arXiv v4 and the PRL text: 'Long-ranged interactions are dealt with by a model potential (Eq. (68) of Ref. [16]) which has been shown to give smaller finite-size corrections than Ewald sums for the electron gas.' Ref. [16] = Fraser et al., Phys. Rev. B 53, 1814 (1996); its Eq. (68) (journal PDF read) "
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "U(1) Dirac spin liquid, Gutzwiller-projected, 0 Lanczos steps (VMC)",
+      "energy": -82.435392
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"U(1) Dirac spin liquid, 0-LS (VMC)\" -82.435392 (sigma 7.68e-05) on Heisenberg/kagome-4x4_48_P (data row 6), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 48, column 0-LS (S = 0)) prints -0.4293510(4) per site; arXiv:1209.1858 Table I prints the same S = 0 cell to "
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "U(1) Dirac spin liquid with p=1 Lanczos step (VMC)",
+      "energy": -83.5691904
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"U(1) Dirac spin liquid, 1-LS (VMC)\" -83.5691904 (sigma 5.76e-05) on Heisenberg/kagome-4x4_48_P (data row 7), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 48, column 1-LS (S = 0)) prints -0.4352562(3) per site; arXiv:1209.1858 Table I prints the same S = 0 cell to"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "U(1) Dirac spin liquid with p=2 Lanczos steps (VMC)",
+      "energy": -83.848704
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"U(1) Dirac spin liquid, 2-LS (VMC)\" -83.848704 (sigma 0.000192) on Heisenberg/kagome-4x4_48_P (data row 8), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 48, column 2-LS (S = 0)) prints -0.436712(1) per site; arXiv:1209.1858 Table I prints the same S = 0 cell to e"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "U(1) Dirac spin liquid, zero-variance extrapolation of p=0,1,2 Lanczos energies (quadratic fit)",
+      "energy": -84.06624
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"Zero-variance extrapolation of VMC (0,1,2 Lanczos steps)\" -84.06624 (sigma 0.000768) on Heisenberg/kagome-4x4_48_P (data row 12), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 48, column Ground state (bold, zero-variance)) prints -0.437845(4) per site; arXiv:1209."
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "U(1) Dirac spin liquid with p=1 Lanczos step (VMC)",
+      "energy": -187.5325824
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"U(1) Dirac spin liquid, 1-LS (VMC)\" -187.5325824 (sigma 0.000216) on Heisenberg/kagome-6x6_108_P (data row 8), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 108, column 1-LS (S = 0)) prints -0.4341032(5) per site; arXiv:1209.1858 Table I prints the same S = 0 cell"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "U(1) Dirac spin liquid with p=2 Lanczos steps (VMC)",
+      "energy": -188.259984
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"U(1) Dirac spin liquid, 2-LS (VMC)\" -188.259984 (sigma 0.001296) on Heisenberg/kagome-6x6_108_P (data row 9), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 108, column 2-LS (S = 0)) prints -0.435787(3) per site; arXiv:1209.1858 Table I prints the same S = 0 cell t"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "U(1) Dirac spin liquid, zero-variance extrapolation of p=0,1,2 Lanczos energies (quadratic fit)",
+      "energy": -188.860896
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"Zero-variance extrapolation of VMC (0,1,2 Lanczos steps)\" -188.860896 (sigma 0.003888) on Heisenberg/kagome-6x6_108_P (data row 13), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 108, column Ground state (bold, zero-variance)) prints -0.437178(9) per site; arXiv:1"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-8x8_192_P",
+      "method": "U(1) Dirac spin liquid with p=1 Lanczos step (VMC)",
+      "energy": -332.8881408
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"U(1) Dirac spin liquid, 1-LS (VMC)\" -332.8881408 (sigma 0.000384) on Heisenberg/kagome-8x8_192_P (data row 7), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 192, column 1-LS (S = 0)) prints -0.4334481(5) per site; arXiv:1209.1858 Table I prints the same S = 0 cell"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-8x8_192_P",
+      "method": "U(1) Dirac spin liquid with p=2 Lanczos steps (VMC)",
+      "energy": -334.27584
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"U(1) Dirac spin liquid, 2-LS (VMC)\" -334.27584 (sigma 0.003072) on Heisenberg/kagome-8x8_192_P (data row 8), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 192, column 2-LS (S = 0)) prints -0.435255(4) per site; arXiv:1209.1858 Table I prints the same S = 0 cell to"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-8x8_192_P",
+      "method": "U(1) Dirac spin liquid, zero-variance extrapolation of p=0,1,2 Lanczos energies (quadratic fit)",
+      "energy": -335.41632
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates the row \"Zero-variance extrapolation of VMC (0,1,2 Lanczos steps)\" -335.41632 (sigma 0.02304) on Heisenberg/kagome-8x8_192_P (data row 12), cited to Iqbal, Becca, Sorella & Poilblanc, Phys. Rev. B 87, 060405 (2013), arXiv:1209.1858 (source sweep-allresults-2026-11-11). arXiv:1311.5038v2 Table I (Size 192, column Ground state (bold, zero-variance)) prints -0.43674(3) per site; arXiv:1209"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "PEPS+GFMC hybrid (D=4)",
+      "energy": -198.16
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates data row 50 \"PEPS (D = 4) + fixed-node GFMC\" -198.16 (0.24), source sweep-allresults-2026-10-07 on J1J2/square_100_P_0.5, cited to Lin, Guo, He, Xie & Lu, Phys. Rev. B 109, 235133 (2024), arXiv:2406.12207. Chin. Phys. B 33, 117504 (2024) Table 1, row This work (D = 4), column J2 = 0.5 prints −0.4954(6) per site (journal PDF and arXiv:2503.08450v2 agree), the same value and error bar as "
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "PEPS+GFMC hybrid (D=5)",
+      "energy": -198.28
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates data row 51 \"PEPS (D = 5) + fixed-node GFMC\" -198.28 (0.08), source sweep-allresults-2026-10-07 on J1J2/square_100_P_0.5, cited to Lin, Guo, He, Xie & Lu, Phys. Rev. B 109, 235133 (2024), arXiv:2406.12207. Chin. Phys. B 33, 117504 (2024) Table 1, row This work (D = 5), column J2 = 0.5 prints −0.4957(2) per site (journal PDF and arXiv:2503.08450v2 agree), the same value and error bar as "
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.55",
+      "method": "PEPS+GFMC hybrid (D=4)",
+      "energy": -194.08
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates data row 19 \"PEPS (D = 4) + fixed-node GFMC\" -194.08 (0.12), source sweep-allresults-2026-10-07 on J1J2/square_100_P_0.55, cited to Lin, Guo, He, Xie & Lu, Phys. Rev. B 109, 235133 (2024), arXiv:2406.12207. Chin. Phys. B 33, 117504 (2024) Table 1, row This work (D = 4), column J2 = 0.55 prints −0.4852(3) per site (journal PDF and arXiv:2503.08450v2 agree), the same value and error bar a"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.55",
+      "method": "PEPS+GFMC hybrid (D=5)",
+      "energy": -194.12
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates data row 20 \"PEPS (D = 5) + fixed-node GFMC\" -194.12 (0.16), source sweep-allresults-2026-10-07 on J1J2/square_100_P_0.55, cited to Lin, Guo, He, Xie & Lu, Phys. Rev. B 109, 235133 (2024), arXiv:2406.12207. Chin. Phys. B 33, 117504 (2024) Table 1, row This work (D = 5), column J2 = 0.55 prints −0.4853(4) per site (journal PDF and arXiv:2503.08450v2 agree), the same value and error bar a"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.5",
+      "method": "PEPS+GFMC hybrid, power-law extrapolation in 1/D",
+      "energy": -72.54144
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates data row 51 \"large-D power-law extrapolation of GFMC energies\" -72.54144 (0.00576), source sweep-allresults-2026-11-26 on J1J2/square_36_P_0.5, cited to Lin, Guo, He, Xie & Lu, Phys. Rev. B 109, 235133 (2024), arXiv:2406.12207. Chin. Phys. B 33, 117504 (2024) reference note [62] (cited from the Fig. 3 caption), J2 = 0.5 prints −0.50376(4) per site (journal PDF and arXiv:2503.08450v2 agr"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.55",
+      "method": "PEPS+GFMC hybrid, power-law extrapolation in 1/D",
+      "energy": -71.28864
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicates data row 34 \"large-D power-law extrapolation of GFMC energies\" -71.28864 (0.0792), source sweep-allresults-2026-11-26 on J1J2/square_36_P_0.55, cited to Lin, Guo, He, Xie & Lu, Phys. Rev. B 109, 235133 (2024), arXiv:2406.12207. Chin. Phys. B 33, 117504 (2024) reference note [62] (cited from the Fig. 3 caption), J2 = 0.55 prints −0.49506(55) per site (journal PDF and arXiv:2503.08450v2 a"
+  },
+  {
+    "match": {
+      "instance": "HEG3D/sc_54_P_27_27_2",
+      "method": "CCD",
+      "energy": -2.50992
+    },
+    "ruled": "2026-11-30 (qmbl-verify 2026-11-29 of the 2026-11-29 citation-screen rows)",
+    "reason": "Added a second time: Duplicate of the CCD row already on HEG3D/sc_54_P_27_27_2 from the same paper and the same printed cell (energy -0.62748, method CCD, extrapolated, reference K. Liao et al., Phys. Rev. Research 3, 033072 (2021), arXiv:2103.03176, source sweep-allresults-2026-10-17, reported_as -0.01162). This pass stored it at 4x the printed value (eps -0.04648 = 4 x -0.01162, the spin-model factor applied to an e"
+  },
 ];

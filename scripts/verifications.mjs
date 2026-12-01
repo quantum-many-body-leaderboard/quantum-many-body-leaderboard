@@ -48941,4 +48941,124 @@ export const VERIFICATIONS = [
     "note": "Eq. (11) Hubbard without shift, t = 1, U = 8, half filling, PBC; bound_type extrapolated is right (Wynn extrapolation of the cluster expansion). The stored sigma is the paper's empirical delta E (mean last change of the epsilon_0,2,4 sequences, Sec. III), not a statistical 1-sigma; method_detail or a sigma note should say so. Whether the PEPS fixes N = 50+50 or only the average filling is not stated. Journal equals arXiv. No duplicate on the instance.",
     "source_entry": "RP5-heisenberg-j1j2-tfising-hubbard-heg3d#51 (qmbl-verify 2026-11-28)"
   },
+  {
+    "match": {
+      "instance": "Hubbard/rectangular-12x16_192_O_84_8",
+      "method": "Hartree-Fock",
+      "energy": -108
+    },
+    "checked_on": "2026-11-29",
+    "scope": "value",
+    "method": "Nat. Commun. 17, 7838 (2026) Supplementary Information (41467_2026_74028_MOESM1_ESM.pdf, pypdf layout) and arXiv:2507.02644v2 PDF (pypdf layout): identical digits; Author Correction Nat. Commun. 17, 11000 read (changes only code availability and a symbol in Eq. 14)",
+    "location": "Supplementary Table 2 ('Benchmark energy in pure Hubbard model with OBC'), row Hartree-Fock, column 16x12",
+    "reported_as": "-0.56250",
+    "conversion": "-0.56250 x 192 = -108.0",
+    "note": "H = -t sum c+c - t' sum c+c + U sum n_up n_dn (Eq. 1, no constant shift), t = 1, t' = 0, U = 8 ('The on-site Coulomb repulsion is fixed at U = 8'), OBC (caption); delta = 1/8 from the main text ('we focus on the lightly doped regime with hole concentration of delta = 1/8') and the table's PEPS/DMRG cells equal QMBL's Liu et al. rows at 1/8. Per site, no error bar printed ('Statistical uncertainties from Monte Carlo sampling are smaller than the marker size'). HF is the authors' own reference, not quoted (no citation; Liu et al. arXiv:2502.13454 prints no HF value); single determinant, variational. No duplicate on the instance. Reference string differs from the 2026-11-10 rows of the same paper ('Gu et al., ..., Nat. Commun. 17, 7838 (2026), arXiv:2507.02644, doi:10.1038/s41467-026-74028-6'): mechanical alignment suggested.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#62"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/rectangular-4x16_64_O_28_8",
+      "method": "Hartree-Fock",
+      "energy": -33.59936
+    },
+    "checked_on": "2026-11-29",
+    "scope": "value",
+    "method": "Nat. Commun. 17, 7838 (2026) Supplementary Information (41467_2026_74028_MOESM1_ESM.pdf, pypdf layout) and arXiv:2507.02644v2 PDF (pypdf layout): identical digits; Author Correction Nat. Commun. 17, 11000 read (changes only code availability and a symbol in Eq. 14)",
+    "location": "Supplementary Table 2 ('Benchmark energy in pure Hubbard model with OBC'), row Hartree-Fock, column 16x4",
+    "reported_as": "-0.52499",
+    "conversion": "-0.52499 x 64 = -33.59936",
+    "note": "H = -t sum c+c - t' sum c+c + U sum n_up n_dn (Eq. 1, no constant shift), t = 1, t' = 0, U = 8 ('The on-site Coulomb repulsion is fixed at U = 8'), OBC (caption); delta = 1/8 from the main text ('we focus on the lightly doped regime with hole concentration of delta = 1/8') and the table's PEPS/DMRG cells equal QMBL's Liu et al. rows at 1/8. Per site, no error bar printed ('Statistical uncertainties from Monte Carlo sampling are smaller than the marker size'). HF is the authors' own reference, not quoted (no citation; Liu et al. arXiv:2502.13454 prints no HF value); single determinant, variational. No duplicate on the instance. Reference string differs from the 2026-11-10 rows of the same paper ('Gu et al., ..., Nat. Commun. 17, 7838 (2026), arXiv:2507.02644, doi:10.1038/s41467-026-74028-6'): mechanical alignment suggested.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#63"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/rectangular-6x16_96_O_42_8",
+      "method": "Hartree-Fock",
+      "energy": -52.09824
+    },
+    "checked_on": "2026-11-29",
+    "scope": "value",
+    "method": "Nat. Commun. 17, 7838 (2026) Supplementary Information (41467_2026_74028_MOESM1_ESM.pdf, pypdf layout) and arXiv:2507.02644v2 PDF (pypdf layout): identical digits; Author Correction Nat. Commun. 17, 11000 read (changes only code availability and a symbol in Eq. 14)",
+    "location": "Supplementary Table 2 ('Benchmark energy in pure Hubbard model with OBC'), row Hartree-Fock, column 16x6",
+    "reported_as": "-0.54269",
+    "conversion": "-0.54269 x 96 = -52.09824",
+    "note": "H = -t sum c+c - t' sum c+c + U sum n_up n_dn (Eq. 1, no constant shift), t = 1, t' = 0, U = 8 ('The on-site Coulomb repulsion is fixed at U = 8'), OBC (caption); delta = 1/8 from the main text ('we focus on the lightly doped regime with hole concentration of delta = 1/8') and the table's PEPS/DMRG cells equal QMBL's Liu et al. rows at 1/8. Per site, no error bar printed ('Statistical uncertainties from Monte Carlo sampling are smaller than the marker size'). HF is the authors' own reference, not quoted (no citation; Liu et al. arXiv:2502.13454 prints no HF value); single determinant, variational. No duplicate on the instance. Reference string differs from the 2026-11-10 rows of the same paper ('Gu et al., ..., Nat. Commun. 17, 7838 (2026), arXiv:2507.02644, doi:10.1038/s41467-026-74028-6'): mechanical alignment suggested.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#64"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/rectangular-8x16_128_O_56_8",
+      "method": "Hartree-Fock",
+      "energy": -70.8288
+    },
+    "checked_on": "2026-11-29",
+    "scope": "value",
+    "method": "Nat. Commun. 17, 7838 (2026) Supplementary Information (41467_2026_74028_MOESM1_ESM.pdf, pypdf layout) and arXiv:2507.02644v2 PDF (pypdf layout): identical digits; Author Correction Nat. Commun. 17, 11000 read (changes only code availability and a symbol in Eq. 14)",
+    "location": "Supplementary Table 2 ('Benchmark energy in pure Hubbard model with OBC'), row Hartree-Fock, column 16x8",
+    "reported_as": "-0.55335",
+    "conversion": "-0.55335 x 128 = -70.8288",
+    "note": "H = -t sum c+c - t' sum c+c + U sum n_up n_dn (Eq. 1, no constant shift), t = 1, t' = 0, U = 8 ('The on-site Coulomb repulsion is fixed at U = 8'), OBC (caption); delta = 1/8 from the main text ('we focus on the lightly doped regime with hole concentration of delta = 1/8') and the table's PEPS/DMRG cells equal QMBL's Liu et al. rows at 1/8. Per site, no error bar printed ('Statistical uncertainties from Monte Carlo sampling are smaller than the marker size'). HF is the authors' own reference, not quoted (no citation; Liu et al. arXiv:2502.13454 prints no HF value); single determinant, variational. No duplicate on the instance. Reference string differs from the 2026-11-10 rows of the same paper ('Gu et al., ..., Nat. Commun. 17, 7838 (2026), arXiv:2507.02644, doi:10.1038/s41467-026-74028-6'): mechanical alignment suggested.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#65"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_256_O_112_8",
+      "method": "NQS (transformer backflow)",
+      "energy": -186.23232
+    },
+    "checked_on": "2026-11-29",
+    "scope": "value",
+    "method": "Nat. Commun. 17, 7838 (2026) Supplementary Information (41467_2026_74028_MOESM1_ESM.pdf, pypdf layout) and arXiv:2507.02644v2 PDF (pypdf layout): identical digits; Author Correction Nat. Commun. 17, 11000 read (changes only code availability and a symbol in Eq. 14)",
+    "location": "Supplementary Table 2 ('Benchmark energy in pure Hubbard model with OBC'), row NQS, column 16x16",
+    "reported_as": "-0.72747",
+    "conversion": "-0.72747 x 256 = -186.23232",
+    "note": "H = -t sum c+c - t' sum c+c + U sum n_up n_dn (Eq. 1, no constant shift), t = 1, t' = 0, U = 8 ('The on-site Coulomb repulsion is fixed at U = 8'), OBC (caption); delta = 1/8 from the main text ('we focus on the lightly doped regime with hole concentration of delta = 1/8') and the table's PEPS/DMRG cells equal QMBL's Liu et al. rows at 1/8. Per site, no error bar printed ('Statistical uncertainties from Monte Carlo sampling are smaller than the marker size'). HF is the authors' own reference, not quoted (no citation; Liu et al. arXiv:2502.13454 prints no HF value); single determinant, variational. No duplicate on the instance. Reference string differs from the 2026-11-10 rows of the same paper ('Gu et al., ..., Nat. Commun. 17, 7838 (2026), arXiv:2507.02644, doi:10.1038/s41467-026-74028-6'): mechanical alignment suggested.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#66"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_256_O_112_8",
+      "method": "Hartree-Fock",
+      "energy": -145.19296
+    },
+    "checked_on": "2026-11-29",
+    "scope": "value",
+    "method": "Nat. Commun. 17, 7838 (2026) Supplementary Information (41467_2026_74028_MOESM1_ESM.pdf, pypdf layout) and arXiv:2507.02644v2 PDF (pypdf layout): identical digits; Author Correction Nat. Commun. 17, 11000 read (changes only code availability and a symbol in Eq. 14)",
+    "location": "Supplementary Table 2 ('Benchmark energy in pure Hubbard model with OBC'), row Hartree-Fock, column 16x16",
+    "reported_as": "-0.56716",
+    "conversion": "-0.56716 x 256 = -145.19296",
+    "note": "H = -t sum c+c - t' sum c+c + U sum n_up n_dn (Eq. 1, no constant shift), t = 1, t' = 0, U = 8 ('The on-site Coulomb repulsion is fixed at U = 8'), OBC (caption); delta = 1/8 from the main text ('we focus on the lightly doped regime with hole concentration of delta = 1/8') and the table's PEPS/DMRG cells equal QMBL's Liu et al. rows at 1/8. Per site, no error bar printed ('Statistical uncertainties from Monte Carlo sampling are smaller than the marker size'). HF is the authors' own reference, not quoted (no citation; Liu et al. arXiv:2502.13454 prints no HF value); single determinant, variational. No duplicate on the instance. Reference string differs from the 2026-11-10 rows of the same paper ('Gu et al., ..., Nat. Commun. 17, 7838 (2026), arXiv:2507.02644, doi:10.1038/s41467-026-74028-6'): mechanical alignment suggested.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#67"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_O_28_8",
+      "method": "Hartree-Fock",
+      "energy": -34.47936
+    },
+    "checked_on": "2026-11-29",
+    "scope": "value",
+    "method": "Nat. Commun. 17, 7838 (2026) Supplementary Information (41467_2026_74028_MOESM1_ESM.pdf, pypdf layout) and arXiv:2507.02644v2 PDF (pypdf layout): identical digits; Author Correction Nat. Commun. 17, 11000 read (changes only code availability and a symbol in Eq. 14)",
+    "location": "Supplementary Table 2 ('Benchmark energy in pure Hubbard model with OBC'), row Hartree-Fock, column 8x8",
+    "reported_as": "-0.53874",
+    "conversion": "-0.53874 x 64 = -34.47936",
+    "note": "H = -t sum c+c - t' sum c+c + U sum n_up n_dn (Eq. 1, no constant shift), t = 1, t' = 0, U = 8 ('The on-site Coulomb repulsion is fixed at U = 8'), OBC (caption); delta = 1/8 from the main text ('we focus on the lightly doped regime with hole concentration of delta = 1/8') and the table's PEPS/DMRG cells equal QMBL's Liu et al. rows at 1/8. Per site, no error bar printed ('Statistical uncertainties from Monte Carlo sampling are smaller than the marker size'). HF is the authors' own reference, not quoted (no citation; Liu et al. arXiv:2502.13454 prints no HF value); single determinant, variational. No duplicate on the instance. Reference string differs from the 2026-11-10 rows of the same paper ('Gu et al., ..., Nat. Commun. 17, 7838 (2026), arXiv:2507.02644, doi:10.1038/s41467-026-74028-6'): mechanical alignment suggested.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#68"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_36_P_0.125",
+      "method": "G-CNN",
+      "energy": -73.9656
+    },
+    "checked_on": "2026-11-29",
+    "scope": "value",
+    "method": "arXiv:2104.05085v3 PDF (pypdf layout); no journal version found (arXiv abs has no journal-ref; Crossref title query returns no match)",
+    "location": "Table I, G-CNN, J2 = J1/8",
+    "reported_as": "-0.51365",
+    "conversion": "-0.51365 x 144 = -73.9656",
+    "note": "Eq. (1) is written with Pauli sigma.sigma but Table I is on the S.S per-site scale (its ED -0.515564 and DMRG -0.51557 rows are S.S values), so the stored S.S x 4N conversion is right; 6x6 PBC torus; peer_reviewed false is right; reference could carry the fuller string used on the J2 = 0 G-CNN row (Roth & MacDonald, Group Convolutional Neural Networks Improve Quantum State Accuracy, arXiv:2104.05085 (2021))",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#53"
+  },
 ];

@@ -9,7 +9,7 @@ import { CORRECTIONS } from "./corrections.mjs";
 import { VERIFICATIONS } from "./verifications.mjs";
 import { vScore, publishedMethod, isSampled } from "./units.mjs";
 
-const FIELDS = new Set(["energy", "sigma", "energy_variance", "dof", "einf", "method", "bound_type", "reference", "peer_reviewed", "provenance", "baseline", "sampled", "defect", "quote_shown"]);
+const FIELDS = new Set(["energy", "sigma", "energy_variance", "dof", "einf", "method", "bound_type", "reference", "peer_reviewed", "provenance", "baseline", "sampled", "defect", "quote_shown", "venue_type"]);
 // Fields inside a block another script writes: a compute pass's statement (add_compute.mjs) and a
 // verification's note. A pass that is read again rewrites its block, so an entry here states what it
 // replaces, `from`, or for text the one passage it rewrites, `edit: [old, new]`. The build stops

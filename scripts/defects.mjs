@@ -441,6 +441,36 @@ export const DEFECTS = [
     },
     "flag": "below-exact",
     "finding": "2.99936(1) (Slater-Jastrow, arXiv:2210.00365 Table I (Front. Phys. 11, 1061580 (2023), Table 1, the same digits)) lies 6.4e-4 (64 sigma) below the exact two-electron energy 3, which the same row of the source prints as its semi-analytical reference (Taut, J. Phys. A 27, 1045 (1994)) and Lohne et al., Phys. Rev. B 84, 115302 (2011), Table I print as 3.000 000. A variational energy cannot lie below the exact one; the cause is not established. Ruled 2026-11-29."
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -251.4668
+    },
+    "flag": "exact-rows-disagree",
+    "finding": "Table IV E(QMC) L=10 -0.628667(2) differs from Sandvik's SSE exact row on the same instance, -0.6286561 +- 1.8e-7 per site (stored -251.462448 +- 0.000072, SSE QMC), by -1.09e-5 per site = -5.4 combined sigma (below). Lubasch, Cirac & Banuls' loop QMC (Ref. [18] of the same group's arXiv:1611.09467 Table II, 'Exact' row) prints -0.628656(2), which agrees with Sandvik and not with this row (-3.9 sigma). The same column agrees with Sandvik within 1.5 sigma at L = 16, 20, 22, 24, 28, 32 and is off by 5.4, 5.3 and 5.0 sigma at L = 10, 14, 18 in both directions, so the printed bars are understated or these cells are misprinted; a temperature bias (beta up to 120) can only raise an SSE energy and does not explain L = 10. RULES.md 6: two exact rows that disagree beyond their stated precision are a defect. By analogy with the 2026-09-18 ruling (an exact row that a recomputation places above the ground state beyond its printed precision comes out; there the recomputation was ED, here it is a second, 5-16x more precise SSE run), this row is below, so it is not removed on that ground, but it is not the instance's exact energy (Sandvik's bar is about 11x smaller and two independent QMC runs agree on it). Version read: PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four.",
+    "source_entry": "RP1-arxiv-1908-09359#2 (qmbl-verify 2026-11-29)"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -501.7012
+    },
+    "flag": "exact-rows-disagree",
+    "finding": "Table IV E(QMC) L=14 -0.639925(3) differs from Sandvik's SSE exact row on the same instance, -0.6399410 +- 1.9e-7 per site (stored -501.7137216 +- 0.000146, SSE QMC), by 1.60e-5 per site = 5.3 combined sigma (above). Lubasch, Cirac & Banuls' loop QMC (Ref. [18] of the same group's arXiv:1611.09467 Table II, 'Exact' row) prints -0.639939(2), which agrees with Sandvik and not with this row (3.9 sigma). The same column agrees with Sandvik within 1.5 sigma at L = 16, 20, 22, 24, 28, 32 and is off by 5.4, 5.3 and 5.0 sigma at L = 10, 14, 18 in both directions, so the printed bars are understated or these cells are misprinted; a temperature bias (beta up to 120) can only raise an SSE energy and does not explain L = 10. RULES.md 6: two exact rows that disagree beyond their stated precision are a defect. By analogy with the 2026-09-18 ruling (an exact row that a recomputation places above the ground state beyond its printed precision comes out; there the recomputation was ED, here it is a second, 5-16x more precise SSE run), this row is above Sandvik's by 5.3 sigma, so removal is the ruling to consider. Version read: PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four.",
+    "source_entry": "RP1-arxiv-1908-09359#26 (qmbl-verify 2026-11-29)"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -837.65016
+    },
+    "flag": "exact-rows-disagree",
+    "finding": "Table IV E(QMC) L=18 -0.646335(2) differs from Sandvik's SSE exact row on the same instance, -0.6463451 +- 3.8e-7 per site (stored -837.6632496 +- 0.00049, SSE QMC), by 1.01e-5 per site = 5.0 combined sigma (above). The same column agrees with Sandvik within 1.5 sigma at L = 16, 20, 22, 24, 28, 32 and is off by 5.4, 5.3 and 5.0 sigma at L = 10, 14, 18 in both directions, so the printed bars are understated or these cells are misprinted; a temperature bias (beta up to 120) can only raise an SSE energy and does not explain L = 10. RULES.md 6: two exact rows that disagree beyond their stated precision are a defect. By analogy with the 2026-09-18 ruling (an exact row that a recomputation places above the ground state beyond its printed precision comes out; there the recomputation was ED, here it is a second, 5-16x more precise SSE run), this row is above Sandvik's by 5.0 sigma, so removal is the ruling to consider. Version read: PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four.",
+    "source_entry": "RP1-arxiv-1908-09359#43 (qmbl-verify 2026-11-29)"
   }
 ];
 

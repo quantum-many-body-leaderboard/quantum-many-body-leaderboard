@@ -42850,4 +42850,5124 @@ export const CORRECTIONS = [
     "reason": "The row stays (every published number is a row); its note carries the authors own caveat (ruled 2026-11-28).",
     "source_entry": "RP1-arxiv-2501-00096 ambiguous (qmbl-verify 2026-11-28)"
   },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -251.4668
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.628667(2) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=10, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.628667 x 4 x 100 = -251.4668; sigma 0.000002 x 400 = 0.0008",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.628667(2) per site as printed in all four versions; -0.628667 x 4 x 100 = -251.4668; sigma 0.000002 x 400 = 0.0008; stored energy -251.4668, sigma 0.0008. Cluster 10 x 10 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6286561(1.8e-7): difference -1.09e-5 per site, -5.4 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#0"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -251.4668
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.628667(2) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=10, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.628667 x 4 x 100 = -251.4668; sigma 0.000002 x 400 = 0.0008",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#1"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -251.44
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.628600(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=10, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.6286 x 4 x 100 = -251.44; sigma 0.000002 x 400 = 0.0008",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.628600(2) per site as printed in all four versions; -0.6286 x 4 x 100 = -251.44; sigma 0.000002 x 400 = 0.0008; stored energy -251.44, sigma 0.0008. Cluster 10 x 10 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 5.61e-5 per site above Sandvik's SSE exact -0.6286561 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#3"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -251.44
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.628600(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=10, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.6286 x 4 x 100 = -251.44; sigma 0.000002 x 400 = 0.0008",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#4"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -251.44
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.628600(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=10, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.6286 x 4 x 100 = -251.44; sigma 0.000002 x 400 = 0.0008",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#5"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -251.4288
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.628572(4) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=10, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.628572 x 4 x 100 = -251.4288; sigma 0.000004 x 400 = 0.0016",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.628572(4) per site as printed in all four versions; -0.628572 x 4 x 100 = -251.4288; sigma 0.000004 x 400 = 0.0016; stored energy -251.4288, sigma 0.0016. Cluster 10 x 10 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 8.41e-5 per site above Sandvik's SSE exact -0.6286561 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#6"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -251.4288
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.628572(4) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=10, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.628572 x 4 x 100 = -251.4288; sigma 0.000004 x 400 = 0.0016",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#7"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -251.4288
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.628572(4) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=10, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.628572 x 4 x 100 = -251.4288; sigma 0.000004 x 400 = 0.0016",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#8"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_1024_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -2688.004096
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.656251(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=32, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.656251 x 4 x 1024 = -2688.004096; sigma 0.000002 x 4096 = 0.008192",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.656251(2) per site as printed in all four versions; -0.656251 x 4 x 1024 = -2688.004096; sigma 0.000002 x 4096 = 0.008192; stored energy -2688.004096, sigma 0.008192. Cluster 32 x 32 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 7.79e-5 per site above Sandvik's SSE exact -0.6563289 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#9"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_1024_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -2688.004096
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.656251(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=32, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.656251 x 4 x 1024 = -2688.004096; sigma 0.000002 x 4096 = 0.008192",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#10"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_1024_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -2688.004096
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.656251(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=32, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.656251 x 4 x 1024 = -2688.004096; sigma 0.000002 x 4096 = 0.008192",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#11"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_1024_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -2687.860736
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.656216(6) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=32, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.656216 x 4 x 1024 = -2687.860736; sigma 0.000006 x 4096 = 0.024576",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.656216(6) per site as printed in all four versions; -0.656216 x 4 x 1024 = -2687.860736; sigma 0.000006 x 4096 = 0.024576; stored energy -2687.860736, sigma 0.024576. Cluster 32 x 32 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.13e-4 per site above Sandvik's SSE exact -0.6563289 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#12"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_1024_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -2687.860736
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.656216(6) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=32, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.656216 x 4 x 1024 = -2687.860736; sigma 0.000006 x 4096 = 0.024576",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#13"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_1024_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -2687.860736
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.656216(6) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=32, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.656216 x 4 x 1024 = -2687.860736; sigma 0.000006 x 4096 = 0.024576",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#14"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -365.876928
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.635203(1) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=12, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.635203 x 4 x 144 = -365.876928; sigma 0.000001 x 576 = 0.000576",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.635203(1) per site as printed in all four versions; -0.635203 x 4 x 144 = -365.876928; sigma 0.000001 x 576 = 0.000576; stored energy -365.876928, sigma 0.000576. Cluster 12 x 12 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6352007(1.8e-7): difference -2.32e-6 per site, -2.3 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#15"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -365.876928
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.635203(1) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=12, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.635203 x 4 x 144 = -365.876928; sigma 0.000001 x 576 = 0.000576",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#16"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -365.842368
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.635143(4) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=12, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.635143 x 4 x 144 = -365.842368; sigma 0.000004 x 576 = 0.002304",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.635143(4) per site as printed in all four versions; -0.635143 x 4 x 144 = -365.842368; sigma 0.000004 x 576 = 0.002304; stored energy -365.842368, sigma 0.002304. Cluster 12 x 12 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 5.77e-5 per site above Sandvik's SSE exact -0.6352007 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#18"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -365.842368
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.635143(4) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=12, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.635143 x 4 x 144 = -365.842368; sigma 0.000004 x 576 = 0.002304",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#19"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -365.842368
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.635143(4) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=12, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.635143 x 4 x 144 = -365.842368; sigma 0.000004 x 576 = 0.002304",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#20"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -365.838336
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.635136(6) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=12, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.635136 x 4 x 144 = -365.838336; sigma 0.000006 x 576 = 0.003456",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.635136(6) per site as printed in all four versions; -0.635136 x 4 x 144 = -365.838336; sigma 0.000006 x 576 = 0.003456; stored energy -365.838336, sigma 0.003456. Cluster 12 x 12 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 6.47e-5 per site above Sandvik's SSE exact -0.6352007 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#21"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -365.838336
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.635136(6) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=12, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.635136 x 4 x 144 = -365.838336; sigma 0.000006 x 576 = 0.003456",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#22"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -365.838336
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.635136(6) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=12, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.635136 x 4 x 144 = -365.838336; sigma 0.000006 x 576 = 0.003456",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#23"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -501.7012
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.639925(3) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=14, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.639925 x 4 x 196 = -501.7012; sigma 0.000003 x 784 = 0.002352",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.639925(3) per site as printed in all four versions; -0.639925 x 4 x 196 = -501.7012; sigma 0.000003 x 784 = 0.002352; stored energy -501.7012, sigma 0.002352. Cluster 14 x 14 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6399410(1.9e-7): difference 1.60e-5 per site, 5.3 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#24"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -501.7012
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.639925(3) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=14, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.639925 x 4 x 196 = -501.7012; sigma 0.000003 x 784 = 0.002352",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#25"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -501.667488
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.639882(3) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=14, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.639882 x 4 x 196 = -501.667488; sigma 0.000003 x 784 = 0.002352",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.639882(3) per site as printed in all four versions; -0.639882 x 4 x 196 = -501.667488; sigma 0.000003 x 784 = 0.002352; stored energy -501.667488, sigma 0.002352. Cluster 14 x 14 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 5.90e-5 per site above Sandvik's SSE exact -0.6399410 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#27"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -501.667488
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.639882(3) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=14, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.639882 x 4 x 196 = -501.667488; sigma 0.000003 x 784 = 0.002352",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#28"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -501.667488
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.639882(3) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=14, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.639882 x 4 x 196 = -501.667488; sigma 0.000003 x 784 = 0.002352",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#29"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -501.570272
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.639758(4) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=14, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.639758 x 4 x 196 = -501.570272; sigma 0.000004 x 784 = 0.003136",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.639758(4) per site as printed in all four versions; -0.639758 x 4 x 196 = -501.570272; sigma 0.000004 x 784 = 0.003136; stored energy -501.570272, sigma 0.003136. Cluster 14 x 14 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.83e-4 per site above Sandvik's SSE exact -0.6399410 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#30"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -501.570272
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.639758(4) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=14, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.639758 x 4 x 196 = -501.570272; sigma 0.000004 x 784 = 0.003136",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#31"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -501.570272
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.639758(4) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=14, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.639758 x 4 x 196 = -501.570272; sigma 0.000004 x 784 = 0.003136",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#32"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -658.972672
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.643528(8) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=16, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.643528 x 4 x 256 = -658.972672; sigma 0.000008 x 1024 = 0.008192",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.643528(8) per site as printed in all four versions; -0.643528 x 4 x 256 = -658.972672; sigma 0.000008 x 1024 = 0.008192; stored energy -658.972672, sigma 0.008192. Cluster 16 x 16 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6435317(1.9e-7): difference 3.69e-6 per site, 0.5 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#33"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -658.972672
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.643528(8) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=16, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.643528 x 4 x 256 = -658.972672; sigma 0.000008 x 1024 = 0.008192",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#34"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -658.932736
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.643489(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=16, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.643489 x 4 x 256 = -658.932736; sigma 0.000001 x 1024 = 0.001024",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.643489(1) per site as printed in all four versions; -0.643489 x 4 x 256 = -658.932736; sigma 0.000001 x 1024 = 0.001024; stored energy -658.932736, sigma 0.001024. Cluster 16 x 16 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 4.27e-5 per site above Sandvik's SSE exact -0.6435317 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#35"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -658.932736
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.643489(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=16, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.643489 x 4 x 256 = -658.932736; sigma 0.000001 x 1024 = 0.001024",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#36"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -658.932736
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.643489(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=16, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.643489 x 4 x 256 = -658.932736; sigma 0.000001 x 1024 = 0.001024",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#37"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -658.839552
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.643398(9) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=16, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.643398 x 4 x 256 = -658.839552; sigma 0.000009 x 1024 = 0.009216",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.643398(9) per site as printed in all four versions; -0.643398 x 4 x 256 = -658.839552; sigma 0.000009 x 1024 = 0.009216; stored energy -658.839552, sigma 0.009216. Cluster 16 x 16 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.34e-4 per site above Sandvik's SSE exact -0.6435317 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#38"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -658.839552
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.643398(9) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=16, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.643398 x 4 x 256 = -658.839552; sigma 0.000009 x 1024 = 0.009216",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#39"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -658.839552
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.643398(9) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=16, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.643398 x 4 x 256 = -658.839552; sigma 0.000009 x 1024 = 0.009216",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#40"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -837.65016
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.646335(2) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=18, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.646335 x 4 x 324 = -837.65016; sigma 0.000002 x 1296 = 0.002592",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.646335(2) per site as printed in all four versions; -0.646335 x 4 x 324 = -837.65016; sigma 0.000002 x 1296 = 0.002592; stored energy -837.65016, sigma 0.002592. Cluster 18 x 18 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6463451(3.8e-7): difference 1.01e-5 per site, 5.0 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#41"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -837.65016
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.646335(2) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=18, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.646335 x 4 x 324 = -837.65016; sigma 0.000002 x 1296 = 0.002592",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#42"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -837.551664
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.646259(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=18, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.646259 x 4 x 324 = -837.551664; sigma 0.000002 x 1296 = 0.002592",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.646259(2) per site as printed in all four versions; -0.646259 x 4 x 324 = -837.551664; sigma 0.000002 x 1296 = 0.002592; stored energy -837.551664, sigma 0.002592. Cluster 18 x 18 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 8.61e-5 per site above Sandvik's SSE exact -0.6463451 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#44"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -837.551664
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.646259(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=18, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.646259 x 4 x 324 = -837.551664; sigma 0.000002 x 1296 = 0.002592",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#45"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -837.551664
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.646259(2) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=18, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.646259 x 4 x 324 = -837.551664; sigma 0.000002 x 1296 = 0.002592",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#46"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -837.4752
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.646200(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=18, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.6462 x 4 x 324 = -837.4752; sigma 0.000000 x 1296 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.646200(0) per site as printed in all four versions; -0.6462 x 4 x 324 = -837.4752; sigma 0.000000 x 1296 = 0 (printed (0)); stored energy -837.4752, sigma 0. Cluster 18 x 18 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.45e-4 per site above Sandvik's SSE exact -0.6463451 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#47"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -837.4752
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.646200(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=18, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.6462 x 4 x 324 = -837.4752; sigma 0.000000 x 1296 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#48"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -837.4752
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.646200(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=18, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.6462 x 4 x 324 = -837.4752; sigma 0.000000 x 1296 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#49"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_324_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -837.4752
+    },
+    "field": "sigma",
+    "to": null,
+    "reported_as": "-0.646200(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=18, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.6462 x 4 x 324 = -837.4752; sigma 0.000000 x 1296 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The table prints '(0)' on this sampled energy (and on several magnetisation cells, e.g. M2w L=10 0.11910(0), M2o L=32 0.0940(0)). A printed (0) on a sampled energy means below half a digit or a placeholder: sigma null, never 0 (ruled 2026-11-11, prior findings). The row cannot then hold a record (RULES.md 6); it holds none (the Ew row on the same instance is -0.646259, lower).",
+    "source_entry": "RP1-arxiv-1908-09359#50"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -1037.7712
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.648607(9) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=20, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648607 x 4 x 400 = -1037.7712; sigma 0.000009 x 1600 = 0.0144",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.648607(9) per site as printed in all four versions; -0.648607 x 4 x 400 = -1037.7712; sigma 0.000009 x 1600 = 0.0144; stored energy -1037.7712, sigma 0.0144. Cluster 20 x 20 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6486091(3.8e-7): difference 2.08e-6 per site, 0.2 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#51"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -1037.7712
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.648607(9) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=20, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648607 x 4 x 400 = -1037.7712; sigma 0.000009 x 1600 = 0.0144",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#52"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1037.6496
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.648531(5) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=20, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648531 x 4 x 400 = -1037.6496; sigma 0.000005 x 1600 = 0.008",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.648531(5) per site as printed in all four versions; -0.648531 x 4 x 400 = -1037.6496; sigma 0.000005 x 1600 = 0.008; stored energy -1037.6496, sigma 0.008. Cluster 20 x 20 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 7.81e-5 per site above Sandvik's SSE exact -0.6486091 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#53"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1037.6496
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.648531(5) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=20, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648531 x 4 x 400 = -1037.6496; sigma 0.000005 x 1600 = 0.008",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#54"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1037.6496
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.648531(5) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=20, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648531 x 4 x 400 = -1037.6496; sigma 0.000005 x 1600 = 0.008",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#55"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1037.5696
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.648481(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=20, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648481 x 4 x 400 = -1037.5696; sigma 0.000000 x 1600 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.648481(0) per site as printed in all four versions; -0.648481 x 4 x 400 = -1037.5696; sigma 0.000000 x 1600 = 0 (printed (0)); stored energy -1037.5696, sigma 0. Cluster 20 x 20 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.28e-4 per site above Sandvik's SSE exact -0.6486091 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#56"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1037.5696
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.648481(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=20, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648481 x 4 x 400 = -1037.5696; sigma 0.000000 x 1600 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#57"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1037.5696
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.648481(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=20, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648481 x 4 x 400 = -1037.5696; sigma 0.000000 x 1600 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#58"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_400_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1037.5696
+    },
+    "field": "sigma",
+    "to": null,
+    "reported_as": "-0.648481(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=20, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.648481 x 4 x 400 = -1037.5696; sigma 0.000000 x 1600 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The table prints '(0)' on this sampled energy (and on several magnetisation cells, e.g. M2w L=10 0.11910(0), M2o L=32 0.0940(0)). A printed (0) on a sampled energy means below half a digit or a placeholder: sigma null, never 0 (ruled 2026-11-11, prior findings). The row cannot then hold a record (RULES.md 6); it holds none (the Ew row on the same instance is -0.648531, lower).",
+    "source_entry": "RP1-arxiv-1908-09359#59"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -1259.296368
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.650463(4) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=22, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650463 x 4 x 484 = -1259.296368; sigma 0.000004 x 1936 = 0.007744",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.650463(4) per site as printed in all four versions; -0.650463 x 4 x 484 = -1259.296368; sigma 0.000004 x 1936 = 0.007744; stored energy -1259.296368, sigma 0.007744. Cluster 22 x 22 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6504689(3.8e-7): difference 5.89e-6 per site, 1.5 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#60"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -1259.296368
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.650463(4) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=22, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650463 x 4 x 484 = -1259.296368; sigma 0.000004 x 1936 = 0.007744",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#61"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1259.149232
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.650387(3) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=22, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650387 x 4 x 484 = -1259.149232; sigma 0.000003 x 1936 = 0.005808",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.650387(3) per site as printed in all four versions; -0.650387 x 4 x 484 = -1259.149232; sigma 0.000003 x 1936 = 0.005808; stored energy -1259.149232, sigma 0.005808. Cluster 22 x 22 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 8.19e-5 per site above Sandvik's SSE exact -0.6504689 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#62"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1259.149232
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.650387(3) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=22, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650387 x 4 x 484 = -1259.149232; sigma 0.000003 x 1936 = 0.005808",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#63"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1259.149232
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.650387(3) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=22, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650387 x 4 x 484 = -1259.149232; sigma 0.000003 x 1936 = 0.005808",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#64"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1259.050496
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.650336(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=22, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650336 x 4 x 484 = -1259.050496; sigma 0.000000 x 1936 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.650336(0) per site as printed in all four versions; -0.650336 x 4 x 484 = -1259.050496; sigma 0.000000 x 1936 = 0 (printed (0)); stored energy -1259.050496, sigma 0. Cluster 22 x 22 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.33e-4 per site above Sandvik's SSE exact -0.6504689 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#65"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1259.050496
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.650336(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=22, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650336 x 4 x 484 = -1259.050496; sigma 0.000000 x 1936 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#66"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1259.050496
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.650336(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=22, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650336 x 4 x 484 = -1259.050496; sigma 0.000000 x 1936 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#67"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_484_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1259.050496
+    },
+    "field": "sigma",
+    "to": null,
+    "reported_as": "-0.650336(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=22, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.650336 x 4 x 484 = -1259.050496; sigma 0.000000 x 1936 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The table prints '(0)' on this sampled energy (and on several magnetisation cells, e.g. M2w L=10 0.11910(0), M2o L=32 0.0940(0)). A printed (0) on a sampled energy means below half a digit or a placeholder: sigma null, never 0 (ruled 2026-11-11, prior findings). The row cannot then hold a record (RULES.md 6); it holds none (the Ew row on the same instance is -0.650387, lower).",
+    "source_entry": "RP1-arxiv-1908-09359#68"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -1502.260992
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.652023(8) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=24, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.652023 x 4 x 576 = -1502.260992; sigma 0.000008 x 2304 = 0.018432",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.652023(8) per site as printed in all four versions; -0.652023 x 4 x 576 = -1502.260992; sigma 0.000008 x 2304 = 0.018432; stored energy -1502.260992, sigma 0.018432. Cluster 24 x 24 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6520251(3.8e-7): difference 2.08e-6 per site, 0.3 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#69"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -1502.260992
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.652023(8) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=24, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.652023 x 4 x 576 = -1502.260992; sigma 0.000008 x 2304 = 0.018432",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#70"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1502.065152
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.651938(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=24, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.651938 x 4 x 576 = -1502.065152; sigma 0.000001 x 2304 = 0.002304",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.651938(1) per site as printed in all four versions; -0.651938 x 4 x 576 = -1502.065152; sigma 0.000001 x 2304 = 0.002304; stored energy -1502.065152, sigma 0.002304. Cluster 24 x 24 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 8.71e-5 per site above Sandvik's SSE exact -0.6520251 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#71"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1502.065152
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.651938(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=24, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.651938 x 4 x 576 = -1502.065152; sigma 0.000001 x 2304 = 0.002304",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#72"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -1502.065152
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.651938(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=24, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.651938 x 4 x 576 = -1502.065152; sigma 0.000001 x 2304 = 0.002304",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#73"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1502.019072
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.651918(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=24, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.651918 x 4 x 576 = -1502.019072; sigma 0.000000 x 2304 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.651918(0) per site as printed in all four versions; -0.651918 x 4 x 576 = -1502.019072; sigma 0.000000 x 2304 = 0 (printed (0)); stored energy -1502.019072, sigma 0. Cluster 24 x 24 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.07e-4 per site above Sandvik's SSE exact -0.6520251 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#74"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1502.019072
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.651918(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=24, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.651918 x 4 x 576 = -1502.019072; sigma 0.000000 x 2304 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#75"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1502.019072
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.651918(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=24, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.651918 x 4 x 576 = -1502.019072; sigma 0.000000 x 2304 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#76"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_576_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -1502.019072
+    },
+    "field": "sigma",
+    "to": null,
+    "reported_as": "-0.651918(0) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=24, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.651918 x 4 x 576 = -1502.019072; sigma 0.000000 x 2304 = 0 (printed (0))",
+    "checked_on": "2026-11-29",
+    "reason": "The table prints '(0)' on this sampled energy (and on several magnetisation cells, e.g. M2w L=10 0.11910(0), M2o L=32 0.0940(0)). A printed (0) on a sampled energy means below half a digit or a placeholder: sigma null, never 0 (ruled 2026-11-11, prior findings). The row cannot then hold a record (RULES.md 6); it holds none (the Ew row on the same instance is -0.651938, lower).",
+    "source_entry": "RP1-arxiv-1908-09359#77"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -158.47424
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.619040(1) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=8, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.61904 x 4 x 64 = -158.47424; sigma 0.000001 x 256 = 0.000256",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.619040(1) per site as printed in all four versions; -0.61904 x 4 x 64 = -158.47424; sigma 0.000001 x 256 = 0.000256; stored energy -158.47424, sigma 0.000256. Cluster 8 x 8 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6190371(1.8e-7): difference -2.88e-6 per site, -2.8 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#78"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -158.47424
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.619040(1) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=8, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.61904 x 4 x 64 = -158.47424; sigma 0.000001 x 256 = 0.000256",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#79"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -158.468864
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.619019(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=8, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.619019 x 4 x 64 = -158.468864; sigma 0.000001 x 256 = 0.000256",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.619019(1) per site as printed in all four versions; -0.619019 x 4 x 64 = -158.468864; sigma 0.000001 x 256 = 0.000256; stored energy -158.468864, sigma 0.000256. Cluster 8 x 8 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.81e-5 per site above Sandvik's SSE exact -0.6190371 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#81"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -158.468864
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.619019(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=8, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.619019 x 4 x 64 = -158.468864; sigma 0.000001 x 256 = 0.000256",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#82"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -158.468864
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.619019(1) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=8, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.619019 x 4 x 64 = -158.468864; sigma 0.000001 x 256 = 0.000256",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#83"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -158.467328
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.619013(1) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=8, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.619013 x 4 x 64 = -158.467328; sigma 0.000001 x 256 = 0.000256",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.619013(1) per site as printed in all four versions; -0.619013 x 4 x 64 = -158.467328; sigma 0.000001 x 256 = 0.000256; stored energy -158.467328, sigma 0.000256. Cluster 8 x 8 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 2.41e-5 per site above Sandvik's SSE exact -0.6190371 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#84"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -158.467328
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.619013(1) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=8, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.619013 x 4 x 64 = -158.467328; sigma 0.000001 x 256 = 0.000256",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#85"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -158.467328
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.619013(1) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=8, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.619013 x 4 x 64 = -158.467328; sigma 0.000001 x 256 = 0.000256",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#86"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_784_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -2052.424192
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.654472(8) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=28, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.654472 x 4 x 784 = -2052.424192; sigma 0.000008 x 3136 = 0.025088",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.654472(8) per site as printed in all four versions; -0.654472 x 4 x 784 = -2052.424192; sigma 0.000008 x 3136 = 0.025088; stored energy -2052.424192, sigma 0.025088. Cluster 28 x 28 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Own SSE run (loop/directed-loop SSE, beta up to 120, method ref. [82] = Syljuasen & Sandvik PRE 66 (2002), a methods paper). Against Sandvik's SSE exact row -0.6544806(3.9e-7): difference 8.58e-6 per site, 1.1 combined sigma.",
+    "source_entry": "RP1-arxiv-1908-09359#88"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_784_O",
+      "method": "QMC (loop SSE, beta up to 120)",
+      "energy": -2052.424192
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.654472(8) per site, S.S units (Table IV, E(QMC))",
+    "location": "Table IV, row L=28, column E(QMC) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.654472 x 4 x 784 = -2052.424192; sigma 0.000008 x 3136 = 0.025088",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#89"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_784_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -2052.170176
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.654391(4) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=28, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.654391 x 4 x 784 = -2052.170176; sigma 0.000004 x 3136 = 0.012544",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.654391(4) per site as printed in all four versions; -0.654391 x 4 x 784 = -2052.170176; sigma 0.000004 x 3136 = 0.012544; stored energy -2052.170176, sigma 0.012544. Cluster 28 x 28 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 symmetrised after optimisation, Phi(S) = Psi(S) + Psi(S-bar); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 8.96e-5 per site above Sandvik's SSE exact -0.6544806 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#90"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_784_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -2052.170176
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.654391(4) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=28, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.654391 x 4 x 784 = -2052.170176; sigma 0.000004 x 3136 = 0.012544",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#91"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_784_O",
+      "method": "PEPS D = 8 with spin inversion symmetry",
+      "energy": -2052.170176
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.654391(4) per site, S.S units (Table IV, Ew(PEPS))",
+    "location": "Table IV, row L=28, column Ew(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.654391 x 4 x 784 = -2052.170176; sigma 0.000004 x 3136 = 0.012544",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#92"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_784_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -2052.113728
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.654373(5) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=28, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.654373 x 4 x 784 = -2052.113728; sigma 0.000005 x 3136 = 0.01568",
+    "checked_on": "2026-11-29",
+    "reason": "Published: Phys. Rev. B 103, 235155 (2021), DOI 10.1103/PhysRevB.103.235155 (arXiv abs page journal-ref; Crossref title 'Accurate simulation for finite projected entangled pair states in two dimensions', authors Liu, Huang, Gong, Gu; sources/openalex.json doi 10.1103/physrevb.103.235155). The publisher PDF was read and prints the same Table IV. Value check passed: -0.654373(5) per site as printed in all four versions; -0.654373 x 4 x 784 = -2052.113728; sigma 0.000005 x 3136 = 0.01568; stored energy -2052.113728, sigma 0.01568. Cluster 28 x 28 square, open boundaries (Table IV caption), S.S units per site (Sec. II C 'E = Etot/N'; Table IV QMC column and Table I exact -0.669437 match S.S per-site values). Variational: VMC-sampled PEPS D = 8 (no symmetrisation); boundary-MPS cutoffs Dc1 = 2D for sampling, Dc2 = 3D for E_loc (Sec. II A; App. D: Dc2 = 24 vs 32 differs by 7.1e-6 per site on 32 x 32). 1.08e-4 per site above Sandvik's SSE exact -0.6544806 (Sandvik, J. Stat. Mech. (2026) 043101, arXiv:2601.20189), so the bound holds. Own computation.",
+    "source_entry": "RP1-arxiv-1908-09359#93"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_784_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -2052.113728
+    },
+    "field": "reference",
+    "to": "Liu, Huang, Gong & Gu, Accurate simulation for finite projected entangled pair states in two dimensions, Phys. Rev. B 103, 235155 (2021), arXiv:1908.09359",
+    "reported_as": "-0.654373(5) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=28, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.654373 x 4 x 784 = -2052.113728; sigma 0.000005 x 3136 = 0.01568",
+    "checked_on": "2026-11-29",
+    "reason": "The bare arXiv id omits the journal version; format as the instance's other Liu et al. rows ('Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017)'). Title, authors and venue from Crossref 10.1103/PhysRevB.103.235155 (2026-11-29).",
+    "source_entry": "RP1-arxiv-1908-09359#94"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_784_O",
+      "method": "PEPS D = 8 without spin inversion symmetry",
+      "energy": -2052.113728
+    },
+    "field": "sampled",
+    "to": true,
+    "reported_as": "-0.654373(5) per site, S.S units (Table IV, Eo(PEPS))",
+    "location": "Table IV, row L=28, column Eo(PEPS) (journal p. 235155-7; arXiv v3 Table IV; v1/v2 Table II)",
+    "version_read": "PhysRevB.103.235155 publisher PDF (journals.aps.org, fetched 2026-11-29) and arXiv:1908.09359v1, v2, v3 PDFs, all pypdf layout mode; Table IV (v1/v2: Table II) identical in all four",
+    "conversion": "-0.654373 x 4 x 784 = -2052.113728; sigma 0.000005 x 3136 = 0.01568",
+    "checked_on": "2026-11-29",
+    "reason": "The energy is a Monte Carlo estimate over |Phi(S)|^2 (Sec. II A, Algorithm 1 lines 3-15, 'Etot = Etot/M'; App. E: '20000 MC sweeps can converge the energy within errors 1.0e-5'); the (n) is the MC sampling error. The method string contains 'PEPS', which the DETERMINISTIC fallback in scripts/units.mjs line 38 reads as a contraction (prior finding 2026-10-07). add_allresults_rows.mjs drops a pass file's 'sampled', so this goes in as a scripts/corrections.mjs entry.",
+    "source_entry": "RP1-arxiv-1908-09359#95"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "cMF 2x2 tiles",
+      "energy": -233.6212
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.584053",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.0, cMF - 2 x 2; Neel (only branch)",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.584053 * 4 * 100 = -233.6212 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.584053 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.584053 * 4 * 100 = -233.6212 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#0"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "cMF 2x2 tiles",
+      "energy": -233.6212
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.584053",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.0, cMF - 2 x 2; Neel (only branch)",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.584053 * 4 * 100 = -233.6212 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#1"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -259.6896
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.649224",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.0, cCCSD - 2 x 2; Neel (only branch)",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.649224 * 4 * 100 = -259.6896 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.649224 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.649224 * 4 * 100 = -259.6896 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#2"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -259.6896
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.649224",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.0, cCCSD - 2 x 2; Neel (only branch)",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.649224 * 4 * 100 = -259.6896 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#3"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.1",
+      "method": "cMF 2x2 tiles",
+      "energy": -217.5416
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.543854",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.1, cMF - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.543854 * 4 * 100 = -217.5416 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.543854 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.543854 * 4 * 100 = -217.5416 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#4"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.1",
+      "method": "cMF 2x2 tiles",
+      "energy": -217.5416
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.543854",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.1, cMF - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.543854 * 4 * 100 = -217.5416 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#5"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.1",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -243.354
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.608385",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.1, cCCSD - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.608385 * 4 * 100 = -243.354 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.608385 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.608385 * 4 * 100 = -243.354 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#6"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.1",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -243.354
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.608385",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.1, cCCSD - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.608385 * 4 * 100 = -243.354 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#7"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.2",
+      "method": "cMF 2x2 tiles",
+      "energy": -202.6144
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.506536",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.2, cMF - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.506536 * 4 * 100 = -202.6144 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.506536 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.506536 * 4 * 100 = -202.6144 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#8"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.2",
+      "method": "cMF 2x2 tiles",
+      "energy": -202.6144
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.506536",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.2, cMF - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.506536 * 4 * 100 = -202.6144 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#9"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.2",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -227.7396
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.569349",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.2, cCCSD - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.569349 * 4 * 100 = -227.7396 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.569349 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.569349 * 4 * 100 = -227.7396 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#10"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.2",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -227.7396
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.569349",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.2, cCCSD - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.569349 * 4 * 100 = -227.7396 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#11"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.3",
+      "method": "cMF 2x2 tiles",
+      "energy": -189.57
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.473925",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.3, cMF - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.473925 * 4 * 100 = -189.57 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.473925 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.473925 * 4 * 100 = -189.57 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#12"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.3",
+      "method": "cMF 2x2 tiles",
+      "energy": -189.57
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.473925",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.3, cMF - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.473925 * 4 * 100 = -189.57 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#13"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.3",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -213.2712
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.533178",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.3, cCCSD - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.533178 * 4 * 100 = -213.2712 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.533178 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.533178 * 4 * 100 = -213.2712 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#14"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.3",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -213.2712
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.533178",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.3, cCCSD - 2 x 2; Neel",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.533178 * 4 * 100 = -213.2712 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#15"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.4",
+      "method": "cMF 2x2 tiles",
+      "energy": -180.1256
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.450314",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.4, cMF - 2 x 2; Neel branch, lower than paramagnetic -0.450000",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.450314 * 4 * 100 = -180.1256 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.450314 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.450314 * 4 * 100 = -180.1256 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#16"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.4",
+      "method": "cMF 2x2 tiles",
+      "energy": -180.1256
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.450314",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.4, cMF - 2 x 2; Neel branch, lower than paramagnetic -0.450000",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.450314 * 4 * 100 = -180.1256 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#17"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.4",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -201.0636
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.502659",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.4, cCCSD - 2 x 2; Neel branch, lower than paramagnetic -0.502273",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.502659 * 4 * 100 = -201.0636 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.502659 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.502659 * 4 * 100 = -201.0636 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#18"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.4",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -201.0636
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.502659",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.4, cCCSD - 2 x 2; Neel branch, lower than paramagnetic -0.502273",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.502659 * 4 * 100 = -201.0636 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#19"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "cMF 2x2 tiles",
+      "energy": -175
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.437500",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.5, cMF - 2 x 2; paramagnetic (only branch)",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.4375 * 4 * 100 = -175 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.437500 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.4375 * 4 * 100 = -175 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#20"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "cMF 2x2 tiles",
+      "energy": -175
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.437500",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.5, cMF - 2 x 2; paramagnetic (only branch)",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.4375 * 4 * 100 = -175 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#21"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -192.6692
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.481673",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.5, cCCSD - 2 x 2; paramagnetic (only branch)",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.481673 * 4 * 100 = -192.6692 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.481673 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.481673 * 4 * 100 = -192.6692 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#22"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -192.6692
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.481673",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.5, cCCSD - 2 x 2; paramagnetic (only branch)",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.481673 * 4 * 100 = -192.6692 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#23"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.6",
+      "method": "cMF 2x2 tiles",
+      "energy": -170
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.425000",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.6, cMF - 2 x 2; paramagnetic branch, lower than collinear -0.394376",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.425 * 4 * 100 = -170 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.425000 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.425 * 4 * 100 = -170 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#24"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.6",
+      "method": "cMF 2x2 tiles",
+      "energy": -170
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.425000",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.6, cMF - 2 x 2; paramagnetic branch, lower than collinear -0.394376",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.425 * 4 * 100 = -170 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#25"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.6",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -185.9152
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.464788",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.6, cCCSD - 2 x 2; paramagnetic branch, lower than collinear -0.450628",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.464788 * 4 * 100 = -185.9152 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.464788 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.464788 * 4 * 100 = -185.9152 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#26"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.6",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -185.9152
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.464788",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.6, cCCSD - 2 x 2; paramagnetic branch, lower than collinear -0.450628",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.464788 * 4 * 100 = -185.9152 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#27"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.7",
+      "method": "cMF 2x2 tiles",
+      "energy": -172.5576
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.431394",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.7, cMF - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.431394 * 4 * 100 = -172.5576 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.431394 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.431394 * 4 * 100 = -172.5576 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#28"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.7",
+      "method": "cMF 2x2 tiles",
+      "energy": -172.5576
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.431394",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.7, cMF - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.431394 * 4 * 100 = -172.5576 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#29"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.7",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -197.7048
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.494262",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.7, cCCSD - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.494262 * 4 * 100 = -197.7048 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.494262 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.494262 * 4 * 100 = -197.7048 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#30"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.7",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -197.7048
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.494262",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.7, cCCSD - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.494262 * 4 * 100 = -197.7048 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#31"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.8",
+      "method": "cMF 2x2 tiles",
+      "energy": -190.098
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.475245",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.8, cMF - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.475245 * 4 * 100 = -190.098 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.475245 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.475245 * 4 * 100 = -190.098 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#32"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.8",
+      "method": "cMF 2x2 tiles",
+      "energy": -190.098
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.475245",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.8, cMF - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.475245 * 4 * 100 = -190.098 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#33"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.8",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -218.416
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.546040",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.8, cCCSD - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.54604 * 4 * 100 = -218.416 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.546040 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.54604 * 4 * 100 = -218.416 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#34"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.8",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -218.416
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.546040",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.8, cCCSD - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.54604 * 4 * 100 = -218.416 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#35"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.9",
+      "method": "cMF 2x2 tiles",
+      "energy": -209.0064
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.522516",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.9, cMF - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.522516 * 4 * 100 = -209.0064 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.522516 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.522516 * 4 * 100 = -209.0064 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#36"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.9",
+      "method": "cMF 2x2 tiles",
+      "energy": -209.0064
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.522516",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.9, cMF - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.522516 * 4 * 100 = -209.0064 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#37"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.9",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -240.7368
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.601842",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.9, cCCSD - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.601842 * 4 * 100 = -240.7368 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.601842 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.601842 * 4 * 100 = -240.7368 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#38"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.9",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -240.7368
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.601842",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=0.9, cCCSD - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.601842 * 4 * 100 = -240.7368 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#39"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_1",
+      "method": "cMF 2x2 tiles",
+      "energy": -228.6988
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.571747",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=1.0, cMF - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.571747 * 4 * 100 = -228.6988 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.571747 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.571747 * 4 * 100 = -228.6988 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type variational agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#40"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_1",
+      "method": "cMF 2x2 tiles",
+      "energy": -228.6988
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.571747",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=1.0, cMF - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.571747 * 4 * 100 = -228.6988 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#41"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_1",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -263.9452
+    },
+    "field": "reference",
+    "to": "Papastathopoulos-Katsaros, Jiménez-Hoyos, Henderson & Scuseria, Coupled Cluster and Perturbation Theories Based on a Cluster Mean-Field Reference Applied to Strongly Correlated Spin Systems, J. Chem. Theory Comput. 18, 4293 (2022), doi:10.1021/acs.jctc.2c00338, arXiv:2102.10043",
+    "reported_as": "-0.659863",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=1.0, cCCSD - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.659863 * 4 * 100 = -263.9452 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (J. Chem. Theory Comput. 18, 4293-4303 (2022), Crossref doi 10.1021/acs.jctc.2c00338; arXiv lists the DOI); the row cites the bare arXiv id. Value re-read: -0.659863 printed in SI Table 2 (v2 txt line ~883-899); conversion -0.659863 * 4 * 100 = -263.9452 (S.S per site to Pauli total). Hamiltonian Eq. (1) H = J1 sum Si.Sj + J2 sum Si.Sj with spin-1/2 operators, J1 = 1; 2x2 tiles on 5x5 clusters = 10x10 sites, PBC (Sec. 4.1: 'a 5×5 system in terms of clusters, which is equivalent to a 10x10 system in terms of sites'). Branch chosen is the lower printed one where two are printed (J2 = 0.4, 0.6). bound_type projected agrees (cMF is a product state, variational on the 10x10 torus; cCCSD is non-variational, projected per RULES.md 4). No error bar (deterministic).",
+    "source_entry": "RP2-heisenberg-j1j2#42"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_1",
+      "method": "cCCSD 2x2 tiles",
+      "energy": -263.9452
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.659863",
+    "location": "SI Table 2 ('Energy per site obtained by cMF, cPT2 and cCCSD calculations at different J2/J1 for a 5× 5 system in terms of clusters with periodic boundary conditions'), J2=1.0, cCCSD - 2 x 2; collinear",
+    "version_read": "arXiv:2102.10043v2 PDF (pypdf layout mode; identical to the project's sources/2102.10043.txt); v1 read too (it has no SI Table 2); J. Chem. Theory Comput. 18, 4293 (2022) not reachable (pubs.acs.org HTTP 403), venue from Crossref",
+    "conversion": "-0.659863 * 4 * 100 = -263.9452 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in J. Chem. Theory Comput. 18, 4293 (2022) (RULES.md 8.1); the pass row says false. Journal copy not read (ACS 403): the SI Table 2 values come from arXiv v2 only and still need the journal SI check.",
+    "source_entry": "RP2-heisenberg-j1j2#43"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=128 K=3",
+      "energy": -258.438
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.646095",
+    "location": "Table I, J2=0, K=3, M=128",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.646095 * 4 * 100 = -258.438 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.646095 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.646095 * 4 * 100 = -258.438 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#44"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=128 K=3",
+      "energy": -258.438
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.646095",
+    "location": "Table I, J2=0, K=3, M=128",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.646095 * 4 * 100 = -258.438 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#45"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=192 K=3",
+      "energy": -260.0224
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.650056",
+    "location": "Table I, J2=0, K=3, M=192",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.650056 * 4 * 100 = -260.0224 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.650056 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.650056 * 4 * 100 = -260.0224 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#46"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=192 K=3",
+      "energy": -260.0224
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.650056",
+    "location": "Table I, J2=0, K=3, M=192",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.650056 * 4 * 100 = -260.0224 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#47"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=256 K=3",
+      "energy": -260.428
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.651070",
+    "location": "Table I, J2=0, K=3, M=256",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.65107 * 4 * 100 = -260.428 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.651070 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.65107 * 4 * 100 = -260.428 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#48"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=256 K=3",
+      "energy": -260.428
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.651070",
+    "location": "Table I, J2=0, K=3, M=256",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.65107 * 4 * 100 = -260.428 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#49"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=512 K=3",
+      "energy": -260.8988
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.652247",
+    "location": "Table I, J2=0, K=3, M=512",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.652247 * 4 * 100 = -260.8988 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.652247 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.652247 * 4 * 100 = -260.8988 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#50"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=512 K=3",
+      "energy": -260.8988
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.652247",
+    "location": "Table I, J2=0, K=3, M=512",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.652247 * 4 * 100 = -260.8988 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#51"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=128 K=5",
+      "energy": -261.4548
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.653637",
+    "location": "Table I, J2=0, K=5, M=128 (text -0.6536)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.653637 * 4 * 100 = -261.4548 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.653637 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.653637 * 4 * 100 = -261.4548 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#52"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=128 K=5",
+      "energy": -261.4548
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.653637",
+    "location": "Table I, J2=0, K=5, M=128 (text -0.6536)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.653637 * 4 * 100 = -261.4548 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#53"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=192 K=5",
+      "energy": -262.8008
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.657002",
+    "location": "Table I, J2=0, K=5, M=192",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.657002 * 4 * 100 = -262.8008 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.657002 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.657002 * 4 * 100 = -262.8008 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#54"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=192 K=5",
+      "energy": -262.8008
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.657002",
+    "location": "Table I, J2=0, K=5, M=192",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.657002 * 4 * 100 = -262.8008 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#55"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=256 K=5",
+      "energy": -263.1548
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.657887",
+    "location": "Table I, J2=0, K=5, M=256",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.657887 * 4 * 100 = -263.1548 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.657887 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.657887 * 4 * 100 = -263.1548 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#56"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=256 K=5",
+      "energy": -263.1548
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.657887",
+    "location": "Table I, J2=0, K=5, M=256",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.657887 * 4 * 100 = -263.1548 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#57"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=512 K=5",
+      "energy": -263.5404
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.658851",
+    "location": "Table I, J2=0, K=5, M=512",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.658851 * 4 * 100 = -263.5404 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.658851 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.658851 * 4 * 100 = -263.5404 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#58"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=512 K=5",
+      "energy": -263.5404
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.658851",
+    "location": "Table I, J2=0, K=5, M=512",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.658851 * 4 * 100 = -263.5404 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#59"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=128 K=7",
+      "energy": -263.8208
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.659552",
+    "location": "Table I, J2=0, K=7, M=128 (text -0.6596)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.659552 * 4 * 100 = -263.8208 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.659552 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.659552 * 4 * 100 = -263.8208 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#60"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=128 K=7",
+      "energy": -263.8208
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.659552",
+    "location": "Table I, J2=0, K=7, M=128 (text -0.6596)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.659552 * 4 * 100 = -263.8208 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#61"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=192 K=7",
+      "energy": -265.0156
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.662539",
+    "location": "Table I, J2=0, K=7, M=192",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.662539 * 4 * 100 = -265.0156 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.662539 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.662539 * 4 * 100 = -265.0156 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#62"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=192 K=7",
+      "energy": -265.0156
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.662539",
+    "location": "Table I, J2=0, K=7, M=192",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.662539 * 4 * 100 = -265.0156 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#63"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=256 K=7",
+      "energy": -265.3264
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.663316",
+    "location": "Table I, J2=0, K=7, M=256",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.663316 * 4 * 100 = -265.3264 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.663316 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.663316 * 4 * 100 = -265.3264 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#64"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=256 K=7",
+      "energy": -265.3264
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.663316",
+    "location": "Table I, J2=0, K=7, M=256",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.663316 * 4 * 100 = -265.3264 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#65"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=512 K=7",
+      "energy": -265.7252
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.664313",
+    "location": "Table I, J2=0, K=7, M=512",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.664313 * 4 * 100 = -265.7252 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.664313 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.664313 * 4 * 100 = -265.7252 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#66"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=512 K=7",
+      "energy": -265.7252
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.664313",
+    "location": "Table I, J2=0, K=7, M=512",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.664313 * 4 * 100 = -265.7252 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#67"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=128 K=9",
+      "energy": -265.9568
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.664892",
+    "location": "Table I, J2=0, K=9, M=128 (text -0.6649)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.664892 * 4 * 100 = -265.9568 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.664892 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.664892 * 4 * 100 = -265.9568 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#68"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=128 K=9",
+      "energy": -265.9568
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.664892",
+    "location": "Table I, J2=0, K=9, M=128 (text -0.6649)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.664892 * 4 * 100 = -265.9568 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#69"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=192 K=9",
+      "energy": -266.3668
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.665917",
+    "location": "Table I, J2=0, K=9, M=192 (text -0.6659)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.665917 * 4 * 100 = -266.3668 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.665917 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.665917 * 4 * 100 = -266.3668 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#70"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=192 K=9",
+      "energy": -266.3668
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.665917",
+    "location": "Table I, J2=0, K=9, M=192 (text -0.6659)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.665917 * 4 * 100 = -266.3668 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#71"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=256 K=9",
+      "energy": -266.6044
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.666511",
+    "location": "Table I, J2=0, K=9, M=256 (text -0.6665)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.666511 * 4 * 100 = -266.6044 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.666511 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.666511 * 4 * 100 = -266.6044 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#72"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "CQNS M=256 K=9",
+      "energy": -266.6044
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.666511",
+    "location": "Table I, J2=0, K=9, M=256 (text -0.6665)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.666511 * 4 * 100 = -266.6044 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#73"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=128 K=3",
+      "energy": -178.202
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.445505",
+    "location": "Table I, J2=0.5, K=3, M=128 (text -0.4455)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.445505 * 4 * 100 = -178.202 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.445505 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.445505 * 4 * 100 = -178.202 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#74"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=128 K=3",
+      "energy": -178.202
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.445505",
+    "location": "Table I, J2=0.5, K=3, M=128 (text -0.4455)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.445505 * 4 * 100 = -178.202 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#75"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=256 K=3",
+      "energy": -178.98
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.447450",
+    "location": "Table I, J2=0.5, K=3, M=256 (text -0.4475)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.44745 * 4 * 100 = -178.98 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.447450 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.44745 * 4 * 100 = -178.98 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#76"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=256 K=3",
+      "energy": -178.98
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.447450",
+    "location": "Table I, J2=0.5, K=3, M=256 (text -0.4475)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.44745 * 4 * 100 = -178.98 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#77"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=128 K=5",
+      "energy": -185.0864
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.462716",
+    "location": "Table I, J2=0.5, K=5, M=128 (text -0.4627)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.462716 * 4 * 100 = -185.0864 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.462716 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.462716 * 4 * 100 = -185.0864 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#78"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=128 K=5",
+      "energy": -185.0864
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.462716",
+    "location": "Table I, J2=0.5, K=5, M=128 (text -0.4627)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.462716 * 4 * 100 = -185.0864 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#79"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=256 K=5",
+      "energy": -185.954
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.464885",
+    "location": "Table I, J2=0.5, K=5, M=256 (text -0.4649)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.464885 * 4 * 100 = -185.954 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.464885 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.464885 * 4 * 100 = -185.954 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#80"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=256 K=5",
+      "energy": -185.954
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.464885",
+    "location": "Table I, J2=0.5, K=5, M=256 (text -0.4649)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.464885 * 4 * 100 = -185.954 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#81"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=128 K=7",
+      "energy": -187.7784
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.469446",
+    "location": "Table I, J2=0.5, K=7, M=128",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.469446 * 4 * 100 = -187.7784 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.469446 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.469446 * 4 * 100 = -187.7784 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational.",
+    "source_entry": "RP2-heisenberg-j1j2#82"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=128 K=7",
+      "energy": -187.7784
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.469446",
+    "location": "Table I, J2=0.5, K=7, M=128",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.469446 * 4 * 100 = -187.7784 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#83"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=256 K=7",
+      "energy": -188.48
+    },
+    "field": "reference",
+    "to": "Liang, Liu, Lin, Guo, Zhang & He, Solving frustrated quantum many-particle models with convolutional neural networks, Phys. Rev. B 98, 104426 (2018), doi:10.1103/PhysRevB.98.104426, arXiv:1807.09422",
+    "reported_as": "-0.471200",
+    "location": "Table I, J2=0.5, K=7, M=256 (text -0.4715 reported for this cell; table prints -0.471200; trusting the table, disagreement noted)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.4712 * 4 * 100 = -188.48 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "The paper is published (arXiv journal_ref 'Phys. Rev. B 98, 104426 (2018)'; publisher PDF header 'PHYSICAL REVIEW B 98, 104426 (2018)'); the row cites the bare arXiv id. Value re-read: -0.471200 in Table I of both the PRB and arXiv v2 (PRB txt lines 268-271); conversion -0.4712 * 4 * 100 = -188.48 (S.S per site to Pauli total). Eq. (6) H = sum J1 si.sj + J2 sum si.sj on the spin-1/2 model, J1 = 1; 'a 10 × 10 two-dimensional square lattice, with periodic boundary conditions'. The paper prints no error bar on any energy (the only 'error bars' sentence is about the correlation functions); sigma null correct. Optimised by replica-exchange MD, VMC estimate: variational. Table I prints −0.471200 while the text of both versions says '−0.4715 for K = 7' (M = 256); the other twelve text values (seven at J2 = 0, five at J2 = 0.5) are the table cells rounded to four decimals. Kept at the table value with the note, per the 2026-11-12 ruling on contradicting cells.",
+    "source_entry": "RP2-heisenberg-j1j2#84"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "CQNS M=256 K=7",
+      "energy": -188.48
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.471200",
+    "location": "Table I, J2=0.5, K=7, M=256 (text -0.4715 reported for this cell; table prints -0.471200; trusting the table, disagreement noted)",
+    "version_read": "Phys. Rev. B 98, 104426 (2018) publisher PDF and arXiv:1807.09422v2 PDF (pypdf layout mode); all 22 Table I cells identical in both; v1 has no Table I",
+    "conversion": "-0.4712 * 4 * 100 = -188.48 (S.S per site to Pauli total)",
+    "checked_on": "2026-12-01",
+    "reason": "Published in Phys. Rev. B 98, 104426 (2018) (RULES.md 8.1); the pass row says false. Journal table read and identical to arXiv v2.",
+    "source_entry": "RP2-heisenberg-j1j2#85"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=2, GO",
+      "energy": -247.118
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.617795(4)",
+    "location": "Table I, column 10x10 J2/J1=0.0, GO sub-column, row D=2",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.617795 x 400 = -247.118; sigma 4e-6 x 400 = 0.0016",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#0"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=3, GO",
+      "energy": -249.6748
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.624187(2)",
+    "location": "Table I, column 10x10 J2/J1=0.0, GO sub-column, row D=3",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.624187 x 400 = -249.6748; sigma 2e-6 x 400 = 0.0008",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#1"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=4, GO",
+      "energy": -251.1576
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.627894(1)",
+    "location": "Table I, column 10x10 J2/J1=0.0, GO sub-column, row D=4",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.627894 x 400 = -251.1576; sigma 1e-6 x 400 = 0.0004",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#2"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=5, GO",
+      "energy": -251.3648
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.628412(9)",
+    "location": "Table I, column 10x10 J2/J1=0.0, GO sub-column, row D=5",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.628412 x 400 = -251.3648; sigma 9e-6 x 400 = 0.0036",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#3"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=6, GO",
+      "energy": -251.3792
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.628448(1)",
+    "location": "Table I, column 10x10 J2/J1=0.0, GO sub-column, row D=6",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.628448 x 400 = -251.3792; sigma 1e-6 x 400 = 0.0004",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#4"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=7, GO",
+      "energy": -251.3952
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.628488(2)",
+    "location": "Table I, column 10x10 J2/J1=0.0, GO sub-column, row D=7",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.628488 x 400 = -251.3952; sigma 2e-6 x 400 = 0.0008",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#5"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "PEPS D=9, GO",
+      "energy": -251.4264
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.628566(1)",
+    "location": "Table I, column 10x10 J2/J1=0.0, GO sub-column, row D=9",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.628566 x 400 = -251.4264; sigma 1e-6 x 400 = 0.0004",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#6"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "PEPS D=8, GO",
+      "energy": -365.735808
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.634958(1)",
+    "location": "Table II, row D = 8, column L = 12",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.634958 x 576 = -365.735808; sigma 1e-6 x 576 = 0.000576",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#8"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_144_O",
+      "method": "PEPS D=10, GO",
+      "energy": -365.7744
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.635025(3)",
+    "location": "Table II, row D = 10, column L = 12",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.635025 x 576 = -365.7744; sigma 3e-6 x 576 = 0.001728",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#9"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "PEPS D=8, GO",
+      "energy": -501.522448
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.639697(5)",
+    "location": "Table II, row D = 8, column L = 14",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.639697 x 784 = -501.522448; sigma 5e-6 x 784 = 0.00392",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#10"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_O",
+      "method": "PEPS D=10, GO",
+      "energy": -501.574976
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.639764(3)",
+    "location": "Table II, row D = 10, column L = 14",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.639764 x 784 = -501.574976; sigma 3e-6 x 784 = 0.002352",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#11"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_256_O",
+      "method": "PEPS D=8, GO",
+      "energy": -658.76992
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.643330(5)",
+    "location": "Table II, row D = 8, column L = 16",
+    "version_read": "arXiv:1611.09467v3 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 95, 195154 (2017) (APS, plain mode): identical digits",
+    "conversion": "-0.643330 x 1024 = -658.76992; sigma 5e-6 x 1024 = 0.00512",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 95, 195154 (2017) (arXiv abs journal-ref and DOI 10.1103/PhysRevB.95.195154; journal PDF read). Value, sigma, OBC square L x L, J2 = 0, S.S units per site all confirmed; journal and arXiv v3 identical. Suggest also the reference string the other rows of this paper use: 'Liu, Dong, Han, Guo & He, Gradient optimization of finite projected entangled pair states, Phys. Rev. B 95, 195154 (2017), arXiv:1611.09467'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#12"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=2 (random init)",
+      "energy": -60.71616
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.42164",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 2, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.42164 x 144 = -60.71616",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#14"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=2 (random init)",
+      "energy": -60.71616
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42164",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 2, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.42164 x 144 = -60.71616",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#15"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=4 (random init)",
+      "energy": -61.65504
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.42816",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 4, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.42816 x 144 = -61.65504",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#16"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=4 (random init)",
+      "energy": -61.65504
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42816",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 4, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.42816 x 144 = -61.65504",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#17"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=8 (random init)",
+      "energy": -62.20656
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.43199",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 8, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43199 x 144 = -62.20656",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#18"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=8 (random init)",
+      "energy": -62.20656
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43199",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 8, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43199 x 144 = -62.20656",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#19"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=12 (random init)",
+      "energy": -62.45424
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.43371",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 12, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43371 x 144 = -62.45424",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#20"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=12 (random init)",
+      "energy": -62.45424
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43371",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 12, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43371 x 144 = -62.45424",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#21"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=16 (random init)",
+      "energy": -62.6256
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.43490",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 16, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43490 x 144 = -62.6256",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#22"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=16 (random init)",
+      "energy": -62.6256
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43490",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 16, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43490 x 144 = -62.6256",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#23"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=20 (random init)",
+      "energy": -62.79984
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.43611",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 20, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43611 x 144 = -62.79984",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#24"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=20 (random init)",
+      "energy": -62.79984
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43611",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 20, column N = 36 (rand init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43611 x 144 = -62.79984",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#25"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=2 (|h-VBC> init)",
+      "energy": -60.68592
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.42143",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 2, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.42143 x 144 = -60.68592",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#26"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=2 (|h-VBC> init)",
+      "energy": -60.68592
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42143",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 2, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.42143 x 144 = -60.68592",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#27"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=4 (|h-VBC> init)",
+      "energy": -61.5096
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.42715",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 4, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.42715 x 144 = -61.5096",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#28"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=4 (|h-VBC> init)",
+      "energy": -61.5096
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42715",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 4, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.42715 x 144 = -61.5096",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#29"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=8 (|h-VBC> init)",
+      "energy": -62.13312
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.43148",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 8, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43148 x 144 = -62.13312",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#30"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=8 (|h-VBC> init)",
+      "energy": -62.13312
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43148",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 8, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43148 x 144 = -62.13312",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#31"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=12 (|h-VBC> init)",
+      "energy": -62.34912
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.43298",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 12, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43298 x 144 = -62.34912",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#32"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=12 (|h-VBC> init)",
+      "energy": -62.34912
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43298",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 12, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43298 x 144 = -62.34912",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#33"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=16 (|h-VBC> init)",
+      "energy": -62.5248
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.43420",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 16, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43420 x 144 = -62.5248",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#34"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=16 (|h-VBC> init)",
+      "energy": -62.5248
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43420",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 16, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43420 x 144 = -62.5248",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#35"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=20 (|h-VBC> init)",
+      "energy": -62.69904
+    },
+    "field": "reference",
+    "to": "Evenbly & Vidal, Frustrated antiferromagnets with entanglement renormalization: ground state of the spin-1/2 Heisenberg model on a kagome lattice, Phys. Rev. Lett. 104, 187203 (2010), arXiv:0904.3383",
+    "reported_as": "-0.43541",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 20, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43541 x 144 = -62.69904",
+    "checked_on": "2026-12-01",
+    "reason": "The number was first published, with the same digits in the same table layout (Table I, columns N = infinity, N = 36 random init, N = 36 |h-VBC> init), in the author's peer-reviewed PRL; the 2011 PhD thesis (arXiv:1109.5424, Chapter 8) reprints that letter. Same author and same calculation, so provenance stays primary, but the row should cite the peer-reviewed first publication. Value, PBC 36-site cluster (ED reference -0.438377 of Leung & Elser = kagome-36d), S.S units per site confirmed.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#36"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "MERA chi~=20 (|h-VBC> init)",
+      "energy": -62.69904
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43541",
+    "location": "thesis Table 8.1 (p. 131), row chi~ = 20, column N = 36 (|h-VBC> init); identical in Evenbly & Vidal PRL 104, 187203 (2010) Table I (arXiv:0904.3383v1, v2 and APS journal PDF)",
+    "version_read": "arXiv:1109.5424v1 PDF (pypdf layout); arXiv:0904.3383v1/v2 PDF; Phys. Rev. Lett. 104, 187203 journal PDF",
+    "conversion": "-0.43541 x 144 = -62.69904",
+    "checked_on": "2026-12-01",
+    "reason": "With the reference moved to Phys. Rev. Lett. 104, 187203 (2010), the row is peer reviewed (the thesis alone is not).",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#37"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-2x2_12_P",
+      "method": "projected Schwinger boson q=0 ansatz with two-vison insertion (Fig. 4(b) configuration), mu=-infinity",
+      "energy": -21.75024
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.45313",
+    "location": "Table I, first line, column Two-Vison (-0.45313), same line SRRVB -0.45313 (quoted from Mambrini & Mila) and ED -0.45374; caption: 'the first line corresponds to the superpositions of Fig. 4(b) and the second line to Fig. 4(a)'",
+    "version_read": "arXiv:1110.0254v2 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 84, 193102 (2011) (APS): identical digits and caption",
+    "conversion": "-0.45313 x 48 = -21.75024",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 84, 193102 (2011) (arXiv journal-ref, DOI 10.1103/PhysRevB.84.193102; journal PDF read). Value, cluster (12-site kagome, PBC; ED -0.45374 equals the instance's exact -5.444875/12), S.S units per site, sector and mu = -infinity all confirmed; the 12-site energies are computed exactly ('Due to the small Hilbert space, the Hamiltonian matrix elements and the wave function overlaps can be computed exactly'; 'As with the ABC calculations ... mu is the only variational parameter'), so no sigma; overlap with the ED ground state 99.91% (Fig. 4(b) state). Suggest reference 'Tay & Motrunich, Sign structures for short-range RVB states on small kagome clusters, Phys. Rev. B 84, 193102 (2011), arXiv:1110.0254'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#69"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-2x2_12_P",
+      "method": "projected Schwinger boson q=0 ansatz with two-vison insertion (Fig. 4(a) configuration), mu=-infinity",
+      "energy": -21.4992
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.44790",
+    "location": "Table I, second line, column Two-Vison (-0.44790); Fig. 4(a) per caption; quantum numbers R60 = sigma = -1, Te1 = Te2 = +1 (ground-state sector)",
+    "version_read": "arXiv:1110.0254v2 PDF (pypdf layout + plain) and journal PDF Phys. Rev. B 84, 193102 (2011) (APS): identical digits and caption",
+    "conversion": "-0.44790 x 48 = -21.4992",
+    "checked_on": "2026-12-01",
+    "reason": "Published: Phys. Rev. B 84, 193102 (2011) (arXiv journal-ref, DOI 10.1103/PhysRevB.84.193102; journal PDF read). Value, cluster (12-site kagome, PBC; ED -0.45374 equals the instance's exact -5.444875/12), S.S units per site, sector and mu = -infinity all confirmed; the 12-site energies are computed exactly ('Due to the small Hilbert space, the Hamiltonian matrix elements and the wave function overlaps can be computed exactly'; 'As with the ABC calculations ... mu is the only variational parameter'), so no sigma; overlap with the ED ground state 99.91% (Fig. 4(b) state). Suggest reference 'Tay & Motrunich, Sign structures for short-range RVB states on small kagome clusters, Phys. Rev. B 84, 193102 (2011), arXiv:1110.0254'.",
+    "source_entry": "RP3-heisenberg-heg2d-hubbard#70"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_26_P_13_13_1",
+      "method": "fixed-node DMC with backflow nodal structure optimized by the Linear Method",
+      "energy": -5.0986
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.1961(1) per particle, E_Ha",
+    "location": "Table I, row N = 26, rs = 1.0, column eps0N (FN)",
+    "version_read": "arXiv:1509.01219v1 PDF (sha256 3d9f19a2), pypdf layout mode; J. Chem. Phys. 143, 164108 (2015) not readable (pubs.aip.org HTTP 403)",
+    "conversion": "-0.1961 * 26 = -5.0986; sigma 0.0001 * 26 = 0.0026",
+    "checked_on": "2026-12-01",
+    "reason": "Published as J. Chem. Phys. 143, 164108 (2015), doi:10.1063/1.4934666 (Crossref: same four authors; the journal title differs from the arXiv title \"Imaginary Time Correlations for a High-Density two-dimensional Electron Gas\"). The loader marked an arXiv-only reference. Value, sigma, units (Hartree, per particle, Ewald with the Madelung constant xi added, Eq. 3), cluster (square cell, PBC, paramagnetic N/2 + N/2, closed shell at Gamma), rs and bound_type (projected) all agree. HF check with checks/heg-hf/hf.mjs (2D square, Gamma): E_HF/N = -0.08640 (N=26) and -0.12869 (N=42) at rs = 1, and 45.981 / 42.311 at rs = 0.1 against the paper's 45.81(1) / 42.17(1) FN: units, Madelung term and shell filling agree. Own computation (Moroni is an author; refs [11, 38] are methods papers). Journal version (AIP) returned HTTP 403: arXiv v1 read only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#0"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_26_P_13_13_1",
+      "method": "fixed-node DMC with backflow nodal structure optimized by the Linear Method",
+      "energy": -5.0986
+    },
+    "field": "reference",
+    "to": "Motta, Galli, Moroni & Vitali, Imaginary time density-density correlations for two-dimensional electron gases at high density, J. Chem. Phys. 143, 164108 (2015), doi:10.1063/1.4934666, arXiv:1509.01219",
+    "reported_as": "-0.1961(1) per particle, E_Ha",
+    "location": "Table I, row N = 26, rs = 1.0, column eps0N (FN)",
+    "version_read": "arXiv:1509.01219v1; Crossref record of doi:10.1063/1.4934666",
+    "conversion": "-0.1961 * 26 = -5.0986; sigma 0.0001 * 26 = 0.0026",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#1"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_42_P_21_21_1",
+      "method": "fixed-node DMC with backflow nodal structure optimized by the Linear Method",
+      "energy": -9.6978
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.2309(2) per particle, E_Ha",
+    "location": "Table I, row N = 42, rs = 1.0, column eps0N (FN)",
+    "version_read": "arXiv:1509.01219v1 PDF (sha256 3d9f19a2), pypdf layout mode; J. Chem. Phys. 143, 164108 (2015) not readable (pubs.aip.org HTTP 403)",
+    "conversion": "-0.2309 * 42 = -9.6978; sigma 0.0002 * 42 = 0.0084",
+    "checked_on": "2026-12-01",
+    "reason": "Published as J. Chem. Phys. 143, 164108 (2015), doi:10.1063/1.4934666 (Crossref: same four authors; the journal title differs from the arXiv title \"Imaginary Time Correlations for a High-Density two-dimensional Electron Gas\"). The loader marked an arXiv-only reference. Value, sigma, units (Hartree, per particle, Ewald with the Madelung constant xi added, Eq. 3), cluster (square cell, PBC, paramagnetic N/2 + N/2, closed shell at Gamma), rs and bound_type (projected) all agree. HF check with checks/heg-hf/hf.mjs (2D square, Gamma): E_HF/N = -0.08640 (N=26) and -0.12869 (N=42) at rs = 1, and 45.981 / 42.311 at rs = 0.1 against the paper's 45.81(1) / 42.17(1) FN: units, Madelung term and shell filling agree. Own computation (Moroni is an author; refs [11, 38] are methods papers). Journal version (AIP) returned HTTP 403: arXiv v1 read only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#2"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_42_P_21_21_1",
+      "method": "fixed-node DMC with backflow nodal structure optimized by the Linear Method",
+      "energy": -9.6978
+    },
+    "field": "reference",
+    "to": "Motta, Galli, Moroni & Vitali, Imaginary time density-density correlations for two-dimensional electron gases at high density, J. Chem. Phys. 143, 164108 (2015), doi:10.1063/1.4934666, arXiv:1509.01219",
+    "reported_as": "-0.2309(2) per particle, E_Ha",
+    "location": "Table I, row N = 42, rs = 1.0, column eps0N (FN)",
+    "version_read": "arXiv:1509.01219v1; Crossref record of doi:10.1063/1.4934666",
+    "conversion": "-0.2309 * 42 = -9.6978; sigma 0.0002 * 42 = 0.0084",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#3"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_42_P_21_21_1",
+      "method": "phaseless AFQMC, plane-wave basis up to M=300",
+      "energy": -9.5886
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.2283(1) per particle, E_Ha",
+    "location": "Table I, row N = 42, rs = 1.0, column eps0N (AF)",
+    "version_read": "arXiv:1509.01219v1 PDF (sha256 3d9f19a2), pypdf layout mode; J. Chem. Phys. 143, 164108 (2015) not readable (pubs.aip.org HTTP 403)",
+    "conversion": "-0.2283 * 42 = -9.5886; sigma 0.0001 * 42 = 0.0042",
+    "checked_on": "2026-12-01",
+    "reason": "Published as J. Chem. Phys. 143, 164108 (2015), doi:10.1063/1.4934666 (Crossref: same four authors; the journal title differs from the arXiv title \"Imaginary Time Correlations for a High-Density two-dimensional Electron Gas\"). The loader marked an arXiv-only reference. Value, sigma, units (Hartree, per particle, Ewald with the Madelung constant xi added, Eq. 3), cluster (square cell, PBC, paramagnetic N/2 + N/2, closed shell at Gamma), rs and bound_type (projected) all agree. HF check with checks/heg-hf/hf.mjs (2D square, Gamma): E_HF/N = -0.08640 (N=26) and -0.12869 (N=42) at rs = 1, and 45.981 / 42.311 at rs = 0.1 against the paper's 45.81(1) / 42.17(1) FN: units, Madelung term and shell filling agree. Own computation (Moroni is an author; refs [11, 38] are methods papers). Journal version (AIP) returned HTTP 403: arXiv v1 read only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#4"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/square_42_P_21_21_1",
+      "method": "phaseless AFQMC, plane-wave basis up to M=300",
+      "energy": -9.5886
+    },
+    "field": "reference",
+    "to": "Motta, Galli, Moroni & Vitali, Imaginary time density-density correlations for two-dimensional electron gases at high density, J. Chem. Phys. 143, 164108 (2015), doi:10.1063/1.4934666, arXiv:1509.01219",
+    "reported_as": "-0.2283(1) per particle, E_Ha",
+    "location": "Table I, row N = 42, rs = 1.0, column eps0N (AF)",
+    "version_read": "arXiv:1509.01219v1; Crossref record of doi:10.1063/1.4934666",
+    "conversion": "-0.2283 * 42 = -9.5886; sigma 0.0001 * 42 = 0.0042",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#5"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_36_P_0.125",
+      "method": "LCN (Lattice Convolutional Network)",
+      "energy": -73.8144
+    },
+    "field": "venue_type",
+    "to": "proceedings",
+    "reported_as": "-0.5126(6) per site",
+    "location": "Table 1, Triangular 36, J2 = 0.125, column LCN (ours)",
+    "version_read": "arXiv:2206.07370v1 PDF (sha256 18877696), pypdf layout; SDM 2024 proceedings not readable (HTTP 403)",
+    "conversion": "-0.5126 * 144 = -73.8144; sigma 0.0006 * 144 = 0.0864",
+    "checked_on": "2026-12-01",
+    "reason": "The number is printed in the Proceedings of the 2024 SIAM International Conference on Data Mining (Crossref: book-chapter in doi:10.1137/1.9781611978032, pp. 490-498). RULES.md 8.1 / DATA.md: a proceedings number carries venue_type \"proceedings\" (peer_reviewed true stays: refereed ML proceedings). The 2026-11-26 LCN rows on square_36_P_0.5 and square_100_P_0.5 lack it too. Value, sigma, size, J2, PBC (Sec. 5 \"Periodic boundary conditions are used\"), S.S Hamiltonian with J1 = 1 (Eq. 6) and variational class agree; energy from 200,000 configurations of the saved model. arXiv v1 only: the SIAM SDM 2024 chapter (epubs.siam.org) returned HTTP 403.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#32"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_36_P_0.125",
+      "method": "LCN (Lattice Convolutional Network)",
+      "energy": -73.8144
+    },
+    "field": "reference",
+    "to": "Fu, Zhang, Zhang, Ling, Xu & Ji, Lattice Convolutional Networks for Learning Ground States of Quantum Many-Body Systems, Proc. 2024 SIAM Int. Conf. on Data Mining (SDM), pp. 490-498 (2024), doi:10.1137/1.9781611978032.57, arXiv:2206.07370",
+    "reported_as": "-0.5126(6) per site",
+    "location": "Table 1, Triangular 36, J2 = 0.125, column LCN (ours)",
+    "version_read": "arXiv:2206.07370v1; Crossref record of doi:10.1137/1.9781611978032.57",
+    "conversion": "-0.5126 * 144 = -73.8144; sigma 0.0006 * 144 = 0.0864",
+    "checked_on": "2026-12-01",
+    "reason": "\"Society for Industrial and Applied Mathematics eBooks\" is an OpenAlex venue label, not the venue; the form used on the 2026-11-26 LCN rows names the proceedings, pages and authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#33"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/triangular_108_P",
+      "method": "LCN (Lattice Convolutional Network)",
+      "energy": -236.52
+    },
+    "field": "venue_type",
+    "to": "proceedings",
+    "reported_as": "-0.5475(4) per site",
+    "location": "Table 1, Triangular 108, J2 = 0, column LCN (ours)",
+    "version_read": "arXiv:2206.07370v1 PDF (sha256 18877696), pypdf layout; SDM 2024 proceedings not readable (HTTP 403)",
+    "conversion": "-0.5475 * 432 = -236.5200; sigma 0.0004 * 432 = 0.1728",
+    "checked_on": "2026-12-01",
+    "reason": "The number is printed in the Proceedings of the 2024 SIAM International Conference on Data Mining (Crossref: book-chapter in doi:10.1137/1.9781611978032, pp. 490-498). RULES.md 8.1 / DATA.md: a proceedings number carries venue_type \"proceedings\" (peer_reviewed true stays: refereed ML proceedings). The 2026-11-26 LCN rows on square_36_P_0.5 and square_100_P_0.5 lack it too. Value, sigma, size, J2, PBC (Sec. 5 \"Periodic boundary conditions are used\"), S.S Hamiltonian with J1 = 1 (Eq. 6) and variational class agree; energy from 200,000 configurations of the saved model. arXiv v1 only: the SIAM SDM 2024 chapter (epubs.siam.org) returned HTTP 403.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#34"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/triangular_108_P",
+      "method": "LCN (Lattice Convolutional Network)",
+      "energy": -236.52
+    },
+    "field": "reference",
+    "to": "Fu, Zhang, Zhang, Ling, Xu & Ji, Lattice Convolutional Networks for Learning Ground States of Quantum Many-Body Systems, Proc. 2024 SIAM Int. Conf. on Data Mining (SDM), pp. 490-498 (2024), doi:10.1137/1.9781611978032.57, arXiv:2206.07370",
+    "reported_as": "-0.5475(4) per site",
+    "location": "Table 1, Triangular 108, J2 = 0, column LCN (ours)",
+    "version_read": "arXiv:2206.07370v1; Crossref record of doi:10.1137/1.9781611978032.57",
+    "conversion": "-0.5475 * 432 = -236.5200; sigma 0.0004 * 432 = 0.1728",
+    "checked_on": "2026-12-01",
+    "reason": "\"Society for Industrial and Applied Mathematics eBooks\" is an OpenAlex venue label, not the venue; the form used on the 2026-11-26 LCN rows names the proceedings, pages and authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#35"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_108_P_0.125",
+      "method": "LCN (Lattice Convolutional Network)",
+      "energy": -220.752
+    },
+    "field": "venue_type",
+    "to": "proceedings",
+    "reported_as": "-0.5110(4) per site",
+    "location": "Table 1, Triangular 108, J2 = 0.125, column LCN (ours)",
+    "version_read": "arXiv:2206.07370v1 PDF (sha256 18877696), pypdf layout; SDM 2024 proceedings not readable (HTTP 403)",
+    "conversion": "-0.511 * 432 = -220.7520; sigma 0.0004 * 432 = 0.1728",
+    "checked_on": "2026-12-01",
+    "reason": "The number is printed in the Proceedings of the 2024 SIAM International Conference on Data Mining (Crossref: book-chapter in doi:10.1137/1.9781611978032, pp. 490-498). RULES.md 8.1 / DATA.md: a proceedings number carries venue_type \"proceedings\" (peer_reviewed true stays: refereed ML proceedings). The 2026-11-26 LCN rows on square_36_P_0.5 and square_100_P_0.5 lack it too. Value, sigma, size, J2, PBC (Sec. 5 \"Periodic boundary conditions are used\"), S.S Hamiltonian with J1 = 1 (Eq. 6) and variational class agree; energy from 200,000 configurations of the saved model. arXiv v1 only: the SIAM SDM 2024 chapter (epubs.siam.org) returned HTTP 403.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#36"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_108_P_0.125",
+      "method": "LCN (Lattice Convolutional Network)",
+      "energy": -220.752
+    },
+    "field": "reference",
+    "to": "Fu, Zhang, Zhang, Ling, Xu & Ji, Lattice Convolutional Networks for Learning Ground States of Quantum Many-Body Systems, Proc. 2024 SIAM Int. Conf. on Data Mining (SDM), pp. 490-498 (2024), doi:10.1137/1.9781611978032.57, arXiv:2206.07370",
+    "reported_as": "-0.5110(4) per site",
+    "location": "Table 1, Triangular 108, J2 = 0.125, column LCN (ours)",
+    "version_read": "arXiv:2206.07370v1; Crossref record of doi:10.1137/1.9781611978032.57",
+    "conversion": "-0.511 * 432 = -220.7520; sigma 0.0004 * 432 = 0.1728",
+    "checked_on": "2026-12-01",
+    "reason": "\"Society for Industrial and Applied Mathematics eBooks\" is an OpenAlex venue label, not the venue; the form used on the 2026-11-26 LCN rows names the proceedings, pages and authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#37"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_36_P_0.125",
+      "method": "GNN (reproduced by the authors, with sublattice encoding)",
+      "energy": -73.7136
+    },
+    "field": "venue_type",
+    "to": "proceedings",
+    "reported_as": "-0.5119(6) per site",
+    "location": "Table 2, Triangular 36, J2 = 0.125, column GNN with sublattice (reproduced)",
+    "version_read": "arXiv:2206.07370v1 PDF (sha256 18877696), pypdf layout; SDM 2024 proceedings not readable (HTTP 403)",
+    "conversion": "-0.5119 * 144 = -73.7136; sigma 0.0006 * 144 = 0.0864",
+    "checked_on": "2026-12-01",
+    "reason": "The number is printed in the Proceedings of the 2024 SIAM International Conference on Data Mining (Crossref: book-chapter in doi:10.1137/1.9781611978032, pp. 490-498). RULES.md 8.1 / DATA.md: a proceedings number carries venue_type \"proceedings\" (peer_reviewed true stays: refereed ML proceedings). The 2026-11-26 LCN rows on square_36_P_0.5 and square_100_P_0.5 lack it too. Value, sigma, size, J2, PBC (Sec. 5 \"Periodic boundary conditions are used\"), S.S Hamiltonian with J1 = 1 (Eq. 6) and variational class agree; energy from 200,000 configurations of the saved model. arXiv v1 only: the SIAM SDM 2024 chapter (epubs.siam.org) returned HTTP 403.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#38"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_36_P_0.125",
+      "method": "GNN (reproduced by the authors, with sublattice encoding)",
+      "energy": -73.7136
+    },
+    "field": "reference",
+    "to": "Fu, Zhang, Zhang, Ling, Xu & Ji, Lattice Convolutional Networks for Learning Ground States of Quantum Many-Body Systems, Proc. 2024 SIAM Int. Conf. on Data Mining (SDM), pp. 490-498 (2024), doi:10.1137/1.9781611978032.57, arXiv:2206.07370",
+    "reported_as": "-0.5119(6) per site",
+    "location": "Table 2, Triangular 36, J2 = 0.125, column GNN with sublattice (reproduced)",
+    "version_read": "arXiv:2206.07370v1; Crossref record of doi:10.1137/1.9781611978032.57",
+    "conversion": "-0.5119 * 144 = -73.7136; sigma 0.0006 * 144 = 0.0864",
+    "checked_on": "2026-12-01",
+    "reason": "\"Society for Industrial and Applied Mathematics eBooks\" is an OpenAlex venue label, not the venue; the form used on the 2026-11-26 LCN rows names the proceedings, pages and authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#39"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_36_P_0.125",
+      "method": "LCN, special kernel",
+      "energy": -71.0784
+    },
+    "field": "venue_type",
+    "to": "proceedings",
+    "reported_as": "-0.4936(7) per site",
+    "location": "Table 3, Triangular 36, J2 = 0.125, column Special Kernel",
+    "version_read": "arXiv:2206.07370v1 PDF (sha256 18877696), pypdf layout; SDM 2024 proceedings not readable (HTTP 403)",
+    "conversion": "-0.4936 * 144 = -71.0784; sigma 0.0007 * 144 = 0.1008",
+    "checked_on": "2026-12-01",
+    "reason": "The number is printed in the Proceedings of the 2024 SIAM International Conference on Data Mining (Crossref: book-chapter in doi:10.1137/1.9781611978032, pp. 490-498). RULES.md 8.1 / DATA.md: a proceedings number carries venue_type \"proceedings\" (peer_reviewed true stays: refereed ML proceedings). The 2026-11-26 LCN rows on square_36_P_0.5 and square_100_P_0.5 lack it too. Value, sigma, size, J2, PBC (Sec. 5 \"Periodic boundary conditions are used\"), S.S Hamiltonian with J1 = 1 (Eq. 6) and variational class agree; energy from 200,000 configurations of the saved model. arXiv v1 only: the SIAM SDM 2024 chapter (epubs.siam.org) returned HTTP 403.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#40"
+  },
+  {
+    "match": {
+      "instance": "J1J2/triangular_36_P_0.125",
+      "method": "LCN, special kernel",
+      "energy": -71.0784
+    },
+    "field": "reference",
+    "to": "Fu, Zhang, Zhang, Ling, Xu & Ji, Lattice Convolutional Networks for Learning Ground States of Quantum Many-Body Systems, Proc. 2024 SIAM Int. Conf. on Data Mining (SDM), pp. 490-498 (2024), doi:10.1137/1.9781611978032.57, arXiv:2206.07370",
+    "reported_as": "-0.4936(7) per site",
+    "location": "Table 3, Triangular 36, J2 = 0.125, column Special Kernel",
+    "version_read": "arXiv:2206.07370v1; Crossref record of doi:10.1137/1.9781611978032.57",
+    "conversion": "-0.4936 * 144 = -71.0784; sigma 0.0007 * 144 = 0.1008",
+    "checked_on": "2026-12-01",
+    "reason": "\"Society for Industrial and Applied Mathematics eBooks\" is an OpenAlex venue label, not the venue; the form used on the 2026-11-26 LCN rows names the proceedings, pages and authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#41"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.3",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -80.01936
+    },
+    "field": "venue_type",
+    "to": "book_chapter",
+    "reported_as": "-0.55569(2) per site",
+    "location": "Table 1.1, row J2/J1 = 0.30, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1 PDF (sha256 5779fcf8), pypdf layout; Springer chapter not readable",
+    "conversion": "-0.55569 * 144 = -80.01936; sigma 2e-05 * 144 = 0.00288",
+    "checked_on": "2026-12-01",
+    "reason": "arXiv:0905.4854 is the chapter \"Variational wave functions for frustrated magnetic models\" in Introduction to Frustrated Magnetism (Springer Series in Solid-State Sciences 164, pp. 379-406; Crossref type book-chapter, doi:10.1007/978-3-642-10589-0_15). DATA.md: venue_type \"book_chapter\"; peer_reviewed false stays (a chapter that does not state refereeing). Value, sigma, 6x6 PBC (\"periodic boundary conditions are assumed\", Eq. 1.1, S = 1/2 operators, J1 = 1), J2 and variational class agree; the E0 column of the same table equals QMBL's exact 6x6 rows to its 5 printed digits. The pBCS energies carry no citation in the caption (the SR-RVB and LR-RVB columns are private communications [57, 58]); Capriotti et al. PRL 87, 097201 (cond-mat/0107204v1) shows the 6x6 pBCS only in figures, so the chapter stays primary. Springer chapter PDF not readable (link.springer.com returned an HTML page): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#44"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.3",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -80.01936
+    },
+    "field": "reference",
+    "to": "Becca, Capriotti, Parola & Sorella, Variational wave functions for frustrated magnetic models, in Introduction to Frustrated Magnetism, Springer Series in Solid-State Sciences 164, pp. 379-406 (Springer, 2011), doi:10.1007/978-3-642-10589-0_15, arXiv:0905.4854",
+    "reported_as": "-0.55569(2) per site",
+    "location": "Table 1.1, row J2/J1 = 0.30, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1; Crossref record of doi:10.1007/978-3-642-10589-0_15",
+    "conversion": "-0.55569 * 144 = -80.01936; sigma 2e-05 * 144 = 0.00288",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the book chapter and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#45"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.4",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -75.91248
+    },
+    "field": "venue_type",
+    "to": "book_chapter",
+    "reported_as": "-0.52717(1) per site",
+    "location": "Table 1.1, row J2/J1 = 0.40, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1 PDF (sha256 5779fcf8), pypdf layout; Springer chapter not readable",
+    "conversion": "-0.52717 * 144 = -75.91248; sigma 1e-05 * 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "arXiv:0905.4854 is the chapter \"Variational wave functions for frustrated magnetic models\" in Introduction to Frustrated Magnetism (Springer Series in Solid-State Sciences 164, pp. 379-406; Crossref type book-chapter, doi:10.1007/978-3-642-10589-0_15). DATA.md: venue_type \"book_chapter\"; peer_reviewed false stays (a chapter that does not state refereeing). Value, sigma, 6x6 PBC (\"periodic boundary conditions are assumed\", Eq. 1.1, S = 1/2 operators, J1 = 1), J2 and variational class agree; the E0 column of the same table equals QMBL's exact 6x6 rows to its 5 printed digits. The pBCS energies carry no citation in the caption (the SR-RVB and LR-RVB columns are private communications [57, 58]); Capriotti et al. PRL 87, 097201 (cond-mat/0107204v1) shows the 6x6 pBCS only in figures, so the chapter stays primary. Springer chapter PDF not readable (link.springer.com returned an HTML page): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#46"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.4",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -75.91248
+    },
+    "field": "reference",
+    "to": "Becca, Capriotti, Parola & Sorella, Variational wave functions for frustrated magnetic models, in Introduction to Frustrated Magnetism, Springer Series in Solid-State Sciences 164, pp. 379-406 (Springer, 2011), doi:10.1007/978-3-642-10589-0_15, arXiv:0905.4854",
+    "reported_as": "-0.52717(1) per site",
+    "location": "Table 1.1, row J2/J1 = 0.40, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1; Crossref record of doi:10.1007/978-3-642-10589-0_15",
+    "conversion": "-0.52717 * 144 = -75.91248; sigma 1e-05 * 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the book chapter and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#47"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.45",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -73.9656
+    },
+    "field": "venue_type",
+    "to": "book_chapter",
+    "reported_as": "-0.51365(1) per site",
+    "location": "Table 1.1, row J2/J1 = 0.45, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1 PDF (sha256 5779fcf8), pypdf layout; Springer chapter not readable",
+    "conversion": "-0.51365 * 144 = -73.96560; sigma 1e-05 * 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "arXiv:0905.4854 is the chapter \"Variational wave functions for frustrated magnetic models\" in Introduction to Frustrated Magnetism (Springer Series in Solid-State Sciences 164, pp. 379-406; Crossref type book-chapter, doi:10.1007/978-3-642-10589-0_15). DATA.md: venue_type \"book_chapter\"; peer_reviewed false stays (a chapter that does not state refereeing). Value, sigma, 6x6 PBC (\"periodic boundary conditions are assumed\", Eq. 1.1, S = 1/2 operators, J1 = 1), J2 and variational class agree; the E0 column of the same table equals QMBL's exact 6x6 rows to its 5 printed digits. The pBCS energies carry no citation in the caption (the SR-RVB and LR-RVB columns are private communications [57, 58]); Capriotti et al. PRL 87, 097201 (cond-mat/0107204v1) shows the 6x6 pBCS only in figures, so the chapter stays primary. Springer chapter PDF not readable (link.springer.com returned an HTML page): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#48"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.45",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -73.9656
+    },
+    "field": "reference",
+    "to": "Becca, Capriotti, Parola & Sorella, Variational wave functions for frustrated magnetic models, in Introduction to Frustrated Magnetism, Springer Series in Solid-State Sciences 164, pp. 379-406 (Springer, 2011), doi:10.1007/978-3-642-10589-0_15, arXiv:0905.4854",
+    "reported_as": "-0.51365(1) per site",
+    "location": "Table 1.1, row J2/J1 = 0.45, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1; Crossref record of doi:10.1007/978-3-642-10589-0_15",
+    "conversion": "-0.51365 * 144 = -73.96560; sigma 1e-05 * 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the book chapter and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#49"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.5",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -72.15408
+    },
+    "field": "venue_type",
+    "to": "book_chapter",
+    "reported_as": "-0.50107(1) per site",
+    "location": "Table 1.1, row J2/J1 = 0.50, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1 PDF (sha256 5779fcf8), pypdf layout; Springer chapter not readable",
+    "conversion": "-0.50107 * 144 = -72.15408; sigma 1e-05 * 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "arXiv:0905.4854 is the chapter \"Variational wave functions for frustrated magnetic models\" in Introduction to Frustrated Magnetism (Springer Series in Solid-State Sciences 164, pp. 379-406; Crossref type book-chapter, doi:10.1007/978-3-642-10589-0_15). DATA.md: venue_type \"book_chapter\"; peer_reviewed false stays (a chapter that does not state refereeing). Value, sigma, 6x6 PBC (\"periodic boundary conditions are assumed\", Eq. 1.1, S = 1/2 operators, J1 = 1), J2 and variational class agree; the E0 column of the same table equals QMBL's exact 6x6 rows to its 5 printed digits. The pBCS energies carry no citation in the caption (the SR-RVB and LR-RVB columns are private communications [57, 58]); Capriotti et al. PRL 87, 097201 (cond-mat/0107204v1) shows the 6x6 pBCS only in figures, so the chapter stays primary. Springer chapter PDF not readable (link.springer.com returned an HTML page): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#50"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.5",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -72.15408
+    },
+    "field": "reference",
+    "to": "Becca, Capriotti, Parola & Sorella, Variational wave functions for frustrated magnetic models, in Introduction to Frustrated Magnetism, Springer Series in Solid-State Sciences 164, pp. 379-406 (Springer, 2011), doi:10.1007/978-3-642-10589-0_15, arXiv:0905.4854",
+    "reported_as": "-0.50107(1) per site",
+    "location": "Table 1.1, row J2/J1 = 0.50, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1; Crossref record of doi:10.1007/978-3-642-10589-0_15",
+    "conversion": "-0.50107 * 144 = -72.15408; sigma 1e-05 * 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the book chapter and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#51"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.55",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -70.54704
+    },
+    "field": "venue_type",
+    "to": "book_chapter",
+    "reported_as": "-0.48991(1) per site",
+    "location": "Table 1.1, row J2/J1 = 0.55, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1 PDF (sha256 5779fcf8), pypdf layout; Springer chapter not readable",
+    "conversion": "-0.48991 * 144 = -70.54704; sigma 1e-05 * 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "arXiv:0905.4854 is the chapter \"Variational wave functions for frustrated magnetic models\" in Introduction to Frustrated Magnetism (Springer Series in Solid-State Sciences 164, pp. 379-406; Crossref type book-chapter, doi:10.1007/978-3-642-10589-0_15). DATA.md: venue_type \"book_chapter\"; peer_reviewed false stays (a chapter that does not state refereeing). Value, sigma, 6x6 PBC (\"periodic boundary conditions are assumed\", Eq. 1.1, S = 1/2 operators, J1 = 1), J2 and variational class agree; the E0 column of the same table equals QMBL's exact 6x6 rows to its 5 printed digits. The pBCS energies carry no citation in the caption (the SR-RVB and LR-RVB columns are private communications [57, 58]); Capriotti et al. PRL 87, 097201 (cond-mat/0107204v1) shows the 6x6 pBCS only in figures, so the chapter stays primary. Springer chapter PDF not readable (link.springer.com returned an HTML page): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#52"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.55",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -70.54704
+    },
+    "field": "reference",
+    "to": "Becca, Capriotti, Parola & Sorella, Variational wave functions for frustrated magnetic models, in Introduction to Frustrated Magnetism, Springer Series in Solid-State Sciences 164, pp. 379-406 (Springer, 2011), doi:10.1007/978-3-642-10589-0_15, arXiv:0905.4854",
+    "reported_as": "-0.48991(1) per site",
+    "location": "Table 1.1, row J2/J1 = 0.55, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1; Crossref record of doi:10.1007/978-3-642-10589-0_15",
+    "conversion": "-0.48991 * 144 = -70.54704; sigma 1e-05 * 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the book chapter and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#53"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.6",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -69.09552
+    },
+    "field": "venue_type",
+    "to": "book_chapter",
+    "reported_as": "-0.47983(2) per site",
+    "location": "Table 1.1, row J2/J1 = 0.60, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1 PDF (sha256 5779fcf8), pypdf layout; Springer chapter not readable",
+    "conversion": "-0.47983 * 144 = -69.09552; sigma 2e-05 * 144 = 0.00288",
+    "checked_on": "2026-12-01",
+    "reason": "arXiv:0905.4854 is the chapter \"Variational wave functions for frustrated magnetic models\" in Introduction to Frustrated Magnetism (Springer Series in Solid-State Sciences 164, pp. 379-406; Crossref type book-chapter, doi:10.1007/978-3-642-10589-0_15). DATA.md: venue_type \"book_chapter\"; peer_reviewed false stays (a chapter that does not state refereeing). Value, sigma, 6x6 PBC (\"periodic boundary conditions are assumed\", Eq. 1.1, S = 1/2 operators, J1 = 1), J2 and variational class agree; the E0 column of the same table equals QMBL's exact 6x6 rows to its 5 printed digits. The pBCS energies carry no citation in the caption (the SR-RVB and LR-RVB columns are private communications [57, 58]); Capriotti et al. PRL 87, 097201 (cond-mat/0107204v1) shows the 6x6 pBCS only in figures, so the chapter stays primary. Springer chapter PDF not readable (link.springer.com returned an HTML page): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#54"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.6",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -69.09552
+    },
+    "field": "reference",
+    "to": "Becca, Capriotti, Parola & Sorella, Variational wave functions for frustrated magnetic models, in Introduction to Frustrated Magnetism, Springer Series in Solid-State Sciences 164, pp. 379-406 (Springer, 2011), doi:10.1007/978-3-642-10589-0_15, arXiv:0905.4854",
+    "reported_as": "-0.47983(2) per site",
+    "location": "Table 1.1, row J2/J1 = 0.60, column E_pBCS",
+    "version_read": "arXiv:0905.4854v1; Crossref record of doi:10.1007/978-3-642-10589-0_15",
+    "conversion": "-0.47983 * 144 = -69.09552; sigma 2e-05 * 144 = 0.00288",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the book chapter and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#55"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "DMRG m = 4096",
+      "energy": -83.69472
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43591 per site",
+    "location": "Table I, row N = 3 x 4 x 4, column eps0 (m = 4096)",
+    "version_read": "arXiv:0804.1616v1 PDF (sha256 b3a29c69), pypdf layout; Phys. Rev. Lett. 101, 117203 not readable (HTTP 401)",
+    "conversion": "-0.43591 * 192 = -83.69472",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. Lett. 101, 117203 (2008) (arXiv journal-ref; Crossref doi:10.1103/PhysRevLett.101.117203). Value, cluster (N = 3 x N1 x N2 with a1 = (2,0), a2 = (1,sqrt3), N1 = N2 = 4 or 6, PBC: \"We make use of the periodic boundary condition\"), H = sum S_i.S_j and bound_type (variational) agree; no error bar printed (sigma null right). The 3 x 12 x 3 cluster in the same table is a different 108-site cluster and is correctly not on kagome-6x6_108_P. PRL version not readable (journals.aps.org HTTP 401): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#56"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "DMRG m = 4096",
+      "energy": -83.69472
+    },
+    "field": "reference",
+    "to": "Jiang, Weng & Sheng, Density Matrix Renormalization Group Numerical Study of the Kagome Antiferromagnet, Phys. Rev. Lett. 101, 117203 (2008), doi:10.1103/PhysRevLett.101.117203, arXiv:0804.1616",
+    "reported_as": "-0.43591 per site",
+    "location": "Table I, row N = 3 x 4 x 4, column eps0 (m = 4096)",
+    "version_read": "arXiv:0804.1616v1; Crossref record",
+    "conversion": "-0.43591 * 192 = -83.69472",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#57"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "DMRG m -> infinity extrapolation",
+      "energy": -83.832
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-20.958 (total, N = 48)",
+    "location": "text p. 2: \"The ground state energy is extrapolated to -20.958 at large m limit\" (N = 48, Fig. 2a)",
+    "version_read": "arXiv:0804.1616v1 PDF (sha256 b3a29c69), pypdf layout; Phys. Rev. Lett. 101, 117203 not readable (HTTP 401)",
+    "conversion": "-20.958 (total, S.S) * 4 = -83.832; per site -20.958 / 48 = -0.436625",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. Lett. 101, 117203 (2008) (arXiv journal-ref; Crossref doi:10.1103/PhysRevLett.101.117203). Value, cluster (N = 3 x N1 x N2 with a1 = (2,0), a2 = (1,sqrt3), N1 = N2 = 4 or 6, PBC: \"We make use of the periodic boundary condition\"), H = sum S_i.S_j and bound_type (extrapolated) agree; no error bar printed (sigma null right). The 3 x 12 x 3 cluster in the same table is a different 108-site cluster and is correctly not on kagome-6x6_108_P. PRL version not readable (journals.aps.org HTTP 401): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#58"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "DMRG m -> infinity extrapolation",
+      "energy": -83.832
+    },
+    "field": "reference",
+    "to": "Jiang, Weng & Sheng, Density Matrix Renormalization Group Numerical Study of the Kagome Antiferromagnet, Phys. Rev. Lett. 101, 117203 (2008), doi:10.1103/PhysRevLett.101.117203, arXiv:0804.1616",
+    "reported_as": "-20.958 (total, N = 48)",
+    "location": "text p. 2: \"The ground state energy is extrapolated to -20.958 at large m limit\" (N = 48, Fig. 2a)",
+    "version_read": "arXiv:0804.1616v1; Crossref record",
+    "conversion": "-20.958 (total, S.S) * 4 = -83.832; per site -20.958 / 48 = -0.436625",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#59"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "DMRG m = 4096",
+      "energy": -186.23952
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.43111 per site",
+    "location": "Table I, row N = 3 x 6 x 6, column eps0 (m = 4096); footnote [21]",
+    "version_read": "arXiv:0804.1616v1 PDF (sha256 b3a29c69), pypdf layout; Phys. Rev. Lett. 101, 117203 not readable (HTTP 401)",
+    "conversion": "-0.43111 * 432 = -186.23952",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. Lett. 101, 117203 (2008) (arXiv journal-ref; Crossref doi:10.1103/PhysRevLett.101.117203). Value, cluster (N = 3 x N1 x N2 with a1 = (2,0), a2 = (1,sqrt3), N1 = N2 = 4 or 6, PBC: \"We make use of the periodic boundary condition\"), H = sum S_i.S_j and bound_type (variational) agree; no error bar printed (sigma null right). The 3 x 12 x 3 cluster in the same table is a different 108-site cluster and is correctly not on kagome-6x6_108_P. PRL version not readable (journals.aps.org HTTP 401): arXiv v1 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#60"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "DMRG m = 4096",
+      "energy": -186.23952
+    },
+    "field": "reference",
+    "to": "Jiang, Weng & Sheng, Density Matrix Renormalization Group Numerical Study of the Kagome Antiferromagnet, Phys. Rev. Lett. 101, 117203 (2008), doi:10.1103/PhysRevLett.101.117203, arXiv:0804.1616",
+    "reported_as": "-0.43111 per site",
+    "location": "Table I, row N = 3 x 6 x 6, column eps0 (m = 4096); footnote [21]",
+    "version_read": "arXiv:0804.1616v1; Crossref record",
+    "conversion": "-0.43111 * 432 = -186.23952",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#61"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 1 (16 elements)",
+      "energy": -514.304
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6560(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 1, 16 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.656 * 784 = -514.3040; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#64"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 1 (16 elements)",
+      "energy": -514.304
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6560(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 1, 16 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.656 * 784 = -514.3040; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#65"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 2 (48 elements)",
+      "energy": -519.5568
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6627(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 2, 48 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6627 * 784 = -519.5568; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#66"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 2 (48 elements)",
+      "energy": -519.5568
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6627(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 2, 48 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6627 * 784 = -519.5568; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#67"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 3 (96 elements)",
+      "energy": -520.6544
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6641(2) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 3, 96 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6641 * 784 = -520.6544; sigma 0.0002 * 784 = 0.1568",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#68"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 3 (96 elements)",
+      "energy": -520.6544
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6641(2) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 3, 96 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6641 * 784 = -520.6544; sigma 0.0002 * 784 = 0.1568",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#69"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 4 (160 elements)",
+      "energy": -521.0464
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6646(1) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 4, 160 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6646 * 784 = -521.0464; sigma 0.0001 * 784 = 0.0784",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#70"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 4 (160 elements)",
+      "energy": -521.0464
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6646(1) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 4, 160 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6646 * 784 = -521.0464; sigma 0.0001 * 784 = 0.0784",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#71"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 5 (240 elements)",
+      "energy": -521.2032
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6648(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 5, 240 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6648 * 784 = -521.2032; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#72"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 5 (240 elements)",
+      "energy": -521.2032
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6648(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 5, 240 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6648 * 784 = -521.2032; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#73"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 6 (336 elements)",
+      "energy": -521.1248
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6647(2) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 6, 336 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6647 * 784 = -521.1248; sigma 0.0002 * 784 = 0.1568",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#74"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 6 (336 elements)",
+      "energy": -521.1248
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6647(2) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 6, 336 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6647 * 784 = -521.1248; sigma 0.0002 * 784 = 0.1568",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#75"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 7 (504 elements)",
+      "energy": -521.2816
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6649(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 7, 504 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6649 * 784 = -521.2816; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#76"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS bond correlators rmax = 7 (504 elements)",
+      "energy": -521.2816
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6649(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row rmax = 7, 504 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6649 * 784 = -521.2816; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#77"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS 2x2 plaquettes (16 elements)",
+      "energy": -514.8528
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6567(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row 2x2 plaquettes, 16 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6567 * 784 = -514.8528; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#78"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS 2x2 plaquettes (16 elements)",
+      "energy": -514.8528
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6567(3) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row 2x2 plaquettes, 16 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6567 * 784 = -514.8528; sigma 0.0003 * 784 = 0.2352",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#79"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS 3x3 plaquettes (512 elements)",
+      "energy": -522.3008
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6662(2) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row 3x3 plaquettes, 512 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6662 * 784 = -522.3008; sigma 0.0002 * 784 = 0.1568",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#80"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS 3x3 plaquettes (512 elements)",
+      "energy": -522.3008
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6662(2) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row 3x3 plaquettes, 512 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6662 * 784 = -522.3008; sigma 0.0002 * 784 = 0.1568",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#81"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS 4x4 plaquettes (65,536 elements)",
+      "energy": -524.104
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "−0.6685(4) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row 4x4 plaquettes, 65,536 elements",
+    "version_read": "arXiv:1107.0936v3 PDF (sha256 10d0010e), pypdf layout; Phys. Rev. B 84, 205108 not readable (HTTP 401)",
+    "conversion": "-0.6685 * 784 = -524.1040; sigma 0.0004 * 784 = 0.3136",
+    "checked_on": "2026-12-01",
+    "reason": "Published as Phys. Rev. B 84, 205108 (2011) (arXiv journal-ref; Crossref). Value, sigma, 14 x 14 PBC (Sec. II B \"We use periodic boundary conditions\"), H0 = J sum S.S with S = sigma/2 (Eq. 5), Sz = 0 sector with Marshall sign, variational class agree; the final energy is a separate evaluation (F = 10,000, G = 100, delta = 0; App. B). PRB version not readable (journals.aps.org HTTP 401): arXiv v3 only.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#82"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_196_P",
+      "method": "CPS 4x4 plaquettes (65,536 elements)",
+      "energy": -524.104
+    },
+    "field": "reference",
+    "to": "Al-Assam, Clark, Foot & Jaksch, Capturing long range correlations in two-dimensional quantum lattice systems using correlator product states, Phys. Rev. B 84, 205108 (2011), doi:10.1103/PhysRevB.84.205108, arXiv:1107.0936",
+    "reported_as": "−0.6685(4) E/J per site",
+    "location": "Table III (AFHM, 14 x 14), row 4x4 plaquettes, 65,536 elements",
+    "version_read": "arXiv:1107.0936v3; Crossref record",
+    "conversion": "-0.6685 * 784 = -524.1040; sigma 0.0004 * 784 = 0.3136",
+    "checked_on": "2026-12-01",
+    "reason": "Reference names the journal version and the authors.",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#83"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "uniform state with dimer order",
+      "energy": -712.0224
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.41205(2)",
+    "location": "Table I, uniform state / dimer order, NN column (arXiv v2 p. 3; PRL p. 3)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout) + PRL 101, 027204 publisher PDF",
+    "conversion": "-0.41205 x 4 x 432 = -712.0224; sigma 2e-5 x 1728 = 0.03456",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. Lett. 101, 027204 (2008); read the journal version (PRL 101, 027204 publisher PDF); the pass marked every row of this screen false | value check: NN column = J2 = 0 energy per site (S.S, J1 = 1); 432-site 12x12 kagome torus, mixed P/AP spinon boundary conditions on a periodic torus (as Ran et al. on this instance); 5% fixed modulation; PRL identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#0"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "uniform state with dimer order",
+      "energy": -712.0224
+    },
+    "field": "reference",
+    "to": "O. Ma & J. B. Marston, Weak Ferromagnetic Exchange and Anomalous Specific Heat in ZnCu3(OH)6Cl2, Phys. Rev. Lett. 101, 027204 (2008), arXiv:0801.2138",
+    "reported_as": "-0.41205(2)",
+    "location": "Table I, uniform state / dimer order, NN column (arXiv v2 p. 3; PRL p. 3)",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout) + PRL 101, 027204 publisher PDF",
+    "conversion": "-0.41205 x 4 x 432 = -712.0224; sigma 2e-5 x 1728 = 0.03456",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: NN column = J2 = 0 energy per site (S.S, J1 = 1); 432-site 12x12 kagome torus, mixed P/AP spinon boundary conditions on a periodic torus (as Ran et al. on this instance); 5% fixed modulation; PRL identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#1"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "uniform state with plaquette order",
+      "energy": -711.98784
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.41203(2)",
+    "location": "Table I, uniform state / plaquette order, NN column",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout) + PRL 101, 027204 publisher PDF",
+    "conversion": "-0.41203 x 1728 = -711.98784; sigma 0.03456",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. Lett. 101, 027204 (2008); read the journal version (PRL 101, 027204 publisher PDF); the pass marked every row of this screen false | value check: as row above; PRL identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#2"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "uniform state with plaquette order",
+      "energy": -711.98784
+    },
+    "field": "reference",
+    "to": "O. Ma & J. B. Marston, Weak Ferromagnetic Exchange and Anomalous Specific Heat in ZnCu3(OH)6Cl2, Phys. Rev. Lett. 101, 027204 (2008), arXiv:0801.2138",
+    "reported_as": "-0.41203(2)",
+    "location": "Table I, uniform state / plaquette order, NN column",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout) + PRL 101, 027204 publisher PDF",
+    "conversion": "-0.41203 x 1728 = -711.98784; sigma 0.03456",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: as row above; PRL identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#3"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "pi-hexagon state with 5% honeycomb modulation",
+      "energy": -740.6208
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.42860(3)",
+    "location": "p. 4 text: 'imposition of a 5% modulation of the honeycomb type upon the pi-hexagon state raises the energy only slightly, to -0.42860(3)'",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout) + PRL 101, 027204 publisher PDF",
+    "conversion": "-0.42860 x 1728 = -740.6208; sigma 3e-5 x 1728 = 0.05184",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. Lett. 101, 027204 (2008); read the journal version (PRL 101, 027204 publisher PDF); the pass marked every row of this screen false | value check: same 432-site lattice as Table I; PRL prints -0.428 60(3) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#4"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-12x12_432_P",
+      "method": "pi-hexagon state with 5% honeycomb modulation",
+      "energy": -740.6208
+    },
+    "field": "reference",
+    "to": "O. Ma & J. B. Marston, Weak Ferromagnetic Exchange and Anomalous Specific Heat in ZnCu3(OH)6Cl2, Phys. Rev. Lett. 101, 027204 (2008), arXiv:0801.2138",
+    "reported_as": "-0.42860(3)",
+    "location": "p. 4 text: 'imposition of a 5% modulation of the honeycomb type upon the pi-hexagon state raises the energy only slightly, to -0.42860(3)'",
+    "version_read": "arXiv:0801.2138v2 PDF (pypdf layout) + PRL 101, 027204 publisher PDF",
+    "conversion": "-0.42860 x 1728 = -740.6208; sigma 3e-5 x 1728 = 0.05184",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: same 432-site lattice as Table I; PRL prints -0.428 60(3) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#5"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "Shallow CNN (S. CNN)",
+      "energy": -267.2944
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.668236",
+    "location": "Table I, S. CNN, J2 = 0; Sec. III text 'We obtain the energy per site -0.668236 for J2=0'",
+    "version_read": "arXiv:2009.14370v2 PDF (pypdf layout) + PRB 103, 035138 publisher PDF",
+    "conversion": "-0.668236 x 400 = -267.2944",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 103, 035138 (2021); read the journal version (PRB 103, 035138 publisher PDF); the pass marked every row of this screen false | value check: 10x10 PBC, S.S per site; shallow CNN with rotational symmetry enforced; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#6"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "Shallow CNN (S. CNN)",
+      "energy": -267.2944
+    },
+    "field": "reference",
+    "to": "X. Liang, S.-J. Dong & L. He, Hybrid convolutional neural network and projected entangled pair states wave functions for quantum many-particle states, Phys. Rev. B 103, 035138 (2021), arXiv:2009.14370",
+    "reported_as": "-0.668236",
+    "location": "Table I, S. CNN, J2 = 0; Sec. III text 'We obtain the energy per site -0.668236 for J2=0'",
+    "version_read": "arXiv:2009.14370v2 PDF (pypdf layout) + PRB 103, 035138 publisher PDF",
+    "conversion": "-0.668236 x 400 = -267.2944",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 10x10 PBC, S.S per site; shallow CNN with rotational symmetry enforced; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#7"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "PEPS+D. CNN (before enforcing rotational symmetry)",
+      "energy": -268.2788
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.670697",
+    "location": "Sec. III: 'After 170 steps, the energy converges to -0.670697. We then enforce the rotational symmetry'",
+    "version_read": "arXiv:2009.14370v2 PDF (pypdf layout) + PRB 103, 035138 publisher PDF",
+    "conversion": "-0.670697 x 400 = -268.2788",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 103, 035138 (2021); read the journal version (PRB 103, 035138 publisher PDF); the pass marked every row of this screen false | value check: 10x10 PBC, J2 = 0; Fig. 3 caption: energy averaged over the last ten SR steps (16000 samples per step); journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#8"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "PEPS+D. CNN (before enforcing rotational symmetry)",
+      "energy": -268.2788
+    },
+    "field": "reference",
+    "to": "X. Liang, S.-J. Dong & L. He, Hybrid convolutional neural network and projected entangled pair states wave functions for quantum many-particle states, Phys. Rev. B 103, 035138 (2021), arXiv:2009.14370",
+    "reported_as": "-0.670697",
+    "location": "Sec. III: 'After 170 steps, the energy converges to -0.670697. We then enforce the rotational symmetry'",
+    "version_read": "arXiv:2009.14370v2 PDF (pypdf layout) + PRB 103, 035138 publisher PDF",
+    "conversion": "-0.670697 x 400 = -268.2788",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 10x10 PBC, J2 = 0; Fig. 3 caption: energy averaged over the last ten SR steps (16000 samples per step); journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#9"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "PEPS+D. CNN (before enforcing rotational symmetry)",
+      "energy": -197.4348
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.493587",
+    "location": "Sec. III: 'about 2880 SR epochs to converge without enforcing the rotational symmetry, and the energy per site is -0.493587'",
+    "version_read": "arXiv:2009.14370v2 PDF (pypdf layout) + PRB 103, 035138 publisher PDF",
+    "conversion": "-0.493587 x 400 = -197.4348",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 103, 035138 (2021); read the journal version (PRB 103, 035138 publisher PDF); the pass marked every row of this screen false | value check: 10x10 PBC, J2 = 0.5; average over last ten SR steps (Fig. 3 caption); not a duplicate of the 2026-09-15 rows of this paper (-0.482986, -0.492335, -0.495502); journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#10"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "PEPS+D. CNN (before enforcing rotational symmetry)",
+      "energy": -197.4348
+    },
+    "field": "reference",
+    "to": "X. Liang, S.-J. Dong & L. He, Hybrid convolutional neural network and projected entangled pair states wave functions for quantum many-particle states, Phys. Rev. B 103, 035138 (2021), arXiv:2009.14370",
+    "reported_as": "-0.493587",
+    "location": "Sec. III: 'about 2880 SR epochs to converge without enforcing the rotational symmetry, and the energy per site is -0.493587'",
+    "version_read": "arXiv:2009.14370v2 PDF (pypdf layout) + PRB 103, 035138 publisher PDF",
+    "conversion": "-0.493587 x 400 = -197.4348",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 10x10 PBC, J2 = 0.5; average over last ten SR steps (Fig. 3 caption); not a duplicate of the 2026-09-15 rows of this paper (-0.482986, -0.492335, -0.495502); journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#11"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "EPS 2x2 plaquettes (N=100, l=4)",
+      "energy": -263.6
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.65900(6)",
+    "location": "Sec. III: 'e(N = 100, l = 4, J2 = 0) = -0.65900(6)'",
+    "version_read": "arXiv:1203.6381v2 PDF (pypdf layout) + PRB 86, 045115 publisher PDF",
+    "conversion": "-0.65900 x 400 = -263.6; sigma 6e-5 x 400 = 0.024",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 86, 045115 (2012); read the journal version (PRB 86, 045115 publisher PDF); the pass marked every row of this screen false | value check: 10x10 PBC, S.S per site (Eq. 1, footnote 1); journal prints -0.659 00(6) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#12"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "EPS 2x2 plaquettes (N=100, l=4)",
+      "energy": -263.6
+    },
+    "field": "reference",
+    "to": "F. Mezzacapo, Ground-state phase diagram of the quantum J1-J2 model on the square lattice, Phys. Rev. B 86, 045115 (2012), arXiv:1203.6381",
+    "reported_as": "-0.65900(6)",
+    "location": "Sec. III: 'e(N = 100, l = 4, J2 = 0) = -0.65900(6)'",
+    "version_read": "arXiv:1203.6381v2 PDF (pypdf layout) + PRB 86, 045115 publisher PDF",
+    "conversion": "-0.65900 x 400 = -263.6; sigma 6e-5 x 400 = 0.024",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 10x10 PBC, S.S per site (Eq. 1, footnote 1); journal prints -0.659 00(6) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#13"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "EPS 4x4 plaquettes (N=100, l=16)",
+      "energy": -268
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.67000(5)",
+    "location": "Sec. III: 'e(N = 100, l = 16, J2 = 0) = -0.67000(5)'",
+    "version_read": "arXiv:1203.6381v2 PDF (pypdf layout) + PRB 86, 045115 publisher PDF",
+    "conversion": "-0.67000 x 400 = -268; sigma 0.02",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 86, 045115 (2012); read the journal version (PRB 86, 045115 publisher PDF); the pass marked every row of this screen false | value check: journal prints -0.670 00(5); differs from Mezzacapo et al. 2009 EPS -0.6699(3) on this instance (another paper) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#14"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "EPS 4x4 plaquettes (N=100, l=16)",
+      "energy": -268
+    },
+    "field": "reference",
+    "to": "F. Mezzacapo, Ground-state phase diagram of the quantum J1-J2 model on the square lattice, Phys. Rev. B 86, 045115 (2012), arXiv:1203.6381",
+    "reported_as": "-0.67000(5)",
+    "location": "Sec. III: 'e(N = 100, l = 16, J2 = 0) = -0.67000(5)'",
+    "version_read": "arXiv:1203.6381v2 PDF (pypdf layout) + PRB 86, 045115 publisher PDF",
+    "conversion": "-0.67000 x 400 = -268; sigma 0.02",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: journal prints -0.670 00(5); differs from Mezzacapo et al. 2009 EPS -0.6699(3) on this instance (another paper) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#15"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_256_P_0.5",
+      "method": "EPS 2x2 plaquettes (N=256, l=4, J2=0.5)",
+      "energy": -474.10176
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.46299(3)",
+    "location": "Sec. III: 'eEPS(N = 256, l = 4, J2 = 0.5) = -0.46299(3)'",
+    "version_read": "arXiv:1203.6381v2 PDF (pypdf layout) + PRB 86, 045115 publisher PDF",
+    "conversion": "-0.46299 x 1024 = -474.10176; sigma 3e-5 x 1024 = 0.03072",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 86, 045115 (2012); read the journal version (PRB 86, 045115 publisher PDF); the pass marked every row of this screen false | value check: 16x16 PBC, J2 = 0.5; journal prints -0.462 99(3) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#16"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_256_P_0.5",
+      "method": "EPS 2x2 plaquettes (N=256, l=4, J2=0.5)",
+      "energy": -474.10176
+    },
+    "field": "reference",
+    "to": "F. Mezzacapo, Ground-state phase diagram of the quantum J1-J2 model on the square lattice, Phys. Rev. B 86, 045115 (2012), arXiv:1203.6381",
+    "reported_as": "-0.46299(3)",
+    "location": "Sec. III: 'eEPS(N = 256, l = 4, J2 = 0.5) = -0.46299(3)'",
+    "version_read": "arXiv:1203.6381v2 PDF (pypdf layout) + PRB 86, 045115 publisher PDF",
+    "conversion": "-0.46299 x 1024 = -474.10176; sigma 3e-5 x 1024 = 0.03072",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 16x16 PBC, J2 = 0.5; journal prints -0.462 99(3) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#17"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "Gutzwiller-projected BCS pairing function (general, optimised), Z2 striped spin liquid crystal",
+      "energy": -82.65984
+    },
+    "field": "sigma",
+    "to": 0.0096,
+    "reported_as": "PRL: -0.430 52 +- 5 x 10^-5; arXiv v1: -0.430520 +- 5x10^-6 per site",
+    "location": "PRL p. 2: 'our best variational state has an energy per site of -0.430 52 +- 5 x 10^-5'; arXiv v1 p. 2: '-0.430520 +- 5x10^-6 per site'",
+    "version_read": "arXiv:1210.1585v1 PDF (pypdf layout) + PRL 111, 187205 publisher PDF",
+    "conversion": "5e-5 x 4 x 48 = 0.0096 (journal); the arXiv bar would give 0.00096",
+    "checked_on": "2026-12-01",
+    "reason": "the source prints an energy error bar and the row stores none; journal and arXiv differ by a factor 10 in the bar (and the PRL drops the sixth digit of the energy): journal value wins (brief rule 5); a version difference to record | value check: 4x4 kagome (48 sites), S.S per site (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#18"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "Gutzwiller-projected BCS pairing function (general, optimised), Z2 striped spin liquid crystal",
+      "energy": -82.65984
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.430 52 +- 5 x 10^-5 (PRL); -0.430520 +- 5x10^-6 per site (arXiv v1)",
+    "location": "PRL p. 2: 'our best variational state has an energy per site of -0.430 52 +- 5 x 10^-5'; arXiv v1 p. 2: '-0.430520 +- 5x10^-6 per site'",
+    "version_read": "arXiv:1210.1585v1 PDF (pypdf layout) + PRL 111, 187205 publisher PDF",
+    "conversion": "-0.43052 x 4 x 48 = -82.65984",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. Lett. 111, 187205 (2013); read the journal version (PRL 111, 187205 publisher PDF); the pass marked every row of this screen false | value check: 4x4 kagome (48 sites), S.S per site (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#19"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "Gutzwiller-projected BCS pairing function (general, optimised), Z2 striped spin liquid crystal",
+      "energy": -82.65984
+    },
+    "field": "reference",
+    "to": "B. K. Clark, J. M. Kinder, E. Neuscamman, G. K.-L. Chan & M. J. Lawler, Striped Spin Liquid Crystal Ground State Instability of Kagome Antiferromagnets, Phys. Rev. Lett. 111, 187205 (2013), arXiv:1210.1585",
+    "reported_as": "-0.430 52 +- 5 x 10^-5 (PRL); -0.430520 +- 5x10^-6 per site (arXiv v1)",
+    "location": "PRL p. 2: 'our best variational state has an energy per site of -0.430 52 +- 5 x 10^-5'; arXiv v1 p. 2: '-0.430520 +- 5x10^-6 per site'",
+    "version_read": "arXiv:1210.1585v1 PDF (pypdf layout) + PRL 111, 187205 publisher PDF",
+    "conversion": "-0.43052 x 4 x 48 = -82.65984",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 4x4 kagome (48 sites), S.S per site (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#20"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "Gutzwiller-projected U(1) Dirac spin liquid (twisted boundary conditions)",
+      "energy": -82.44096
+    },
+    "field": "sigma",
+    "to": 0.00768,
+    "reported_as": "-0.429 38 +- 4 x 10^-5 (PRL); 0.42938+-4x10^-5 per site (arXiv v1)",
+    "location": "PRL p. 2: 'On a 48-site lattice, the DSL gives an energy per site of -0.429 38 +- 4 x 10^-5'; arXiv v1 prints '0.42938+-4x10^-5 per site' without sign",
+    "version_read": "arXiv:1210.1585v1 PDF (pypdf layout) + PRL 111, 187205 publisher PDF",
+    "conversion": "4e-5 x 192 = 0.00768",
+    "checked_on": "2026-12-01",
+    "reason": "printed energy error bar not stored; PRL also prints the minus sign the arXiv text lacks (reported_as should carry the PRL form) | value check: PRL prints the minus sign the arXiv text lacks (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#21"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "Gutzwiller-projected U(1) Dirac spin liquid (twisted boundary conditions)",
+      "energy": -82.44096
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.429 38 +- 4 x 10^-5 (PRL)",
+    "location": "PRL p. 2: 'On a 48-site lattice, the DSL gives an energy per site of -0.429 38 +- 4 x 10^-5'; arXiv v1 prints '0.42938+-4x10^-5 per site' without sign",
+    "version_read": "arXiv:1210.1585v1 PDF (pypdf layout) + PRL 111, 187205 publisher PDF",
+    "conversion": "-0.42938 x 192 = -82.44096",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. Lett. 111, 187205 (2013); read the journal version (PRL 111, 187205 publisher PDF); the pass marked every row of this screen false | value check: PRL prints the minus sign the arXiv text lacks (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#22"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-4x4_48_P",
+      "method": "Gutzwiller-projected U(1) Dirac spin liquid (twisted boundary conditions)",
+      "energy": -82.44096
+    },
+    "field": "reference",
+    "to": "B. K. Clark, J. M. Kinder, E. Neuscamman, G. K.-L. Chan & M. J. Lawler, Striped Spin Liquid Crystal Ground State Instability of Kagome Antiferromagnets, Phys. Rev. Lett. 111, 187205 (2013), arXiv:1210.1585",
+    "reported_as": "-0.429 38 +- 4 x 10^-5 (PRL)",
+    "location": "PRL p. 2: 'On a 48-site lattice, the DSL gives an energy per site of -0.429 38 +- 4 x 10^-5'; arXiv v1 prints '0.42938+-4x10^-5 per site' without sign",
+    "version_read": "arXiv:1210.1585v1 PDF (pypdf layout) + PRL 111, 187205 publisher PDF",
+    "conversion": "-0.42938 x 192 = -82.44096",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: PRL prints the minus sign the arXiv text lacks (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#23"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_P",
+      "method": "BPDMET variational lambda energy (without spin-state optimization)",
+      "energy": -152.0384
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.5939",
+    "location": "Sec. IV: 'At J2 = 0, lambda changes from -0.5939 per spin to -0.5940 per spin'",
+    "version_read": "arXiv:1702.04285v2 PDF (pypdf layout) + PRB 95, 195127 publisher PDF",
+    "conversion": "-0.5939 x 256 = -152.0384",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 95, 195127 (2017); read the journal version (PRB 95, 195127 publisher PDF); the pass marked every row of this screen false | value check: 8x8 torus; lambda = <Psi|H|Psi> (Eq. 9) is the variational energy; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#24"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_P",
+      "method": "BPDMET variational lambda energy (without spin-state optimization)",
+      "energy": -152.0384
+    },
+    "field": "reference",
+    "to": "K. Gunst, S. Wouters, S. De Baerdemacker & D. Van Neck, Block product density matrix embedding theory for strongly correlated spin systems, Phys. Rev. B 95, 195127 (2017), arXiv:1702.04285",
+    "reported_as": "-0.5939",
+    "location": "Sec. IV: 'At J2 = 0, lambda changes from -0.5939 per spin to -0.5940 per spin'",
+    "version_read": "arXiv:1702.04285v2 PDF (pypdf layout) + PRB 95, 195127 publisher PDF",
+    "conversion": "-0.5939 x 256 = -152.0384",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 8x8 torus; lambda = <Psi|H|Psi> (Eq. 9) is the variational energy; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#25"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_P",
+      "method": "BPDMET variational lambda energy (with spin-state optimization)",
+      "energy": -152.064
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.5940",
+    "location": "same sentence",
+    "version_read": "arXiv:1702.04285v2 PDF (pypdf layout) + PRB 95, 195127 publisher PDF",
+    "conversion": "-0.5940 x 256 = -152.064",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 95, 195127 (2017); read the journal version (PRB 95, 195127 publisher PDF); the pass marked every row of this screen false | value check: as above (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#26"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_P",
+      "method": "BPDMET variational lambda energy (with spin-state optimization)",
+      "energy": -152.064
+    },
+    "field": "reference",
+    "to": "K. Gunst, S. Wouters, S. De Baerdemacker & D. Van Neck, Block product density matrix embedding theory for strongly correlated spin systems, Phys. Rev. B 95, 195127 (2017), arXiv:1702.04285",
+    "reported_as": "-0.5940",
+    "location": "same sentence",
+    "version_read": "arXiv:1702.04285v2 PDF (pypdf layout) + PRB 95, 195127 publisher PDF",
+    "conversion": "-0.5940 x 256 = -152.064",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: as above (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#27"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.5",
+      "method": "CPS in valence-bond basis, Omega minimisation (L=6)",
+      "energy": -65.04192
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.45168",
+    "location": "Sec. IV (PRB p. 7): 'For L = 6, we find that omega0 = -18.42 and E ansatz0 /L2 = -0.45168'",
+    "version_read": "arXiv:2002.09246v1 PDF (pypdf layout) + PRB 102, 085104 publisher PDF",
+    "conversion": "-0.45168 x 144 = -65.04192",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 102, 085104 (2020); read the journal version (PRB 102, 085104 publisher PDF); the pass marked every row of this screen false | value check: J2/J1 = 0.5, PBC, Mz = 0 / S = 0 sector; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#28"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.5",
+      "method": "CPS in valence-bond basis, Omega minimisation (L=6)",
+      "energy": -65.04192
+    },
+    "field": "reference",
+    "to": "T. Đurić & T. Ševa, Efficient neural-network based variational Monte Carlo scheme for direct optimization of excited energy states in frustrated quantum systems, Phys. Rev. B 102, 085104 (2020), arXiv:2002.09246",
+    "reported_as": "-0.45168",
+    "location": "Sec. IV (PRB p. 7): 'For L = 6, we find that omega0 = -18.42 and E ansatz0 /L2 = -0.45168'",
+    "version_read": "arXiv:2002.09246v1 PDF (pypdf layout) + PRB 102, 085104 publisher PDF",
+    "conversion": "-0.45168 x 144 = -65.04192",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: J2/J1 = 0.5, PBC, Mz = 0 / S = 0 sector; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#29"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "CPS in valence-bond basis, Omega minimisation (L=8)",
+      "energy": -126.328832
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.493472",
+    "location": "Sec. IV: 'omega0 = -32.1 for L = 8 and the ground-state energy estimate is E ansatz0 /L2 = -0.493472'",
+    "version_read": "arXiv:2002.09246v1 PDF (pypdf layout) + PRB 102, 085104 publisher PDF",
+    "conversion": "-0.493472 x 256 = -126.328832",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 102, 085104 (2020); read the journal version (PRB 102, 085104 publisher PDF); the pass marked every row of this screen false | value check: as above (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#30"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "CPS in valence-bond basis, Omega minimisation (L=8)",
+      "energy": -126.328832
+    },
+    "field": "reference",
+    "to": "T. Đurić & T. Ševa, Efficient neural-network based variational Monte Carlo scheme for direct optimization of excited energy states in frustrated quantum systems, Phys. Rev. B 102, 085104 (2020), arXiv:2002.09246",
+    "reported_as": "-0.493472",
+    "location": "Sec. IV: 'omega0 = -32.1 for L = 8 and the ground-state energy estimate is E ansatz0 /L2 = -0.493472'",
+    "version_read": "arXiv:2002.09246v1 PDF (pypdf layout) + PRB 102, 085104 publisher PDF",
+    "conversion": "-0.493472 x 256 = -126.328832",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: as above (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#31"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_1.2",
+      "method": "RBM",
+      "energy": -122.1552
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.84830(1)",
+    "location": "Table 5, 6x6, J2 = 1.2, Energy(RBM)",
+    "version_read": "arXiv:2206.14307v1 PDF (pypdf layout) + committed sources/2206.14307.txt and .html (NeurIPS proceedings copy not read)",
+    "conversion": "-0.84830 x 144 = -122.1552; sigma 1e-5 x 144 = 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "published: Adv. Neural Inf. Process. Syst. 35 (NeurIPS 2022); the rows QMBL already carries from this paper cite the NeurIPS 2022 proceedings with peer_reviewed true (prior-findings: published at NeurIPS 2022); the proceedings copy itself was not read this pass, only arXiv v1; the pass marked every row of this screen false | value check: 6x6 PBC, S.S per site (Eq. 1); 6.4e-5 per site above the exact -0.848364 printed in the same table; no duplicate on the instance (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#32"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_1.5",
+      "method": "RBM",
+      "energy": -151.58016
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-1.052640(9)",
+    "location": "Table 5, 6x6, J2 = 1.5, Energy(RBM)",
+    "version_read": "arXiv:2206.14307v1 PDF (pypdf layout) + committed sources/2206.14307.txt and .html (NeurIPS proceedings copy not read)",
+    "conversion": "-1.052640 x 144 = -151.58016; sigma 9e-6 x 144 = 0.001296",
+    "checked_on": "2026-12-01",
+    "reason": "published: Adv. Neural Inf. Process. Syst. 35 (NeurIPS 2022); the rows QMBL already carries from this paper cite the NeurIPS 2022 proceedings with peer_reviewed true (prior-findings: published at NeurIPS 2022); the proceedings copy itself was not read this pass, only arXiv v1; the pass marked every row of this screen false | value check: header reads 'J2 = 1.59' in layout extraction only (glued page number); plain text and arXiv HTML read 'J2 = 1.5'; the same column's exact -1.05268 equals the Schulz et al. J2 = 1.5 row; 4.0e-5 per site above exact (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#34"
+  },
+  {
+    "match": {
+      "instance": "TFIsing/square_121_O_3",
+      "method": "MPBS (matrix product backflow state), chi=5 per text / chi=7 per Fig. 3 caption, C4-symmetrised",
+      "energy": -383.82168
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-3.17208(1)",
+    "location": "main text, 2D Ising paragraph: '<H>/N = -3.17208(1)', Nx = Ny = 11, h = 3.0, OBC",
+    "version_read": "arXiv:2201.00810v1 PDF (pypdf layout, includes the supplement section) + PRB 106, L081111 publisher PDF (main text; SM returned HTTP 401)",
+    "conversion": "-3.17208 x 121 = -383.82168; sigma 1e-5 x 121 = 0.00121",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 106, L081111 (2022); read the journal version (PRB 106, L081111 publisher PDF (main text; SM returned HTTP 401)); the pass marked every row of this screen false | value check: Pauli TFIsing; chi = 5 in text vs chi = 7 in Fig. 3 caption in both arXiv and PRB; PRB prints -3.172 08(1) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#36"
+  },
+  {
+    "match": {
+      "instance": "TFIsing/square_121_O_3",
+      "method": "MPBS (matrix product backflow state), chi=5 per text / chi=7 per Fig. 3 caption, C4-symmetrised",
+      "energy": -383.82168
+    },
+    "field": "reference",
+    "to": "G. Lami, G. Carleo & M. Collura, Matrix product states with backflow correlations, Phys. Rev. B 106, L081111 (2022), arXiv:2201.00810",
+    "reported_as": "-3.17208(1)",
+    "location": "main text, 2D Ising paragraph: '<H>/N = -3.17208(1)', Nx = Ny = 11, h = 3.0, OBC",
+    "version_read": "arXiv:2201.00810v1 PDF (pypdf layout, includes the supplement section) + PRB 106, L081111 publisher PDF (main text; SM returned HTTP 401)",
+    "conversion": "-3.17208 x 121 = -383.82168; sigma 1e-5 x 121 = 0.00121",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: Pauli TFIsing; chi = 5 in text vs chi = 7 in Fig. 3 caption in both arXiv and PRB; PRB prints -3.172 08(1) (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#37"
+  },
+  {
+    "match": {
+      "instance": "TFIsing/square_144_O_3",
+      "method": "MPBS (matrix product backflow state), chi=7, C4-symmetrised",
+      "energy": -457.0344
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-3.17385(1)",
+    "location": "arXiv v1 supplement, 2D Ising: '<H>/N = -3.17385(1)', Nx = Ny = 12, h = 3.0; Fig. 9 chi = 7",
+    "version_read": "arXiv:2201.00810v1 PDF (pypdf layout, includes the supplement section) + PRB 106, L081111 publisher PDF (main text; SM returned HTTP 401)",
+    "conversion": "-3.17385 x 144 = -457.0344; sigma 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 106, L081111 (2022); read the journal version (PRB 106, L081111 publisher PDF (main text; SM returned HTTP 401)); the pass marked every row of this screen false | value check: journal SM not reachable (APS HTTP 401 from this network): arXiv reading only for this value (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#38"
+  },
+  {
+    "match": {
+      "instance": "TFIsing/square_144_O_3",
+      "method": "MPBS (matrix product backflow state), chi=7, C4-symmetrised",
+      "energy": -457.0344
+    },
+    "field": "reference",
+    "to": "G. Lami, G. Carleo & M. Collura, Matrix product states with backflow correlations, Phys. Rev. B 106, L081111 (2022), arXiv:2201.00810",
+    "reported_as": "-3.17385(1)",
+    "location": "arXiv v1 supplement, 2D Ising: '<H>/N = -3.17385(1)', Nx = Ny = 12, h = 3.0; Fig. 9 chi = 7",
+    "version_read": "arXiv:2201.00810v1 PDF (pypdf layout, includes the supplement section) + PRB 106, L081111 publisher PDF (main text; SM returned HTTP 401)",
+    "conversion": "-3.17385 x 144 = -457.0344; sigma 0.00144",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: journal SM not reachable (APS HTTP 401 from this network): arXiv reading only for this value (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#39"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "projected Schwinger boson q=0 ansatz (A2, mu optimised), VMC",
+      "energy": -60.48
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.420 per site",
+    "location": "p. 3: 'For J2 = 0, the lowest energy of -0.420 per site occurs at A2 ~ -0.15'",
+    "version_read": "arXiv:1103.4429v1 PDF (pypdf layout) + PRB 84, 020404(R) publisher PDF",
+    "conversion": "-0.420 x 144 = -60.48",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 84, 020404(R) (2011); read the journal version (PRB 84, 020404(R) publisher PDF); the pass marked every row of this screen false | value check: cluster inferred: 'symmetric 36-site cluster used in previous numerical studies' (Refs. 11, 12 = Sindzingre et al. 1994, Leung & Elser 1993), which is 36d; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#42"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "projected Schwinger boson q=0 ansatz (A2, mu optimised), VMC",
+      "energy": -60.48
+    },
+    "field": "reference",
+    "to": "T. Tay & O. I. Motrunich, Variational study of J1-J2 Heisenberg model on kagome lattice using projected Schwinger-boson wave functions, Phys. Rev. B 84, 020404(R) (2011), arXiv:1103.4429",
+    "reported_as": "-0.420 per site",
+    "location": "p. 3: 'For J2 = 0, the lowest energy of -0.420 per site occurs at A2 ~ -0.15'",
+    "version_read": "arXiv:1103.4429v1 PDF (pypdf layout) + PRB 84, 020404(R) publisher PDF",
+    "conversion": "-0.420 x 144 = -60.48",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: cluster inferred: 'symmetric 36-site cluster used in previous numerical studies' (Refs. 11, 12 = Sindzingre et al. 1994, Leung & Elser 1993), which is 36d; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#43"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "series expansion for the 36-site cluster (E(36)_0 series summed to the smallest term)",
+      "energy": -62.856
+    },
+    "field": "bound_type",
+    "to": "approximate",
+    "reported_as": "-0.4365J",
+    "location": "after Eq. (5): 'Summing up to the smallest term leads to the estimate -0.4365J'",
+    "version_read": "arXiv:0801.2735v1 PDF (pypdf layout) + PRB 77, 144415 publisher PDF",
+    "conversion": "-0.4365 x 144 = -62.856; check: -3/8 - 3/64 - 1/256 - 0.00821940 - 0.00224474 - 0.000257987 = -0.4365034",
+    "checked_on": "2026-12-01",
+    "reason": "a dimer series in lambda (8th order, Rayleigh-Schroedinger) summed at lambda = 1 to its smallest term is finite-order perturbation theory, which RULES.md 4 lists under approximate (MP2, MP3) and 14.4 puts every series expansion under approximate; it is not a zero-variance, bond-dimension or truncation-error extrapolation of a state. The paper's word 'extrapolated to lambda = 1' does not decide the class. Value and instance otherwise confirmed. | value check: 36-site single-unit-cell PBC cluster; paper's ED -0.438377 = 36d exact; journal identical (energy, lattice, boundary, couplings and bound_type confirmed except bound_type)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#44"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "series expansion for the 36-site cluster (E(36)_0 series summed to the smallest term)",
+      "energy": -62.856
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.4365J",
+    "location": "after Eq. (5): 'Summing up to the smallest term leads to the estimate -0.4365J'",
+    "version_read": "arXiv:0801.2735v1 PDF (pypdf layout) + PRB 77, 144415 publisher PDF",
+    "conversion": "-0.4365 x 144 = -62.856; check: -3/8 - 3/64 - 1/256 - 0.00821940 - 0.00224474 - 0.000257987 = -0.4365034",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 77, 144415 (2008); read the journal version (PRB 77, 144415 publisher PDF); the pass marked every row of this screen false | value check: 36-site single-unit-cell PBC cluster; paper's ED -0.438377 = 36d exact; journal identical (energy, lattice, boundary, couplings and bound_type confirmed except bound_type)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#45"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-36d_36_P",
+      "method": "series expansion for the 36-site cluster (E(36)_0 series summed to the smallest term)",
+      "energy": -62.856
+    },
+    "field": "reference",
+    "to": "R. R. P. Singh & D. A. Huse, Triplet and singlet excitations in the valence bond crystal phase of the kagome lattice Heisenberg model, Phys. Rev. B 77, 144415 (2008), arXiv:0801.2735",
+    "reported_as": "-0.4365J",
+    "location": "after Eq. (5): 'Summing up to the smallest term leads to the estimate -0.4365J'",
+    "version_read": "arXiv:0801.2735v1 PDF (pypdf layout) + PRB 77, 144415 publisher PDF",
+    "conversion": "-0.4365 x 144 = -62.856; check: -3/8 - 3/64 - 1/256 - 0.00821940 - 0.00224474 - 0.000257987 = -0.4365034",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 36-site single-unit-cell PBC cluster; paper's ED -0.438377 = 36d exact; journal identical (energy, lattice, boundary, couplings and bound_type confirmed except bound_type)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#46"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/triangular_36_P",
+      "method": "DMRG (extrapolated in truncation error, at most 8000 SU(2) states)",
+      "energy": -80.694
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.560375(6)",
+    "location": "Table I, 6x6 torus, DMRG* row",
+    "version_read": "arXiv:1601.06018v4 PDF (pypdf layout) + PRB 93, 144411 publisher PDF",
+    "conversion": "-0.560375 x 144 = -80.694; sigma 6e-6 x 144 = 0.000864",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 93, 144411 (2016); read the journal version (PRB 93, 144411 publisher PDF); the pass marked every row of this screen false | value check: own (asterisk = present study); truncation-error extrapolation, at most 8000 SU(2) states, so extrapolated is right; 1.6e-6 per site below exact -0.5603734 (0.27 sigma); journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#47"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/triangular_36_P",
+      "method": "DMRG (extrapolated in truncation error, at most 8000 SU(2) states)",
+      "energy": -80.694
+    },
+    "field": "reference",
+    "to": "Y. Iqbal, W.-J. Hu, R. Thomale, D. Poilblanc & F. Becca, Spin liquid nature in the Heisenberg J1-J2 triangular antiferromagnet, Phys. Rev. B 93, 144411 (2016), arXiv:1601.06018",
+    "reported_as": "-0.560375(6)",
+    "location": "Table I, 6x6 torus, DMRG* row",
+    "version_read": "arXiv:1601.06018v4 PDF (pypdf layout) + PRB 93, 144411 publisher PDF",
+    "conversion": "-0.560375 x 144 = -80.694; sigma 6e-6 x 144 = 0.000864",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: own (asterisk = present study); truncation-error extrapolation, at most 8000 SU(2) states, so extrapolated is right; 1.6e-6 per site below exact -0.5603734 (0.27 sigma); journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#48"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_4",
+      "method": "AFQMC UHF trial, spin HS, constrained path",
+      "energy": -13.478
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-13.478(2)",
+    "location": "Table I, UHF trial, HS-spin column",
+    "version_read": "arXiv:1605.09421v2 PDF (pypdf layout) + PRB 94, 085103 publisher PDF",
+    "conversion": "total as printed: -13.478; sigma 0.002",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 94, 085103 (2016); read the journal version (PRB 94, 085103 publisher PDF); the pass marked every row of this screen false | value check: 4x4 PBC, U = 4, half filling, standard U n_up n_dn; constraint applied deliberately at half filling (paper: 'leads to a bias'), tau -> 0 extrapolated; projected is right; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#49"
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_16_P_8_4",
+      "method": "AFQMC UHF trial, spin HS, constrained path",
+      "energy": -13.478
+    },
+    "field": "reference",
+    "to": "M. Qin, H. Shi & S. Zhang, Benchmark study of the two-dimensional Hubbard model with auxiliary-field quantum Monte Carlo method, Phys. Rev. B 94, 085103 (2016), arXiv:1605.09421",
+    "reported_as": "-13.478(2)",
+    "location": "Table I, UHF trial, HS-spin column",
+    "version_read": "arXiv:1605.09421v2 PDF (pypdf layout) + PRB 94, 085103 publisher PDF",
+    "conversion": "total as printed: -13.478; sigma 0.002",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: 4x4 PBC, U = 4, half filling, standard U n_up n_dn; constraint applied deliberately at half filling (paper: 'leads to a bias'), tau -> 0 extrapolated; projected is right; journal identical (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#50"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_256_P_0.5",
+      "method": "AF-fRVB wave function (Gutzwiller-projected BCS with Jastrow), L=16",
+      "energy": -503.5008
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "-0.4917(4)",
+    "location": "p. 2: 'the AF-fRVB wave function on a 16x 16 lattice system surprisingly shows much lower optimized energy (-0.4917(4)) at J2 = 0.5'",
+    "version_read": "arXiv:1403.6879v1 PDF (pypdf layout) + PRB 90, 041106(R) publisher PDF",
+    "conversion": "-0.4917 x 1024 = -503.5008; sigma 4e-4 x 1024 = 0.4096",
+    "checked_on": "2026-12-01",
+    "reason": "published: Phys. Rev. B 90, 041106(R) (2014); read the journal version (PRB 90, 041106(R) publisher PDF); the pass marked every row of this screen false | value check: PBC (L = 8, 16, 20, 24), S.S, J1 = 1; journal prints [-0.4917(4)] (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#51"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_256_P_0.5",
+      "method": "AF-fRVB wave function (Gutzwiller-projected BCS with Jastrow), L=16",
+      "energy": -503.5008
+    },
+    "field": "reference",
+    "to": "C.-P. Chou & H.-Y. Chen, Simulating a two-dimensional frustrated spin system with fermionic resonating-valence-bond states, Phys. Rev. B 90, 041106(R) (2014), arXiv:1403.6879",
+    "reported_as": "-0.4917(4)",
+    "location": "p. 2: 'the AF-fRVB wave function on a 16x 16 lattice system surprisingly shows much lower optimized energy (-0.4917(4)) at J2 = 0.5'",
+    "version_read": "arXiv:1403.6879v1 PDF (pypdf layout) + PRB 90, 041106(R) publisher PDF",
+    "conversion": "-0.4917 x 1024 = -503.5008; sigma 4e-4 x 1024 = 0.4096",
+    "checked_on": "2026-12-01",
+    "reason": "bare arXiv id for a published paper; other QMBL rows cite authors, title and journal | value check: PBC (L = 8, 16, 20, 24), S.S, J1 = 1; journal prints [-0.4917(4)] (energy, lattice, boundary, couplings and bound_type confirmed)",
+    "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#52"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "DMRG m -> infinity extrapolation",
+      "energy": -187.09056
+    },
+    "field": "energy",
+    "to": -187.1424,
+    "reported_as": "ε0 = −0.4332 at m → ∞ (N = 3 × 6 × 6)",
+    "location": "Phys. Rev. Lett. 101, 117203 (2008), p. 2, text after Table I: 'For the N = 3 x 6 x 6 system, we keep up to m = 6000 basis states and find eps0 = -0.43160. For this system, eps0 as a function of m extrapolates to eps0 = -0.4332 at m -> infinity'",
+    "version_read": "Phys. Rev. Lett. 101, 117203 publisher PDF (pypdf layout); arXiv:0804.1616v1 footnote [21] prints -0.43308",
+    "conversion": "-0.4332 x 4 x 108 = -187.1424 (S.S per site to Pauli total)",
+    "checked_on": "2026-11-30",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#62-63 (qmbl-verify 2026-11-29; skeptic refuted the arXiv value)",
+    "reason": "The journal version prints -0.4332; the arXiv v1 footnote's -0.43308 is the preprint value. The journal version wins (2026-10-15); ruled 2026-11-30."
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "DMRG m -> infinity extrapolation",
+      "energy": -187.09056
+    },
+    "field": "reference",
+    "to": "Jiang, Weng & Sheng, Density Matrix Renormalization Group Numerical Study of the Kagome Antiferromagnet, Phys. Rev. Lett. 101, 117203 (2008), doi:10.1103/PhysRevLett.101.117203, arXiv:0804.1616",
+    "reported_as": "ε0 = −0.4332 at m → ∞ (N = 3 × 6 × 6)",
+    "location": "Phys. Rev. Lett. 101, 117203 (2008), p. 2, text after Table I: 'For the N = 3 x 6 x 6 system, we keep up to m = 6000 basis states and find eps0 = -0.43160. For this system, eps0 as a function of m extrapolates to eps0 = -0.4332 at m -> infinity'",
+    "version_read": "Phys. Rev. Lett. 101, 117203 publisher PDF (pypdf layout); arXiv:0804.1616v1 footnote [21] prints -0.43308",
+    "conversion": "-0.4332 x 4 x 108 = -187.1424 (S.S per site to Pauli total)",
+    "checked_on": "2026-11-30",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#62-63 (qmbl-verify 2026-11-29; skeptic refuted the arXiv value)",
+    "reason": "The value is read from the journal version; the reference names it."
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/kagome-6x6_108_P",
+      "method": "DMRG m -> infinity extrapolation",
+      "energy": -187.09056
+    },
+    "field": "peer_reviewed",
+    "to": true,
+    "reported_as": "ε0 = −0.4332 at m → ∞ (N = 3 × 6 × 6)",
+    "location": "Phys. Rev. Lett. 101, 117203 (2008), p. 2, text after Table I: 'For the N = 3 x 6 x 6 system, we keep up to m = 6000 basis states and find eps0 = -0.43160. For this system, eps0 as a function of m extrapolates to eps0 = -0.4332 at m -> infinity'",
+    "version_read": "Phys. Rev. Lett. 101, 117203 publisher PDF (pypdf layout); arXiv:0804.1616v1 footnote [21] prints -0.43308",
+    "conversion": "-0.4332 x 4 x 108 = -187.1424 (S.S per site to Pauli total)",
+    "checked_on": "2026-11-30",
+    "source_entry": "RP4-heisenberg-j1j2-heg2d#62-63 (qmbl-verify 2026-11-29; skeptic refuted the arXiv value)",
+    "reason": "Published as Phys. Rev. Lett. 101, 117203 (2008)."
+  },
 ];
