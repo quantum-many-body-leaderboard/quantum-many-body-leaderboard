@@ -532,6 +532,97 @@ export const DEFECTS = [
     "finding": "The source places this CP/SYM energy 0.00093 per site (4.6 combined sigma) below its own RC/SYM -1.1858(2), which it calls 'essentially exact ground-state energies', and says CP/UHF is 'even closer to the exact answer than the CP/SYM'. RULES.md 6.2 withholds a projected row more than 2 sigma below an exact row, but here the reference value is itself classed projected, so no automatic flag fires. Ruled 2026-12-01: listed, not a best of its class.",
     "source_entry": "RP1-arxiv-1307-2147#82 (qmbl-verify 2026-11-30)"
   },
+  // A fact the source does not print, on an instance shared with other sources (option C of RULES.md 8, 2026-12-01).
+  {
+    "match": {
+      "instance": "Heisenberg/chain_16_P",
+      "method": "Block-layer QGT (ViT)",
+      "energy": -28.5685
+    },
+    "flag": "convention-not-printed",
+    "finding": "arXiv:2510.08430 prints its Table 2 energies of the periodic 16-site chain without stating the operator form; its text writes S = sigma/2, while the printed values fit the Pauli form only through the defaults of NetKet, whose 'custom-built extensions' the paper used (paper and NetKet's operator code read 2026-12-01). The form is implied, not printed (RULES.md 8), and the instance carries rows of other sources, so the row is not ranked until the authors or a printed passage settle it.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/chain_16_P",
+      "method": "Full QGT (ViT)",
+      "energy": -28.5674
+    },
+    "flag": "convention-not-printed",
+    "finding": "arXiv:2510.08430 prints its Table 2 energies of the periodic 16-site chain without stating the operator form; its text writes S = sigma/2, while the printed values fit the Pauli form only through the defaults of NetKet, whose 'custom-built extensions' the paper used (paper and NetKet's operator code read 2026-12-01). The form is implied, not printed (RULES.md 8), and the instance carries rows of other sources, so the row is not ranked until the authors or a printed passage settle it.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/shuriken_24_P",
+      "method": "Exact diagonalization (Lanczos)",
+      "energy": -43.03968
+    },
+    "flag": "cluster-not-printed",
+    "finding": "Richter et al. (arXiv:cond-mat/0411673, Table I) print the 24-site energy and periodic boundaries but draw only the 30-site cluster; that their 24-site cluster is the D4-symmetric 6 x 2^2 torus of Astrakhantsev et al. that defines this instance is implied, not printed (RULES.md 8). The instance carries rows of other sources, so the row is not ranked.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/triangular_91_P_91_0_30",
+      "method": "SJB-VMC (Slater-Jastrow-backflow)",
+      "energy": -2.9010072
+    },
+    "flag": "convention-not-printed",
+    "finding": "arXiv:2607.08616 prints its Hamiltonian (1) without a background term and says only 'Ewald summation' (line 154); it defers the DMC details to its Ref. [27], and no passage states that the Madelung term is in the energies (read 2026-12-01). Only QMBL's own Hartree-Fock comparison supported it, which is no evidence for a convention (RULES.md 5). The instance carries rows of another source, so the row is not ranked.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/triangular_91_P_91_0_30",
+      "method": "SJB-DMC (fixed-node DMC on the SJB nodes)",
+      "energy": -2.906267
+    },
+    "flag": "convention-not-printed",
+    "finding": "arXiv:2607.08616 prints its Hamiltonian (1) without a background term and says only 'Ewald summation' (line 154); it defers the DMC details to its Ref. [27], and no passage states that the Madelung term is in the energies (read 2026-12-01). Only QMBL's own Hartree-Fock comparison supported it, which is no evidence for a convention (RULES.md 5). The instance carries rows of another source, so the row is not ranked.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/triangular_91_P_91_0_30",
+      "method": "NN-VMC (self-attention wave function)",
+      "energy": -2.90632433
+    },
+    "flag": "convention-not-printed",
+    "finding": "arXiv:2607.08616 prints its Hamiltonian (1) without a background term and says only 'Ewald summation' (line 154); it defers the DMC details to its Ref. [27], and no passage states that the Madelung term is in the energies (read 2026-12-01). Only QMBL's own Hartree-Fock comparison supported it, which is no evidence for a convention (RULES.md 5). The instance carries rows of another source, so the row is not ranked.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/triangular_91_P_91_0_40",
+      "method": "SJB-VMC (Slater-Jastrow-backflow)",
+      "energy": -2.2188712
+    },
+    "flag": "convention-not-printed",
+    "finding": "arXiv:2607.08616 prints its Hamiltonian (1) without a background term and says only 'Ewald summation' (line 154); it defers the DMC details to its Ref. [27], and no passage states that the Madelung term is in the energies (read 2026-12-01). Only QMBL's own Hartree-Fock comparison supported it, which is no evidence for a convention (RULES.md 5). The instance carries rows of another source, so the row is not ranked.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/triangular_91_P_91_0_40",
+      "method": "SJB-DMC (fixed-node DMC on the SJB nodes)",
+      "energy": -2.2238307
+    },
+    "flag": "convention-not-printed",
+    "finding": "arXiv:2607.08616 prints its Hamiltonian (1) without a background term and says only 'Ewald summation' (line 154); it defers the DMC details to its Ref. [27], and no passage states that the Madelung term is in the energies (read 2026-12-01). Only QMBL's own Hartree-Fock comparison supported it, which is no evidence for a convention (RULES.md 5). The instance carries rows of another source, so the row is not ranked.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
+  {
+    "match": {
+      "instance": "HEG2D/triangular_91_P_91_0_40",
+      "method": "NN-VMC (self-attention wave function)",
+      "energy": -2.22387074
+    },
+    "flag": "convention-not-printed",
+    "finding": "arXiv:2607.08616 prints its Hamiltonian (1) without a background term and says only 'Ewald summation' (line 154); it defers the DMC details to its Ref. [27], and no passage states that the Madelung term is in the energies (read 2026-12-01). Only QMBL's own Hartree-Fock comparison supported it, which is no evidence for a convention (RULES.md 5). The instance carries rows of another source, so the row is not ranked.",
+    "source_entry": "cited-clusters-2026-12-01 (option C, ruled 2026-12-01)"
+  },
 ];
 
 export const SHARED = {

@@ -30,6 +30,8 @@ node scripts/add_libraries.mjs
 node scripts/add_ed_cost.mjs
 # Instance-level: the cluster of instances no family script creates.
 node scripts/add_clusters.mjs
+# Instance-level: a fact the single source of an instance's rows does not print (RULES.md 8).
+node scripts/not_printed.mjs
 node scripts/validate.mjs
 # QMBL's cost runs leave the table for data/_cost_runs.json; pareto.mjs still draws them.
 node scripts/split_cost_runs.mjs

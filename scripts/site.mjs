@@ -341,8 +341,17 @@ const FLAGS = {
   "trace-readout": ["read off a training trace", "The energy is read off an optimisation trace, with no separate converged measurement or variance. Its error bar covers sampling only."],
   "sigma-understated": ["error bar understated", "The printed error bar is the standard error of a resampling mean, not the uncertainty of the energy."],
   "exact-above-variational-bound": ["above a variational bound", "This exact (stochastic) energy sits above a variational upper bound by more than its error bar explains, so the bar is understated and the row is not shown as the exact energy."],
+  "cluster-not-printed": ["cluster not printed", "The source does not print the cluster this energy belongs to, and other sources on this instance may use another one, so the row is not ranked."],
+  "convention-not-printed": ["convention not printed", "The source does not print a convention this energy depends on, and other sources on this instance may differ in it, so the row is not ranked."],
 };
 const flagLabel = r => FLAGS[r.defect.flag]?.[0] ?? r.defect.flag;
+
+// An instance whose rows all come from one source that does not print a fact the instance needs
+// (scripts/not_printed.mjs, RULES.md 8): its rows share the source's assumption and keep their
+// best values; the Table marks the instance and its page says what is missing.
+const SHARED_ASSUMPTION = "The rows share whatever the source assumed, so they are compared with each other, but not necessarily on the cluster or convention this instance names.";
+const notPrintedBadge = inst => inst.not_printed ? ` <span class="badge flag" title="${esc(`The source of every row here does not print ${inst.not_printed.fact}. ${SHARED_ASSUMPTION}`)}">${inst.not_printed.kind} not printed</span>` : "";
+const notPrintedNote = inst => inst.not_printed ? `<b>Not printed:</b> ${esc(inst.not_printed.fact)}. ${SHARED_ASSUMPTION} ${esc(inst.not_printed.note)}` : null;
 
 // What marks a row in a list of the instance's rows (RULES.md 6): the label of a value the
 // instance shows ("exact", "best projected"), a tie with its class's best at 2 sigma, or the
@@ -1314,7 +1323,7 @@ function instancesPage() {
       const id = `x-${inst.instance_id.replace(/[^\w-]/g, "_")}`;
       const span = lines.length > 1 ? ` rowspan="${lines.length}"` : "";
       const tr = lines.map(([tag, r], k) => `<tr class="line${k === lines.length - 1 ? " last" : ""}">${k ? "" : `
-        <th scope="row" class="span"${span}><button type="button" aria-expanded="false" aria-controls="${id}">${esc(label)}</button></th>`}
+        <th scope="row" class="span"${span}><button type="button" aria-expanded="false" aria-controls="${id}">${esc(label)}</button>${notPrintedBadge(inst)}</th>`}
         <td class="kind">${tag}</td><td class="record">${energyCell(r, inst)}</td><td>${methodCell(r)}</td><td>${citeHtml(r)}</td><td class="code">${codeHtml(r)}</td>${k ? "" : `<td class="num span"${span}>${inst.rows.length}</td>`}</tr>`).join("");
       return `<tbody class="inst"${isOpen(inst) ? ' data-open="1"' : ""} data-search="${esc(search.own)}" data-methods="${esc(search.methods)}" data-lattice="${esc(latticeOf(inst))}" data-size="${sizeBand(inst)}">${tr}
       <tr class="more" id="${id}" hidden><td colspan="7">${allRows(inst)}</td></tr></tbody>`;
@@ -1523,7 +1532,7 @@ function instancePage(inst) {
   const shown = shownBest(inst);
   const lede = ledeText(inst, shown);
   const ham = hamiltonian(inst);
-  const variant = variantNote(inst), relabel = relabelNote(inst);
+  const variant = variantNote(inst), relabel = relabelNote(inst), unprinted = notPrintedNote(inst);
   const sorted = [...inst.rows].sort((a, b) => a.energy - b.energy);
 
   const groups = BOUND_ORDER.map(bound => {
@@ -1570,6 +1579,7 @@ function instancePage(inst) {
             ? stochasticExact(r) ? "sign-problem-free QMC, exact within its error bar" : "the instance is solved"
             : `the lowest unflagged ${r.bound_type} energy, ${WHAT[r.bound_type]}`}</div></td></tr>`).join("")}</tbody></table>
         <p class="muted">Energies as <code>${perSiteLabel(inst)}</code>. Classes are different claims and are not ranked against each other.</p>
+        ${inst.not_printed ? `<p>${notPrintedBadge(inst).trim()} The source does not print ${esc(inst.not_printed.fact)}; see <a href="#hamiltonian">The Hamiltonian</a>.</p>` : ""}
       </div>`
     : `<div class="best-box none">
         <p class="eyebrow">No best value</p>
@@ -1609,12 +1619,13 @@ function instancePage(inst) {
 
 ${bestBox}
 
-<section class="hamiltonian">
+<section class="hamiltonian" id="hamiltonian">
   <h2>The Hamiltonian</h2>
   ${ham.formula ? `<p class="formula">${ham.formula}</p>` : ""}
   <p>${ham.note}</p>
   ${variant ? `<p>${variant}</p>` : ""}
   ${relabel ? `<p>${relabel}</p>` : ""}
+  ${unprinted ? `<p>${unprinted}</p>` : ""}
   <dl class="facts">
     <div><dt>${/^HEG/.test(inst.model) ? "cell" : inst.model === "Solid" ? "structure" : H_MODELS.has(inst.model) ? "geometry" : inst.model === "QDot2D" ? "trap" : "lattice"}</dt><dd>${esc(inst.lattice)}</dd></div>
     <div><dt>${/^HEG/.test(inst.model) || inst.model === "QDot2D" ? "electrons" : H_MODELS.has(inst.model) || MOL_MODELS.has(inst.model) ? "atoms" : "sites"}</dt><dd class="num">${inst.n_sites}</dd></div>

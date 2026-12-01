@@ -494,6 +494,16 @@ present and is never ranked on.
   from a study of the half-filled chain, so only half filling fits. Case held: the boundary of the
   8-site chain of Anderson, Scott & Booth, PRB 106, 155158. Their sign-free argument favours
   antiperiodic boundaries, but an open chain is sign-free too.
+- Before a fact is held, the papers the source cites for it are read as well (2026-12-01). A
+  cluster that a cited paper prints, or that the source draws in a figure, counts as printed.
+  Case: the 26-site t-J cluster of Lugas et al. and Sorella, whose exact energies are D.
+  Poilblanc's, and whose rule for clusters Poilblanc, Schulz & Ziman print (PRB 46, 6435).
+- A row already in the table whose fact turns out not to be printed stays in it (2026-12-01).
+  Where every row of its instance comes from that one source, the rows share whatever it assumed:
+  they keep their best values, and the instance carries `not_printed` (DATA.md), shown as
+  "cluster not printed" or "convention not printed". Where rows of other sources share the
+  instance, the rows that lack the fact are flagged (`cluster-not-printed`,
+  `convention-not-printed`) and cannot be the best of their class.
 - A private communication printed in a paper is admissible, as `secondary`. Case: Nomura's
   12x12 and 16x16 RBM+PP energies exist only as the "Ref. [7]" cells of Roth, Szabo &
   MacDonald, PRB 108, 054410 (2023), numbers Nomura shared with them. The paper of the
