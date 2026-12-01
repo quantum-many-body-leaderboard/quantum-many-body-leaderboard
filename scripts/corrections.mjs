@@ -49730,4 +49730,6954 @@ export const CORRECTIONS = [
     "reason": "Bare arXiv id (or publisher series name) for a published paper; QMBL rows of published papers cite authors, title and venue. Value check: 8x8 OBC, Pauli sigma.sigma, J1 = 1, J2 = 0.5, zero-magnetisation sector, C4-symmetrised, chi = 12.",
     "source_entry": "RP2-heisenberg-j1j2-heg2d#48"
   },
+  // Totals printed by Liao et al. confirm the two 54-electron TC-FCIQMC rows of Luo & Alavi (2026-12-01).
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_0.5",
+    "method": "FCIQMC-TC [i-FCIQMC (initiator 3.0, semi-stochastic, |D| = 10000) on the transcorrelated Hamiltonian with the basis-adapted correlation factor of Eq. (22); three-body operator dropped except its RPA-type two-body contraction (Eq. 25); M^(-5/3) extrapolation to the complete basis (Fig. 4)] (arXiv:1712.07524)",
+    "energy": 173.902790783
+   },
+   "field": "verified.note",
+   "edit": [
+    "(Eq. 28, txt line 595-598).",
+    "(Eq. 28, txt line 595-598). The total of this value is printed by Liao, Schraivogel, Luo & Kats (arXiv:2103.03176, Table II, column TC-FCIQMC, quoted from Luo & Alavi, their Ref. [40]; sources/2103.03176.txt line 389): 3.22042(2) Ha per electron, 'including the Madelung constant' (Table II caption, line 397); the stored total, 3.2204221 Ha per electron, lies within its last digit."
+   ],
+   "location": "sources/2103.03176.txt lines 389, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "A printed total of the same cell and method confirms the stored total, which rests on the printed correlation energy and the Hartree-Fock conversion (RULES.md 5, 12.3). Wording only; no number changes.",
+   "source_entry": "apply-2026-12-01 liao 1"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "FCIQMC-TC [i-FCIQMC (initiator 3.0, semi-stochastic, |D| = 10000) on the transcorrelated Hamiltonian with the basis-adapted correlation factor of Eq. (22); three-body operator dropped except its RPA-type two-body contraction (Eq. 25); M^(-5/3) extrapolation to the complete basis (Fig. 4)] (arXiv:1712.07524)",
+    "energy": 28.6052153878
+   },
+   "field": "verified.note",
+   "edit": [
+    "(Eq. 28, txt line 595-598).",
+    "(Eq. 28, txt line 595-598). The total of this value is printed by Liao, Schraivogel, Luo & Kats (arXiv:2103.03176, Table II, column TC-FCIQMC, quoted from Luo & Alavi, their Ref. [40]; sources/2103.03176.txt line 390): 0.52973(3) Ha per electron, 'including the Madelung constant' (Table II caption, line 397); the stored total, 0.5297262 Ha per electron, lies within its last digit."
+   ],
+   "location": "sources/2103.03176.txt lines 390, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "A printed total of the same cell and method confirms the stored total, which rests on the printed correlation energy and the Hartree-Fock conversion (RULES.md 5, 12.3). Wording only; no number changes.",
+   "source_entry": "apply-2026-12-01 liao 2"
+  },
+  // Notes that reported a check against QMBL's own Hartree-Fock energy cite the printed convention instead (2026-12-01; RULES.md 5, 12.3).
+  {
+   "match": {
+    "instance": "HEG2D/square_113_P_113_0_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -9.488045
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 1"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_113_P_113_0_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -5.20139
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 2"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_113_P_113_0_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -3.5958295
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 3"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_113_P_113_0_40",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -2.7521715
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 4"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_113_P_113_0_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -16.06295
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 5"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_113_P_113_0_75",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.5169685
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 6"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_114_P_57_57_1",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -22.6005
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 7"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_114_P_57_57_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -9.60222
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 8"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_114_P_57_57_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -5.22405
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 9"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_114_P_57_57_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -3.607701
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 10"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_114_P_57_57_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -16.7409
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 11"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_114_P_57_57_50",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -2.239872
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 12"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_21_P_21_0_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.78332
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 13"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_21_P_21_0_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.973035
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 14"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_21_P_21_0_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.671265
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 15"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_21_P_21_0_40",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.5131035
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 16"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_21_P_21_0_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -3.04605
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 17"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_21_P_21_0_75",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.282597
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 18"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_26_P_13_13_1",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -4.81
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 19"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_26_P_13_13_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -2.19258
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 20"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_26_P_13_13_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.19249
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 21"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_26_P_13_13_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.82303
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 22"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_26_P_13_13_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -3.8181
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 23"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_26_P_13_13_50",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.511134
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 24"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_37_P_37_0_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -3.122985
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 25"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_37_P_37_0_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.707365
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 26"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_37_P_37_0_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.179819
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 27"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_37_P_37_0_40",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.9020045
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 28"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_37_P_37_0_5",
+    "method": "Neural canonical transformation (ground state)",
+    "energy": -5.31801
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    " −0.14373 Ha/e is 0.0118 Ha/e below QMBL's HF −0.1319137.",
+    " The Madelung term is printed: Eq. (2) 'const.' 'refers to the energy due to the neutralizing background' (lines 145-149) and 'We use Ewald summation' (line 216)."
+   ],
+   "location": "sources/2201.03156.txt lines 145-149, 216",
+   "version_read": "sources/2201.03156.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2201.03156 1"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_37_P_37_0_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -5.29655
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 29"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_37_P_37_0_75",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.497206
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 30"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_42_P_21_21_1",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -9.3471
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 31"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_42_P_21_21_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -3.54879
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 32"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_42_P_21_21_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.92696
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 33"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_42_P_21_21_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.33035
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 34"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_42_P_21_21_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -6.216
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 35"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_42_P_21_21_50",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.825468
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 36"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -4.7823
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 37"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_10",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -4.803105
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 38"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -2.62599
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 39"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_20",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -2.632545
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 40"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.814025
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 41"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_30",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -1.819041
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 42"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_40",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.38852
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 43"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_40",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -1.3919685
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 44"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -8.10825
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 45"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_5",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -8.145585
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 46"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_75",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.7653675
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 47"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_57_P_57_0_75",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -0.7679895
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 48"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_1",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -11.3245
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 49"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_1",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -11.8668
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 50"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -4.88679
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 51"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_10",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -4.96045
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 52"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -2.65785
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 53"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_20",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -2.68917
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 54"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.835961
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 55"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_30",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -1.854086
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 56"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -8.526
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 57"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_5",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -8.6942
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 58"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_50",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.139729
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 59"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_58_P_29_29_50",
+    "method": "Fixed-node GFMC (Slater-Jastrow trial state)",
+    "energy": -1.146225
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 60"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_69_P_69_0_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -5.80428
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 61"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_69_P_69_0_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -3.179865
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 62"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_69_P_69_0_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -2.1978225
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 63"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_69_P_69_0_40",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.6819095
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 64"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_69_P_69_0_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -9.8739
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 65"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_69_P_69_0_75",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -0.9267045
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 66"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_74_P_37_37_1",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -15.3772
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 67"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_74_P_37_37_10",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -6.23746
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 68"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_74_P_37_37_20",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -3.39253
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 69"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_74_P_37_37_30",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -2.342988
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 70"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_74_P_37_37_5",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -10.9039
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 71"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_74_P_37_37_50",
+    "method": "VMC (Slater-Jastrow, RPA pseudopotential)",
+    "energy": -1.454137
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check (checks/heg-hf/hf.mjs, square cell): E - E_HF per electron is -0.099 Ha at N = 26, rs = 1, -0.046 at N = 26, rs = 5, -0.0078 at N = 114, rs = 50, -0.0112 at N = 37 polarized, rs = 5 and -0.0023 at N = 113 polarized, rs = 75, close to the paper's E_c(rs) (Tables I, II); without the Madelung term the N = 26, rs = 1 energy would sit 0.216 Ha per electron higher. ",
+    "Printed: orbitals 'the set of plane waves with wave vectors less than or equal to the Fermi wave vector' (lines 136-138), allowed momenta 'on a lattice reciprocal to that of the simulation cell' (line 154, Gamma), 'the number of electrons is chosen so that a shell is always filled' (lines 180-181), Ewald sums with periodic boundary conditions (line 139), and the own-image term with 'images which form a square lattice' (lines 199-203, square cell). "
+   ],
+   "location": "dl/tanatar-ceperley-1989.txt lines 43, 136-139, 154, 180-181, 199-203",
+   "version_read": "qmbl-runs/qmbl-worklist/2026-10-22-quoted-primaries/dl/tanatar-ceperley-1989.txt (PRB 39, 5005; not in sources/)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 B. Tanatar & D. M. Ceper 72"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_169_P_169_0_30",
+    "method": "SJB-VMC (Slater-Jastrow-backflow)",
+    "energy": -5.3834612
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 1"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_169_P_169_0_30",
+    "method": "SJB-DMC (fixed-node DMC on the SJB nodes)",
+    "energy": -5.3944293
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 2"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_169_P_169_0_30",
+    "method": "NN-VMC (self-attention wave function)",
+    "energy": -5.39461013
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 3"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_16_P_16_0_30",
+    "method": "Fermi Sets VMC (2.5e4 parameters)",
+    "energy": -0.510321456
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: the fixed-phase DMC energies sit 0.0043 Ha per electron below QMBL's HF energy -0.0276351 (an open shell at N = 16).",
+    "Printed (Appendix E, Eq. E2): 'the constant is the Madelung energy of the periodic cell: the uniform background cancels the divergent zero-momentum (G=0) contribution exactly' (lines 448-450)."
+   ],
+   "location": "sources/2607.25872.txt lines 446-450",
+   "version_read": "sources/2607.25872.txt (arXiv text with appendices)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.25872 1"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_16_P_16_0_30",
+    "method": "Fermi Sets fixed-phase DMC (2.5e4 parameters)",
+    "energy": -0.51058224
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: the fixed-phase DMC energies sit 0.0043 Ha per electron below QMBL's HF energy -0.0276351 (an open shell at N = 16).",
+    "Printed (Appendix E, Eq. E2): 'the constant is the Madelung energy of the periodic cell: the uniform background cancels the divergent zero-momentum (G=0) contribution exactly' (lines 448-450)."
+   ],
+   "location": "sources/2607.25872.txt lines 446-450",
+   "version_read": "sources/2607.25872.txt (arXiv text with appendices)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.25872 2"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_16_P_16_0_30",
+    "method": "Fermi Sets VMC (3.7e4 parameters)",
+    "energy": -0.511450848
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: the fixed-phase DMC energies sit 0.0043 Ha per electron below QMBL's HF energy -0.0276351 (an open shell at N = 16).",
+    "Printed (Appendix E, Eq. E2): 'the constant is the Madelung energy of the periodic cell: the uniform background cancels the divergent zero-momentum (G=0) contribution exactly' (lines 448-450)."
+   ],
+   "location": "sources/2607.25872.txt lines 446-450",
+   "version_read": "sources/2607.25872.txt (arXiv text with appendices)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.25872 3"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_16_P_16_0_30",
+    "method": "Fermi Sets fixed-phase DMC (3.7e4 parameters)",
+    "energy": -0.51164576
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: the fixed-phase DMC energies sit 0.0043 Ha per electron below QMBL's HF energy -0.0276351 (an open shell at N = 16).",
+    "Printed (Appendix E, Eq. E2): 'the constant is the Madelung energy of the periodic cell: the uniform background cancels the divergent zero-momentum (G=0) contribution exactly' (lines 448-450)."
+   ],
+   "location": "sources/2607.25872.txt lines 446-450",
+   "version_read": "sources/2607.25872.txt (arXiv text with appendices)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.25872 4"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_16_P_16_0_30",
+    "method": "Fermi Sets VMC (5.0e4 parameters)",
+    "energy": -0.511850992
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: the fixed-phase DMC energies sit 0.0043 Ha per electron below QMBL's HF energy -0.0276351 (an open shell at N = 16).",
+    "Printed (Appendix E, Eq. E2): 'the constant is the Madelung energy of the periodic cell: the uniform background cancels the divergent zero-momentum (G=0) contribution exactly' (lines 448-450)."
+   ],
+   "location": "sources/2607.25872.txt lines 446-450",
+   "version_read": "sources/2607.25872.txt (arXiv text with appendices)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.25872 5"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_16_P_16_0_30",
+    "method": "Fermi Sets fixed-phase DMC (5.0e4 parameters)",
+    "energy": -0.51194176
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: the fixed-phase DMC energies sit 0.0043 Ha per electron below QMBL's HF energy -0.0276351 (an open shell at N = 16).",
+    "Printed (Appendix E, Eq. E2): 'the constant is the Madelung energy of the periodic cell: the uniform background cancels the divergent zero-momentum (G=0) contribution exactly' (lines 448-450)."
+   ],
+   "location": "sources/2607.25872.txt lines 446-450",
+   "version_read": "sources/2607.25872.txt (arXiv text with appendices)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.25872 6"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_91_P_91_0_30",
+    "method": "SJB-VMC (Slater-Jastrow-backflow)",
+    "energy": -2.9010072
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 4"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_91_P_91_0_30",
+    "method": "SJB-DMC (fixed-node DMC on the SJB nodes)",
+    "energy": -2.906267
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 5"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_91_P_91_0_30",
+    "method": "NN-VMC (self-attention wave function)",
+    "energy": -2.90632433
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 6"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_91_P_91_0_40",
+    "method": "SJB-VMC (Slater-Jastrow-backflow)",
+    "energy": -2.2188712
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 7"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_91_P_91_0_40",
+    "method": "SJB-DMC (fixed-node DMC on the SJB nodes)",
+    "energy": -2.2238307
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 8"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/triangular_91_P_91_0_40",
+    "method": "NN-VMC (self-attention wave function)",
+    "energy": -2.22387074
+   },
+   "field": "verified.note",
+   "edit": [
+    "The paper's E minus its E_corr gives HF = -0.0273098 Ha per electron at N = 91, rs = 30, which QMBL's HF energy reproduces to all seven digits (Madelung term included).",
+    "Held: the Madelung term included is not printed (only QMBL's own Hartree-Fock comparison supported it). The paper prints Ewald summation (line 154) and a Hamiltonian (1) without a background term, and refers to Ref. [27] for the details."
+   ],
+   "location": "sources/2607.08616.txt lines 85-90, 154, 178-179, 357-364 (no Madelung statement)",
+   "version_read": "sources/2607.08616.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention; no printed passage states it, so the convention is held. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2607.08616 9"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_114_P_57_57_1",
+    "method": "VMC SJ",
+    "energy": 68.8503
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 1"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_114_P_57_57_1",
+    "method": "VMC SJ",
+    "energy": 68.8503
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 2"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_114_P_57_57_10",
+    "method": "VMC SJ",
+    "energy": -6.01464
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 3"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_114_P_57_57_10",
+    "method": "VMC SJ",
+    "energy": -6.01464
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 4"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_114_P_57_57_20",
+    "method": "VMC SJ",
+    "energy": -3.57846
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 5"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_114_P_57_57_20",
+    "method": "VMC SJ",
+    "energy": -3.57846
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 6"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_114_P_57_57_5",
+    "method": "VMC SJ",
+    "energy": -8.47419
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 7"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_114_P_57_57_5",
+    "method": "VMC SJ",
+    "energy": -8.47419
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 8"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_110",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.9103488
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 1"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_110",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.9103488
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.004196 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 2"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_110",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.897218304
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 3"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_200",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.5122944
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 4"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_200",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.5122944
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.002331 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 5"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_200",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.519872
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 6"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_200",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.519872
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.002331 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 7"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_200",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.5110144
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 8"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_128_P_64_64_200",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.5110144
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.002331 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 9"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_0.5",
+    "method": "CCD, complete-basis limit",
+    "energy": 47.77892
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 3.454894 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 1"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_0.5",
+    "method": "DCD, complete-basis limit",
+    "energy": 47.77528
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 3.454894 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 2"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_0.5",
+    "method": "TC-CCD (k_c = 1), complete-basis limit",
+    "energy": 47.77612
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 3.454894 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 3"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_0.5",
+    "method": "TC-DCD (k_c = 1), complete-basis limit",
+    "energy": 47.77416
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 3.454894 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 4"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 7.965538
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 10"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 7.965538
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.606534 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 11"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "FermiNet (n_det = 1), before basis transformation",
+    "energy": 7.96621
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 1"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "FermiNet (n_det = 1), after basis transformation",
+    "energy": 7.96622
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 2"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "FermiNet (n_det = 4), before basis transformation",
+    "energy": 7.96571
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 3"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "FermiNet (n_det = 4), after basis transformation",
+    "energy": 7.96570000001
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 4"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "FermiNet (n_det = 16), before basis transformation",
+    "energy": 7.96391
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 5"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "FermiNet (n_det = 16), after basis transformation",
+    "energy": 7.96391
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 6"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "CCD, complete-basis limit",
+    "energy": 7.9765
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.606534 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 5"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "DCD, complete-basis limit",
+    "energy": 7.96726
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.606534 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 6"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "TC-CCD (k_c = 1), complete-basis limit",
+    "energy": 7.96474
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.606534 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 7"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_1",
+    "method": "TC-DCD (k_c = 1), complete-basis limit",
+    "energy": 7.96026
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.606534 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 8"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.7729764
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 12"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.7729764
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.040229 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 13"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 1), before basis transformation",
+    "energy": -0.770977
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 7"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 1), after basis transformation",
+    "energy": -0.771252
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 8"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 4), before basis transformation",
+    "energy": -0.771216000001
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 9"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 4), after basis transformation",
+    "energy": -0.771452
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 10"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 16), before basis transformation",
+    "energy": -0.772378000001
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 11"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 16), after basis transformation",
+    "energy": -0.772519
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 12"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 1), basis transformation + step III",
+    "energy": -0.77125
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 13"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 4), basis transformation + step III",
+    "energy": -0.771520999999
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 14"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "FermiNet (n_det = 16), basis transformation + step III",
+    "energy": -0.772500999999
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 15"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "CCD, complete-basis limit",
+    "energy": -0.71918
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.040229 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 9"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "DCD, complete-basis limit",
+    "energy": -0.74046
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.040229 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 10"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "TC-CCD (k_c = √2), complete-basis limit",
+    "energy": -0.7588
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.040229 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 11"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_10",
+    "method": "TC-DCD (k_c = √2), complete-basis limit",
+    "energy": -0.77126
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.040229 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 12"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_100",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.10822252
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 14"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_100",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.10822252
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.005032 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 15"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_15",
+    "method": "FermiNet (n_det = 1), before basis transformation",
+    "energy": -0.57083
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 16"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_15",
+    "method": "FermiNet (n_det = 1), after basis transformation",
+    "energy": -0.57125
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 17"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_15",
+    "method": "FermiNet (n_det = 4), before basis transformation",
+    "energy": -0.571157
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 18"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_15",
+    "method": "FermiNet (n_det = 4), after basis transformation",
+    "energy": -0.571284
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 19"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_15",
+    "method": "FermiNet (n_det = 16), before basis transformation",
+    "energy": -0.572009
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 20"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_15",
+    "method": "FermiNet (n_det = 16), after basis transformation",
+    "energy": -0.572067
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 21"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.117474
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 16"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.117474
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.023039 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 17"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "FermiNet (n_det = 1), before basis transformation",
+    "energy": -0.116131
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 22"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "FermiNet (n_det = 1), after basis transformation",
+    "energy": -0.11614
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 23"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "FermiNet (n_det = 4), before basis transformation",
+    "energy": -0.116588
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 24"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "FermiNet (n_det = 4), after basis transformation",
+    "energy": -0.11659
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 25"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "FermiNet (n_det = 16), before basis transformation",
+    "energy": -0.117827
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 26"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "FermiNet (n_det = 16), after basis transformation",
+    "energy": -0.11783
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 27"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "CCD, complete-basis limit",
+    "energy": -0.08722
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.023039 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 13"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "DCD, complete-basis limit",
+    "energy": -0.10472
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.023039 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 14"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "TC-CCD (k_c = √2), complete-basis limit",
+    "energy": -0.09898
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.023039 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 15"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_2",
+    "method": "TC-DCD (k_c = √2), complete-basis limit",
+    "energy": -0.112
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.023039 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 16"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.4543742
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 18"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.4543742
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.022917 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 19"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "FermiNet (n_det = 1), before basis transformation",
+    "energy": -0.45206
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 28"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "FermiNet (n_det = 1), after basis transformation",
+    "energy": -0.452240000001
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 29"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "FermiNet (n_det = 4), before basis transformation",
+    "energy": -0.452236
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 30"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "FermiNet (n_det = 4), after basis transformation",
+    "energy": -0.452367
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 31"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "FermiNet (n_det = 16), before basis transformation",
+    "energy": -0.45297
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 32"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "FermiNet (n_det = 16), after basis transformation",
+    "energy": -0.45304
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 33"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "CCD, complete-basis limit",
+    "energy": -0.40936
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.022917 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 17"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "DCD, complete-basis limit",
+    "energy": -0.4249
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.022917 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 18"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "TC-CCD (k_c = 2), complete-basis limit",
+    "energy": -0.43904
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.022917 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 19"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_20",
+    "method": "TC-DCD (k_c = 2), complete-basis limit",
+    "energy": -0.44814
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.022917 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 20"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.1179616
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 20"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.1179616
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.058039 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 21"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "FermiNet (n_det = 1), before basis transformation",
+    "energy": -1.117393
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 34"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "FermiNet (n_det = 1), after basis transformation",
+    "energy": -1.117469
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 35"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "FermiNet (n_det = 4), before basis transformation",
+    "energy": -1.117466
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 36"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "FermiNet (n_det = 4), after basis transformation",
+    "energy": -1.117537
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 37"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "FermiNet (n_det = 16), before basis transformation",
+    "energy": -1.118043
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 38"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "FermiNet (n_det = 16), after basis transformation",
+    "energy": -1.118082
+   },
+   "field": "verified.note",
+   "edit": [
+    "QMBL's HF check: N = 14, rs = 1, sc: E/N = 0.56902 is 0.0375 Ha below QMBL's HF energy 0.6065343, as arXiv:2202.04622's are.",
+    "Printed: Eq. (9) 'b.g. denotes the neutralizing background contribution' (line 138) with Ewald summation (line 143); SM Eq. (S32) sums over all lattice vectors L_s and 'the prime ... indicates that terms with i = j are omitted when L_s = 0' (lines 818-819), so the self-image terms are in, and Eq. (S33) carries the self and background terms (line 830)."
+   ],
+   "location": "sources/2604.15888.txt lines 138, 143, 818-819, 830",
+   "version_read": "sources/2604.15888.txt (arXiv text with Supplemental Material)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2604.15888 39"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "CCD, complete-basis limit",
+    "energy": -1.06652
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.058039 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 21"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "DCD, complete-basis limit",
+    "energy": -1.09032
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.058039 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 22"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "TC-CCD (k_c = √2), complete-basis limit",
+    "energy": -1.09424
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.058039 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 23"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_5",
+    "method": "TC-DCD (k_c = √2), complete-basis limit",
+    "energy": -1.11006
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.058039 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 24"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_50",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.20476834
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 22"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_50",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.20476834
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.009839 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 23"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_50",
+    "method": "CCD, complete-basis limit",
+    "energy": -0.17654
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.009839 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 25"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_50",
+    "method": "DCD, complete-basis limit",
+    "energy": -0.18522
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.009839 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 26"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_50",
+    "method": "TC-CCD (k_c = √6), complete-basis limit",
+    "energy": -0.189
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.009839 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 27"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_14_P_7_7_50",
+    "method": "TC-DCD (k_c = √6), complete-basis limit",
+    "energy": -0.19376
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.009839 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 28"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_162_P_81_81_1",
+    "method": "VMC SJ",
+    "energy": 90.4122
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 9"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_162_P_81_81_1",
+    "method": "VMC SJ",
+    "energy": 90.4122
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 10"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_162_P_81_81_10",
+    "method": "VMC SJ",
+    "energy": -8.62002
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 11"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_162_P_81_81_10",
+    "method": "VMC SJ",
+    "energy": -8.62002
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 12"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_162_P_81_81_20",
+    "method": "VMC SJ",
+    "energy": -5.0787
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 13"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_162_P_81_81_20",
+    "method": "VMC SJ",
+    "energy": -5.0787
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 14"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_162_P_81_81_5",
+    "method": "VMC SJ",
+    "energy": -12.34278
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 15"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_162_P_81_81_5",
+    "method": "VMC SJ",
+    "energy": -12.34278
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 16"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_1",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 19.878978
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 24"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_1",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 19.878978
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (1.061409 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 25"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_10",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.0043856
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 26"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_10",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.0043856
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.045464 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 27"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_100",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.14664808
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 28"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_100",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.14664808
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.006062 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 29"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_2",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 1.829833
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 30"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_2",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 1.829833
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.109581 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 31"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_20",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.6081919
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 32"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_20",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.6081919
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.026943 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 33"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_5",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.2777291
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 34"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_5",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.2777291
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.057237 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 35"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_50",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.27677015
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 36"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_19_P_19_0_50",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.27677015
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.011788 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 37"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_246_P_123_123_1",
+    "method": "VMC SJ",
+    "energy": 146.8374
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 17"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_246_P_123_123_1",
+    "method": "VMC SJ",
+    "energy": 146.8374
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 18"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_246_P_123_123_10",
+    "method": "VMC SJ",
+    "energy": -12.97404
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 19"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_246_P_123_123_10",
+    "method": "VMC SJ",
+    "energy": -12.97404
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 20"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_246_P_123_123_20",
+    "method": "VMC SJ",
+    "energy": -7.71825
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 21"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_246_P_123_123_20",
+    "method": "VMC SJ",
+    "energy": -7.71825
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 22"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_246_P_123_123_5",
+    "method": "VMC SJ",
+    "energy": -18.30978
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 23"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_246_P_123_123_5",
+    "method": "VMC SJ",
+    "energy": -18.30978
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 24"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_1",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 28.397817
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 38"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_1",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 28.397817
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (1.065452 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 39"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_1",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": 28.404
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 40"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_1",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": 28.404
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (1.065452 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 41"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_10",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.4202405
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 42"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_10",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.4202405
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.045381 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 43"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_10",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -1.41858
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 44"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_10",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -1.41858
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.045381 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 45"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_2",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 2.65842
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 46"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_2",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 2.65842
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.110708 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 47"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_2",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": 2.66382
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 48"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_2",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": 2.66382
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.110708 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 49"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_30",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.6160968
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 50"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_30",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.6160968
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.018878 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 51"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_30",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.615816
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 52"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_30",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.615816
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.018878 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 53"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_5",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.7969121
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 54"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_5",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.7969121
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.057001 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 55"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_5",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -1.793583
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 56"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_5",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -1.793583
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.057001 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 57"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_50",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.39365352
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 58"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_50",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.39365352
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.011777 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 59"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_50",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.3935304
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 60"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_50",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.3935304
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.011777 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 61"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_70",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.29024622
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 62"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_70",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.29024622
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.008550 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 63"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_70",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.290223
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 64"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_70",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.290223
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.008550 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 65"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_90",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.23035212
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 66"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_90",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.23035212
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.006710 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 67"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_90",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.2303478
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 68"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_27_P_27_0_90",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.2303478
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.006710 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 69"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_0.5",
+    "method": "DMC, SJ nodes",
+    "energy": 174.0123
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF 3.265329 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 1"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_0.5",
+    "method": "DMC, BF nodes",
+    "energy": 173.94048
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF 3.265329 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 2"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_0.5",
+    "method": "CCD, complete-basis limit",
+    "energy": 173.92266
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 3.265329 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 29"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_0.5",
+    "method": "DCD, complete-basis limit",
+    "energy": 173.90808
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 3.265329 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 30"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_0.5",
+    "method": "TC-CCD (k_c = √2), complete-basis limit",
+    "energy": 173.92158
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 3.265329 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 31"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_0.5",
+    "method": "TC-DCD (k_c = √2), complete-basis limit",
+    "energy": 173.91834
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 3.265329 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 32"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 28.60542
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 70"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": 28.60542
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.569245 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 71"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": 28.67076
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 72"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": 28.67076
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.569245 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 73"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "DMC, SJ nodes",
+    "energy": 28.66806
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF 0.569245 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 3"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "DMC, BF nodes",
+    "energy": 28.61406
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF 0.569245 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 4"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "VMC SJ",
+    "energy": 28.8063
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 25"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "VMC SJ",
+    "energy": 28.8063
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 26"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "VMC SJ+3BD",
+    "energy": 28.7901
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 27"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "VMC SJ+3BD",
+    "energy": 28.7901
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 28"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "VMC SJ+BF",
+    "energy": 28.6659
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 29"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "VMC SJ+BF",
+    "energy": 28.6659
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 30"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "VMC SJ+3BD+BF",
+    "energy": 28.6551
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 31"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "VMC SJ+3BD+BF",
+    "energy": 28.6551
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 32"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "DMC SJ",
+    "energy": 28.6713
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 33"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "DMC SJ",
+    "energy": 28.6713
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 34"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "DMC SJ+3BD+BF",
+    "energy": 28.6227
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 35"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "DMC SJ+3BD+BF",
+    "energy": 28.6227
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 36"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "CCD, complete-basis limit",
+    "energy": 28.65726
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.569245 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 33"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "DCD, complete-basis limit",
+    "energy": 28.62054
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.569245 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 34"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "TC-CCD (k_c = √2), complete-basis limit",
+    "energy": 28.61028
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.569245 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 35"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_1",
+    "method": "TC-DCD (k_c = √2), complete-basis limit",
+    "energy": 28.60272
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.569245 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 36"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -2.940192
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 74"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -2.940192
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.038783 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 75"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -2.94003
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 76"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -2.94003
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.038783 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 77"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -2.930526
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 78"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -2.930526
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.038783 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 79"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "DMC, SJ3 nodes",
+    "energy": -2.92977
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF -0.038783 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 5"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "DMC, BF3 nodes",
+    "energy": -2.939922
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF -0.038783 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 6"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "VMC SJ",
+    "energy": -2.90115
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 37"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "VMC SJ",
+    "energy": -2.90115
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 38"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "VMC SJ+3BD",
+    "energy": -2.90871
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 39"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "VMC SJ+3BD",
+    "energy": -2.90871
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 40"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "VMC SJ+BF",
+    "energy": -2.92383
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 41"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "VMC SJ+BF",
+    "energy": -2.92383
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 42"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "VMC SJ+3BD+BF",
+    "energy": -2.92545
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 43"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "VMC SJ+3BD+BF",
+    "energy": -2.92545
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 44"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "DMC SJ",
+    "energy": -2.92923
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 45"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "DMC SJ",
+    "energy": -2.92923
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 46"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "DMC SJ+3BD+BF",
+    "energy": -2.93814
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 47"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "DMC SJ+3BD+BF",
+    "energy": -2.93814
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 48"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "CCD, complete-basis limit",
+    "energy": -2.70864
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.038783 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 37"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "DCD, complete-basis limit",
+    "energy": -2.78478
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.038783 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 38"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "TC-CCD (k_c = 2√2), complete-basis limit",
+    "energy": -2.8242
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.038783 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 39"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_10",
+    "method": "TC-DCD (k_c = 2√2), complete-basis limit",
+    "energy": -2.87388
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.038783 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 40"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_100",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.4146822
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 80"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_100",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.4146822
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.004835 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 81"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_100",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.41536962
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 82"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_100",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.41536962
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.004835 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 83"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_100",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.414396
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 84"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_100",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.414396
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.004835 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 85"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.758484
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 86"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.758484
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.018767 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 87"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.7506
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 88"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.7506
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.018767 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 89"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.71604
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 90"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.71604
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (0.018767 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 91"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "DMC, SJ nodes",
+    "energy": -0.70794
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF 0.018767 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 7"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "DMC, BF nodes",
+    "energy": -0.754164
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF 0.018767 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 8"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "CCD, complete-basis limit",
+    "energy": -0.62748
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.018767 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 41"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "DCD, complete-basis limit",
+    "energy": -0.69444
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.018767 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 42"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "TC-CCD (k_c = 2), complete-basis limit",
+    "energy": -0.71496
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.018767 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 43"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_2",
+    "method": "TC-DCD (k_c = 2), complete-basis limit",
+    "energy": -0.74466
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF 0.018767 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 44"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.7308296
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 92"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -1.7308296
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.022050 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 93"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -1.730592
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 94"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -1.730592
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.022050 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 95"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -1.726704
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 96"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -1.726704
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.022050 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 97"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "DMC, SJ3 nodes",
+    "energy": -1.726542
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF -0.022050 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 9"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "DMC, BF3 nodes",
+    "energy": -1.730538
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF -0.022050 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 10"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "VMC SJ",
+    "energy": -1.70991
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 49"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "VMC SJ",
+    "energy": -1.70991
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 50"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "VMC SJ+3BD",
+    "energy": -1.71396
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 51"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "VMC SJ+3BD",
+    "energy": -1.71396
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 52"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "VMC SJ+BF",
+    "energy": -1.71855
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 53"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "VMC SJ+BF",
+    "energy": -1.71855
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 54"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "VMC SJ+3BD+BF",
+    "energy": -1.72206
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 55"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "VMC SJ+3BD+BF",
+    "energy": -1.72206
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 56"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "DMC SJ",
+    "energy": -1.72476
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 57"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "DMC SJ",
+    "energy": -1.72476
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 58"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "DMC SJ+3BD+BF",
+    "energy": -1.72881
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 59"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "DMC SJ+3BD+BF",
+    "energy": -1.72881
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 60"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "CCD, complete-basis limit",
+    "energy": -1.53684
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.022050 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 45"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "DCD, complete-basis limit",
+    "energy": -1.5795
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.022050 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 46"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "TC-CCD (k_c = 3), complete-basis limit",
+    "energy": -1.6497
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.022050 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 47"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_20",
+    "method": "TC-DCD (k_c = 3), complete-basis limit",
+    "energy": -1.68102
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.022050 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 48"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -4.27086
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 98"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -4.27086
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.056298 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 99"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -4.269456
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 100"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -4.269456
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.056298 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 101"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -4.24818
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 102"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -4.24818
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.056298 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 103"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "DMC, SJ3 nodes",
+    "energy": -4.247046
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF -0.056298 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 11"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "DMC, BF3 nodes",
+    "energy": -4.267944
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "; the paper's HF-determinant VMC energies agree with QMBL's HF energy within their bars at all six rs (Madelung included). DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them). QMBL HF -0.056298 Ha/e.",
+    "; Madelung term included, printed elsewhere: arXiv:2103.03176 takes its 54-electron BF-DMC column from this paper (its ref. [71], PRE 74, 066701; sources/2103.03176.txt lines 321, 465-466, 535-536) and captions that table 'Total energy (a.u./electron), including the Madelung constant' (line 397); its values equal this paper's BF-DMC energies digit for digit at rs = 0.5, 1, 5, 10, 20 (3.22112(4), 0.52989(4), -0.079036(3), -0.054443(2), -0.032047(2)), and the SJ rows are from the same Table I and simulation cell. DMC 'extrapolated to zero time step' (Sec. IV), fixed-node -> projected. Journal (PRE 74, 066701, 2006) and arXiv v1 identical. Own computation (CASINO). No duplicate on the instance (the BF-DMC values are quoted by arXiv:2103.03176 and arXiv:2305.07240 but not stored from them)."
+   ],
+   "location": "sources/0801.0518.txt Table I (lines 253-272); sources/2103.03176.txt lines 321, 388-397, 465-466, 535-536",
+   "version_read": "sources/0801.0518.txt and sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 0801.0518 12"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "VMC SJ",
+    "energy": -4.20066
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 61"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "VMC SJ",
+    "energy": -4.20066
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 62"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "VMC SJ+3BD",
+    "energy": -4.20363
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 63"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "VMC SJ+3BD",
+    "energy": -4.20363
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 64"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "VMC SJ+BF",
+    "energy": -4.24683
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 65"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "VMC SJ+BF",
+    "energy": -4.24683
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 66"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "VMC SJ+3BD+BF",
+    "energy": -4.24845
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 67"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "VMC SJ+3BD+BF",
+    "energy": -4.24845
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 68"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "DMC SJ",
+    "energy": -4.24818
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 69"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "DMC SJ",
+    "energy": -4.24818
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 70"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "DMC SJ+3BD+BF",
+    "energy": -4.26546
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 71"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "DMC SJ+3BD+BF",
+    "energy": -4.26546
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 72"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "CCD, complete-basis limit",
+    "energy": -4.04568
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.056298 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 49"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "DCD, complete-basis limit",
+    "energy": -4.1337
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.056298 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 50"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "TC-CCD (k_c = √5), complete-basis limit",
+    "energy": -4.185
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.056298 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 51"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_5",
+    "method": "TC-DCD (k_c = √5), complete-basis limit",
+    "energy": -4.23198
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.056298 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 52"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.783081
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 104"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "MP-NQS (plane-wave orbitals)",
+    "energy": -0.783081
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.009458 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 105"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.7829946
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 106"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "MP-NQS (Gaussian orbitals on bcc sites)",
+    "energy": -0.7829946
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Convention: the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values with Madelung (e.g. 0.52989(4) at rs = 1), and the MP-NQS energies sit below QMBL's HF (-0.009458 Ha/e) by plausible correlation energies.",
+    "Convention: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); the paper's quoted BF-DMC column equals arXiv:0801.0518's Ha values (e.g. 0.52989(4) at rs = 1), which arXiv:2103.03176 prints in its Table II 'including the Madelung constant' (sources/2103.03176.txt line 397)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2103.03176.txt line 397",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 107"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "FN-DMC (Slater-Jastrow trial state)",
+    "energy": -0.74898
+   },
+   "field": "verified.note",
+   "edit": [
+    ", and its own N = 14, rs = 1 energy sits 0.0376 Ha below QMBL's HF energy, as theirs does.",
+    ", and the paper prints the Madelung term itself: Eq. (13) prints 'const.' as 'a constant arising from the electron-background interaction' (lines 164-168) and the Ewald summation technique (lines 170-171) in the cubic cell with periodic boundary conditions (lines 176-178); arXiv:2202.04622 prints the term N_e v_M, the Madelung constant, as 'a standard term ... systematically included' (sources/2202.04622.txt lines 183-194)."
+   ],
+   "location": "sources/2305.07240.txt lines 164-178; sources/2202.04622.txt lines 183-194",
+   "version_read": "sources/2305.07240.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2305.07240 108"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "CCD, complete-basis limit",
+    "energy": -0.66042
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.009458 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 53"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "DCD, complete-basis limit",
+    "energy": -0.68418
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.009458 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 54"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "TC-CCD (k_c = 4), complete-basis limit",
+    "energy": -0.68202
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.009458 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 55"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_54_P_27_27_50",
+    "method": "TC-DCD (k_c = 4), complete-basis limit",
+    "energy": -0.69174
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Below QMBL's HF -0.009458 Ha/e. ",
+    "Madelung term printed: Tables I and II captions 'Total energy (a.u./electron), including the Madelung constant' (lines 385, 397) and Eq. (1) text 'const. includes ... the interactions between electrons and their own periodic images, which is termed as the Madelung constant' (lines 102-105). "
+   ],
+   "location": "sources/2103.03176.txt lines 102-105, 385, 397",
+   "version_read": "sources/2103.03176.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 2103.03176 56"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_66_P_33_33_1",
+    "method": "VMC SJ",
+    "energy": 37.9368
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 73"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_66_P_33_33_1",
+    "method": "VMC SJ",
+    "energy": 37.9368
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 74"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_66_P_33_33_10",
+    "method": "VMC SJ",
+    "energy": -3.51021
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 75"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_66_P_33_33_10",
+    "method": "VMC SJ",
+    "energy": -3.51021
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 76"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_66_P_33_33_20",
+    "method": "VMC SJ",
+    "energy": -2.07999
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 77"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_66_P_33_33_20",
+    "method": "VMC SJ",
+    "energy": -2.07999
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 78"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_66_P_33_33_5",
+    "method": "VMC SJ",
+    "energy": -5.00478
+   },
+   "field": "verified.note",
+   "edit": [
+    ", 0.0376 Ha below QMBL's HF energy 0.569245.",
+    ". The Hamiltonian prints the uniform-background constant (Eq. (1) 'the constant is the term due to the uniform background of opposite charge', lines 116-123) and Ewald sums (lines 240-241), so the Madelung term is included."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 79"
+  },
+  {
+   "match": {
+    "instance": "HEG3D/sc_66_P_33_33_5",
+    "method": "VMC SJ",
+    "energy": -5.00478
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "Energy below QMBL's HF energy by a plausible correlation energy, so the background/Madelung term is included.",
+    "The Madelung/background term is printed: Eq. (1) H in Ry 'The constant is the term due to the uniform background of opposite charge' (lines 116-123) with 'The Ewald method is used for the Coulomb potential' (lines 240-241)."
+   ],
+   "location": "sources/cond-mat-9803092.txt lines 116-123, 240-241",
+   "version_read": "sources/cond-mat-9803092.txt (arXiv text)",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The sentence reported a check against QMBL's own Hartree-Fock energy. Since 2026-12-01 that energy is used only to convert a printed correlation energy to a total (RULES.md 5, 12.3), never as evidence of a convention, so the printed passage that states the convention replaces it. Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 cond-mat/9803092 80"
+  },
+  {
+   "match": {
+    "instance": "HEG2D/square_37_P_37_0_5",
+    "method": "Neural canonical transformation (ground state)",
+    "energy": -5.31801
+   },
+   "field": "verified.second_read.note",
+   "edit": [
+    "1.2 mRy above; a convention without the Madelung term would differ by xi/2 = 0.072 Ry.",
+    "1.2 mRy above."
+   ],
+   "location": "none (a clause removed)",
+   "version_read": "sources/2201.03156.txt",
+   "conversion": "none (text field)",
+   "checked_on": "2026-12-01",
+   "reason": "The clause reported a difference QMBL computed (xi/2), not a printed number; by the rulings of 2026-11-24/26 no convention rests on a computation of QMBL's own (RULES.md 5). Wording only; no number changes.",
+   "source_entry": "hf-notes-2026-12-01 arXiv:2201.03156 xi"
+  },
 ];

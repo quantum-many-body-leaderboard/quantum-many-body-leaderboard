@@ -346,7 +346,12 @@ never guessed, and never checked by a computation of QMBL's own (2026-11-24). On
 implies without stating it counts as printed only under the rule for implied facts (§8,
 2026-11-26). A total energy may be formed from a printed correlation energy and a Hartree-Fock
 energy of the same instance printed by another source (same cell, particle number, polarisation,
-twist and Madelung convention); the row names both sources (2026-11-26). The conventions of every model are listed in [DATA.md](DATA.md#units-and-conventions).
+twist and Madelung convention); the row names both sources (2026-11-26). Where no source prints
+it, the Hartree-Fock energy of a closed-shell electron-gas cell at the Gamma point counts as a
+conversion from the printed Hamiltonian: it follows from the particle numbers, rs and the cell
+alone, with no approximation or choice of method, and QMBL's calculation of it reproduces the
+determinant energies its sources' archives print (§12.3, 2026-12-01). It converts a printed
+correlation energy to a total and is never evidence for a convention. The conventions of every model are listed in [DATA.md](DATA.md#units-and-conventions).
 
 ## 6. Best values and ties
 
@@ -830,8 +835,11 @@ approximates the same ground state, at a lower resolution (since 2026-10-20).
 A correlation energy E_c = E - E_HF is a row where the Hartree-Fock energy is unique: on a
 closed-shell instance at the Gamma point, where each spin fills whole shells of plane waves and
 the Hartree-Fock determinant is therefore the single plane-wave determinant of lowest kinetic
-energy. The row stores E_HF + E_c, with E_HF from QMBL's own calculation
-(`checks/heg-hf/hf.mjs`), and says so; the printed E_c stays on the row as `reported_as`.
+energy. The row stores E_HF + E_c, with E_HF printed by a source of the same cell (§5) or, where
+none prints it, from QMBL's calculation (`checks/heg-hf/hf.mjs`), a conversion from the printed
+Hamiltonian (§5, 2026-12-01) that agrees with the determinant energies of Spencer & Thom's data
+archive to 2e-12 Ha (`checks/heg-hf/printed-check.out`). The row says which; the printed E_c
+stays on the row as `reported_as`.
 On an open shell several determinants tie and E_HF depends on the source's choice, so a
 correlation energy there is not a row unless the source prints its E_HF.
 
