@@ -73,6 +73,8 @@ export const NAMES = {
   "Bethe ansatz (Karbach, Hu & Muller 1998)": ["Exact solution", "Bethe ansatz, Karbach, Hu & Müller (1998)"],
   "Bethe ansatz (Mei & Bolech 2017)": ["Exact solution", "Bethe ansatz, Mei & Bolech (2017)"],
   "QMC": ["QMC", "loop algorithm, ALPS, T = 1e-4, converged in T"],
+  "QMC (loop algorithm, ALPS library, T = 1e-4)": ["QMC", "loop algorithm, ALPS, T = 1e-4, converged in T"], // Lubasch, Cirac & Bañuls Table III, 14x14 to 20x20
+  "SRRVB (exact diagonalization in the non-orthogonal nearest-neighbour dimer-covering subspace)": ["SRRVB", "exact diagonalization in the nearest-neighbour dimer-covering subspace"], // Mambrini & Mila Table 3
   "QMC (stochastic series expansion)": ["SSE QMC", ""],
   "SSE QMC (stochastic series expansion), T -> 0 converged at beta/L = 32 and 64": ["SSE QMC", ""],
   "SSE QMC (stochastic series expansion), T -> 0 converged at beta/L = 64": ["SSE QMC", ""], // L > 30 in Sandvik's Table 1
@@ -1460,6 +1462,8 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   "QK", "MRSQK", "sCI", "ADAPT-VQE", "Hartree-Fock", "variational state",
   // Hubbard-Holstein (2026-11-25): bootstrap embedding, an embedding method with no variational ansatz.
   "bootstrap embedding",
+  // Mambrini & Mila (2026-12-02): diagonalization in the dimer-covering subspace, not sampled.
+  "SRRVB",
   // Track 3 (RULES.md 13): basis-set quantum chemistry, embedding and Green's-function methods,
   // DMRG variants and the quantum-flow algorithms carry no ansatz.
   "FCI", "CASCI", "CCSD(T)", "RCCSD", "RCCSD(T)", "UCCSD", "UCCSD(T)", "MkMRCCSD", "MkMRCCSD(T)", "MRCI", "MRCI+Q",
