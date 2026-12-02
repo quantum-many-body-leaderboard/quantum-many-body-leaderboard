@@ -132,6 +132,50 @@
         "confidence": "high",
         "note": "Only the numbers the method string states; nothing else about this run's cost is recorded."
       }
+    },
+    {
+      "energy": -131.968,
+      "sigma": null,
+      "energy_variance": null,
+      "dof": 64,
+      "einf": 0,
+      "v_score": null,
+      "method": "VMC",
+      "ansatz": "HQT",
+      "method_detail": "coarse phase scan",
+      "method_as_published": "HQT, coarse phase scan",
+      "family": "transformer / ViT",
+      "bound_type": "variational",
+      "bound_type_reason": "variational ansatz at a stated size; energy is an upper bound (assigned during source reading)",
+      "reference": "Holographic Quantum Transformer: A Generalist Neuro-Symbolic Architecture for Solving Frustrated Systems via Generative Attention, ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD), arXiv:2607.00398",
+      "peer_reviewed": true,
+      "source": "sweep-allresults-2026-12-02",
+      "provenance": "primary",
+      "verified": {
+        "checked_on": "2026-12-02",
+        "method": "source text of arXiv:2607.00398 read locally (arXiv HTML or pypdf layout text); value copied from the harvested cell and the text, no LLM transcription of numbers; single reading (2026-11-29), convention resolved by a second reading of the source text (2026-12-02)",
+        "reported_as": "-0.5155",
+        "note": "T2 8x8 J2=0.60 | Table 2 (8x8 phase scan): S.S, J1 = 1, E/N printed; periodic as Table 1; per site, no conversion. Landed with a defect flag: the paper calls the scan coarse, with fewer samples per point than Table 1",
+        "secondary_of": null
+      },
+      "compute": {
+        "parameters": null,
+        "gpu_hours": null,
+        "device": "NVIDIA RTX 5070 Ti",
+        "n_devices": null,
+        "samples": null,
+        "wall_clock": null,
+        "reported_as": "\"...a workstation equipped with a the learned PEs as samples from a continuous underlying geometric single NVIDIA RTX 5070 Ti GPU. The framework is implemented manifoldM 𝑝𝑜𝑠. using JAX and NetKet. We focus on the square lattice Heisenberg We...\"",
+        "source": "arXiv:2607.00398, located by string match in the committed source text"
+      },
+      "defect": {
+        "flag": "energy-variance-inconsistent",
+        "finding": "E/N = -0.5155 is the paper's own number: arXiv:2607.00398 Table 2 (8x8 phase scan), row J2/J1 = 0.6. It lies 0.0339 per site below the lowest unflagged variational energy on this instance, -0.481606 (ViT, arXiv:2606.04558). The second reading of this paper's J2 = 0.5 row (VP13-hubbard-j1j2-heisenberg#67, the J1J2/square_64_P_0.5 entry above) found every Table 2 value with J2 > 0 below the lowest stored variational energy of its instance, several below the exact 6x6 energy, and concluded they are not variational energies of the stated Hamiltonian on the 8x8 torus. The caption calls the scan coarse, with fewer samples per point than the high-precision benchmark (Table 1); no error bar is printed. Landed 2026-12-02 with this flag so that it does not count as a best value.",
+        "diagnosis": "The reported energy is inconsistent with the paper's OWN reported variance. At 8x8 the claimed E/N = -0.5001 beats RBM+PP's -0.4989635 while the reported variance (sigma^2 = 1.4e-3 per site, S.S units) gives a V-score of 5.6e-3 against RBM+PP's 9.81e-4 - 5.7x worse. Energy and variance move together - a state further from an eigenstate cannot be lower in energy - so by the V-score calibration this energy should be ~1.2e-3 higher than claimed.",
+        "ruled_out": "NOT 'below the exact ground state'. There is no exact reference at 8x8 or 10x10: ED for this model reaches about 6x6, and the paper correctly uses 6x6 ED (-0.5038) as its only exact anchor. Chen & Heyl's -0.497715(9) is a zero-variance extrapolation, not a bound, so a lower variational energy would only mean the extrapolation carries systematic error. The sigma^2 is per site, so the V-score is 5.6e-3 and not a range. Separately, the paper is internally inconsistent about it: Table 1 gives sigma^2 = 1.4e-3 for the 8x8 run while the J2 scan lists 0.0034 at J2 = 0.50, which would make the V-score 1.4e-2 and the contradiction larger.",
+        "evidence": "arXiv:2607.00398 Tables 1-3; V-scores recomputed from this instance's own rows.",
+        "source_entry": "qmbl-worklist/2026-12-02-lowconf (held-low.json of 2026-11-29-qrec)"
+      }
     }
   ],
   "coverage": [
@@ -139,8 +183,8 @@
       "checked_on": "2026-11-26",
       "method": "citation screen of the seed papers of the J1J2-square instances, restricted to citing works dated 2024 or later whose text names the model at least 3 times: citing works from OpenAlex and Semantic Scholar (scripts/cited_by.mjs)",
       "screened_count": 77,
-      "found": 1,
-      "note": "140 citing works, 140 on arXiv, 139 fetched; 77 read in full, 62 excluded by a text filter (no energy to four decimals, or no QMBL model named). Energies from: arXiv:2606.04558."
+      "found": 2,
+      "note": "140 citing works, 140 on arXiv, 139 fetched; 77 read in full, 62 excluded by a text filter (no energy to four decimals, or no QMBL model named). Energies from: arXiv:2606.04558, arXiv:2607.00398."
     },
     {
       "checked_on": "2026-11-29",

@@ -157,6 +157,66 @@ export const DEFECTS = [
   },
   {
     "match": {
+      "instance": "J1J2/square_64_P_0.2",
+      "method": "HQT, coarse phase scan"
+    },
+    "flag": "energy-variance-inconsistent",
+    "finding": "E/N = -0.6052 is the paper's own number: arXiv:2607.00398 Table 2 (8x8 phase scan), row J2/J1 = 0.2. It lies 0.0107 per site below the lowest unflagged variational energy on this instance, -0.594508 (ViT, arXiv:2606.04558). The second reading of this paper's J2 = 0.5 row (VP13-hubbard-j1j2-heisenberg#67, the J1J2/square_64_P_0.5 entry above) found every Table 2 value with J2 > 0 below the lowest stored variational energy of its instance, several below the exact 6x6 energy, and concluded they are not variational energies of the stated Hamiltonian on the 8x8 torus. The caption calls the scan coarse, with fewer samples per point than the high-precision benchmark (Table 1); no error bar is printed. Landed 2026-12-02 with this flag so that it does not count as a best value.",
+    "source_entry": "qmbl-worklist/2026-12-02-lowconf (held-low.json of 2026-11-29-qrec)",
+    "shared": "energy-variance-inconsistent:hqt-8x8"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.4",
+      "method": "HQT, coarse phase scan"
+    },
+    "flag": "energy-variance-inconsistent",
+    "finding": "E/N = -0.5351 is the paper's own number: arXiv:2607.00398 Table 2 (8x8 phase scan), row J2/J1 = 0.4. It lies 0.0094 per site below the lowest unflagged variational energy on this instance, -0.525653(1) (RBM+PP, Nomura & Imada, arXiv:2005.14142). The second reading of this paper's J2 = 0.5 row (VP13-hubbard-j1j2-heisenberg#67, the J1J2/square_64_P_0.5 entry above) found every Table 2 value with J2 > 0 below the lowest stored variational energy of its instance, several below the exact 6x6 energy, and concluded they are not variational energies of the stated Hamiltonian on the 8x8 torus. The caption calls the scan coarse, with fewer samples per point than the high-precision benchmark (Table 1); no error bar is printed. Landed 2026-12-02 with this flag so that it does not count as a best value.",
+    "source_entry": "qmbl-worklist/2026-12-02-lowconf (held-low.json of 2026-11-29-qrec)",
+    "shared": "energy-variance-inconsistent:hqt-8x8"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.45",
+      "method": "HQT, coarse phase scan"
+    },
+    "flag": "energy-variance-inconsistent",
+    "finding": "E/N = -0.5180 is the paper's own number: arXiv:2607.00398 Table 2 (8x8 phase scan), row J2/J1 = 0.45. It lies 0.0067 per site below the lowest unflagged variational energy on this instance, -0.511331(1) (RBM+PP, Nomura & Imada, arXiv:2005.14142). The second reading of this paper's J2 = 0.5 row (VP13-hubbard-j1j2-heisenberg#67, the J1J2/square_64_P_0.5 entry above) found every Table 2 value with J2 > 0 below the lowest stored variational energy of its instance, several below the exact 6x6 energy, and concluded they are not variational energies of the stated Hamiltonian on the 8x8 torus. The caption calls the scan coarse, with fewer samples per point than the high-precision benchmark (Table 1); no error bar is printed. Landed 2026-12-02 with this flag so that it does not count as a best value.",
+    "source_entry": "qmbl-worklist/2026-12-02-lowconf (held-low.json of 2026-11-29-qrec)",
+    "shared": "energy-variance-inconsistent:hqt-8x8"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.55",
+      "method": "HQT, coarse phase scan"
+    },
+    "flag": "energy-variance-inconsistent",
+    "finding": "E/N = -0.5053 is the paper's own number: arXiv:2607.00398 Table 2 (8x8 phase scan), row J2/J1 = 0.55. It lies 0.0165 per site below the lowest unflagged variational energy on this instance, -0.488820 (RBM+PP, Nomura & Imada, arXiv:2005.14142). The second reading of this paper's J2 = 0.5 row (VP13-hubbard-j1j2-heisenberg#67, the J1J2/square_64_P_0.5 entry above) found every Table 2 value with J2 > 0 below the lowest stored variational energy of its instance, several below the exact 6x6 energy, and concluded they are not variational energies of the stated Hamiltonian on the 8x8 torus. The caption calls the scan coarse, with fewer samples per point than the high-precision benchmark (Table 1); no error bar is printed. Landed 2026-12-02 with this flag so that it does not count as a best value.",
+    "source_entry": "qmbl-worklist/2026-12-02-lowconf (held-low.json of 2026-11-29-qrec)",
+    "shared": "energy-variance-inconsistent:hqt-8x8"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.6",
+      "method": "HQT, coarse phase scan"
+    },
+    "flag": "energy-variance-inconsistent",
+    "finding": "E/N = -0.5155 is the paper's own number: arXiv:2607.00398 Table 2 (8x8 phase scan), row J2/J1 = 0.6. It lies 0.0339 per site below the lowest unflagged variational energy on this instance, -0.481606 (ViT, arXiv:2606.04558). The second reading of this paper's J2 = 0.5 row (VP13-hubbard-j1j2-heisenberg#67, the J1J2/square_64_P_0.5 entry above) found every Table 2 value with J2 > 0 below the lowest stored variational energy of its instance, several below the exact 6x6 energy, and concluded they are not variational energies of the stated Hamiltonian on the 8x8 torus. The caption calls the scan coarse, with fewer samples per point than the high-precision benchmark (Table 1); no error bar is printed. Landed 2026-12-02 with this flag so that it does not count as a best value.",
+    "source_entry": "qmbl-worklist/2026-12-02-lowconf (held-low.json of 2026-11-29-qrec)",
+    "shared": "energy-variance-inconsistent:hqt-8x8"
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.8",
+      "method": "HQT, coarse phase scan"
+    },
+    "flag": "energy-variance-inconsistent",
+    "finding": "E/N = -0.5852 is the paper's own number: arXiv:2607.00398 Table 2 (8x8 phase scan), row J2/J1 = 0.8. It lies 0.0079 per site below the lowest unflagged variational energy on this instance, -0.577310 (ViT, arXiv:2606.04558). The second reading of this paper's J2 = 0.5 row (VP13-hubbard-j1j2-heisenberg#67, the J1J2/square_64_P_0.5 entry above) found every Table 2 value with J2 > 0 below the lowest stored variational energy of its instance, several below the exact 6x6 energy, and concluded they are not variational energies of the stated Hamiltonian on the 8x8 torus. The caption calls the scan coarse, with fewer samples per point than the high-precision benchmark (Table 1); no error bar is printed. Landed 2026-12-02 with this flag so that it does not count as a best value.",
+    "source_entry": "qmbl-worklist/2026-12-02-lowconf (held-low.json of 2026-11-29-qrec)",
+    "shared": "energy-variance-inconsistent:hqt-8x8"
+  },
+  {
+    "match": {
       "instance": "Heisenberg/square_64_P",
       "method": "2D RNN wavefunction, zero-variance extrapolation",
       "energy": -172.4172032

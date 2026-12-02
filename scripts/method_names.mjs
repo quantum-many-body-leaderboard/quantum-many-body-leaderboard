@@ -33,7 +33,7 @@ export const SYMMETRY_TERMS = new Set(["SU(2)", "U(1) charge", "U(1) spin", "tra
   "C4", "C4v", "C6v", "sublattice", "full symmetry group", "unspecified",
   "unspecified (symmetry optimization)", "unspecified (symmetrized variants)"]);
 const SLOTS = ["symmetric", "projected", "extrapolated"];
-const EXTRAPOLATION = /^(?:(?:variance|truncation error|Δτ|1\/M|1\/τ³|T) → 0|χ → ∞)(?: \([^()]+\))?$/; // 1/M: the one-particle basis size (track 2); 1/τ³: the projection time of nVAFQMC (arXiv:2611.16430); T: the temperature of PIMC (arXiv: none, PRB 96, 205445)
+const EXTRAPOLATION = /^(?:(?:variance|truncation error|Δτ|1\/M|1\/τ³|T|θ) → 0|χ → ∞)(?: \([^()]+\))?$/; // 1/M: the one-particle basis size (track 2); 1/τ³: the projection time of nVAFQMC (arXiv:2611.16430); T: the temperature of PIMC (arXiv: none, PRB 96, 205445); θ: the flux inserted through the triangles of the kagome lattice (arXiv:1105.0341)
 // Symmetry or extrapolation wording outside a slot. A Gutzwiller projection removes double
 // occupancy; it is part of the state, not a symmetry.
 // An antisymmetric layer is the fermion statistics, not a symmetry (atoms and molecules, 2026-11-12).
@@ -181,6 +181,24 @@ export const NAMES = {
   "Holographic Quantum Transformer (HQT), zero-shot 8x8->10x10 transfer": ["HQT", "8x8-trained model transferred to 10x10, then 50 iterations with the backbone frozen and 60 with it unfrozen on 10x10 (110 iterations, Fig. 3)"],
   "HQT (Ours)": ["HQT", ""],
   "HQT (Ours), Cold Start": ["HQT", "cold start"],
+  "HQT, coarse phase scan": ["HQT", "coarse phase scan"], // arXiv:2607.00398 Table 2 (rows flagged in scripts/defects.mjs)
+  // The held low-confidence rows of the 2026-11-29 screen, landed 2026-12-02.
+  "PEPS D = 2": ["PEPS", "gradient optimization", { bond_dimension: 2 }], // arXiv:1908.09359 Table III, 12-site kagome torus; gradient optimization with Monte Carlo sampling (abstract)
+  "PEPS D = 3": ["PEPS", "gradient optimization", { bond_dimension: 3 }],
+  "PEPS D = 4": ["PEPS", "gradient optimization", { bond_dimension: 4 }],
+  "PEPS D = 5": ["PEPS", "gradient optimization", { bond_dimension: 5 }],
+  "PEPS D = 6": ["PEPS", "gradient optimization", { bond_dimension: 6 }],
+  "PEPS D = 7": ["PEPS", "gradient optimization", { bond_dimension: 7 }],
+  "PEPS D = 8": ["PEPS", "gradient optimization", { bond_dimension: 8 }],
+  "CNN (3531 parameters)": ["CNN", "", { parameters: 3531 }], // arXiv:2108.13830 Sec. 4.3
+  "CNN (16249 parameters)": ["CNN", "", { parameters: 16249 }],
+  "CNN (106529 parameters)": ["CNN", "", { parameters: 106529 }],
+  "CNN (6x6, no symmetry)": ["CNN", ""],
+  "DMRG (bond dimension chi up to 600)": ["DMRG", "χ up to 600"], // arXiv:2211.05504 Fig. 2 caption
+  "tensor-backflow p=1 (one Lanczos step)": ["Tensor backflow", LANCZOS(1)], // arXiv:2609.22618 Table I
+  "tensor-backflow, C4 rotation projection R with lambda_G = +1, no Lanczos step": ["Tensor backflow", "λ_G = +1; projected: C4"], // arXiv:2609.22618 Sec. III.B
+  "tensor-backflow, C4 rotation projection R with lambda_G = -1, no Lanczos step": ["Tensor backflow", "λ_G = -1; projected: C4"],
+  "Gutzwiller-projected SL-[pi,pi], VMC, theta -> 0 limit": ["VMC", "SL-[π,π]; extrapolated: θ → 0 (θ-flux insertion)"], // arXiv:1105.0341
   "PITQS": ["PITQS", ""],
   "TQS": ["TQS", ""],
   "Transformer backflow": ["Transformer backflow", ""],

@@ -73,7 +73,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | kagome 28x28 (2352 sites) | best variational | -0.42871(1) | VMC (Gutzwiller) [Iqbal et al. (2018)](https://doi.org/10.1103/physrevb.97.115127) |  |
 | kagome-2r3x2r3-4x4, 576 sites | best variational | -0.42872(1) | VMC (Gutzwiller) [Iqbal et al. (2011)](https://doi.org/10.1103/physrevb.83.100404) |  |
 | kagome 2x2 (12 sites) | exact | -0.4537396 | ED [Läuchli et al. (2011)](https://doi.org/10.48550/arxiv.1103.1159) |  |
-|  | best variational | -0.45313 &#9675; (+6.1e-4) | projected Schwinger boson q=0 ansatz with... [Tay & Motrunich (2011)](https://doi.org/10.1103/physrevb.84.193102) |  |
+|  | best variational | -0.4537396 &#9675; (−<1e-7) | VMC (PEPS) [Liu et al. (2021)](https://doi.org/10.1103/physrevb.103.235155) |  |
 | kagome 2x3 (18 sites) | exact | -0.4471262 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/kagome-2x3_18_P/ed_netket.sh) |
 |  | best variational | -0.4471262 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/kagome-2x3_18_P/dmrg.sh) |
 | kagome-30, 30 sites | exact | -0.4384773 | ED [Läuchli et al. (2011)](https://doi.org/10.48550/arxiv.1103.1159) |  |
@@ -254,7 +254,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | chain, 100 sites, J2 = 0.1 | best variational | -0.4254174 &#9675; | VMC (ViT) [Rende et al. (2024)](https://doi.org/10.1103/physrevresearch.6.043280) |  |
 | chain, 100 sites, J2 = 0.2 | best variational | -0.408573 &#9675; | DMRG [Rende et al. (2024)](https://doi.org/10.1103/physrevresearch.6.043280) |  |
 | chain, 100 sites, J2 = 0.3 | best variational | -0.3931267 &#9675; | DMRG [Rende et al. (2024)](https://doi.org/10.1103/physrevresearch.6.043280) |  |
-| chain, 100 sites, J2 = 0.4 | best variational | -0.3803874 &#9675; | DMRG [Rende et al. (2024)](https://doi.org/10.1103/physrevresearch.6.043280) |  |
+| chain, 100 sites, J2 = 0.4 | best variational | -0.3803882 &#9675; | DMRG [Viteritti et al. (2023)](https://doi.org/10.1103/physrevlett.130.236401) |  |
 | chain, 100 sites, J2 = 0.6 | best variational | -0.3808041 &#9675; | DMRG [Rende et al. (2024)](https://doi.org/10.1103/physrevresearch.6.043280) |  |
 | honeycomb, infinite lattice, J2 = 0.25 | best extrapolated | -0.4378 &#9675; | DMRG [Gong et al. (2013)](https://doi.org/10.1103/physrevb.88.165138) |  |
 | honeycomb, infinite lattice, J2 = 0.3 | best extrapolated | -0.4255 &#9675; | DMRG [Gong et al. (2013)](https://doi.org/10.1103/physrevb.88.165138) |  |
