@@ -28,6 +28,7 @@ import { logoSvg, faviconSvg, LOGO_CSS } from "./logo.mjs";
 import { hoursOrEdOf, costFigureName, flopsFigureName, paramsFigureName } from "./cost.mjs";
 import { FRONTIER } from "./views.mjs";
 import { pickerFacets, drawnRows } from "./ladders.mjs";
+import { ROW_ALIASES } from "./row_aliases.mjs";
 import { SUB_RING, pickerSlug, formula, about, modelGlyph, latticeGlyph, heroHtml, HERO_CSS } from "./hero.mjs";
 import { loadOpenProblems, openProblemsLlms, score as scoreOpenProblems, OPEN_PROBLEMS_NAV_CSS } from "./open_problems.mjs";
 import { arenaData, openPullRequests, arenaHtml, arenaCiteHtml, arenaCitation, agentPrompt, OP_REPO } from "./arena.mjs";
@@ -1466,9 +1467,10 @@ for (const row of document.querySelectorAll("tbody.inst")) row.addEventListener(
 });
 
 // A figure's mark links here as #r-<instance>-<row>: open the instance holding that row,
-// clear any filter hiding it, and bring the row into view, marked.
+// clear any filter hiding it, and bring the row into view, marked. A retired anchor opens the row it names now.
+const ALIASES = ${JSON.stringify(ROW_ALIASES)};
 function reveal() {
-  const row = location.hash.startsWith("#r-") && document.getElementById(location.hash.slice(1));
+  const id = location.hash.slice(1), row = location.hash.startsWith("#r-") && document.getElementById(ALIASES[id] ?? id);
   if (!row) return;
   const more = row.closest("tr.more"), inst = more.closest("tbody.inst");
   if (inst.hidden) {
@@ -2218,7 +2220,14 @@ fs.rmSync(OUT, { recursive: true, force: true });
 
 write("index.html", homePage());
 for (const p of picker()) write(`picker/${pickerSlug(p.file.model)}.json`, JSON.stringify(p.file));
-write("instances/index.html", instancesPage());
+{
+  const page = instancesPage();
+  for (const [from, to] of Object.entries(ROW_ALIASES)) {
+    if (!page.includes(`id="${to}"`)) throw new Error(`row alias ${from}: no row ${to}`);
+    if (page.includes(`id="${from}"`)) throw new Error(`row alias ${from}: the anchor is live again`);
+  }
+  write("instances/index.html", page);
+}
 // /tdl/ was the infinite lattices' own page until 2026-10-27; it forwards to the Table.
 write("tdl/index.html", `<!doctype html>
 <html lang="en">
