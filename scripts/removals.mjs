@@ -81,6 +81,13 @@ export const REMOVALS = [
     ruled: "2026-09-30, reworded 2026-12-01: a per-site rounding multiplied back; the producer's printed total is the row",
     reason: "arXiv:2602.03031 Table VII (txt lines 594-601) prints the per-site ED energy -0.52931 for U/t = 8 on the 4x4 half-filled torus and credits it to Anderson et al. (its Ref. [35]). Anderson et al. (arXiv:1207.4847 Table IV, U/t = 8) print the total -8.46888 for the same cluster; -8.46888 / 16 = -0.529305, which prints as -0.52931. The stored -0.52931 x 16 = -8.46896 is that per-site rounding multiplied back to a total and lies 8e-5 below the producer's printed total; the producer's -8.46888 is carried instead (RULES.md 11).",
   },
+  // Declared exact, but above other sources' printed exact energy of the same cluster beyond the
+  // digits both print (RULES.md 11, 2026-12-02).
+  {
+    match: { instance: "Hubbard/square_16_P_8_4", method: "ED (HPhi)", energy: -13.62176 },
+    ruled: "2026-12-02: a declared-exact energy above the printed exact energy of the same cluster",
+    reason: "Misawa et al. (Comput. Phys. Commun. 235, 447 (2019), Table 3; arXiv:1711.11418) print the ED energy -0.85136 per site for the 4x4 Hubbard torus at U = 4, half filling (periodic by mVMC's default boundary phase). Anderson et al. (arXiv:1207.4847, Table IV) print the total -13.6219, Qin et al. (arXiv:1605.09421, Table I caption) -13.62192, and Shi & Zhang (Phys. Rev. B 88, 125132, Table I) -0.85137 per site, with Yamazaki et al. (arXiv:2602.03031) quoting the same. -0.85136 x 16 = -13.62176 lies 1.6e-4 above -13.62192, beyond the half-units of the last printed digits (8e-5 and 5e-5 in the total), so it states no energy an exact row may claim. The printed -13.62192, -13.6219 and -0.85137 stand.",
+  },
   // Not an energy of the instance.
   ...["J1J2/triangular_108_P_0.125", "J1J2/triangular_144_P_0.125"].map(instance => ({
     match: { instance, method: "Thermodynamic-limit estimate interpolated to this size (1/L^3)" },
