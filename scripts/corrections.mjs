@@ -56921,4 +56921,24 @@ export const CORRECTIONS = [
    "reason": "The text said the paper states the shape; it is drawn, not stated. Reworded to cite the drawing (ruled 2026-12-01: a cluster drawn in a figure counts as printed). Wording only; no number changes.",
    "source_entry": "cited-clusters-2026-12-01 flake"
   },
+  // Full read of arXiv:2609.22618 (2026-12-02): the note cited a Fig. 4 sentence about the 8 x 8 lattice for this 12 x 12 row (the lambda_G = -1 row refers to it).
+  {
+    "match": {
+      "instance": "Hubbard/square_144_P_63_8_t12_-0.2",
+      "method": "tensor-backflow, C4 rotation projection R with lambda_G = +1, no Lanczos step",
+      "energy": -106.1136
+    },
+    "field": "verified.note",
+    "edit": [
+      "Sec. III.A: all wave functions within symmetry projections are without a Lanczos step",
+      "no Lanczos step: the sentence does not say, but Appendix A states that wave functions with symmetry projections are p = 0 ones, and the values equal the unprojected p = 0 energy -0.7370(3) of the same paragraph, not its p = 1 energy -0.7419(2)"
+    ],
+    "reported_as": "-0.7369(5)",
+    "location": "arXiv:2609.22618v1 Sec. III.2 (12 x 12): 'energies of t' = -0.2t are -0.7369(5) and -0.7370(5) after the R projection with lambda_G = +-1, respectively'; Appendix A: 'p = 0 and p = 1 wave function are used for cases with and without symmetry projections, respectively'",
+    "version_read": "arXiv:2609.22618v1 HTML, read in full 2026-12-02",
+    "conversion": "none (text field)",
+    "checked_on": "2026-12-02",
+    "reason": "The sentence the note cited is about the projected 8 x 8 wave functions of Fig. 4. For the 12 x 12 rows the Lanczos step is not stated in their sentence; Appendix A and the values settle it. Text only; no number changes.",
+    "source_entry": "full read 2026-12-02 (qmbl-worklist/2026-12-02-quoted/NOTES.md)"
+  },
 ];

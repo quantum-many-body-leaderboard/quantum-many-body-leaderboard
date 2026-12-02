@@ -73,7 +73,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | kagome 28x28 (2352 sites) | best variational | -0.42871(1) | VMC (Gutzwiller) [Iqbal et al. (2018)](https://doi.org/10.1103/physrevb.97.115127) |  |
 | kagome-2r3x2r3-4x4, 576 sites | best variational | -0.42872(1) | VMC (Gutzwiller) [Iqbal et al. (2011)](https://doi.org/10.1103/physrevb.83.100404) |  |
 | kagome 2x2 (12 sites) | exact | -0.4537396 | ED [Läuchli et al. (2011)](https://doi.org/10.48550/arxiv.1103.1159) |  |
-|  | best variational | -0.4537396 &#9675; (−<1e-7) | VMC (PEPS) [Liu et al. (2021)](https://doi.org/10.1103/physrevb.103.235155) |  |
+|  | best variational | -0.4537396 &#9675; (−<1e-7) | gradient optimization (PEPS) [Liu et al. (2021)](https://doi.org/10.1103/physrevb.103.235155) |  |
 | kagome 2x3 (18 sites) | exact | -0.4471262 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/kagome-2x3_18_P/ed_netket.sh) |
 |  | best variational | -0.4471262 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/kagome-2x3_18_P/dmrg.sh) |
 | kagome-30, 30 sites | exact | -0.4384773 | ED [Läuchli et al. (2011)](https://doi.org/10.48550/arxiv.1103.1159) |  |
@@ -152,6 +152,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 10x10, open | exact (stochastic) | -0.6286561(2) | SSE QMC [Sandvik (2026)](https://doi.org/10.48550/arxiv.2601.20189) |  |
 |  | best variational | -0.628656(9) (+1.2e-7) | VMC (2D RNN) [Moss et al. (2025)](https://doi.org/10.48550/arxiv.2502.17144) | [mschuylermoss/HeisenbergRNN](https://github.com/mschuylermoss/HeisenbergRNN) |
 |  | best extrapolated | -0.628657(5) (−8.8e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_heisenberg/square_100_O.jl) |
+|  | best approximate | -0.621682 &#9675; (+7.0e-3) | vDBF [Shrikhande et al. (2026)](https://doi.org/10.1103/kq3v-whcq) |  |
 | square 10x10 | exact (stochastic) | -0.67155266(2) | SSE QMC [Sandvik (2026)](https://doi.org/10.48550/arxiv.2601.20189) |  |
 |  | best variational | -0.67155260(3) (+6.0e-8) | VMC (ResNet) [Chen & Heyl (2023)](https://doi.org/10.48550/arxiv.2302.01941) | [ChenAo-Phys/MinSR](https://github.com/ChenAo-Phys/MinSR) |
 |  | best projected | -0.649224 &#9675; (+2.2e-2) | cCCSD 2x2 tiles [Papastathopoulos-Katsaros et al. (2022)](https://doi.org/10.1021/acs.jctc.2c00338) |  |

@@ -183,13 +183,13 @@ export const NAMES = {
   "HQT (Ours), Cold Start": ["HQT", "cold start"],
   "HQT, coarse phase scan": ["HQT", "coarse phase scan"], // arXiv:2607.00398 Table 2 (rows flagged in scripts/defects.mjs)
   // The held low-confidence rows of the 2026-11-29 screen, landed 2026-12-02.
-  "PEPS D = 2": ["PEPS", "gradient optimization", { bond_dimension: 2 }], // arXiv:1908.09359 Table III, 12-site kagome torus; gradient optimization with Monte Carlo sampling (abstract)
-  "PEPS D = 3": ["PEPS", "gradient optimization", { bond_dimension: 3 }],
-  "PEPS D = 4": ["PEPS", "gradient optimization", { bond_dimension: 4 }],
-  "PEPS D = 5": ["PEPS", "gradient optimization", { bond_dimension: 5 }],
-  "PEPS D = 6": ["PEPS", "gradient optimization", { bond_dimension: 6 }],
-  "PEPS D = 7": ["PEPS", "gradient optimization", { bond_dimension: 7 }],
-  "PEPS D = 8": ["PEPS", "gradient optimization", { bond_dimension: 8 }],
+  "PEPS D = 2": ["PEPS", "exact summation over all configurations", { bond_dimension: 2 }], // arXiv:1908.09359 Table III, 12-site kagome torus: gradient optimization with the energy summed exactly, no Monte Carlo sampling (Sec. III.B)
+  "PEPS D = 3": ["PEPS", "exact summation over all configurations", { bond_dimension: 3 }],
+  "PEPS D = 4": ["PEPS", "exact summation over all configurations", { bond_dimension: 4 }],
+  "PEPS D = 5": ["PEPS", "exact summation over all configurations", { bond_dimension: 5 }],
+  "PEPS D = 6": ["PEPS", "exact summation over all configurations", { bond_dimension: 6 }],
+  "PEPS D = 7": ["PEPS", "exact summation over all configurations", { bond_dimension: 7 }],
+  "PEPS D = 8": ["PEPS", "exact summation over all configurations", { bond_dimension: 8 }],
   "CNN (3531 parameters)": ["CNN", "", { parameters: 3531 }], // arXiv:2108.13830 Sec. 4.3
   "CNN (16249 parameters)": ["CNN", "", { parameters: 16249 }],
   "CNN (106529 parameters)": ["CNN", "", { parameters: 106529 }],
@@ -1021,6 +1021,18 @@ Object.assign(NAMES, {
   "exact diagonalizations (6 x 6)": ["ED", ""],
   "exact values": ["ED", ""],
   "ED (ALPS)": ["ED", "ALPS"],
+  "ED (SpinED)": ["ED", "SpinED"], // arXiv:2606.04558 Appendix D
+  // arXiv:2511.21651 Table 1 (10x10 open Heisenberg): DMRG (ITensors) and vDBF; vDBF extrapolates in the energy variance (Fig. 2).
+  "DMRG chi=3500": ["DMRG", "", { bond_dimension: 3500 }],
+  "DMRG chi=3500, extrapolated": ["DMRG", "extrapolated: χ → ∞ (from χ = 3500)"],
+  "vDBF eps=1e-3, max_iter=100, n_rots=100": ["vDBF", "ε = 1e-3, 100 iterations, 100 rotations per iteration"],
+  "vDBF eps=1e-3, max_iter=100, n_rots=100, zero-variance extrapolation": ["vDBF", "ε = 1e-3, 100 iterations, 100 rotations per iteration; extrapolated: variance → 0 (linear and quadratic fits)"],
+  "vDBF eps=1e-4, max_iter=100, n_rots=100": ["vDBF", "ε = 1e-4, 100 iterations, 100 rotations per iteration"],
+  "vDBF eps=1e-4, max_iter=100, n_rots=100, zero-variance extrapolation": ["vDBF", "ε = 1e-4, 100 iterations, 100 rotations per iteration; extrapolated: variance → 0 (linear and quadratic fits)"],
+  "vDBF eps=5e-5, max_iter=100, n_rots=100": ["vDBF", "ε = 5e-5, 100 iterations, 100 rotations per iteration"],
+  "vDBF eps=5e-5, max_iter=100, n_rots=100, zero-variance extrapolation": ["vDBF", "ε = 5e-5, 100 iterations, 100 rotations per iteration; extrapolated: variance → 0 (linear and quadratic fits)"],
+  "vDBF eps=1e-5, max_iter=100, n_rots=100": ["vDBF", "ε = 1e-5, 100 iterations, 100 rotations per iteration"],
+  "vDBF eps=1e-5, max_iter=100, n_rots=100, zero-variance extrapolation": ["vDBF", "ε = 1e-5, 100 iterations, 100 rotations per iteration; extrapolated: variance → 0 (linear and quadratic fits)"],
   "exact ground-state energy (Table I caption)": ["Exact solution", ""],
   "Transformer, n_l = 2": ["Transformer", "n_l = 2 layers"],
   "Transformer, n_l = 4": ["Transformer", "n_l = 4 layers"],
@@ -1482,6 +1494,8 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   "bootstrap embedding",
   // Mambrini & Mila (2026-12-02): diagonalization in the dimer-covering subspace, not sampled.
   "SRRVB",
+  // arXiv:2511.21651 (2026-12-02): variational double-bracket flow by Pauli propagation, not sampled.
+  "vDBF",
   // Track 3 (RULES.md 13): basis-set quantum chemistry, embedding and Green's-function methods,
   // DMRG variants and the quantum-flow algorithms carry no ansatz.
   "FCI", "CASCI", "CCSD(T)", "RCCSD", "RCCSD(T)", "UCCSD", "UCCSD(T)", "MkMRCCSD", "MkMRCCSD(T)", "MRCI", "MRCI+Q",
@@ -1518,6 +1532,9 @@ const TN_ANSATZ = new Set(["PEPS", "TPS", "fPEPS", "isoTNS"]);
 function tnAlgorithm(name, detail) {
   if (name === "isoTNS") return ["DMRG²", detail];
   if (name === "TPS") return ["cluster update", ["energy sampled by VMC", detail].filter(Boolean).join("; ")];
+  // Gradient optimisation with the energy summed exactly over all configurations, no sampling
+  // (arXiv:1908.09359's 12-site kagome torus, Sec. III.B: "we can use exact summation to replace the MC sampling").
+  if (/^exact summation over all configurations$/.test(detail)) return ["gradient optimization", detail];
   // Gradient optimisation first: "gradient optimization after simple update" is VMC from a
   // simple-update start.
   if (/gradient optimi[sz]ation|^finite$/.test(detail)) return ["VMC", detail];
