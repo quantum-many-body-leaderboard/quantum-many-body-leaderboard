@@ -35,6 +35,8 @@ node scripts/not_printed.mjs
 node scripts/validate.mjs
 # QMBL's cost runs leave the table for data/_cost_runs.json; pareto.mjs still draws them.
 node scripts/split_cost_runs.mjs
+# QMBL's own exact rows leave the table for data/_checks.json, after the validator has used them.
+node scripts/split_qmbl_checks.mjs
 # Track 4, the thermodynamic limit (RULES.md 14): tdl/ is rebuilt from its pass files and checked.
 node scripts/add_tdl_rows.mjs
 node scripts/validate_tdl.mjs

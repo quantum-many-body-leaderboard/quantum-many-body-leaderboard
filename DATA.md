@@ -105,7 +105,10 @@ QMBL collects published results and computes no rows of its own (2026-11-24,
 [RULES.md §8.2](RULES.md#82-baseline-collected-versus-computed)). `computed_by: "qmbl"` marks the
 24 exact energies QMBL computed before that date where no paper prints one (full CI, exact
 diagonalization). Each names its `checks/` folder in `reference` and the code at a commit in
-`artifacts`, and needs no `compute` block; the validator requires both.
+`artifacts`, and needs no `compute` block; the validator requires both. They are validated with
+the table and then moved to `data/_checks.json` (`[{ instance_id, row }]`,
+`scripts/split_qmbl_checks.mjs`), which `collect()` does not read: they rank nothing, and the
+site lists them on their instance's page (2026-12-01).
 
 QMBL's cost-to-reproduce runs ([`checks/cost/README.md`](checks/cost/README.md)) are not rows of
 the table. After validation `scripts/split_cost_runs.mjs` moves them to `data/_cost_runs.json`
@@ -970,7 +973,7 @@ The Hubbard 4x4 instances at U = 3.5981, 2.1544 and 7.74264 are not renamed (rul
 they keep the rows VarBench's run scripts ran, and the instances at the paper's printed labels
 (U = 0.6, 2.15, 3.6, 7.75) hold the rows arXiv:2111.10420 prints there, with `relabelled.paper_label`
 and `split.paper_label` set on the entry's two ends. The exact row QMBL computed at the script's U
-stays on the instance (`computed_by`); whether it stays is a separate decision.
+is in the checks record that is not ranked (`computed_by`, `data/_checks.json`).
 
 ### Defects
 

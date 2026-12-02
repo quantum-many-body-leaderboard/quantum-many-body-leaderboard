@@ -38,8 +38,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 
 | instance | value | energy | method | code |
 |---|---|---|---|---|
-| chain, 16 sites | exact | -0.4463935 | ED [QMBL check, checks/heisenberg-chain-16-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/heisenberg-chain-16-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/221f34c3/checks/heisenberg-chain-16-ed) |
-|  | best variational | -0.4457625 &#9675; (+6.3e-4) | Dual Spin-Sector VQE, p=16 [Rahaman (2026)](https://doi.org/10.48550/arxiv.2610.10454) |  |
+| chain, 16 sites | best variational | -0.4457625 &#9675; | Dual Spin-Sector VQE, p=16 [Rahaman (2026)](https://doi.org/10.48550/arxiv.2610.10454) |  |
 | chain, 20 sites, open | exact | -0.4341237 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/chain_20_O/ed_netket.sh) |
 |  | best variational | -0.4341237 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_heisenberg/chain_20_O.jl) |
 | chain, 20 sites | exact | -0.4452193 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/chain_20_P/ed_netket.sh) |
@@ -101,9 +100,9 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best approximate | -0.49(1) | NLCE [Hagymási et al. (2020)](https://doi.org/10.48550/arxiv.2010.03563) |  |
 | pyrochlore, infinite lattice, S = 1 | best variational | -1.490(1) | variational wave function [Schäfer et al. (2023)](https://doi.org/10.1103/physrevlett.131.096702) |  |
 |  | best approximate | -1.489(5) | NLCE [Schäfer et al. (2023)](https://doi.org/10.1103/physrevlett.131.096702) |  |
-| pyrochlore 2x2x2 (32 sites) | exact | -0.5168588 | ED [QMBL check, checks/pyrochlore-32-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/pyrochlore-32-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/793c0c9/checks/pyrochlore-32-ed) |
-|  | best variational | -0.5162(1) (+6.6e-4) | VMC (PP) [Astrakhantsev et al. (2021)](https://doi.org/10.1103/physrevx.11.041021) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
-|  | best extrapolated | -0.5168 &#9675; (+5.9e-5) | DMRG [Hagymási et al. (2020)](https://doi.org/10.48550/arxiv.2010.03563) |  |
+| pyrochlore 2x2x2 (32 sites) | exact | -0.5168078 | ED [Astrakhantsev et al. (2021)](https://doi.org/10.1103/physrevx.11.041021) |  |
+|  | best variational | -0.5162(1) (+6.1e-4) | VMC (PP) [Astrakhantsev et al. (2021)](https://doi.org/10.1103/physrevx.11.041021) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
+|  | best extrapolated | -0.5168 &#9675; (+7.8e-6) | DMRG [Hagymási et al. (2020)](https://doi.org/10.48550/arxiv.2010.03563) |  |
 | pyrochlore 2x2x2 (128 sites) | best variational | -0.49229(7) | VMC (PP + RBM) [Pohle et al. (2023)](https://doi.org/10.48550/arxiv.2311.11561) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
 |  | best extrapolated | -0.49434(5) | VMC (PP) [Pohle et al. (2023)](https://doi.org/10.48550/arxiv.2311.11561) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
 | pyrochlore 2x2x3 (48 sites) | best variational | -0.5028(2) | VMC (PP) [Astrakhantsev et al. (2021)](https://doi.org/10.1103/physrevx.11.041021) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
@@ -318,7 +317,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 6x6, J2 = 0.4 | exact | -0.529745 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/J1J2/square_36_P_0.4/ed_lattice_symmetries.sh) |
 |  | best variational | -0.529744 &#9675; (+1.0e-6) | DMRG [Gong et al. (2013)](https://doi.org/10.48550/arxiv.1311.5962) |  |
 |  | best extrapolated | -0.529747(1) (−2.0e-6) | DMRG [Gong et al. (2013)](https://doi.org/10.48550/arxiv.1311.5962) |  |
-| square 6x6, J2 = 0.45 | exact | -0.5156574 | ED [QMBL check, checks/exact-recompute-2026-09/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/exact-recompute-2026-09) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/0bdf3fb/checks/exact-recompute-2026-09) |
+| square 6x6, J2 = 0.45 | exact | -0.5156574 &dagger; | ED J. Richter's exact diagonalization… |  |
 |  | best variational | -0.515655 &#9675; (+2.4e-6) | DMRG [Gong et al. (2013)](https://doi.org/10.48550/arxiv.1311.5962) |  |
 |  | best extrapolated | -0.51566(1) (−2.6e-6) | VMC (Gutzwiller) [Hu et al. (2013)](https://doi.org/10.48550/arxiv.1304.2630) |  |
 | square 6x6, J2 = 0.48 | exact | -0.5082328 &dagger; | ED J. Richter's exact diagonalization… |  |
@@ -356,7 +355,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square, 40 sites, J2 = 0.4 | exact | -0.5272092 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
 | square, 40 sites, J2 = 0.5 | exact | -0.4990762 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
 | square, 40 sites, J2 = 0.55 | exact | -0.4879479 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
-| square, 40 sites, J2 = 0.6 | exact | -0.4796232 | ED [QMBL check, checks/j1j2-40-sector-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/j1j2-40-sector-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/6729c3e/checks/j1j2-40-sector-ed) |
+| square, 40 sites, J2 = 0.6 | exact | -0.479592 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
 | square, 40 sites, J2 = 0.65 | exact | -0.5011508 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
 | square, 40 sites, J2 = 0.7 | exact | -0.5263826 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
 | square, 40 sites, J2 = 0.8 | exact | -0.5835051 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
@@ -584,8 +583,8 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best variational | -0.8300032 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/chain_14_P_4_2.7825594.jl) |
 | chain, 14 sites, U = 3.59381366, n &asymp; 0.5714 | exact | -0.804323 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/chain_14_P_4_3.59381366/ed_netket.sh) |
 |  | best variational | -0.804323 (+<1e-6) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/chain_14_P_4_3.59381366.jl) |
-| chain, 14 sites, U = 4.64158882, n &asymp; 0.5714 | exact | -0.7783541 | ED [QMBL check, checks/hubbard-u-labels/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hubbard-u-labels) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/486f4d6/checks/hubbard-u-labels) |
-|  | best variational | -0.7783541 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/chain_14_P_4_4.64158882.jl) |
+| chain, 14 sites, U = 4.64158882, n &asymp; 0.5714 | exact | -0.7783541 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/chain_14_P_4_4.64158882/ed_netket.sh) |
+|  | best variational | -0.7783541 (−<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/chain_14_P_4_4.64158882.jl) |
 | chain, 14 sites, U = 7.74263683, n &asymp; 0.5714 | exact | -0.7304717 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/chain_14_P_4_7.74263683/ed_netket.sh) |
 |  | best variational | -0.7304717 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/chain_14_P_4_7.74263683.jl) |
 | chain, 14 sites, U = 10, n &asymp; 0.5714 | exact | -0.7103639 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/chain_14_P_4_10/ed_netket.sh) |
@@ -671,10 +670,10 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | rectangular 8x32, U = 8, n = 0.875, t12 (t2 = -0.2) | best variational | -0.742 &#9675; | VMC (transformer BF) [Gu et al. (2026)](https://doi.org/10.1038/s41467-026-74028-6) | [bytedance/laqx](https://github.com/bytedance/laqx) |
 |  | best extrapolated | -0.7491 &#9675; | VMC (transformer BF) [Gu et al. (2026)](https://doi.org/10.1038/s41467-026-74028-6) | [bytedance/laqx](https://github.com/bytedance/laqx) |
 | rectangular 8x48, U = 8, n &asymp; 0.9167 | best projected | -0.6854(2) | CP-AFQMC (stripe) [Xu et al. (2022)](https://doi.org/10.1103/physrevresearch.4.013239) |  |
-| square 4x4, open, U = 8, n = 0.875 | exact | -0.6326184 | ED [QMBL check, checks/hubbard-4x4-open-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hubbard-4x4-open-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/62a788fc/checks/hubbard-4x4-open-ed) |
-|  | best variational | -0.6326183 &#9675; (+<1e-7) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
-| square 4x4, open, U = 8, n = 1 | exact | -0.4255259 | ED [QMBL check, checks/hubbard-4x4-open-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hubbard-4x4-open-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/62a788fc/checks/hubbard-4x4-open-ed) |
-|  | best variational | -0.4255259 &#9675; (+<1e-7) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
+| square 4x4, open, U = 8, n = 0.875 | best variational | -0.6326183 &#9675; | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
+|  | best extrapolated | -0.6326190(1) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
+| square 4x4, open, U = 8, n = 1 | best variational | -0.4255259 &#9675; | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
+|  | best extrapolated | -0.42552596(1) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 | square 4x4, U = 0.1, n = 0.5 | exact | -1.2442068 | ED [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) |  |
 |  | best variational | -1.2441738(2) (+3.3e-5) | VMC (HFDS) [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) | *uses [NetKet](https://www.netket.org/)* |
 | square 4x4, U = 0.6, n = 0.5 | exact | -1.2171727 | ED [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) |  |
@@ -706,7 +705,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best variational | -1.3360594 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/square_16_P_5_2.jl) |
 | square 4x4, U = 2.15, n = 0.625 | exact | -1.32576473(4) | ED [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) |  |
 |  | best variational | -1.3257435(1) (+2.1e-5) | VMC (HFDS) [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) | *uses [NetKet](https://www.netket.org/)* |
-| square 4x4, U = 2.1544, n = 0.625 | exact | -1.325767 | ED [QMBL check, checks/hubbard-u-labels/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hubbard-u-labels) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/486f4d6/checks/hubbard-u-labels) |
+| square 4x4, U = 2.1544, n = 0.625 | exact | -1.3257647 | ED [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_16_P_5_2.1544/ed_lattice_symmetries.sh), [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) |  |
 | square 4x4, U = 3.5981, n = 0.625 | exact | -1.2432273 | ED [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_16_P_5_3.5981/ed_lattice_symmetries.sh), [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) |  |
 |  | best variational | -1.2430143 (+2.1e-4) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/square_16_P_5_3.5981.jl) |
 | square 4x4, U = 3.6, n = 0.625 | exact | -1.24322732(6) | ED [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) |  |
@@ -725,20 +724,20 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best projected | -1.0942(2) (+2.0e-4) | RC/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 4x4, U = 10, n = 0.625 | exact | -1.0564725 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_16_P_5_10/ed_lattice_symmetries.sh) |
 |  | best variational | -1.0564725 (+<1e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/square_16_P_5_10.jl) |
-| square 4x4, U = 8, n = 0.875 | exact | -0.7418022 | ED [QMBL check, checks/hubbard-4x4-n78-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hubbard-4x4-n78-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/93fb9e96/checks/hubbard-4x4-n78-ed) |
+| square 4x4, U = 8, n = 0.875 | exact | -0.7418025 | ED [Liao et al. (2026)](https://doi.org/10.48550/arxiv.2607.14875) |  |
 |  | best variational | -0.74177(5) (+3.2e-5) | VMC (HFPS) [Chen et al. (2026)](https://doi.org/10.1073/pnas.2535288123) | *uses [Quantax](https://github.com/ChenAo-Phys/quantax)* |
 |  | best projected | -0.7417(8) (+1.0e-4) | RC/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 |  | best extrapolated | -0.734 &#9675; (+7.8e-3) | VMC (NNBF) [Luo & Clark (2019)](https://doi.org/10.1103/physrevlett.122.226401) |  |
 | square 4x4, U = 2, n = 1 | exact (stochastic) | -1.1265(4) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.1248 &#9675; (+1.7e-3) | VMC (HB) [Zhou et al. (2026)](https://doi.org/10.48550/arxiv.2606.00924) |  |
-| square 4x4, U = 4, n = 1 | exact | -0.8513659 | ED [QMBL check, checks/hubbard-4x4-half-filling-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hubbard-4x4-half-filling-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/132aff7/checks/hubbard-4x4-half-filling-ed) |
+| square 4x4, U = 4, n = 1 | exact | -0.85137 | ED Anderson et al. (2013) |  |
 |  | best variational | -0.8511(1) (+2.3e-4) | VMC (TQS) [Yamazaki et al. (2026)](https://doi.org/10.1103/bjxb-8tsk) |  |
-|  | best projected | -0.85140(6) (−3.4e-5) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
+|  | best projected | -0.85140(6) (−3.0e-5) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 4x4, U = 6, n = 1 | exact (stochastic) | -0.6588(3) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -0.6577 &#9675; (+1.1e-3) | VMC (HB) [Zhou et al. (2026)](https://doi.org/10.48550/arxiv.2606.00924) |  |
-| square 4x4, U = 8, n = 1 | exact | -0.5293047 | ED [QMBL check, checks/hubbard-4x4-half-filling-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hubbard-4x4-half-filling-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/132aff7/checks/hubbard-4x4-half-filling-ed) |
+| square 4x4, U = 8, n = 1 | exact | -0.529305 | ED [Anderson et al. (2012)](https://doi.org/10.1016/j.comptc.2012.08.018) |  |
 |  | best variational | -0.5292(3) (+1.1e-4) | VMC (PITQS) [Yamazaki et al. (2026)](https://doi.org/10.1103/bjxb-8tsk) | [Zenodo 18334851](https://doi.org/10.5281/zenodo.18334851) |
-|  | best projected | -0.5293(2) (+4.7e-6) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
+|  | best projected | -0.5293(2) (+5.0e-6) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 4x4, periodic/antiperiodic, U = 2, n = 1 | exact (stochastic) | -1.2571(1) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.25693(1) (+1.9e-4) | VMC (HFDS) [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) | *uses [NetKet](https://www.netket.org/)* |
 | square 4x4, periodic/antiperiodic, U = 4, n = 1 | exact (stochastic) | -0.9121(2) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
@@ -1212,14 +1211,10 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best variational | -1.273751 (+<1e-6) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/TFIsing/chain_32_P_1/dmrg.sh) |
 | chain, 200 sites, open, h = 1 | exact | -1.2714259 &dagger; | Exact solution [Attar et al. (2026)](https://doi.org/10.48550/arxiv.2608.18065) |  |
 |  | best variational | -1.2714254(3) (+5.1e-7) | VMC (pRNN) [Attar et al. (2026)](https://doi.org/10.48550/arxiv.2608.18065) | [werro40/RNN-Natural-Gradients](https://github.com/werro40/RNN-Natural-Gradients) |
-| square 4x4, open, h = 1 | exact | -1.6787815 | ED [QMBL check, checks/tfising-4x4-open-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/tfising-4x4-open-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/4d76524a/checks/tfising-4x4-open-ed) |
-|  | best variational | -1.6787815 &#9675; (−<1e-7) | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
-| square 4x4, open, h = 2 | exact | -2.2442036 | ED [QMBL check, checks/tfising-4x4-open-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/tfising-4x4-open-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/4d76524a/checks/tfising-4x4-open-ed) |
-|  | best variational | -2.2442036 &#9675; (+<1e-7) | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
-| square 4x4, open, h = 3 | exact | -3.136664 | ED [QMBL check, checks/tfising-4x4-open-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/tfising-4x4-open-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/4d76524a/checks/tfising-4x4-open-ed) |
-|  | best variational | -3.136664 &#9675; (+<1e-6) | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
-| square 4x4, open, h = 3.5 | exact | -3.6140231 | ED [QMBL check, checks/tfising-4x4-open-ed/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/tfising-4x4-open-ed) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/4d76524a/checks/tfising-4x4-open-ed) |
-|  | best variational | -3.6140231 &#9675; (+<1e-7) | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
+| square 4x4, open, h = 1 | best variational | -1.6787815 &#9675; | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
+| square 4x4, open, h = 2 | best variational | -2.2442036 &#9675; | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
+| square 4x4, open, h = 3 | best variational | -3.136664 &#9675; | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
+| square 4x4, open, h = 3.5 | best variational | -3.6140231 &#9675; | DMRG [Dektor et al. (2025)](https://doi.org/10.48550/arxiv.2510.20063) |  |
 | square 6x6, h = 3 | exact | -3.2009085 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/TFIsing/square_36_P_3/ed_lattice_symmetries.sh) |
 |  | best variational | -3.2009084 (+1.6e-7) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/TFIsing/square_36_P_3/dmrg.sh) |
 | square 8x8, open, h = 3 | best variational | -3.1641828 &#9675; | DMRG [Dao (2026)](https://doi.org/10.48550/arxiv.2606.25600) |  |
@@ -1885,16 +1880,14 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | H2 chain, open, R = 1.40218, basis-free | best variational | -0.587240(6) | VMC (PauliNet) [Hermann et al. (2020)](https://doi.org/10.1038/s41557-020-0544-y) |  |
 | H2 chain, open, R = 10, basis-free | best variational | -0.5000023(9) | VMC (FermiNet) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | H2 chain, open, R = 15, basis-free | best variational | -0.50000021(5) | VMC (FermiNet) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
-| H4 chain, open, R = 1.51178, STO-3G | exact | -0.5418901 | FCI [QMBL check, checks/hchain-fci/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hchain-fci) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/e0917e54/checks/hchain-fci) |
-|  | best variational | -0.5418875 &#9675; (+2.6e-6) | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
+| H4 chain, open, R = 1.51178, STO-3G | best variational | -0.5418875 &#9675; | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
 | H4 chain, open, R = 1.8, STO-6G | exact | -0.547595 | FCI [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best variational | -0.547595 &#9675; (+<1e-6) | VMC (RBM) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 | H4 chain, open, R = 3.6, STO-6G | exact | -0.481645 | FCI [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best variational | -0.481645 &#9675; (+<1e-6) | VMC (RBM) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 | H4 chain, open, R = 10, basis-free | best variational | -0.4999977(6) | VMC (FermiNet) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | H4 chain, open, R = 15, basis-free | best variational | -0.4999991(2) | VMC (FermiNet) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
-| H6 chain, open, R = 1.51178, STO-3G | exact | -0.5340686 | FCI [QMBL check, checks/hchain-fci/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hchain-fci) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/e0917e54/checks/hchain-fci) |
-|  | best variational | -0.5340233 &#9675; (+4.5e-5) | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
+| H6 chain, open, R = 1.51178, STO-3G | best variational | -0.5340233 &#9675; | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
 | H6 chain, open, R = 1.8, STO-6G | exact | -0.5444567 | FCI [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best variational | -0.5444567 &#9675; (+<1e-7) | VMC (RBM) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best approximate | -0.5444567 &#9675; (+<1e-7) | CCSD(T) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
@@ -1913,8 +1906,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best variational | -0.4817517 &#9675; (+1.7e-6) | VMC (RBM) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 | H6 chain, open, R = 10, basis-free | best variational | -0.499991(2) | VMC (FermiNet) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | H6 chain, open, R = 15, basis-free | best variational | -0.499990(1) | VMC (FermiNet) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
-| H8 chain, open, R = 1.51178, STO-3G | exact | -0.5304239 | FCI [QMBL check, checks/hchain-fci/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hchain-fci) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/e0917e54/checks/hchain-fci) |
-|  | best variational | -0.530315 &#9675; (+1.1e-4) | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
+| H8 chain, open, R = 1.51178, STO-3G | best variational | -0.530315 &#9675; | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
 | H8 chain, open, R = 1.8, STO-6G | exact | -0.543135 | FCI [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best variational | -0.5431337 &#9675; (+1.3e-6) | VMC (RBM) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best approximate | -0.543125 &#9675; (+1.0e-5) | CCSD(T) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
@@ -1994,8 +1986,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best projected | -0.52051(5) (−5.9e-7) | ph-AFQMC [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
 |  | best approximate | -0.520492 &#9675; (+1.7e-5) | RCCSD(T) [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
 | H10 chain, open, R = 1.41729, STO-6G | exact | -0.522856 | FCI [Stair & Evangelista (2020)](https://doi.org/10.1063/5.0014928) |  |
-| H10 chain, open, R = 1.51178, STO-3G | exact | -0.5283552 | FCI [QMBL check, checks/hchain-fci/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hchain-fci) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/e0917e54/checks/hchain-fci) |
-|  | best variational | -0.528221 &#9675; (+1.3e-4) | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
+| H10 chain, open, R = 1.51178, STO-3G | best variational | -0.528221 &#9675; | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
 | H10 chain, open, R = 1.6, cc-pV5Z | best variational | -0.5368359 &#9675; | HF [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
 |  | best projected | -0.5629322 &#9675; | MRCI+Q [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
 | H10 chain, open, R = 1.6, cc-pVDZ | best variational | -0.55702 &#9675; | DMRG [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
@@ -2134,18 +2125,15 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | H10 chain, open, R = 3.77945, STO-6G | exact | -0.4790989 | FCI [Stair & Evangelista (2020)](https://doi.org/10.1063/5.0014928) |  |
 | H10 chain, open, R = 10, basis-free | best variational | -0.499980(2) | VMC (FermiNet) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
 | H10 chain, open, R = 15, basis-free | best variational | -0.499989(1) | VMC (FermiNet) [Pfau et al. (2020)](https://doi.org/10.1103/physrevresearch.2.033429) |  |
-| H12 chain, open, R = 1.51178, STO-3G | exact | -0.5270349 | FCI [QMBL check, checks/hchain-fci/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hchain-fci) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/e0917e54/checks/hchain-fci) |
-|  | best variational | -0.5268575 &#9675; (+1.8e-4) | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
+| H12 chain, open, R = 1.51178, STO-3G | best variational | -0.5268575 &#9675; | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
 | H12 chain, open, R = 1.8, STO-6G | exact | -0.5420192 | FCI [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best variational | -0.5420125 &#9675; (+6.7e-6) | VMC (RBM) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best approximate | -0.5419892 &#9675; (+3.0e-5) | CCSD(T) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 | H12 chain, open, R = 1.88973, STO-3G | exact | -0.5377347 | ED [Huang et al. (2026)](https://doi.org/10.1088/0256-307x/43/4/040708) |  |
 | H12 chain, open, R = 3.6, STO-6G | exact | -0.4819042 | FCI [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
 |  | best variational | -0.4819025 &#9675; (+1.7e-6) | VMC (RBM) [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00831) |  |
-| H14 chain, open, R = 1.51178, STO-3G | exact | -0.5261238 | FCI [QMBL check, checks/hchain-fci/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hchain-fci) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/e0917e54/checks/hchain-fci) |
-|  | best variational | -0.525915 &#9675; (+2.1e-4) | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
-| H16 chain, open, R = 1.51178, STO-3G | exact | -0.5254592 | FCI [QMBL check, checks/hchain-fci/](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hchain-fci) | [QMBL code](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/e0917e54/checks/hchain-fci) |
-|  | best variational | -0.5252269 &#9675; (+2.3e-4) | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
+| H14 chain, open, R = 1.51178, STO-3G | best variational | -0.525915 &#9675; | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
+| H16 chain, open, R = 1.51178, STO-3G | best variational | -0.5252269 &#9675; | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
 | H20 chain, open, R = 3.6, STO-6G | best projected | -0.481978(1) | FCIQMC [Guther et al. (2020)](https://doi.org/10.1063/5.0005754) | [ghb24/NECI_STABLE](https://github.com/ghb24/NECI_STABLE) |
 | H22 chain, open, R = 1, STO-6G | best projected | -0.357541(9) | ph-AFQMC [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
 | H22 chain, open, R = 1.4, STO-6G | best projected | -0.51444(1) | ph-AFQMC [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |

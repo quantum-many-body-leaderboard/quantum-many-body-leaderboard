@@ -569,8 +569,12 @@ beats the reference run on that instance.
 QMBL collects published results and computes no rows of its own (2026-11-24). Before that date
 it added 24 exact energies where none was published (full CI, exact diagonalization). They carry
 `computed_by: "qmbl"` ([DATA.md](DATA.md#rows-qmbl-computed-computed_by)), are cited to their
-`checks/` folder and commit, and stay as the exact reference of their instance. QMBL's own
-diagonalizations otherwise only check a row that looks wrong and make no row. QMBL's earlier
+`checks/` folder and commit. Since 2026-12-01 they are not rows of the table: after validation
+`scripts/split_qmbl_checks.mjs` moves them to `data/_checks.json`, a record that is not ranked.
+They give no best value; the validator still compares every row with them, which shows a
+published energy below the ground state, and each instance page lists its own under QMBL's own
+checks. A removal or a flag never rests on them (§5, §11). QMBL's own diagonalizations otherwise
+only check a row that looks wrong and make no row. QMBL's earlier
 cost-to-reproduce runs ([`checks/cost/`](checks/cost/README.md)) are not rows either; the cost
 figures still draw them.
 
@@ -769,9 +773,8 @@ printed by several sources (§6), and a number that is not that energy states no
 row may claim. The same holds below the
 ground state where a per-site rounding was multiplied back to a total (case: the 4x4 Hubbard
 rows at half filling). The removal names the printed value that stands. Since 2026-11-26 a removal rests on printed
-values only, never on a computation of QMBL's own (§5). Where
-no other exact row carries that value, QMBL's recomputed row does
-(`scripts/add_exact_rows.mjs`, batch B2).
+values only, never on a computation of QMBL's own (§5). QMBL's recomputed values are in the
+checks record that is not ranked (§8.2), not in the table.
 
 Every row carries the digits its source printed (2026-11-26). Where several sources print the
 exact energy of one cluster, each row keeps its own digits, and the most precise is the exact
@@ -1038,8 +1041,8 @@ Section 4 applies unchanged. The recurring cases:
   `approximate` list stays `approximate` there, as in §12.4.
 - Not settled, `null` until read case by case (§4): free-projection AFQMC.
 
-The exact rows of the STO-3G hydrogen chains are QMBL's full CI (`computed_by: "qmbl"`, DATA.md,
-§8.2); QMBL computes no new ones.
+QMBL's full CI of the STO-3G hydrogen chains (`computed_by: "qmbl"`, DATA.md) is in the checks
+record that is not ranked (§8.2); QMBL computes no new ones.
 
 ### 13.5 Site
 

@@ -1,0 +1,788 @@
+
+=====PAGE 1=====
+The second-order reduced  density  matrix  method  and  the
+                    two-dimensional  Hubbard model
+
+                                 James  S.  M.  Anderson
+                 Department  of  Physics,  The  University  of  Tokyo,
+            7-3-1  Hongo,  Bunkyo-ku,  Tokyo,  Japan,  113-0033,  Japan
+
+                                      Maho  Nakata∗
+              Advanced  Center  for  Computing  and  Communication,
+          RIKEN,  2-1  Hirosawa,  Wako-city,  Saitama,  351-0198,  Japan
+
+                                       Ryo  Igarashi
+           Institute  for  Solid  State  Physics,  The  University  of  Tokyo,
+              5-1-5  Kashiwanoha,  Kashiwa,  Chiba,  277-8581,  Japan
+
+                                     Katsuki  Fujisawa
+               Chuo  University  and  JST  CREST,  1-13-27  Kasuga,
+                         Bunkyo-ku,  Tokyo,  112-8551,  Japan
+
+                                    Makoto  Yamashita
+              Department  of  Mathematical  and  Computing  Sciences,
+             Tokyo  Institute  of  Technology,  2-12-1-W8-29  Ookayama,
+                         Meguro-ku,  Tokyo  152-8552,  Japan.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                             1
+=====PAGE 2=====
+                                                     Abstract
+
+  The  second-order  reduced  density  matrix  method  (the  RDM  method)  has  performed  well  in
+
+determining energies  and  properties of  atomic  and molecular  systems,  achieving  coupled-cluster
+singles and doubles with perturbative triples (CCSD(T)) accuracy without using the wave-function.
+
+One question that arises is how well does the RDM method perform with the same conditions that
+
+result  in  CCSD(T)  accuracy  in  the  strong  correlation  limit.   The  simplest  and  a  theoretically
+important model for strongly correlated electronic systems is the Hubbard model.  In this paper,
+
+we establish the utility of the RDM method when employing the P , Q, G, T 1 and T 2′ conditions
+
+in the two-dimensional Hubbard model case and we conduct a thorough study applying the 4 × 4
+Hubbard model employing a coeﬃcients.  Within  the Hubbard Hamiltonian  we found that even
+
+in the intermediate setting, where U/t is between 4 and 10, the P , Q,  G,  T 1 and  T 2′  conditions
+
+reproduced good ground state energies.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+∗Electronic address: maho@riken.jp
+
+                                                          2
+=====PAGE 3=====
+I.     INTRODUCTION
+
+   The  second-order  reduced  density  matrix  is  necessary  and suﬃcient  to compute  all the
+physical properties that one can compute using the wave-function [1].  Due to its simplicity,
+it has been  a dream for quantum  chemists  to directly  determine  the second-order  reduced
+density matrix instead of using the wave-function, and we believe that it should be simpler
+to determine than solving the Schr¨odinger equation.
+   When an appropriate subset of necessary N-representability conditions, a term coined by
+Coleman [2], are used as constraints in a variational calculation of the second-order reduced
+density matrix one is able to compute accurate energies of the second-order reduced matrices
+producing accurate energies  and properties.  This  approach is known as the RDM method
+and  has  a  long  history  [3,  4].   Unfortunately,  the  RDM  method  faded  away  because  no
+algorithm for systematic  calculations  was available at the time and the N-representability
+condition was not very well understood.
+   After 25 years, in 2001, Nakata et al.  formulated the RDM method as the standard form
+of  the  primal  semideﬁnite  programming  problem.   They  performed  a  systematic  study  on
+small (few electron) atoms and molecules [5].  They used the P , Q [2],and G conditions [6]
+as  the  N-representability  constraints  that  resulted  in  120%  of  correlation  energies.   These
+promising results led Zhao et al.  three years later to include the T 1, and the T 2-conditions
+in addition to the P , Q, and G conditions in the RDM method giving results with similar
+accuracy  to  coupled-cluster  singles  and  doubles  with  perturbative  triples  (CCSD(T))  for
+atomic and molecular systems [7–9].  Since then, research along these lines has spread with
+enthusiasm and several papers have been published [10].
+   However,  the  correlation  in  molecular  systems  is  not  especially  strong.    We  want  to
+investigate the robustness of these conditions in predicting accurate energies in the case of
+strong  correlation.  To  test  this,  we  have  chosen  to  employ  the  Hubbard  model  [11].  This
+model is interesting  not only because  of its simplicity,  but also its capability  of describing
+strong  electron  correlation.   The  RDM  method  has  been  applied  to  the  Hubbard  model
+by  Hammond  et  al.   [12],  Nakata  et  al.   [9],  and  Verstichel  et  al.   [13].   Their  results  very
+accurately described total energies as well as other properties.  However, they only treated the
+one-dimensional Hubbard model, which can be solved analytically by the Bethe-Ansatz as
+demonstrated by Lieb and Wu [14].  It can also be treated numerically by the density matrix
+
+
+                                                        3
+=====PAGE 4=====
+renormalization group (DMRG) method [16].  As a result, the behavior of the correlation is
+rather well understood [15].
+   The  challenge  for  the  condensed  matter  physics  community  is,  thus,  to  compute  the
+ground state energy and properties of the two-dimensional Hubbard model since no analytic
+results  are available  as  they  are in  the  one-dimensional  case.  Still,  it  is  an open  question,
+but it is believed that two-dimensional Hubbard model is the simplest model that exhibits
+the high-Tc superconductivity of copper oxide [17].  The underlying physics of the Hubbard
+Hamiltonian remains a topic of considerable discussion [18].
+   This problem can be reduced to the eigenvalue problem of astronomically large symmetric
+matrices.  Extensive numerical studies [19] have been done using the Quantum Monte Carlo
+(QMC) method, the Exact Diagonalization (ED) method (also known as the full conﬁgura-
+tion interaction (FCI) method), and the DMRG method.  However, we can solve very small
+two-dimensional Hubbard model system without much diﬃculty.  To the best of the authors’
+knowledge the largest two-dimensional Hubbard model systems that have been treated are
+the 10 × 10 square lattice by Sorella or 16 × 16 square lattice by Chen et al.  [20], 40 to 64
+rectangular or square  lattices by  the DMRG [21], and the √20 × √20 by the Exact  Diag-
+onalization  [22].   Aside  from  the  Exact  Diagonalization,  the  accuracy  of  the  ground  state
+energies can be dubious.
+   Advantages  of  the  RDM  method  are:   this  method  calculates  the  lower  bound  to  the
+FCI  energy  in  the  same  basis  set  whereas  all  of  the  other  methods  give  upper  bounds,
+thus this approach is complementary to the former methods.  This method does not require
+extrapolation to the absolute zero-temperature.  It does not suﬀer from minus sign problem
+in  QMC  [30].   It  does  not  depend  on  the  choice  of  lattice  which  may  appear  in  DMRG
+calculation [31].
+   In  this  paper,  we  calculated  the  total  energies  of  the  two-dimensional  Hubbard  model
+using the RDM method and compared them to the exact results from ALPS [24] to examine
+whether the P , Q, G, T 1 and T 2′ conditions are physically important in strongly correlated
+system.  The rest of paper is organized as follows.  In Section II, we brieﬂy review the RDM
+method,  the  N-representability  conditions,  semideﬁnite  programming,  and  the  Hubbard
+models.  The results and discussion are shown in Section III. The conclusions are in Section
+IV.
+
+
+
+                                                       4
+=====PAGE 5=====
+II.     THEORY
+
+
+   A.     Reduced  density  matrices
+
+   The  second-order  density  matrix  is  an  example  of  a  broader  class  of  density  matrices.
+The most general form is the M-th order density matrix.  This has the form
+
+
+                           (M)Γi1i2···iM
+                                 j1j2···jM  =   1M!⟨Ψ|a†i1a†i2 · · · a†iM ajM · · · aj2aj1|Ψ⟩
+
+The second-order reduced density matrix is an important special case.  This is the reduced
+density matrix that we are utilizing.  Explicitly, it has the form:
+
+                                         Γi1i2j1j2 =  12!⟨Ψ|a†i1a†i2aj2aj1|Ψ⟩.
+
+When dealing with the 1-body terms (present in most Hamiltonians of interest and several
+properties  operators),  the  second-order  reduced  density  matrix  reduces  to  the  ﬁrst-order
+reduced density matrix deﬁned as:
+
+                                                γij = ⟨Ψ|a†iaj|Ψ⟩,
+
+where  a†  and  a  denote  the  creation  and  annihilation  operators,  respectively,  and  Ψ  is  the
+N-particle antisymmetric wave-function.  Note that it is usually denoted by γij  instead of by
+Γij.
+   The  second-order  reduced  density  matrix  has  seen  renewed  interest  for  computing  dy-
+namical  properties  of  a  quantum  mechanical  system  governed  by  the  electronic  Hamilto-
+nian.   When  this  descriptor  was  ﬁrst  introduced  as  a  descriptor  for  electronic  structure  it
+was met with enthusiasm [3].  Unfortunately, when the RDM method was applied to nuclear
+systems like  24Mg,  28Si, the energies were found to be far below the expected value [4].  This
+is  because  the  second-order  reduced  density  matrix  that  resulted  from  these  calculations
+did not originate from any wave-function [2]!  Every reduced density matrix of interest must
+result from some wave-function (this wave-function is known as the ancestor wave-function).
+The problem of reduced density matrices not arising from ancestor wave-functions is what
+Coleman [2] coined the N-representability  problem.  Currently the necessary  and suﬃcient
+conditions that guarantee N-representability are not known in any practical form [23].  For-
+tunately,  several  necessary  conditions  are  known.   Using  only  the  P ,  Q,  G,  T 1,  and  T 2′
+(necessary) conditions have been shown to reliably obtain chemical accuracy [7, 9].
+
+                                                         5
+=====PAGE 6=====
+   B.     N-representability  conditions
+
+   N-representability  is the necessary  and suﬃcient  conditions that a density  matrix orig-
+inates from some (ancestor) wave-function  [2].  For the ﬁrst-order density  matrix to be N-
+representable its eigenvalues should lie in the closed interval [0, 1] [2, 25].  Since we know these
+conditions in an implementable  form and due to Gilbert’s theorem [26], one can construct
+a method using only the 1-RDM. This method is sometimes referred as the density-matrix
+functional theory (DMFT) method [33].  The N-representability  conditions are not limited
+to density  matrices.  The  N-representability  conditions  for the electron  density  are known
+[26].  For the wave-function itself they are very simple, simply ensure the basis functions are
+square  integrable  and  antisymmetric  (change  sign)  with  respect  to  the  interchange  of  any
+two electron coordinates (Pauli principle).
+   Unfortunately,  the  second-order  density  matrix  N-representability  conditions  are  not
+known  in  any  useful  form  (i.e.   an  uncountable  set  of  conditions)  [6,  23].   However,  many
+necessary conditions are known.  Some trivial conditions are trace conditions;
+                                   ∑
+                                        γii = N,    ∑     Γijij = N(N − 1)/2,                                       (2.1)
+                                     i                 ij
+
+and                                                            ∑
+                                             γij = (N − 1)2         Γikjk.                                                    (2.2)
+                                                                 k
+An   incomplete   list   of   necessary   conditions   alone   are   not   enough   to   guarantee   N-
+representability.  However, using them within the RDM method gives strict lower bounds to
+the energy.  The general strategy within the RDM method is to choose necessary conditions
+that are easily implementable, computationally inexpensive, and result in accurate energies.
+Of course, the more necessary conditions used the better the answer (though how much the
+energy  is  improved  depends  on the  system  being  investigated  and the  necessary  condition
+being  used).   The  most  commonly  utilized  conditions  used  within  the  RDM  method  are
+positive-semideﬁnite  type  of  N-representability  conditions;  the  P ,  Q  [2]  and  G  conditions
+[6].
+   The P -condition is formulated by starting from the simple fact that if A is an arbitrary
+one-particle operator, then the expectation value of A†A should be non-negative,
+
+                                           ⟨A†A⟩ = Tr(A†A)Γ ≥ 0.
+
+                                                         6
+=====PAGE 7=====
+If we restrict A to A = ∑ cijaiaj, for an arbitrary set of real numbers cij, then
+
+                                           ⟨A†A⟩ = ∑        cijcklΓijkl ≥ 0.
+                                                       ijkl
+should be satisﬁed.  Therefore, Γ should be positive semideﬁnite.  Explicitly, the P -condition
+is:
+                                       Γi1i2j1j2 = ⟨Ψ|a†i1a†i2aj2aj1|Ψ⟩ ≽ O,
+
+where  we  used  X  ≽  O  to  indicate  it  is  positive  semideﬁnite.   If  we  restrict  A  to  A  =
+∑ cija†
+        ia†j, then likewise, the Q-condition [2] is explicitly:
+
+                                       Qi1i2j1j2 = ⟨Ψ|ai1ai2a†j2a†j1|Ψ⟩ ≽ O.
+
+The  Q  matrix  should  also  be  positive  semideﬁnite.   The  G-condition  can  be  derived  if  we
+restrict  A  to A = ∑ cija†iaj.  The  T 1- and  T 2-conditions  are derived  in  a somewhat  more
+involved way [7].  If we take A as A = ∑ijk cijkclmn(a†ia†ja†kanamaℓ + anamaℓa†ia†ja†k), which is
+a positive semideﬁnite three-particle operator, but it cancels out the genuine three-particle
+part.  Thus  we  can  evaluate it using  the  second-order  reduced  density  matrix.  This  is  the
+T 1 condition.  In the same way, if we take A = ∑ijk cijkclmn(a†ia†jaka†namaℓ + a†namaℓa†ia†jak),
+which is also a three-particle operator, and then cancels the three-particle part again, then
+we  have  the  T 2-condition.  Usually,  the  T 2′  condition  is  used  instead  of the  T 2-condition.
+The  T 2′-condition is  an enhancement  of the T 2-condition that arises  from the addition  of
+the one-particle operator [27].
+
+
+
+   C.     The  RDM  Method
+
+   As  stated   in   the   previous   section,   the  necessary   and   suﬃcient   conditions   for  N-
+representability  are  not  known  in  any  useful  form  for  the  second-order  reduced  density
+matrix.  However, many necessary conditions are known.  Selecting necessary conditions for
+N-representability  would  be  how  we  ﬁnd  the  set  ˜EN,  the  set  of approximately  (necessary)
+N-representable  second-order  reduced  density  matrices.   Then  the  RDM  method  for  the
+ground state is the minimization of the total energy subject to:
+
+                                Eg  =  min
+                                         ˜EN ∋Γ {TrHΓ} ,
+                                               {∑                                   }
+                                     =  min˜EN ∋Γ     vijγij +   ∑      wi1i2j1j2Γi1i2j1j2,
+                                                   ij          i1i2j1j2
+
+                                                         7
+=====PAGE 8=====
+where we used the deﬁnition of the (electronic) Hamiltonian as follows:
+                               H = ∑      vija†          ∑     wi1i2
+                                              iaj + 12            j1j2a†i1a†i2aj2aj1.
+                                      ij                i1i2j1j2
+Finding and implementing conditions that expedite calculations is the strategy for increasing
+the accuracy of the RDM method.  One can formulate a method for each of the M-th order
+reduced  density  matrices  if  the  appropriate  boundary  conditions  are  included.   All  of  the
+matrices used in the RDM method are positive semideﬁnite.  As a result of this, a semideﬁnite
+optimization program is used [5, 7].
+   As  mentioned  in  the  previous  section,  an  interesting  diﬀerence  between  the  variational
+methods  and  the  RDM  method  are  we  always  obtain  lower  bounds  to  the  exact  energy
+whereas the variational methods gives the upper bounds [1, 2].
+
+
+
+   D.     Semideﬁnite  Programming
+
+   Semideﬁnite programming (SDP) is a convex optimization problem, a smooth generaliza-
+tion of the linear programming.  The linear programming optimizes a linear functional of a
+non-negative vector whereas the SDP optimizes a linear functional of a non-negative, (i.e.,
+positive semideﬁnite symmetric) matrix.  An SDP problem can be deﬁned as:
+
+                               (P )    min : Σmk=1ckxk
+
+                                      s.t.  :  X = Σmk=1F kxk − F 0, X ≽ O,
+
+where  the symbol  Sn  is the space  of n × n symmetric  matrices.  We use  X  ≽ O(X  ≻ O)
+to indicate X ∈ Sn is positive semideﬁnite (positive deﬁnite, respectively).  The Lagrangian
+dual (D) of the problem (P ) can be derived as:
+
+                                (D)    max : F 0 • Y
+
+                                        s.t.  :  F k • Y  = ck  (k = 1, . . . , m)
+
+                                        Y  ≽ O.
+Here we used the Hilbert-Schmidt inner product U • V  deﬁned as ∑n                          ∑n
+                                                                                        i=1    j=1 UijVij  for U
+and V  in Sn.
+   To solve  the  (P ) formulation  or the  (D) formulation,  we  employ  the  primal-dual  path-
+following  interior-point  method  (PDIPM).  This  algorithm  solves  these  two  problems,  (P )
+
+                                                       8
+=====PAGE 9=====
+and (D), simultaneously in polynomial time.  It is a widely accepted method because there
+are  also  many  eﬃcient  implementations  [28].    One  of  the  most  eﬃcient  implementation
+is  SDPARA  developed  Fujisawa  et  al.   [29].   We  used  this  program  to  solve  large  scale
+semideﬁnite programming problems arising from condensed matter physics.
+   Here we brieﬂy sketch a framework of the PDIPM:
+
+Step 0:  Choose an initial point x0, X0, Y 0  with X0 ≻ O, Y 0 ≻ O.  Set h = 0 and choose
+       the parameter γ ∈ (0, 1).
+
+Step 1:  Evaluate the Shur Complement Matrix B ∈ Sn by the formula
+
+                                          Bij = ((Xh)−1F iY  h) • F j.                                            (2.3)
+
+
+Step 2:  Solve  the linear equation  Bdx = r.  Using its  solution dx,  compute  dX, dY  and
+       obtain the search direction (dx, dX, dY ).
+
+Step 3:  Compute  the  maximum  step  length  α  to  keep  the  positive  semideﬁniteness;  α  =
+       max{α ∈ [0, 1] : Xh + αdX ≽ O, Y h + αdY  ≽ O}.
+
+Step 4:  Update the current point by (xh+1, Xh+1, Y h+1) = (xh, Xh, Y  h)+γα(dx, dX, dY ).
+
+Step 5:  If (xh+1, Xh+1, Y h+1) satisﬁes the stopping criteria, output it as a solution.  Oth-
+       erwise, set h = h + 1 and return to Step 1.
+
+   Since basically, all the N-representability conditions can be written as linear inequalities
+[6],  the  RDM method  with any  kind  of N-representability  condition can  be formulated  as
+semideﬁnite programming problem.
+   There are two ways of formulating the RDM method as a standard type semideﬁnite pro-
+gramming problem.  One is the primal formulation [5] and the other is the dual formulation
+[7].  The primal formulation is somewhat more involved than the dual formulation, however,
+the number of variables is reduced considerably.  In either case, the formulation would result
+in large size SDPs.
+
+
+   E.     The  Hubbard  Model
+
+
+   The Hubbard model is a simple lattice model that was formulated to model strong correla-
+tion [11].  It was used initially to show the behavior of d electrons.  In its original application
+
+                                                       9
+=====PAGE 10=====
+the  Hubbard model  was  used  to describe  electrons  in  solids.  It  is now  used  for predicting
+superconductivity, particularly, it is used to describe the transition between conducting and
+insulating bands [15].  The Hubbard Hamilton for fermions has the form:
+
+                                         L∑  ∑                     L∑
+                             H = −t                a†i,σaj,σ + U       a†j,↑aj,↑a†j,↓aj,↓
+                                        ⟨i,j⟩σ=↑,↓                j=1
+where U  and t are real parameters, L is the number of sites on the lattice, and ⟨i, j⟩ means
+summing  over  every  i-th  and  j-th sites  that is  the  nearest  neighbors.  The  Hamiltonian  is
+made up of two terms.  The ﬁrst term is the kinetic term allowing for tunneling.  It is also
+referred to as the hopping term.  The second term is the on-sight repulsion term.  The tight
+binding model is a special case of the Hubbard model.  It arises when the on-site repulsion
+term is neglected (U  = 0).  It has this name because it describes tightly bonded electrons in
+solids.  There are limited interactions of each particle with its neighbors.  This is similar to
+orbitals within  a free  atom in the standard  linear  combination  of atomic  orbitals (LCAO)
+model.  Alternatively,  if  t = 0 we  obtain the  one-site  model.  As  the  name  implies,  all the
+sites are independent of each other (the neighbors no longer matter).  Each site may contain
+0 electrons,  1 alpha electron,  1 beta electron, or 1 alpha and 1 beta electron.  When t ⁄= 0
+then only the ratio of U/t matters [15].  It is a model that is easily adaptable to using the
+RDM method.
+
+
+
+III.     RESULTS  AND  DISCUSSION
+
+
+   We  targeted  the  repulsive  2-dimensional  4 × 4  Hubbard  model  with  periodic  boundary
+condition, and using hopping term that is non-zero for nearest neighbors and zero otherwise.
+The  number  of  electrons  in  the  system  is  16  (half-ﬁlled)  and  the  total  spin  of  the  system
+being S2 = 0.  Then, we solved for energies using Hamiltonians with U/t values ranging from
+0.01 to 100.  Note that in  the  bipartite  lattice  case,  there  is  a symmetry  in  U/t;  changing
+the sign of t does not alter the physics (in that only the ratio of U/t matters), thus the same
+2-RDM is obtained since the gauge transformation on the one sub lattice A is:
+
+                                              {a†i,σ}A → {−a†i,σ}A
+
+can change t to −t.  Thus, in this paper, we ﬁxed to t = 1.  We employed the P , Q, G, T 1,
+and  T 2′  as  N-representability  conditions  and  three  types  of  combinations  with  trivial  N-
+
+                                                       10
+=====PAGE 11=====
+representability conditions (eqs.  2.1 and 2.2) are examined; (i) the P , Q and G conditions,
+(ii) the P , Q, G, and T 1 , (iii) the P , Q, G, T 1, and T 2′ conditions.  To compare the accuracy
+of each calculation we also performed the Exact Diagonalization method using ALPS [24].
+   In Table I we show the details of the cluster machine used to solve the large SDPs of the
+2-dimensional  Hubbard  model,  we  show  the  size  of  the  problem  in  Table  II,  and  we  show
+typical time elapsed to solve the problem in Table III.  As we see, the number of constraints
+do  not  change  in  the  dual  formulation  [7],  however  the  number  of  variable  of  the  matrix
+becomes larger when we add the T 2′ conditions; the order of size is the same as in the third-
+order  matrices.  No  simple  collapse  can  be  found  as  the  T 1  condition’s  case.   The  elapsed
+time shows that to solve using the P , Q, and G-conditions that it took approximately 1000
+to 2000 seconds, to solve using the P , Q, G, and T 1-conditions it took approximately 4000 to
+5000 seconds, and to solve using the P , Q, G, T 1 and T 2′-conditions it took approximately
+20, 000 to 30, 000 seconds.  Since the convergence criteria is well understood in the PDIPM,
+the number of iterations required to converge is dependent of the size of the problem, and
+not  on  the  form  of  the  Hamiltonian.   This  is  another  feature  of  the  RDM  method  when
+solved using the PDIPM.
+   We  have  omitted  the  results  here,  but  the  numerical  quality  of  the  solutions  (the  con-
+vergence)  is  approximately  eight  signiﬁcant  decimal  digits.   Theoretically,  the  primal-dual
+gap, primal and dual feasibility of the SDP (P ) and (D) should be zero or numerically they
+should be suﬃciently small (as determined by convergence criteria) [29].  These values for our
+solutions are very small in our results; typical values for the primal-dual gap are:  1.0×10−10
+to 1.0 × 10−15, and for the primal and dual feasibility are:  1.0 × 10−7 to 1.0 × 10−9.
+   In Table IV, we show the total energy of various values of U/t by (i) the ED method, (ii)
+by  the P , Q,  and G,  (iii) by  the  P , Q,  G,  and T 1, and (iv)  by the  P , Q,  G,  T 1,  and T 2′
+conditions.   The  diﬀerence  in  the  energies  from  the  ED  method,  ∆EP QG  =  EP QG − EED,
+∆EP QGT 1  = EP QGT 1 − EED,  and  ∆EP QGT 1T 2′  = EP QGT 1 − EED  are  shown.  Since  adding
+N-representability  conditions  would  result  in  increasing  (and  thus  improving)  the  energy,
+therefore, EP QG ≤ EP QGT 1 ≤ EP QGT 1T 2′  ≤ EED  always holds theoretically, and we conﬁrm
+this result numerically.
+   In  the  weak  coupling  limit  |U/t|  <<  1,  same  as  in  the  one-dimensional  case,  the  total
+energies calculated by the RDM method almost coincide with the ED method; at U/t = 0.01,
+the  total  energies  from  the  RDM  method  is  almost  the  same  as  the  ED  method.   As  the
+
+                                                        11
+=====PAGE 12=====
+TABLE I: The following machines and SDP solver have been used in calculating the ground state
+
+energy of the Hubbard model.
+                        Cores              16 Nodes, 32 CPUs, 128 CPU cores
+
+                        CPU        Intel Xeon 5460 3.16GHz (quad cores) x 2 / node
+
+                      Memory                             48GB / node
+
+                         NIC              GbE x 2 and Myrinet-10G x 1 / node
+
+                          OS                       CentOS 5.8 for x86      64
+
+                     SDP Solver                      SDPARA 7.3.2 RC2
+
+
+coupling becomes larger, the total energy decreases rather quickly for EP QG, especially when
+U/t is larger than 1.  The worst energies are obtained when 4 < U/t < 10.  By adding the
+T 1 condition, the absolute diﬀerence in energy reduces by a factor of two for most values of
+U/t.  The most accurate results were obtained by when using the P , Q, G, T 1 and T 2′  as
+the N-representability conditions.  The largest error was obtained at U/t = 8 (−2.39×10−1)
+or,  equivalently,  −1.8 × 10−2  per  site.   This  is  still  a  very  good  energy  [19].   In  the  range
+where the worst energies were obtained, 4 < U/t < 10, and is an important range because
+in this parameter region quantum phase transition from metal (tight-binding one) to Mott-
+insulator phase (and to the N´eel phase) typically occurs.  For this reason, the calculation of
+intermediate coupling is diﬃcult [15].
+   We  cannot  show  the  results  for  U/t  >  1000,  since  we  faced  the  numerical  diﬃculty  in
+this region.  In the high correlation limit (|U/t| → ∞, all the states are nearly degenerated.
+In this case, SDP problems also become degenerated.  This results numerical instability and
+we need to perform high precision calculations [9].
+   It is not clear what happens if we add more sites and electrons.  The RDM method with
+P , Q, and G is not size-extensive;  the total energy should scale if the size of the system is
+scaled  [32].   In  molecular  cases,  reasonable  bounds  were  found,  but  there  is  no  guarantee
+to have a lower bound on the energy of the unit lattice.  Size-extensively  may be recovered
+when we add unitary invariant N-representability condition [34].
+
+
+
+
+
+
+
+
+                                                      12
+=====PAGE 13=====
+TABLE II: Size of the SDPs for the 4 × 4 Hubbard model using various N-representability condi-
+
+tions.  The number of constraints, the size of variable matrix, and the number of block matrices in
+the variable matrix and the maximum size of the block in the variable matrix are shown.
+        N-representability      constraints   size of variables matrix      # of blocks    maximum block
+
+               P , Q, G            47688                  2634                    14               512
+
+            P , Q, G, T 1          47688                  7594                    18              1920
+
+         P , Q, G, T 1, T 2′       47688                 23498                    22              6032
+
+
+                     TABLE III: Typical elapsed times to solve the SDP problems.
+                                      N-representability          Time (s)
+
+                                            P , Q, G            1000 ∼ 2000
+
+                                         P , Q, G, T 1          4000 ∼ 5000
+
+                                      P , Q, G, T 1, T 2′    20, 000 ∼ 30, 000
+
+
+IV.     CONCLUSION
+
+
+   The P , Q, G, T 1 and T 2′ conditions were found to give reliable accuracy for the strongly
+correlated  electron  case  as  espoused  by  the  two-dimensional  Hubbard  model.   The  most
+diﬃcult case for these conditions to resolve was the intermediate case where 4 ≤ U/t ≤ 10.
+The  accuracy  was  more  than  satisfactory  when  using  the  P ,  Q,  and  G  conditions.   The
+deviation of the energy is 0.1 unit for one lattice in this region.  By adding the T 1 condition,
+the deviations  from the exact  energies  were  improved  by  approximately  a factor two  from
+using  only  the  P ,  Q  and  G-conditions.   Prominent  results  were  obtained  further  adding
+T 2′  condition.    The  deviations  from  the  exact  energies  are  approximately  0.01  unit  for
+intermediate couplings.  If one could formulate an N-representability condition for a tightly
+bound  electron  with  some  small  probability  of  mobility  this  would  increase  the  accuracy
+further.   Nevertheless,  the  results  in  these  cases  are  satisfactory  and  better  in  all  other
+cases.   Since  solving  semideﬁnite  programming  problems  from  condensed  matter  physics
+becomes  extremely  large,  then  reducing  the  size  by  employing  symmetry  of  the  system
+is  very  important.   The  size  of  systems  we  calculated  are  too  small  to  be  conclusive  and
+still  not  yet  competitive  with  other  methods.    Anyway,  it  is  a  very  good  challenge  for
+the  optimization  community  and  high  performance  computing  community.   The  reduced-
+
+
+                                                        13
+=====PAGE 14=====
+TABLE IV: The total energy of the ground state of the 2-dimensional Hubbard model with various
+
+U/t and various methods:  EED is by the ED method, EP QG is by the RDM method using the P , Q,
+and G-conditions, , EP QGT 1 is by the RDM method using the P , Q, G, T 1-conditions, , EP QGT 1T 2′
+
+is by the RDM method using the P , Q, G, T 1 and T 2′-conditions.  ∆EP QG = EED − EP QG, and
+
+so on, and these ∆EP QG, ∆EP QGT 1 and ∆EP QGT 1T 2′  should be negative.
+
+ U/t  EED                 EP QG      EP QGT 1            EP QGT 1T 2′       ∆EP QG          ∆EP QGT 1      ∆EP QGT 1T 2′
+
+ 0.01 −23.9656            −23.9657   −23.9657            −23.9657           −2.39 × 10−5    −1.59 × 10−5   −1 × 10−7
+  0.1 −23.6587            −23.6606   −23.6599            −23.6587           −1.98 × 10−3    −1.22 × 10−3   −1 × 10−5
+
+  0.2 −23.3221            −23.3298   −23.3268            −23.3221           −7.74 × 10−3    −4.74 × 10−3   −1 × 10−5
+  0.5 −22.3402            −22.3858   −22.3682            −22.3411           −4.55 × 10−2    −2.79 × 10−2   −8.64 × 10−4
+
+  0.8 −21.3991            −21.5090   −21.4666            −21.4024           −1.10 × 10−1    −6.75 × 10−2   −3.31 × 10−3
+    1 −20.7936            −20.9584   −20.8953            −20.7998           −1.65 × 10−1    −1.02 × 10−1   −6.13 × 10−3
+
+    2 −18.0176            −18.5478   −18.3522            −18.0535           −5.30 × 10−1    −3.35 × 10−1   −3.60 × 10−2
+    3 −15.6367            −16.5790   −16.2473            −15.7243           −9.42 × 10−1    −6.11 × 10−1   −8.77 × 10−2
+
+    4 −13.6219            −14.9454   −14.4941            −13.7711           −1.32           −8.72 × 10−1   −1.49 × 10−1
+    5 −11.9405            −13.5745   −13.0214            −12.1479           −1.63           −1.08          −2.07 × 10−1
+
+    6 −10.5522            −12.4134   −11.7728            −10.8045           −1.86           −1.22          −2.52 × 10−1
+
+    7 −9.41048            −11.4208   −10.7033            −9.69084           −2.01           −1.29          −2.80 × 10−1
+    8 −8.46888            −10.5641   −9.77809            −8.76192           −2.10           −1.31          −2.93 × 10−1
+
+    9 −7.68624            −9.81887   −8.97982            −7.98034           −2.13           −1.29          −2.94 × 10−1
+   10 −7.02900            −9.16556   −8.28788            −7.31630           −2.14           −1.26          −2.87 × 10−1
+
+ 100  −7.68192 × 10−1     −1.21923   −8.75302 × 10−1     −7.83706 × 10−1    −4.51 × 10−1    −1.07 × 10−1   −1.55 × 10−2
+
+
+density  matrix  method  has  been  a  promising  method  of  quantum  chemistry,  however,  in
+this  paper,  we  showed  that  this  method  is  also  promising  for  condensed  matter  physics
+where the electron correlation are very strong.
+
+
+
+   Acknowledgments
+
+   We devote  this paper of A. J. Coleman  who contributed  and motivated the researchers
+to the  reduced  density  matrix  method.  J.  S.  M  A.  is  grateful  to Prof.  Coleman  for all  of
+the  sound  academic  and  career  advice  he  received  from  him.   This  research  was  partially
+supported  by  the  Japan  Science  and  Technology  Agency  (JST)  Core  Research  of  Evolu-
+
+                                                        14
+=====PAGE 15=====
+tionary  Science  and  Technology  (CREST)  research  project.   M.  N.  was  supported  by  the
+Special Postdoctoral Researchers’ Program of RIKEN, and the study is partially supported
+by Grant-in-Aid for Scientiﬁc Research (B) 21300017.  J. S. M A. was supported by a post-
+doctoral fellowship from Japan Society for the Promotion of Science for foreign researchers.
+R.  I.  was  supported  by  the  Strategic  Programs  for  Innovative  Research  (SPIRE),  MEXT,
+and the Computational Materials Science Initiative (CMSI), Japan, and M. Y. was partially
+supported by Grant-in-Aid for Young Scientists (B) 24710161.
+
+
+
+
+
+ [1]  K. Husimi, Proc. Phys. Math. Soc. Jpn. 22, 264 (1940), P.-O. L¨owdin, Phys. Rev. 97, 1474
+
+     (1955), J. E. Mayer, Phys. Rev. 100, 1579 (1955), C. A. Coulson, Rev. Mod. Phys. 32, 170
+
+     (1960).
+
+ [2]  A. J. Coleman, Rev. Mod. Phys. 35, 668 (1963).
+ [3]  C. Garrod and M. A. Fusco, Int. J. Quantum Chem. x, 495 (1976).
+
+ [4]  C. Garrod, M. V. Mihailovi´c, and M. Rosina, J. Math. Phys. 16, 868 (1975).
+
+ [5]  M. Nakata, H. Nakatsuji, M. Ehara, M. Fukuda, K. Nakata, and K. Fujisawa, J. Chem. Phys.,
+     114 8282 (2001).
+
+ [6]  C. Garrod, and J. K. Percus, J. Math. Phys. 5, 1756 (1964).
+ [7]  Z. Zhao, B. J. Braams, M. Fukuda, M. L. Overton, and J. K. Percus, J. Chem. Phys.  120,
+
+     2095 (2004).
+
+ [8]  R. M. Erdahl, Int. J. Quantum Chem. 13, 697 (1978).
+
+ [9]  M. Nakata, B. J. Braams, K. Fujisawa, M. Fukuda, J. K. Percus, M. Yamashita, and Z. Zhao,
+     J. Chem. Phys., 128, 164113 (2008).
+
+[10]  M. Nakata, M. Ehara, and H. Nakatsuji, J. Chem. Phys., 116, 5432 (2002), D. A. Mazziotti,
+
+     Phys.  Rev.  A.,  65,  062511  (2002),  D.  A.  Mazziotti,  Phys.  Rev.  Lett.,  93,  213001  (2004),
+     E.  Canc`es,  G.  Stoltz,  and  M.  Lewin,  J.  Chem.  Phys.  125,  064101  (2006),  D.  A.  Mazziotti
+
+     (ed.),  “Reduced-Density-Matrix  Mechanics:  With  Applications  to  Many-Electron  Atoms  and
+
+     Molecules”, Advances in ChemicalPhysics Vol.  134, John Wiley & Sons, Inc., Hoboken, NJ,
+     2007, H. van Aggelen, P. Bultinck, B. Verstichel, D. Van Neck, and P. W .Ayers, Phys. Chem.
+
+     Chem. Phys, 11, 5558 (2009), B. Verstichel, H. van Aggelen, D. van Neck, P. W. Ayers, and
+
+     P .Bultinck, J. Chem. Phys., 132, 114113 (2010), B. Verstichel, H. van Aggelen, D. Van Neck,
+
+                                                        15
+=====PAGE 16=====
+      P. Bultinck, S. De Baerdemacker, Computer Physics Communications, 182, 1235 (2011).
+
+[11]  J. Hubbard, Proc. R. Soc. (London) A  276,  238 (1963);  277,  237 (1964);  281,  401 (1965);
+
+      285, 542 (1967); 296, 100 (1967); 296, 82 (1967).
+[12]  J. R. Hammond and D. A. Mazziotti, Phys. Rev. A 73, 062505 (2006).
+
+[13]  B. Verstichel, H. van Aggelen, W. Poelmans, and D. Van Neck, Phys. Rev. Lett. 108 213001
+
+      (2012).
+[14]  E. H. Lieb and F. Y. Wu, Phys. Rev. Lett. 20, 1445 (1968).
+
+[15]  F. H. L. Essler, H. Frahm, F. G¨ohmann, A. Kl¨umper, V. E. Korepin, The One-Dimensional
+
+      Hubbard Model, Cambridge University Press, Cambridge, United Kingdom, 2005.
+[16]  S. R. White, Phys. Rev. Lett. 69, 2863 (1992), S. R. White, Phys. Rev. B 48, 10345 (1993),
+
+      S. Daul, R. M. Noack, Z. Phys. B 103, 293 (1997).
+
+[17]  P. W. Anderson, Science 235, 1196 (1987).
+[18]  S. R. White, D. J. Scalapino, R. L. Sugar, N. E. Bickers, and R. T. Scalettar, Phys. Rev. B
+
+      39, 839 (1989), A. J. Millis, Nature 392, 438 (1998).
+
+[19]  E. Dagotto, Rev. Mod. Phys. 66, 763 (1994).
+
+[20]  Y.  C.  Chen,  A.  Moreo,  F.  Ortolani,  E.  Dagotto,  T.  K.  Lee  Phys.  Rev.  B  50,  655  (1994),
+      A. Moreo,  D. J. Scalapino,  R. L. Sugar,  and S. R. White,  N. E. Bickers,  Phys. Rev. B  41,
+
+      2313 (1990), S. Sorella, Phys. Rev. B 84, 241110(R) (2011).
+[21]  U.  Schollw¨ock,  Rev.  Mod.  Phys,  77  259  (2005),  G.  Hager,  G.  Wellein,  E.  Jackemann,  and
+
+      H. Fehske, Phys. Rev. B, 71 075108, 2005. M. Machida, M. Okumura, and S. Yamada, Phys.
+
+      Rev.  A  77,  033619  (2008),  S.  Yamada,  T.  Imamura,  and  M.  Machida,  SC’11  Proceedings
+      of 2011 International Conference for High Performance Computing, Networking, Storage and
+
+      Analysis Article No. 62.
+
+[22]  T. Tohyama, Y. Inoue, K. Tsutui and S. Maekawa, Phys. Rev. B 72, 045113 (2005).
+
+[23]  Y. Liu, M. Christandl, and F. Verstraete, Phys. Rev. Lett. 98, 110503 (2007).
+[24]  B. Bauer, L. D. Carr, H. G. Evertz, A. Feiguin, J. Freire, S. Fuchs, L. Gamper, J. Gukelberger,
+
+      E.  Gull,  S.  Guertler,  A.  Hehn,  R.  Igarashi,  S.  V.  Isakov,  D.  Koop,  P.  N.  Ma,  P.  Mates,
+      H.  Matsuo,  O.  Parcollet,  G.  Paw/suppresslowski,  J.  D.  Picon,  L.  Pollet,  E.  Santos,  V.  W.  Scarola,
+
+      U. Schollw¨ock, C. Silva, B. Surer, S. Todo, S. Trebst, M. Troyer, M. L. Wall, P. Werner and
+
+      S. Wessel, J. Stat. Mech.:  Theory Exp. (2011) P05001, A. F. Albuquerque, F. Alet, P. Corboz,
+      P.  Dayal,  A.  Feiguin,  S.  Fuchs,  L.  Gamper,  E.  Gull,  S.  G¨urtler,  A.  Honecker,  R.  Igarashi,
+
+                                                          16
+=====PAGE 17=====
+     M. K¨orner,  A. Kozhevnikov,  A. L¨auchli,  S. R. Manmana,  M. Matsumoto,  I. P. McCulloch,
+
+     F.  Michel,  R.  M.  Noack,  G.  Paw/suppresslowski,  L.  Pollet,  T.  Pruschke,  U.  Schollw¨ock,  S.  Todo,
+
+     S. Trebst, M. Troyer, P. Werner, S. Wessel, and ALPS Collaboration, J. Magn. Magn. Mater.
+     310, 1187 (2007).
+
+[25]  H. W. Kuhn, Proc. Symp. Appl. Math., 10 141 (1960).
+
+[26]  T. L. Gilbert, Phys. Rev. B 12 2111 (1975).
+[27]  B.  J.  Braams,  J.  K.  Percus,  and  Z.  Zhao,  “The  T1  and  T2  representability  conditions”,
+
+     in  D.  A.  Mazziotti  (ed.),  Reduced-Density-Matrix  Mechanics:   With  Applications  to  Many-
+
+     Electron  Atoms and Molecules, Advances in Chemical Physics Vol. 134, John Wiley & Sons,
+     Inc., Hoboken, NJ, 2007, 93, D. A. Mazziotti, ibid., 21–59.
+
+[28]  C. Helmberg, F. Rendl, R. J. Vanderbei and H. Wolkowicz,  SIAM J. Optim. 6, 342 (1996),
+
+     M. Kojima, S. Shindoh and S. Hara, SIAM J. Optim. 7, 86 (1997), R. D. C. Monteiro, SIAM
+     J. Optim., 7, 663 (1997).
+
+[29]  M. Yamashita, K. Fujisawa, M. Fukuda, K. Kobayashi, K. Nakta, M. Nakata, in ”Handbook
+
+     on Semideﬁnite, Cone and Polynomial Optimization:  Theory, Algorithms, Software and Ap-
+
+     plications”, M. F. Anjos and J. B. Lasserre (eds.), Springer, NY, USA, Chapter 24, 687–714
+     (2011),  M. Yamashita,  K. Fujisawa,  M. Fukuda, K. Nakata,  M. Nakata,  to appear in ACM
+
+     Transactions on Mathematical Software.
+[30]  M. Imada, “Fermion simulations of correlated systems”, in M. Suzuki (ed.), Quantum Monte
+
+     Carlo Methods in Condensed Matter Physics, World Scientiﬁc, Singapore, 1993.
+
+[31]  A. O. Mitrushenkov, G. Fano, F. Ortolani, R. Linguerri, and P. Palmieri, J. Chem. Phys. 115,
+     6815 (2001), G. K. L. Chan and M. Head-Gordon, J. Chem. Phys. 116, 4462 (2002).
+
+[32]  M. Nakata and K. Yasuda, Phys. Rev. A, 80, 042109 (2009).
+
+[33]  A. M. K. M¨uller, Phys. Lett. 105A, 446 (1984), S. Goedecker, C. Umrigar, Phys. Rev. Lett.
+
+     81 886, (1998), A. Hollas, Phys. Rev. A 59, 3454, (1999).
+[34]  M. Nakata, J. S. M. Anderson, AIP advances, to appear.
+
+
+
+
+
+
+
+
+
+
+                                                        17

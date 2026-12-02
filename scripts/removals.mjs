@@ -74,28 +74,12 @@ export const REMOVALS = [
     ruled: "2026-09-18: not the exact energy, removed; the exact result stays",
     reason: "Table I of arXiv:2606.04558 prints -0.714356 per site, which is 4.433e-6 per site (8.9x the half-width of its 6 printed decimals) above the ground state -102.867902314985 carried on this instance. Transcribed correctly; the calculation, not the reading, is off. The ground state carried on this instance is the ED energy of Schulz, Ziman & Poilblanc, J. Phys. I 6, 675 (1996), Table II, 36(B1), which prints -0.714360 per site (stored digits -0.7143604327 per site x 144, from VarBench's ED data); the paper's -0.714356 lies above the printed -0.714360 by 4 units of the sixth decimal, and the paper's own reference for its ED is that table.",
   },
-  {
-    match: { instance: "Heisenberg/pyrochlore-2x2x2_32_P", method: "Exact diagonalization", energy: -66.1514 },
-    ruled: "2026-09-29: not the exact energy, removed; the exact result stays",
-    reason: "The paper's own ED, stored by VarBench as -0.5168078 per site (first-author upload ef22cb4): PRX 11, 041021 plots it at j2/j1 = 0 in Fig. 2(a) and truncates it to -0.5168 in Table II (qmbl-verify 2026-09-29, VJ2-journal-other#9). Two diagonalizations of the same 32-site cluster (VarBench's StdFace geometry) on an AMD EPYC 9654 server give the ground state -66.15792523719963, over the whole S^z = 0 space and in the fully symmetric sector of the space group, agreeing to 1.2e-11 (checks/pyrochlore-32-ed/). The stored value sits 6.5e-3 above it, 65x the 1e-4 it is printed to, so it is not the ground-state energy at its own precision. The recomputed energy is carried on this instance (add_exact_rows.mjs, batch B2).",
-  },
-  // Declared exact, but a per-site rounding times N that lies below the ground state: QMBL's
-  // recomputed row replaces it. Its U = 4 sibling, -13.62192 = -0.85137 x 16 on
-  // Hubbard/square_16_P_8_4, needs no entry here: that per-site quote is QMBL's -13.6218548212
-  // rounded to its printed digits, so add_allresults_rows.mjs skips it as the exact row already
-  // carried.
+  // Declared exact, but a per-site rounding times N: the producer's printed total is the row
+  // (RULES.md 11; printed values only since 2026-11-26).
   {
     match: { instance: "Hubbard/square_16_P_8_8", method: "ED", energy: -8.46896 },
-    ruled: "2026-09-30: QMBL's recomputed row stands, the quoted row is removed",
-    reason: "The ED energy of Anderson et al., Comput. Theor. Chem. 1003, 22 (2013), which prints -8.46888 (arXiv:1207.4847 Table IV, U/t = 8), stored as the per-site -0.52931 that arXiv:2602.03031 quotes (ref. [35]) times 16 = -8.46896. Two diagonalizations of the 4x4 torus at half filling on an AMD EPYC 9654 server give -8.4688750142 (checks/hubbard-4x4-half-filling-ed/): the stored value sits 8.5e-5 below the ground state (the per-site quote is one unit off in its last digit), while the producer's -8.46888 is the ground state correctly rounded. The recomputed energy is carried on this instance (add_exact_rows.mjs, batch B2).",
-  },
-  // Declared the ground state, but the lowest level of the one symmetry sector the paper diagonalised:
-  // QMBL's diagonalisation of the cluster's other q = 0 sectors finds a lower level, and its row replaces
-  // this one.
-  {
-    match: { instance: "J1J2/square_40_P_0.6", method: "Exact diagonalization (Lanczos)", energy: -76.73472152 },
-    ruled: "2026-10-03 (ruling R3 of 2026-10-02): QMBL's recomputed row stands, the A+ sector minimum is removed",
-    reason: "Richter & Schulenburg, Eur. Phys. J. B 73, 117 (2010), Table 1: E_GS(S = 0) = -19.18368038 (S.S total), the lowest level of the one sector they diagonalised, \"the GS symmetry sector\" with n_h = 430,909,650 basis states (q = 0, C4 character A, spin-flip even), reproduced by QMBL as -19.1836803841. The C4 sign sector B+ of the same cluster (430,909,268 states) holds -19.1849299507, 1.25e-3 lower (6.5e-5 relative), found again in a second basis (the C2 subgroup's even sector, A+ + B+, 861,818,918 states) to 2.2e-15; C4's E pair lies higher (-18.1248351936). Lanczos on an AMD EPYC 9654 server (checks/j1j2-40-sector-ed/). The stored value is not the ground-state energy at its own precision; the recomputed energy is carried on this instance (add_exact_rows.mjs, batch B2).",
+    ruled: "2026-09-30, reworded 2026-12-01: a per-site rounding multiplied back; the producer's printed total is the row",
+    reason: "arXiv:2602.03031 Table VII (txt lines 594-601) prints the per-site ED energy -0.52931 for U/t = 8 on the 4x4 half-filled torus and credits it to Anderson et al. (its Ref. [35]). Anderson et al. (arXiv:1207.4847 Table IV, U/t = 8) print the total -8.46888 for the same cluster; -8.46888 / 16 = -0.529305, which prints as -0.52931. The stored -0.52931 x 16 = -8.46896 is that per-site rounding multiplied back to a total and lies 8e-5 below the producer's printed total; the producer's -8.46888 is carried instead (RULES.md 11).",
   },
   // Not an energy of the instance.
   ...["J1J2/triangular_108_P_0.125", "J1J2/triangular_144_P_0.125"].map(instance => ({

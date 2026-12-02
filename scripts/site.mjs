@@ -63,6 +63,11 @@ const CITATION = `${CITE_HEAD}, ${CITE_TITLE}, arXiv:${ARXIV} (2026). https://ar
 
 const cache = sources();
 const instances = collect();
+// QMBL's own exact energies, computed before 2026-11-24: not ranked, listed on their instance's
+// page only (scripts/split_qmbl_checks.mjs, RULES.md 8.2).
+const CHECKS = new Map();
+for (const { instance_id, row } of fs.existsSync("data/_checks.json") ? JSON.parse(fs.readFileSync("data/_checks.json", "utf8")) : [])
+  CHECKS.set(instance_id, [...(CHECKS.get(instance_id) ?? []), row]);
 // The thermodynamic limit (RULES.md 14): views with n_sites = 1 (tdl.mjs), listed on the Table
 // with the finite instances of their model, after the largest cluster of the same lattice.
 const tdlInstances = collectTDL();
@@ -1549,6 +1554,7 @@ function instancePage(inst) {
     </section>`;
   }).join("");
 
+  const checks = (CHECKS.get(inst.instance_id) ?? []).map(r => `<tr><td class="record">${bareEnergyCell(r, inst)}</td><td>${methodCell(r)}</td><td>${citeHtml(r)}</td></tr>`).join("");
   const flagged = sorted.filter(r => r.defect).map(r => `
     <details class="defect">
       <summary><b>${esc(flagLabel(r))}</b>, ${esc(shorten(methodLabel(r), 60))}, ${energyCell(r, inst)}</summary>
@@ -1660,6 +1666,10 @@ ${flagged ? `<section><h2>Flagged rows</h2>
   <p>A flagged row stays listed in rank order but cannot be the best of its class.
   <a href="${RULES}#10-review-and-objections">Rules &sect;10</a> says how a flag is lifted or upheld.</p>
   ${flagged}</section>` : ""}
+
+${checks ? `<section><h2>QMBL's own checks</h2>
+  <p>Energies QMBL computed itself before it became a collection of published results only (2026-11-24). They are not ranked and are no best value: they serve as a check that no published energy here lies below the ground state (<a href="${RULES}#82-baseline-collected-versus-computed">rules &sect;8.2</a>).</p>
+  <table class="next"><thead><tr><th>${perSiteLabel(inst)}</th><th>method</th><th>computation</th></tr></thead><tbody>${checks}</tbody></table></section>` : ""}
 
 ${verified ? `<section><h2>How these numbers were read</h2>
   <p>Where each number below was read, and how it was checked.</p>
@@ -2059,6 +2069,8 @@ tr:hover > td.edit a, td.edit a:focus-visible { opacity: 1; }
 td.edit a:hover { color: var(--accent); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 table.next tr.is-flagged td:first-child { box-shadow: inset 3px 0 0 var(--flag); }
+/* The flag and target bars are drawn inside the first cell; the padding keeps them off the energy's minus sign. */
+table.next tr > :first-child, .rows tr > :first-child { padding-left: 0.6rem; }
 table.next tr.is-best td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 table.next tr.target > td, .rows tr:target > td {
   background: color-mix(in srgb, var(--accent) 18%, transparent); animation: row-in 1.6s ease-out;

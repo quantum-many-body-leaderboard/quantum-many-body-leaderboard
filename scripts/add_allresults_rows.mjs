@@ -78,7 +78,9 @@ for (const [id, rows] of Object.entries(byInst)) {
     // verification note (arXiv:2311.16889 is named in the note of cond-mat/0605464's 6 x 6 row);
     // a copy of another source's value stays out.
     const indep = r.independent_exact && r.origin === "own" && r.bound_type === "exact";
-    const dup = inst.rows.find(x => Math.abs(x.energy / div - r.eps) <=
+    // QMBL's own exact rows are checks, not published rows (RULES.md 8.2): a printed value they
+    // agree with is no duplicate of them.
+    const dup = inst.rows.find(x => x.computed_by !== "qmbl" && Math.abs(x.energy / div - r.eps) <=
       (r.origin === "quoted" && r.bound_type === "exact" ? Math.max(r.tol, r.sigma_per_site ?? 0) : r.tol) &&
       ((r.origin === "quoted" && x.bound_type === r.bound_type) || (!indep && x.method === r.method) ||
        (!r.same_value_distinct_method && ((x.reference || "").includes(srcKey) || (!indep && (x.verified?.note || "").includes(srcKey)))) || (!indep && x.bound_type === "exact" && r.bound_type === "exact")));

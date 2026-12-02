@@ -1000,6 +1000,8 @@ Object.assign(NAMES, {
   "exact diagonalisation (Lanczos)": ["ED", "Lanczos"],
   "exact diagonalizations (6 x 6)": ["ED", ""],
   "exact values": ["ED", ""],
+  "ED (ALPS)": ["ED", "ALPS"],
+  "exact ground-state energy (Table I caption)": ["Exact solution", ""],
   "Transformer, n_l = 2": ["Transformer", "n_l = 2 layers"],
   "Transformer, n_l = 4": ["Transformer", "n_l = 4 layers"],
   // L = 16 and 18 ran a different network (arXiv:2311.16889 App. D: 'This method is employed in our simulations
